@@ -49,7 +49,7 @@
         "type": "team_builtin_v1",
         "artifact": "rules/rule4_dynamic.py",
         "entrypoint": "rules.rule4_dynamic:greenhouse_irrigation_decision",
-        "artifact_sha256": "3da0e7e26c42363e40031b46285c66911edd8100f5e544f38b062b68526d8f7a",
+        "artifact_sha256": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2",
         "release_status": "team_handoff_research_not_approved"
       }
     }
