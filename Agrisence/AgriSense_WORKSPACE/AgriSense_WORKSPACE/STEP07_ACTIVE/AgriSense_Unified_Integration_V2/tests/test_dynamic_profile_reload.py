@@ -46,6 +46,7 @@ def test_profile_service_rejects_invalid_update_without_corrupting_live_state(tm
     service = ProfileService(path)
     invalid = service.get_crop("tomato")
     invalid["metadata"]["id"] = "wrong-id"
+    original_pepper = service.get_crop("pepper")
     try:
         service.upsert_crop("pepper", invalid)
     except ValueError:
@@ -53,4 +54,6 @@ def test_profile_service_rejects_invalid_update_without_corrupting_live_state(tm
     else:
         raise AssertionError("invalid crop update should fail")
     assert path.read_text(encoding="utf-8") == original
-    assert "pepper" not in {item["id"] for item in service.list_crops()}
+    # Pepper is now a known crop; the rejected update must not have overwritten it.
+    live_pepper = service.get_crop("pepper")
+    assert live_pepper == original_pepper

@@ -91,10 +91,15 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
             raise ValueError(f"Unknown greenhouse observation fields: {sorted(unknown)}")
         validate_observation_payload(observations)
         _validate_greenhouse_selectors(observations, profile_data, payload.get("target_crop"))
+    observations = payload.get("greenhouse_observations")
     rule2 = evaluate_crops(profile_data, environment=environment, soil_result=soil_result,
                            target_crop=payload.get("target_crop"),
                            measurement_methods=payload.get("measurement_methods"),
-                           environmental_observations=payload.get("greenhouse_observations"))
+                           environmental_observations=observations if environment == "greenhouse" else None,
+                           weather=payload.get("weather") if environment == "open_field" else None,
+                           stage=payload.get("stage") or (observations.get("stage") if isinstance(observations, dict) else None),
+                           period=payload.get("period") or (observations.get("period") if isinstance(observations, dict) else None))
+    actual_crop_recommendations = rule2.get("actual_crop_recommendations", [])
     # Rule 3/4 are intentionally observation-only/not invoked here. This prevents
     # accidental irrigation/actuator decisions in the pre-planting workflow.
     return {
@@ -113,9 +118,14 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                     "target_crop": payload.get("target_crop"),
                     "weather": payload.get("weather"),
                     "greenhouse_observations": payload.get("greenhouse_observations") if environment == "greenhouse" else None,
-                    "observation_policy": "Only greenhouse observations with explicit crop profile requirements are scored. Weather is retained as context only because no crop-specific weather decision thresholds are configured.",
-                    "weather_assessment": {"status": "not_evaluated", "received": payload.get("weather") is not None,
-                                           "reason": "No crop-specific weather thresholds are configured; no weather-based suitability claim is made."}},
+                    "observation_policy": "Only greenhouse observations with explicit crop profile requirements are scored. External weather temperature is scored against crop-specific optimal/stress bands (open field); greenhouse internal readings remain authoritative.",
+                    "weather_assessment": {
+                        "status": "evaluated_open_field" if environment == "open_field" else "advisory_greenhouse_not_internal",
+                        "received": payload.get("weather") is not None,
+                        "scored": environment == "open_field" and payload.get("weather") is not None,
+                        "reason": "Open-field weather temperature is evaluated against crop-specific optimal/stress bands. Greenhouse internal readings remain authoritative for the internal environment; external weather is advisory."}},
+        "actual_crop_recommendations": actual_crop_recommendations,
+        "weather_scored": environment == "open_field" and payload.get("weather") is not None,
         "profile_validation": validation,
         "safety": {"ml_inference_performed": False, "pump_command_sent": False,
                    "actuator_execution_performed": False,

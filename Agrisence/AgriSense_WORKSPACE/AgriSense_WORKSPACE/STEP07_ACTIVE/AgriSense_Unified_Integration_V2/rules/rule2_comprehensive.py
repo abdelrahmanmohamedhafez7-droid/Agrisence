@@ -1,0 +1,527 @@
+"""Rule 2 (comprehensive): profile-driven multi-crop suitability assessment.
+
+This module is the authoritative crop Rule 2 for every profile-supported crop.
+The team builtin rule2_crop_suitability.py remains frozen as the pinned trusted
+artifact; this comprehensive engine serves all 18 catalog crops and integrates:
+  - soil criteria: pH, EC (mS/cm), soil moisture (%VWC), soil temperature (°C)
+  - greenhouse air observations when supplied and stage/period are explicitly
+    selected: air temperature, RH, CO2, DLI (per stage/daypart when configured)
+  - open-field external weather when supplied: crop-specific optimal/stress bands
+
+Kept honest:
+  * missing/stale/quality-failed/method-incompatible readings are NEVER scored
+  * unsupported crops/environments/media are excluded with a reason
+  * all thresholds are research-backed estimates; nothing here is a planting
+    clearance, an agronomic certification, a probability of success, or a
+    seasonal forecast.
+"""
+from __future__ import annotations
+import math
+from typing import Any
+
+from rules.greenhouse_observations import inspect_observation, OBSERVATION_UNITS
+
+OPEN_FIELD_WEIGHTS = {
+    "ph": 0.30, "ec": 0.22, "soil_moisture": 0.20, "soil_temperature": 0.08,
+    "weather_temperature": 0.20,
+}
+GREENHOUSE_WEIGHTS = {
+    "ph": 0.22, "ec": 0.20, "soil_moisture": 0.13, "soil_temperature": 0.05,
+    "air_temperature": 0.22, "air_humidity": 0.05, "co2_ppm": 0.08, "dli_mol": 0.07,
+}
+SCORE_BY_STATUS = {"suitable_per_available": 1.0, "needs_adjustment": 0.5}
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    out = float(value)
+    return out if math.isfinite(out) else None
+
+
+def _normalize_ec(value: float, source_unit: str | None, target: str | None) -> tuple[float | None, str | None]:
+    if source_unit is None or target is None or source_unit == target:
+        return value, None
+    if target == "mS/cm" and source_unit in ("µS/cm", "uS/cm", "μS/cm"):
+        return value * 0.001, None
+    if target in ("µS/cm", "uS/cm", "μS/cm") and source_unit == "mS/cm":
+        return value * 1000.0, None
+    return None, f"unit_mismatch:{source_unit}->{target}"
+
+
+def _normalize_moisture_unit(value: float, source_unit: str | None, target: str | None) -> tuple[float | None, str | None]:
+    if source_unit is None or target is None or source_unit == target:
+        return value, None
+    t = str(target).lower(); s = str(source_unit).lower()
+    if t == "%vwc" and s in ("m3/m3", "m³/m³", "cm3/cm3", "cm³/cm³", "fraction"):
+        return value * 100.0, None
+    if t == "fraction" and s == "%vwc":
+        return value / 100.0, None
+    return None, f"unit_mismatch:{source_unit}->{target}"
+
+
+def _range_status(value: float, spec: dict) -> tuple[str, dict]:
+    """Evaluate value against a profile spec (range / maximum_threshold / minimum_threshold / target)."""
+    interpretation = spec.get("interpretation", "range")
+    lo, hi = spec.get("min"), spec.get("max")
+    if interpretation == "maximum_threshold":
+        if not isinstance(hi, (int, float)):
+            return "insufficient_data", {"reason": "profile_threshold_missing"}
+        if value > float(hi):
+            return "needs_adjustment", {"direction": "above", "value": value, "target": float(hi)}
+        return "suitable_per_available", {"value": value, "target": float(hi)}
+    if interpretation == "minimum_threshold":
+        if not isinstance(lo, (int, float)):
+            return "insufficient_data", {"reason": "profile_threshold_missing"}
+        if value < float(lo):
+            return "needs_adjustment", {"direction": "below", "value": value, "target": float(lo)}
+        return "suitable_per_available", {"value": value, "target": float(lo)}
+    if interpretation == "target":
+        v = spec.get("value")
+        if not isinstance(v, (int, float)):
+            return "insufficient_data", {"reason": "profile_threshold_missing"}
+        tolerance = spec.get("tolerance")
+        if isinstance(tolerance, (int, float)) and abs(value - float(v)) <= float(tolerance):
+            return "suitable_per_available", {"value": value, "target": float(v)}
+        return "needs_adjustment", {"direction": "above" if value > float(v) else "below",
+                                     "value": value, "target": float(v)}
+    # default: range
+    if hi is None and lo is None:
+        return "insufficient_data", {"reason": "profile_threshold_missing"}
+    if lo is not None and value < float(lo):
+        return "needs_adjustment", {"direction": "below", "value": value,
+                                     "target": [lo, hi] if hi is not None else lo}
+    if hi is not None and value > float(hi):
+        return "needs_adjustment", {"direction": "above", "value": value,
+                                     "target": [lo, hi] if lo is not None else hi}
+    return "suitable_per_available", {"value": value,
+                                      "target": [lo, hi] if lo is not None and hi is not None else (lo if lo is not None else hi)}
+
+
+def _soil_reading(reading: Any) -> tuple[float | None, str | None, str | None, str | None]:
+    if reading is None:
+        return None, None, None, "measurement_missing"
+    if isinstance(reading, dict):
+        quality = reading.get("quality", "ok")
+        if quality not in (None, "ok", "good"):
+            return None, reading.get("unit"), reading.get("method"), f"measurement_quality_{quality}"
+        return _number(reading.get("value")), reading.get("unit"), reading.get("method"), None
+    return _number(reading), None, None, None
+
+
+def _criterion_soil(key, spec, reading, declared_method, medium):
+    if not isinstance(spec, dict):
+        return None
+    unit = spec.get("unit")
+    value, source_unit, reading_method, issue = _soil_reading(reading)
+    if issue:
+        result = {"status": "insufficient_data", "reason": "measurement_missing" if issue == "measurement_missing" else "measurement_invalid",
+                  "profile_status": spec.get("status", "unspecified"), "unit": unit}
+        if issue != "measurement_missing":
+            result["detail"] = issue
+        return result
+    if value is None:
+        return {"status": "insufficient_data", "reason": "measurement_missing",
+                "profile_status": spec.get("status", "unspecified"), "unit": unit}
+    if key == "ec":
+        value, unit_error = _normalize_ec(value, source_unit, unit)
+    elif key == "soil_moisture":
+        value, unit_error = _normalize_moisture_unit(value, source_unit, unit)
+    else:
+        value, unit_error = value, None
+    if unit_error:
+        return {"status": "insufficient_data", "reason": "measurement_unit_mismatch",
+                "detail": unit_error, "profile_status": spec.get("status", "unspecified")}
+    method = reading_method or declared_method
+    accepted = spec.get("methods")
+    if isinstance(accepted, list) and accepted:
+        if method is None:
+            method_status = "unverified_method"
+        elif method in accepted:
+            method_status = "declared"
+        else:
+            return {"status": "insufficient_data", "reason": "measurement_method_not_applicable",
+                    "accepted_methods": accepted, "provided_method": method,
+                    "profile_status": spec.get("status", "unspecified")}
+    else:
+        method_status = None
+    allowed_media = spec.get("media")
+    if isinstance(allowed_media, list) and allowed_media and medium is not None and medium not in allowed_media:
+        return {"status": "insufficient_data", "reason": "growing_medium_not_applicable",
+                "accepted_media": allowed_media, "provided_medium": medium,
+                "profile_status": spec.get("status", "unspecified")}
+    status, detail = _range_status(value, spec)
+    result = {"status": status, "unit": unit or source_unit,
+              "profile_status": spec.get("status", "unspecified"),
+              "interpretation": spec.get("interpretation", "range"),
+              "reference_ids": spec.get("reference_ids", [])}
+    result.update(detail)
+    if method_status == "unverified_method":
+        result["provisional_method"] = True
+        result["limitations"] = ["Measurement method not declared; value is provisional, not a verified agronomic measurement."]
+    if method_status == "declared":
+        result["method"] = method
+    return result
+
+
+def _extract_weather_temperature(weather: dict | None) -> tuple[float | None, str | None]:
+    if not isinstance(weather, dict):
+        return None, None
+    for key in ("air_temperature_c", "air_temperature", "temperature_2m",
+                "temperature", "current_temperature", "current"):
+        raw = weather.get(key)
+        if isinstance(raw, dict):
+            raw = raw.get("air_temperature_c", raw.get("temperature_2m", raw.get("value")))
+        numeric = _number(raw)
+        if numeric is not None:
+            return numeric, key
+    return None, None
+
+
+def _weather_criterion(weather: dict | None, weather_spec: dict | None):
+    if not isinstance(weather_spec, dict):
+        return None
+    temp_spec = weather_spec.get("temperature_c")
+    if not isinstance(temp_spec, dict):
+        return {"status": "insufficient_data", "reason": "profile_requirement_missing", "profile_status": "unspecified"}
+    value, source_key = _extract_weather_temperature(weather)
+    if value is None:
+        return {"status": "insufficient_data", "reason": "weather_temperature_missing", "profile_status": "unspecified"}
+    optimal = temp_spec.get("optimal"); stress_min = temp_spec.get("stress_min"); stress_max = temp_spec.get("stress_max")
+    opt_lo = float(optimal[0]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
+    opt_hi = float(optimal[1]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
+    limitations = ["Single-reading weather screen (advisory). It is not a forecast, not a seasonal suitability score, and never a planting clearance."]
+    if opt_lo is not None and opt_hi is not None and opt_lo <= value <= opt_hi:
+        return {"status": "suitable_per_available", "value": round(value, 2), "unit": "°C",
+                "target": [opt_lo, opt_hi], "source_key": source_key, "advisory": True,
+                "profile_status": "unspecified", "limitations": limitations}
+    if opt_lo is not None and (stress_min is None or value < opt_lo):
+        return {"status": "needs_adjustment", "direction": "below", "value": round(value, 2), "unit": "°C",
+                "target": [opt_lo, opt_hi] if opt_hi is not None else opt_lo, "source_key": source_key,
+                "advisory": True, "profile_status": "unspecified", "limitations": limitations}
+    if opt_hi is not None and (stress_max is None or value > opt_hi):
+        return {"status": "needs_adjustment", "direction": "above", "value": round(value, 2), "unit": "°C",
+                "target": [opt_lo, opt_hi] if opt_lo is not None else opt_hi, "source_key": source_key,
+                "advisory": True, "profile_status": "unspecified", "limitations": limitations}
+    return {"status": "needs_adjustment", "direction": "above" if (opt_hi is not None and value > opt_hi) else "below",
+            "value": round(value, 2), "unit": "°C",
+            "target": [opt_lo, opt_hi] if opt_lo is not None else None,
+            "source_key": source_key, "advisory": True, "profile_status": "unspecified", "limitations": limitations}
+
+
+def _air_criterion(obs: dict, req_air: dict, metric: str, stage: str | None, period: str | None):
+    if not isinstance(req_air, dict) or not req_air:
+        return None
+    known_stages = set(req_air)
+    known_periods = {pp for periods in req_air.values() if isinstance(periods, dict) for pp in periods}
+    if stage is None:
+        return {"status": "insufficient_data", "reason": "stage_period_requirement_missing",
+                "profile_status": "unspecified"}
+    if stage not in known_stages:
+        return {"status": "insufficient_data", "reason": "unknown_stage", "profile_status": "unspecified"}
+    if period is None:
+        return {"status": "insufficient_data", "reason": "stage_period_requirement_missing",
+                "profile_status": "unspecified"}
+    if period not in known_periods:
+        return {"status": "insufficient_data", "reason": "unknown_period", "profile_status": "unspecified"}
+    stage_map = req_air.get(stage, {})
+    if not isinstance(stage_map, dict):
+        return {"status": "insufficient_data", "reason": "profile_requirement_missing", "profile_status": "unspecified"}
+    period_map = stage_map.get(period, {})
+    if not isinstance(period_map, dict):
+        return {"status": "insufficient_data", "reason": "profile_requirement_missing", "profile_status": "unspecified"}
+    profile_key = "t" if metric == "air_temperature" else "rh"
+    bounds = period_map.get(profile_key)
+    if not isinstance(bounds, (list, tuple)) or len(bounds) != 2:
+        return {"status": "insufficient_data", "reason": "profile_requirement_missing", "profile_status": "unspecified"}
+    numeric, issue = inspect_observation(metric, obs.get(metric))
+    if issue and issue != "measurement_missing":
+        return {"status": "insufficient_data", "reason": issue, "profile_status": "unspecified"}
+    if numeric is None:
+        return {"status": "insufficient_data", "reason": "measurement_missing", "profile_status": "unspecified"}
+    lo, hi = float(bounds[0]), float(bounds[1])
+    unit = OBSERVATION_UNITS[metric]
+    if numeric < lo:
+        return {"status": "needs_adjustment", "direction": "below", "value": round(numeric, 3),
+                "unit": unit, "target": [lo, hi], "stage": stage, "daypart": period, "profile_status": "unspecified"}
+    if numeric > hi:
+        return {"status": "needs_adjustment", "direction": "above", "value": round(numeric, 3),
+                "unit": unit, "target": [lo, hi], "stage": stage, "daypart": period, "profile_status": "unspecified"}
+    return {"status": "suitable_per_available", "value": round(numeric, 3),
+            "unit": unit, "target": [lo, hi], "stage": stage, "daypart": period, "profile_status": "unspecified"}
+
+
+def _scalar_obs_criterion(obs: dict, spec: dict | None, metric: str):
+    if not isinstance(spec, dict):
+        return None
+    lo = spec.get("min"); hi = spec.get("max")
+    if not isinstance(lo, (int, float)) or not isinstance(hi, (int, float)):
+        return {"status": "insufficient_data", "reason": "profile_requirement_missing", "profile_status": "unspecified"}
+    numeric, issue = inspect_observation(metric, obs.get(metric))
+    if issue and issue != "measurement_missing":
+        return {"status": "insufficient_data", "reason": issue, "profile_status": "unspecified"}
+    if numeric is None:
+        return {"status": "insufficient_data", "reason": "measurement_missing", "profile_status": "unspecified"}
+    lo, hi = float(lo), float(hi)
+    unit = OBSERVATION_UNITS[metric]
+    if numeric < lo:
+        return {"status": "needs_adjustment", "direction": "below", "value": round(numeric, 3),
+                "unit": unit, "target": [lo, hi], "profile_status": "unspecified"}
+    if numeric > hi:
+        return {"status": "needs_adjustment", "direction": "above", "value": round(numeric, 3),
+                "unit": unit, "target": [lo, hi], "profile_status": "unspecified"}
+    return {"status": "suitable_per_available", "value": round(numeric, 3),
+            "unit": unit, "target": [lo, hi], "profile_status": "unspecified"}
+
+
+def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict,
+                measurement_methods: dict | None = None,
+                environmental_observations: dict | None = None,
+                weather: dict | None = None,
+                stage: str | None = None,
+                period: str | None = None) -> dict:
+    methods = measurement_methods or {}
+    envs = crop.get("environments", {}) if isinstance(crop.get("environments"), dict) else {}
+    env = envs.get(environment) if isinstance(envs, dict) else None
+    meta = crop.get("metadata", {}) if isinstance(crop.get("metadata"), dict) else {}
+    base = {"crop_id": crop_id,
+            "display_name": meta.get("display_name", crop_id),
+            "scientific_name": meta.get("scientific_name"),
+            "category": meta.get("category"),
+            "lifecycle": meta.get("lifecycle"),
+            "planting_season": meta.get("planting_season"),
+            "environment": environment,
+            "profile_data_status": meta.get("data_status", "unspecified")}
+    if meta.get("enabled", True) is not True:
+        return {**base, "status": "disabled", "eligible": False, "score": None,
+                "partial_score": None, "final_index": None, "coverage_pct": 0.0,
+                "coverage": {"applicable": 0, "evaluated": 0, "missing": [], "excluded": []},
+                "criteria": {}, "limitations": [meta.get("data_status", "unverified")],
+                "key_reasons": [], "rank": None, "excluded_reason": "crop_disabled"}
+    if environment not in crop.get("supported_environments", []) or not isinstance(env, dict):
+        return {**base, "status": "unsupported_environment", "eligible": False,
+                "score": None, "partial_score": None, "final_index": None,
+                "coverage_pct": 0.0, "coverage": {"applicable": 0, "evaluated": 0, "missing": [], "excluded": []},
+                "criteria": {}, "limitations": [], "key_reasons": [], "rank": None,
+                "excluded_reason": "unsupported_environment"}
+    medium = soil_result.get("soil_context", {}).get("growing_medium") if isinstance(soil_result, dict) else None
+    allowed_media = env.get("allowed_media", [])
+    if medium is not None and allowed_media and medium not in allowed_media:
+        return {**base, "status": "unsupported_growing_medium", "eligible": False,
+                "score": None, "partial_score": None, "final_index": None,
+                "coverage_pct": 0.0, "coverage": {"applicable": 0, "evaluated": 0, "missing": [], "excluded": []},
+                "criteria": {}, "limitations": [], "key_reasons": [], "rank": None,
+                "provided_medium": medium, "accepted_media": allowed_media,
+                "excluded_reason": "growing_medium_not_applicable"}
+
+    soil_readings = soil_result.get("readings", {}) if isinstance(soil_result, dict) else {}
+    invalid_readings = soil_result.get("invalid", {}) if isinstance(soil_result, dict) else {}
+    specs = env.get("measurements", {}) if isinstance(env, dict) else {}
+    criteria: dict[str, dict] = {}
+
+    # --- soil criteria ---
+    for key in ("ph", "ec", "soil_moisture", "soil_temperature"):
+        spec = specs.get(key) if isinstance(specs, dict) else None
+        if not isinstance(spec, dict):
+            continue
+        declared = methods.get(key)
+        invalid_reason = invalid_readings.get(key) if isinstance(invalid_readings, dict) else None
+        if isinstance(invalid_reason, (str, int)) and str(invalid_reason).strip():
+            criteria[key] = {"status": "insufficient_data", "reason": "measurement_invalid",
+                             "detail": str(invalid_reason),
+                             "profile_status": spec.get("status", "unspecified"),
+                             "unit": spec.get("unit")}
+            continue
+        reading = soil_readings.get(key)
+        result = _criterion_soil(key, spec, reading, declared, medium)
+        if result is not None:
+            criteria[key] = result
+
+    # --- greenhouse air criteria (observations required) ---
+    if environment == "greenhouse":
+        req = env.get("environmental_requirements", {}) if isinstance(env, dict) else {}
+        req_air = req.get("air", {}) if isinstance(req, dict) else {}
+        if isinstance(req_air, dict) and req_air:
+            observations = environmental_observations if isinstance(environmental_observations, dict) else None
+            stage_eff = stage or (observations or {}).get("stage") if observations else stage
+            period_eff = period or (observations or {}).get("period") if observations else period
+            if observations is not None:
+                at = _air_criterion(observations, req_air, "air_temperature", stage_eff, period_eff)
+                ah = _air_criterion(observations, req_air, "air_humidity", stage_eff, period_eff)
+                if at is not None:
+                    criteria["air_temperature"] = at
+                if ah is not None:
+                    criteria["air_humidity"] = ah
+                spec_co2 = req.get("co2_ppm") if isinstance(req, dict) else None
+                if isinstance(spec_co2, dict):
+                    criteria["co2_ppm"] = _scalar_obs_criterion(observations, spec_co2, "co2_ppm")
+                spec_dli = req.get("dli_mol") if isinstance(req, dict) else None
+                if isinstance(spec_dli, dict):
+                    criteria["dli_mol"] = _scalar_obs_criterion(observations, spec_dli, "dli_mol")
+
+    # --- open-field weather criterion ---
+    weather_criterion = None
+    if environment == "open_field":
+        weather_spec = env.get("weather") if isinstance(env, dict) else None
+        weather_criterion = _weather_criterion(weather, weather_spec)
+        if weather_criterion is not None:
+            criteria["weather_temperature"] = weather_criterion
+
+    # --- scoring ---
+    weights = OPEN_FIELD_WEIGHTS if environment == "open_field" else GREENHOUSE_WEIGHTS
+    applicable = dict(criteria)
+    evaluated = {k: v for k, v in applicable.items() if v.get("status") in SCORE_BY_STATUS}
+    missing = [k for k, v in applicable.items() if v.get("status") == "insufficient_data"]
+
+    total_weight = sum(weights.get(k, 0.0) for k in applicable)
+    weighted_evaluated = sum(weights.get(k, 0.0) * SCORE_BY_STATUS.get(v.get("status"), 0.0) for k, v in evaluated.items())
+    final_index = round(100 * weighted_evaluated / total_weight, 1) if total_weight else None
+    good = sum(1 for v in evaluated.values() if v.get("status") == "suitable_per_available")
+    partial_score = round(100 * good / len(evaluated), 1) if evaluated else None
+    missing_count = len(missing)
+    score_complete = None
+    if evaluated and missing_count == 0 and total_weight:
+        score_complete = final_index
+    coverage = round(100.0 * len(evaluated) / len(applicable), 1) if applicable else 0.0
+    has_adjustment = any(v.get("status") == "needs_adjustment" for v in evaluated.values())
+    if not evaluated:
+        status = "insufficient_data"
+    elif missing_count:
+        status = "partial_assessment"
+    elif has_adjustment:
+        status = "needs_adjustment"
+    else:
+        status = "suitable_per_available"
+
+    key_reasons: list[str] = []
+    for k, v in evaluated.items():
+        if v.get("status") == "needs_adjustment":
+            key_reasons.append(
+                f"{k} outside target: {v.get('direction', 'unspecified')} ({v.get('value')} {v.get('unit')}, target {v.get('target')})")
+    if not evaluated:
+        key_reasons.append("No usable criteria: all applicable criteria are missing or incompatible.")
+    elif missing_count:
+        key_reasons.append(f"{len(evaluated)}/{len(applicable)} applicable criteria evaluated; {missing_count} criterion/criteria missing.")
+    elif has_adjustment:
+        key_reasons.append("Criteria outside target range; adjust before planting.")
+    else:
+        key_reasons.append("All applicable criteria are within target ranges (advisory, not a planting permit).")
+
+    limitations = [
+        "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+    ]
+    if meta.get("data_status"):
+        limitations.append(f"profile data status: {meta.get('data_status')}")
+    if any(v.get("provisional_method") for v in evaluated.values()):
+        limitations.append("One or more measurements used undeclared methods; treat the crop score as provisional.")
+    if environment == "open_field" and weather_criterion is not None:
+        limitations.append("Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment.")
+    if environment == "greenhouse":
+        limitations.append("External weather is advisory for greenhouse crops; internal sensor readings remain authoritative.")
+
+    return {**base,
+            "status": status,
+            "eligible": True,
+            "score": score_complete,
+            "partial_score": partial_score,
+            "final_index": final_index,
+            "score_basis": "coverage-adjusted weighted mean" if final_index is not None else "no_usable_criteria",
+            "coverage_pct": coverage,
+            "coverage": {"applicable": len(applicable), "evaluated": len(evaluated), "missing": missing, "excluded": []},
+            "criteria": criteria,
+            "weather_scored": environment == "open_field" and weather_criterion is not None,
+            "limitations": limitations,
+            "key_reasons": key_reasons,
+            "reason": key_reasons[0] if key_reasons else None,
+            "rank": None,
+            "rank_basis": "coverage-adjusted weighted mean over applicable criteria (0..100); not a probability of success"}
+
+
+def evaluate_crops(profile_data: dict, *, environment: str, soil_result: dict,
+                   target_crop: str | None = None, measurement_methods: dict | None = None,
+                   environmental_observations: dict | None = None,
+                   weather: dict | None = None,
+                   stage: str | None = None,
+                   period: str | None = None) -> dict:
+    crops = profile_data.get("crops", {})
+    if not isinstance(crops, dict):
+        raise ValueError("profiles.crops must be an object")
+    if target_crop and target_crop not in crops:
+        raise ValueError(f"Unknown target crop '{target_crop}'")
+    candidates = [target_crop] if target_crop else list(crops)
+    assessments = []
+    excluded = []
+    for cid in candidates:
+        crop = crops.get(cid)
+        if not isinstance(crop, dict):
+            continue
+        result = assess_crop(
+            cid, crop, environment=environment, soil_result=soil_result,
+            measurement_methods=measurement_methods,
+            environmental_observations=environmental_observations if environment == "greenhouse" else None,
+            weather=weather if environment == "open_field" else None,
+            stage=stage, period=period)
+        if result.get("eligible"):
+            assessments.append(result)
+        else:
+            excluded.append(result)
+
+    def _sort_key(item):
+        index = item.get("final_index")
+        if index is None:
+            index = -1.0
+        coverage = item.get("coverage_pct") or 0.0
+        has_score = item.get("score") is not None
+        return (not has_score, -index, -coverage, item["crop_id"])
+
+    assessments.sort(key=_sort_key)
+    for rank, item in enumerate(assessments, 1):
+        item["rank"] = rank
+
+    has_complete = any(a.get("score") is not None for a in assessments)
+    has_partial = any(a.get("partial_score") is not None for a in assessments)
+    overall_status = "evaluated" if has_complete else ("partial_assessment" if has_partial else "insufficient_data")
+    recommended = [a for a in assessments if a.get("score") is not None and a["status"] in ("suitable_per_available", "needs_adjustment")]
+    actual_recommendations = [
+        {"crop_id": a["crop_id"], "display_name": a["display_name"], "category": a.get("category"),
+         "lifecycle": a.get("lifecycle"), "rank": a["rank"], "score": a["score"],
+         "final_index": a["final_index"], "coverage_pct": a["coverage_pct"],
+         "status": a["status"], "key_reasons": a.get("key_reasons") or [],
+         "limitations": a.get("limitations") or []}
+        for a in recommended[:5]]
+    if not actual_recommendations:
+        # For target_crop assessments, recommend the selected crop as partial
+        # rather than fabricating a complete recommendation.
+        recommended = [a for a in assessments if a.get("partial_score") is not None][:1]
+        actual_recommendations = [
+            {"crop_id": a["crop_id"], "display_name": a["display_name"], "category": a.get("category"),
+             "lifecycle": a.get("lifecycle"), "rank": a["rank"], "score": a.get("score"),
+             "final_index": a.get("final_index"), "coverage_pct": a.get("coverage_pct"),
+             "status": a.get("status"), "key_reasons": a.get("key_reasons") or [],
+             "limitations": (a.get("limitations") or []) + ["Incomplete assessment; not a planting permit."]}
+            for a in recommended]
+
+    mode = "target_crop_assessment" if target_crop else "crop_discovery"
+    weather_scored = environment == "open_field" and weather is not None and any(
+        a.get("weather_scored") for a in assessments)
+    return {"rule": "rule2_crop_suitability", "mode": mode, "environment": environment,
+            "target_crop": target_crop, "status": overall_status,
+            "ranked_crops": assessments, "excluded": excluded,
+            "actual_crop_recommendations": actual_recommendations,
+            "weather_scored": weather_scored,
+            "scoring_policy": {
+                "basis": "coverage-adjusted weighted mean over applicable criteria (0..100); not a probability of success",
+                "weights": (OPEN_FIELD_WEIGHTS if environment == "open_field" else GREENHOUSE_WEIGHTS),
+                "status_to_score": SCORE_BY_STATUS,
+                "score_semantics": {
+                    "score": "coverage-adjusted complete-score only when no applicable criterion is missing",
+                    "final_index": "coverage-adjusted weighted mean over evaluated criteria (0..100); advisory",
+                    "partial_score": "mean across evaluated criteria only; not a complete score"},
+                "excluded_reason_policy": "missing/stale/quality-failed/incompatible-method criteria are excluded from scoring but never silently treated as suitable",
+                "advisory_only": True,
+            },
+            "decision_policy": "Only configured criteria are compared. A null complete score with partial_score indicates incomplete coverage; provisional profiles are not authoritative agronomic advice.",
+            "limitations": [
+                "Advisory decision support; not a planting permit or agronomic certification.",
+                "Thresholds are research-backed estimates pending local validation.",
+            ]}

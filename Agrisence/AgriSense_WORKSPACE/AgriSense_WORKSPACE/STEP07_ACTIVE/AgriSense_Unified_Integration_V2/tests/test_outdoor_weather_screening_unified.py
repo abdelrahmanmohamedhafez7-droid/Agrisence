@@ -33,7 +33,8 @@ def test_unified_preplanting_marks_weather_advisory_and_keeps_rule2_original():
     result=r.json()
     assert result['outdoor_weather_risk_screen']['status']=='qualitative_literature_screening_only'
     assert result['outdoor_weather_risk_screen']['crop_screening']['tomato']['risks']==['potential_heat_stress']
-    assert result['weather_scored'] is False
+    # Weather is now scored in the crop criterion (advisory); it still does not certify planting.
+    assert result['weather_scored'] is True
     assert result['planting_clearance']['authorized'] is False
     assert result['pre_planting']['results']['rule2']['ranked_crops']
 

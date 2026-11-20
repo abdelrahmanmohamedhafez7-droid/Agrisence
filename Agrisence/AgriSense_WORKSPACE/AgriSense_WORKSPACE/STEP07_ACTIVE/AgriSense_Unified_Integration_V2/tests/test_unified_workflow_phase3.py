@@ -45,7 +45,12 @@ def test_shipped_case_routing_and_safety(case,monkeypatch):
         assert d['pre_planting']['results']['rule3']['evaluated'] is False
         assert d['pre_planting']['results']['rule4']['evaluated'] is False
         assert d['planting_clearance']['authorized'] is False
-        assert d['weather_scored'] is False
+        # Weather is scored in the post-rebuild Rule 2 for open-field; unverified
+        # weather still cannot authorize planting. Greenhouse external weather is advisory-only.
+        if payload['environment']=='open_field' and payload.get('weather') is not None:
+            assert d['weather_scored'] is True
+        else:
+            assert d['weather_scored'] is False
         if payload['environment']=='open_field':
             assert d['combined_advisory_ranking']['no_final_crop_recommendation'] is True
 
@@ -73,7 +78,9 @@ def test_outdoor_weather_heat_screen_does_not_authorize_planting(crop):
     d=res.json()
     assert d['pre_planting']['results']['rule2']['ranked_crops'][0]['criteria']['ph']['status']=='suitable_per_available'
     assert 'potential_heat_stress' in d['outdoor_weather_risk_screen']['crop_screening'][crop]['risks']
-    assert d['weather_scored'] is False
+    # Weather temperature is now scored as a crop criterion (advisory); it still does not authorize planting.
+    assert d['weather_scored'] is True
+    assert d['pre_planting']['results']['rule2']['ranked_crops'][0]['criteria']['weather_temperature']['status']=='needs_adjustment'  # 40C fast above optimal band
     assert d['planting_clearance']['authorized'] is False
 
 def test_absent_weather_and_soil_are_reported_not_invented():

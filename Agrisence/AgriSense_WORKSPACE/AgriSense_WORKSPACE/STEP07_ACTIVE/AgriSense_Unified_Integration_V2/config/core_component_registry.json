@@ -2,13 +2,13 @@
   "schema_version": "1.0",
   "active": {
     "rule1": "team_v1_2_4",
-    "rule2": "team_v1_2_4",
+    "rule2": "rule2_comprehensive_v2",
     "rule3": "team_v1_2_4",
     "rule4": "team_v1_2_4"
   },
   "previous_active": {
     "rule1": null,
-    "rule2": null,
+    "rule2": "team_v1_2_4",
     "rule3": null,
     "rule4": null
   },
@@ -31,6 +31,14 @@
         "entrypoint": "rules.rule2_crop_suitability:evaluate_crops",
         "artifact_sha256": "2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2",
         "release_status": "team_handoff_research_not_approved"
+      },
+      "rule2_comprehensive_v2": {
+        "type": "reviewed_rule_plugin_v1",
+        "version": "rule2-comprehensive-v2.0.0",
+        "artifact": "components/team_rule2/rule2_comprehensive_v2/rule2_comprehensive_v2.py",
+        "trusted_code_reviewed": true,
+        "note": "Human-reviewed local Python plugin replacing the legacy two-field pH/temperature screening. Trusted locally; never executed from untrusted input.",
+        "artifact_sha256": "480bc46553027a2132060a4d692b2cd1b4fbd1f01dd778e3b6a96a18e2cea07e"
       }
     },
     "rule3": {

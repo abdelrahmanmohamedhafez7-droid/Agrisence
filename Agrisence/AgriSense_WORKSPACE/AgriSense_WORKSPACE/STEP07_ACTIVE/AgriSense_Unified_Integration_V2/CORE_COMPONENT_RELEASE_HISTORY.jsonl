@@ -1,0 +1,2 @@
+{"timestamp": "20261120T234808506044Z-fa4daf2", "operation": "register", "component": "rule2", "version": "rule2_comprehensive_v2", "backup": "core_component_release_backups/20261120T234808506044Z-fa4daf2.json"}
+{"timestamp": "20261120T234810758654Z-291c144", "operation": "activate", "component": "rule2", "version": "rule2_comprehensive_v2", "backup": "core_component_release_backups/20261120T234810758654Z-291c144.json"}

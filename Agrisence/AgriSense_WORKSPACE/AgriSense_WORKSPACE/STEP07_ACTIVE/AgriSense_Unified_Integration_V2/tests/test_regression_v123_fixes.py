@@ -86,13 +86,14 @@ def test_rule1_reports_partial_completeness_when_fields_are_missing():
     assert "ec" in result["missing"]
 
 
-def test_preplanting_weather_is_explicitly_not_evaluated_without_profile_thresholds():
+def test_preplanting_weather_is_scored_for_open_field_with_crop_specific_criteria():
     result = evaluate_preplanting({"environment": "open_field", "growing_medium": "mineral_soil",
                                   "weather": {"temperature": 38, "rainfall": 0},
                                   "soil": {"measurements": {"ph": 6.0}}})
     weather = result["context"]["weather_assessment"]
-    assert weather["status"] == "not_evaluated"
+    assert weather["status"] == "evaluated_open_field"
     assert weather["received"] is True
+    assert result["weather_scored"] is True
     assert result["results"]["rule3"]["evaluated"] is False
     assert result["results"]["rule4"]["evaluated"] is False
 
@@ -161,7 +162,11 @@ def test_api_preplanting_ec_unit_conversion_and_partial_score_contract():
     crop = response.json()["results"]["rule2"]["ranked_crops"][0]
     assert crop["criteria"]["ec"]["value"] == pytest.approx(2.0)
     assert crop["criteria"]["ec"]["unit"] == "mS/cm"
-    assert crop["score"] == 100
+    # Partial assessment: ph+ec evaluated; soil moisture/temperature not supplied.
+    assert crop["score"] is None
+    assert crop["partial_score"] == 100
+    assert crop["coverage_pct"] == 50.0
+    assert crop["status"] == "partial_assessment"
 
 
 def test_api_preplanting_rejects_unknown_medium_with_422():

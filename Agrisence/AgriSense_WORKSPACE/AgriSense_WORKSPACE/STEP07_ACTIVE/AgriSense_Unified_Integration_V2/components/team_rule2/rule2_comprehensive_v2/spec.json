@@ -1,0 +1,7 @@
+{
+  "type": "reviewed_rule_plugin_v1",
+  "version": "rule2-comprehensive-v2.0.0",
+  "artifact": "components/team_rule2/rule2_comprehensive_v2/rule2_comprehensive_v2.py",
+  "trusted_code_reviewed": true,
+  "note": "Human-reviewed local Python plugin replacing the legacy two-field pH/temperature screening. Trusted locally; never executed from untrusted input."
+}

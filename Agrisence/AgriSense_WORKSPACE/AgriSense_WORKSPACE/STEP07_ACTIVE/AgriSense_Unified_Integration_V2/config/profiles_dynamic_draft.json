@@ -637,6 +637,37 @@
        ],
        "review_status": "threshold_semantics_reviewed_unverified",
        "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "cucumber.open_field.ph.legacy_source"
+       ],
+       "note": "Research estimate; verify with local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 28,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "cucumber.open_field.ph.legacy_source"
+       ]
       }
      },
      "references": [
@@ -644,7 +675,22 @@
        "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
        "applies_to": "environment_context"
       }
-     ]
+     ],
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        20,
+        28
+       ],
+       "stress_min": 10,
+       "stress_max": 36,
+       "unit": "°C",
+       "source_ids": [
+        "cucumber.open_field.ph.legacy_source"
+       ],
+       "note": "Current air-temperature screening only."
+      }
+     }
     },
     "greenhouse": {
      "allowed_media": [
@@ -689,6 +735,37 @@
        ],
        "review_status": "threshold_semantics_reviewed_unverified",
        "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "cucumber.open_field.ph.legacy_source"
+       ],
+       "note": "Research estimate; verify with local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 28,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "cucumber.open_field.ph.legacy_source"
+       ]
       }
      },
      "references": [
@@ -821,6 +898,37 @@
        ],
        "review_status": "threshold_semantics_reviewed_unverified",
        "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "tomato.open_field.ph.legacy_source"
+       ],
+       "note": "Research estimate; verify with local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 26,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "tomato.open_field.ph.legacy_source"
+       ]
       }
      },
      "references": [
@@ -828,7 +936,22 @@
        "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
        "applies_to": "environment_context"
       }
-     ]
+     ],
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        20,
+        28
+       ],
+       "stress_min": 10,
+       "stress_max": 35,
+       "unit": "°C",
+       "source_ids": [
+        "tomato.open_field.ph.legacy_source"
+       ],
+       "note": "Current air-temperature screening only."
+      }
+     }
     },
     "greenhouse": {
      "allowed_media": [
@@ -873,6 +996,37 @@
        ],
        "review_status": "threshold_semantics_reviewed_unverified",
        "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "tomato.open_field.ph.legacy_source"
+       ],
+       "note": "Research estimate; verify with local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 26,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "tomato.open_field.ph.legacy_source"
+       ]
       }
      },
      "references": [

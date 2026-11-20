@@ -55,10 +55,22 @@ def test_each_of_ten_scenarios_runs_only_its_branches(environment,scenario,crop)
         assert 'rule2_team_crop_suitability' in data['executed_components']
         assert 'disease_model' in data['skipped_components']
         assert 'rule4_irrigation' in data['skipped_components']
-        assert data['weather_scored'] is False
+        # Weather is scored for open-field; advisory-only for greenhouse and not internal.
+        if data['environment'] == 'open_field':
+            assert data['weather_scored'] is True
+        else:
+            assert data['weather_scored'] is False
         ranks=data['pre_planting']['results']['rule2']['ranked_crops']
         if crop:assert len(ranks)==1 and ranks[0]['crop_id']==crop
-        else:assert {r['crop_id'] for r in ranks}=={'tomato','cucumber'}
+        else:
+            # Comprehensive Rule 2 ranks every enabled crop the environment supports.
+            import json as _json
+            from pathlib import Path as _Path
+            _profiles=_json.loads((_Path(__file__).resolve().parents[1]/'config'/'profiles_dynamic_draft.json').read_text())
+            _expected={cid for cid,c in _profiles['crops'].items()
+                       if c.get('metadata',{}).get('enabled',True) is True
+                       and environment in c.get('supported_environments',[])}
+            assert {r['crop_id'] for r in ranks}==_expected
 
 
 def test_preplanting_does_not_activate_climate_or_irrigation():
@@ -75,7 +87,8 @@ def test_open_field_rejects_greenhouse_payload():
 
 
 def test_unknown_crop_is_rejected_in_monitoring_not_mapped_to_tomato():
-    req={'environment':'open_field','scenario':'monitor_existing_crop','crop':'pepper'}
+    # Pepper is now a known catalog crop; use a genuinely unknown crop id.
+    req={'environment':'open_field','scenario':'monitor_existing_crop','crop':'not-a-real-crop'}
     assert client.post('/api/v1/workflow/evaluate',json=req).status_code==422
 
 

@@ -104,6 +104,10 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                    "measurement_methods":item.measurement_methods,
                    "weather":item.weather,
                    "greenhouse_observations": item.greenhouse_observations}
+        observations_stage = item.greenhouse_observations.get("stage") if isinstance(item.greenhouse_observations, dict) else None
+        observations_period = item.greenhouse_observations.get("period") if isinstance(item.greenhouse_observations, dict) else None
+        payload["stage"] = observations_stage
+        payload["period"] = observations_period
         output = evaluate_preplanting(payload)
         result["pre_planting"] = output
         result["executed_components"] = ["rule1_team_soil_analysis", "rule2_team_crop_suitability"]
@@ -114,10 +118,9 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             result["outdoor_weather_risk_screen"] = screen_outdoor_weather(item.weather, candidate_crops)
             result["combined_advisory_ranking"] = provisional_combined_ranking(
                 output["results"]["rule2"]["ranked_crops"], result["outdoor_weather_risk_screen"])
-            # The team's soil-only rank is preserved, not rebranded as an
-            # integrated soil+weather score. Adding unverified weather points
-            # would create false precision and unsafe planting clearance.
-            result["recommendation_limit"] = "Team Rule2 score is not a verified combined soil-and-weather suitability score"
+            # Qualitative stress-screening remains separate and unscientifically
+            # uncalibrated; it is NOT a certified soil+weather suitability score.
+            result["recommendation_limit"] = "Weather screening is qualitative and not a certified suitability score; Rule2's advisory score does not authorize planting"
         # There are no verified crop-specific outdoor weather criteria in the
         # supplied profiles. Do not treat a partial score as planting clearance.
         result["planting_clearance"] = {
@@ -126,7 +129,9 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             "reason": "Crop-specific weather/production thresholds are unverified or absent; ranking is advisory only.",
         }
         result["status"] = output["results"]["rule2"]["status"]
-        result["weather_scored"] = False
+        result["weather_scored"] = output.get("weather_scored", False)
+        result["actual_crop_recommendations"] = output.get("actual_crop_recommendations", [])
+        result["recommendation_policy"] = "Advisory ranked selection, not a planting permit; profiles are provisional and unverified."
         return result
 
     # Existing crop. In both environments, soil may be supplied from the
