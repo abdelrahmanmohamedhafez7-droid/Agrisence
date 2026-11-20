@@ -119,7 +119,13 @@ def validate_profiles(data: dict) -> dict:
                 "display_name is required")
         if not isinstance(meta.get("enabled", True), bool):
             err(base + ".metadata.enabled", "enabled_type", "enabled must be boolean")
-        if meta.get("data_status") in (None, "", "legacy_migrated_unverified"):
+        data_status_value = meta.get("data_status")
+        if not isinstance(data_status_value, str) or not data_status_value.strip():
+            warn(base + ".metadata.data_status", "unverified_crop",
+                 "Crop data is not marked as agronomically verified")
+        elif data_status_value.strip().lower() not in {"verified", "verified_local"}:
+            # Any data_status that does not explicitly declare local verification
+            # must surface as a warning, preventing silent production readiness.
             warn(base + ".metadata.data_status", "unverified_crop",
                  "Crop data is not marked as agronomically verified")
 

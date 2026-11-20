@@ -1,529 +1,3684 @@
 {
-  "schema_version": "2.0.0",
-  "schema_status": "draft_migration",
-  "_note": "Migrated from the existing profiles.json. Existing numeric values and source descriptions are preserved, not newly validated. All inherited thresholds remain provisional until independently verified. Rules must use this schema only after their loaders are migrated and validated.",
-  "settings": {
-    "rule3": {
-      "_note": "Provisional settings for rule 3, adjust per greenhouse.",
-      "day_start": 6,
-      "day_end": 18,
-      "ppfd_log": "24h",
-      "rh_vent_max_outside_warmer_c": 5,
-      "verified": false,
-      "light_conversion": {
-        "enabled": true,
-        "spectrum_profile": "daylight_sunlight",
-        "lux_to_ppfd_factor": 0.0185,
-        "status": "estimated",
-        "calibration_reference": null,
-        "note": "Approximate daylight conversion only. Spectrum, glazing, shade and sensor response affect the factor. Calibrate against a PAR meter before using as a verified agronomic measurement."
-      }
-    }
-  },
-  "reference_registry": {
-    "cucumber.open_field.ph.legacy_source": {
-      "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV296",
-      "year": "2023",
-      "section": "Table 1 and Table 6",
-      "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "CV296 supports target soil pH 6.0–6.5 and lists cucumber as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
-    },
-    "cucumber.open_field.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
-    },
-    "cucumber.greenhouse.ph.legacy_source": {
-      "description": "UF/IFAS CV268 / CV265",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV265",
-      "year": "n.d.",
-      "section": "Media Reaction, pH",
-      "method": "pH electrode or color-strip paper dipped into media solution",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
-    },
-    "cucumber.greenhouse.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
-    },
-    "tomato.open_field.ph.legacy_source": {
-      "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV296",
-      "year": "2023",
-      "section": "Table 1 and Table 6",
-      "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "CV296 supports target soil pH 6.0–6.5 and lists tomato as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
-    },
-    "tomato.open_field.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
-    },
-    "tomato.greenhouse.ph.legacy_source": {
-      "description": "UF/IFAS CV266 / CV265",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV265",
-      "year": "n.d.",
-      "section": "Media Reaction, pH",
-      "method": "pH electrode or color-strip paper dipped into media solution",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
-    },
-    "tomato.greenhouse.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
-      "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
-      "verified_by": null,
-      "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
-    }
-  },
-  "crops": {
-    "cucumber": {
-      "metadata": {
-        "id": "cucumber",
-        "display_name": "Cucumber",
-        "scientific_name": null,
-        "enabled": true,
-        "data_status": "legacy_migrated_unverified"
-      },
-      "supported_environments": [
-        "open_field",
-        "greenhouse"
-      ],
-      "environments": {
-        "open_field": {
-          "allowed_media": [
-            "mineral_soil"
-          ],
-          "measurements": {
-            "ph": {
-              "min": 6.0,
-              "max": 6.5,
-              "methods": [
-                "soil_water_1:2",
-                "saturated_paste",
-                "soil_water_1:1"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "range",
-              "reference_ids": [
-                "cucumber.open_field.ph.legacy_source"
-              ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
-            },
-            "ec": {
-              "max": 2.5,
-              "unit": "mS/cm",
-              "methods": [
-                "saturated_paste"
-              ],
-              "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
-              "media": [
-                "mineral_soil"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "maximum_threshold",
-              "reference_ids": [
-                "cucumber.open_field.ec.legacy_source"
-              ],
-              "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
-            }
-          },
-          "references": [
-            {
-              "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
-              "applies_to": "environment_context"
-            }
-          ]
-        },
-        "greenhouse": {
-          "allowed_media": [
-            "mineral_soil",
-            "peat",
-            "peat_perlite",
-            "perlite",
-            "coco",
-            "rockwool"
-          ],
-          "measurements": {
-            "ph": {
-              "min": 5.5,
-              "max": 6.5,
-              "methods": [
-                "soil_water_1:2",
-                "saturated_paste",
-                "substrate_pour_through"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "range",
-              "reference_ids": [
-                "cucumber.greenhouse.ph.legacy_source"
-              ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
-            },
-            "ec": {
-              "max": 2.5,
-              "unit": "mS/cm",
-              "methods": [
-                "saturated_paste"
-              ],
-              "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
-              "media": [
-                "mineral_soil"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "maximum_threshold",
-              "reference_ids": [
-                "cucumber.greenhouse.ec.legacy_source"
-              ],
-              "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
-            }
-          },
-          "references": [
-            {
-              "description": "UF/IFAS CV268 / CV265",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
-              "applies_to": "air_requirements"
-            }
-          ],
-          "environmental_requirements": {
-            "air": {
-              "vegetative": {
-                "day": {
-                  "t": [
-                    26.7,
-                    29.4
-                  ],
-                  "rh": [
-                    60,
-                    85
-                  ]
-                },
-                "night": {
-                  "t": [
-                    18.3,
-                    22.0
-                  ],
-                  "rh": [
-                    60,
-                    90
-                  ]
-                }
-              },
-              "fruiting": {
-                "day": {
-                  "t": [
-                    26.7,
-                    29.4
-                  ],
-                  "rh": [
-                    60,
-                    85
-                  ]
-                },
-                "night": {
-                  "t": [
-                    18.3,
-                    22.0
-                  ],
-                  "rh": [
-                    60,
-                    90
-                  ]
-                }
-              }
-            },
-            "co2_ppm": {
-              "min": 350,
-              "max": 1500
-            },
-            "dli_mol": {
-              "min": 15,
-              "max": 30,
-              "source": "MSU Extension (lighting vegetable crops): vine crops at least 15, preferably above 20 mol/m2/day; Cornell via Hort Americas: cucumber min 15, optimum 30. Northern-latitude sources: still provisional.",
-              "good_min": 20,
-              "good_max": 30
-            }
-          }
-        }
-      }
-    },
-    "tomato": {
-      "metadata": {
-        "id": "tomato",
-        "display_name": "Tomato",
-        "scientific_name": null,
-        "enabled": true,
-        "data_status": "legacy_migrated_unverified"
-      },
-      "supported_environments": [
-        "open_field",
-        "greenhouse"
-      ],
-      "environments": {
-        "open_field": {
-          "allowed_media": [
-            "mineral_soil"
-          ],
-          "measurements": {
-            "ph": {
-              "min": 6.0,
-              "max": 6.5,
-              "methods": [
-                "soil_water_1:2",
-                "saturated_paste",
-                "soil_water_1:1"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "range",
-              "reference_ids": [
-                "tomato.open_field.ph.legacy_source"
-              ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
-            },
-            "ec": {
-              "max": 2.5,
-              "unit": "mS/cm",
-              "methods": [
-                "saturated_paste"
-              ],
-              "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
-              "media": [
-                "mineral_soil"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "maximum_threshold",
-              "reference_ids": [
-                "tomato.open_field.ec.legacy_source"
-              ],
-              "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
-            }
-          },
-          "references": [
-            {
-              "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
-              "applies_to": "environment_context"
-            }
-          ]
-        },
-        "greenhouse": {
-          "allowed_media": [
-            "mineral_soil",
-            "peat",
-            "peat_perlite",
-            "perlite",
-            "coco",
-            "rockwool"
-          ],
-          "measurements": {
-            "ph": {
-              "min": 5.5,
-              "max": 6.5,
-              "methods": [
-                "soil_water_1:2",
-                "saturated_paste",
-                "substrate_pour_through"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "range",
-              "reference_ids": [
-                "tomato.greenhouse.ph.legacy_source"
-              ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
-            },
-            "ec": {
-              "max": 2.5,
-              "unit": "mS/cm",
-              "methods": [
-                "saturated_paste"
-              ],
-              "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
-              "media": [
-                "mineral_soil"
-              ],
-              "status": "provisional_unverified",
-              "interpretation": "maximum_threshold",
-              "reference_ids": [
-                "tomato.greenhouse.ec.legacy_source"
-              ],
-              "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
-            }
-          },
-          "references": [
-            {
-              "description": "UF/IFAS CV266 / CV265",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
-              "applies_to": "air_requirements"
-            }
-          ],
-          "environmental_requirements": {
-            "air": {
-              "vegetative": {
-                "day": {
-                  "t": [
-                    26.7,
-                    29.4
-                  ],
-                  "rh": [
-                    60,
-                    80
-                  ]
-                },
-                "night": {
-                  "t": [
-                    16.7,
-                    22.2
-                  ],
-                  "rh": [
-                    60,
-                    85
-                  ]
-                }
-              },
-              "fruiting": {
-                "day": {
-                  "t": [
-                    26.7,
-                    29.4
-                  ],
-                  "rh": [
-                    60,
-                    80
-                  ]
-                },
-                "night": {
-                  "t": [
-                    16.7,
-                    22.2
-                  ],
-                  "rh": [
-                    60,
-                    85
-                  ]
-                }
-              }
-            },
-            "co2_ppm": {
-              "min": 350,
-              "max": 1500
-            },
-            "dli_mol": {
-              "min": 10,
-              "max": 30,
-              "good_min": 14,
-              "good_max": 20,
-              "high_quality_min": 22,
-              "source": "Purdue HO-238-W Table 2 (Lycopersicon): 10-12 minimum acceptable, 14-20 good, 22+ high quality"
-            }
-          }
-        }
-      }
-    }
-  },
-  "irrigation": {
-    "threshold_profiles": {
-      "_note": "VWC thresholds must be calibrated per medium and measurement method. If empty, the rule refuses to decide. Add a block per medium (e.g., 'mineral_soil', 'coco', 'rockwool') as needed.",
-      "example_peat_perlite": {
-        "start": 35,
-        "stop": 55,
-        "target": 45,
-        "unit": "%VWC",
-        "method": "capacitive_calibrated",
-        "verified": false,
-        "media": "peat_perlite"
-      }
-    }
-  },
-  "extension_contract": {
-    "add_crop": "Add a new key under crops with metadata, supported_environments, and environment blocks. No crop-specific branches should be added to rule code.",
-    "add_environment": "Add an environment key and include only the requirement groups supported by that crop/environment.",
-    "missing_requirement_policy": "A Rule must return insufficient_data for a required criterion that has no applicable, validated profile; it must not infer or borrow thresholds from another crop, environment, medium, or measurement method.",
-    "verification_policy": "A criterion can be used for an authoritative decision only when its own status is verified and its method, unit, medium, and reference are applicable.",
-    "optional_fields": [
-      "scientific_name",
-      "environmental_requirements",
-      "co2_ppm",
-      "dli_mol",
-      "air"
-    ]
+ "schema_version": "2.0.0",
+ "schema_status": "research_supported_draft",
+ "_note": "Crop catalog v2 (2026-11-20): existing tomato/cucumber measurements preserved; extended metadata and new weather/soil criteria added; fruit and field-crop profiles inserted from published research summaries. All criteria are research estimates, not agronomically verified.",
+ "settings": {
+  "rule3": {
+   "_note": "Provisional settings for rule 3, adjust per greenhouse.",
+   "day_start": 6,
+   "day_end": 18,
+   "ppfd_log": "24h",
+   "rh_vent_max_outside_warmer_c": 5,
+   "verified": false,
+   "light_conversion": {
+    "enabled": true,
+    "spectrum_profile": "daylight_sunlight",
+    "lux_to_ppfd_factor": 0.0185,
+    "status": "estimated",
+    "calibration_reference": null,
+    "note": "Approximate daylight conversion only. Spectrum, glazing, shade and sensor response affect the factor. Calibrate against a PAR meter before using as a verified agronomic measurement."
+   }
   }
+ },
+ "reference_registry": {
+  "cucumber.open_field.ph.legacy_source": {
+   "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
+   "publisher": "UF/IFAS Extension",
+   "url": "https://ask.ifas.ufl.edu/publication/CV296",
+   "year": "2023",
+   "section": "Table 1 and Table 6",
+   "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "CV296 supports target soil pH 6.0–6.5 and lists cucumber as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
+  },
+  "cucumber.open_field.ec.legacy_source": {
+   "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+   "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+   "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+   "year": "1998",
+   "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+   "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+  },
+  "cucumber.greenhouse.ph.legacy_source": {
+   "description": "UF/IFAS CV268 / CV265",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
+   "publisher": "UF/IFAS Extension",
+   "url": "https://ask.ifas.ufl.edu/publication/CV265",
+   "year": "n.d.",
+   "section": "Media Reaction, pH",
+   "method": "pH electrode or color-strip paper dipped into media solution",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
+  },
+  "cucumber.greenhouse.ec.legacy_source": {
+   "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+   "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+   "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+   "year": "1998",
+   "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+   "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+  },
+  "tomato.open_field.ph.legacy_source": {
+   "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
+   "publisher": "UF/IFAS Extension",
+   "url": "https://ask.ifas.ufl.edu/publication/CV296",
+   "year": "2023",
+   "section": "Table 1 and Table 6",
+   "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "CV296 supports target soil pH 6.0–6.5 and lists tomato as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
+  },
+  "tomato.open_field.ec.legacy_source": {
+   "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+   "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+   "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+   "year": "1998",
+   "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+   "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+  },
+  "tomato.greenhouse.ph.legacy_source": {
+   "description": "UF/IFAS CV266 / CV265",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
+   "publisher": "UF/IFAS Extension",
+   "url": "https://ask.ifas.ufl.edu/publication/CV265",
+   "year": "n.d.",
+   "section": "Media Reaction, pH",
+   "method": "pH electrode or color-strip paper dipped into media solution",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
+  },
+  "tomato.greenhouse.ec.legacy_source": {
+   "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+   "source_type": "legacy_profile_text",
+   "verified": false,
+   "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+   "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+   "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+   "year": "1998",
+   "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+   "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+  },
+  "wheat.ref0": {
+   "description": "Research summary: Wheat - optimal growing conditions. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Wheat - optimal growing conditions",
+   "publisher": "Extension / published reference",
+   "url": "https://agriculture.institute/agriculture-fundamentals/optimal-conditions-wheat-cultivation/",
+   "year": "2026",
+   "section": "soil pH / temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "wheat.ref1": {
+   "description": "Research summary: Planting time appointments of wheat and maize in Egypt. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Planting time appointments of wheat and maize in Egypt",
+   "publisher": "Extension / published reference",
+   "url": "https://www.academia.edu/37987712/PLANTING_TIME_APPOINTMENTS_OF_WHEAT_AND_MAIZE_IN_EGYPT",
+   "year": "2026",
+   "section": "temperature limits and planting period",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "maize.ref0": {
+   "description": "Research summary: Growing maize - nutrition advice. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Growing maize - nutrition advice",
+   "publisher": "Extension / published reference",
+   "url": "https://icl-growingsolutions.com/agriculture/crops/maize/",
+   "year": "2026",
+   "section": "climate and soil requirements",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "maize.ref1": {
+   "description": "Research summary: Planting time appointments of wheat and maize in Egypt. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Planting time appointments of wheat and maize in Egypt",
+   "publisher": "Extension / published reference",
+   "url": "https://www.academia.edu/37987712/PLANTING_TIME_APPOINTMENTS_OF_WHEAT_AND_MAIZE_IN_EGYPT",
+   "year": "2026",
+   "section": "temperature limits and planting period",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "potato.ref0": {
+   "description": "Research summary: Soil pH for growing crops. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for growing crops",
+   "publisher": "Extension / published reference",
+   "url": "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/",
+   "year": "2026",
+   "section": "required pH range",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "potato.ref1": {
+   "description": "Research summary: Vegetable seed germination soil temperatures. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Vegetable seed germination soil temperatures",
+   "publisher": "Extension / published reference",
+   "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+   "year": "2026",
+   "section": "germination soil temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "pepper.ref0": {
+   "description": "Research summary: Soil pH for optimal vegetable growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for optimal vegetable growth",
+   "publisher": "Extension / published reference",
+   "url": "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+   "year": "2026",
+   "section": "pH ranges",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "pepper.ref1": {
+   "description": "Research summary: Vegetable seed germination soil temperatures. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Vegetable seed germination soil temperatures",
+   "publisher": "Extension / published reference",
+   "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+   "year": "2026",
+   "section": "germination soil temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "eggplant.ref0": {
+   "description": "Research summary: Vegetables for acidic soil. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Vegetables for acidic soil",
+   "publisher": "Extension / published reference",
+   "url": "https://greenupside.com/vegetables-for-acidic-soil-10-vegetables-for-soil-with-low-ph/",
+   "year": "2026",
+   "section": "pH and germination temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "eggplant.ref1": {
+   "description": "Research summary: Soil pH for growing crops. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for growing crops",
+   "publisher": "Extension / published reference",
+   "url": "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/",
+   "year": "2026",
+   "section": "required pH range",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "lettuce.ref0": {
+   "description": "Research summary: Soil pH for optimal vegetable growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for optimal vegetable growth",
+   "publisher": "Extension / published reference",
+   "url": "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+   "year": "2026",
+   "section": "pH ranges",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "lettuce.ref1": {
+   "description": "Research summary: Vegetable seed germination soil temperatures. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Vegetable seed germination soil temperatures",
+   "publisher": "Extension / published reference",
+   "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+   "year": "2026",
+   "section": "germination soil temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "onion.ref0": {
+   "description": "Research summary: When to plant onion in Egypt. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "When to plant onion in Egypt",
+   "publisher": "Extension / published reference",
+   "url": "https://divisi.africa/when-to-plant/onion/egypt/",
+   "year": "2026",
+   "section": "soil and planting window",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "onion.ref1": {
+   "description": "Research summary: Soil pH for optimal vegetable growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for optimal vegetable growth",
+   "publisher": "Extension / published reference",
+   "url": "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+   "year": "2026",
+   "section": "pH ranges",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "faba_bean.ref0": {
+   "description": "Research summary: Soil pH for optimal vegetable growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for optimal vegetable growth",
+   "publisher": "Extension / published reference",
+   "url": "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+   "year": "2026",
+   "section": "pH ranges",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "faba_bean.ref1": {
+   "description": "Research summary: BRICS Agriculture Report - Egypt. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "BRICS Agriculture Report - Egypt",
+   "publisher": "Extension / published reference",
+   "url": "https://www.fao.org/3/a-ca889e.pdf",
+   "year": "2026",
+   "section": "Egyptian crop climate",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "strawberry.ref0": {
+   "description": "Research summary: Strawberry under protected agriculture (PHYTON). See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Strawberry under protected agriculture (PHYTON)",
+   "publisher": "Extension / published reference",
+   "url": "https://www.techscience.com/phyton/v95n5/67468/html",
+   "year": "2026",
+   "section": "pH and temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "strawberry.ref1": {
+   "description": "Research summary: Effect of soil pH and EC on fruit growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Effect of soil pH and EC on fruit growth",
+   "publisher": "Extension / published reference",
+   "url": "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf",
+   "year": "2026",
+   "section": "pH and EC",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "melon.ref0": {
+   "description": "Research summary: Watermelon agronomy - FAO. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Watermelon agronomy - FAO",
+   "publisher": "Extension / published reference",
+   "url": "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+   "year": "2026",
+   "section": "germination and soil temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "melon.ref1": {
+   "description": "Research summary: Soil pH for optimal vegetable growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Soil pH for optimal vegetable growth",
+   "publisher": "Extension / published reference",
+   "url": "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+   "year": "2026",
+   "section": "pH ranges",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "watermelon.ref0": {
+   "description": "Research summary: Watermelon agronomy - FAO. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Watermelon agronomy - FAO",
+   "publisher": "Extension / published reference",
+   "url": "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+   "year": "2026",
+   "section": "germination and soil temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "watermelon.ref1": {
+   "description": "Research summary: Effect of soil pH and EC on fruit growth. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Effect of soil pH and EC on fruit growth",
+   "publisher": "Extension / published reference",
+   "url": "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf",
+   "year": "2026",
+   "section": "pH and EC",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "grapes.ref0": {
+   "description": "Research summary: Package of practices for fruit cultivation - PAU. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Package of practices for fruit cultivation - PAU",
+   "publisher": "Extension / published reference",
+   "url": "https://pau.edu/content/ccil/pf/pp_fruits.pdf",
+   "year": "2026",
+   "section": "soil and EC limits",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "grapes.ref1": {
+   "description": "Research summary: Effect of soil pH and EC on major fruit crops. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Effect of soil pH and EC on major fruit crops",
+   "publisher": "Extension / published reference",
+   "url": "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf",
+   "year": "2026",
+   "section": "pH and EC",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "citrus.ref0": {
+   "description": "Research summary: Ecological requirements for growing citrus. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Ecological requirements for growing citrus",
+   "publisher": "Extension / published reference",
+   "url": "https://seedfarm.co.ke/2024/07/19/ecological-requirements-for-growing-citruses/",
+   "year": "2026",
+   "section": "climate and soil",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "citrus.ref1": {
+   "description": "Research summary: Package of practices for fruit cultivation - PAU. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Package of practices for fruit cultivation - PAU",
+   "publisher": "Extension / published reference",
+   "url": "https://pau.edu/content/ccil/pf/pp_fruits.pdf",
+   "year": "2026",
+   "section": "soil and EC limits",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "mango.ref0": {
+   "description": "Research summary: Egyptian mango industry. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Egyptian mango industry",
+   "publisher": "Extension / published reference",
+   "url": "http://www.quisqualis.com/egyptmanknight.html",
+   "year": "2026",
+   "section": "Egyptian soil and orchard conditions",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "mango.ref1": {
+   "description": "Research summary: Effect of soil pH and EC on major fruit crops. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Effect of soil pH and EC on major fruit crops",
+   "publisher": "Extension / published reference",
+   "url": "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf",
+   "year": "2026",
+   "section": "pH and EC",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "guava.ref0": {
+   "description": "Research summary: Cultivation of guava - Dr. P.K. Yadav. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Cultivation of guava - Dr. P.K. Yadav",
+   "publisher": "Extension / published reference",
+   "url": "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
+   "year": "2026",
+   "section": "soil and temperature",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "guava.ref1": {
+   "description": "Research summary: Effect of soil pH and EC on major fruit crops. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Effect of soil pH and EC on major fruit crops",
+   "publisher": "Extension / published reference",
+   "url": "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf",
+   "year": "2026",
+   "section": "pH and EC",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "date_palm.ref0": {
+   "description": "Research summary: Land suitability for date palm, Eastern Nile Delta, Egypt. See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Land suitability for date palm, Eastern Nile Delta, Egypt",
+   "publisher": "Extension / published reference",
+   "url": "https://www.academia.edu/82301693/Land_Suitability_Assessment_for_Date_Palm_Cultivation_in_the_Eastern_Nile_Delta_Egypt_Using_an_Automated_Land_Evaluation_System_",
+   "year": "2026",
+   "section": "climate and soil limits",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  },
+  "date_palm.ref1": {
+   "description": "Research summary: Date palm - growth requirements and propagation (FAO 156). See URL for full source.",
+   "source_type": "extension_research_summary",
+   "verified": false,
+   "title": "Date palm - growth requirements and propagation (FAO 156)",
+   "publisher": "Extension / published reference",
+   "url": "https://www.cabidigitallibrary.org/doi/10.1079/9781800620209.0005",
+   "year": "2026",
+   "section": "climatic requirements",
+   "method": "research summary (see source URL for details)",
+   "verified_by": null,
+   "verified_at": null,
+   "review_note": "Research-backed estimate; confirm locally with soil lab and agronomist before agronomic approval."
+  }
+ },
+ "crops": {
+  "cucumber": {
+   "metadata": {
+    "id": "cucumber",
+    "display_name": "Cucumber",
+    "scientific_name": "Cucumis sativus",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "year-round"
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 6.5,
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "range",
+       "reference_ids": [
+        "cucumber.open_field.ph.legacy_source"
+       ],
+       "review_status": "needs_method_specific_validation",
+       "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "methods": [
+        "saturated_paste"
+       ],
+       "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
+       "media": [
+        "mineral_soil"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "maximum_threshold",
+       "reference_ids": [
+        "cucumber.open_field.ec.legacy_source"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified",
+       "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      }
+     },
+     "references": [
+      {
+       "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "peat",
+      "peat_perlite",
+      "perlite",
+      "coco",
+      "rockwool"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.5,
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "range",
+       "reference_ids": [
+        "cucumber.greenhouse.ph.legacy_source"
+       ],
+       "review_status": "needs_method_specific_validation",
+       "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "methods": [
+        "saturated_paste"
+       ],
+       "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
+       "media": [
+        "mineral_soil"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "maximum_threshold",
+       "reference_ids": [
+        "cucumber.greenhouse.ec.legacy_source"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified",
+       "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      }
+     },
+     "references": [
+      {
+       "description": "UF/IFAS CV268 / CV265",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
+       "applies_to": "air_requirements"
+      }
+     ],
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          26.7,
+          29.4
+         ],
+         "rh": [
+          60,
+          85
+         ]
+        },
+        "night": {
+         "t": [
+          18.3,
+          22.0
+         ],
+         "rh": [
+          60,
+          90
+         ]
+        }
+       },
+       "fruiting": {
+        "day": {
+         "t": [
+          26.7,
+          29.4
+         ],
+         "rh": [
+          60,
+          85
+         ]
+        },
+        "night": {
+         "t": [
+          18.3,
+          22.0
+         ],
+         "rh": [
+          60,
+          90
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1500
+      },
+      "dli_mol": {
+       "min": 15,
+       "max": 30,
+       "source": "MSU Extension (lighting vegetable crops): vine crops at least 15, preferably above 20 mol/m2/day; Cornell via Hort Americas: cucumber min 15, optimum 30. Northern-latitude sources: still provisional.",
+       "good_min": 20,
+       "good_max": 30
+      }
+     }
+    }
+   }
+  },
+  "tomato": {
+   "metadata": {
+    "id": "tomato",
+    "display_name": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "year-round"
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 6.5,
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "range",
+       "reference_ids": [
+        "tomato.open_field.ph.legacy_source"
+       ],
+       "review_status": "needs_method_specific_validation",
+       "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "methods": [
+        "saturated_paste"
+       ],
+       "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
+       "media": [
+        "mineral_soil"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "maximum_threshold",
+       "reference_ids": [
+        "tomato.open_field.ec.legacy_source"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified",
+       "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      }
+     },
+     "references": [
+      {
+       "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "peat",
+      "peat_perlite",
+      "perlite",
+      "coco",
+      "rockwool"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.5,
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "range",
+       "reference_ids": [
+        "tomato.greenhouse.ph.legacy_source"
+       ],
+       "review_status": "needs_method_specific_validation",
+       "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "methods": [
+        "saturated_paste"
+       ],
+       "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
+       "media": [
+        "mineral_soil"
+       ],
+       "status": "provisional_unverified",
+       "interpretation": "maximum_threshold",
+       "reference_ids": [
+        "tomato.greenhouse.ec.legacy_source"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified",
+       "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+      }
+     },
+     "references": [
+      {
+       "description": "UF/IFAS CV266 / CV265",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
+       "applies_to": "air_requirements"
+      }
+     ],
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          26.7,
+          29.4
+         ],
+         "rh": [
+          60,
+          80
+         ]
+        },
+        "night": {
+         "t": [
+          16.7,
+          22.2
+         ],
+         "rh": [
+          60,
+          85
+         ]
+        }
+       },
+       "fruiting": {
+        "day": {
+         "t": [
+          26.7,
+          29.4
+         ],
+         "rh": [
+          60,
+          80
+         ]
+        },
+        "night": {
+         "t": [
+          16.7,
+          22.2
+         ],
+         "rh": [
+          60,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1500
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 30,
+       "good_min": 14,
+       "good_max": 20,
+       "high_quality_min": 22,
+       "source": "Purdue HO-238-W Table 2 (Lycopersicon): 10-12 minimum acceptable, 14-20 good, 22+ high quality"
+      }
+     }
+    }
+   }
+  },
+  "wheat": {
+   "metadata": {
+    "id": "wheat",
+    "display_name": "Wheat",
+    "scientific_name": "Triticum aestivum",
+    "category": "grain",
+    "lifecycle": "annual",
+    "planting_season": "winter (Nov–Apr, Egypt)",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://agriculture.institute/agriculture-fundamentals/optimal-conditions-wheat-cultivation/",
+     "https://www.academia.edu/37987712/PLANTING_TIME_APPOINTMENTS_OF_WHEAT_AND_MAIZE_IN_EGYPT"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "wheat.ref0",
+        "wheat.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "wheat.ref0",
+        "wheat.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "wheat.ref0",
+        "wheat.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 25,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "wheat.ref0",
+        "wheat.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        15,
+        25
+       ],
+       "stress_min": 5,
+       "stress_max": 30,
+       "unit": "°C",
+       "source_ids": [
+        "wheat.ref0",
+        "wheat.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Wheat - optimal growing conditions",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Planting time appointments of wheat and maize in Egypt",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "maize": {
+   "metadata": {
+    "id": "maize",
+    "display_name": "Maize",
+    "scientific_name": "Zea mays",
+    "category": "grain",
+    "lifecycle": "annual",
+    "planting_season": "summer (Apr–Jul, Egypt)",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://icl-growingsolutions.com/agriculture/crops/maize/",
+     "https://www.academia.edu/37987712/PLANTING_TIME_APPOINTMENTS_OF_WHEAT_AND_MAIZE_IN_EGYPT"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 6.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "maize.ref0",
+        "maize.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "maize.ref0",
+        "maize.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 45,
+       "max": 60,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "maize.ref0",
+        "maize.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "maize.ref0",
+        "maize.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        28
+       ],
+       "stress_min": 12,
+       "stress_max": 35,
+       "unit": "°C",
+       "source_ids": [
+        "maize.ref0",
+        "maize.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Growing maize - nutrition advice",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Planting time appointments of wheat and maize in Egypt",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "potato": {
+   "metadata": {
+    "id": "potato",
+    "display_name": "Potato",
+    "scientific_name": "Solanum tuberosum",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "winter (Oct–Dec, Egypt)",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/",
+     "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 4.8,
+       "max": 6.0,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "potato.ref0",
+        "potato.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.0,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "potato.ref0",
+        "potato.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "potato.ref0",
+        "potato.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 20,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "potato.ref0",
+        "potato.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        15,
+        22
+       ],
+       "stress_min": 8,
+       "stress_max": 30,
+       "unit": "°C",
+       "source_ids": [
+        "potato.ref0",
+        "potato.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Soil pH for growing crops",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Vegetable seed germination soil temperatures",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "pepper": {
+   "metadata": {
+    "id": "pepper",
+    "display_name": "Pepper",
+    "scientific_name": "Capsicum annuum",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "year-round",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+     "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 6.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        28
+       ],
+       "stress_min": 10,
+       "stress_max": 35,
+       "unit": "°C",
+       "source_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Vegetable seed germination soil temperatures",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 6.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "pepper.ref0",
+        "pepper.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          24,
+          29
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          17,
+          22
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1500
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 30
+      }
+     },
+     "references": [
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Vegetable seed germination soil temperatures",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "eggplant": {
+   "metadata": {
+    "id": "eggplant",
+    "display_name": "Eggplant",
+    "scientific_name": "Solanum melongena",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "year-round",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://greenupside.com/vegetables-for-acidic-soil-10-vegetables-for-soil-with-low-ph/",
+     "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.8,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 20,
+       "max": 32,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        20,
+        32
+       ],
+       "stress_min": 10,
+       "stress_max": 37,
+       "unit": "°C",
+       "source_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Vegetables for acidic soil",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Soil pH for growing crops",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.8,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 20,
+       "max": 32,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "eggplant.ref0",
+        "eggplant.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          24,
+          30
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          18,
+          24
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1500
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 30
+      }
+     },
+     "references": [
+      {
+       "description": "Vegetables for acidic soil",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Soil pH for growing crops",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "lettuce": {
+   "metadata": {
+    "id": "lettuce",
+    "display_name": "Lettuce",
+    "scientific_name": "Lactuca sativa",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "winter / cool season",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+     "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.0,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 40,
+       "max": 60,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 22,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        15,
+        22
+       ],
+       "stress_min": 5,
+       "stress_max": 30,
+       "unit": "°C",
+       "source_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Vegetable seed germination soil temperatures",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat_perlite",
+      "peat"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.0,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 40,
+       "max": 60,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 22,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "lettuce.ref0",
+        "lettuce.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          17,
+          22
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          13,
+          17
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1000
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 25
+      }
+     },
+     "references": [
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Vegetable seed germination soil temperatures",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "onion": {
+   "metadata": {
+    "id": "onion",
+    "display_name": "Onion",
+    "scientific_name": "Allium cepa",
+    "category": "vegetable",
+    "lifecycle": "annual",
+    "planting_season": "winter / dry season",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://divisi.africa/when-to-plant/onion/egypt/",
+     "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.0,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.0,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 25,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        15,
+        25
+       ],
+       "stress_min": 5,
+       "stress_max": 35,
+       "unit": "°C",
+       "source_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "When to plant onion in Egypt",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat",
+      "peat_perlite"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.0,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 2.0,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 25,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "onion.ref0",
+        "onion.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          18,
+          24
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          12,
+          17
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1200
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 25
+      }
+     },
+     "references": [
+      {
+       "description": "When to plant onion in Egypt",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "faba_bean": {
+   "metadata": {
+    "id": "faba_bean",
+    "display_name": "Faba Bean",
+    "scientific_name": "Vicia faba",
+    "category": "legume",
+    "lifecycle": "annual",
+    "planting_season": "winter (Nov–Apr, Egypt)",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+     "https://www.fao.org/3/a-ca889e.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "faba_bean.ref0",
+        "faba_bean.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "faba_bean.ref0",
+        "faba_bean.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "faba_bean.ref0",
+        "faba_bean.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 25,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "faba_bean.ref0",
+        "faba_bean.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        15,
+        25
+       ],
+       "stress_min": 5,
+       "stress_max": 35,
+       "unit": "°C",
+       "source_ids": [
+        "faba_bean.ref0",
+        "faba_bean.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "BRICS Agriculture Report - Egypt",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "strawberry": {
+   "metadata": {
+    "id": "strawberry",
+    "display_name": "Strawberry",
+    "scientific_name": "Fragaria × ananassa",
+    "category": "fruit",
+    "lifecycle": "perennial",
+    "planting_season": "winter / year-round",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://www.techscience.com/phyton/v95n5/67468/html",
+     "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 24,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        25
+       ],
+       "stress_min": 8,
+       "stress_max": 30,
+       "unit": "°C",
+       "source_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Strawberry under protected agriculture (PHYTON)",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on fruit growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat_perlite",
+      "peat"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 15,
+       "max": 24,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "strawberry.ref0",
+        "strawberry.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          20,
+          25
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          13,
+          18
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1000
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 25
+      }
+     },
+     "references": [
+      {
+       "description": "Strawberry under protected agriculture (PHYTON)",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on fruit growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "melon": {
+   "metadata": {
+    "id": "melon",
+    "display_name": "Melon",
+    "scientific_name": "Cucumis melo",
+    "category": "fruit",
+    "lifecycle": "annual",
+    "planting_season": "summer",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+     "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.8,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        32
+       ],
+       "stress_min": 10,
+       "stress_max": 38,
+       "unit": "°C",
+       "source_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Watermelon agronomy - FAO",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat_perlite"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.8,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "melon.ref0",
+        "melon.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          24,
+          30
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          18,
+          24
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1400
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 30
+      }
+     },
+     "references": [
+      {
+       "description": "Watermelon agronomy - FAO",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Soil pH for optimal vegetable growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "watermelon": {
+   "metadata": {
+    "id": "watermelon",
+    "display_name": "Watermelon",
+    "scientific_name": "Citrullus lanatus",
+    "category": "fruit",
+    "lifecycle": "annual",
+    "planting_season": "summer",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+     "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field",
+    "greenhouse"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.8,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 32,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        32
+       ],
+       "stress_min": 10,
+       "stress_max": 38,
+       "unit": "°C",
+       "source_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Watermelon agronomy - FAO",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on fruit growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    },
+    "greenhouse": {
+     "allowed_media": [
+      "mineral_soil",
+      "coco",
+      "peat_perlite"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 6.8,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "review_status": "needs_method_specific_validation"
+      },
+      "ec": {
+       "max": 2.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste",
+        "substrate_pour_through"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 35,
+       "max": 50,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 32,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "watermelon.ref0",
+        "watermelon.ref1"
+       ]
+      }
+     },
+     "environmental_requirements": {
+      "air": {
+       "vegetative": {
+        "day": {
+         "t": [
+          24,
+          32
+         ],
+         "rh": [
+          45,
+          75
+         ]
+        },
+        "night": {
+         "t": [
+          18,
+          24
+         ],
+         "rh": [
+          50,
+          85
+         ]
+        }
+       }
+      },
+      "co2_ppm": {
+       "min": 350,
+       "max": 1400
+      },
+      "dli_mol": {
+       "min": 10,
+       "max": 30
+      }
+     },
+     "references": [
+      {
+       "description": "Watermelon agronomy - FAO",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on fruit growth",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "grapes": {
+   "metadata": {
+    "id": "grapes",
+    "display_name": "Grapes",
+    "scientific_name": "Vitis vinifera",
+    "category": "fruit",
+    "lifecycle": "perennial",
+    "planting_season": "autumn / spring harvest",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://pau.edu/content/ccil/pf/pp_fruits.pdf",
+     "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "grapes.ref0",
+        "grapes.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.0,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "grapes.ref0",
+        "grapes.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "grapes.ref0",
+        "grapes.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "grapes.ref0",
+        "grapes.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        30
+       ],
+       "stress_min": 5,
+       "stress_max": 38,
+       "unit": "°C",
+       "source_ids": [
+        "grapes.ref0",
+        "grapes.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Package of practices for fruit cultivation - PAU",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on major fruit crops",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "citrus": {
+   "metadata": {
+    "id": "citrus",
+    "display_name": "Citrus (Orange)",
+    "scientific_name": "Citrus sinensis",
+    "category": "fruit",
+    "lifecycle": "perennial",
+    "planting_season": "spring / autumn harvest",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://seedfarm.co.ke/2024/07/19/ecological-requirements-for-growing-citruses/",
+     "https://pau.edu/content/ccil/pf/pp_fruits.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 7.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "citrus.ref0",
+        "citrus.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "citrus.ref0",
+        "citrus.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "citrus.ref0",
+        "citrus.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "citrus.ref0",
+        "citrus.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        32
+       ],
+       "stress_min": 10,
+       "stress_max": 38,
+       "unit": "°C",
+       "source_ids": [
+        "citrus.ref0",
+        "citrus.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Ecological requirements for growing citrus",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Package of practices for fruit cultivation - PAU",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "mango": {
+   "metadata": {
+    "id": "mango",
+    "display_name": "Mango",
+    "scientific_name": "Mangifera indica",
+    "category": "fruit",
+    "lifecycle": "perennial",
+    "planting_season": "summer / autumn harvest",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "http://www.quisqualis.com/egyptmanknight.html",
+     "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 7.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "mango.ref0",
+        "mango.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.0,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "mango.ref0",
+        "mango.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 30,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "mango.ref0",
+        "mango.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 30,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "mango.ref0",
+        "mango.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        32
+       ],
+       "stress_min": 5,
+       "stress_max": 40,
+       "unit": "°C",
+       "source_ids": [
+        "mango.ref0",
+        "mango.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Egyptian mango industry",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on major fruit crops",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "guava": {
+   "metadata": {
+    "id": "guava",
+    "display_name": "Guava",
+    "scientific_name": "Psidium guajava",
+    "category": "fruit",
+    "lifecycle": "perennial",
+    "planting_season": "summer / autumn harvest",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
+     "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 6.0,
+       "max": 8.0,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "guava.ref0",
+        "guava.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "guava.ref0",
+        "guava.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 25,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "guava.ref0",
+        "guava.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 18,
+       "max": 32,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "guava.ref0",
+        "guava.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        18,
+        35
+       ],
+       "stress_min": 5,
+       "stress_max": 46,
+       "unit": "°C",
+       "source_ids": [
+        "guava.ref0",
+        "guava.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Cultivation of guava - Dr. P.K. Yadav",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Effect of soil pH and EC on major fruit crops",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  },
+  "date_palm": {
+   "metadata": {
+    "id": "date_palm",
+    "display_name": "Date Palm",
+    "scientific_name": "Phoenix dactylifera",
+    "category": "fruit",
+    "lifecycle": "perennial",
+    "planting_season": "autumn / winter harvest",
+    "enabled": true,
+    "data_status": "research_supported_unverified",
+    "source_urls": [
+     "https://www.academia.edu/82301693/Land_Suitability_Assessment_for_Date_Palm_Cultivation_in_the_Eastern_Nile_Delta_Egypt_Using_an_Automated_Land_Evaluation_System_",
+     "https://www.cabidigitallibrary.org/doi/10.1079/9781800620209.0005"
+    ]
+   },
+   "supported_environments": [
+    "open_field"
+   ],
+   "environments": {
+    "open_field": {
+     "allowed_media": [
+      "mineral_soil"
+     ],
+     "measurements": {
+      "ph": {
+       "min": 5.5,
+       "max": 8.5,
+       "interpretation": "range",
+       "methods": [
+        "soil_water_1:2",
+        "saturated_paste",
+        "soil_water_1:1"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "date_palm.ref0",
+        "date_palm.ref1"
+       ],
+       "review_status": "needs_local_lab_validation"
+      },
+      "ec": {
+       "max": 1.5,
+       "unit": "mS/cm",
+       "interpretation": "maximum_threshold",
+       "methods": [
+        "saturated_paste"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "date_palm.ref0",
+        "date_palm.ref1"
+       ],
+       "review_status": "threshold_semantics_reviewed_unverified"
+      },
+      "soil_moisture": {
+       "min": 25,
+       "max": 45,
+       "interpretation": "range",
+       "unit": "%VWC",
+       "methods": [
+        "capacitance_generic",
+        "capacitance_calibrated",
+        "gravimetric",
+        "tensiometer"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "date_palm.ref0",
+        "date_palm.ref1"
+       ],
+       "note": "Moisture target is a research estimate; verify against local field capacity."
+      },
+      "soil_temperature": {
+       "min": 22,
+       "max": 38,
+       "interpretation": "range",
+       "unit": "°C",
+       "methods": [
+        "thermistor",
+        "device_temp"
+       ],
+       "status": "provisional_unverified",
+       "reference_ids": [
+        "date_palm.ref0",
+        "date_palm.ref1"
+       ]
+      }
+     },
+     "weather": {
+      "temperature_c": {
+       "optimal": [
+        21,
+        40
+       ],
+       "stress_min": 7,
+       "stress_max": 45,
+       "unit": "°C",
+       "source_ids": [
+        "date_palm.ref0",
+        "date_palm.ref1"
+       ],
+       "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+      }
+     },
+     "references": [
+      {
+       "description": "Land suitability for date palm, Eastern Nile Delta, Egypt",
+       "applies_to": "environment_context"
+      },
+      {
+       "description": "Date palm - growth requirements and propagation (FAO 156)",
+       "applies_to": "environment_context"
+      }
+     ]
+    }
+   }
+  }
+ },
+ "irrigation": {
+  "threshold_profiles": {
+   "_note": "VWC thresholds must be calibrated per medium and measurement method. If empty, the rule refuses to decide. Add a block per medium (e.g., 'mineral_soil', 'coco', 'rockwool') as needed.",
+   "example_peat_perlite": {
+    "start": 35,
+    "stop": 55,
+    "target": 45,
+    "unit": "%VWC",
+    "method": "capacitive_calibrated",
+    "verified": false,
+    "media": "peat_perlite"
+   }
+  }
+ },
+ "extension_contract": {
+  "add_crop": "Add a new key under crops with metadata, supported_environments, and environment blocks. No crop-specific branches should be added to rule code.",
+  "add_environment": "Add an environment key and include only the requirement groups supported by that crop/environment.",
+  "missing_requirement_policy": "A Rule must return insufficient_data for a required criterion that has no applicable, validated profile; it must not infer or borrow thresholds from another crop, environment, medium, or measurement method.",
+  "verification_policy": "A criterion can be used for an authoritative decision only when its own status is verified and its method, unit, medium, and reference are applicable.",
+  "optional_fields": [
+   "scientific_name",
+   "environmental_requirements",
+   "co2_ppm",
+   "dli_mol",
+   "air"
+  ]
+ }
 }
