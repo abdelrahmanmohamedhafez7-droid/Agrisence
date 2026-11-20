@@ -15,7 +15,9 @@ def test_hot_tomato_and_cucumber_cannot_be_automatically_approved():
 
 def test_missing_weather_and_unknown_crop_are_honest():
     assert screen_outdoor_weather(None,['tomato'])['status'] == 'insufficient_data'
-    assert screen_outdoor_weather({'air_temperature_c':25}, ['pepper'])['crop_screening']['pepper']['status']=='not_configured'
+    assert screen_outdoor_weather({'air_temperature_c':25}, ['not-a-real-crop'])['crop_screening']['not-a-real-crop']['status']=='not_configured'
+    # Known crops are now screened against literature-derived triggers (advisory only).
+    assert screen_outdoor_weather({'air_temperature_c':25}, ['pepper'])['crop_screening']['pepper']['status']=='no_single_reading_stress_flag'
 
 
 @pytest.mark.parametrize('value', [float('nan'), True, '25', 100, -100])

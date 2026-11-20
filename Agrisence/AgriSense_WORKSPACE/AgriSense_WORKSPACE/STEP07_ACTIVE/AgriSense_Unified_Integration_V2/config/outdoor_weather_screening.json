@@ -1,8 +1,16 @@
 {
   "schema_version": "1.0",
   "approval_status": "literature_screening_only_not_local_agronomic_clearance",
-  "note": "A single weather observation cannot establish seasonal crop suitability. These are literature-based stress-screening triggers, not crop suitability scores, no automated planting approval.",
+  "note": "A single weather observation cannot establish seasonal crop suitability. These are literature-based stress-screening triggers derived from the crop profile catalog (current air-temperature screen), not crop suitability scores, and never an automated planting approval.",
   "crops": {
+    "cucumber": {
+      "high_air_temp_warning_c": 35.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://extension.psu.edu/cucumber-production"
+      ],
+      "caveat": "Penn State describes growth effects above 95F (~35C) and below 50F (~10C); this does not define absolute planting feasibility, which also depends on soil temperatures and weather forecast."
+    },
     "tomato": {
       "high_air_temp_warning_c": 35.0,
       "low_air_temp_warning_c": 10.0,
@@ -11,13 +19,149 @@
       ],
       "caveat": "Higher than 35C can reduce tomato fruit set, particularly when flowering; 0-5C can cause chilling injury; the low-temperature screening trigger is precautionary and not a planting cutoff. Requires stage, day-night exposure, cultivar and local review."
     },
-    "cucumber": {
+    "wheat": {
+      "high_air_temp_warning_c": 30.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "https://agriculture.institute/agriculture-fundamentals/optimal-conditions-wheat-cultivation/",
+        "https://www.academia.edu/37987712/PLANTING_TIME_APPOINTMENTS_OF_WHEAT_AND_MAIZE_IN_EGYPT"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "maize": {
+      "high_air_temp_warning_c": 35.0,
+      "low_air_temp_warning_c": 12.0,
+      "source_urls": [
+        "https://icl-growingsolutions.com/agriculture/crops/maize/",
+        "https://www.academia.edu/37987712/PLANTING_TIME_APPOINTMENTS_OF_WHEAT_AND_MAIZE_IN_EGYPT"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "potato": {
+      "high_air_temp_warning_c": 30.0,
+      "low_air_temp_warning_c": 8.0,
+      "source_urls": [
+        "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/",
+        "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "pepper": {
       "high_air_temp_warning_c": 35.0,
       "low_air_temp_warning_c": 10.0,
       "source_urls": [
-        "https://extension.psu.edu/cucumber-production"
+        "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+        "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
       ],
-      "caveat": "Penn State describes growth effects above 95F (~35C) and below 50F (~10C); this does not define absolute planting feasibility, which also depends on soil temperatures and weather forecast."
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "eggplant": {
+      "high_air_temp_warning_c": 37.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://greenupside.com/vegetables-for-acidic-soil-10-vegetables-for-soil-with-low-ph/",
+        "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "lettuce": {
+      "high_air_temp_warning_c": 30.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+        "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "onion": {
+      "high_air_temp_warning_c": 35.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "https://divisi.africa/when-to-plant/onion/egypt/",
+        "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "faba_bean": {
+      "high_air_temp_warning_c": 35.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+        "https://www.fao.org/3/a-ca889e.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "strawberry": {
+      "high_air_temp_warning_c": 30.0,
+      "low_air_temp_warning_c": 8.0,
+      "source_urls": [
+        "https://www.techscience.com/phyton/v95n5/67468/html",
+        "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "melon": {
+      "high_air_temp_warning_c": 38.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+        "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "watermelon": {
+      "high_air_temp_warning_c": 38.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+        "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "grapes": {
+      "high_air_temp_warning_c": 38.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "https://pau.edu/content/ccil/pf/pp_fruits.pdf",
+        "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "citrus": {
+      "high_air_temp_warning_c": 38.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://seedfarm.co.ke/2024/07/19/ecological-requirements-for-growing-citruses/",
+        "https://pau.edu/content/ccil/pf/pp_fruits.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "mango": {
+      "high_air_temp_warning_c": 40.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "http://www.quisqualis.com/egyptmanknight.html",
+        "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "guava": {
+      "high_air_temp_warning_c": 46.0,
+      "low_air_temp_warning_c": 5.0,
+      "source_urls": [
+        "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
+        "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+    },
+    "date_palm": {
+      "high_air_temp_warning_c": 45.0,
+      "low_air_temp_warning_c": 7.0,
+      "source_urls": [
+        "https://www.academia.edu/82301693/Land_Suitability_Assessment_for_Date_Palm_Cultivation_in_the_Eastern_Nile_Delta_Egypt_Using_an_Automated_Land_Evaluation_System_",
+        "https://www.cabidigitallibrary.org/doi/10.1079/9781800620209.0005"
+      ],
+      "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
     }
   }
 }
