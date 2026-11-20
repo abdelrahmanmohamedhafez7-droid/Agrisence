@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "format": "minmax_scaler_parameters",
+  "feature_range": [
+    0,
+    1
+  ],
+  "n_features_in": 2,
+  "n_samples_seen": 33417,
+  "feature_names": [
+    "Tair",
+    "Rhair"
+  ],
+  "scale": [
+    0.03496503496503497,
+    0.014771048744460856
+  ],
+  "min": [
+    -0.19930069930069932,
+    -0.46528803545051695
+  ],
+  "data_min": [
+    5.7,
+    31.5
+  ],
+  "data_max": [
+    34.3,
+    99.2
+  ],
+  "data_range": [
+    28.599999999999998,
+    67.7
+  ]
+}

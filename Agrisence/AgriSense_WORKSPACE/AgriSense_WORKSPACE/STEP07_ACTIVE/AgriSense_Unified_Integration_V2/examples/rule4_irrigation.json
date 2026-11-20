@@ -1,0 +1,13 @@
+{
+  "crop_type":"cucumber","setting":"greenhouse","stage":"vegetative",
+  "now":"2026-11-11T12:01:00Z",
+  "readings":{
+    "soil_moisture":{"value":28,"unit":"%VWC","method":"capacitive_calibrated","source":"simulation","timestamp":"2026-11-11T12:00:00Z"}
+  },
+  "context":{
+    "tank":"available",
+    "thresholds":{"start":35,"stop":55,"target":45,"unit":"%VWC","method":"capacitive_calibrated","verified":false},
+    "dose":{"dose_ml":80,"wait_s":120,"max_cycle_ml":400,"max_daily_ml":1200,"max_run_s":30,"flow_ml_per_min":200},
+    "state":{"irrigating":false,"last_dose_ml":0,"prev_moisture":null,"daily_used_ml":0,"cycle_used_ml":0}
+  }
+}

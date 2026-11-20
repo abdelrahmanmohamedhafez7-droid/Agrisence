@@ -1,0 +1,32 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M10D_PRESERVED_MODELS_AND_LIFECYCLE_PROJECTION",
+  "verified_at_utc": "2026-11-18T15:28:03.313624+00:00",
+  "synthetic_input": true,
+  "real_model_artifacts": true,
+  "m10d_lifecycle_test_passed": true,
+  "local_virtual_fixture_executed": true,
+  "real_simulator_executed": false,
+  "hardware_used": false,
+  "database_written_in_project": false,
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "predicted_temperature": 19.825338046572345,
+      "predicted_humidity": 83.91637438323995,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

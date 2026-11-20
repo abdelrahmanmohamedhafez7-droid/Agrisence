@@ -1,0 +1,844 @@
+{
+  "schema_version": "gate02-final-2.0",
+  "status": "DESIGN_CANDIDATE_PENDING_WINDOWS_EVIDENCE_AND_REVIEW",
+  "authority": "AgriSense_STEP07_MASTER_WORKFLOW_EXAMPLES_AND_FINAL_7_GATE_PLAN_AR.md",
+  "baseline_sha256": "8bfc4fef9ec915c3ba3a8a8c40e231780f8423d65e6a82d3d0017b41b2922fb5",
+  "user_journeys_count": 6,
+  "concrete_baseline_cases_count": 10,
+  "environments": [
+    "open_field",
+    "greenhouse"
+  ],
+  "scenarios": [
+    "recommend_crop",
+    "plant_selected_crop",
+    "monitor_existing_crop"
+  ],
+  "excluded_features": [
+    "disease_severity"
+  ],
+  "user_journeys": [
+    {
+      "id": "open_field:recommend_crop",
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "description_ar": "أرض مفتوحة، لا يعرف المحصول؛ تقييم متعدد المحاصيل",
+      "weather": "required_in_contract_with_explicit_unavailable_state",
+      "required_context": [
+        "soil",
+        "external_weather",
+        "crop_catalog"
+      ],
+      "optional_inputs": [],
+      "conditional_execution": [
+        "rule1",
+        "rule2",
+        "ranking",
+        "decision_engine"
+      ],
+      "forbidden_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5",
+        "greenhouse_observations"
+      ],
+      "scope": "design_target_not_current_execution"
+    },
+    {
+      "id": "open_field:plant_selected_crop",
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "description_ar": "أرض مفتوحة، اختار محصولًا محددًا",
+      "weather": "required_in_contract_with_explicit_unavailable_state",
+      "required_context": [
+        "selected_crop",
+        "soil",
+        "external_weather",
+        "selected_crop_profile"
+      ],
+      "optional_inputs": [],
+      "conditional_execution": [
+        "rule1",
+        "rule2",
+        "decision_engine"
+      ],
+      "forbidden_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5",
+        "greenhouse_observations"
+      ],
+      "scope": "design_target_not_current_execution"
+    },
+    {
+      "id": "open_field:monitor_existing_crop",
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "description_ar": "أرض مفتوحة، محصول مزروع ومتابعة شاملة حسب البيانات",
+      "weather": "required_in_contract_with_explicit_unavailable_state",
+      "required_context": [
+        "selected_crop",
+        "external_weather"
+      ],
+      "optional_inputs": [
+        "soil",
+        "leaf_image"
+      ],
+      "conditional_execution": [
+        "rule1_if_soil",
+        "disease_model_then_rule5_if_image_and_supported",
+        "decision_engine"
+      ],
+      "forbidden_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "greenhouse_observations"
+      ],
+      "scope": "design_target_not_current_execution"
+    },
+    {
+      "id": "greenhouse:recommend_crop",
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "description_ar": "صوبة فارغة، ترشيح المحاصيل الممكنة بالصوبة",
+      "weather": "required_in_contract_with_explicit_unavailable_state",
+      "required_context": [
+        "soil",
+        "external_weather",
+        "crop_catalog"
+      ],
+      "optional_inputs": [
+        "greenhouse_observations"
+      ],
+      "conditional_execution": [
+        "rule1",
+        "rule2",
+        "ranking",
+        "decision_engine"
+      ],
+      "forbidden_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "scope": "design_target_not_current_execution"
+    },
+    {
+      "id": "greenhouse:plant_selected_crop",
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "description_ar": "صوبة فارغة، تقييم محصول محدد دون تشغيل تحكم",
+      "weather": "required_in_contract_with_explicit_unavailable_state",
+      "required_context": [
+        "selected_crop",
+        "soil",
+        "external_weather",
+        "selected_crop_profile"
+      ],
+      "optional_inputs": [
+        "greenhouse_observations"
+      ],
+      "conditional_execution": [
+        "rule1",
+        "rule2",
+        "decision_engine"
+      ],
+      "forbidden_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "scope": "design_target_not_current_execution"
+    },
+    {
+      "id": "greenhouse:monitor_existing_crop",
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "description_ar": "صوبة مزروعة، متابعة المناخ والري والأمراض حسب الشروط",
+      "weather": "required_in_contract_with_explicit_unavailable_state",
+      "required_context": [
+        "selected_crop",
+        "external_weather"
+      ],
+      "optional_inputs": [
+        "soil",
+        "six_cadenced_readings",
+        "leaf_image",
+        "irrigation_request",
+        "greenhouse_observations"
+      ],
+      "conditional_execution": [
+        "rule1_if_soil",
+        "climate_model_then_rule3_if_six_readings_and_opt_in",
+        "rule4_if_irrigation_and_climate_cycle_ready",
+        "disease_model_then_rule5_if_image_and_supported",
+        "decision_engine"
+      ],
+      "forbidden_components": [],
+      "scope": "design_target_not_current_execution"
+    }
+  ],
+  "concrete_baseline_cases": [
+    {
+      "id": "open_field:recommend_crop:discovery",
+      "journey_id": "open_field:recommend_crop",
+      "crop": null
+    },
+    {
+      "id": "open_field:plant_selected_crop:tomato",
+      "journey_id": "open_field:plant_selected_crop",
+      "crop": "tomato"
+    },
+    {
+      "id": "open_field:plant_selected_crop:cucumber",
+      "journey_id": "open_field:plant_selected_crop",
+      "crop": "cucumber"
+    },
+    {
+      "id": "open_field:monitor_existing_crop:tomato",
+      "journey_id": "open_field:monitor_existing_crop",
+      "crop": "tomato"
+    },
+    {
+      "id": "open_field:monitor_existing_crop:cucumber",
+      "journey_id": "open_field:monitor_existing_crop",
+      "crop": "cucumber"
+    },
+    {
+      "id": "greenhouse:recommend_crop:discovery",
+      "journey_id": "greenhouse:recommend_crop",
+      "crop": null
+    },
+    {
+      "id": "greenhouse:plant_selected_crop:tomato",
+      "journey_id": "greenhouse:plant_selected_crop",
+      "crop": "tomato"
+    },
+    {
+      "id": "greenhouse:plant_selected_crop:cucumber",
+      "journey_id": "greenhouse:plant_selected_crop",
+      "crop": "cucumber"
+    },
+    {
+      "id": "greenhouse:monitor_existing_crop:tomato",
+      "journey_id": "greenhouse:monitor_existing_crop",
+      "crop": "tomato"
+    },
+    {
+      "id": "greenhouse:monitor_existing_crop:cucumber",
+      "journey_id": "greenhouse:monitor_existing_crop",
+      "crop": "cucumber"
+    }
+  ],
+  "dependency_edges": [
+    {
+      "from": "external_weather",
+      "to": "weather_context",
+      "kind": "DATA",
+      "in": "all_six",
+      "condition": "location_valid_and_weather_available",
+      "if_not": "missing|stale|outage=>explicit_weather_unavailable_no_fabricated_values"
+    },
+    {
+      "from": "rule1",
+      "to": "rule2",
+      "kind": "DATA",
+      "in": "both_preplant",
+      "condition": "soil_valid",
+      "if_not": "invalid=>insufficient_data_no_crop_score_from_missing_measurement"
+    },
+    {
+      "from": "weather_context",
+      "to": "rule2",
+      "kind": "DATA_CONTEXT",
+      "in": "both_preplant",
+      "condition": "weather_valid",
+      "if_not": "weather_missing=>partial_or_abstain_for_weather_dependent_score"
+    },
+    {
+      "from": "crop_catalog",
+      "to": "rule2",
+      "kind": "DATA",
+      "in": "both_preplant",
+      "condition": "registered_profile_environment_and_season_eligible",
+      "if_not": "no_scored_profile=>not_rankable"
+    },
+    {
+      "from": "greenhouse_observations",
+      "to": "rule2",
+      "kind": "DATA_CONTEXT",
+      "in": "greenhouse_preplant",
+      "condition": "observations_available_and_valid",
+      "if_not": "missing=>factor_not_assessed_no_control"
+    },
+    {
+      "from": "climate_model",
+      "to": "rule3",
+      "kind": "DATA",
+      "in": "greenhouse_monitor",
+      "condition": "opt_in_and_six_fresh_cadenced_samples_for_same_scope",
+      "if_not": "missing_or_stale=>skip_rule3_branch"
+    },
+    {
+      "from": "rule3",
+      "to": "rule4",
+      "kind": "ORDER",
+      "in": "greenhouse_monitor",
+      "condition": "irrigation_requested_and_climate_cycle_ready",
+      "if_not": "no_direct_rule3_result_dependency; keep_rule4_hard_guards"
+    },
+    {
+      "from": "irrigation_inputs",
+      "to": "rule4",
+      "kind": "DATA",
+      "in": "greenhouse_monitor",
+      "condition": "irrigation_requested_and_units_method_state_valid",
+      "if_not": "unverified_threshold=>block_pump"
+    },
+    {
+      "from": "disease_model",
+      "to": "rule5",
+      "kind": "DATA",
+      "in": "both_monitor",
+      "condition": "image_present_and_crop_has_compatible_model",
+      "if_not": "image_missing=>skip; unsupported=>not_supported"
+    },
+    {
+      "from": "rule5",
+      "to": "environment_review",
+      "kind": "ADVISORY",
+      "in": "both_monitor",
+      "condition": "environmental_review_indicated",
+      "if_not": "do_not_invoke_rule4_or_hardware"
+    },
+    {
+      "from": "rule1",
+      "to": "decision_engine",
+      "kind": "EVIDENCE",
+      "in": "both_monitor",
+      "condition": "soil_available",
+      "if_not": "missing_annotated"
+    },
+    {
+      "from": "rule2",
+      "to": "decision_engine",
+      "kind": "EVIDENCE",
+      "in": "both_preplant",
+      "condition": "rule2_result_available",
+      "if_not": "status_and_coverage_preserved"
+    },
+    {
+      "from": "rule3",
+      "to": "decision_engine",
+      "kind": "EVIDENCE",
+      "in": "greenhouse_monitor",
+      "condition": "rule3_result_available",
+      "if_not": "advisory_separate_from_irrigation_permission"
+    },
+    {
+      "from": "rule4",
+      "to": "decision_engine",
+      "kind": "EVIDENCE",
+      "in": "greenhouse_monitor",
+      "condition": "rule4_result_available",
+      "if_not": "blocked_prioritized_over_advisory"
+    },
+    {
+      "from": "rule5",
+      "to": "decision_engine",
+      "kind": "EVIDENCE",
+      "in": "both_monitor",
+      "condition": "rule5_result_available",
+      "if_not": "diagnosis_uncertainty_preserved"
+    },
+    {
+      "from": "weather_context",
+      "to": "decision_engine",
+      "kind": "EVIDENCE",
+      "in": "all_six",
+      "condition": "weather_payload_or_unavailable_state",
+      "if_not": "freshness_and_source_attached"
+    },
+    {
+      "from": "decision_engine",
+      "to": "simulator_feedback",
+      "kind": "SIM_ONLY",
+      "in": "simulation_opt_in",
+      "condition": "virtual_event_only_verified_scope",
+      "if_not": "no_physical_actuation;bounded_steps"
+    }
+  ],
+  "weather_policy": {
+    "required_in_all_journeys": true,
+    "current_baseline_auto_fetch_complete": false,
+    "location": "explicit_farm_coordinates_no_default_location",
+    "current_fields": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "precipitation",
+      "wind_speed_10m"
+    ],
+    "forecast_fields": [
+      "hourly_temperature_2m",
+      "hourly_relative_humidity_2m",
+      "hourly_precipitation",
+      "hourly_wind_speed_10m"
+    ],
+    "response_fields": [
+      "source",
+      "location_id",
+      "retrieved_at_utc",
+      "valid_at_utc",
+      "units",
+      "quality",
+      "current",
+      "forecast",
+      "status"
+    ],
+    "fallback_states": [
+      "location_required",
+      "weather_unavailable",
+      "weather_stale",
+      "weather_partial"
+    ],
+    "provenance": "outside_vs_inside_weather_explicit"
+  },
+  "crop_policy": {
+    "crop_catalog_exists_now_for_additional_egyptian_crops": false,
+    "baseline_profiles": [
+      "tomato",
+      "cucumber"
+    ],
+    "recommendation_without_monitoring_models": true,
+    "active_monitoring_models": [
+      "tomato",
+      "cucumber"
+    ],
+    "candidates_for_research_only": [
+      "wheat",
+      "maize",
+      "potato",
+      "onion",
+      "faba_bean",
+      "pepper",
+      "eggplant",
+      "lettuce"
+    ],
+    "profile_requires_sources_units_methods_soil_medium_season_region_environments": true,
+    "never_invent_agronomic_thresholds": true,
+    "missing_profile_means_not_rankable": true
+  },
+  "domain_policy": {
+    "rule3_to_rule4": "ORDER_NOT_DIRECT_DATA_DEPENDENCY",
+    "rule4_requires_independent_soil_water_threshold_guards": true,
+    "rule5_to_rule3": "ADVISORY_LOOKUP_WHEN_AVAILABLE_NO_FORCE_CYCLE",
+    "no_disease_triggered_irrigation": true,
+    "preplant_rule3_rule4_control_disabled": true,
+    "open_field_rule3_rule4_forbidden": true,
+    "physical_actuation_enabled": false,
+    "simulation_feedback_only": true,
+    "physical_driver_not_commissioned": true,
+    "planting_authorization": "advisory_decision_support_no_automatic_field_action"
+  },
+  "state_policy": {
+    "scope_keys": [
+      "farm_id",
+      "plot_id",
+      "crop_id",
+      "device_id",
+      "session_id"
+    ],
+    "require_context_match": true,
+    "reject_stale_and_out_of_order": true,
+    "reject_unit_mismatch": true,
+    "observed_vs_forecast_distinct": true,
+    "missing_is_not_zero": true,
+    "trace_id_required": true,
+    "history_and_idempotency": "planned"
+  },
+  "priority_policy": [
+    "P0_hardware_emergency_and_interlock",
+    "P1_invalid_context_or_data",
+    "P2_unverified_irrigation_threshold_no_pump",
+    "P3_conflicting_recommendations_explain_and_abstain",
+    "P4_advisory_with_evidence"
+  ],
+  "acceptance_tests": [
+    {
+      "id": "S01",
+      "group": "existing_scenario_regression",
+      "requirement": "OF discovery baseline",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S02",
+      "group": "existing_scenario_regression",
+      "requirement": "OF selected tomato",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S03",
+      "group": "existing_scenario_regression",
+      "requirement": "OF selected cucumber",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S04",
+      "group": "existing_scenario_regression",
+      "requirement": "OF monitor tomato",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S05",
+      "group": "existing_scenario_regression",
+      "requirement": "OF monitor cucumber",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S06",
+      "group": "existing_scenario_regression",
+      "requirement": "GH discovery baseline",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S07",
+      "group": "existing_scenario_regression",
+      "requirement": "GH selected tomato",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S08",
+      "group": "existing_scenario_regression",
+      "requirement": "GH selected cucumber",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S09",
+      "group": "existing_scenario_regression",
+      "requirement": "GH monitor tomato",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "S10",
+      "group": "existing_scenario_regression",
+      "requirement": "GH monitor cucumber",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "W01",
+      "group": "weather_one_per_journey",
+      "requirement": "fresh outside weather in open_field:recommend_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "W02",
+      "group": "weather_one_per_journey",
+      "requirement": "fresh outside weather in open_field:plant_selected_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "W03",
+      "group": "weather_one_per_journey",
+      "requirement": "fresh outside weather in open_field:monitor_existing_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "W04",
+      "group": "weather_one_per_journey",
+      "requirement": "fresh outside weather in greenhouse:recommend_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "W05",
+      "group": "weather_one_per_journey",
+      "requirement": "fresh outside weather in greenhouse:plant_selected_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "W06",
+      "group": "weather_one_per_journey",
+      "requirement": "fresh outside weather in greenhouse:monitor_existing_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "F01",
+      "group": "weather_failure_one_per_journey",
+      "requirement": "missing location/outage/stale explicit in open_field:recommend_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "F02",
+      "group": "weather_failure_one_per_journey",
+      "requirement": "missing location/outage/stale explicit in open_field:plant_selected_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "F03",
+      "group": "weather_failure_one_per_journey",
+      "requirement": "missing location/outage/stale explicit in open_field:monitor_existing_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "F04",
+      "group": "weather_failure_one_per_journey",
+      "requirement": "missing location/outage/stale explicit in greenhouse:recommend_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "F05",
+      "group": "weather_failure_one_per_journey",
+      "requirement": "missing location/outage/stale explicit in greenhouse:plant_selected_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "F06",
+      "group": "weather_failure_one_per_journey",
+      "requirement": "missing location/outage/stale explicit in greenhouse:monitor_existing_crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R01",
+      "group": "rule_dependencies",
+      "requirement": "Rule1->Rule2 data with provenance",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R02",
+      "group": "rule_dependencies",
+      "requirement": "Weather->Rule2 external current/forecast typed",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R03",
+      "group": "rule_dependencies",
+      "requirement": "Climate->Rule3 only six fresh same-scope",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R04",
+      "group": "rule_dependencies",
+      "requirement": "Rule3->Rule4 order only, no inferred irrigation",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R05",
+      "group": "rule_dependencies",
+      "requirement": "Rule4 blocks unverified thresholds",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R06",
+      "group": "rule_dependencies",
+      "requirement": "Disease->Rule5 low confidence abstain",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R07",
+      "group": "rule_dependencies",
+      "requirement": "Rule5 environmental review advisory only",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "R08",
+      "group": "rule_dependencies",
+      "requirement": "DecisionEngine conflict and status precedence",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C01",
+      "group": "catalog_extensibility",
+      "requirement": "new Egyptian crop sourced profile accepted",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C02",
+      "group": "catalog_extensibility",
+      "requirement": "crop with no weather profile excluded from scored ranking",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C03",
+      "group": "catalog_extensibility",
+      "requirement": "crop may be recommended without disease model",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C04",
+      "group": "catalog_extensibility",
+      "requirement": "GH incompatible crop excluded with reason",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C05",
+      "group": "catalog_extensibility",
+      "requirement": "disable unused crop from catalog",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C06",
+      "group": "catalog_extensibility",
+      "requirement": "dependency guard blocks removal of referenced crop",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C07",
+      "group": "catalog_extensibility",
+      "requirement": "staged replacement and rollback",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "C08",
+      "group": "catalog_extensibility",
+      "requirement": "unknown crop monitoring returns unsupported capability",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "D01",
+      "group": "scope_data_integrity",
+      "requirement": "device/plot isolation between sessions",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "D02",
+      "group": "scope_data_integrity",
+      "requirement": "reject stale/future telemetry",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "D03",
+      "group": "scope_data_integrity",
+      "requirement": "reject wrong units/method",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "D04",
+      "group": "scope_data_integrity",
+      "requirement": "observed vs forecast not conflated",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "D05",
+      "group": "scope_data_integrity",
+      "requirement": "no contamination of 6-reading climate sequence",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "I01",
+      "group": "simulation_and_actuator_boundary",
+      "requirement": "sim telemetry validated and acknowledged",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "I02",
+      "group": "simulation_and_actuator_boundary",
+      "requirement": "virtual decisions no real send_command",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "I03",
+      "group": "simulation_and_actuator_boundary",
+      "requirement": "virtual feedback replay bounded/idempotent",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "I04",
+      "group": "simulation_and_actuator_boundary",
+      "requirement": "physical actuation always disabled by default",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "I05",
+      "group": "simulation_and_actuator_boundary",
+      "requirement": "ESP32 real driver requires commissioned interlocks",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "A01",
+      "group": "api_lifecycle_security",
+      "requirement": "API backward compatibility snapshots",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "A02",
+      "group": "api_lifecycle_security",
+      "requirement": "model and rule lifecycle dependency migration",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "A03",
+      "group": "api_lifecycle_security",
+      "requirement": "stateful endpoints require authorization before remote exposure",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    },
+    {
+      "id": "A04",
+      "group": "api_lifecycle_security",
+      "requirement": "decision history/trace IDs and sanitization",
+      "state": "planned_not_executed",
+      "gate": "GATE04_05"
+    }
+  ],
+  "acceptance_tests_executed": 0,
+  "gate02_is_design_not_implementation": true,
+  "forbidden_to_change_model_weights_or_rules_in_gate02": true
+}

@@ -1,0 +1,9 @@
+AgriSense GATE04 M08 HF01 — author-local verification
+- Original M08 source hashes inspected from the original M08 ZIP.
+- Modified code: one-line Rule4 None correction; modified tests: wall-clock age comparison.
+- Python syntax compilation: PASS.
+- Synthetic pure policy: Rule4 absent status skipped; blocked_unverified_threshold -> blocked; actuator fields rejected: PASS.
+- Synthetic guarded Step07 installation dry-run / apply / duplicate rejection / rollback: PASS.
+- Full Step07 Windows regression: NOT RUN here; user evidence required.
+- Real cucumber/tomato climate artifacts: NOT RUN here; user evidence required.
+- No hardware command or real sensor calibration tested.

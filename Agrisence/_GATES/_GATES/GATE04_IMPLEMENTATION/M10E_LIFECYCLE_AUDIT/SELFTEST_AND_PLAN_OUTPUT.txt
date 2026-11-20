@@ -1,0 +1,8 @@
+Gate04 M10E Development No-op Lifecycle Audit — Local Preflight
+
+SOURCE: Accepted M10D HF01 Windows/real-model evidence, M10A/M10B/M10C/M10D patch code, and M08 source review.
+LOCAL FUNCTIONAL TEST: 98 passed across M10E + M10B/M10C; uses local runtime stubs because the shipped review source does not include real model artifacts. Windows is authoritative.
+LOCAL INSTALLER: SHA-pinned dry-run PASS; protected install PASS; duplicate install blocked; rollback returned all 34 prior file SHA256 values; all protected DB untouched.
+FILES: changed api/app.py; created api/scoped_lifecycle_audit_m10e.py, services/lifecycle_audit_m10e.py, tests/test_gate04_lifecycle_audit_m10e.py; updated SHA256SUMS.txt.
+SAFETY: M10E OFF by default; loopback only; requires M10A checkpoint matching 5-part scope + sequence + snapshot digest; separate metadata-only SQLite, explicit invocation; no model inference, real simulator, hardware actuation, raw sensor persistence or agronomic decision history.
+WINDOWS REGRESSION NOT YET RUN: expected >= 755 passed and existing 2 skips, but final acceptance requires Windows regression and real models/temp audit smoke.

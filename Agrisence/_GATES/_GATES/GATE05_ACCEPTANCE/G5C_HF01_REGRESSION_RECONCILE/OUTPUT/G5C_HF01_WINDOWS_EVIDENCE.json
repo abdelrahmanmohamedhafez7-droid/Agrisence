@@ -1,0 +1,52 @@
+{
+  "gate": "GATE05_ACCEPTANCE",
+  "slice": "G5C_HF01_MISSING_TESTS_DISEASE_REGRESSION_RECONCILIATION",
+  "utc": "2026-11-18T23:19:56.075260+00:00",
+  "status": "PASS",
+  "root": "C:\\Users\\Abdelrahman Mohamed\\OneDrive - Ahram Canadian University\\Desktop\\system\\AgriSense_WORKSPACE\\STEP07_ACTIVE\\AgriSense_Unified_Integration_V2",
+  "kit_files_verified": 6,
+  "source_sha_files_verified": 292,
+  "original_g5c_status": "NEEDS_REVIEW",
+  "original_g5c_cases_passed": 17,
+  "original_g5c_result_preserved": true,
+  "original_run_regression": {
+    "exit_code": 0,
+    "passed": 812,
+    "skipped": 1
+  },
+  "regression_command_original": "pytest tests -q",
+  "regression_command_corrected": "pytest tests tests_disease -q -rs",
+  "missing_tests_disease": {
+    "target": [
+      "tests_disease"
+    ],
+    "exit_code": 0,
+    "passed": 85,
+    "skipped": 1,
+    "skip_reason_lines": [
+      "SKIPPED [1] tests_disease\\test_integration_contracts.py:181: Ultralytics installed; test the full cucumber model separately"
+    ]
+  },
+  "full_regression_corrected": {
+    "target": [
+      "tests",
+      "tests_disease"
+    ],
+    "exit_code": 0,
+    "passed": 897,
+    "skipped": 2,
+    "skip_reason_lines": [
+      "SKIPPED [1] tests\\test_gate04_scoped_history_m10a.py:180: symlink unavailable",
+      "SKIPPED [1] tests_disease\\test_integration_contracts.py:181: Ultralytics installed; test the full cucumber model separately"
+    ]
+  },
+  "source_unchanged": true,
+  "project_db_unchanged": true,
+  "agronomic_approval": false,
+  "real_simulator_executed": false,
+  "physical_hardware_used": false,
+  "gate05_complete": false,
+  "gate06_authorized": false,
+  "gate07_authorized": false,
+  "error": null
+}

@@ -1,0 +1,29 @@
+M10C LOCAL VIRTUAL NO-OP FIXTURE — DEVELOPMENT ACCEPTANCE (NOT WINDOWS)
+
+UPSTREAM ACCEPTANCE:
+  M10B Windows evidence: PASS, 658 passed, 2 skipped, 1 warning
+  M10B real models + no-op ACK: PASS (cucumber, tomato)
+
+NEW CODE:
+  services/virtual_fixture_m10c.py
+  api/scoped_virtual_fixture_m10c.py
+  tests/test_gate04_virtual_fixture_m10c.py
+CHANGED:
+  api/app.py (new opt-in router only)
+
+LOCAL CHECKS:
+  Python compilation: PASS
+  M10C + M10B isolated fixture unit tests: 62 passed
+  Installer --dry-run: PASS
+  Controlled install & SHA-256: PASS
+  Duplicate install blocked: PASS
+  Rollback --dry-run and execute: PASS
+  Protected baseline hashes after rollback: MATCH
+
+WINDOWS REGRESSION AND REAL MODEL SMOKE: PENDING ON USER'S MACHINE
+Expected full Windows test count if identical: 685 passed, 2 skipped (not a guarantee).
+
+CRITICAL SCOPE:
+  Local deterministic NO-OP fixture, not external irrigator or agronomic model.
+  No ESP32, no physical commands, no simulation commands, no irrigation clearance.
+  No raw sensor values persisted, no DB writes, no model inference triggered by fixture.

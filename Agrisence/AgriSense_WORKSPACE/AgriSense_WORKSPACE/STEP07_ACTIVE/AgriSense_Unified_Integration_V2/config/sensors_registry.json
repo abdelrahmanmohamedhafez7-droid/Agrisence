@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Physical/logical source registry. Add, disable, or replace sources without changing the trained model contract.",
+  "sensors": {
+    "legacy_indoor_payload": {
+      "enabled": true,
+      "source_type": "legacy_payload",
+      "description": "Backward-compatible direct JSON fields for the five indoor model features.",
+      "features": [
+        "Tair",
+        "Rhair",
+        "CO2air",
+        "VentLee",
+        "Ventwind"
+      ]
+    },
+    "client_external_payload": {
+      "enabled": true,
+      "source_type": "external_payload",
+      "description": "Backward-compatible external object in POST /api/v1/readings.",
+      "features": [
+        "Tout",
+        "Rhout",
+        "Windsp",
+        "Rain",
+        "Iglob"
+      ]
+    },
+    "soil_moisture": {
+      "enabled": false,
+      "source_type": "optional_sensor",
+      "description": "Optional Rule 4 input; requires calibration and medium/method-specific verification.",
+      "features": [
+        "soil_moisture"
+      ]
+    },
+    "tank_level": {
+      "enabled": false,
+      "source_type": "optional_sensor",
+      "description": "Optional Rule 4 safety input; must be calibrated as percent full if configured that way.",
+      "features": [
+        "water_level"
+      ]
+    },
+    "flow_meter": {
+      "enabled": false,
+      "source_type": "optional_sensor",
+      "description": "Optional irrigation delivery feedback; use measured volume in mL.",
+      "features": [
+        "actual_flow_ml"
+      ]
+    },
+    "ppfd_sensor": {
+      "enabled": false,
+      "source_type": "optional_sensor",
+      "description": "Optional Rule 3 light input; must report PPFD, not raw lux.",
+      "features": [
+        "ppfd_series"
+      ]
+    },
+    "weather_api": {
+      "enabled": false,
+      "source_type": "api_provider",
+      "description": "Optional external weather API provider registered in APIManager; enable only after training units/encoding are verified.",
+      "features": [
+        "Tout",
+        "Rhout",
+        "Windsp",
+        "Rain",
+        "Iglob"
+      ]
+    }
+  }
+}

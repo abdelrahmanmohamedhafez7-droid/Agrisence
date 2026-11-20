@@ -1,0 +1,142 @@
+{
+  "schema_version": "m09a-research-candidates-v1",
+  "status": "research_only_not_eligible_for_suitability_scoring",
+  "notes": "Candidate presence is not an agronomic approval. No crop-specific threshold, season, climate score or equipment capability has been verified for these candidates.",
+  "references": {
+    "egypt_2023": {
+      "title": "Egypt Ministry of Agriculture and Land Reclamation — Agricultural Income Estimates 2023, vegetable crop tables",
+      "publisher": "Egypt Ministry of Agriculture",
+      "url": "https://agri.gov.eg/uploads/topics/17393604757353.pdf",
+      "scope": "evidence_of_reported_crop_production_only",
+      "agronomic_thresholds_approved": false
+    },
+    "fao_giews": {
+      "title": "FAO GIEWS Country Brief — Egypt",
+      "publisher": "FAO",
+      "url": "https://www.fao.org/giews/countrybrief/country.jsp?code=EGY",
+      "scope": "context_for_wheat_and_maize_crop_presence_only",
+      "agronomic_thresholds_approved": false
+    },
+    "fao_ecocrop": {
+      "title": "FAO Ecocrop crop requirement reference database",
+      "publisher": "FAO",
+      "url": "https://www.fao.org/geospatial/data-and-tools/data-portals/ecocrop/en",
+      "scope": "future_species_specific_requirements_research_not_extracted",
+      "agronomic_thresholds_approved": false
+    },
+    "fao_calendar": {
+      "title": "FAO Crop Calendar",
+      "publisher": "FAO",
+      "url": "https://cropcalendar.apps.fao.org/?language=en&pagename=/welcome.do",
+      "scope": "future_region_specific_calendar_research_not_extracted",
+      "agronomic_thresholds_approved": false
+    }
+  },
+  "candidates": [
+    {
+      "crop_id": "wheat",
+      "name_en": "Wheat",
+      "name_ar": "قمح",
+      "potential_environments_for_research": [
+        "open_field"
+      ],
+      "basis_refs": [
+        "fao_giews",
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "maize",
+      "name_en": "Maize",
+      "name_ar": "ذرة شامية",
+      "potential_environments_for_research": [
+        "open_field"
+      ],
+      "basis_refs": [
+        "fao_giews",
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "potato",
+      "name_en": "Potato",
+      "name_ar": "بطاطس",
+      "potential_environments_for_research": [
+        "open_field"
+      ],
+      "basis_refs": [
+        "egypt_2023",
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "pepper",
+      "name_en": "Pepper",
+      "name_ar": "فلفل",
+      "potential_environments_for_research": [
+        "open_field",
+        "greenhouse"
+      ],
+      "basis_refs": [
+        "egypt_2023",
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "eggplant",
+      "name_en": "Eggplant",
+      "name_ar": "باذنجان",
+      "potential_environments_for_research": [
+        "open_field",
+        "greenhouse"
+      ],
+      "basis_refs": [
+        "egypt_2023",
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "lettuce",
+      "name_en": "Lettuce",
+      "name_ar": "خس",
+      "potential_environments_for_research": [
+        "open_field",
+        "greenhouse"
+      ],
+      "basis_refs": [
+        "egypt_2023",
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "onion",
+      "name_en": "Onion",
+      "name_ar": "بصل",
+      "potential_environments_for_research": [
+        "open_field"
+      ],
+      "basis_refs": [
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    },
+    {
+      "crop_id": "faba_bean",
+      "name_en": "Faba bean",
+      "name_ar": "فول بلدي",
+      "potential_environments_for_research": [
+        "open_field"
+      ],
+      "basis_refs": [
+        "fao_ecocrop",
+        "fao_calendar"
+      ]
+    }
+  ]
+}

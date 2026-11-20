@@ -1,0 +1,53 @@
+{
+  "model_version": "1.2.3",
+  "input": {
+    "features": [
+      "Tair",
+      "Rhair",
+      "CO2air",
+      "VentLee",
+      "Ventwind",
+      "Tout",
+      "Rhout",
+      "Windsp",
+      "Rain",
+      "Iglob"
+    ],
+    "number_of_readings": 6,
+    "reading_interval_minutes": 5,
+    "forecast_horizon_minutes": 10
+  },
+  "outputs": [
+    "Predicted_Tair",
+    "Predicted_Rhair"
+  ],
+  "models": {
+    "temperature": {
+      "type": "catboost",
+      "file": "catboost_tair.cbm",
+      "input_features": 120,
+      "target": "Tair",
+      "adapter_version": "1",
+      "deployment_policy": "persistence_fallback",
+      "status": "experimental_test_underperformance",
+      "status_reason": "Historical chronological Test evaluation did not beat the persistence baseline; CatBoost output is retained for diagnostics only until retraining on a representative dataset."
+    },
+    "humidity": {
+      "type": "gru",
+      "file": "gru_model.keras",
+      "input_shape": [
+        6,
+        10
+      ],
+      "target": "Rhair",
+      "adapter_version": "1",
+      "output_shape": 2
+    }
+  },
+  "preprocessing": {
+    "feature_scaler": "feature_scaler.json",
+    "target_scaler": "target_scaler.json",
+    "metadata": "metadata.json",
+    "feature_engineering": true
+  }
+}

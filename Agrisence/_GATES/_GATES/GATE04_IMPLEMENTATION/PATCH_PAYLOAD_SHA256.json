@@ -1,0 +1,6 @@
+{
+  "api/app.py": "a73e2bc90a8a6e9901dc1931809b1d3e221030f65c1c278be96402bbb40fdbec",
+  "api/scoped_v2.py": "e9152c63d3917b7d2d5ca8bf49a7d9c185b3faddb204c431eb9e7c53b4403162",
+  "services/scoped_readings.py": "65703207e4a8bf61422cbec70d53f59780ee1757ddd60814fbead0be156ac5a7",
+  "tests/test_gate04_scoped_v2.py": "a827a25111c49b80f5299cd2af862496482fde0d74167d77d56952ebb9323bca"
+}

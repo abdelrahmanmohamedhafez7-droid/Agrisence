@@ -1,0 +1,9 @@
+{
+  "crop_type":"tomato","setting":"greenhouse","stage":"vegetative",
+  "now":"2026-11-11T12:01:00Z",
+  "readings":{
+    "ph":{"value":6.0,"unit":"pH","method":"soil_water_1:2","timestamp":"2026-11-11T12:00:00Z","source":"simulation"},
+    "ec":{"value":1.2,"unit":"mS/cm","method":"saturated_paste","timestamp":"2026-11-11T12:00:00Z","source":"simulation"}
+  },
+  "context":{"medium":"mineral_soil"}
+}

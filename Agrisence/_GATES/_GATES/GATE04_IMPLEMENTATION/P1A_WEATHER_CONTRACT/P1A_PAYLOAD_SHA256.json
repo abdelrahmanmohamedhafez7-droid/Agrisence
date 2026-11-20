@@ -1,0 +1,6 @@
+{
+  "config/workflow_graph.json": "b268ceb098703c7f9b80fde417174af71e3eb158d96044b68f8d7e596c3670db",
+  "services/weather_context.py": "d32a62c93bf749e1cfda04cc3f9c24c16dc8d1735d858f1374560c86b02d8373",
+  "services/workflow_graph.py": "33bf3f31719df48dd0735614d3767ed18f0adaff27842133f2357a8a41da64f0",
+  "tests/test_gate04_weather_p1a_contract.py": "5e7da9ea085b8396bb112e9b0956fc9e0bfe2479cbfe8ea994177228ac66996e"
+}

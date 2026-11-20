@@ -1,0 +1,35 @@
+{
+  "gate": "GATE05_ACCEPTANCE",
+  "slice": "G5C_FAILURE_INTEGRATION_SAFETY_INPUT_OUTPUT",
+  "created_at_utc": "2026-11-18T23:08:02.823495+00:00",
+  "status": "NEEDS_REVIEW",
+  "prior_p6_g5a_g5b_evidence_accepted": true,
+  "accepted_g5b_real_model_weights_reused_from_snapshot": true,
+  "g5c_live_model_inference_performed": false,
+  "weather_live_network_called": false,
+  "weather_injected_for_failure_tests": true,
+  "source_files_pinned": 292,
+  "kit_files_verified": 7,
+  "evidence_files_verified": 3,
+  "external_simulator_executed": false,
+  "hardware_used": false,
+  "field_approval": false,
+  "gate05_complete": false,
+  "gate06_authorized": false,
+  "gate07_authorized": false,
+  "project_source_unchanged": true,
+  "project_database_unchanged": true,
+  "full_regression": {
+    "exit_code": 0,
+    "passed": 812,
+    "skipped": 1
+  },
+  "g5c_cases": {
+    "case_count": 17,
+    "passed": 17,
+    "needs_review": 0
+  },
+  "output_zip_sha256": "0d80c209f13940c53c5101a3ac38a94852ed2737d94973763ea0d67234adf491",
+  "capture_exit_code": 0,
+  "error": null
+}

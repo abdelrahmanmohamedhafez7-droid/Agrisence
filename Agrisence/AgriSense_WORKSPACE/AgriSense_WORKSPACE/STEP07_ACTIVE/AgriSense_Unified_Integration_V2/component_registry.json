@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "active": {
+    "rule1": "builtin_v1",
+    "rule2": "builtin_v1",
+    "rule3": "builtin_v1",
+    "rule4": "builtin_v1",
+    "rule5_guidance": "integrated_v1_6",
+    "rule5": "integrated_v1_6"
+  },
+  "previous_active": {
+    "rule1": null,
+    "rule2": null,
+    "rule3": null,
+    "rule4": null,
+    "rule5_guidance": "reference_checked_v1_4",
+    "rule5": "builtin_v1"
+  },
+  "components": {
+    "rule1": {
+      "builtin_v1": {
+        "type": "builtin_rule_v1",
+        "version": "original_rules_v1",
+        "artifact": "vendor/rules/rule1_suitability.py",
+        "artifact_sha256": "efa6549e68ff2d2d7a393513260056239c39c1a8ea33a15db1beab6aaea86284",
+        "release_status": "development_only_agronomic_review_pending"
+      }
+    },
+    "rule2": {
+      "builtin_v1": {
+        "type": "builtin_rule_v1",
+        "version": "original_rules_v1",
+        "artifact": "vendor/rules/rule2_soil_prep.py",
+        "artifact_sha256": "f1d23b180f3648da41cf33fb3adace26f3a3858b1624e697dc0a2e376811322e",
+        "release_status": "development_only_agronomic_review_pending"
+      }
+    },
+    "rule3": {
+      "builtin_v1": {
+        "type": "builtin_rule_v1",
+        "version": "original_rules_v1",
+        "artifact": "vendor/rules/rule3_greenhouse.py",
+        "artifact_sha256": "fb4cf7efe115464d8276ce52ce4b032a78e8baa0f6ba95448ff5f003b9ecb931",
+        "release_status": "development_only_agronomic_review_pending"
+      }
+    },
+    "rule4": {
+      "builtin_v1": {
+        "type": "builtin_rule_v1",
+        "version": "original_rules_v1",
+        "artifact": "vendor/rules/rule4_irrigation.py",
+        "artifact_sha256": "fd0345858185a2026c9fc52a76156e2f60d5f356d7f16494ba29cfeb900c4730",
+        "release_status": "development_only_agronomic_review_pending"
+      }
+    },
+    "rule5_guidance": {
+      "reference_checked_v1_4": {
+        "type": "guidance_json_v1",
+        "version": "v1.4-reference-checked-20261111",
+        "artifact": "agrisense/guidance_v1_4.json",
+        "artifact_sha256": "dd9889d313729ea353c846327077ace3ad2d8f54efa2a70418dbb6b36896780a",
+        "release_status": "reference_checked_not_specialist_approved"
+      },
+      "integrated_v1_6": {
+        "type": "guidance_json_v1",
+        "version": "v1.6-integrated-management-draft-20261116",
+        "artifact": "components/rule5_guidance/integrated_v1_6/guidance.json",
+        "artifact_sha256": "31d9f8458fddb44f76ef5c4c6e50964828de9db2a5437311318b2510af72387d",
+        "release_status": "expanded_management_draft_not_locally_approved"
+      }
+    },
+    "rule5": {
+      "builtin_v1": {
+        "type": "builtin_rule_v1",
+        "version": "original_rule5_v1",
+        "artifact": "agrisense/rule5_guidance_v1_5_frozen.py",
+        "artifact_sha256": "0ae9bf19a899c8d5fe6e4791d2a243a33dcc5b2c6f3123de52d99fc156a1fec0",
+        "release_status": "development_only_specialist_review_pending"
+      },
+      "integrated_v1_6": {
+        "type": "builtin_rule_v1",
+        "version": "rule5-v1.6-management-output",
+        "artifact": "agrisense/rule5_guidance.py",
+        "artifact_sha256": "013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d",
+        "release_status": "expanded_research_advisory_not_specialist_approved"
+      }
+    }
+  }
+}

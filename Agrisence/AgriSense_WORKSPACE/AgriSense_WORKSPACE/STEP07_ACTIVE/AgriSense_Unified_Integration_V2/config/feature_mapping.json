@@ -1,0 +1,190 @@
+{
+  "schema_version": "1.0.0",
+  "model_contract": {
+    "features": [
+      "Tair",
+      "Rhair",
+      "CO2air",
+      "VentLee",
+      "Ventwind",
+      "Tout",
+      "Rhout",
+      "Windsp",
+      "Rain",
+      "Iglob"
+    ],
+    "required_readings": 6,
+    "reading_interval_minutes": 5,
+    "forecast_horizon_minutes": 10
+  },
+  "features": {
+    "Tair": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "Tair",
+          "unit": "°C",
+          "unit_status": "expected_training_unit"
+        }
+      ]
+    },
+    "Rhair": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "Rhair",
+          "unit": "%RH",
+          "unit_status": "expected_training_unit"
+        }
+      ]
+    },
+    "CO2air": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "CO2air",
+          "unit": "ppm",
+          "unit_status": "expected_training_unit"
+        }
+      ]
+    },
+    "VentLee": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "VentLee",
+          "unit": null,
+          "unit_status": "training_unit_not_documented"
+        }
+      ]
+    },
+    "Ventwind": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "Ventwind",
+          "unit": null,
+          "unit_status": "training_unit_not_documented"
+        }
+      ]
+    },
+    "Tout": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Tout",
+          "unit": "°C",
+          "unit_status": "expected_training_unit"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Tout",
+          "unit": "°C",
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ]
+    },
+    "Rhout": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Rhout",
+          "unit": "%RH",
+          "unit_status": "expected_training_unit"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Rhout",
+          "unit": "%RH",
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ]
+    },
+    "Windsp": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Windsp",
+          "unit": null,
+          "unit_status": "training_unit_not_documented"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Windsp",
+          "unit": null,
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ]
+    },
+    "Rain": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Rain",
+          "unit": null,
+          "unit_status": "training_encoding_not_documented"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Rain",
+          "unit": null,
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ]
+    },
+    "Iglob": {
+      "required_for_model": true,
+      "sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Iglob",
+          "unit": "W/m²",
+          "unit_status": "not_interchangeable_with_lux_or_ppfd"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Iglob",
+          "unit": "W/m²",
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ]
+    }
+  },
+  "optional_rule_features": {
+    "soil_moisture": {
+      "sensor_id": "soil_moisture",
+      "unit": "%VWC",
+      "enabled": false
+    },
+    "water_level": {
+      "sensor_id": "tank_level",
+      "unit": "%",
+      "enabled": false
+    },
+    "actual_flow_ml": {
+      "sensor_id": "flow_meter",
+      "unit": "mL",
+      "enabled": false
+    },
+    "ppfd_series": {
+      "sensor_id": "ppfd_sensor",
+      "unit": "µmol/m²/s",
+      "enabled": false
+    }
+  },
+  "policy": {
+    "missing_required_feature": "reject_prediction_input",
+    "conflicting_sources": "reject_unless_values_match",
+    "unknown_features": "reject",
+    "model_feature_order_is_immutable": true
+  }
+}

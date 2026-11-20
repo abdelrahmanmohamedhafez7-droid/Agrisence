@@ -1,0 +1,28 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M09A_PRESERVED_M08_HF01_REAL_MODELS",
+  "checked_at_utc": "2026-11-18T12:57:04.127607+00:00",
+  "catalog_provoked_model_inference": false,
+  "regression_smoke_invoked_existing_climate_models": true,
+  "hardware_used": false,
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "predicted_temperature": 19.899766743393098,
+      "predicted_humidity": 83.92614265254129,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

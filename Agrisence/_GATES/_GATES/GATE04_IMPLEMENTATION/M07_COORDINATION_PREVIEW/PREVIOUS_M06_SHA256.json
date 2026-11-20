@@ -1,0 +1,15 @@
+{
+  "api/app.py": "a73e2bc90a8a6e9901dc1931809b1d3e221030f65c1c278be96402bbb40fdbec",
+  "api/unified_workflow.py": "5967388328f991277f85a1dffaba444db63dd41cb9701a7c82141d14f3e41462",
+  "api/scoped_v2.py": "4c93ae7e79560bf66b26d1fd2d5ac966ad47110504732587f95711cd6e2ba233",
+  "services/weather_context.py": "538ef5c26a814479b630c7a061a03e375ec2272b0c0ba2f91f7be3324269fbc5",
+  "services/decision_fusion.py": "7349481003ca1ea9e2bee2d1e428698a2e39968f6c3676993d4c59e1c87e8051",
+  "services/scoped_readings.py": "28f9063a71c050ff59faf74df75ad026fe9a0e00e167bb5354a5011295b00c2c",
+  "services/scoped_climate.py": "737346ebb8d62b83838a90d8653cbefd1fc4bb3608d6b873f09c508834c4cb02",
+  "services/scoped_rule3.py": "b71ebbc12d920a06eb144eb71c0e61d4844f0ccc7d19690487d59aad53f2ab1f",
+  "rules/rule4_dynamic.py": "3da0e7e26c42363e40031b46285c66911edd8100f5e544f38b062b68526d8f7a",
+  "rules/common.py": "247eeb6957b5e72d2e8faa7156eb5900ba4886eeaeb3bc33b02a4aa8596a3283",
+  "config/profiles_dynamic_draft.json": "f0dbd1196f8767cddda3573c65ad54fc32ecf4e51143e421e9e617e1cf13f13f",
+  "tests/test_gate04_scoped_inference_m05.py": "019506da444320e49578493f9fd4c8e2fdabf0ff6958f26ffcb18182b6551495",
+  "tests/test_gate04_scoped_rule3_m06.py": "6000acd67c25f5d0ed23449d7448ef9f474b84afc1761c06960c5b79db40cb1e"
+}

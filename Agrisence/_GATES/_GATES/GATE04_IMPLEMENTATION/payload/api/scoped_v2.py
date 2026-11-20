@@ -1,0 +1,84 @@
+"""Opt-in v2 scoped development/simulation data intake; no physical actuation."""
+from __future__ import annotations
+
+import os
+import re
+from datetime import datetime
+from typing import Any, Literal
+
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from services.scoped_readings import ScopeKey, ScopedIngestRejected, ScopedReadingStore
+
+router = APIRouter(prefix='/api/v2/readings/scoped', tags=['development-scoped-readings'])
+scoped_store = ScopedReadingStore()
+_ID = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
+
+
+class ScopeIn(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    farm_id: str
+    plot_id: str
+    crop_id: str
+    device_id: str
+    session_id: str
+
+    @field_validator('farm_id', 'plot_id', 'crop_id', 'device_id', 'session_id')
+    @classmethod
+    def safe_id(cls, value: str) -> str:
+        if not _ID.fullmatch(value):
+            raise ValueError('identifier must be 1-64 letters/numbers/._- with an alphanumeric first character')
+        return value
+
+    def key(self) -> ScopeKey:
+        return ScopeKey(**self.model_dump())
+
+
+class ScopedReadingIn(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    scope: ScopeIn
+    event_id: str
+    sequence: int = Field(ge=0, strict=True)
+    timestamp: datetime
+    source: Literal['simulation', 'development']
+    features: dict[str, Any]
+
+    @field_validator('event_id')
+    @classmethod
+    def safe_event_id(cls, value: str) -> str:
+        if not _ID.fullmatch(value):
+            raise ValueError('event_id must be a safe 1-64 character identifier')
+        return value
+
+
+def _only_when_explicitly_enabled(client_request: Request) -> None:
+    # This endpoint has no authentication: never enable on a publicly reachable server.
+    if os.getenv('AGRISENSE_ENABLE_DEV_SCOPED_V2') != '1':
+        raise HTTPException(status_code=503, detail='Development scoped v2 API is disabled by default')
+    host = client_request.client.host if client_request.client else ''
+    if host not in {'127.0.0.1', '::1', 'testclient'}:
+        raise HTTPException(status_code=403, detail='Development scoped v2 API is loopback-only')
+
+
+@router.post('', status_code=200)
+def ingest_scoped_reading(request: ScopedReadingIn, client_request: Request):
+    _only_when_explicitly_enabled(client_request)
+    try:
+        return scoped_store.ingest(
+            scope=request.scope.key(), event_id=request.event_id,
+            sequence=request.sequence, timestamp=request.timestamp,
+            features=request.features,
+        ) | {'source': request.source, 'interface': 'development_model_ready_readings_v2'}
+    except ScopedIngestRejected as exc:
+        message = str(exc)
+        code = 409 if ('duplicate' in message or 'sequence must increase' in message) else 422
+        raise HTTPException(status_code=code, detail=message) from exc
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post('/status', status_code=200)
+def scoped_reading_status(scope: ScopeIn, client_request: Request):
+    _only_when_explicitly_enabled(client_request)
+    return scoped_store.status(scope.key())

@@ -1,0 +1,282 @@
+{
+  "schema_version": "gate03-architecture-candidate-1.0",
+  "status": "DESIGN_DRAFT_PENDING_USER_REVIEW_AND_WINDOWS_VERIFICATION",
+  "source_gate": "GATE02_RULE_DEPENDENCIES",
+  "baseline_sha256": "8bfc4fef9ec915c3ba3a8a8c40e231780f8423d65e6a82d3d0017b41b2922fb5",
+  "gate02_checks_required": 37,
+  "environments": [
+    "open_field",
+    "greenhouse"
+  ],
+  "scenarios": [
+    "recommend_crop",
+    "plant_selected_crop",
+    "monitor_existing_crop"
+  ],
+  "six_journeys": [
+    "open_field:recommend_crop",
+    "open_field:plant_selected_crop",
+    "open_field:monitor_existing_crop",
+    "greenhouse:recommend_crop",
+    "greenhouse:plant_selected_crop",
+    "greenhouse:monitor_existing_crop"
+  ],
+  "decision_record": {
+    "required": [
+      "contract_version",
+      "trace_id",
+      "scope",
+      "scenario",
+      "weather",
+      "components",
+      "recommendations",
+      "conflicts",
+      "safety",
+      "summary_status"
+    ],
+    "summary_status_enum": [
+      "completed",
+      "completed_with_limits",
+      "insufficient_data",
+      "blocked",
+      "not_supported",
+      "failed"
+    ],
+    "component_status_enum": [
+      "completed",
+      "skipped",
+      "insufficient_data",
+      "blocked",
+      "not_supported",
+      "failed"
+    ],
+    "scope_fields": [
+      "farm_id",
+      "plot_id",
+      "crop_id",
+      "device_id",
+      "session_id"
+    ],
+    "safety_required": [
+      "physical_actuation_performed",
+      "command_sent",
+      "simulation_only"
+    ],
+    "component_required": [
+      "id",
+      "status",
+      "trigger",
+      "input_sources",
+      "reason",
+      "result_ref"
+    ]
+  },
+  "weather_contract": {
+    "source": "open_meteo_v1_proposed",
+    "input_required": [
+      "latitude",
+      "longitude"
+    ],
+    "input_optional": [
+      "timezone",
+      "requested_at_utc"
+    ],
+    "location_policy": "explicit_coordinates_no_default_no_user_geolocation_assumption",
+    "current_variables": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "precipitation",
+      "wind_speed_10m"
+    ],
+    "hourly_variables": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "precipitation",
+      "wind_speed_10m"
+    ],
+    "result_required": [
+      "status",
+      "source",
+      "location",
+      "retrieved_at_utc",
+      "current",
+      "hourly_forecast",
+      "units",
+      "quality"
+    ],
+    "result_status_enum": [
+      "ok",
+      "partial",
+      "location_required",
+      "provider_unavailable",
+      "stale",
+      "invalid"
+    ],
+    "provider_error_policy": "time_bounded_no_fabrication_allow_partial_reporting",
+    "weather_scope": "all_six_journeys",
+    "outside_inside_distinct": true
+  },
+  "crop_catalog_contract": {
+    "exists_now": false,
+    "baseline_crop_ids": [
+      "tomato",
+      "cucumber"
+    ],
+    "suggested_research_ids_not_enabled": [
+      "wheat",
+      "maize",
+      "potato",
+      "onion",
+      "faba_bean",
+      "pepper",
+      "eggplant",
+      "lettuce"
+    ],
+    "registration_fields": [
+      "crop_id",
+      "display_name_ar",
+      "display_name_en",
+      "supported_environments",
+      "regions",
+      "planting_windows",
+      "profile_requirements",
+      "evidence_references",
+      "profile_status",
+      "enabled_for_recommendation"
+    ],
+    "reference_fields": [
+      "publisher",
+      "title",
+      "url",
+      "year",
+      "section",
+      "method",
+      "extracted_at_utc"
+    ],
+    "profile_status_enum": [
+      "draft",
+      "reviewed_for_engineering",
+      "insufficient_evidence",
+      "disabled"
+    ],
+    "monitoring_capability_enum": [
+      "disease_model_registered",
+      "climate_model_registered",
+      "monitoring_not_supported"
+    ],
+    "recommendation_independent_of_monitoring_models": true,
+    "reject_missing_units_methods_references": true,
+    "no_fabricated_thresholds": true,
+    "no_weather_only_score_claim": true
+  },
+  "orchestrator": {
+    "graph_model": "data_deps_and_order_and_advisory_edges_separate",
+    "conditional_triggers": [
+      "soil_present",
+      "image_present",
+      "six_readings_ready",
+      "irrigation_requested",
+      "environment_review_requested",
+      "simulation_opt_in"
+    ],
+    "rule3_rule4_relation": "ORDER_ONLY_NO_RULE3_PUMP_AUTHORIZATION",
+    "rule5_environment_review": "ADVISORY_NO_DEVICE_COMMAND",
+    "monitored_crops_now": [
+      "tomato",
+      "cucumber"
+    ],
+    "no_direct_rule_to_rule_side_effects": true,
+    "no_hardware_commands": true,
+    "all_components_traceable": true,
+    "invalid_or_missing_data_never_zero": true,
+    "missing_weather_blocks_weather_dependent_best_crop_claim": true
+  },
+  "state_contract": {
+    "state_scope": [
+      "farm_id",
+      "plot_id",
+      "crop_id",
+      "device_id",
+      "session_id"
+    ],
+    "required_timestamp_type": "timezone_aware_iso8601",
+    "dedupe_key": "source_id+device_id+sequence_or_event_id+scope",
+    "buffer_policy": "isolated_per_farm_plot_device_crop_session_model_version",
+    "history_policy": "bounded_auditable_retention_config",
+    "migration_policy": "legacy_route_contract_preservation_plus_v2_scoped_routes",
+    "reject_cross_plot_reuse": true,
+    "reject_future_and_stale": true
+  },
+  "simulation_contract": {
+    "simulation_only": true,
+    "event_fields": [
+      "sim_run_id",
+      "trace_id",
+      "scope",
+      "event_id",
+      "source_decision_id",
+      "virtual_action",
+      "step_index",
+      "created_at_utc"
+    ],
+    "feedback_fields": [
+      "sim_run_id",
+      "trace_id",
+      "scope",
+      "event_id",
+      "parent_event_id",
+      "virtual_observations",
+      "simulated_at_utc"
+    ],
+    "validation": [
+      "same_scope",
+      "idempotent_event_id",
+      "bounded_steps",
+      "feedback_fresh",
+      "no_physical_connection"
+    ],
+    "real_hardware_adapter": "DisabledESP32Adapter",
+    "physical_command_sent": false,
+    "no_actuation_to_be_enabled_by_gate04": true
+  },
+  "api_strategy": {
+    "preserve_existing": [
+      "POST /api/v1/workflow/evaluate",
+      "POST /api/v1/workflow/monitor",
+      "POST /api/v1/readings",
+      "POST /api/v1/readings/batch",
+      "POST /api/v1/cycle",
+      "GET /api/v1/profiles/crops",
+      "PUT /api/v1/profiles/crops/{crop_id}"
+    ],
+    "proposed_additions": [
+      "GET /api/v1/weather/context",
+      "GET /api/v1/crops/catalog",
+      "GET /api/v1/crops/catalog/{crop_id}",
+      "POST /api/v2/workflows/evaluate",
+      "POST /api/v2/telemetry/ingest",
+      "POST /api/v2/simulation/events",
+      "POST /api/v2/simulation/feedback",
+      "GET /api/v2/decisions/{decision_id}"
+    ],
+    "versioning": "do_not_change_legacy_payloads_without_compat_tests",
+    "auth_model": "explicit_dev_only_auth_boundary; future real sensor and write APIs require authentication and authorization",
+    "no_security_false_claim": true
+  },
+  "known_baseline_facts": {
+    "workflow_graph_groups": 6,
+    "workflow_graph_greenhouse_weather_context_declared": false,
+    "api_global_data_buffer": true,
+    "simulation_adapter_wired_to_api_cycle": false,
+    "weather_auto_fetch_all_six": false,
+    "new_crop_catalog": false,
+    "hardware_connected": false,
+    "rule4_safety_guard_exists": true
+  },
+  "design_checks_only": true,
+  "implementation_started": false,
+  "acceptance_tests_executed_in_gate03": 0,
+  "excluded_features": [
+    "disease_severity"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "policy_id": "hybrid-selective-fusion-v1",
+  "model_version": "cucumber-model-v1.0.0",
+  "status": "frozen_for_reserved_test",
+  "classifier": {
+    "architecture": "EfficientNet-B0",
+    "checkpoint": "/kaggle/working/MODELS_V1/EfficientNet_B0/efficientnet_b0_best_model.pt",
+    "sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+    "classes": [
+      "Anthracnose",
+      "Bacterial_Wilt",
+      "Downy_Mildew",
+      "Healthy",
+      "Powdery_Mildew",
+      "Gummy_Stem_Blight"
+    ],
+    "calibration_temperature": 0.53787
+  },
+  "detector": {
+    "architecture": "YOLO11n",
+    "checkpoint": "/kaggle/working/LESION_DETECTOR_EXPERIMENT_V1/lesion_detector_yolo11n_best.pt",
+    "sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+    "image_input": "PIL_RGB",
+    "imgsz": 640,
+    "confidence_threshold": 0.25,
+    "iou_threshold": 0.7,
+    "roi_margin": 0.25,
+    "min_roi_side_pixels": 4
+  },
+  "fusion": {
+    "default": "full_image_classifier",
+    "override_condition": "selected_valid_yolo_roi_label == anthracnose AND roi_classifier_prediction == Anthracnose",
+    "override_class": "Anthracnose",
+    "use_ground_truth_boxes": false
+  },
+  "ood_policy": {
+    "automatic_leaf_miner_abstention": false,
+    "knn_gate": false,
+    "general_unknown_detection_certified": false,
+    "leaf_miner_signal": "research_only",
+    "not_supported_for_unusable_input": true,
+    "clinical_or_agronomic_diagnosis_certified": false
+  },
+  "output_contract": [
+    "predicted_class",
+    "confidence",
+    "status",
+    "model_version"
+  ],
+  "confidence_definition": "Temperature-scaled top supported-class score of the selected classifier branch. Not an OOD probability.",
+  "evidence": {
+    "original_val_images": 4193,
+    "original_val_full_correct": 4147,
+    "original_val_fusion_correct": 4146,
+    "external_development_known_images": 244,
+    "external_full_correct": 197,
+    "external_fusion_correct": 229,
+    "external_leaf_miner_images": 28,
+    "ood_gate_validation_failed": true
+  },
+  "reserved_classifier_test_used": false,
+  "roboflow_test_used": false,
+  "policy_selected_using_development_data": true
+}

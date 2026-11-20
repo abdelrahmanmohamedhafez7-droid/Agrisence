@@ -1,0 +1,14 @@
+Agrisence/ARCHIVE_OLD_VERSIONS[[:space:]]before[[:space:]]workspace/ARCHIVE_OLD_VERSIONS/1/AgriSense_Unified_Integration_V2_Verified.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/ARCHIVE_OLD_VERSIONS[[:space:]]before[[:space:]]workspace/ARCHIVE_OLD_VERSIONS/2/AgriSense_Unified_Integration_V2_Step02_Verified.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/ARCHIVE_OLD_VERSIONS[[:space:]]before[[:space:]]workspace/ARCHIVE_OLD_VERSIONS/3/AgriSense_Unified_Integration_V2_Step03_Verified.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/ARCHIVE_OLD_VERSIONS[[:space:]]before[[:space:]]workspace/ARCHIVE_OLD_VERSIONS/4/AgriSense_Unified_Integration_V2_Step04_Verified.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/ARCHIVE_OLD_VERSIONS[[:space:]]before[[:space:]]workspace/ARCHIVE_OLD_VERSIONS/5/AgriSense_Unified_Integration_V2_Step05_Verified.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/best[[:space:]]model[[:space:]]cucmber[[:space:]]disease/models/Calibration_And_OOD.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/best[[:space:]]model[[:space:]]cucmber[[:space:]]disease/models/EfficientNet_B0.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/best[[:space:]]model[[:space:]]cucmber[[:space:]]disease/models/FINAL_HYBRID_V1.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/best[[:space:]]model[[:space:]]cucmber[[:space:]]disease/models/MobileNetV3_Large.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/best[[:space:]]model[[:space:]]cucmber[[:space:]]disease/models/ResNet18.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/climate_model_cucmber_grernhouse/greenhouse_model.joblib filter=lfs diff=lfs merge=lfs -text
+Agrisence/Diseace[[:space:]]Connection/01_ACTIVE_PROJECT.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/Diseace[[:space:]]Connection/02_UPDATES_ARCHIVE.zip filter=lfs diff=lfs merge=lfs -text
+Agrisence/FINAL_HANDOFF/AgriSense_Unified_Integration_V2_Step06_Windows_Accepted.zip filter=lfs diff=lfs merge=lfs -text

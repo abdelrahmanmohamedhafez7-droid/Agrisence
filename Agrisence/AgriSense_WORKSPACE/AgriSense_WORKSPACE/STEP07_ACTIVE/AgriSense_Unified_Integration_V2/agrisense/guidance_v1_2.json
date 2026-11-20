@@ -1,0 +1,325 @@
+{
+  "_note": "V1.2 DEVELOPMENT DRAFT: non-chemical prevention, monitoring and referral only; sources are topical references, NOT specialist review or confirmed diagnosis. Upstream vendor/rules/guidance.json remains unchanged. All entries reviewed=false and must be approved by a locally qualified crop specialist before production use.",
+  "ref": {
+    "cucumber": "IPM UC - Cucurbits",
+    "tomato": "IPM UC - Tomato"
+  },
+  "classes": {
+    "cucumber:powdery_mildew": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "reviewed": false,
+      "actions": [
+        "Remove heavily infected leaves and dispose of them away from the crop",
+        "Improve ventilation and reduce plant crowding",
+        "Check new leaves every 2-3 days"
+      ],
+      "ipm_section": "IPM UC Cucurbits - Powdery Mildew (5/16)",
+      "ipm_matched": true,
+      "ipm_note": "Favored by RH 50-90% and moderate temperatures; resistant varieties, sanitation, weed control, monitor from vegetative stage",
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "cucumber:downy_mildew": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "reviewed": false,
+      "actions": [
+        "Reduce leaf wetness and avoid overhead irrigation",
+        "Improve ventilation, especially at night",
+        "Isolate infected plants and monitor spread"
+      ],
+      "ipm_section": "IPM UC Cucurbits - Downy Mildew (5/16)",
+      "ipm_matched": true,
+      "ipm_note": "Favored by rain, dew, cool weather and sprinklers; avoid overhead irrigation; monitor from vegetative stage",
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "cucumber:healthy": {
+      "kind": "healthy",
+      "reviewed": false,
+      "actions": [
+        "No visible symptoms from the model classes; this is not a guarantee that the whole plant or roots are healthy"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "Model-class guidance (healthy/deficiency); refer to CV296/HS787 for nutrition",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "cucumber:n_deficiency": {
+      "kind": "deficiency",
+      "reviewed": false,
+      "actions": [
+        "Review soil/solution analysis, fertilization, irrigation and pH",
+        "Do not convert the image into a fertilizer dose"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "Model-class guidance (healthy/deficiency); refer to CV296/HS787 for nutrition",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "cucumber:k_deficiency": {
+      "kind": "deficiency",
+      "reviewed": false,
+      "actions": [
+        "Review soil/solution analysis, fertilization, irrigation and pH",
+        "Do not convert the image into a fertilizer dose"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "Model-class guidance (healthy/deficiency); refer to CV296/HS787 for nutrition",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "tomato:late_blight": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "reviewed": false,
+      "actions": [
+        "Remove infected parts and dispose of them away from the crop",
+        "Reduce humidity and leaf wetness and improve ventilation",
+        "Ask for specialist confirmation before any specific treatment"
+      ],
+      "ipm_section": "IPM UC Tomato - Late Blight (12/13)",
+      "ipm_matched": true,
+      "ipm_note": "Favored by RH>90% with 60-78F; avoid sprinkler irrigation; check transplants; remove volunteer tomato/potato/nightshade",
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:early_blight": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "reviewed": false,
+      "actions": [
+        "Remove infected lower leaves",
+        "Avoid leaf wetness and improve ventilation",
+        "Monitor spread"
+      ],
+      "ipm_section": "IPM UC Tomato - Early Blight (12/13)",
+      "ipm_matched": true,
+      "ipm_note": "Needs free moisture; destroy nightshades/volunteers; crop rotation",
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:leaf_mold": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "reviewed": false,
+      "actions": [
+        "Reduce high humidity and improve ventilation",
+        "Remove infected leaves",
+        "Monitor spread"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "No leaf mold section in IPM UC Tomato (2016); needs another source",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "tomato:healthy": {
+      "kind": "healthy",
+      "reviewed": false,
+      "actions": [
+        "No visible symptoms from the model classes; this is not a guarantee that the whole plant or roots are healthy"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "Model-class guidance (healthy/deficiency); refer to CV296/HS787 for nutrition",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "tomato:n_deficiency": {
+      "kind": "deficiency",
+      "reviewed": false,
+      "actions": [
+        "Review soil/solution analysis, fertilization, irrigation and pH",
+        "Do not convert the image into a fertilizer dose"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "Model-class guidance (healthy/deficiency); refer to CV296/HS787 for nutrition",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "tomato:k_deficiency": {
+      "kind": "deficiency",
+      "reviewed": false,
+      "actions": [
+        "Review soil/solution analysis, fertilization, irrigation and pH",
+        "Do not convert the image into a fertilizer dose"
+      ],
+      "ipm_section": null,
+      "ipm_matched": false,
+      "ipm_note": "Model-class guidance (healthy/deficiency); refer to CV296/HS787 for nutrition",
+      "source_verified": false,
+      "provisional_only": true
+    },
+    "cucumber:anthracnose": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "actions": [
+        "Inspect cucumber leaves, stems and fruit for consistent symptoms and document their progression",
+        "Use clean seed and inspect new transplants; review crop sanitation and rotation with a grower or agronomist",
+        "Limit prolonged leaf wetness where feasible and monitor affected plants after warm, wet conditions"
+      ],
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/cucurbits/anthracnose/"
+      ],
+      "source_note": "UC IPM Cucurbits Anthracnose; management includes clean seed, rotation and inspection of transplants. Environmental linkage is contextual, not a command.",
+      "ipm_section": "UC IPM Cucurbits - Anthracnose",
+      "ipm_matched": true,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "cucumber:bacterial_wilt": {
+      "kind": "disease",
+      "humidity_linked": false,
+      "actions": [
+        "Check whether vines wilt progressively and inspect for cucumber beetles; other causes of wilting remain possible",
+        "Monitor cucumber beetles and review physical exclusion and crop hygiene with an agronomist",
+        "Seek confirmation before removing plants or taking irreversible control actions"
+      ],
+      "source_urls": [
+        "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/bacterial-wilt"
+      ],
+      "source_note": "University of Minnesota Extension; bacterial wilt is primarily spread by cucumber beetles. A leaf photo alone cannot establish a vascular bacterial infection.",
+      "ipm_section": null,
+      "ipm_matched": false,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "cucumber:gummy_stem_blight": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "actions": [
+        "Check stems and leaf margins for symptoms, and monitor whether lesions spread",
+        "Limit prolonged leaf wetness; where practical use irrigation that does not repeatedly wet foliage",
+        "Review rotation and removal of crop debris with an agronomist"
+      ],
+      "source_urls": [
+        "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/gummy-stem-blight-and-black-rot"
+      ],
+      "source_note": "University of Minnesota Extension; humid leaves and debris favor gummy stem blight. Not a laboratory confirmation.",
+      "ipm_section": null,
+      "ipm_matched": false,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:bacterial_spot": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "actions": [
+        "Inspect leaves and fruit for spots and compare with other look-alike leaf diseases",
+        "Avoid splash irrigation and unnecessary leaf wetness, and maintain clean tools and growing areas",
+        "Monitor new lesions and seek expert confirmation before crop treatment decisions"
+      ],
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+      ],
+      "source_note": "UC IPM Tomato - Bacterial Spot; cultural controls include disease-free transplants and avoiding sprinkler irrigation.",
+      "ipm_section": "UC IPM Tomato - Bacterial Spot",
+      "ipm_matched": true,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:septoria_leaf_spot": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "actions": [
+        "Inspect lower leaves for developing spots and record whether they spread",
+        "Water at soil level where practical and improve airflow so foliage dries",
+        "Discuss careful sanitation and management of heavily spotted leaves with an agronomist"
+      ],
+      "source_urls": [
+        "https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/yard-and-garden-problems/tomato-leaf-spot-diseases"
+      ],
+      "source_note": "University of Minnesota Extension - Tomato Leaf Spot Diseases; general cultural controls; not a diagnosis of Septoria by itself.",
+      "ipm_section": null,
+      "ipm_matched": false,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:spider_mites_two_spotted_spider_mite": {
+      "kind": "pest",
+      "humidity_linked": false,
+      "actions": [
+        "Inspect undersides of affected leaves with a hand lens for mites, eggs and webbing",
+        "Monitor for new stippling and reduce avoidable water stress and dust",
+        "Preserve beneficial predatory organisms and consult a pest specialist before any control treatment"
+      ],
+      "source_urls": [
+        "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites"
+      ],
+      "source_note": "University of Minnesota Extension - Twospotted Spider Mites; a leaf image can resemble several other causes of stippling.",
+      "ipm_section": null,
+      "ipm_matched": false,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:target_spot": {
+      "kind": "disease",
+      "humidity_linked": true,
+      "actions": [
+        "Examine the inner canopy for spots and keep a record of disease progression",
+        "Improve airflow and reduce unnecessary leaf wetness where feasible",
+        "Check new transplants and ask an agronomist to distinguish target spot from other leaf-spot diseases"
+      ],
+      "source_urls": [
+        "https://extension.uga.edu/publications/detail.html?number=B1285",
+        "https://www.vegetables.bayer.com/ca/en-ca/resources/agronomic-spotlights/target-spot-of-tomato.html"
+      ],
+      "source_note": "UGA Extension covers broad tomato disease hygiene; the industry agronomy article is specific to target spot. Specific match must be reviewed before release.",
+      "ipm_section": null,
+      "ipm_matched": false,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:tomato_yellow_leaf_curl_virus": {
+      "kind": "disease",
+      "humidity_linked": false,
+      "actions": [
+        "Inspect yellowing, upward leaf curling and stunted growth; symptoms are not virus-specific",
+        "Monitor whiteflies and review insect-exclusion approaches for the growing setting",
+        "Seek specialist or laboratory confirmation before removing plants or making irreversible decisions"
+      ],
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"
+      ],
+      "source_note": "UC IPM Tomato Yellow Leaf Curl; vector is whiteflies. Image classification alone cannot verify virus.",
+      "ipm_section": "UC IPM Tomato - Yellow Leaf Curl",
+      "ipm_matched": true,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    },
+    "tomato:tomato_mosaic_virus": {
+      "kind": "disease",
+      "humidity_linked": false,
+      "actions": [
+        "Monitor mosaic-like leaf patterns and record progression; different viruses and disorders can look similar",
+        "Clean hands and tools between plants to reduce potential mechanical transmission",
+        "Request expert or laboratory confirmation before any irreversible plant-management action"
+      ],
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+        "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-viruses"
+      ],
+      "source_note": "UC IPM Tobacco Mosaic page explicitly includes Tomato mosaic virus; UMN Extension notes viruses need lab confirmation.",
+      "ipm_section": "UC IPM Tomato - Tobacco Mosaic (includes Tomato mosaic virus)",
+      "ipm_matched": true,
+      "reviewed": false,
+      "source_verified": true,
+      "provisional_only": true
+    }
+  },
+  "guidance_version": "v1.2-draft-20261111"
+}

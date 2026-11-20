@@ -1,0 +1,12 @@
+.venv/
+venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+.cache/
+*.pyc
+.env
+.env.*
+!.env.example
+*.pem
+*.key

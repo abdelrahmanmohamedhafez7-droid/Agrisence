@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "active": {
+    "cucumber": "v1",
+    "tomato": "v1"
+  },
+  "models": {
+    "cucumber": {
+      "v1": {
+        "architecture": "EfficientNet-B0 + YOLO11n selective fusion",
+        "implementation": "models/cucumber/v1/inference.py",
+        "weights": "models/cucumber/v1/bestmodel.pt",
+        "weights_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+        "detector": "models/cucumber/v1/lesion_detector_yolo11n.pt",
+        "detector_sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+        "classes": [
+          "Anthracnose",
+          "Bacterial_Wilt",
+          "Downy_Mildew",
+          "Healthy",
+          "Powdery_Mildew",
+          "Gummy_Stem_Blight"
+        ],
+        "confidence_unit": "percent",
+        "version": "cucumber-model-v1.0.0",
+        "preprocessing": {
+          "classifier_input": [
+            224,
+            224
+          ],
+          "method": "PIL RGB EXIF transpose, thumbnail-fit to 224x224 gray-pad #808080; ImageNet normalization",
+          "detector_imgsz": 640
+        },
+        "optional_deps": [
+          "ultralytics"
+        ],
+        "release_status": "development_only_external_validation_pending",
+        "adapter_type": "cucumber_hybrid_v1"
+      }
+    },
+    "tomato": {
+      "v1": {
+        "architecture": "EfficientNet-B0",
+        "implementation": "agrisense/adapters.py",
+        "weights": "models/tomato/v1/best_finetuned_model.pth",
+        "weights_sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
+        "class_names": "models/tomato/v1/class_names.json",
+        "classes": [
+          "Tomato___Bacterial_spot",
+          "Tomato___Early_blight",
+          "Tomato___Late_blight",
+          "Tomato___Leaf_Mold",
+          "Tomato___Septoria_leaf_spot",
+          "Tomato___Spider_mites Two-spotted_spider_mite",
+          "Tomato___Target_Spot",
+          "Tomato___Tomato_Yellow_Leaf_Curl_Virus",
+          "Tomato___Tomato_mosaic_virus",
+          "Tomato___healthy"
+        ],
+        "confidence_unit": "probability",
+        "version": "tomato-model-v1.0.0-integration",
+        "preprocessing": {
+          "classifier_input": [
+            224,
+            224
+          ],
+          "method": "PIL RGB EXIF transpose, direct 224x224 resize; ImageNet normalization"
+        },
+        "release_status": "validation_blocked_development_only",
+        "adapter_type": "tomato_efficientnet_b0"
+      }
+    }
+  }
+}

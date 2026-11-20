@@ -1,0 +1,6 @@
+{
+  "api/scoped_v2.py": "fb4198f28479cada433c08d132ad505b33f9d9ee2a0542e1c2cdf8de7b22beb6",
+  "services/scoped_readings.py": "28f9063a71c050ff59faf74df75ad026fe9a0e00e167bb5354a5011295b00c2c",
+  "services/scoped_climate.py": "cc36a4dc3854e8c2cdea10919fcd23e6034648eec19b76eed634df00b1fee165",
+  "tests/test_gate04_scoped_inference_m05.py": "019506da444320e49578493f9fd4c8e2fdabf0ff6958f26ffcb18182b6551495"
+}

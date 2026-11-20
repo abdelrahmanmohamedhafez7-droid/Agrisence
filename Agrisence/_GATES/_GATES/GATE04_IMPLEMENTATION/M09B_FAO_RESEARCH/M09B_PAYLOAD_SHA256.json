@@ -1,0 +1,6 @@
+{
+  "api/catalog_v2.py": "05409f9df19c765850494cbef2be70c86f022b221e61bcad0248111ff41513fb",
+  "services/crop_requirements_m09b.py": "6bfed71343173bfe42d721573c40c81c877e41c4fd8b09399bdaa31f4389cc40",
+  "config/crop_requirements_m09b_research.json": "e67e56fd74d567d0ff8e4bfd4e28f245010c972f39d96eedcc3f9698ffd510c8",
+  "tests/test_gate04_requirements_m09b.py": "77ae850bbfe8293cffba5ccc3e673d5e6a3b58098811a5a0acd0f4b3a3900afc"
+}

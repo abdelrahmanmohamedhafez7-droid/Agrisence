@@ -1,0 +1,585 @@
+{
+  "schema_version": "m09b-ecocrop-source-extract-v1",
+  "status": "source_extracted_research_only_not_approved_for_scoring",
+  "fao_database_note": "FAO EcoCrop database discontinued around 2015; estimates are global, uneven provenance; not Egypt-specific field validation.",
+  "source_page": "https://www.fao.org/land-water/resources/tools/databases/ecocrop/en",
+  "context_page": "https://cgiar-climate-data-hub.github.io/catalog/ecocrop/",
+  "extracted_date_utc": "2026-11-18",
+  "common_limitations": [
+    "Temperature timescale/stage is not specified by the individual EcoCrop data sheet.",
+    "Rainfall in EcoCrop is annual; never compare to 7-day forecast or irrigation amount.",
+    "Soil pH measurement method and medium are not specified; no direct mapping from sensors.",
+    "No soil EC/salinity method conversion, NPK, Egyptian regional planting season or cultivar validation.",
+    "All these values are research records only; cannot be published as a validated crop score or planting permission."
+  ],
+  "crops": {
+    "wheat": {
+      "scientific_name": "Triticum aestivum",
+      "ecocrop_id": 2114,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2114",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            15,
+            23
+          ],
+          "absolute": [
+            5,
+            27
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            6,
+            7
+          ],
+          "absolute": [
+            5.5,
+            8.5
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            750,
+            900
+          ],
+          "absolute": [
+            300,
+            1600
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            90,
+            250
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "maize": {
+      "scientific_name": "Zea mays",
+      "ecocrop_id": 2175,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2175",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            18,
+            33
+          ],
+          "absolute": [
+            10,
+            47
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            5,
+            7
+          ],
+          "absolute": [
+            4.5,
+            8.5
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            600,
+            1200
+          ],
+          "absolute": [
+            400,
+            1800
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            65,
+            365
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "potato": {
+      "scientific_name": "Solanum tuberosum",
+      "ecocrop_id": 1971,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1971",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            15,
+            25
+          ],
+          "absolute": [
+            7,
+            30
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            5,
+            6.2
+          ],
+          "absolute": [
+            4.2,
+            8.5
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            500,
+            800
+          ],
+          "absolute": [
+            250,
+            2000
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            90,
+            160
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "pepper": {
+      "scientific_name": "Capsicum annuum",
+      "ecocrop_id": 618,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=618",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            17,
+            30
+          ],
+          "absolute": [
+            8,
+            35
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            5.5,
+            6.8
+          ],
+          "absolute": [
+            4.5,
+            7
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            600,
+            1250
+          ],
+          "absolute": [
+            500,
+            1700
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            60,
+            180
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "eggplant": {
+      "scientific_name": "Solanum melongena",
+      "ecocrop_id": 1965,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1965",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            20,
+            35
+          ],
+          "absolute": [
+            9,
+            40
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            5.5,
+            6.8
+          ],
+          "absolute": [
+            4.3,
+            8.5
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            1200,
+            1600
+          ],
+          "absolute": [
+            800,
+            4000
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            70,
+            120
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "lettuce": {
+      "scientific_name": "Lactuca sativa var. capitata",
+      "ecocrop_id": 1313,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1313",
+      "taxonomy_scope": "cultivar_group_limited",
+      "taxonomy_caveat": "Head lettuce subtype only; not a validated species-wide value.",
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            12,
+            21
+          ],
+          "absolute": [
+            5,
+            30
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            6,
+            7
+          ],
+          "absolute": [
+            4.2,
+            7.5
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            1100,
+            1400
+          ],
+          "absolute": [
+            900,
+            4100
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            35,
+            85
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "onion": {
+      "scientific_name": "Allium cepa",
+      "ecocrop_id": 364,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=364",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            12,
+            25
+          ],
+          "absolute": [
+            4,
+            30
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            6,
+            7
+          ],
+          "absolute": [
+            4.3,
+            8.3
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            350,
+            600
+          ],
+          "absolute": [
+            300,
+            2800
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            85,
+            175
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    },
+    "faba_bean": {
+      "scientific_name": "Vicia faba",
+      "ecocrop_id": 2146,
+      "datasheet_url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2146",
+      "taxonomy_scope": "species_name",
+      "taxonomy_caveat": null,
+      "requirements": {
+        "temperature": {
+          "unit": "degC",
+          "optimal": [
+            18,
+            28
+          ],
+          "absolute": [
+            5,
+            32
+          ],
+          "time_basis": "not_specified",
+          "source_row": "Temperat. requir."
+        },
+        "soil_ph": {
+          "unit": "pH",
+          "optimal": [
+            6,
+            7
+          ],
+          "absolute": [
+            4.5,
+            8.6
+          ],
+          "measurement_method": "not_specified",
+          "source_row": "Soil PH"
+        },
+        "rainfall": {
+          "unit": "mm",
+          "optimal": [
+            650,
+            1000
+          ],
+          "absolute": [
+            250,
+            2600
+          ],
+          "time_basis": "annual",
+          "source_row": "Rainfall (annual)"
+        },
+        "crop_cycle": {
+          "unit": "days",
+          "range": [
+            100,
+            150
+          ],
+          "source_row": "Crop cycle"
+        }
+      },
+      "missing_for_egypt_activation": [
+        "regional_season",
+        "cultivar",
+        "soil_ph_method",
+        "soil_ec_method_and_limits",
+        "nutrient_methods_and_limits",
+        "weather_aggregation_and_calibration",
+        "human_agronomic_review"
+      ],
+      "review_status": "needs_egypt_context_and_method_validation",
+      "can_recommend": false,
+      "can_select": false,
+      "crop_specific_approval": false,
+      "rule2_scoring_enabled": false,
+      "source_kind": "fao_ecocrop_research_sheet"
+    }
+  }
+}

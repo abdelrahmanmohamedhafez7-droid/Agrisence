@@ -1,0 +1,25 @@
+{
+  "original_rows": 47809,
+  "clean_rows": 47738,
+  "sequence_counts": {
+    "train": 33332,
+    "validation": 7161,
+    "test": 7160
+  },
+  "train_end": "2020-04-10 06:29:59.712000112",
+  "validation_end": "2020-05-05 03:15:00.287999887",
+  "test_start": "2020-05-05T03:20:00.096000172",
+  "test_end": "2020-05-29T23:55:00.191999714",
+  "catboost": {
+    "mae": 0.39094178226145504,
+    "rmse": 0.5928219676174229,
+    "r2": 0.9732877435496028
+  },
+  "persistence": {
+    "mae": 0.3238268156424583,
+    "rmse": 0.4831085330943797,
+    "r2": 0.9822600898680842
+  },
+  "catboost_beats_persistence_mae": false,
+  "catboost_beats_persistence_rmse": false
+}

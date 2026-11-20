@@ -1,0 +1,15 @@
+Merged_Classification_Data
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-merged-raw-v1?utm_source=chatgpt.com
+
+Train_Val_Test_Splits
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/dataspliting?utm_source=chatgpt.com
+
+YOLO_Annotations
+
+https://universe.roboflow.com/thesis-project-vwjro/cucumber-leaf-disease-tcqop?utm_source=chatgpt.com
+
+External_Audit_Data
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-external-screening-v1?utm_source=chatgpt.com

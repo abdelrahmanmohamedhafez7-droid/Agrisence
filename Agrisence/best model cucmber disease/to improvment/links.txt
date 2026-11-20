@@ -1,0 +1,10 @@
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-merged-raw-v1?utm_source=chatgpt.com
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/dataspliting?utm_source=chatgpt.com
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-ai-checkpoints-v1?utm_source=chatgpt.com
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-lesion-detector-yolo11n-v1?utm_source=chatgpt.com
+
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-calibration-inputs-v1?utm_source=chatgpt.com
+

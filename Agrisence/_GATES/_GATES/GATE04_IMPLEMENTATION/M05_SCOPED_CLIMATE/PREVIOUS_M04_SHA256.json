@@ -1,0 +1,11 @@
+{
+  "api/app.py": "a73e2bc90a8a6e9901dc1931809b1d3e221030f65c1c278be96402bbb40fdbec",
+  "api/scoped_v2.py": "e9152c63d3917b7d2d5ca8bf49a7d9c185b3faddb204c431eb9e7c53b4403162",
+  "services/scoped_readings.py": "65703207e4a8bf61422cbec70d53f59780ee1757ddd60814fbead0be156ac5a7",
+  "tests/test_gate04_scoped_v2.py": "a827a25111c49b80f5299cd2af862496482fde0d74167d77d56952ebb9323bca",
+  "api/unified_workflow.py": "5967388328f991277f85a1dffaba444db63dd41cb9701a7c82141d14f3e41462",
+  "services/weather_context.py": "538ef5c26a814479b630c7a061a03e375ec2272b0c0ba2f91f7be3324269fbc5",
+  "tests/test_gate04_weather_m03.py": "8fbd9b1e85e166300d360babaa751daa3892143950035ed2c9391dadf3fd6a9c",
+  "services/decision_fusion.py": "7349481003ca1ea9e2bee2d1e428698a2e39968f6c3676993d4c59e1c87e8051",
+  "tests/test_gate04_decision_m04.py": "83f32199b7dd38e6ee03c5354bf61d38f7d92db0c27930a6068bfc98482b9994"
+}

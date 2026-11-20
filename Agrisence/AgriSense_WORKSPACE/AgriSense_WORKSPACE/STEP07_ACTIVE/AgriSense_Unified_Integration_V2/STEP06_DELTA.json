@@ -1,0 +1,21 @@
+{
+  "based_on_zip": "AgriSense_Unified_Integration_V2_Step05_Verified.zip",
+  "fastapi_compat_patch": "AgriSense_Step06_FastAPI_Route_Test_Fix.zip",
+  "runtime_code_changed": false,
+  "model_artifacts_changed": false,
+  "rule_logic_changed": false,
+  "replaced_test_files": [
+    "tests/test_unified_api_phase2.py",
+    "tests/test_unified_workflow_v2.py"
+  ],
+  "added_docs": [
+    "docs_unified/14_STEP06_WINDOWS_ACCEPTANCE_AR.md",
+    "docs_unified/15_STEP06_REMAINING_QUALIFICATION_AR.md"
+  ],
+  "updated_docs": [
+    "README_UNIFIED_START_HERE_AR.md",
+    "RELEASE_INFO.json"
+  ],
+  "manifest_recomputed": true,
+  "note": "INTEGRATION_INVENTORY.json remains the historical Step05 team comparison; this is the Step06 delta"
+}

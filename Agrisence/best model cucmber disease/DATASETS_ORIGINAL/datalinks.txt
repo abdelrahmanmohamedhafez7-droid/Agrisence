@@ -1,0 +1,35 @@
+Cucumber Disease Recognition Dataset
+
+https://data.mendeley.com/datasets/y6d3z6f8z9/1?utm_source=chatgpt.com
+
+Cucumber Leaf Disease Dataset
+
+https://www.kaggle.com/datasets/kaushigihanml/cucumber-leaf-disease-dataset?utm_source=chatgpt.com
+
+Plant Leaf Freshness and Disease Detection — Bangladesh V3
+
+https://data.mendeley.com/datasets/n67gctmjyj/3?utm_source=chatgpt.com
+
+PlantWild V2
+
+https://huggingface.co/datasets/uqtwei2/PlantWild?utm_source=chatgpt.com
+
+OLID I — Cucumber
+
+https://zenodo.org/records/8105154?utm_source=chatgpt.com
+
+Cucumber Greenhouse Dataset
+
+https://www.kaggle.com/datasets/farahseifeld/greenhouse-cucumber-growth-stages?utm_source=chatgpt.com
+
+Cucumber Leaf Damage / Healthy Dataset
+
+https://data.mendeley.com/datasets/mb3vnhpk8z/1?utm_source=chatgpt.com
+
+Roboflow Cucumber Leaf Disease V1 (COCO)
+
+https://universe.roboflow.com/thesis-project-vwjro/cucumber-leaf-disease-tcqop?utm_source=chatgpt.com
+
+all merged
+https://www.kaggle.com/datasets/abdelrahmanmohafez/cucumber-merged-raw-v1
+

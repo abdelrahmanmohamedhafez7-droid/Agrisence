@@ -1,0 +1,87 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "P6_FORMAL_CLOSURE_READ_ONLY",
+  "verified_at_utc": "2026-11-18T20:57:01.564170+00:00",
+  "project_root": "C:\\Users\\Abdelrahman Mohamed\\OneDrive - Ahram Canadian University\\Desktop\\system\\AgriSense_WORKSPACE\\STEP07_ACTIVE\\AgriSense_Unified_Integration_V2",
+  "kit_sha_verified_files": 5,
+  "source_sha_verified_files": 292,
+  "evidence_files_checked": 12,
+  "evidence_sha256": {
+    "M11A": "3ef6819bb2dcc5ec4e74c729e1ebb444048f681f7431478b3f8747e88b414110",
+    "M11B": "1c4937ccaa4445b4ec64c0d7f74185f9e4630d115d62057ea564ee1791e56a11",
+    "M11C": "19d42df91f2f9420c9ebbf5edf0ba3331ad633cda88f00bf944bf110cbaf51ff",
+    "M11D": "b811fbdac640e4d35f7e7474030d52d25f28d7cc5f1c196ef05ea9d99309c5b5",
+    "P1A": "f00a4cb2620d05018e46126dc81319a382f6f1e4b2bb48e2d7b66ad86444b25b",
+    "P1A_SMOKE": "b087b3e9716f265e10ca1adf8de4cd025d964b09740fec96fa3ea133b0587fcc",
+    "P1B": "0afcec8e62c09a744d249d5277b7a0604a699553c1e39a1cd748ba471830b407",
+    "P2B": "7f1cd43fd6de30196eb4b5a32214716833a0e2f4a5e1eaa2107bcb404b2ae8c1",
+    "P2B_SMOKE": "5b973c88a43b9b16d7e74cfeb1a0d3e3c17fcc01fa8723ef520b86cf94c10db2",
+    "P3": "a6a116ce6db87a3164d25a0aac55b34cb29a33ea211badeb7737d9c92bd416e9",
+    "P4A": "d14a0ef5f6cba6e286b524496f3be7dd3e2a7823823846f8627f66d670f736b9",
+    "P5": "58ed0ab03229a5379f9fbb15f43b0c4430ee242070a1be2dd5f76c6815dcdfb3"
+  },
+  "latest_windows_full_regression": {
+    "passed": 897,
+    "skipped": 2
+  },
+  "workstreams": [
+    {
+      "workstream": "04A_weather",
+      "status": "PASS_TESTED_SCOPE",
+      "evidence": [
+        "P1A",
+        "P1A_SMOKE",
+        "P1B"
+      ],
+      "limits": "Live Cairo demo test; Weather is context, not approved planting scoring; future availability not guaranteed."
+    },
+    {
+      "workstream": "04B_crop_selection_and_ranking",
+      "status": "PARTIAL_RESEARCH_ONLY",
+      "evidence": [
+        "P2B",
+        "P2B_SMOKE"
+      ],
+      "limits": "Opt-in sensor screening only. Eight research candidates not activated; no field-approved comparable multi-crop recommendation."
+    },
+    {
+      "workstream": "04C_decision_engine",
+      "status": "PASS_STRUCTURAL_ONLY",
+      "evidence": [
+        "M11A",
+        "M11B",
+        "M11C",
+        "M11D",
+        "P3"
+      ],
+      "limits": "Branching and safety accepted; agronomic conflict resolution/field thresholds unvalidated; disease weights smoke not accuracy validation."
+    },
+    {
+      "workstream": "04D_component_lifecycle",
+      "status": "PASS_TESTED_SCOPE",
+      "evidence": [
+        "P5"
+      ],
+      "limits": "Temporary profile/registry lifecycle and rollback only; new research crop promotion not tested as approved production activation."
+    },
+    {
+      "workstream": "04E_simulation_iot",
+      "status": "PARTIAL_TEST_DRIVER_NOOP",
+      "evidence": [
+        "P4A"
+      ],
+      "limits": "Test driver with virtual no-op ACK; no production simulator ingestion bridge or external simulator, no agronomic dynamics, no physical commands."
+    }
+  ],
+  "decision": "CONDITIONAL_SOFTWARE_BASELINE_ACCEPTED_OPEN_LIMITATIONS",
+  "unconditional_gate04_complete": false,
+  "gate05_scoped_testing_can_begin": true,
+  "real_external_simulator_accepted": false,
+  "production_multi_crop_approved": false,
+  "field_validation_claimed": false,
+  "physical_hardware_enabled": false,
+  "p6_project_source_modified": false,
+  "p6_project_database_modified": false,
+  "p6_db_files_checked": 1,
+  "result": "PASS_WITH_DECLARED_LIMITATIONS"
+}

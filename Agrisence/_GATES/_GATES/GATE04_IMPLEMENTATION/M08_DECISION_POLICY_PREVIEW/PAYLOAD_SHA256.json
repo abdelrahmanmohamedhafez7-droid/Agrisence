@@ -1,0 +1,6 @@
+{
+  "api/scoped_v2.py": "705ae08b87da93ba37a59643818a913630ea9d1f09be727b9adc896340470051",
+  "services/decision_fusion.py": "5d6578572171d76b2f764212136e0eafd9dbedfe0e0ee7912d5aefbefac9947f",
+  "services/decision_policy_m08.py": "9ac16c062bda731c146c79b2c62b490e138e2404f5409c2942ffeac7bbf8704a",
+  "tests/test_gate04_decision_policy_m08.py": "a56759e8c8428d26edbeaece8a502caa44267dba2c5dbef3d87390b7f35d7b95"
+}

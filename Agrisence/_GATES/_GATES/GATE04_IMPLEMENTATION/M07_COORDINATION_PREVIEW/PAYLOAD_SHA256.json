@@ -1,0 +1,5 @@
+{
+  "api/scoped_v2.py": "2ab82e2cb640a40e2a720632385634e3af4eccb42da093df2fc0d5557f1723ff",
+  "services/scoped_coordination.py": "6aed4fc40d13b2b6492bf0e60b416fb5c9f20f82cd0c702e857e36d59735cda7",
+  "tests/test_gate04_scoped_coordination_m07.py": "ff6c819cb9f124fe5656732434ecb305ebad31d950ee6167ad68dbacde3bee2b"
+}

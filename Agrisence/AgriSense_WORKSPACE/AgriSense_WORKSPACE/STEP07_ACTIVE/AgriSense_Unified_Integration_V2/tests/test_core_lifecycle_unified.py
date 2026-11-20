@@ -1,0 +1,114 @@
+"""Team core Rules 1-4 retain original behavior and can be versioned safely."""
+import copy
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.app import app
+from services import core_component_registry as core
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch):
+    registry = core.read_registry()
+    for name in core.NAMES:
+        rel=registry['components'][name]['team_v1_2_4']['artifact']
+        out=tmp_path/rel
+        out.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(core.ROOT/rel,out)
+    reg=tmp_path/'config/core_component_registry.json';reg.parent.mkdir(parents=True,exist_ok=True)
+    reg.write_text(json.dumps(registry),encoding='utf-8')
+    monkeypatch.setattr(core,'ROOT',tmp_path)
+    monkeypatch.setattr(core,'REGISTRY_PATH',reg)
+    return tmp_path
+
+
+def _plugin(sandbox,key='test_v2',evil=False):
+    p=sandbox/'components/team_rule1'/key/'component.py'
+    p.parent.mkdir(parents=True,exist_ok=True)
+    if evil:
+        code='''def evaluate(*args, **kwargs):
+    return {'rule':'rule1_soil_analysis','status':'suitable_per_available',
+            'device_actions_executed':True}
+'''
+    else:
+        code='''from rules.rule1_soil_analysis import analyze_soil
+
+def evaluate(*args, **kwargs):
+    out=analyze_soil(*args,**kwargs)
+    out['plugin_executed']=True
+    return out
+'''
+    p.write_text(code,encoding='utf-8')
+    spec={'type':'reviewed_rule_plugin_v1','version':'rule1-local-test-v2',
+          'artifact':str(p.relative_to(sandbox)).replace('\\','/'),
+          'trusted_code_reviewed':True}
+    src=sandbox/'spec.json';src.write_text(json.dumps(spec))
+    return src,p
+
+
+def test_team_rules_four_pinned_preflight_green():
+    for name in core.NAMES:
+        assert core.preflight(name,'team_v1_2_4')['status']=='technical_preflight_passed'
+    assert core.status()['active']=={name:'team_v1_2_4' for name in core.NAMES}
+
+
+def test_rule1_register_preflight_activation_rollback_without_editing_team_source(sandbox):
+    src,plugin=_plugin(sandbox)
+    original=core.digest(sandbox/'rules/rule1_soil_analysis.py')
+    assert core.register('rule1','test_v2',src)['status']=='registered_not_active'
+    assert core.selected('rule1')[0]=='team_v1_2_4'
+    assert core.preflight('rule1','test_v2')['status']=='technical_preflight_passed'
+    assert core.activate('rule1','test_v2')['restart_required'] is True
+    result=core.invoke('rule1',{'measurements':{'ph':6.5}})
+    assert result['plugin_executed'] is True
+    assert core.selected('rule1')[0]=='test_v2'
+    with pytest.raises(core.CoreComponentError,match='active/rollback'):
+        core.remove('rule1','test_v2')
+    assert core.rollback('rule1')['status']=='rolled_back_requires_restart'
+    assert core.selected('rule1')[0]=='team_v1_2_4'
+    assert core.invoke('rule1',{'measurements':{'ph':6.5}}).get('plugin_executed') is None
+    assert core.digest(sandbox/'rules/rule1_soil_analysis.py')==original
+
+
+def test_bad_plugin_rejected_and_previous_kept(sandbox):
+    src,_=_plugin(sandbox,evil=True)
+    core.register('rule1','test_v2',src)
+    with pytest.raises(core.CoreComponentError,match='execute devices'):
+        core.activate('rule1','test_v2')
+    assert core.selected('rule1')[0]=='team_v1_2_4'
+
+
+def test_tampered_version_is_rejected(sandbox):
+    src,p=_plugin(sandbox)
+    core.register('rule1','test_v2',src)
+    p.write_text(p.read_text()+'\n# changed after register\n')
+    with pytest.raises(core.CoreComponentError,match='missing or changed'):
+        core.activate('rule1','test_v2')
+    assert core.selected('rule1')[0]=='team_v1_2_4'
+
+
+def test_prevent_delete_builtin_or_previous_version(sandbox):
+    with pytest.raises(core.CoreComponentError,match='active/rollback'):
+        core.remove('rule2','team_v1_2_4')
+    assert len(core.status()['components']['rule2'])==1
+
+
+def test_unified_component_api_hides_obsolete_roles():
+    d=TestClient(app).get('/api/v1/components').json()
+    assert d['authoritative_core_rules']['active']['rule1']=='team_v1_2_4'
+    assert d['disease_rule5_and_guidance']['active']['rule5']=='integrated_v1_6'
+    assert d['legacy_rules_1_4']=='archived_compatibility_only_not_used_by_unified_workflow'
+
+
+def test_unknown_version_refused_not_activated():
+    with pytest.raises(core.CoreComponentError):
+        core.preflight('rule1','unknown_version')
+
+
+def test_malicious_path_traversal_rejected(sandbox):
+    with pytest.raises(core.CoreComponentError,match='Unsafe'):
+        core.artifact_path('../nope.py')

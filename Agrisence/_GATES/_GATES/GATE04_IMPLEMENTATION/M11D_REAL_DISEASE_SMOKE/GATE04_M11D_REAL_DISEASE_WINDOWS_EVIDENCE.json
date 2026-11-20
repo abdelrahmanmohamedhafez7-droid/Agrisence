@@ -1,0 +1,44 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M11D_READ_ONLY_REAL_DISEASE_WEIGHTS_SMOKE",
+  "verified_at_utc": "2026-11-18T17:22:54.662327+00:00",
+  "status": "PASS",
+  "prior_m11c_accepted": true,
+  "no_project_source_changes": true,
+  "no_project_db_writes": true,
+  "no_weather_network_calls": true,
+  "no_hardware_or_simulator": true,
+  "real_disease_predictor_mocked": false,
+  "input_is_synthetic_if_not_supplied": true,
+  "accuracy_or_agronomic_approval_claimed": false,
+  "results": {
+    "cucumber": {
+      "crop": "cucumber",
+      "input_kind": "synthetic_non_diagnostic_png",
+      "result": "PASS",
+      "prediction_status": "classified",
+      "model_registry_key": "v1",
+      "model_version": "cucumber-model-v1.0.0",
+      "rule5_status": "suitable_per_available",
+      "safety_contract_passed": true,
+      "image_bytes_retained_in_evidence": false,
+      "diagnostic_accuracy_verified": false,
+      "http_status": 200
+    },
+    "tomato": {
+      "crop": "tomato",
+      "input_kind": "synthetic_non_diagnostic_png",
+      "result": "PASS",
+      "prediction_status": "classified",
+      "model_registry_key": "v1",
+      "model_version": "tomato-model-v1.0.0-integration",
+      "rule5_status": "insufficient_data",
+      "safety_contract_passed": true,
+      "image_bytes_retained_in_evidence": false,
+      "diagnostic_accuracy_verified": false,
+      "http_status": 200
+    }
+  },
+  "source_hash_checks_passed": 10,
+  "sqlite_initialization_redirected_to_os_temp": true
+}

@@ -1,0 +1,41 @@
+{
+    "selected_features": [
+        "Tair",
+        "Rhair",
+        "CO2air",
+        "VentLee",
+        "Ventwind",
+        "Tout",
+        "Rhout",
+        "Windsp",
+        "Rain",
+        "Iglob"
+    ],
+    "target_columns": [
+        "Tair",
+        "Rhair"
+    ],
+    "input_shape": [
+        6,
+        10
+    ],
+    "reading_interval_minutes": 5,
+    "forecast_horizon_minutes": 10,
+    "sequence_definition": [
+        "t-25",
+        "t-20",
+        "t-15",
+        "t-10",
+        "t-5",
+        "t"
+    ],
+    "skipped_step": "t+5",
+    "saved_arrays": [
+        "X_train",
+        "y_train",
+        "X_val",
+        "y_val",
+        "X_test",
+        "y_test"
+    ]
+}

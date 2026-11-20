@@ -1,0 +1,11 @@
+{
+  "crop_type":"tomato","setting":"greenhouse","stage":"vegetative",
+  "now":"2026-11-11T12:01:00Z",
+  "readings":{
+    "air_t":{"value":28,"unit":"°C","timestamp":"2026-11-11T12:00:00Z","source":"simulation"},
+    "air_rh":{"value":78,"unit":"%RH","timestamp":"2026-11-11T12:00:00Z","source":"simulation"},
+    "outside_t":{"value":24,"unit":"°C","timestamp":"2026-11-11T12:00:00Z","source":"simulation"},
+    "outside_rh":{"value":62,"unit":"%RH","timestamp":"2026-11-11T12:00:00Z","source":"simulation"}
+  },
+  "context":{"ppfd_series":[],"devices":{},"ppfd_log":"24h"}
+}

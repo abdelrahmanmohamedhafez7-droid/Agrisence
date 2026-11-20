@@ -1,0 +1,6 @@
+{
+  "api/app.py": "11f268d1224d58813f8851c64bc9c882255b03668b031f73bda610776187e372",
+  "api/scoped_history_m10a.py": "ec751b10a9fdf83ac20918ce5bb29691a9f0cd8c4384839d774f620a6b647811",
+  "services/scoped_history_m10a.py": "6bcee6527ad78ee2293c9ecfd7ece34e4d81ea3d40d638cd0df9f1431a73bfd2",
+  "tests/test_gate04_scoped_history_m10a.py": "32ec7d6ade16a9f52d8e779113a48a114aff04ab3ffc71e0add20ee4ec593968"
+}

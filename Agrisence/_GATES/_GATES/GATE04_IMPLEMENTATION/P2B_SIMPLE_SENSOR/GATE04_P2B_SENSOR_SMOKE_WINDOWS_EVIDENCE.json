@@ -1,0 +1,15 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "P2B_SIMPLE_SENSOR_RESEARCH_HTTP_SMOKE",
+  "verified_at_utc": "2026-11-18T19:49:22.879628+00:00",
+  "http_weather_mocked": true,
+  "actual_weather_network_called": false,
+  "prior_p1b_live_weather_accepted": true,
+  "selected_tests_exit_code": 0,
+  "pytest_passed": 20,
+  "pytest_skipped": 0,
+  "real_model_weights_invoked": false,
+  "new_crops_activated": false,
+  "hardware_used": false,
+  "result": "PASS"
+}

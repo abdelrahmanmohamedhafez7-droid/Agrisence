@@ -1,0 +1,10 @@
+M10D SCOPED LIFECYCLE PREVIEW — LOCAL REVIEW
+
+BASELINE: M10C Windows 685 PASS / 2 SKIP + Real Cucumber/Tomato PASS (user evidence)
+CHANGES: api/app.py registered router + api/scoped_lifecycle_m10d.py + services/lifecycle_projection_m10d.py + tests/test_gate04_lifecycle_m10d.py
+LOCAL SHIM TESTS: 95 passed across M10B+M10C+M10D; 33 new M10D tests.
+INSTALLER LOCAL: dry-run PASS, protected install PASS, explicit rollback PASS, duplicate safety observed.
+SECURITY: read-only, loopback+opt-in, no hardware/simulator execution, no persistent lifecycle or decision history, no M10A SQL access.
+WINDOWS REGRESSION: NOT RUN HERE, required for acceptance.
+WINDOWS REAL MODEL / LIFECYCLE SMOKE: NOT RUN HERE, required for acceptance.
+Expected count: approx 718 passed / 2 skipped, Windows environment dependent.

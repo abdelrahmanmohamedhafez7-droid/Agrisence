@@ -1,0 +1,17 @@
+﻿rule_key,etiology,evidence_source_urls,research_evidence_checked,local_specialist_signoff,image_diagnosis_confirmed,no_automatic_treatment,priority
+cucumber:anthracnose,fungal,https://ipm.ucanr.edu/agriculture/cucurbits/anthracnose/,yes,no,no,yes,routine
+cucumber:bacterial_wilt,bacterial,https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/bacterial-wilt,yes,no,no,yes,prompt_expert_if_progressive
+cucumber:downy_mildew,oomycete,https://ipm.ucanr.edu/agriculture/cucurbits/downy-mildew/,yes,no,no,yes,prompt_expert_if_spreading
+cucumber:healthy,none,https://ipm.ucanr.edu/agriculture/cucurbits/vegetative-growth/ | https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers,yes,no,no,yes,routine
+cucumber:powdery_mildew,fungal,https://ipm.ucanr.edu/agriculture/cucurbits/powdery-mildew/ | https://ipm.ucanr.edu/home-and-landscape/powdery-mildew-on-cucurbits/,yes,no,no,yes,routine
+cucumber:gummy_stem_blight,fungal,https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/gummy-stem-blight-and-black-rot,yes,no,no,yes,routine
+tomato:bacterial_spot,bacterial,https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/,yes,no,no,yes,routine
+tomato:early_blight,fungal,https://ipm.ucanr.edu/agriculture/tomato/early-blight/,yes,no,no,yes,routine
+tomato:late_blight,oomycete,https://ipm.ucanr.edu/agriculture/tomato/late-blight/,yes,no,no,yes,prompt_expert_if_spreading
+tomato:leaf_mold,fungal,https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold,yes,no,no,yes,routine
+tomato:septoria_leaf_spot,fungal,https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes,yes,no,no,yes,routine
+tomato:spider_mites_two_spotted_spider_mite,arthropod,https://ask.ifas.ufl.edu/publication/IN169 | https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites,yes,no,no,yes,routine
+tomato:target_spot,fungal,https://ask.ifas.ufl.edu/publication/PP351,yes,no,no,yes,routine
+tomato:tomato_yellow_leaf_curl_virus,viral,https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/,yes,no,no,yes,prompt_expert_if_spreading
+tomato:tomato_mosaic_virus,viral,https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/ | https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers,yes,no,no,yes,routine
+tomato:healthy,none,https://ipm.ucanr.edu/agriculture/tomato/planting-to-prebloom/ | https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers,yes,no,no,yes,routine

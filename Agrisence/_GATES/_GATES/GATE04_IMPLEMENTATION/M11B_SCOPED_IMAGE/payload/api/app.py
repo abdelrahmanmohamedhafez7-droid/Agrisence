@@ -1,0 +1,838 @@
+"""AgriSense AI REST API.
+
+Run: python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+Model input contract is loaded from config/model_config.json and validated against artifacts.
+Actuator execution is intentionally disabled in this release.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone, timedelta
+from threading import RLock
+import json
+from typing import Any
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Body
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from config.settings import (
+    SELECTED_FEATURES, REQUIRED_READINGS, BASE_DIR,
+    READING_INTERVAL_MINUTES, FORECAST_HORIZON_MINUTES, MAX_INPUT_AGE_SECONDS,
+)
+from data_collection.sensors_manager import SensorsManager
+from data_collection.api_manager import APIManager
+from data_collection.data_merger import DataMerger
+from data_collection.data_buffer import DataBuffer, ReadingIntervalRestarted
+from rules.backend_adapter import evaluate_request
+from services.profile_service import ProfileService
+from services.preplanting_service import evaluate_preplanting
+from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
+from controllers.base import IrrigationController, VentilationController
+from iot.adapters import DisabledESP32Adapter
+from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
+from models.model_adapters import registered_model_types
+from services.persistence import GreenhouseStore
+
+import logging
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("agrisense.api")
+
+app = FastAPI(
+    title="AgriSense AI API",
+    version="1.2.4",
+    description=(
+        "Modular agriculture API with pre-planting Rule 1/2 and existing-crop greenhouse "
+        "prediction/Rule 3/4 workflows. Model inference is used only by the monitoring cycle. "
+        "Hardware actuation is disabled."
+    ),
+)
+# Browser access is opt-in to explicitly trusted Flutter Web origins.
+# Route merging from agrisense.api does not transfer that sub-app's middleware.
+# Do not enable arbitrary origins or credentialed cross-origin requests.
+_trusted_origins = [x.strip() for x in os.getenv('AGRISENSE_CORS_ORIGINS', '').split(',') if x.strip()]
+if _trusted_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_trusted_origins,
+        allow_methods=['GET', 'POST', 'PUT', 'DELETE'],
+        allow_headers=['Content-Type'],
+        allow_credentials=False,
+    )
+
+from api.scoped_v2 import router as scoped_v2_router
+app.include_router(scoped_v2_router)
+
+# M09A: strictly optional read-only crop research catalog, no Rule2 activation.
+from api.catalog_v2 import router as catalog_v2_router
+app.include_router(catalog_v2_router)
+
+# M10A: optional development-only scoped history checkpoints; no hardware access.
+from api.scoped_history_m10a import router as scoped_history_m10a_router
+app.include_router(scoped_history_m10a_router)
+
+# M10B: optional local no-op ACK contract; never starts a simulator or actuator.
+from api.scoped_simulation_ack_m10b import router as scoped_sim_ack_m10b_router
+app.include_router(scoped_sim_ack_m10b_router)
+
+# M10C: local deterministic no-op fixture, reuses M10B ACK. No real simulator.
+from api.scoped_virtual_fixture_m10c import router as scoped_virtual_fixture_m10c_router
+app.include_router(scoped_virtual_fixture_m10c_router)
+
+from api.scoped_lifecycle_m10d import router as scoped_lifecycle_m10d_router
+app.include_router(scoped_lifecycle_m10d_router)
+from api.scoped_lifecycle_audit_m10e import router as scoped_lifecycle_audit_m10e_router
+app.include_router(scoped_lifecycle_audit_m10e_router)
+
+# M11A: guarded six-journey decision bundle composed from live V1 + scoped M07.
+from api.scoped_journey_m11a import router as scoped_journey_m11a_router
+app.include_router(scoped_journey_m11a_router)
+
+# M11B: optional scoped monitoring bundle with real V1.5 image/Rule5 delegation.
+from api.scoped_journey_disease_m11b import router as scoped_journey_disease_m11b_router
+app.include_router(scoped_journey_disease_m11b_router)
+
+lock = RLock()
+
+
+class ReadingIn(BaseModel):
+    """Flexible input with backward-compatible legacy feature fields."""
+    model_config = ConfigDict(extra="allow")
+    timestamp: datetime | None = None
+    features: dict[str, Any] = Field(default_factory=dict)
+    sensors: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    external: dict[str, Any] = Field(default_factory=dict)
+
+
+class PrePlantingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    environment: str = Field(pattern="^(open_field|greenhouse)$")
+    soil_type: str | None = None
+    growing_medium: str | None = None
+    target_crop: str | None = None
+    soil: dict[str, Any]
+    measurement_methods: dict[str, str] = Field(default_factory=dict)
+    weather: dict[str, Any] | None = None
+    greenhouse_observations: dict[str, Any] | None = None
+
+    @field_validator("greenhouse_observations")
+    @classmethod
+    def validate_greenhouse_observations(cls, observations):
+        if observations is not None:
+            unknown = set(observations) - set(OBSERVATION_BOUNDS) - {"stage", "period"}
+            if unknown:
+                raise ValueError(f"Unknown greenhouse observation fields: {sorted(unknown)}")
+            validate_observation_payload(observations)
+        return observations
+
+
+class CycleContext(BaseModel):
+    crop: str
+    stage: str
+    environment: str = "greenhouse"
+    local_datetime: datetime | None = None
+    medium: str | None = None
+    moisture_method: str | None = None
+    irrigation: dict[str, Any] | None = None
+    soil_moisture: dict[str, Any] | None = None
+    soil_analysis: dict[str, Any] | None = None
+    water_level: dict[str, Any] | None = None
+    ppfd_series: list[dict[str, Any]] | None = None
+    lux_series: list[dict[str, Any]] | None = None
+    devices: dict[str, Any] | None = None
+
+
+class IrrigationStateIn(BaseModel):
+    crop: str
+    medium: str | None = None
+    moisture_method: str | None = None
+    state: dict[str, Any]
+
+
+class ConfirmedIrrigationIn(BaseModel):
+    crop: str
+    medium: str | None = None
+    moisture_method: str | None = None
+    event_id: str
+    timestamp: datetime
+    delivered_ml: float = Field(gt=0)
+    moisture_vwc_pct: float | None = Field(default=None, ge=0, le=100)
+
+
+sensors = SensorsManager()
+apis = APIManager()
+merger = DataMerger()
+buffer = DataBuffer()
+predictor = None  # Backward-compatible tomato pipeline handle used by existing tests/integrations.
+crop_router = None
+models_loaded = False
+profiles = ProfileService()
+irrigation_controller = IrrigationController()
+ventilation_controller = VentilationController()
+iot_adapter = DisabledESP32Adapter()  # Never connects to physical ESP32 in this release.
+_db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisense_state.sqlite3")))
+store = GreenhouseStore(_db_path)
+
+
+@app.get("/")
+def root():
+    return {"message": "AgriSense AI API", "docs": "/docs", "health": "/api/v1/health"}
+
+
+@app.get("/api/v1/health")
+def health():
+    return {
+        "status": "ok",
+        "service": "AgriSense AI",
+        "version": app.version,
+        "models_loaded": models_loaded,
+        "loaded_crop_models": sorted(
+            (crop_router.loaded_crops() if crop_router is not None else [])
+            + (["tomato"] if models_loaded else [])
+        ),
+        "buffered_readings": len(buffer),
+        "readings_required": REQUIRED_READINGS,
+        "actuation_enabled": False,
+        "esp32_connected": False,
+    }
+
+
+@app.get('/health', include_in_schema=False)
+def legacy_disease_health():
+    """Preserve the previous disease-client liveness URL on the unified app.
+
+    Report process liveness only, never scientific accuracy or model readiness.
+    """
+    current = health()
+    return {
+        'service': 'agrisense-integration',
+        'status': 'api_running',
+        'real_device_commands_enabled': False,
+        'unified_api_health': '/api/v1/health',
+        'models_loaded': current['models_loaded'],
+        'note': 'Liveness does not certify model inference or agronomic guidance',
+    }
+
+
+@app.get("/api/v1/iot/status")
+def iot_status():
+    """Read-only commissioned-hardware status; no connection attempts."""
+    return iot_adapter.status()
+
+
+@app.get("/api/v1/iot/contracts")
+def iot_contracts():
+    """Versioned future-device message shape; illustrative, not real data."""
+    return {
+        "telemetry_schema_version": TELEMETRY_SCHEMA_VERSION,
+        "example_only": True,
+        "telemetry_example": TELEMETRY_EXAMPLE,
+        "note": "Mapping to the model requires calibrated units and the SensorsManager registry; no hardware transport or actuation is enabled.",
+    }
+
+
+@app.get("/api/v1/config")
+def config():
+    return {
+        "features": SELECTED_FEATURES,
+        "required_readings": REQUIRED_READINGS,
+        "sampling_interval_minutes": READING_INTERVAL_MINUTES,
+        "forecast_horizon_minutes": FORECAST_HORIZON_MINUTES,
+        "sensor_registry": "/api/v1/sensors/registry",
+        "feature_mapping": "/api/v1/sensors/mapping",
+        "notes": {
+            "Iglob": "Expected model-training unit is W/m²; lux and PPFD are not interchangeable.",
+            "Rule 3 light": "Send ppfd_series in µmol/m²/s or lux_series in lux. Lux is converted using the configured spectrum-specific estimate before DLI integration.",
+            "Rain": "Exact training encoding is not documented in the supplied model metadata; preserve the training encoding.",
+            "VentLee": "Training unit/semantics need confirmation from the original dataset documentation.",
+            "Ventwind": "Training unit/semantics need confirmation from the original dataset documentation.",
+            "Windsp": "Training unit needs confirmation before physical sensor/API conversion.",
+        },
+    }
+
+
+@app.get("/api/v1/providers")
+def get_api_providers():
+    return {"providers": apis.get_registered_providers()}
+
+
+@app.get("/api/v1/models/registry")
+def get_model_registry():
+    """Expose configured model roles and installed adapter families."""
+    model_config_path = BASE_DIR / "config" / "model_config.json"
+    try:
+        model_config = json.loads(model_config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=500, detail=f"Unable to read model registry: {exc}") from exc
+    crop_config_path = BASE_DIR / "config" / "crop_models.json"
+    try:
+        crop_config = json.loads(crop_config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=500, detail=f"Unable to read crop model registry: {exc}") from exc
+    return {
+        "model_version": model_config.get("model_version"),
+        "input_contract": model_config.get("input", {}),
+        "outputs": model_config.get("outputs", []),
+        "configured_roles": model_config.get("models", {}),
+        "crop_models": crop_config.get("crops", {}),
+        "default_crop": crop_config.get("default_crop"),
+        "registered_adapter_types": registered_model_types(),
+        "note": "Crop pipelines are isolated by crop id. New crop models must implement the shared prediction output contract and preserve their own preprocessing/artifact contract.",
+    }
+
+
+@app.put("/api/v1/models/crops/{crop_id}")
+def upsert_crop_model(crop_id: str, spec: dict = Body(...)):
+    global crop_router
+    with lock:
+        try:
+            if crop_router is None:
+                from models.crop_model_router import CropModelRouter
+                crop_router = CropModelRouter()
+            from services.integration_dependency_gate import check_model_change
+            gate = check_model_change(crop_id, 'upsert', spec, router=crop_router)
+            if not gate['allowed']:
+                raise ValueError(f"Active workflow dependency prevents model update: {gate['dependencies']}")
+            return {"status": "saved", "crops": crop_router.upsert_crop_model(crop_id, spec)}
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.delete("/api/v1/models/crops/{crop_id}")
+def delete_crop_model(crop_id: str):
+    global crop_router
+    with lock:
+        try:
+            if crop_router is None:
+                from models.crop_model_router import CropModelRouter
+                crop_router = CropModelRouter()
+            from services.integration_dependency_gate import check_model_change
+            gate = check_model_change(crop_id, 'delete', router=crop_router)
+            if not gate['allowed']:
+                raise ValueError(f"Active workflow dependency prevents model deletion: {gate['dependencies']}")
+            return {"status": "deleted", "crops": crop_router.delete_crop_model(crop_id)}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Unknown crop model") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/models/crops")
+def get_crop_model_registry():
+    """List crop-specific prediction pipelines available to the runtime."""
+    global crop_router
+    try:
+        if crop_router is None:
+            from models.crop_model_router import CropModelRouter
+            crop_router = CropModelRouter()
+        return {"crops": crop_router.list_crops(), "loaded_crops": crop_router.loaded_crops()}
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Unable to load crop model registry: {exc}") from exc
+
+
+@app.post("/api/v1/models/reload")
+def reload_crop_models():
+    """Reload crop-to-pipeline configuration without restarting the API."""
+    global crop_router
+    try:
+        if crop_router is None:
+            from models.crop_model_router import CropModelRouter
+            crop_router = CropModelRouter()
+        return {"status": "reloaded", "crops": crop_router.reload()}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/sensors/registry")
+def get_sensor_registry():
+    return sensors.registry
+
+
+@app.get("/api/v1/sensors/mapping")
+def get_feature_mapping():
+    return sensors.mapping
+
+
+@app.put("/api/v1/sensors/registry/{sensor_id}")
+def upsert_sensor(sensor_id: str, spec: dict = Body(...)):
+    """Register or update a physical/logical sensor source."""
+    with lock:
+        try:
+            configuration = sensors.upsert_sensor(sensor_id, spec)
+            buffer.clear()
+            return {"status": "saved", "sensor_id": sensor_id,
+                    "registered_sensors": len(configuration["registry"]["sensors"]),
+                    "buffer_cleared": True}
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.delete("/api/v1/sensors/registry/{sensor_id}")
+def delete_sensor(sensor_id: str):
+    with lock:
+        try:
+            configuration = sensors.delete_sensor(sensor_id)
+            buffer.clear()
+            return {"status": "deleted", "sensor_id": sensor_id,
+                    "registered_sensors": len(configuration["registry"]["sensors"]),
+                    "buffer_cleared": True}
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail="Unknown sensor") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/sensors/reload")
+def reload_sensor_configuration():
+    """Reload registry/mapping after the JSON files have been edited."""
+    with lock:
+        try:
+            configuration = sensors.reload()
+            # A changed feature source should not be mixed with an old sequence.
+            buffer.clear()
+            return {
+                "status": "reloaded",
+                "buffer_cleared": True,
+                "registered_sensors": len(configuration["registry"]["sensors"]),
+            }
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/pre-planting/evaluate")
+def evaluate_pre_planting(item: PrePlantingRequest):
+    """Rule 1 + Rule 2 crop discovery/assessment; independent from ML cycle."""
+    try:
+        return evaluate_preplanting(item.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        log.exception("Pre-planting evaluation failed")
+        raise HTTPException(status_code=500, detail="Pre-planting evaluation failed") from exc
+
+
+@app.get("/api/v1/profiles/crops")
+def list_crops():
+    return {"crops": profiles.list_crops()}
+
+
+@app.get("/api/v1/profiles/crops/{crop_id}")
+def get_crop(crop_id: str):
+    try:
+        return profiles.get_crop(crop_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Unknown crop") from exc
+
+
+@app.put("/api/v1/profiles/crops/{crop_id}")
+def upsert_crop(crop_id: str, profile: dict = Body(...)):
+    """Add or replace a crop profile after full schema validation."""
+    try:
+        from services.integration_dependency_gate import check_profile_change
+        gate = check_profile_change(crop_id, 'upsert', profile, profile_service=profiles)
+        if not gate['allowed']:
+            raise ValueError(f"Active workflow dependency prevents crop profile update: {gate['dependencies']}")
+        return {"status": "saved", "crops": profiles.upsert_crop(crop_id, profile)}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.delete("/api/v1/profiles/crops/{crop_id}")
+def delete_crop(crop_id: str):
+    try:
+        from services.integration_dependency_gate import check_profile_change
+        gate = check_profile_change(crop_id, 'delete', profile_service=profiles)
+        if not gate['allowed']:
+            raise ValueError(f"Active workflow dependency prevents crop profile deletion: {gate['dependencies']}")
+        return {"status": "deleted", "crops": profiles.delete_crop(crop_id)}
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Unknown crop") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/profiles/reload")
+def reload_profiles():
+    try:
+        return {"crops": profiles.reload()}
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.put("/api/v1/irrigation/state")
+def put_irrigation_state(item: IrrigationStateIn):
+    """Persist a validated state snapshot supplied by the trusted control layer."""
+    try:
+        saved = store.save_irrigation_state(item.crop, item.medium, item.moisture_method, item.state)
+        return {"status": "saved", "state": saved, "actuation_enabled": False}
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/irrigation/confirmed-dose")
+def record_confirmed_irrigation(item: ConfirmedIrrigationIn):
+    """Record measured delivered water; a recommendation alone is never recorded."""
+    try:
+        saved = store.record_confirmed_irrigation(
+            item.crop, item.medium, item.moisture_method, item.event_id,
+            item.timestamp, item.delivered_ml, item.moisture_vwc_pct,
+        )
+        return {"status": "recorded", "state": saved, "actuation_enabled": False}
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/irrigation/state")
+def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: str | None = None, local_datetime: datetime | None = None):
+    try:
+        local_dt = local_datetime or datetime.now().astimezone()
+        if local_dt.tzinfo is None or local_dt.utcoffset() is None:
+            raise ValueError("local_datetime must include timezone information")
+        state = store.get_irrigation_state(crop, medium, moisture_method, local_dt.date())
+        return {"state": state, "persisted": state is not None}
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+def _ingest_reading(item: ReadingIn) -> dict:
+    payload = item.model_dump()
+    external = payload.pop("external", {})
+    timestamp = payload.get("timestamp") or datetime.now(timezone.utc)
+    payload["timestamp"] = timestamp
+    with lock:
+        sensor_data = sensors.process_reading(payload, external_data=external)
+        provider_data = apis.fetch_all()
+        merged = merger.merge(sensor_data, provider_data)
+        buffer.add_reading(merged)
+        return {
+            "status": "ready" if buffer.is_ready() else "collecting",
+            "readings_collected": len(buffer),
+            "readings_required": REQUIRED_READINGS,
+            "timestamp": timestamp.isoformat(),
+        }
+
+
+def _restart_acknowledgment(exc: ReadingIntervalRestarted) -> dict:
+    """Explicitly acknowledge the new buffer state after a cadence break."""
+    with lock:
+        count = len(buffer)
+    return {
+        "status": "buffer_restarted",
+        "reason": "irregular_reading_interval",
+        "message": str(exc),
+        "current_reading_stored": True,
+        "previous_buffer_discarded": True,
+        "readings_collected": count,
+        "readings_required": REQUIRED_READINGS,
+    }
+
+
+@app.post("/api/v1/readings")
+def add_reading(item: ReadingIn):
+    try:
+        return _ingest_reading(item)
+    except ReadingIntervalRestarted as exc:
+        return JSONResponse(status_code=202, content=_restart_acknowledgment(exc))
+    except Exception as exc:
+        log.warning("Reading rejected: %s", exc)
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/readings/batch")
+def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_length=100)):
+    """Upload chronological samples. A cadence restart returns HTTP 202 and
+    stops processing the rest of the batch; earlier samples may be discarded.
+    """
+    results = []
+    for index, item in enumerate(items):
+        try:
+            results.append(_ingest_reading(item))
+        except ReadingIntervalRestarted as exc:
+            response = _restart_acknowledgment(exc)
+            response.update({
+                "index": index,
+                "accepted_before_restart": len(results),
+                "remaining_items_not_processed": len(items) - index - 1,
+            })
+            return JSONResponse(status_code=202, content=response)
+        except Exception as exc:
+            with lock:
+                count = len(buffer)
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "index": index,
+                    "message": str(exc),
+                    "accepted_before_error": len(results),
+                    "current_reading_stored": False,
+                    "readings_collected": count,
+                },
+            ) from exc
+    return {"status": results[-1]["status"], "accepted": len(results), "results": results}
+
+
+@app.post("/api/v1/cycle")
+def run_cycle(context: CycleContext):
+    global predictor, crop_router, models_loaded
+    with lock:
+        if not buffer.is_ready():
+            raise HTTPException(
+                status_code=409,
+                detail=f"Need {REQUIRED_READINGS} readings; currently have {len(buffer)}",
+            )
+        if context.environment != "greenhouse":
+            raise HTTPException(
+                status_code=422,
+                detail="This API version supports greenhouse only. Open-field modes are not implemented.",
+            )
+        try:
+            history = buffer.get_readings()
+            latest = history[-1]
+            now = datetime.now(timezone.utc)
+            latest_time = latest["timestamp"].astimezone(timezone.utc)
+            latest_age = (now - latest_time).total_seconds()
+            if latest_age < -30 or latest_age > MAX_INPUT_AGE_SECONDS:
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        f"Latest model reading is not fresh ({latest_age:.1f}s old). "
+                        f"Maximum allowed age is {MAX_INPUT_AGE_SECONDS}s."
+                    ),
+                )
+            crop_id = str(context.crop).strip().lower()
+            if not crop_id:
+                raise HTTPException(status_code=422, detail="crop must be a non-empty crop id")
+            if crop_router is None:
+                from models.crop_model_router import CropModelRouter
+                crop_router = CropModelRouter()
+            registered_crop_ids = {
+                item["id"] for item in crop_router.list_crops() if item["enabled"]
+            }
+            if crop_id not in registered_crop_ids:
+                raise HTTPException(status_code=422, detail=f"No enabled prediction model is registered for crop {crop_id!r}.")
+            if crop_id == "tomato":
+                # Preserve the original tomato pipeline and backward compatibility.
+                if predictor is None:
+                    from models.prediction_pipeline import PredictionPipeline
+                    predictor = PredictionPipeline()
+                if not models_loaded:
+                    predictor.load_components()
+                    models_loaded = True
+                prediction = predictor.predict(history)
+            else:
+                if crop_router is None:
+                    from models.crop_model_router import CropModelRouter
+                    crop_router = CropModelRouter()
+                try:
+                    prediction = crop_router.predict(crop_id, history)
+                except KeyError as exc:
+                    raise HTTPException(status_code=422, detail=str(exc)) from exc
+            models_loaded = True
+            latest_ts = latest_time.isoformat()
+
+            def reading(value, unit, source):
+                return {
+                    "value": value, "unit": unit,
+                    "timestamp": latest_ts, "quality": "ok", "source": source,
+                }
+
+            readings = {
+                "air_temperature": reading(latest["Tair"], "°C", "indoor_sensor"),
+                "air_humidity": reading(latest["Rhair"], "%RH", "indoor_sensor"),
+                "co2": reading(latest["CO2air"], "ppm", "indoor_sensor"),
+                "outside_temperature": reading(latest["Tout"], "°C", "external_source"),
+                "outside_humidity": reading(latest["Rhout"], "%RH", "external_source"),
+            }
+            if context.irrigation is not None:
+                readings["soil_moisture"] = context.soil_moisture
+                readings["water_level"] = context.water_level
+            local_dt = context.local_datetime or now.astimezone()
+            if local_dt.tzinfo is None or local_dt.utcoffset() is None:
+                raise ValueError("local_datetime must include timezone information")
+            if context.ppfd_series is not None and context.lux_series is not None:
+                raise ValueError("Supply either ppfd_series or lux_series, not both")
+            if context.ppfd_series is not None:
+                store.add_light_samples("ppfd", context.ppfd_series)
+            if context.lux_series is not None:
+                store.add_light_samples("lux", context.lux_series)
+            if context.ppfd_series is not None or context.lux_series is not None:
+                light_kind = "ppfd" if context.ppfd_series is not None else "lux"
+            else:
+                # Prefer the previously established source for this local day.
+                light_kind = "ppfd"
+                if not store.get_light_samples("ppfd", local_dt.date(), local_dt.tzinfo, since=now - timedelta(hours=24), until=now):
+                    light_kind = "lux"
+            light_history = store.get_light_samples(
+                light_kind, local_dt.date(), local_dt.tzinfo,
+                since=now - timedelta(hours=24), until=now,
+            )
+            if light_history:
+                readings["ppfd_series" if light_kind == "ppfd" else "lux_series"] = light_history
+
+            config_obj = {
+                "forecast": {
+                    "temp_10m": prediction["Predicted_Tair"],
+                    "rh_10m": prediction["Predicted_Rhair"],
+                }
+            }
+            if context.irrigation is not None:
+                irrigation_config = dict(context.irrigation)
+                persisted_state = store.get_irrigation_state(
+                    crop_id, context.medium, context.moisture_method, local_dt.date()
+                )
+                if persisted_state is None:
+                    # Backward compatibility: bootstrap once from a supplied legacy snapshot.
+                    supplied_state = irrigation_config.get("state")
+                    if supplied_state is not None:
+                        persisted_state = store.save_irrigation_state(
+                            crop_id, context.medium, context.moisture_method, supplied_state
+                        )
+                    else:
+                        persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False, "daily_date": local_dt.date().isoformat()}
+                        store.save_irrigation_state(crop_id, context.medium, context.moisture_method, persisted_state)
+                irrigation_config["state"] = persisted_state
+                config_obj["irrigation"] = irrigation_config
+            if context.devices is not None:
+                config_obj["devices"] = context.devices
+
+            request = {
+                "api_version": "1.0",
+                "profile_file": str(BASE_DIR / "config" / "profiles_dynamic_draft.json"),
+                "mode": "greenhouse_monitoring",
+                "now": now.isoformat(),
+                "context": {
+                    "crop": crop_id,
+                    "environment": context.environment,
+                    "stage": context.stage,
+                    "local_datetime": local_dt.isoformat(),
+                    **({"medium": context.medium} if context.medium else {}),
+                    **({"moisture_method": context.moisture_method} if context.moisture_method else {}),
+                    **({"soil_analysis": context.soil_analysis} if context.soil_analysis else {}),
+                },
+                "readings": readings,
+                "config": config_obj,
+            }
+            decisions = evaluate_request(request)
+            if context.irrigation is not None:
+                decisions.setdefault("safety", {})["irrigation_state_persisted"] = True
+                decisions["safety"]["note"] = (
+                    "Irrigation decision state is stored locally in SQLite. "
+                    "No hardware command is sent and actuator execution remains disabled."
+                )
+            results = decisions.get("results", {})
+            irrigation = irrigation_controller.evaluate(results.get("rule4", {}))
+            ventilation = ventilation_controller.evaluate(results.get("rule3", {}))
+
+            return {
+                "status": "completed",
+                "prediction": prediction,
+                "decisions": decisions,
+                "controllers": {
+                    "irrigation": irrigation,
+                    "ventilation": ventilation,
+                },
+                "safety": {
+                    "actuator_execution_performed": False,
+                    "pump_command_sent": False,
+                    "esp32_connected": False,
+                    "note": (
+                        "Recommendation-only. No pump/window command is sent; "
+                        "hardware adapters and independent safety interlocks are not commissioned."
+                    ),
+                },
+            }
+        except HTTPException:
+            raise
+        except Exception as exc:
+            log.exception("Cycle failed")
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.delete("/api/v1/readings")
+def clear_readings():
+    with lock:
+        buffer.clear()
+    return {"status": "cleared"}
+
+
+# Unified Integration: keep the V1.2.4 team API as canonical, add the disease
+# V1.5 routes without mounting a second app or changing the team's rules.
+from api.unified_workflow import router as unified_workflow_router  # noqa: E402
+app.include_router(unified_workflow_router)
+from agrisense.api import app as _disease_app  # noqa: E402
+from fastapi.routing import APIRoute  # noqa: E402
+_DISEASE_ROUTES = {
+    "/api/v1/models", "/api/v1/guidance/coverage",
+    "/api/v1/image-guidance/{crop_type}", "/api/v1/disease/predict",
+}
+for _route in _disease_app.routes:
+    if isinstance(_route, APIRoute) and _route.path in _DISEASE_ROUTES:
+        app.router.routes.append(_route)
+
+# Rule numbering 1-4 was intentionally redesigned in the team release;
+# old payload schemas must not silently invoke the obsolete 1-4 implementation.
+@app.post("/api/v1/rules/5/evaluate", tags=["Disease Guidance"])
+def evaluate_disease_rule_only(payload: dict = Body(...)):
+    from agrisense.rules_bridge import evaluate_rule
+    try:
+        return evaluate_rule(5,payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+@app.get("/api/v1/integration/status", tags=["Unified Workflow"])
+def unified_integration_status():
+    from agrisense.component_lifecycle import status as rule_status
+    from agrisense.registry import manifest as disease_status
+    return {
+        "workflow_version": "unified_v1", "canonical_core":"team_v1.2.4",
+        "disease_source":"v1.5", "rules_1_to_4_authority":"team_core",
+        "component_registry":unified_component_status(), "disease_models":disease_status(),
+        "climate_models_loaded":models_loaded,
+        "hardware_actuation_enabled":False,
+        "scientific_diagnosis_certified":False,
+    }
+
+
+@app.get("/api/v1/components", tags=["Component Lifecycle"])
+def unified_component_status():
+    from services.core_component_registry import status as team_status
+    from agrisense.component_lifecycle import status as legacy_status
+    from agrisense.registry import manifest as disease_models
+    return {
+        "authoritative_core_rules": team_status(),
+        "disease_rule5_and_guidance": {
+            "active": {k:v for k,v in legacy_status()["active"].items() if k in ("rule5", "rule5_guidance")},
+            "versions": {k:v for k,v in legacy_status()["components"].items() if k in ("rule5", "rule5_guidance")},
+        },
+        "disease_models": disease_models()["active"],
+        "team_climate_models_registry": "/api/v1/models/crops",
+        "legacy_rules_1_4": "archived_compatibility_only_not_used_by_unified_workflow",
+        "specialist_approved": False,
+        "live_hardware_actuation_enabled": False,
+    }
+
+
+@app.get("/api/v1/workflow/plan", tags=["Unified Workflow"])
+def read_workflow_plan():
+    from services.workflow_graph import load_graph
+    return load_graph()
+
+@app.get("/api/v1/workflow/dependencies", tags=["Unified Workflow"])
+def workflow_active_dependencies():
+    from services.integration_dependency_gate import check_model_change
+    from services.profile_service import ProfileService
+    from models.crop_model_router import CropModelRouter
+    crop_profiles = ProfileService().list_crops()
+    climate_models = CropModelRouter().list_crops()
+    return {
+        "crop_profiles": crop_profiles,
+        "climate_models": climate_models,
+        "protected_model_deletions": {
+            item["id"]: check_model_change(item["id"], "delete")
+            for item in crop_profiles
+        },
+        "note": "Read-only dependency preview. Rule and model changes still require approved staging/preflight."
+    }

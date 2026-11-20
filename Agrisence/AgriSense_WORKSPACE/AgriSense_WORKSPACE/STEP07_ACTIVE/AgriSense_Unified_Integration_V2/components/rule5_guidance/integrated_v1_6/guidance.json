@@ -1,0 +1,853 @@
+{
+  "guidance_version": "v1.6-integrated-management-draft-20261116",
+  "schema_version": "1.6.0",
+  "content_state": "expanded_management_options_nonprescriptive_not_locally_approved",
+  "research_review_date": "2026-11-16",
+  "research_reviewed_by": "Source-linked research summary; NOT an agronomist signoff",
+  "specialist_signoff": false,
+  "geographic_scope": "general university IPM principles; not a locally approved Egyptian pesticide/treatment protocol",
+  "diagnostic_scope": "image classifier suggests class only; not laboratory confirmation or severity assessment",
+  "regulatory_scope": "Educational IPM context only. No local pesticide product, label, dose, spray schedule, PHI or REI approved or prescribed. Verify Egyptian APC current registered use and consult locally qualified agronomist.",
+  "note": "Model outputs are hypotheses. Management options are not crop-specific treatment orders. Do not execute devices, mix products or dose pesticides. Low-confidence predictions must abstain.",
+  "ref": {
+    "cucumber": "UC IPM Cucurbits and University Extension disease management",
+    "tomato": "UC IPM Tomato and University Extension disease management"
+  },
+  "classes": {
+    "cucumber:anthracnose": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/cucurbits/anthracnose/"
+      ],
+      "source_summary": "UC IPM recommends clean seed, crop rotation, transplant inspection and notes warm, wet conditions favor disease.",
+      "verification_checks": [
+        "Check for tan-to-brown foliar lesions; also inspect stems and transplants.",
+        "Document whether lesions followed warm, wet periods."
+      ],
+      "actions": [
+        "Inspect symptomatic foliage and transplant batches; record spread with dated photos.",
+        "For future plantings prioritize clean seed, resistant varieties when available and crop rotation.",
+        "Review crop residue hygiene and avoid conditions with prolonged foliage wetness when practicable."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Angular leaf spot and abiotic leaf scorch can resemble anthracnose; inspect stems and fruit and obtain laboratory diagnosis if important."
+        ],
+        "immediate_assessment": [
+          "Map and photograph symptomatic plants and check nearby foliage and transplants.",
+          "Avoid spreading contaminated plant debris and tools; keep leaves dry when practicable."
+        ],
+        "cultural_prevention": [
+          "Use pathogen-tested seed or clean transplants; sanitation, weed control and rotation with non-host crops matter.",
+          "Improve air movement and avoid prolonged foliage wetness where feasible."
+        ],
+        "management_and_treatment_options": [
+          "Confirmed severe field outbreaks may justify a crop- and pathogen-registered protective fungicide program recommended by a local agronomist; it does not heal existing lesions."
+        ],
+        "follow_up": [
+          "Reinspect new leaves and adjacent plants within a few days; document whether spots spread."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/cucurbits/anthracnose/"
+        ]
+      }
+    },
+    "cucumber:bacterial_wilt": {
+      "kind": "disease",
+      "etiology": "bacterial",
+      "humidity_linked": false,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/bacterial-wilt"
+      ],
+      "source_summary": "UMN describes Erwinia tracheiphila-associated cucurbit bacterial wilt and cucumber-beetle transmission; local pathogen/vector prevalence requires confirmation.",
+      "verification_checks": [
+        "Inspect whether the whole vine wilts progressively, sometimes recovering overnight.",
+        "Scout for cucumber beetles; other wilt causes must be excluded."
+      ],
+      "actions": [
+        "Inspect the entire vine and surrounding plants for progressive wilt; record observations.",
+        "Scout for cucumber beetles and review appropriate exclusion/monitoring in the local growing setting.",
+        "Seek local plant-disease confirmation rather than interpreting a leaf photo as proof of bacterial wilt."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "prompt_expert_if_progressive",
+      "context_caution": "A cucumber leaf photograph cannot establish vascular infection, and causes of wilt vary geographically.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Vascular wilts, heat or water stress, root damage and other bacterial disorders can cause similar wilting."
+        ],
+        "immediate_assessment": [
+          "Check whole-plant wilt pattern, insect vectors and root-zone moisture before taking irreversible action.",
+          "Flag potentially infected vines for a qualified crop specialist."
+        ],
+        "cultural_prevention": [
+          "Monitor cucumber beetles and follow locally relevant vector IPM; keep plantings free of volunteer hosts.",
+          "Use clean plants and sanitation; rotate where applicable."
+        ],
+        "management_and_treatment_options": [
+          "There is no reliable curative foliar treatment once systemic bacterial wilt is established. A specialist should confirm and decide on disposal of severely affected plants and vector management."
+        ],
+        "follow_up": [
+          "Compare progression of wilt on marked plants and inspect vector pressure."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/bacterial-wilt"
+        ]
+      }
+    },
+    "cucumber:downy_mildew": {
+      "kind": "disease",
+      "etiology": "oomycete",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/cucurbits/downy-mildew/"
+      ],
+      "source_summary": "UC IPM notes Pseudoperonospora cubensis spreads through air/water and recommends monitoring and avoiding overhead irrigation.",
+      "verification_checks": [
+        "Check yellow angular lesions limited by leaf veins and possible growth under the leaf.",
+        "Review previous dew, rainfall and leaf-wetness conditions."
+      ],
+      "actions": [
+        "Monitor angular leaf spots, including the undersides of affected leaves.",
+        "Use practices that limit foliage wetness; avoid overhead irrigation when practical.",
+        "Check resistant-variety options and request prompt confirmation if lesions spread quickly."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "prompt_expert_if_spreading",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Angular yellow lesions and underside sporulation distinguish downy from powdery mildew; confirm during humid periods."
+        ],
+        "immediate_assessment": [
+          "Check lower leaf surfaces for characteristic growth and document recent dew, rainfall or wet foliage.",
+          "Minimize splash/overhead irrigation when feasible."
+        ],
+        "cultural_prevention": [
+          "Prefer resistant varieties where available and keep the canopy adequately ventilated.",
+          "Start scouting early and continue through fruiting."
+        ],
+        "management_and_treatment_options": [
+          "When confirmed, preventive or early disease-targeted fungicide programs may reduce new infections; a qualified adviser must verify locally registered products, resistance rotation and harvest restrictions."
+        ],
+        "follow_up": [
+          "Monitor new lesions and underside sporulation after wet weather."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/cucurbits/downy-mildew/"
+        ]
+      }
+    },
+    "cucumber:healthy": {
+      "kind": "healthy",
+      "etiology": "none",
+      "humidity_linked": false,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "general_scouting",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/cucurbits/vegetative-growth/",
+        "https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers"
+      ],
+      "source_summary": "UC IPM recommends ongoing scouting; UMN notes photos alone and foliage symptoms can miss stem/root causes.",
+      "verification_checks": [
+        "Compare multiple leaves and whole-plant growth, not only one leaf photograph."
+      ],
+      "actions": [
+        "No target-class disease symptoms were identified in this image; this is not a certificate of plant health.",
+        "Continue routine inspection of leaves, stems, roots, insects and environmental conditions.",
+        "If whole-plant symptoms occur, obtain a contextual assessment even when the image classifier returns healthy."
+      ],
+      "when_to_escalate": "A healthy-looking leaf does not exclude root, stem, nutrient, pest or early disease problems; investigate any whole-plant symptoms.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "A healthy-looking single leaf cannot rule out root, stem, insect or pre-symptomatic problems."
+        ],
+        "immediate_assessment": [
+          "Continue regular whole-crop scouting; do not infer plant-wide health from one image."
+        ],
+        "cultural_prevention": [
+          "Maintain crop hygiene, validated nutrition and irrigation routines, and monitor trends rather than a single reading."
+        ],
+        "management_and_treatment_options": [
+          "No disease-specific treatment is indicated by a healthy leaf-image prediction."
+        ],
+        "follow_up": [
+          "Repeat sampling if symptoms appear on other leaves."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/cucurbits/vegetative-growth/",
+          "https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers"
+        ]
+      }
+    },
+    "cucumber:powdery_mildew": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/cucurbits/powdery-mildew/",
+        "https://ipm.ucanr.edu/home-and-landscape/powdery-mildew-on-cucurbits/"
+      ],
+      "source_summary": "UC IPM recommends resistant varieties, sanitation, weed control and monitoring; powdery mildew can infect without free water on leaves.",
+      "verification_checks": [
+        "Check white powdery growth on leaf surfaces rather than relying on leaf yellowing alone."
+      ],
+      "actions": [
+        "Scout leaves for powdery fungal growth from vegetative growth through fruit development.",
+        "For future plantings select resistant cucumber varieties where available.",
+        "Maintain crop sanitation and weed management; review canopy condition with a crop specialist."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "Powdery mildew does not require free leaf water for infection; do NOT infer this condition simply from high RH or direct automatic greenhouse climate control.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Verify superficial white powdery growth; do not infer powdery mildew from leaf yellowing alone."
+        ],
+        "immediate_assessment": [
+          "Inspect both leaf sides and record the distribution of powdery patches.",
+          "Monitor new leaves through fruit development."
+        ],
+        "cultural_prevention": [
+          "Use resistant varieties where available and limit weeds and overcrowded canopies.",
+          "Maintain sanitation and suitable air circulation; infection need not require free water on leaves."
+        ],
+        "management_and_treatment_options": [
+          "If specialist confirmation and crop registration support it, early targeted fungicides or other approved controls may limit spread; check crop sensitivity and rotate modes of action. Do not assume sulfur/oils are safe for every variety or temperature."
+        ],
+        "follow_up": [
+          "Inspect fresh growth and check whether powdery patches spread."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/cucurbits/powdery-mildew/",
+          "https://ipm.ucanr.edu/home-and-landscape/powdery-mildew-on-cucurbits/"
+        ]
+      }
+    },
+    "cucumber:gummy_stem_blight": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/gummy-stem-blight-and-black-rot"
+      ],
+      "source_summary": "UMN notes leaf/stem infection, crop debris survival, humidity and leaf wetness; suggests drip irrigation and rotation.",
+      "verification_checks": [
+        "Inspect leaf edges and stems for brown lesions or amber gummy exudate.",
+        "Record prior wet-leaf/high-humidity conditions and signs on nearby vines."
+      ],
+      "actions": [
+        "Inspect foliage AND stems because the leaf photo alone can miss characteristic stem damage.",
+        "Where feasible avoid overhead irrigation and prolonged leaf wetness.",
+        "For later plantings review clean seed, rotation and end-of-season debris sanitation."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Similar foliar lesions can be caused by anthracnose, downy mildew or noninfectious scorch; inspect stems for cankers/exudate."
+        ],
+        "immediate_assessment": [
+          "Inspect vines and crown for dark cankers or gummy exudate and document damp conditions."
+        ],
+        "cultural_prevention": [
+          "Plant clean seed/transplants, rotate with non-host crops where practicable and remove crop residues safely.",
+          "Avoid wet leaf surfaces and unnecessary canopy contact."
+        ],
+        "management_and_treatment_options": [
+          "After confirmed diagnosis, a specialist may consider locally registered fungicides, taking resistance into account; sprays cannot reverse stem damage."
+        ],
+        "follow_up": [
+          "Monitor stem cankers and new foliage, not just initial leaf spots."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/gummy-stem-blight-and-black-rot"
+        ]
+      }
+    },
+    "tomato:bacterial_spot": {
+      "kind": "disease",
+      "etiology": "bacterial",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+      ],
+      "source_summary": "UC IPM recommends disease-free seed/transplants, avoiding sprinkler irrigation and managing crop sanitation.",
+      "verification_checks": [
+        "Compare leaf lesions to bacterial speck and fungal leaf spots; photos alone can confuse them."
+      ],
+      "actions": [
+        "Inspect leaf lesions and record new symptoms without labeling them as laboratory-confirmed.",
+        "For new plantings use disease-free seed/transplants and maintain crop-area hygiene.",
+        "Reduce splashing from overhead irrigation when feasible; request expert confirmation before crop treatment."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Bacterial speck and fungal leaf spots may look similar; laboratory identification is often necessary."
+        ],
+        "immediate_assessment": [
+          "Inspect leaves, fruit and transplants; reduce splash dispersion."
+        ],
+        "cultural_prevention": [
+          "Use disease-free seed/transplants and appropriate crop rotation.",
+          "Avoid overhead irrigation and nearby infected cull piles."
+        ],
+        "management_and_treatment_options": [
+          "Copper-based protectants may provide only partial prevention in some locations; local resistance and registration must be checked by a specialist. Established infection is not cured by copper."
+        ],
+        "follow_up": [
+          "Scout for new spots after warm and wet intervals."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/tomato/bacterial-spot/"
+        ]
+      }
+    },
+    "tomato:early_blight": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/early-blight/"
+      ],
+      "source_summary": "UC IPM describes ringed lesions and moisture dependence; crop rotation and nightshade/volunteer control are prevention measures.",
+      "verification_checks": [
+        "Look for concentric-ring leaf spots, often on older leaves."
+      ],
+      "actions": [
+        "Inspect lower leaves and record whether spots spread.",
+        "Reduce unnecessary foliage wetness through suitable irrigation practices.",
+        "Review volunteer solanaceous plants, residue and crop rotation with an agronomist."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Septoria and target spot can resemble early blight; concentric rings on older leaves support but do not confirm."
+        ],
+        "immediate_assessment": [
+          "Inspect older foliage and document lesion progression and splash exposure."
+        ],
+        "cultural_prevention": [
+          "Improve airflow, avoid leaf wetness/splash, manage residues and volunteer tomatoes.",
+          "Use appropriate rotation and avoid creating excessive canopy density."
+        ],
+        "management_and_treatment_options": [
+          "When confirmed and disease pressure justifies it, registered protectant fungicides may limit new lesions; select and rotate products with local professional guidance. Damaged tissue will not recover."
+        ],
+        "follow_up": [
+          "Record new lesions on younger leaves and adjust monitoring after rain or irrigation."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/tomato/early-blight/"
+        ]
+      }
+    },
+    "tomato:late_blight": {
+      "kind": "disease",
+      "etiology": "oomycete",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/late-blight/"
+      ],
+      "source_summary": "UC IPM identifies Phytophthora infestans as potentially rapidly destructive in sustained humid mild conditions; advises transplant inspection and avoiding sprinkler irrigation.",
+      "verification_checks": [
+        "Look for rapidly spreading water-soaked brown lesions and signs on leaf undersides.",
+        "Document recent extended humidity or foliage wetness; do not treat RH snapshot as proof."
+      ],
+      "actions": [
+        "If rapidly spreading water-soaked lesions appear, request prompt local expert confirmation.",
+        "Check transplants and nearby volunteer tomato/potato hosts; monitor outbreak distribution.",
+        "Where practicable avoid sprinkler irrigation and unnecessary prolonged leaf wetness."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "prompt_expert_if_spreading",
+      "context_caution": "A high-confidence leaf-image label is not enough to order field removal or treatments; suspected rapidly spreading late blight warrants urgent expert review.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Rapid water-soaked lesions and underside sporulation may be suggestive; other blights can resemble it. Seek urgent diagnostic confirmation."
+        ],
+        "immediate_assessment": [
+          "Prioritize urgent expert inspection and document adjacent plants/fruit.",
+          "Avoid moving suspect infected plant material and reduce wetting of foliage while assessing."
+        ],
+        "cultural_prevention": [
+          "Start with clean transplants and manage volunteer tomato/potato hosts.",
+          "Avoid sprinkler irrigation where feasible and follow local outbreak alerts."
+        ],
+        "management_and_treatment_options": [
+          "Potentially rapid outbreaks warrant prompt expert-led IPM; protective fungicide options depend on local registration and resistance. No spray restores necrotic tissue."
+        ],
+        "follow_up": [
+          "Recheck nearby plants promptly and follow laboratory/local extension alerts."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/tomato/late-blight/"
+        ]
+      }
+    },
+    "tomato:leaf_mold": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+      ],
+      "source_summary": "UMN links tomato leaf mold to greenhouse/high-tunnel production and sustained RH around or above 85%, recommending ventilation, airflow and drip watering.",
+      "verification_checks": [
+        "Check yellow patches above and olive-brown fungal growth underneath leaves.",
+        "Inspect greenhouse/high-tunnel humidity history and canopy airflow."
+      ],
+      "actions": [
+        "Inspect the upper and lower leaf surfaces for matching signs of leaf mold.",
+        "In greenhouse/tunnel cultivation review ventilation, airflow and persistent high RH.",
+        "Use canopy spacing and foliage-dry irrigation practices where feasible."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Confirm olive-brown sporulation below yellow upper-leaf patches, especially in greenhouses."
+        ],
+        "immediate_assessment": [
+          "Inspect inner and lower canopy and record persistent humidity."
+        ],
+        "cultural_prevention": [
+          "Reduce prolonged high humidity through safe greenhouse ventilation strategies.",
+          "Avoid overwatering foliage, improve spacing and remove contaminated residues according to expert advice."
+        ],
+        "management_and_treatment_options": [
+          "Confirm pathogen before a registered fungicide is considered; prioritize environmental and crop management first."
+        ],
+        "follow_up": [
+          "Track humidity history and appearance of new sporulating patches."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://extension.umn.edu/agriculture/specialty-crops/vegetable-farming/disease-management/tomato-leaf-mold"
+        ]
+      }
+    },
+    "tomato:septoria_leaf_spot": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes"
+      ],
+      "source_summary": "University of Maryland Extension recommends spacing, base watering, mulching, leaf monitoring and sanitation.",
+      "verification_checks": [
+        "Inspect lower leaves for small circular spots with grey centers and darker margins."
+      ],
+      "actions": [
+        "Document lower-leaf spot progression; distinguish from early blight and bacterial leaf spots.",
+        "Use suitable spacing and base watering to reduce foliage wetness and soil splashing.",
+        "Review sanitation of affected foliage with a crop specialist instead of taking irreversible action from an image."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Look for numerous small gray-centered spots, mostly low in canopy; distinguish from early blight and bacterial spots."
+        ],
+        "immediate_assessment": [
+          "Scout bottom leaves and mark progression."
+        ],
+        "cultural_prevention": [
+          "Reduce leaf splash with suitable irrigation, mulch and plant support.",
+          "Dispose of infected residues safely and rotate with non-host crops."
+        ],
+        "management_and_treatment_options": [
+          "If confirmed and persistent, a crop-registered protectant fungicide might prevent new infections; a specialist must check label, timing and resistance."
+        ],
+        "follow_up": [
+          "Check younger foliage for new spots after damp intervals."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://www.extension.umd.edu/resource/septoria-leaf-spot-tomatoes"
+        ]
+      }
+    },
+    "tomato:spider_mites_two_spotted_spider_mite": {
+      "kind": "pest",
+      "etiology": "arthropod",
+      "humidity_linked": false,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ask.ifas.ufl.edu/publication/IN169",
+        "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites"
+      ],
+      "source_summary": "UF/IFAS describes tomato spider mite scouting underneath foliage; UMN emphasizes mite identification, plant stress reduction and natural enemies.",
+      "verification_checks": [
+        "Inspect undersides of leaves with magnification for moving mites, eggs, fine webbing or stippling."
+      ],
+      "actions": [
+        "Examine leaf undersides with a hand lens for mites and webbing before concluding this is a mite issue.",
+        "Monitor pest counts and plant water stress; record whether warm, dry conditions persist.",
+        "Preserve natural enemies and request locally appropriate IPM advice before any pest-control product."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Stippling can mimic nutrient/chemical injury; look for live mites, eggs and webbing using magnification."
+        ],
+        "immediate_assessment": [
+          "Examine leaf undersides with a hand lens and document live pest density."
+        ],
+        "cultural_prevention": [
+          "Preserve beneficial predators and avoid unnecessary broad-spectrum insecticide exposure.",
+          "Reduce dusty or water-stressed conditions when feasible."
+        ],
+        "management_and_treatment_options": [
+          "Biological predator programs and locally registered targeted acaricides may be considered after confirming live mites and economic damage; check phytotoxicity and resistance with a specialist."
+        ],
+        "follow_up": [
+          "Resample pest and predator counts on marked plants rather than relying on leaf discoloration alone."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ask.ifas.ufl.edu/publication/IN169",
+          "https://extension.umn.edu/garden-and-home/yard-and-garden/yard-and-garden-insects/spider-mites"
+        ]
+      }
+    },
+    "tomato:target_spot": {
+      "kind": "disease",
+      "etiology": "fungal",
+      "humidity_linked": true,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ask.ifas.ufl.edu/publication/PP351"
+      ],
+      "source_summary": "UF/IFAS describes Corynespora cassiicola target spot of tomato, inner-canopy lesions and conditions of high RH/prolonged leaf wetness.",
+      "verification_checks": [
+        "Inspect mature leaves in the inner canopy for spots and leaf-wetness history."
+      ],
+      "actions": [
+        "Inspect inner canopy and mature foliage for developing lesions and record spread.",
+        "Reduce prolonged leaf wetness and improve airflow where feasible.",
+        "Get local confirmation because target spot resembles other tomato leaf-spot diseases."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Early blight and Septoria can resemble target spot; confirm with diagnostic support where management matters."
+        ],
+        "immediate_assessment": [
+          "Inspect inner mature leaves and record lesion pattern and wetness history."
+        ],
+        "cultural_prevention": [
+          "Improve air circulation and reduce prolonged leaf wetness and contaminated debris."
+        ],
+        "management_and_treatment_options": [
+          "Where confirmed and severe, a registered fungicide program may be appropriate based on local monitoring and resistance guidance; prevention matters more than lesion repair."
+        ],
+        "follow_up": [
+          "Assess new lesions and canopy humidity trends."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ask.ifas.ufl.edu/publication/PP351"
+        ]
+      }
+    },
+    "tomato:tomato_yellow_leaf_curl_virus": {
+      "kind": "disease",
+      "etiology": "viral",
+      "humidity_linked": false,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"
+      ],
+      "source_summary": "UC IPM identifies Tomato yellow leaf curl virus as whitefly-transmitted and stresses resistant varieties, clean transplants, insect exclusion and prompt confirmation.",
+      "verification_checks": [
+        "Inspect upward-curled small leaves, interveinal yellowing, whole-plant stunting and whiteflies."
+      ],
+      "actions": [
+        "Inspect leaf curl together with whole-plant growth and whitefly activity; take contextual photos.",
+        "Check whiteflies and review insect exclusion and healthy transplants with an agronomist.",
+        "Seek expert or laboratory confirmation; a photo alone cannot certify TYLCV infection."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "prompt_expert_if_spreading",
+      "context_caution": "Unlike Tomato mosaic virus, TYLCV is primarily whitefly-vectored; automatic humidity corrections cannot cure a viral disease.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Physiological curling and nutrient stress can resemble viral symptoms; confirm with specialized testing."
+        ],
+        "immediate_assessment": [
+          "Inspect for whiteflies and record stunting and upward leaf curl; obtain expert confirmation."
+        ],
+        "cultural_prevention": [
+          "Use locally suitable resistant/tolerant varieties and clean seedlings.",
+          "Manage whiteflies, weeds and alternate hosts using integrated pest-management approaches."
+        ],
+        "management_and_treatment_options": [
+          "No fungicide or spray cures established systemic tomato yellow leaf curl virus. Specialist-led vector control and management of confirmed infection may limit spread."
+        ],
+        "follow_up": [
+          "Monitor whiteflies and nearby plants and request testing before irreversible removal."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/tomato/tomato-yellow-leaf-curl/"
+        ]
+      }
+    },
+    "tomato:tomato_mosaic_virus": {
+      "kind": "disease",
+      "etiology": "viral",
+      "humidity_linked": false,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "condition_specific",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+        "https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers"
+      ],
+      "source_summary": "UC IPM Tobacco Mosaic guideline explicitly includes Tomato mosaic virus and identifies handling/equipment as important transmission routes; UMN notes lab confirmation may be required.",
+      "verification_checks": [
+        "Look for mosaic mottling and distorted leaves; other viruses and disorders can mimic symptoms."
+      ],
+      "actions": [
+        "Record mosaic-pattern symptoms on multiple leaves and growth stages.",
+        "Review sanitation of hands, tools and shared handling surfaces to limit mechanical virus transfer.",
+        "Obtain expert/laboratory verification before any irreversible crop decision."
+      ],
+      "when_to_escalate": "If symptoms worsen, spread, or the management decision is irreversible, request locally qualified agronomist/laboratory assessment before acting.",
+      "urgency": "routine",
+      "context_caution": "Tobamoviruses can be mechanically spread; do not replace mechanical hygiene guidance with whitefly control or humidity control.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "Mosaic symptoms are shared by several viruses and nutrient/chemical disorders; confirm by laboratory testing."
+        ],
+        "immediate_assessment": [
+          "Limit contact with suspected plants until diagnosis; avoid moving plant sap between plants."
+        ],
+        "cultural_prevention": [
+          "Sanitize equipment and hands with appropriate validated hygiene protocols.",
+          "Use clean propagation material and avoid tobacco contamination of handling areas."
+        ],
+        "management_and_treatment_options": [
+          "There is no curative pesticide for a systemically infected mosaic-virus plant; consult an expert about confirmed cases and propagation hygiene."
+        ],
+        "follow_up": [
+          "Monitor neighboring plants and review propagation/tool handling routes."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/tomato/tobacco-mosaic/",
+          "https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers"
+        ]
+      }
+    },
+    "tomato:healthy": {
+      "kind": "healthy",
+      "etiology": "none",
+      "humidity_linked": false,
+      "reviewed": false,
+      "specialist_reviewed": false,
+      "provisional_only": true,
+      "research_evidence_checked": true,
+      "source_verified": true,
+      "reference_match": "general_scouting",
+      "source_urls": [
+        "https://ipm.ucanr.edu/agriculture/tomato/planting-to-prebloom/",
+        "https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers"
+      ],
+      "source_summary": "UC IPM recommends inspecting plants for diseases and insects; UMN notes that photo-only diagnosis can miss stem or root problems.",
+      "verification_checks": [
+        "Compare other leaves, stems and whole-plant vigor; monitor for subtle symptoms."
+      ],
+      "actions": [
+        "No target-class symptoms were identified in this leaf photo; this is not a guarantee the plant is disease-free.",
+        "Continue scouting for symptoms, mites and greenhouse environmental stress.",
+        "If the plant looks abnormal, collect whole-plant context and consult a local specialist despite a healthy label."
+      ],
+      "when_to_escalate": "A healthy-looking leaf does not exclude root, stem, nutrient, pest or early disease problems; investigate any whole-plant symptoms.",
+      "urgency": "routine",
+      "context_caution": "This is a leaf-image hypothesis; visually similar conditions exist. The recommendation is monitoring and nonchemical cultural prevention only.",
+      "management_plan": {
+        "decision_stage": "research_options_pending_specialist_confirmation",
+        "differential_diagnosis": [
+          "A healthy-looking leaf does not exclude insects, roots, stems, viruses before symptom expression or environmental stress."
+        ],
+        "immediate_assessment": [
+          "Continue whole-plant and surrounding-area scouting."
+        ],
+        "cultural_prevention": [
+          "Maintain validated crop hygiene, monitoring and irrigation practices."
+        ],
+        "management_and_treatment_options": [
+          "No specific treatment is supported by a healthy leaf classification."
+        ],
+        "follow_up": [
+          "Repeat images and field assessment if symptoms develop."
+        ],
+        "pesticide_use_authorized": false,
+        "requires_local_regulatory_and_specialist_review": true,
+        "no_device_actuation": true,
+        "source_urls": [
+          "https://ipm.ucanr.edu/agriculture/tomato/planting-to-prebloom/",
+          "https://extension.umn.edu/agriculture/specialty-crops/diagnostic-help-for-fruit-and-vegetable-farmers"
+        ]
+      }
+    }
+  },
+  "management_scope": "crop-specific educational options for monitoring, prevention, and treatment discussion; unapproved locally"
+}

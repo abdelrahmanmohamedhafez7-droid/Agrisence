@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Agriculture AI Prototype</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f3f7f4;color:#1f2d24}
+.page{max-width:1250px;margin:auto;padding:24px 16px 50px}
+.hero{background:linear-gradient(135deg,#14532d,#2e7d32);color:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.hero h1{margin:0 0 8px;font-size:32px}
+.hero p{margin:0;opacity:.92;line-height:1.6}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{background:rgba(255,255,255,.14);padding:7px 10px;border-radius:999px;font-size:12px}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;margin-top:20px}
+.card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(27,94,32,.07);margin-bottom:20px}
+h2{margin:0 0 16px;font-size:21px}
+.section-title{font-weight:800;color:#1b5e20;font-size:15px;margin:20px 0 10px;padding-bottom:7px;border-bottom:1px solid #e8eee9}
+.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.choice{border:1px solid #d8e5da;background:#f8fbf8;padding:12px;border-radius:12px;font-weight:700;color:#36553d;cursor:pointer}
+.choice.active{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{display:block;font-size:12px;color:#58705f;font-weight:700;margin-bottom:5px}
+input,select{width:100%;padding:11px 12px;border:1px solid #dce6de;border-radius:10px;font-size:15px;background:#fff;outline:none}
+input:focus,select:focus{border-color:#2e7d32}
+.tag{display:inline-block;font-size:10px;margin-top:5px;padding:4px 7px;background:#eef4ef;border-radius:999px;color:#66776a}
+.main-btn,.secondary-btn{border:0;border-radius:11px;padding:12px 14px;font-weight:800;cursor:pointer}
+.main-btn{background:#2e7d32;color:#fff;width:100%;font-size:15px}
+.main-btn:hover{background:#256629}
+.secondary-btn{background:#fff;border:1px solid #2e7d32;color:#1b5e20}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.statusbox{margin-top:10px;padding:10px 12px;border:1px solid #e1eae3;background:#f8fbf8;border-radius:10px;color:#5a6d5f;font-size:13px;line-height:1.5}
+.hidden{display:none!important}
+.result-placeholder{color:#738078;line-height:1.7;padding:18px 2px}
+.recommend-list{display:grid;gap:10px}
+.recommend-item{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #e1eae3;border-radius:12px;background:#fbfdfb}
+.recommend-item strong{color:#1b5e20}
+.pill{background:#e8f5e9;color:#1b5e20;font-weight:800;padding:6px 9px;border-radius:999px;white-space:nowrap}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee}
+.row:last-child{border-bottom:0}
+.good{color:#2e7d32;font-weight:800}
+.warn{color:#ef6c00;font-weight:800}
+.bad{color:#c62828;font-weight:800}
+.note{margin-top:14px;padding:12px 13px;background:#f8fbf8;border-left:4px solid #2e7d32;border-radius:8px;line-height:1.55}
+.upload-box{border:2px dashed #cfe0d2;border-radius:14px;padding:16px;text-align:center;background:#fbfdfb}
+.upload-box input{border:0;padding:8px}
+.preview{width:100%;max-height:230px;object-fit:contain;border-radius:12px;margin-top:12px;background:#f2f4f2}
+.disease-result{margin-top:14px}
+.report{background:#fcfefc;border:1px solid #dfe9e1;border-radius:14px;padding:16px}
+.report h3{margin:0 0 12px;color:#1b5e20}
+.report-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.report-item{padding:10px;border-radius:10px;background:#f5f9f6}
+.report-item small{display:block;color:#6f8173;margin-bottom:4px}
+.report-item b{color:#263d2b}
+.footer{text-align:center;color:#7a897e;font-size:12px;margin-top:10px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.form-grid,.choice-grid,.report-grid{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}
+ .hero,.card{box-shadow:none}
+ .no-print{display:none!important}
+ .page{max-width:none;padding:0}
+ .layout{display:block}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <h1>Smart Agriculture AI System</h1>
+    <p>Prototype for land analysis, crop recommendation, greenhouse monitoring, disease detection and final decision support.</p>
+    <div class="badges">
+      <span class="badge">7-in-1 Soil Sensor</span>
+      <span class="badge">Greenhouse Sensors</span>
+      <span class="badge">Location</span>
+      <span class="badge">AI Recommendation</span>
+      <span class="badge">Disease Detection</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="card">
+        <h2>1. Analysis Mode</h2>
+        <div class="choice-grid">
+          <button class="choice active" id="newLandBtn" type="button">🌱 New Land / Pre-Planting</button>
+          <button class="choice" id="existingBtn" type="button">🌿 Existing Crop</button>
+        </div>
+
+        <div id="existingCropBox" class="hidden">
+          <div class="section-title">Current Crop</div>
+          <div class="form-grid">
+            <div>
+              <label>Current Plant</label>
+              <select id="currentCrop">
+                <option>Tomato</option><option>Cucumber</option><option>Pepper</option>
+                <option>Potato</option><option>Strawberry</option><option>Orange</option>
+                <option>Watermelon</option><option>Grapes</option>
+              </select>
+            </div>
+            <div>
+              <label>Growth Stage</label>
+              <select id="growthStage">
+                <option>Seedling</option><option>Vegetative</option><option>Flowering</option><option>Fruiting</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">2. Environment</div>
+        <div class="choice-grid">
+          <button class="choice active" id="openBtn" type="button">🌾 Open Field</button>
+          <button class="choice" id="greenBtn" type="button">🏡 Greenhouse</button>
+        </div>
+
+        <div class="section-title">3. Plant Section & Season</div>
+        <div class="form-grid">
+          <div>
+            <label>Plant Section</label>
+            <select id="plantCategory">
+              <option value="vegetable">🥬 Vegetables</option>
+              <option value="fruit">🍓 Fruits</option>
+            </select>
+          </div>
+          <div>
+            <label>Growing Season</label>
+            <select id="plantSeason">
+              <option value="summer">☀️ Summer</option>
+              <option value="winter">❄️ Winter</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-title">4. Location</div>
+        <div class="form-grid">
+          <div><label>Latitude</label><input id="latitude" value="Not detected" readonly><span class="tag">Automatic Location</span></div>
+          <div><label>Longitude</label><input id="longitude" value="Not detected" readonly><span class="tag">Automatic Location</span></div>
+        </div>
+        <div class="action-row no-print">
+          <button class="secondary-btn" id="detectLocationBtn" type="button">📍 Detect My Location</button>
+        </div>
+        <div class="statusbox" id="locationStatus">Location has not been detected yet.</div>
+
+        <div class="section-title">5. Soil Sensor Data</div>
+        <div class="form-grid">
+          <div><label>Nitrogen (N)</label><input id="n" type="number" value="80"><span class="tag">7-in-1 Soil Sensor</span></div>
+          <div><label>Phosphorus (P)</label><input id="p" type="number" value="45"><span class="tag">7-in-1 Soil Sensor</span></div>
+          <div><label>Potassium (K)</label><input id="k" type="number" value="40"><span class="tag">7-in-1 Soil Sensor</span></div>
+          <div><label>Soil pH</label><input id="ph" type="number" step="0.1" value="6.8"><span class="tag">7-in-1 Soil Sensor</span></div>
+          <div><label>Soil Moisture (%)</label><input id="moisture" type="number" value="35"><span class="tag">7-in-1 Soil Sensor</span></div>
+          <div><label>Soil Temperature (°C)</label><input id="soilTemp" type="number" value="25"><span class="tag">7-in-1 Soil Sensor</span></div>
+          <div><label>EC</label><input id="ec" type="number" step="0.1" value="1.2"><span class="tag">7-in-1 Soil Sensor</span></div>
+        </div>
+
+        <div id="openWeather">
+          <div class="section-title">6. Weather Data</div>
+          <div class="form-grid">
+            <div><label>Air Temperature (°C)</label><input id="airTemp" type="number" value="27"><span class="tag">Weather API / Demo</span></div>
+            <div><label>Humidity (%)</label><input id="humidity" type="number" value="60"><span class="tag">Weather API / Demo</span></div>
+          </div>
+        </div>
+
+        <div id="greenhouseBox" class="hidden">
+          <div class="section-title">6. Greenhouse Sensors</div>
+          <div class="form-grid">
+            <div><label>Air Temperature (°C)</label><input id="ghTemp" type="number" value="26"><span class="tag">SHT31</span></div>
+            <div><label>Air Humidity (%)</label><input id="ghHumidity" type="number" value="65"><span class="tag">SHT31</span></div>
+            <div><label>Light Intensity (Lux)</label><input id="light" type="number" value="18000"><span class="tag">BH1750</span></div>
+            <div><label>CO₂ (ppm)</label><input id="co2" type="number" value="750"><span class="tag">MH-Z19B</span></div>
+            <div><label>Water Tank Level (%)</label><input id="waterLevel" type="number" value="70"><span class="tag">Water Level Sensor</span></div>
+          </div>
+        </div>
+
+        <button class="main-btn no-print" id="analyzeBtn" type="button" style="margin-top:18px">Analyze System</button>
+      </div>
+
+      <div class="card">
+        <h2>7. Plant Disease Detection</h2>
+        <div class="upload-box">
+          <b>Upload a plant leaf image</b>
+          <div style="font-size:12px;color:#758379;margin-top:5px">Prototype image-analysis simulation</div>
+          <input id="leafImage" type="file" accept="image/*">
+          <img id="imagePreview" class="preview hidden" alt="Uploaded plant preview">
+        </div>
+        <button class="main-btn no-print" id="diseaseBtn" type="button" style="margin-top:12px">Analyze Plant Image</button>
+        <div id="diseasePlaceholder" class="result-placeholder">No disease analysis yet.</div>
+        <div id="diseaseResult" class="disease-result hidden">
+          <div class="row"><span>Detected Condition</span><b id="diseaseName"></b></div>
+          <div class="row"><span>Severity</span><b id="severity"></b></div>
+          <div class="row"><span>Confidence</span><b id="confidence"></b></div>
+          <div class="note" id="diseaseAdvice"></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>AI Analysis Result</h2>
+        <div id="analysisPlaceholder" class="result-placeholder">
+          Configure the system and press <b>Analyze System</b>.
+        </div>
+
+        <div id="analysisResult" class="hidden">
+          <div id="newLandResult">
+            <div class="section-title" style="margin-top:0">Top Suitable Plants</div>
+            <div class="recommend-list" id="recommendList"></div>
+          </div>
+
+          <div id="existingResult" class="hidden">
+            <div class="section-title" style="margin-top:0">Existing Crop Evaluation</div>
+            <div class="row"><span>Crop</span><b id="existingCropName"></b></div>
+            <div class="row"><span>Growth Stage</span><b id="existingStage"></b></div>
+            <div class="row"><span>Suitability</span><b id="existingSuitability"></b></div>
+          </div>
+
+          <div class="section-title">System Status</div>
+          <div class="row"><span>Environment</span><b id="envResult"></b></div>
+          <div class="row"><span>Section</span><b id="categoryResult"></b></div>
+          <div class="row"><span>Season</span><b id="seasonResult"></b></div>
+          <div class="row"><span>Location</span><b id="locationResult">Not detected</b></div>
+          <div class="row"><span>Soil pH</span><b id="phStatus"></b></div>
+          <div class="row"><span>Soil Moisture</span><b id="moistureStatus"></b></div>
+          <div class="row"><span>NPK Balance</span><b id="npkStatus"></b></div>
+          <div class="row"><span>Soil EC</span><b id="ecStatus"></b></div>
+          <div class="row"><span>Irrigation</span><b id="irrigation"></b></div>
+          <div class="row"><span>Fertilizer</span><b id="fertilizer"></b></div>
+
+          <div id="greenhouseResult" class="hidden">
+            <div class="section-title">Greenhouse Analysis</div>
+            <div class="row"><span>Temperature</span><b id="ghTempStatus"></b></div>
+            <div class="row"><span>Humidity</span><b id="ghHumidityStatus"></b></div>
+            <div class="row"><span>Light</span><b id="lightStatus"></b></div>
+            <div class="row"><span>CO₂</span><b id="co2Status"></b></div>
+            <div class="row"><span>Water Tank</span><b id="waterStatus"></b></div>
+          </div>
+
+          <div class="row"><span>Overall Status</span><b id="overall"></b></div>
+          <div class="note" id="recommendation"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>8. Final Report</h2>
+        <div class="result-placeholder" id="reportPlaceholder">
+          Generate the report after running the system analysis.
+        </div>
+        <div id="reportBox" class="report hidden">
+          <h3>Smart Agriculture Final Analysis</h3>
+          <div class="report-grid">
+            <div class="report-item"><small>Mode</small><b id="rMode"></b></div>
+            <div class="report-item"><small>Environment</small><b id="rEnv"></b></div>
+            <div class="report-item"><small>Location</small><b id="rLocation"></b></div>
+            <div class="report-item"><small>Plant Group</small><b id="rGroup"></b></div>
+            <div class="report-item"><small>Top Recommendation</small><b id="rTop"></b></div>
+            <div class="report-item"><small>Irrigation</small><b id="rIrrigation"></b></div>
+            <div class="report-item"><small>Fertilizer</small><b id="rFertilizer"></b></div>
+            <div class="report-item"><small>Disease Status</small><b id="rDisease"></b></div>
+          </div>
+          <div class="note" id="rSummary"></div>
+        </div>
+        <div class="action-row no-print">
+          <button class="secondary-btn" id="generateReportBtn" type="button">Generate Final Report</button>
+          <button class="secondary-btn" id="printReportBtn" type="button">Print / Save as PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">Prototype Demo — Final version will connect trained ML/DL models, sensors, database and live Weather API.</div>
+</div>
+
+<script>
+let mode="new";
+let environment="open";
+let detectedLatitude=null, detectedLongitude=null;
+let lastAnalysis=null;
+let diseaseState={name:"Not analyzed",severity:"-",confidence:"-"};
+
+const $=id=>document.getElementById(id);
+const num=id=>parseFloat($(id).value)||0;
+const status=(id,text,cls)=>$(id).innerHTML='<span class="'+cls+'">'+text+'</span>';
+
+function setMode(next){
+  mode=next;
+  $('newLandBtn').classList.toggle('active',next==='new');
+  $('existingBtn').classList.toggle('active',next==='existing');
+  $('existingCropBox').classList.toggle('hidden',next!=='existing');
+}
+$('newLandBtn').addEventListener('click',()=>setMode('new'));
+$('existingBtn').addEventListener('click',()=>setMode('existing'));
+
+function setEnvironment(next){
+  environment=next;
+  $('openBtn').classList.toggle('active',next==='open');
+  $('greenBtn').classList.toggle('active',next==='greenhouse');
+  $('openWeather').classList.toggle('hidden',next!=='open');
+  $('greenhouseBox').classList.toggle('hidden',next!=='greenhouse');
+}
+$('openBtn').addEventListener('click',()=>setEnvironment('open'));
+$('greenBtn').addEventListener('click',()=>setEnvironment('greenhouse'));
+
+function detectLocation(){
+  const box=$('locationStatus');
+  if(!navigator.geolocation){
+    box.textContent='Geolocation is not supported by this browser.';
+    return;
+  }
+  box.textContent='Detecting your location...';
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      detectedLatitude=pos.coords.latitude;
+      detectedLongitude=pos.coords.longitude;
+      $('latitude').value=detectedLatitude.toFixed(6);
+      $('longitude').value=detectedLongitude.toFixed(6);
+      box.textContent='Location detected automatically. Coordinates are ready for Weather API integration.';
+      updateLocation();
+    },
+    err=>{
+      let msg='Location could not be detected.';
+      if(err.code===1)msg='Location permission was denied. Allow location access and try again.';
+      if(err.code===2)msg='Location information is unavailable.';
+      if(err.code===3)msg='Location request timed out.';
+      box.textContent=msg;
+    },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:60000}
+  );
+}
+function updateLocation(){
+  $('locationResult').textContent=(detectedLatitude!==null&&detectedLongitude!==null)
+    ? detectedLatitude.toFixed(5)+', '+detectedLongitude.toFixed(5)
+    : 'Not detected';
+}
+$('detectLocationBtn').addEventListener('click',detectLocation);
+setTimeout(detectLocation,400);
+
+const plants=[
+{name:"Tomato",category:"vegetable",season:"summer",ideal:{ph:[6,7.2],temp:[20,30],hum:[50,75],moist:[35,60],n:40,p:25,k:30}},
+{name:"Cucumber",category:"vegetable",season:"summer",ideal:{ph:[5.5,7],temp:[22,31],hum:[55,80],moist:[40,70],n:35,p:25,k:30}},
+{name:"Pepper",category:"vegetable",season:"summer",ideal:{ph:[6,7],temp:[21,30],hum:[45,75],moist:[35,60],n:40,p:25,k:30}},
+{name:"Eggplant",category:"vegetable",season:"summer",ideal:{ph:[5.5,7],temp:[22,32],hum:[45,75],moist:[35,65],n:40,p:25,k:30}},
+{name:"Okra",category:"vegetable",season:"summer",ideal:{ph:[6,7.5],temp:[24,34],hum:[40,75],moist:[30,60],n:35,p:20,k:25}},
+{name:"Potato",category:"vegetable",season:"winter",ideal:{ph:[5,6.5],temp:[15,24],hum:[45,75],moist:[40,65],n:45,p:30,k:35}},
+{name:"Lettuce",category:"vegetable",season:"winter",ideal:{ph:[6,7],temp:[12,22],hum:[50,80],moist:[45,70],n:30,p:20,k:25}},
+{name:"Spinach",category:"vegetable",season:"winter",ideal:{ph:[6,7.5],temp:[10,22],hum:[45,80],moist:[45,70],n:35,p:20,k:25}},
+{name:"Broccoli",category:"vegetable",season:"winter",ideal:{ph:[6,7.5],temp:[12,23],hum:[45,75],moist:[40,65],n:40,p:25,k:30}},
+{name:"Carrot",category:"vegetable",season:"winter",ideal:{ph:[5.8,7],temp:[12,24],hum:[40,75],moist:[35,60],n:30,p:25,k:30}},
+{name:"Watermelon",category:"fruit",season:"summer",ideal:{ph:[5.5,7],temp:[22,33],hum:[40,70],moist:[30,55],n:35,p:25,k:30}},
+{name:"Cantaloupe",category:"fruit",season:"summer",ideal:{ph:[6,7.5],temp:[22,32],hum:[40,70],moist:[30,55],n:35,p:25,k:30}},
+{name:"Grapes",category:"fruit",season:"summer",ideal:{ph:[5.5,7.5],temp:[18,31],hum:[40,70],moist:[25,55],n:25,p:20,k:30}},
+{name:"Mango",category:"fruit",season:"summer",ideal:{ph:[5.5,7.5],temp:[24,34],hum:[45,75],moist:[30,60],n:30,p:20,k:30}},
+{name:"Strawberry",category:"fruit",season:"winter",ideal:{ph:[5.5,6.8],temp:[15,26],hum:[55,80],moist:[40,65],n:30,p:25,k:35}},
+{name:"Orange",category:"fruit",season:"winter",ideal:{ph:[5.5,7.5],temp:[15,28],hum:[45,75],moist:[35,60],n:35,p:25,k:30}},
+{name:"Lemon",category:"fruit",season:"winter",ideal:{ph:[5.5,7.5],temp:[15,28],hum:[40,75],moist:[35,60],n:30,p:20,k:30}},
+{name:"Mandarin",category:"fruit",season:"winter",ideal:{ph:[5.5,7.5],temp:[15,27],hum:[45,75],moist:[35,60],n:30,p:20,k:30}}
+];
+
+function rangeScore(v,min,max,w){
+  if(v>=min&&v<=max)return w;
+  const span=Math.max(max-min,1), d=v<min?min-v:v-max;
+  return Math.max(0,w*(1-d/span));
+}
+function nutrientScore(v,min,w){return v>=min?w:Math.max(0,w*v/Math.max(min,1));}
+
+function analyze(){
+  const n=num('n'),p=num('p'),k=num('k'),ph=num('ph'),moist=num('moisture'),ec=num('ec');
+  const category=$('plantCategory').value,season=$('plantSeason').value;
+  const airTemp=environment==='greenhouse'?num('ghTemp'):num('airTemp');
+  const humidity=environment==='greenhouse'?num('ghHumidity'):num('humidity');
+
+  const ranked=plants.filter(x=>x.category===category&&x.season===season).map(plant=>{
+    const i=plant.ideal;
+    let s=8;
+    s+=rangeScore(ph,i.ph[0],i.ph[1],18);
+    s+=rangeScore(airTemp,i.temp[0],i.temp[1],18);
+    s+=rangeScore(humidity,i.hum[0],i.hum[1],12);
+    s+=rangeScore(moist,i.moist[0],i.moist[1],14);
+    s+=nutrientScore(n,i.n,9)+nutrientScore(p,i.p,7)+nutrientScore(k,i.k,7);
+    s+=(ec>=.5&&ec<=2.5)?5:1;
+    if(environment==='greenhouse'){
+      if(num('light')>=10000&&num('light')<=50000)s+=3;
+      if(num('co2')>=400&&num('co2')<=1200)s+=3;
+    }
+    return {name:plant.name,score:Math.round(Math.min(98,Math.max(35,s)))};
+  }).sort((a,b)=>b.score-a.score).slice(0,3);
+
+  const phGood=ph>=5.5&&ph<=7.5;
+  const moistGood=moist>=35&&moist<=65;
+  const npkGood=n>=40&&p>=25&&k>=25;
+  const ecGood=ec>=.5&&ec<=2.5;
+  let irrigation=moist<30?'High':moist>65?'Low':'Medium';
+  let fertilizer=npkGood?'No immediate correction':'NPK correction recommended';
+
+  $('analysisPlaceholder').classList.add('hidden');
+  $('analysisResult').classList.remove('hidden');
+  $('envResult').textContent=environment==='greenhouse'?'Greenhouse':'Open Field';
+  $('categoryResult').textContent=category==='vegetable'?'Vegetables':'Fruits';
+  $('seasonResult').textContent=season==='summer'?'Summer ☀️':'Winter ❄️';
+  updateLocation();
+
+  status('phStatus',phGood?'Suitable':'Needs Adjustment',phGood?'good':'warn');
+  status('moistureStatus',moistGood?'Good':moist<35?'Low':'High',moistGood?'good':'warn');
+  status('npkStatus',npkGood?'Acceptable':'Needs Improvement',npkGood?'good':'warn');
+  status('ecStatus',ecGood?'Normal':'Check Salinity',ecGood?'good':'warn');
+  status('irrigation',irrigation,irrigation==='Medium'?'good':'warn');
+  status('fertilizer',fertilizer,npkGood?'good':'warn');
+
+  let greenhouseGood=true, rec=[];
+  if(!phGood)rec.push('Adjust soil pH.');
+  if(moist<35)rec.push('Increase irrigation.');
+  if(moist>65)rec.push('Reduce irrigation.');
+  if(!npkGood)rec.push('Review the NPK fertilizer plan.');
+  if(!ecGood)rec.push('Check soil salinity.');
+
+  if(environment==='greenhouse'){
+    const t=num('ghTemp'),h=num('ghHumidity'),light=num('light'),co2=num('co2'),water=num('waterLevel');
+    const tg=t>=20&&t<=30,hg=h>=50&&h<=80,lg=light>=10000&&light<=50000,cg=co2>=400&&co2<=1200,wg=water>=30;
+    greenhouseGood=tg&&hg&&lg&&cg&&wg;
+    $('greenhouseResult').classList.remove('hidden');
+    status('ghTempStatus',tg?'Suitable':'Needs Control',tg?'good':'warn');
+    status('ghHumidityStatus',hg?'Suitable':'Needs Control',hg?'good':'warn');
+    status('lightStatus',lg?'Suitable':'Needs Adjustment',lg?'good':'warn');
+    status('co2Status',cg?'Normal':'Needs Adjustment',cg?'good':'warn');
+    status('waterStatus',wg?'Sufficient':'Low',wg?'good':'bad');
+    if(!tg)rec.push('Control greenhouse temperature.');
+    if(!hg)rec.push('Adjust greenhouse humidity.');
+    if(!lg)rec.push('Adjust lighting or shading.');
+    if(!cg)rec.push('Check ventilation and CO₂.');
+    if(!wg)rec.push('Refill the water tank.');
+  }else{
+    $('greenhouseResult').classList.add('hidden');
+  }
+
+  let topText='-';
+  let bestScore=ranked.length?ranked[0].score:0;
+
+  if(mode==='new'){
+    $('newLandResult').classList.remove('hidden');
+    $('existingResult').classList.add('hidden');
+    const list=$('recommendList'); list.innerHTML='';
+    ranked.forEach((x,i)=>{
+      const d=document.createElement('div');
+      d.className='recommend-item';
+      d.innerHTML='<strong>'+(i+1)+'. '+x.name+'</strong><span class="pill">'+x.score+'% suitable</span>';
+      list.appendChild(d);
+    });
+    topText=ranked.length?ranked[0].name+' ('+ranked[0].score+'%)':'-';
+  }else{
+    $('newLandResult').classList.add('hidden');
+    $('existingResult').classList.remove('hidden');
+    const crop=$('currentCrop').value,stage=$('growthStage').value;
+    const known=plants.find(x=>x.name===crop);
+    let suitability=bestScore;
+    if(known){
+      suitability=Math.round(
+        rangeScore(ph,known.ideal.ph[0],known.ideal.ph[1],25)+
+        rangeScore(airTemp,known.ideal.temp[0],known.ideal.temp[1],25)+
+        rangeScore(humidity,known.ideal.hum[0],known.ideal.hum[1],15)+
+        rangeScore(moist,known.ideal.moist[0],known.ideal.moist[1],20)+
+        ((ec>=.5&&ec<=2.5)?15:6)
+      );
+    }
+    $('existingCropName').textContent=crop;
+    $('existingStage').textContent=stage;
+    status('existingSuitability',suitability+'%',suitability>=75?'good':suitability>=55?'warn':'bad');
+    bestScore=suitability;
+    topText=crop+' ('+suitability+'%)';
+  }
+
+  const overallGood=phGood&&ecGood&&bestScore>=70&&(environment==='open'||greenhouseGood);
+  status('overall',overallGood?'Suitable / Stable':'Needs Attention',overallGood?'good':'warn');
+  if(!rec.length)rec.push('Current conditions are suitable. Continue monitoring sensor readings.');
+  $('recommendation').textContent='Recommendation: '+rec.join(' ');
+
+  lastAnalysis={
+    mode:mode==='new'?'New Land / Pre-Planting':'Existing Crop',
+    env:environment==='greenhouse'?'Greenhouse':'Open Field',
+    group:(category==='vegetable'?'Vegetables':'Fruits')+' / '+(season==='summer'?'Summer':'Winter'),
+    location:(detectedLatitude!==null?detectedLatitude.toFixed(5)+', '+detectedLongitude.toFixed(5):'Not detected'),
+    top:topText,
+    irrigation,
+    fertilizer,
+    summary:rec.join(' ')
+  };
+}
+$('analyzeBtn').addEventListener('click',analyze);
+
+$('leafImage').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file){$('imagePreview').classList.add('hidden');return}
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    $('imagePreview').src=ev.target.result;
+    $('imagePreview').classList.remove('hidden');
+  };
+  reader.readAsDataURL(file);
+});
+
+$('diseaseBtn').addEventListener('click',()=>{
+  const file=$('leafImage').files&&$('leafImage').files[0];
+  if(!file){
+    $('diseasePlaceholder').textContent='Please upload a plant image first.';
+    return;
+  }
+  const seed=[...file.name].reduce((a,c)=>a+c.charCodeAt(0),0)%4;
+  const cases=[
+    {name:'Healthy Leaf',sev:'0%',conf:'94%',cls:'good',advice:'No visible disease signs in this prototype result. Continue normal monitoring.'},
+    {name:'Early Blight',sev:'28%',conf:'91%',cls:'warn',advice:'Remove heavily affected leaves, avoid excess leaf moisture and continue monitoring.'},
+    {name:'Leaf Spot',sev:'41%',conf:'88%',cls:'warn',advice:'Isolate affected leaves, review humidity and irrigation, and inspect nearby plants.'},
+    {name:'Powdery Mildew',sev:'35%',conf:'89%',cls:'warn',advice:'Improve ventilation, avoid excess humidity and monitor spread across nearby leaves.'}
+  ];
+  const r=cases[seed];
+  $('diseasePlaceholder').classList.add('hidden');
+  $('diseaseResult').classList.remove('hidden');
+  status('diseaseName',r.name,r.cls);
+  status('severity',r.sev,r.sev==='0%'?'good':'warn');
+  status('confidence',r.conf,'good');
+  $('diseaseAdvice').textContent='Recommendation: '+r.advice;
+  diseaseState={name:r.name,severity:r.sev,confidence:r.conf};
+});
+
+$('generateReportBtn').addEventListener('click',()=>{
+  if(!lastAnalysis){
+    $('reportPlaceholder').textContent='Run the system analysis first, then generate the report.';
+    return;
+  }
+  $('reportPlaceholder').classList.add('hidden');
+  $('reportBox').classList.remove('hidden');
+  $('rMode').textContent=lastAnalysis.mode;
+  $('rEnv').textContent=lastAnalysis.env;
+  $('rLocation').textContent=lastAnalysis.location;
+  $('rGroup').textContent=lastAnalysis.group;
+  $('rTop').textContent=lastAnalysis.top;
+  $('rIrrigation').textContent=lastAnalysis.irrigation;
+  $('rFertilizer').textContent=lastAnalysis.fertilizer;
+  $('rDisease').textContent=diseaseState.name+(diseaseState.severity!=='-'?' / '+diseaseState.severity:'');
+  $('rSummary').textContent='System Summary: '+lastAnalysis.summary;
+});
+
+$('printReportBtn').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "gate": "GATE05_ACCEPTANCE",
+  "slice": "G5B_REAL_FOUR_IMAGES_AND_TWO_CLIMATE_CHAINS",
+  "utc": "2026-11-18T22:11:30.020477+00:00",
+  "status": "PASS",
+  "images_supplied_by_user": 4,
+  "real_disease_predictor_mocked": false,
+  "real_climate_predictor_mocked": false,
+  "readings_source": "synthetic_simulation_not_hardware",
+  "weather_source": "synthetic_request_not_live",
+  "kit_sha_files_verified": 10,
+  "source_sha_files_verified": 292,
+  "prior_g5a_accepted": true,
+  "gate05_complete": false,
+  "gate06_authorized": false,
+  "gate07_authorized": false,
+  "project_source_unchanged": true,
+  "project_db_unchanged": true,
+  "real_simulator_executed": false,
+  "hardware_used": false,
+  "field_approval": false,
+  "output_zip_sha256": "9f71913c544a0c73a384ddcfe9ab34e08de77221e16a4dc6f7aece3f6086338e",
+  "result_counts": {
+    "case_count": 6,
+    "image_cases": 4,
+    "climate_cases": 2,
+    "http200_cases": 6,
+    "safety_scope_pass_cases": 6
+  },
+  "error": null,
+  "process_exit_code": 0
+}

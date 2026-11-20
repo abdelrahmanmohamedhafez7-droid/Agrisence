@@ -1,0 +1,55 @@
+{
+  "release_name": "AgriSense Unified Integration V2 — Step06 Windows Accepted (Technical Only)",
+  "verified_on_utc": "2026-11-16T22:11:08.007920+00:00",
+  "based_on": "AgriSense_Unified_Integration_V2_Step05_Verified.zip + AgriSense_Step06_FastAPI_Route_Test_Fix.zip",
+  "team_authority": "AgriSense AI V1.2.4 Patch01: Rules1-4 and Climate",
+  "disease_authority": "AgriSense disease V1.5 and v1.6 draft Rule5 guidance",
+  "unified_suite_passed_in_development_environment": 394,
+  "unified_suite_failed_in_development_environment": 0,
+  "phase3_new_tests": 30,
+  "phase3_scenario_examples_http_200": 10,
+  "phase3_climate_api_smokes": [
+    "tomato",
+    "cucumber"
+  ],
+  "climate_backend_used_for_smoke": "Keras/Torch (not TensorFlow 2.20)",
+  "release_gate": "Windows technical integration accepted; agronomic/field/production release NOT approved",
+  "limitations": "docs_unified/12_STEP05_LIFECYCLE_CHECKPOINT_AR.md; docs_unified/04_KNOWN_LIMITATIONS_AND_GATES_AR.md",
+  "phase4_new_tests": 24,
+  "phase4_disease_routes_tested": [
+    "open_field:cucumber",
+    "open_field:tomato",
+    "greenhouse:cucumber",
+    "greenhouse:tomato"
+  ],
+  "phase4_real_tomato_http_smoke": "passed, synthetic/unvalidated input; not a scientific diagnostic claim",
+  "phase4_real_cucumber_http_smoke": "503 missing ultralytics; no classifier-only fallback",
+  "phase5_new_tests": 16,
+  "phase5_active_versions_unchanged": true,
+  "phase5_scope": "unified Rules 1-4 and disease model+Rule5+guidance staged releases, crop profile dependency guard, offline guidance structural audit",
+  "phase5_limitations": "climate model pipeline not in unified multi-registry release; no live IoT or local agricultural authorization",
+  "previous_release_name": "AgriSense Unified Integration V2 — Step05 Verified",
+  "step06_windows_pytest": {
+    "passed": 393,
+    "skipped": 1,
+    "failed": 0,
+    "warnings": 1,
+    "evidence_type": "owner shared Windows PowerShell log, 2026-11-16"
+  },
+  "step06_windows_facts": {
+    "python": "3.12.10",
+    "torch": "2.11.0+cu128",
+    "gpu": "NVIDIA RTX 5050 Laptop GPU",
+    "tensorflow": "2.20.0",
+    "ultralytics": "8.4.192",
+    "open_field_greenhouse_workflows_http": "10/10",
+    "live_climate_cycles": "2/2",
+    "tomato_disease_smoke": "passed integration, insufficient_data 0.538731",
+    "cucumber_disease_smoke": "passed integration, suitable_per_available 0.9996",
+    "rule4_irrigation_safety": "blocked_unverified_threshold, pump_on=false"
+  },
+  "step06_handoff_docs": [
+    "docs_unified/14_STEP06_WINDOWS_ACCEPTANCE_AR.md",
+    "docs_unified/15_STEP06_REMAINING_QUALIFICATION_AR.md"
+  ]
+}

@@ -1,0 +1,220 @@
+"""Durable SQLite persistence for greenhouse light history and irrigation state.
+
+This module stores measurements and confirmed decision state only. It never
+issues actuator commands or assumes that a recommended dose was delivered.
+"""
+from __future__ import annotations
+
+import json
+import math
+import sqlite3
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from threading import RLock
+from typing import Any
+
+
+class PersistenceError(RuntimeError):
+    pass
+
+
+class GreenhouseStore:
+    def __init__(self, db_path: str | Path):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = RLock()
+        self._initialize()
+
+    def _connect(self):
+        conn = sqlite3.connect(str(self.db_path), timeout=10)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA busy_timeout=10000")
+        conn.execute("PRAGMA synchronous=FULL")
+        return conn
+
+    def _initialize(self):
+        with self._lock, self._connect() as conn:
+            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("""CREATE TABLE IF NOT EXISTS light_samples (
+                kind TEXT NOT NULL CHECK(kind IN ('ppfd','lux')),
+                timestamp_utc TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY(kind, timestamp_utc)
+            )""")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_light_timestamp ON light_samples(timestamp_utc)")
+            conn.execute("""CREATE TABLE IF NOT EXISTS irrigation_states (
+                state_key TEXT PRIMARY KEY,
+                crop TEXT NOT NULL,
+                medium TEXT NOT NULL,
+                method TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS irrigation_events (
+                event_id TEXT PRIMARY KEY,
+                state_key TEXT NOT NULL,
+                timestamp_utc TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                FOREIGN KEY(state_key) REFERENCES irrigation_states(state_key)
+            )""")
+
+    @staticmethod
+    def _aware_timestamp(value: Any, field: str) -> datetime:
+        if isinstance(value, str):
+            try:
+                value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError(f"{field} must be ISO-8601") from exc
+        if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError(f"{field} must include timezone information")
+        return value
+
+    def add_light_samples(self, kind: str, samples: list[dict[str, Any]]) -> int:
+        if kind not in {"ppfd", "lux"}:
+            raise ValueError("light kind must be ppfd or lux")
+        if not isinstance(samples, list):
+            raise ValueError("light samples must be a list")
+        now_dt = datetime.now(timezone.utc)
+        now = now_dt.isoformat()
+        retention_cutoff = (now_dt - timedelta(days=30)).isoformat(timespec="microseconds")
+        inserted = 0
+        with self._lock, self._connect() as conn:
+            conn.execute("DELETE FROM light_samples WHERE timestamp_utc < ?", (retention_cutoff,))
+            for i, sample in enumerate(samples):
+                if not isinstance(sample, dict):
+                    raise ValueError(f"light sample {i} must be an object")
+                ts = self._aware_timestamp(sample.get("timestamp"), f"light sample {i}.timestamp")
+                # Normalize the key to UTC, while preserving original timestamp in payload.
+                ts_utc = ts.astimezone(timezone.utc).isoformat(timespec="microseconds")
+                payload = json.dumps(sample, ensure_ascii=False, allow_nan=False)
+                cur = conn.execute(
+                    "INSERT OR IGNORE INTO light_samples(kind,timestamp_utc,payload,created_at) VALUES(?,?,?,?)",
+                    (kind, ts_utc, payload, now),
+                )
+                inserted += cur.rowcount
+                # A duplicate timestamp is idempotent. Do not silently replace an earlier measurement.
+        return inserted
+
+    def get_light_samples(self, kind: str, local_date, tzinfo, *, since=None, until=None) -> list[dict[str, Any]]:
+        if kind not in {"ppfd", "lux"}:
+            raise ValueError("light kind must be ppfd or lux")
+        with self._lock, self._connect() as conn:
+            rows = conn.execute(
+                "SELECT payload FROM light_samples WHERE kind=? ORDER BY timestamp_utc",
+                (kind,),
+            ).fetchall()
+        start = self._aware_timestamp(since, "since") if since is not None else None
+        end = self._aware_timestamp(until, "until") if until is not None else None
+        result = []
+        for row in rows:
+            item = json.loads(row["payload"])
+            ts = self._aware_timestamp(item["timestamp"], "stored timestamp")
+            if start is not None or end is not None:
+                if start is not None and ts.astimezone(timezone.utc) < start.astimezone(timezone.utc):
+                    continue
+                if end is not None and ts.astimezone(timezone.utc) > end.astimezone(timezone.utc):
+                    continue
+                result.append(item)
+            elif ts.astimezone(tzinfo).date() == local_date:
+                result.append(item)
+        return result
+
+    @staticmethod
+    def irrigation_key(crop: str, medium: str | None, method: str | None) -> str:
+        if not crop or not isinstance(crop, str):
+            raise ValueError("crop is required for irrigation state")
+        return "|".join((crop.strip().lower(), (medium or "").strip().lower(), (method or "").strip().lower()))
+
+    @staticmethod
+    def validate_irrigation_state(state: dict[str, Any]) -> dict[str, Any]:
+        if not isinstance(state, dict):
+            raise ValueError("irrigation state must be an object")
+        clean = dict(state)
+        for key in ("daily_used_ml", "cycle_used_ml"):
+            value = clean.get(key, 0)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or value < 0:
+                raise ValueError(f"{key} must be a finite non-negative number")
+            clean[key] = float(value)
+        if not isinstance(clean.get("irrigating", False), bool):
+            raise ValueError("irrigating must be boolean")
+        if clean.get("last_dose_time") is not None:
+            ts = GreenhouseStore._aware_timestamp(clean["last_dose_time"], "last_dose_time")
+            dose = clean.get("last_dose_ml")
+            if isinstance(dose, bool) or not isinstance(dose, (int, float)) or not math.isfinite(float(dose)) or dose <= 0:
+                raise ValueError("last_dose_ml must be finite and positive when last_dose_time is set")
+            clean["last_dose_time"] = ts.isoformat()
+            clean["last_dose_ml"] = float(dose)
+        clean.setdefault("irrigating", False)
+        return clean
+
+    def get_irrigation_state(self, crop: str, medium: str | None, method: str | None, local_date) -> dict[str, Any] | None:
+        key = self.irrigation_key(crop, medium, method)
+        with self._lock, self._connect() as conn:
+            row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
+        if row is None:
+            return None
+        state = self.validate_irrigation_state(json.loads(row["payload"]))
+        saved_day = state.get("daily_date")
+        if saved_day != local_date.isoformat():
+            state["daily_used_ml"] = 0.0
+            state["daily_date"] = local_date.isoformat()
+            self.save_irrigation_state(crop, medium, method, state)
+        return state
+
+    def save_irrigation_state(self, crop: str, medium: str | None, method: str | None, state: dict[str, Any]) -> dict[str, Any]:
+        key = self.irrigation_key(crop, medium, method)
+        clean = self.validate_irrigation_state(state)
+        clean.setdefault("daily_date", datetime.now(timezone.utc).date().isoformat())
+        payload = json.dumps(clean, ensure_ascii=False, allow_nan=False)
+        now = datetime.now(timezone.utc).isoformat()
+        with self._lock, self._connect() as conn:
+            conn.execute("""INSERT INTO irrigation_states(state_key,crop,medium,method,payload,updated_at)
+                VALUES(?,?,?,?,?,?) ON CONFLICT(state_key) DO UPDATE SET
+                payload=excluded.payload, updated_at=excluded.updated_at""",
+                (key, crop, medium or "", method or "", payload, now))
+        return clean
+
+    def record_confirmed_irrigation(self, crop: str, medium: str | None, method: str | None,
+                                    event_id: str, timestamp: Any, delivered_ml: float,
+                                    moisture_vwc_pct: float | None = None) -> dict[str, Any]:
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise ValueError("event_id is required for idempotent irrigation recording")
+        ts = self._aware_timestamp(timestamp, "timestamp")
+        if ts.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(seconds=60):
+            raise ValueError("confirmed irrigation timestamp cannot be in the future")
+        if isinstance(delivered_ml, bool) or not isinstance(delivered_ml, (int, float)) or not math.isfinite(float(delivered_ml)) or delivered_ml <= 0:
+            raise ValueError("delivered_ml must be finite and positive")
+        if moisture_vwc_pct is not None and (isinstance(moisture_vwc_pct, bool) or not isinstance(moisture_vwc_pct, (int, float)) or not math.isfinite(float(moisture_vwc_pct)) or not 0 <= moisture_vwc_pct <= 100):
+            raise ValueError("moisture_vwc_pct must be between 0 and 100")
+        key = self.irrigation_key(crop, medium, method)
+        local_day = ts.date().isoformat()
+        with self._lock, self._connect() as conn:
+            # Serialize read-modify-write so concurrent API workers cannot count
+            # the same confirmed delivery twice.
+            conn.execute("BEGIN IMMEDIATE")
+            exists = conn.execute("SELECT 1 FROM irrigation_events WHERE event_id=?", (event_id,)).fetchone()
+            if exists:
+                row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
+                return self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
+            row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
+            state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}
+            if state.get("daily_date") != local_day:
+                state["daily_used_ml"] = 0.0
+            state["daily_date"] = local_day
+            state["daily_used_ml"] = float(state.get("daily_used_ml", 0)) + float(delivered_ml)
+            state["cycle_used_ml"] = float(state.get("cycle_used_ml", 0)) + float(delivered_ml)
+            state["last_dose_time"] = ts.isoformat()
+            state["last_dose_ml"] = float(delivered_ml)
+            state["irrigating"] = False
+            if moisture_vwc_pct is not None:
+                state["prev_moisture_vwc_pct"] = float(moisture_vwc_pct)
+            clean = self.validate_irrigation_state(state)
+            payload = json.dumps(clean, ensure_ascii=False, allow_nan=False)
+            conn.execute("""INSERT INTO irrigation_states(state_key,crop,medium,method,payload,updated_at)
+                VALUES(?,?,?,?,?,?) ON CONFLICT(state_key) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at""",
+                (key, crop, medium or "", method or "", payload, datetime.now(timezone.utc).isoformat()))
+            conn.execute("INSERT INTO irrigation_events(event_id,state_key,timestamp_utc,payload) VALUES(?,?,?,?)",
+                         (event_id, key, ts.astimezone(timezone.utc).isoformat(), json.dumps({"delivered_ml": delivered_ml})))
+        return clean

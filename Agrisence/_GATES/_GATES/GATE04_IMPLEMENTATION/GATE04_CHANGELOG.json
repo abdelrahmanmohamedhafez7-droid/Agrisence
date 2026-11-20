@@ -1,0 +1,11 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M01_M02_SCOPED_READINGS_V2",
+  "status": "LOCAL_IMPLEMENTATION_VERIFIED_PENDING_WINDOWS_ACCEPTANCE",
+  "modified": ["api/app.py", "SHA256SUMS.txt"],
+  "added": ["api/scoped_v2.py", "services/scoped_readings.py", "tests/test_gate04_scoped_v2.py"],
+  "baseline_untouched": "AgriSense_Unified_Integration_V2_Step06_Windows_Accepted.zip",
+  "local_regression": "402 passed; Linux/Python 3.13 with full model artifacts",
+  "cannot_claim": ["full scoped model inference", "automated weather", "crop catalog", "decision fusion", "real IoT readiness", "production-grade security"],
+  "next_slice": "Scoped prediction/irrigation state separation and Weather Service integration"
+}

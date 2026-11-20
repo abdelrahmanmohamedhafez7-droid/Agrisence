@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "approval_status": "literature_screening_only_not_local_agronomic_clearance",
+  "note": "A single weather observation cannot establish seasonal crop suitability. These are literature-based stress-screening triggers, not crop suitability scores, no automated planting approval.",
+  "crops": {
+    "tomato": {
+      "high_air_temp_warning_c": 35.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops"
+      ],
+      "caveat": "Higher than 35C can reduce tomato fruit set, particularly when flowering; 0-5C can cause chilling injury; the low-temperature screening trigger is precautionary and not a planting cutoff. Requires stage, day-night exposure, cultivar and local review."
+    },
+    "cucumber": {
+      "high_air_temp_warning_c": 35.0,
+      "low_air_temp_warning_c": 10.0,
+      "source_urls": [
+        "https://extension.psu.edu/cucumber-production"
+      ],
+      "caveat": "Penn State describes growth effects above 95F (~35C) and below 50F (~10C); this does not define absolute planting feasibility, which also depends on soil temperatures and weather forecast."
+    }
+  }
+}

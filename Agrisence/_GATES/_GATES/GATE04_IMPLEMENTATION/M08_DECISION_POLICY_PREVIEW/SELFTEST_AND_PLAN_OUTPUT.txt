@@ -1,0 +1,18 @@
+AgriSense Gate04 M08 PREVIEW -- local artifact-builder evidence
+
+Source ZIP SHA256: 5f5adabae595cec1d33ff61f0d6ee74b775a53f54566d13b27113ae4adeb106a
+Source files SHA256 verified against SOURCE_SHA256_MANIFEST.json: 102/102
+M07 source payload compared with original M07 package: identical on scoped_v2.py, scoped_coordination.py, and M07 tests.
+
+LOCAL SYNTHETIC TESTS:
+M08 PURE POLICY SELFTEST: PASS
+M08 INSTALLER DRY-RUN + APPLY + DUPLICATE BLOCK + ROLLBACK SELFTEST: PASS
+Python compile (4 patch payload files and 4 helper scripts): PASS
+
+NOT TESTED HERE:
+- Full Step07 Windows regression (requires original full project including non-exported packages/tests and the Windows Python environment).
+- Real climate/disease model artifacts (not included in read-only source review package).
+- Any hardware/ESP32 or live crop agronomy validation (out of scope).
+
+M08 STATUS: CODE PREVIEW READY FOR WINDOWS ACCEPTANCE, NOT YET ACCEPTED.
+NEXT AFTER M08 ACCEPTANCE: continue Gate04 weather suitability, multi-crop research/registry, orchestration, history/simulation feedback, lifecycle; then Gates 05-07.

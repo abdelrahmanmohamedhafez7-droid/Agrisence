@@ -1,0 +1,148 @@
+{
+  "schema_version": "gate02-windows-evidence-2.0",
+  "gate": "GATE02_RULE_DEPENDENCIES",
+  "result": "PASS",
+  "evidence_kind": "STATIC_DESIGN_AND_BASELINE_ONLY",
+  "project_root": "C:\\Users\\Abdelrahman Mohamed\\OneDrive - Ahram Canadian University\\Desktop\\system\\AgriSense_WORKSPACE\\STEP07_ACTIVE\\AgriSense_Unified_Integration_V2",
+  "baseline_sha256": "8bfc4fef9ec915c3ba3a8a8c40e231780f8423d65e6a82d3d0017b41b2922fb5",
+  "verified_at_utc": "2026-11-18T00:11:51.449777+00:00",
+  "checks_total": 37,
+  "checks_passed": 37,
+  "checks_failed": 0,
+  "failed_check_ids": [],
+  "checks": {
+    "gate01_verified": {
+      "pass": true
+    },
+    "gate01_project_path": {
+      "pass": true
+    },
+    "baseline_sha256": {
+      "pass": true
+    },
+    "critical_file_sha256_31_of_31": {
+      "pass": true,
+      "detail": {
+        "matched": 31,
+        "mismatch": []
+      }
+    },
+    "design_schema_and_status": {
+      "pass": true
+    },
+    "six_journeys": {
+      "pass": true
+    },
+    "six_journey_ids_exact": {
+      "pass": true
+    },
+    "current_graph_six": {
+      "pass": true
+    },
+    "ten_concrete_design_cases": {
+      "pass": true
+    },
+    "ten_cases_match_existing_http_examples": {
+      "pass": true
+    },
+    "all_journeys_have_weather_contract": {
+      "pass": true
+    },
+    "auto_weather_is_not_claimed_existing": {
+      "pass": true
+    },
+    "no_default_weather_location": {
+      "pass": true
+    },
+    "weather_error_states": {
+      "pass": true
+    },
+    "preplant_forbidden_components": {
+      "pass": true
+    },
+    "open_field_gh_forbidden": {
+      "pass": true
+    },
+    "monitor_with_image_optional": {
+      "pass": true
+    },
+    "gh_climate_opt_in": {
+      "pass": true
+    },
+    "scope_id_policy": {
+      "pass": true
+    },
+    "readings_not_interchanged": {
+      "pass": true
+    },
+    "baseline_crop_count_is_two": {
+      "pass": true
+    },
+    "catalog_independent_of_monitoring": {
+      "pass": true
+    },
+    "catalog_sources_required": {
+      "pass": true
+    },
+    "required_dependencies": {
+      "pass": true,
+      "detail": {
+        "required": 8,
+        "present": 8
+      }
+    },
+    "no_rule3_result_to_rule4": {
+      "pass": true
+    },
+    "no_disease_to_irrigation": {
+      "pass": true
+    },
+    "exclude_severity": {
+      "pass": true
+    },
+    "physical_off": {
+      "pass": true
+    },
+    "rule4_hard_guard": {
+      "pass": true
+    },
+    "safety_priority": {
+      "pass": true
+    },
+    "sim_only": {
+      "pass": true
+    },
+    "gate_design_only": {
+      "pass": true
+    },
+    "source_code_path_markers": {
+      "pass": true
+    },
+    "52_tests_planned": {
+      "pass": true
+    },
+    "test_csv_agrees_with_json": {
+      "pass": true
+    },
+    "six_journeys_csv_agrees_with_json": {
+      "pass": true
+    },
+    "package_sha256_manifest": {
+      "pass": true,
+      "detail": []
+    }
+  },
+  "critical_files_matched": 31,
+  "graph_groups": 6,
+  "concrete_cases": 10,
+  "design_journeys": 6,
+  "dependencies": 17,
+  "planned_acceptance_tests": 52,
+  "new_orchestrator_implemented": false,
+  "weather_service_auto_fetch_implemented": false,
+  "new_crop_catalog_implemented": false,
+  "simulator_connected_to_cycle": false,
+  "physical_hardware_commissioned": false,
+  "modifies_project": false,
+  "warning": "A PASS proves baseline/design consistency only, never full implementation or field readiness."
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "activate": {
+    "rule1": "team_v1_2_4",
+    "rule5_guidance": "integrated_v1_6"
+  }
+}

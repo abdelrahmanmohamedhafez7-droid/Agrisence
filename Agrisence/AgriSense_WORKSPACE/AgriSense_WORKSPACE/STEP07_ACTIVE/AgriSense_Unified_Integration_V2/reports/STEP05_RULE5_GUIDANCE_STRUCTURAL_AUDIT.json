@@ -1,0 +1,15 @@
+{
+  "status": "structural_safety_passed",
+  "guidance_key": "integrated_v1_6",
+  "version": "v1.6-integrated-management-draft-20261116",
+  "required_active_classes": 16,
+  "mapped_required_classes": 16,
+  "classes_with_management_plans": 16,
+  "errors": [],
+  "warnings": [
+    "Offline structure inspection only; reference URLs and local Egyptian registrations not verified by this tool",
+    "Diagnosis, agronomic thresholds and pesticide options require qualified specialist review"
+  ],
+  "agronomist_approved": false,
+  "pesticide_use_authorized": false
+}

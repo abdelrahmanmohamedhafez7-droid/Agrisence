@@ -1,0 +1,4 @@
+[
+  {"rule_number":3,"payload":{"crop_type":"tomato","setting":"greenhouse","stage":"vegetative","now":"2026-11-11T12:00:00Z","readings":{"air_t":{"value":27,"unit":"°C","timestamp":"2026-11-11T12:00:00Z","source":"simulation"},"air_rh":{"value":75,"unit":"%RH","timestamp":"2026-11-11T12:00:00Z","source":"simulation"}}}},
+  {"rule_number":4,"payload":{"crop_type":"tomato","setting":"open_field","stage":"vegetative","context":{"area_m2":1,"eto_mm_day":3,"kc":0.7,"efficiency":0.85,"rain_mm":0}}}
+]

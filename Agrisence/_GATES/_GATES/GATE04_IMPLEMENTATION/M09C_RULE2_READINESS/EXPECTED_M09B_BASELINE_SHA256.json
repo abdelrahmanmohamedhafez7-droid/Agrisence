@@ -1,0 +1,14 @@
+{
+  "api/catalog_v2.py": "05409f9df19c765850494cbef2be70c86f022b221e61bcad0248111ff41513fb",
+  "services/crop_catalog_m09.py": "1490031d9ee8dbb3400184c92ab8e3210cc9f601849369a0528748362b6c6c6f",
+  "config/crop_catalog_m09_candidates.json": "6527390596b19189830b74737da1e78fa9c41f792a27214855ef9f3714887e10",
+  "api/app.py": "53f5ee3942860a8b08c2bfcbca85bfc8d33941275018a2480a30d4fb8199adc2",
+  "services/decision_policy_m08.py": "982b16d121702d49a1785ce2625f1be17d7afde71ed39d1bc4efe14867fce9e6",
+  "services/scoped_coordination.py": "6aed4fc40d13b2b6492bf0e60b416fb5c9f20f82cd0c702e857e36d59735cda7",
+  "rules/rule2_crop_suitability.py": "2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2",
+  "config/profiles_dynamic_draft.json": "f0dbd1196f8767cddda3573c65ad54fc32ecf4e51143e421e9e617e1cf13f13f",
+  "iot/adapters.py": "dfefcaa51872c7611a5f003ceff82968686eb92895f2dfe346d042c6ea5943d3",
+  "services/crop_requirements_m09b.py": "6bfed71343173bfe42d721573c40c81c877e41c4fd8b09399bdaa31f4389cc40",
+  "config/crop_requirements_m09b_research.json": "e67e56fd74d567d0ff8e4bfd4e28f245010c972f39d96eedcc3f9698ffd510c8",
+  "tests/test_gate04_requirements_m09b.py": "77ae850bbfe8293cffba5ccc3e673d5e6a3b58098811a5a0acd0f4b3a3900afc"
+}

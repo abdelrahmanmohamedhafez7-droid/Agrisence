@@ -1,0 +1,35 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M11A_PRESERVED_REAL_MODELS_AND_SIX_JOURNEY_HTTP",
+  "verified_at_utc": "2026-11-18T16:11:05.260859+00:00",
+  "real_model_artifacts": true,
+  "m10e_audit_preserved": true,
+  "six_journey_http_tests_passed": true,
+  "external_weather_mocked_in_http_tests": true,
+  "live_external_weather_not_claimed": true,
+  "scoped_climate_real_chain_preserved": true,
+  "real_simulator_executed": false,
+  "hardware_used": false,
+  "database_written_in_project": false,
+  "crop_profiles_modified": false,
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "predicted_temperature": 19.72543962298783,
+      "predicted_humidity": 83.91834660592939,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

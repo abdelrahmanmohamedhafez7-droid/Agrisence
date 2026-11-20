@@ -1,0 +1,290 @@
+{
+  "phase": "Step03_Workflow_Integration",
+  "source": "Step02 Verified ZIP",
+  "generated_utc": "2026-11-16T18:38:26.523481+00:00",
+  "sample_data_only": true,
+  "real_esp32_connected": false,
+  "results": [
+    {
+      "id": "open_field:recommend_crop:discovery",
+      "http": 200,
+      "workflow_status": "evaluated",
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "planting_clearance_authorized": false,
+      "rule2_status": "evaluated",
+      "selected_crop": null,
+      "evaluated_candidates": [
+        "cucumber",
+        "tomato"
+      ],
+      "weather_scored": false
+    },
+    {
+      "id": "open_field:plant_selected_crop:tomato",
+      "http": 200,
+      "workflow_status": "evaluated",
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "planting_clearance_authorized": false,
+      "rule2_status": "evaluated",
+      "selected_crop": "tomato",
+      "evaluated_candidates": [
+        "tomato"
+      ],
+      "weather_scored": false
+    },
+    {
+      "id": "open_field:plant_selected_crop:cucumber",
+      "http": 200,
+      "workflow_status": "evaluated",
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "planting_clearance_authorized": false,
+      "rule2_status": "evaluated",
+      "selected_crop": "cucumber",
+      "evaluated_candidates": [
+        "cucumber"
+      ],
+      "weather_scored": false
+    },
+    {
+      "id": "open_field:monitor_existing_crop:tomato",
+      "http": 200,
+      "workflow_status": "monitoring_partial_without_image",
+      "executed_components": [
+        "rule1_team_soil_analysis"
+      ],
+      "skipped_components": [
+        "greenhouse_climate_model",
+        "rule3_greenhouse",
+        "rule4_irrigation",
+        "disease_model_no_image",
+        "rule5_no_prediction"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "weather_context",
+        "disease_model",
+        "rule5"
+      ],
+      "disease_status": "awaiting_leaf_image",
+      "greenhouse_climate_status": "not_applicable"
+    },
+    {
+      "id": "open_field:monitor_existing_crop:cucumber",
+      "http": 200,
+      "workflow_status": "monitoring_partial_without_image",
+      "executed_components": [
+        "rule1_team_soil_analysis"
+      ],
+      "skipped_components": [
+        "greenhouse_climate_model",
+        "rule3_greenhouse",
+        "rule4_irrigation",
+        "disease_model_no_image",
+        "rule5_no_prediction"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "weather_context",
+        "disease_model",
+        "rule5"
+      ],
+      "disease_status": "awaiting_leaf_image",
+      "greenhouse_climate_status": "not_applicable"
+    },
+    {
+      "id": "greenhouse:recommend_crop:discovery",
+      "http": 200,
+      "workflow_status": "evaluated",
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "planting_clearance_authorized": false,
+      "rule2_status": "evaluated",
+      "selected_crop": null,
+      "evaluated_candidates": [
+        "cucumber",
+        "tomato"
+      ],
+      "weather_scored": false
+    },
+    {
+      "id": "greenhouse:plant_selected_crop:tomato",
+      "http": 200,
+      "workflow_status": "evaluated",
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "planting_clearance_authorized": false,
+      "rule2_status": "evaluated",
+      "selected_crop": "tomato",
+      "evaluated_candidates": [
+        "tomato"
+      ],
+      "weather_scored": false
+    },
+    {
+      "id": "greenhouse:plant_selected_crop:cucumber",
+      "http": 200,
+      "workflow_status": "evaluated",
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "planting_clearance_authorized": false,
+      "rule2_status": "evaluated",
+      "selected_crop": "cucumber",
+      "evaluated_candidates": [
+        "cucumber"
+      ],
+      "weather_scored": false
+    },
+    {
+      "id": "greenhouse:monitor_existing_crop:tomato",
+      "http": 200,
+      "workflow_status": "monitoring_partial_without_image",
+      "executed_components": [
+        "rule1_team_soil_analysis"
+      ],
+      "skipped_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model_no_image",
+        "rule5_no_prediction"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "disease_status": "awaiting_leaf_image",
+      "greenhouse_climate_status": "climate_cycle_not_requested"
+    },
+    {
+      "id": "greenhouse:monitor_existing_crop:cucumber",
+      "http": 200,
+      "workflow_status": "monitoring_partial_without_image",
+      "executed_components": [
+        "rule1_team_soil_analysis"
+      ],
+      "skipped_components": [
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model_no_image",
+        "rule5_no_prediction"
+      ],
+      "no_actuation": true,
+      "automatic_treatment": false,
+      "plan": [
+        "rule1",
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "disease_status": "awaiting_leaf_image",
+      "greenhouse_climate_status": "climate_cycle_not_requested"
+    }
+  ],
+  "status": "10_of_10_http200_cautious_advisory_only"
+}

@@ -1,0 +1,13 @@
+# AgriSense AI inference dependencies
+# Install: pip install -r requirements.txt
+#
+# TensorFlow 2.21.0 was used in the Colab development environment.
+# Exact versions for every training dependency were not captured; verify
+# model loading and inference in a clean environment before deployment.
+
+numpy>=1.26,<3
+pandas>=2.0,<4
+scikit-learn>=1.4,<2
+joblib>=1.3,<2
+catboost>=1.2,<2
+tensorflow>=2.16,<3

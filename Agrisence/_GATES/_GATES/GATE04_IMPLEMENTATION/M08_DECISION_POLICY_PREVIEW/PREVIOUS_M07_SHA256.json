@@ -1,0 +1,8 @@
+{
+  "api/scoped_v2.py": "2ab82e2cb640a40e2a720632385634e3af4eccb42da093df2fc0d5557f1723ff",
+  "services/decision_fusion.py": "7349481003ca1ea9e2bee2d1e428698a2e39968f6c3676993d4c59e1c87e8051",
+  "services/scoped_coordination.py": "6aed4fc40d13b2b6492bf0e60b416fb5c9f20f82cd0c702e857e36d59735cda7",
+  "tests/test_gate04_scoped_coordination_m07.py": "ff6c819cb9f124fe5656732434ecb305ebad31d950ee6167ad68dbacde3bee2b",
+  "api/unified_workflow.py": "5967388328f991277f85a1dffaba444db63dd41cb9701a7c82141d14f3e41462",
+  "api/app.py": "a73e2bc90a8a6e9901dc1931809b1d3e221030f65c1c278be96402bbb40fdbec"
+}

@@ -1,0 +1,31 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M10B_PRESERVED_MODELS_AND_NOOP_ACK",
+  "verified_at_utc": "2026-11-18T14:43:06.817638+00:00",
+  "synthetic_input": true,
+  "real_model_artifacts": true,
+  "simulator_executed": false,
+  "hardware_used": false,
+  "m10b_noop_ack_test_passed": true,
+  "history_database_written_in_project": false,
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "predicted_temperature": 19.861228145592474,
+      "predicted_humidity": 83.92274687640233,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

@@ -1,0 +1,4 @@
+{
+  "services/decision_policy_m08.py": "982b16d121702d49a1785ce2625f1be17d7afde71ed39d1bc4efe14867fce9e6",
+  "tests/test_gate04_decision_policy_m08.py": "6f92ea99f33c00f97711c544aa057e443010b4c0b84dbe4837979d56584982a5"
+}

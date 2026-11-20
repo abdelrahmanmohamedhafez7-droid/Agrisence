@@ -1,0 +1,29 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M09E_PRESERVED_REAL_MODELS",
+  "verified_at_utc": "2026-11-18T13:58:10.946173+00:00",
+  "synthetic_input": true,
+  "real_model_artifacts": true,
+  "m09e_rank_preview_triggered_inference": false,
+  "hardware_used": false,
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "predicted_temperature": 19.868496021819297,
+      "predicted_humidity": 83.92459872744547,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

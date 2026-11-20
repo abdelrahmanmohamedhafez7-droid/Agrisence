@@ -1,0 +1,10 @@
+{
+  "api/scoped_v2.py": "fb4198f28479cada433c08d132ad505b33f9d9ee2a0542e1c2cdf8de7b22beb6",
+  "services/scoped_climate.py": "cc36a4dc3854e8c2cdea10919fcd23e6034648eec19b76eed634df00b1fee165",
+  "api/app.py": "a73e2bc90a8a6e9901dc1931809b1d3e221030f65c1c278be96402bbb40fdbec",
+  "api/unified_workflow.py": "5967388328f991277f85a1dffaba444db63dd41cb9701a7c82141d14f3e41462",
+  "services/weather_context.py": "538ef5c26a814479b630c7a061a03e375ec2272b0c0ba2f91f7be3324269fbc5",
+  "services/decision_fusion.py": "7349481003ca1ea9e2bee2d1e428698a2e39968f6c3676993d4c59e1c87e8051",
+  "services/scoped_readings.py": "28f9063a71c050ff59faf74df75ad026fe9a0e00e167bb5354a5011295b00c2c",
+  "tests/test_gate04_scoped_inference_m05.py": "019506da444320e49578493f9fd4c8e2fdabf0ff6958f26ffcb18182b6551495"
+}

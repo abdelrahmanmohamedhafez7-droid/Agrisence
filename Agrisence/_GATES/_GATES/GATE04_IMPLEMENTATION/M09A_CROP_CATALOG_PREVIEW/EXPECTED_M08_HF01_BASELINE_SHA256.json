@@ -1,0 +1,9 @@
+{
+  "api/app.py": "a73e2bc90a8a6e9901dc1931809b1d3e221030f65c1c278be96402bbb40fdbec",
+  "api/scoped_v2.py": "705ae08b87da93ba37a59643818a913630ea9d1f09be727b9adc896340470051",
+  "services/decision_fusion.py": "5d6578572171d76b2f764212136e0eafd9dbedfe0e0ee7912d5aefbefac9947f",
+  "services/decision_policy_m08.py": "982b16d121702d49a1785ce2625f1be17d7afde71ed39d1bc4efe14867fce9e6",
+  "tests/test_gate04_decision_policy_m08.py": "6f92ea99f33c00f97711c544aa057e443010b4c0b84dbe4837979d56584982a5",
+  "services/scoped_coordination.py": "6aed4fc40d13b2b6492bf0e60b416fb5c9f20f82cd0c702e857e36d59735cda7",
+  "tests/test_gate04_scoped_coordination_m07.py": "ff6c819cb9f124fe5656732434ecb305ebad31d950ee6167ad68dbacde3bee2b"
+}

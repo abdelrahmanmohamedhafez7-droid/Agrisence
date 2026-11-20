@@ -1,0 +1,18 @@
+{
+  "package_version": "cucumber-model-v1.0.0",
+  "frozen_policy_sha256": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+  "portable_preprocessing_sha256": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014",
+  "files_sha256": {
+    "bestmodel.pt": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+    "lesion_detector_yolo11n.pt": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+    "frozen_policy.json": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+    "portable_preprocessing.py": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014",
+    "inference.py": "a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73",
+    "verify_standalone.py": "ff6b5cf97b56d80d4a51691900944821739313ee2ef32996284e0a410e93fc7a",
+    "README.md": "4de787462dda4317fa107697afbf82dd7318acaed95f23eaaf417f111e908355",
+    "environment.json": "afb84b3189a7f9cd52205f3152a0187df31ab54ceb03a1e877983ddab84d06a2",
+    "requirements.txt": "1d8f3bbb5fa7b85507694fe7e54ad1cd92e0dd964a39cee38d22e73d6ccc45c4"
+  },
+  "reserved_test_accessed": false,
+  "unknown_disease_detector_validated": false
+}

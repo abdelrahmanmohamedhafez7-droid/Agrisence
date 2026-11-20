@@ -1,0 +1,13 @@
+﻿priority,id,workstream,implementation_task,acceptance_condition
+P0,M01,Contract / backwards compatibility,Preserve old workflow and readings routes; introduce versioned scoped contract,Contract tests retain 10 original requests; strict missing/invalid state
+P0,M02,Scope isolation,Isolate 6-reading buffers and irrigation state per farm/plot/device/crop/session,Cross-plot and cross-crop mixing tests fail safely
+P0,M03,Weather adapter,Request current+forecast via explicit lat/long; normalize fields and provenance,6 journeys consume weather or explicit unavailable status; outage test
+P0,M04,Orchestrator,Conditional DAG and component traces; skip/block/no-image/no-irrigation paths,Rule2 after Rule1; no greenhouse control before planting
+P0,M05,Decision fusion,Deterministic status propagation and conservative conflict policies,Incomplete Rule4 never turns into pump authorization
+P1,M06,Crop catalog research,Source-backed Egypt-relevant crop profiles; separate from trained models,Add extra crop without model; no fabricated threshold
+P1,M07,Crop catalog API and migration,"Atomic add/disable/update; delete dependency gates, rollback semantics",Registered crop shows correctly in both recommendation paths
+P1,M08,Simulation bridge,"Virtual events and feedback loop linked by trace, scope and event_id",Feedback accepted only same scope; no physical commands
+P1,M09,Persistence and audit,"Store normalized decision records, provenance and idempotency","Replay and trace tests, bounded retention"
+P1,M10,IoT boundary,Real adapter stays disabled; telemetry contract stable,Replay/outdated/mismatched units rejected; send_command raises
+P1,M11,End-to-end acceptance,Regression 393/1 skipped baseline plus 52 planned and new targeted tests,New behavior demonstrated; no false production claim
+P2,M12,Docs and handoff,"OpenAPI examples, Flutter flow, simulator and embedded guides",Others can use contracts without asking integrator

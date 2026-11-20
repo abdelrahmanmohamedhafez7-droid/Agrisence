@@ -1,0 +1,9 @@
+# Unified AgriSense AI (Python 3.12.x recommended)
+# Team climate backend/feature contract versions:
+-r requirements.txt
+# Disease runtime, install compatible CUDA/CPU Torch wheels before requirements.
+python-multipart>=0.0.20,<1
+Pillow>=12,<14
+torch>=2.10,<2.12
+torchvision>=0.25,<0.27
+ultralytics==8.4.192

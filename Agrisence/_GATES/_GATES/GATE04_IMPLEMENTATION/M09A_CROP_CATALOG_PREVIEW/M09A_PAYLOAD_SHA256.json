@@ -1,0 +1,7 @@
+{
+  "config/crop_catalog_m09_candidates.json": "6527390596b19189830b74737da1e78fa9c41f792a27214855ef9f3714887e10",
+  "services/crop_catalog_m09.py": "1490031d9ee8dbb3400184c92ab8e3210cc9f601849369a0528748362b6c6c6f",
+  "api/catalog_v2.py": "7e89ab64bb6ad138537456303b89a03975f9aa0b150dc1b90bc9461a32c54813",
+  "api/app.py": "53f5ee3942860a8b08c2bfcbca85bfc8d33941275018a2480a30d4fb8199adc2",
+  "tests/test_gate04_crop_catalog_m09.py": "ae00f95ac67a526062a784c85eaf2480eb4be45ac666646976e0a3aaf2e0d6fa"
+}

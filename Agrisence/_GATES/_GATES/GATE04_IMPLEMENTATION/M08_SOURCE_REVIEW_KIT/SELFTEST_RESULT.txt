@@ -1,0 +1,7 @@
+Source collector validation (2026-11-18)
+- Python syntax/compile: PASS
+- Synthetic Step07 project with exact M07 payload file hashes and M07 uploaded evidence: PASS
+- Source-only archive creation and M07 hash checks: PASS
+- Deliberate M07 source drift: STOP (EXPECTED)
+- Tested the collector only. No modifications to user's Windows project.
+- The future M08 production patch has NOT been implemented or tested yet.

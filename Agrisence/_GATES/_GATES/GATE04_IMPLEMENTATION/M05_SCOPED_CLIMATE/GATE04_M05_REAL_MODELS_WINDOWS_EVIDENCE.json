@@ -1,0 +1,41 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M05_REAL_CLIMATE_SCOPED_SMOKE",
+  "synthetic_input": true,
+  "scope_only": true,
+  "hardware_used": false,
+  "crops_attempted": [
+    "cucumber",
+    "tomato"
+  ],
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "prediction_temperature": 19.86735743735279,
+      "prediction_humidity": 83.91783133585209,
+      "readings_used": 6,
+      "scope": {
+        "farm_id": "smoke-farm",
+        "plot_id": "smoke-cucumber",
+        "crop_id": "cucumber",
+        "device_id": "testclient",
+        "session_id": "m05-real-artifacts"
+      }
+    },
+    "tomato": {
+      "status": "PASS",
+      "prediction_temperature": 25.0,
+      "prediction_humidity": 65.27775518000125,
+      "readings_used": 6,
+      "scope": {
+        "farm_id": "smoke-farm",
+        "plot_id": "smoke-tomato",
+        "crop_id": "tomato",
+        "device_id": "testclient",
+        "session_id": "m05-real-artifacts"
+      }
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

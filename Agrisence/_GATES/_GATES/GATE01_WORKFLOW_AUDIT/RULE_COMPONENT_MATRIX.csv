@@ -1,0 +1,9 @@
+﻿component,source_code,trigger,input,output,dependent,required_safety
+Rule 1,rules/rule1_soil_analysis.py,"soil supplied; preplant mandatory, monitor optional","soil measurements, soil type/medium",analyze_soil JSON status and readings,"Rule2 in preplant, report in monitoring",skip when monitoring no soil; no fabricated sensor
+Rule 2,rules/rule2_crop_suitability.py,preplant only,Rule1 output + profile + env and observations,ranked crops/selected crop advisory,report; no planting clearance until verified,no Rule3/4/disease preplant
+Climate tomato,models/prediction_pipeline.py + api/app.py,greenhouse monitoring + opt in + 6 fresh readings,timestamped 6x10 feature series,Predicted_Tair/Rhair,Rule3 via rules/backend_adapter.py,stale/readings gap -> skip/block
+Climate cucumber,models/crop_model_router.py + api/app.py,greenhouse monitoring + opt in + 6 fresh readings,timestamped 6x10 feature series,Predicted_Tair/Rhair,Rule3 via rules/backend_adapter.py,stale/readings gap -> skip/block
+Rule 3,rules/rule3_dynamic.py + rules/backend_adapter.py,greenhouse climate cycle,crop/stage + forecast and available observations,environment advisory status/reasons,Rule4 only with explicit irrigation; report,unverified profile remains advisory
+Rule 4,rules/rule4_dynamic.py + rules/backend_adapter.py,greenhouse monitoring and explicit irrigation,"moisture, water level, profile, limits, persisted state",irrigation assessment and blocks,recommendation-only controller,block unverified threshold; pump_on false
+Disease model,agrisense/api.py,monitoring with actual uploaded image,crop selection + image + model version optional,disease class/confidence/status,Rule5 via disease service,no image -> awaiting_leaf_image
+Rule 5,agrisense/rules_bridge.py + agrisense/api.py,after disease model,disease prediction + crop and available context,status + guidance/advisory,one-way environmental review hint,cannot directly launch actuators/Rule4

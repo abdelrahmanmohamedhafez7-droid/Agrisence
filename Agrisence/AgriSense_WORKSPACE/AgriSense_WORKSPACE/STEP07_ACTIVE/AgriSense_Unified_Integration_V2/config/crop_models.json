@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "default_crop": "tomato",
+  "crops": {
+    "tomato": {
+      "enabled": true,
+      "pipeline": "models.prediction_pipeline:PredictionPipeline",
+      "artifact_family": "catboost_gru",
+      "forecast_horizon_minutes": 10
+    },
+    "cucumber": {
+      "enabled": true,
+      "pipeline": "models.cucumber_prediction_pipeline:CucumberPredictionPipeline",
+      "artifact_family": "lightgbm_xgboost_extra_trees",
+      "forecast_horizon_minutes": 10
+    }
+  },
+  "policy": {
+    "unknown_crop": "reject",
+    "missing_pipeline": "reject",
+    "cache_loaded_pipelines": true
+  }
+}

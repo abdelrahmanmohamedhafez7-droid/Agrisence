@@ -1,0 +1,6 @@
+{
+  "api/app.py": "b4dc618001ad1c66e40a02521b93cf7bdaf8d85d8c864137bf35e3b0f5b7221f",
+  "api/scoped_virtual_fixture_m10c.py": "71fc024b214226c16367ca1beb4fb1cac5d1acac925c45e87c9c96d3937c569f",
+  "services/virtual_fixture_m10c.py": "746841b701b5c984e16d9e7b629927abe95685d5886f0dc749a6c85ff6160174",
+  "tests/test_gate04_virtual_fixture_m10c.py": "cd5217a72b642d46ebb2efbd1ca44bfdbd7ab81efb3876bfb0b07798f6f26b17"
+}

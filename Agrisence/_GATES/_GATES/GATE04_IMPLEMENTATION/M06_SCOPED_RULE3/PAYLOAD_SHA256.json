@@ -1,0 +1,6 @@
+{
+  "api/scoped_v2.py": "4c93ae7e79560bf66b26d1fd2d5ac966ad47110504732587f95711cd6e2ba233",
+  "services/scoped_climate.py": "737346ebb8d62b83838a90d8653cbefd1fc4bb3608d6b873f09c508834c4cb02",
+  "services/scoped_rule3.py": "b71ebbc12d920a06eb144eb71c0e61d4844f0ccc7d19690487d59aad53f2ab1f",
+  "tests/test_gate04_scoped_rule3_m06.py": "6000acd67c25f5d0ed23449d7448ef9f474b84afc1761c06960c5b79db40cb1e"
+}

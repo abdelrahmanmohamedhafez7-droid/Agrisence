@@ -1,0 +1,53 @@
+﻿id,group,requirement,state,gate
+S01,existing_scenario_regression,OF discovery baseline,planned_not_executed,GATE04_05
+S02,existing_scenario_regression,OF selected tomato,planned_not_executed,GATE04_05
+S03,existing_scenario_regression,OF selected cucumber,planned_not_executed,GATE04_05
+S04,existing_scenario_regression,OF monitor tomato,planned_not_executed,GATE04_05
+S05,existing_scenario_regression,OF monitor cucumber,planned_not_executed,GATE04_05
+S06,existing_scenario_regression,GH discovery baseline,planned_not_executed,GATE04_05
+S07,existing_scenario_regression,GH selected tomato,planned_not_executed,GATE04_05
+S08,existing_scenario_regression,GH selected cucumber,planned_not_executed,GATE04_05
+S09,existing_scenario_regression,GH monitor tomato,planned_not_executed,GATE04_05
+S10,existing_scenario_regression,GH monitor cucumber,planned_not_executed,GATE04_05
+W01,weather_one_per_journey,fresh outside weather in open_field:recommend_crop,planned_not_executed,GATE04_05
+W02,weather_one_per_journey,fresh outside weather in open_field:plant_selected_crop,planned_not_executed,GATE04_05
+W03,weather_one_per_journey,fresh outside weather in open_field:monitor_existing_crop,planned_not_executed,GATE04_05
+W04,weather_one_per_journey,fresh outside weather in greenhouse:recommend_crop,planned_not_executed,GATE04_05
+W05,weather_one_per_journey,fresh outside weather in greenhouse:plant_selected_crop,planned_not_executed,GATE04_05
+W06,weather_one_per_journey,fresh outside weather in greenhouse:monitor_existing_crop,planned_not_executed,GATE04_05
+F01,weather_failure_one_per_journey,missing location/outage/stale explicit in open_field:recommend_crop,planned_not_executed,GATE04_05
+F02,weather_failure_one_per_journey,missing location/outage/stale explicit in open_field:plant_selected_crop,planned_not_executed,GATE04_05
+F03,weather_failure_one_per_journey,missing location/outage/stale explicit in open_field:monitor_existing_crop,planned_not_executed,GATE04_05
+F04,weather_failure_one_per_journey,missing location/outage/stale explicit in greenhouse:recommend_crop,planned_not_executed,GATE04_05
+F05,weather_failure_one_per_journey,missing location/outage/stale explicit in greenhouse:plant_selected_crop,planned_not_executed,GATE04_05
+F06,weather_failure_one_per_journey,missing location/outage/stale explicit in greenhouse:monitor_existing_crop,planned_not_executed,GATE04_05
+R01,rule_dependencies,Rule1->Rule2 data with provenance,planned_not_executed,GATE04_05
+R02,rule_dependencies,Weather->Rule2 external current/forecast typed,planned_not_executed,GATE04_05
+R03,rule_dependencies,Climate->Rule3 only six fresh same-scope,planned_not_executed,GATE04_05
+R04,rule_dependencies,"Rule3->Rule4 order only, no inferred irrigation",planned_not_executed,GATE04_05
+R05,rule_dependencies,Rule4 blocks unverified thresholds,planned_not_executed,GATE04_05
+R06,rule_dependencies,Disease->Rule5 low confidence abstain,planned_not_executed,GATE04_05
+R07,rule_dependencies,Rule5 environmental review advisory only,planned_not_executed,GATE04_05
+R08,rule_dependencies,DecisionEngine conflict and status precedence,planned_not_executed,GATE04_05
+C01,catalog_extensibility,new Egyptian crop sourced profile accepted,planned_not_executed,GATE04_05
+C02,catalog_extensibility,crop with no weather profile excluded from scored ranking,planned_not_executed,GATE04_05
+C03,catalog_extensibility,crop may be recommended without disease model,planned_not_executed,GATE04_05
+C04,catalog_extensibility,GH incompatible crop excluded with reason,planned_not_executed,GATE04_05
+C05,catalog_extensibility,disable unused crop from catalog,planned_not_executed,GATE04_05
+C06,catalog_extensibility,dependency guard blocks removal of referenced crop,planned_not_executed,GATE04_05
+C07,catalog_extensibility,staged replacement and rollback,planned_not_executed,GATE04_05
+C08,catalog_extensibility,unknown crop monitoring returns unsupported capability,planned_not_executed,GATE04_05
+D01,scope_data_integrity,device/plot isolation between sessions,planned_not_executed,GATE04_05
+D02,scope_data_integrity,reject stale/future telemetry,planned_not_executed,GATE04_05
+D03,scope_data_integrity,reject wrong units/method,planned_not_executed,GATE04_05
+D04,scope_data_integrity,observed vs forecast not conflated,planned_not_executed,GATE04_05
+D05,scope_data_integrity,no contamination of 6-reading climate sequence,planned_not_executed,GATE04_05
+I01,simulation_and_actuator_boundary,sim telemetry validated and acknowledged,planned_not_executed,GATE04_05
+I02,simulation_and_actuator_boundary,virtual decisions no real send_command,planned_not_executed,GATE04_05
+I03,simulation_and_actuator_boundary,virtual feedback replay bounded/idempotent,planned_not_executed,GATE04_05
+I04,simulation_and_actuator_boundary,physical actuation always disabled by default,planned_not_executed,GATE04_05
+I05,simulation_and_actuator_boundary,ESP32 real driver requires commissioned interlocks,planned_not_executed,GATE04_05
+A01,api_lifecycle_security,API backward compatibility snapshots,planned_not_executed,GATE04_05
+A02,api_lifecycle_security,model and rule lifecycle dependency migration,planned_not_executed,GATE04_05
+A03,api_lifecycle_security,stateful endpoints require authorization before remote exposure,planned_not_executed,GATE04_05
+A04,api_lifecycle_security,decision history/trace IDs and sanitization,planned_not_executed,GATE04_05

@@ -1,0 +1,32 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M11B_PRESERVED_CLIMATE_AND_IMAGE_RULE5_HTTP",
+  "verified_at_utc": "2026-11-18T16:32:27.710117+00:00",
+  "real_climate_model_artifacts_preserved": true,
+  "real_disease_model_weights_invoked": false,
+  "image_decode_validator_and_rule5_tested_with_mock_predictor": true,
+  "existing_m11a_six_journeys_preserved": true,
+  "hardware_used": false,
+  "real_simulator_executed": false,
+  "project_database_written": false,
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "predicted_temperature": 19.72207388637165,
+      "predicted_humidity": 83.9250756289906,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "m08_status": "blocked",
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

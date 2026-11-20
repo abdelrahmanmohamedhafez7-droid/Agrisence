@@ -1,0 +1,247 @@
+A) New Land + Open Field
+
+New Land
+   ↓
+Open Field
+   ↓
+Enter / Receive Soil Data
+   ↓
+7-in-1 Soil Sensor Data
+   │
+   ├── Soil Moisture
+   ├── Soil Temperature
+   ├── pH
+   ├── EC
+   ├── Nitrogen (N)
+   ├── Phosphorus (P)
+   └── Potassium (K)
+   ↓
+Weather Data
+   │
+   ├── Temperature
+   ├── Humidity
+   ├── Rainfall
+   └── Wind
+   ↓
+Data Integration
+   ↓
+AI / ML Analysis
+   ↓
+Crop Recommendation Model
+   ↓
+Recommended Crop
+   ↓
+Soil Preparation Analysis
+   │
+   ├── pH Adjustment
+   ├── Irrigation Recommendation
+   ├── Fertilizer Recommendation
+   └── Soil Amendment Recommendation
+   ↓
+Final Recommendation / Report
+   ↓
+Save Results to Database
+   ↓
+END
+
+
+B) New Land + Greenhouse
+
+New Land
+   ↓
+Greenhouse
+   ↓
+Collect / Enter Soil Data
+   │
+   ├── Soil Moisture
+   ├── Soil Temperature
+   ├── pH
+   ├── EC
+   ├── Nitrogen (N)
+   ├── Phosphorus (P)
+   └── Potassium (K)
+   ↓
+Greenhouse Environment Data
+   │
+   ├── Air Temperature
+   ├── Humidity
+   ├── Light Intensity
+   ├── CO₂
+   └── Water Level
+   ↓
+External Weather Data
+   │
+   ├── Temperature
+   ├── Humidity
+   ├── Rainfall
+   └── Wind
+   ↓
+Data Integration
+   ↓
+AI / ML Analysis
+   ↓
+Crop Recommendation
+   ↓
+Greenhouse Preparation
+   │
+   ├── pH Adjustment
+   ├── Irrigation
+   ├── Fertilizer
+   ├── Temperature Control
+   ├── Ventilation
+   └── Light Control
+   ↓
+Greenhouse Ready for Planting
+   ↓
+Planting
+   ↓
+END
+
+
+C) Existing Plant + Open Field
+
+Existing Plant
+   ↓
+Open Field
+   ↓
+Select Crop
+   ↓
+Select Growth Stage
+   ↓
+Receive Soil Data
+   │
+   ├── Soil Moisture
+   ├── Soil Temperature
+   ├── pH
+   ├── EC
+   ├── Nitrogen
+   ├── Phosphorus
+   └── Potassium
+   ↓
+Weather Data
+   │
+   ├── Temperature
+   ├── Humidity
+   ├── Rainfall
+   ├── Wind
+   └── Forecast
+   ↓
+Upload / Capture Plant Image
+   ↓
+Disease Detection Model
+   ↓
+Plant / Disease Analysis
+   │
+   ├── Plant Species
+   ├── Healthy / Diseased
+   ├── Disease Type
+   └── Confidence
+   ↓
+Disease Severity Model
+   ↓
+Disease Severity
+   ↓
+Data Fusion
+   │
+   ├── Plant Image Results
+   ├── Soil Conditions
+   ├── Weather Conditions
+   └── Crop / Growth Stage
+   ↓
+Risk / Cause Analysis
+   ↓
+Recommendation Engine
+   │
+   ├── Irrigation Recommendation
+   ├── Fertilizer Recommendation
+   ├── Disease Treatment Recommendation
+   └── General Recommendations
+   ↓
+Final Report
+   ↓
+Save Historical Data
+   ↓
+Follow-up Monitoring
+   ↓
+END
+
+
+
+D) Existing Plant + Greenhouse
+
+Existing Plant
+   ↓
+Greenhouse
+   ↓
+Select Crop
+   ↓
+Select Growth Stage
+   ↓
+Continuous Data Collection / Input
+   │
+   ├── Soil Data
+   │   ├── Moisture
+   │   ├── Soil Temperature
+   │   ├── pH
+   │   ├── EC
+   │   ├── N
+   │   ├── P
+   │   └── K
+   │
+   ├── Greenhouse Data
+   │   ├── Air Temperature
+   │   ├── Humidity
+   │   ├── Light
+   │   ├── CO₂
+   │   └── Water Level
+   │
+   ├── External Weather
+   │   ├── Temperature
+   │   ├── Humidity
+   │   ├── Rainfall
+   │   ├── Wind
+   │   └── Forecast
+   │
+   └── Plant Image
+   ↓
+Data Integration / Data Fusion
+   ↓
+AI / ML Analysis
+   ↓
+Plant Disease Detection
+   ↓
+Disease Severity Detection
+   ↓
+Environmental / Soil Analysis
+   ↓
+Risk / Cause Analysis
+   ↓
+Decision Making
+   │
+   ├── Irrigation Decision
+   ├── Fertilizer Decision
+   ├── Disease Treatment
+   ├── Temperature Control
+   ├── Ventilation Control
+   └── Light / Environmental Control
+   ↓
+Automated Actuators
+   │
+   ├── Water Pump
+   ├── Fan
+   ├── Window / Vent
+   ├── Lighting
+   └── Alerts
+   ↓
+System Feedback
+   ↓
+New Sensor / Dataset Reading
+   ↓
+Compare New State With Previous State
+   ↓
+AI Re-analysis
+   ↓
+New Decision
+   ↓
+Continuous Monitoring
+   ↺

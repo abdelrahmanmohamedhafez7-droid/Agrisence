@@ -1,0 +1,11 @@
+{
+  "crop_type": "cucumber",
+  "setting": "greenhouse",
+  "stage": "vegetative",
+  "now": "2026-11-11T12:01:00Z",
+  "readings": {
+    "ph": {"value": 6.2, "unit": "pH", "method": "soil_water_1:2", "source": "simulation", "timestamp": "2026-11-11T12:00:00Z"},
+    "ec": {"value": 1.5, "unit": "mS/cm", "method": "saturated_paste", "source": "simulation", "timestamp": "2026-11-11T12:00:00Z"}
+  },
+  "context": {"medium": "mineral_soil"}
+}

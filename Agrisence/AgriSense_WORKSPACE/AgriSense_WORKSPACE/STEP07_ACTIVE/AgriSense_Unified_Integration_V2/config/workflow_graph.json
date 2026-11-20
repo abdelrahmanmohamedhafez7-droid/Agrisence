@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "plans": {
+    "open_field:recommend_crop": {
+      "sequence": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "execution_policy": "optional_nodes_run_only_with_data",
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+    },
+    "open_field:plant_selected_crop": {
+      "sequence": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "execution_policy": "optional_nodes_run_only_with_data",
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+    },
+    "open_field:monitor_existing_crop": {
+      "sequence": [
+        "rule1",
+        "weather_context",
+        "disease_model",
+        "rule5"
+      ],
+      "execution_policy": "optional_nodes_run_only_with_data",
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+    },
+    "greenhouse:recommend_crop": {
+      "sequence": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "execution_policy": "optional_nodes_run_only_with_data",
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+    },
+    "greenhouse:plant_selected_crop": {
+      "sequence": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "execution_policy": "optional_nodes_run_only_with_data",
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+    },
+    "greenhouse:monitor_existing_crop": {
+      "sequence": [
+        "rule1",
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "execution_policy": "optional_nodes_run_only_with_data",
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+    }
+  }
+}

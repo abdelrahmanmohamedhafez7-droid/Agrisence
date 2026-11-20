@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-16",
+  "step": "04_disease_models_rule5",
+  "base": "AgriSense_Unified_Integration_V2_Step03_Verified.zip",
+  "development_tests": {
+    "passed": 378,
+    "failed": 0,
+    "new_step4": 24,
+    "prior_step3": 354
+  },
+  "four_crop_environment_routes_tested": [
+    "open_field:cucumber",
+    "open_field:tomato",
+    "greenhouse:cucumber",
+    "greenhouse:tomato"
+  ],
+  "real_runtime": {
+    "tomato_disease_pipeline": "HTTP 200 technical smoke on nonvalidation image",
+    "cucumber_disease_pipeline": "HTTP 503 due to missing ultralytics; deliberate no-fallback",
+    "climate_and_disease_together": "two mocked end-to-end handler tests passed"
+  },
+  "rule5_guidance_active": "integrated_v1_6",
+  "rule5_specialist_approved": false,
+  "hardware_commands_sent": false,
+  "source_integrity_check": "pending packaging",
+  "limitations_report": "docs_unified/11_STEP04_DISEASE_CHECKPOINT_AR.md"
+}

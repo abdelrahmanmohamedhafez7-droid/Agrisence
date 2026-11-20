@@ -1,0 +1,298 @@
+[
+  {
+    "id": "open_field:recommend_crop:discovery",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "crop": null,
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "measurement_methods": {
+        "ph": "soil_water_1:2",
+        "ec": "saturated_paste"
+      }
+    }
+  },
+  {
+    "id": "open_field:plant_selected_crop:tomato",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "crop": "tomato",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "measurement_methods": {
+        "ph": "soil_water_1:2",
+        "ec": "saturated_paste"
+      }
+    }
+  },
+  {
+    "id": "open_field:plant_selected_crop:cucumber",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "crop": "cucumber",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "measurement_methods": {
+        "ph": "soil_water_1:2",
+        "ec": "saturated_paste"
+      }
+    }
+  },
+  {
+    "id": "open_field:monitor_existing_crop:tomato",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "crop": "tomato",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      }
+    }
+  },
+  {
+    "id": "open_field:monitor_existing_crop:cucumber",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "crop": "cucumber",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      }
+    }
+  },
+  {
+    "id": "greenhouse:recommend_crop:discovery",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "crop": null,
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "greenhouse_observations": {
+        "stage": "vegetative",
+        "period": "day",
+        "air_temperature": 28,
+        "air_humidity": 72,
+        "co2_ppm": 750,
+        "dli_mol": 18
+      },
+      "measurement_methods": {
+        "ph": "soil_water_1:2",
+        "ec": "saturated_paste"
+      }
+    }
+  },
+  {
+    "id": "greenhouse:plant_selected_crop:tomato",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "crop": "tomato",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "greenhouse_observations": {
+        "stage": "vegetative",
+        "period": "day",
+        "air_temperature": 28,
+        "air_humidity": 72,
+        "co2_ppm": 750,
+        "dli_mol": 18
+      },
+      "measurement_methods": {
+        "ph": "soil_water_1:2",
+        "ec": "saturated_paste"
+      }
+    }
+  },
+  {
+    "id": "greenhouse:plant_selected_crop:cucumber",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "crop": "cucumber",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "greenhouse_observations": {
+        "stage": "vegetative",
+        "period": "day",
+        "air_temperature": 28,
+        "air_humidity": 72,
+        "co2_ppm": 750,
+        "dli_mol": 18
+      },
+      "measurement_methods": {
+        "ph": "soil_water_1:2",
+        "ec": "saturated_paste"
+      }
+    }
+  },
+  {
+    "id": "greenhouse:monitor_existing_crop:tomato",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "crop": "tomato",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "greenhouse_observations": {
+        "stage": "vegetative",
+        "period": "day"
+      }
+    }
+  },
+  {
+    "id": "greenhouse:monitor_existing_crop:cucumber",
+    "endpoint": "POST /api/v1/workflow/evaluate",
+    "request": {
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "crop": "cucumber",
+      "soil": {
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1200,
+          "soil_moisture": 45,
+          "soil_temperature": 23.5
+        },
+        "npk_mode": "device_reported_unverified",
+        "source": "simulation"
+      },
+      "soil_type": "sandy",
+      "growing_medium": "mineral_soil",
+      "weather": {
+        "air_temperature_c": 25.0
+      },
+      "greenhouse_observations": {
+        "stage": "vegetative",
+        "period": "day"
+      }
+    }
+  }
+]

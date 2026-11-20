@@ -1,0 +1,529 @@
+{
+  "schema_version": "2.0.0",
+  "schema_status": "draft_migration",
+  "_note": "Migrated from the existing profiles.json. Existing numeric values and source descriptions are preserved, not newly validated. All inherited thresholds remain provisional until independently verified. Rules must use this schema only after their loaders are migrated and validated.",
+  "settings": {
+    "rule3": {
+      "_note": "Provisional settings for rule 3, adjust per greenhouse.",
+      "day_start": 6,
+      "day_end": 18,
+      "ppfd_log": "24h",
+      "rh_vent_max_outside_warmer_c": 5,
+      "verified": false,
+      "light_conversion": {
+        "enabled": true,
+        "spectrum_profile": "daylight_sunlight",
+        "lux_to_ppfd_factor": 0.0185,
+        "status": "estimated",
+        "calibration_reference": null,
+        "note": "Approximate daylight conversion only. Spectrum, glazing, shade and sensor response affect the factor. Calibrate against a PAR meter before using as a verified agronomic measurement."
+      }
+    }
+  },
+  "reference_registry": {
+    "cucumber.open_field.ph.legacy_source": {
+      "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
+      "publisher": "UF/IFAS Extension",
+      "url": "https://ask.ifas.ufl.edu/publication/CV296",
+      "year": "2023",
+      "section": "Table 1 and Table 6",
+      "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "CV296 supports target soil pH 6.0–6.5 and lists cucumber as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
+    },
+    "cucumber.open_field.ec.legacy_source": {
+      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+      "year": "1998",
+      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+    },
+    "cucumber.greenhouse.ph.legacy_source": {
+      "description": "UF/IFAS CV268 / CV265",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
+      "publisher": "UF/IFAS Extension",
+      "url": "https://ask.ifas.ufl.edu/publication/CV265",
+      "year": "n.d.",
+      "section": "Media Reaction, pH",
+      "method": "pH electrode or color-strip paper dipped into media solution",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
+    },
+    "cucumber.greenhouse.ec.legacy_source": {
+      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+      "year": "1998",
+      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+    },
+    "tomato.open_field.ph.legacy_source": {
+      "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
+      "publisher": "UF/IFAS Extension",
+      "url": "https://ask.ifas.ufl.edu/publication/CV296",
+      "year": "2023",
+      "section": "Table 1 and Table 6",
+      "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "CV296 supports target soil pH 6.0–6.5 and lists tomato as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
+    },
+    "tomato.open_field.ec.legacy_source": {
+      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+      "year": "1998",
+      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+    },
+    "tomato.greenhouse.ph.legacy_source": {
+      "description": "UF/IFAS CV266 / CV265",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
+      "publisher": "UF/IFAS Extension",
+      "url": "https://ask.ifas.ufl.edu/publication/CV265",
+      "year": "n.d.",
+      "section": "Media Reaction, pH",
+      "method": "pH electrode or color-strip paper dipped into media solution",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
+    },
+    "tomato.greenhouse.ec.legacy_source": {
+      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
+      "source_type": "legacy_profile_text",
+      "verified": false,
+      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+      "year": "1998",
+      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
+      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+    }
+  },
+  "crops": {
+    "cucumber": {
+      "metadata": {
+        "id": "cucumber",
+        "display_name": "Cucumber",
+        "scientific_name": null,
+        "enabled": true,
+        "data_status": "legacy_migrated_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.5,
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "soil_water_1:1"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "range",
+              "reference_ids": [
+                "cucumber.open_field.ph.legacy_source"
+              ],
+              "review_status": "needs_method_specific_validation",
+              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
+              "media": [
+                "mineral_soil"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "maximum_threshold",
+              "reference_ids": [
+                "cucumber.open_field.ec.legacy_source"
+              ],
+              "review_status": "threshold_semantics_reviewed_unverified",
+              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+            }
+          },
+          "references": [
+            {
+              "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
+              "applies_to": "environment_context"
+            }
+          ]
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "peat",
+            "peat_perlite",
+            "perlite",
+            "coco",
+            "rockwool"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.5,
+              "max": 6.5,
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "range",
+              "reference_ids": [
+                "cucumber.greenhouse.ph.legacy_source"
+              ],
+              "review_status": "needs_method_specific_validation",
+              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
+              "media": [
+                "mineral_soil"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "maximum_threshold",
+              "reference_ids": [
+                "cucumber.greenhouse.ec.legacy_source"
+              ],
+              "review_status": "threshold_semantics_reviewed_unverified",
+              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+            }
+          },
+          "references": [
+            {
+              "description": "UF/IFAS CV268 / CV265",
+              "applies_to": "environment_context"
+            },
+            {
+              "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
+              "applies_to": "environment_context"
+            },
+            {
+              "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
+              "applies_to": "air_requirements"
+            }
+          ],
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    26.7,
+                    29.4
+                  ],
+                  "rh": [
+                    60,
+                    85
+                  ]
+                },
+                "night": {
+                  "t": [
+                    18.3,
+                    22.0
+                  ],
+                  "rh": [
+                    60,
+                    90
+                  ]
+                }
+              },
+              "fruiting": {
+                "day": {
+                  "t": [
+                    26.7,
+                    29.4
+                  ],
+                  "rh": [
+                    60,
+                    85
+                  ]
+                },
+                "night": {
+                  "t": [
+                    18.3,
+                    22.0
+                  ],
+                  "rh": [
+                    60,
+                    90
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1500
+            },
+            "dli_mol": {
+              "min": 15,
+              "max": 30,
+              "source": "MSU Extension (lighting vegetable crops): vine crops at least 15, preferably above 20 mol/m2/day; Cornell via Hort Americas: cucumber min 15, optimum 30. Northern-latitude sources: still provisional.",
+              "good_min": 20,
+              "good_max": 30
+            }
+          }
+        }
+      }
+    },
+    "tomato": {
+      "metadata": {
+        "id": "tomato",
+        "display_name": "Tomato",
+        "scientific_name": null,
+        "enabled": true,
+        "data_status": "legacy_migrated_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.5,
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "soil_water_1:1"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "range",
+              "reference_ids": [
+                "tomato.open_field.ph.legacy_source"
+              ],
+              "review_status": "needs_method_specific_validation",
+              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
+              "media": [
+                "mineral_soil"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "maximum_threshold",
+              "reference_ids": [
+                "tomato.open_field.ec.legacy_source"
+              ],
+              "review_status": "threshold_semantics_reviewed_unverified",
+              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+            }
+          },
+          "references": [
+            {
+              "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
+              "applies_to": "environment_context"
+            }
+          ]
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "peat",
+            "peat_perlite",
+            "perlite",
+            "coco",
+            "rockwool"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.5,
+              "max": 6.5,
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "range",
+              "reference_ids": [
+                "tomato.greenhouse.ph.legacy_source"
+              ],
+              "review_status": "needs_method_specific_validation",
+              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
+              "media": [
+                "mineral_soil"
+              ],
+              "status": "provisional_unverified",
+              "interpretation": "maximum_threshold",
+              "reference_ids": [
+                "tomato.greenhouse.ec.legacy_source"
+              ],
+              "review_status": "threshold_semantics_reviewed_unverified",
+              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+            }
+          },
+          "references": [
+            {
+              "description": "UF/IFAS CV266 / CV265",
+              "applies_to": "environment_context"
+            },
+            {
+              "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
+              "applies_to": "environment_context"
+            },
+            {
+              "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
+              "applies_to": "air_requirements"
+            }
+          ],
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    26.7,
+                    29.4
+                  ],
+                  "rh": [
+                    60,
+                    80
+                  ]
+                },
+                "night": {
+                  "t": [
+                    16.7,
+                    22.2
+                  ],
+                  "rh": [
+                    60,
+                    85
+                  ]
+                }
+              },
+              "fruiting": {
+                "day": {
+                  "t": [
+                    26.7,
+                    29.4
+                  ],
+                  "rh": [
+                    60,
+                    80
+                  ]
+                },
+                "night": {
+                  "t": [
+                    16.7,
+                    22.2
+                  ],
+                  "rh": [
+                    60,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1500
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 30,
+              "good_min": 14,
+              "good_max": 20,
+              "high_quality_min": 22,
+              "source": "Purdue HO-238-W Table 2 (Lycopersicon): 10-12 minimum acceptable, 14-20 good, 22+ high quality"
+            }
+          }
+        }
+      }
+    }
+  },
+  "irrigation": {
+    "threshold_profiles": {
+      "_note": "VWC thresholds must be calibrated per medium and measurement method. If empty, the rule refuses to decide. Add a block per medium (e.g., 'mineral_soil', 'coco', 'rockwool') as needed.",
+      "example_peat_perlite": {
+        "start": 35,
+        "stop": 55,
+        "target": 45,
+        "unit": "%VWC",
+        "method": "capacitive_calibrated",
+        "verified": false,
+        "media": "peat_perlite"
+      }
+    }
+  },
+  "extension_contract": {
+    "add_crop": "Add a new key under crops with metadata, supported_environments, and environment blocks. No crop-specific branches should be added to rule code.",
+    "add_environment": "Add an environment key and include only the requirement groups supported by that crop/environment.",
+    "missing_requirement_policy": "A Rule must return insufficient_data for a required criterion that has no applicable, validated profile; it must not infer or borrow thresholds from another crop, environment, medium, or measurement method.",
+    "verification_policy": "A criterion can be used for an authoritative decision only when its own status is verified and its method, unit, medium, and reference are applicable.",
+    "optional_fields": [
+      "scientific_name",
+      "environmental_requirements",
+      "co2_ppm",
+      "dli_mol",
+      "air"
+    ]
+  }
+}

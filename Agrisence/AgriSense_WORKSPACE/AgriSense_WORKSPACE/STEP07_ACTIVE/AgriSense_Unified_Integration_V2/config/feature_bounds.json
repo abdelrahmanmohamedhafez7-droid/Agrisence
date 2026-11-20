@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "feature_order": [
+    "Tair", "Rhair", "CO2air", "VentLee", "Ventwind",
+    "Tout", "Rhout", "Windsp", "Rain", "Iglob"
+  ],
+  "policy": {
+    "purpose": "Reject physically impossible or clearly implausible sensor values before model inference.",
+    "not_crop_targets": true,
+    "training_range_policy": "Values outside scaler training range are diagnosed but are not clipped.",
+    "unknown_unit_policy": "Do not invent an upper bound when the source unit is undocumented."
+  },
+  "bounds": {
+    "Tair": {
+      "min": -50,
+      "max": 60,
+      "unit": "°C",
+      "boundary_type": "broad_engineering_sanity_envelope",
+      "basis": "Conservative greenhouse air-temperature sensor plausibility envelope; not a crop target range."
+    },
+    "Rhair": {
+      "min": 0,
+      "max": 100,
+      "unit": "%RH",
+      "boundary_type": "physical",
+      "basis": "Relative humidity is bounded from 0 to 100 percent."
+    },
+    "CO2air": {
+      "min": 0,
+      "max": 10000,
+      "unit": "ppm",
+      "boundary_type": "broad_measurement_sanity_envelope",
+      "basis": "Non-negative CO2 concentration with a deliberately broad 10000 ppm input sanity ceiling; verify against the exact installed sensor datasheet."
+    },
+    "VentLee": {
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "boundary_type": "physical_percentage",
+      "basis": "The model handover identifies lee-side ventilation as a percentage."
+    },
+    "Ventwind": {
+      "min": 0,
+      "max": 100,
+      "unit": "%",
+      "boundary_type": "physical_percentage",
+      "basis": "The model handover identifies wind-side ventilation as a percentage."
+    },
+    "Tout": {
+      "min": -50,
+      "max": 60,
+      "unit": "°C",
+      "boundary_type": "broad_engineering_sanity_envelope",
+      "basis": "Conservative outdoor air-temperature sensor plausibility envelope; negative temperatures remain valid."
+    },
+    "Rhout": {
+      "min": 0,
+      "max": 100,
+      "unit": "%RH",
+      "boundary_type": "physical",
+      "basis": "Relative humidity is bounded from 0 to 100 percent."
+    },
+    "Windsp": {
+      "min": 0,
+      "max": null,
+      "unit": "dataset unit (not documented)",
+      "boundary_type": "physical_lower_bound_only",
+      "basis": "Wind speed cannot be negative. An upper bound is intentionally omitted until the training/source unit is confirmed."
+    },
+    "Rain": {
+      "min": 0,
+      "max": 1,
+      "allowed_values": [0, 1],
+      "tolerance": 0.000001,
+      "unit": "binary indicator",
+      "boundary_type": "categorical_binary",
+      "basis": "The model development handover documents Rain as a 0/1 indicator; tiny floating-point serialization noise is normalized."
+    },
+    "Iglob": {
+      "min": 0,
+      "max": 2000,
+      "unit": "W/m²",
+      "boundary_type": "broad_measurement_sanity_envelope",
+      "basis": "Global solar radiation is non-negative; the 2000 W/m² ceiling is a broad sensor sanity limit, not a crop target."
+    }
+  }
+}

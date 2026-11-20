@@ -1,0 +1,69 @@
+{
+  "gate": "GATE04_IMPLEMENTATION",
+  "slice": "M08_HF01_REAL_MODELS_SCOPED_POLICY_PREVIEW",
+  "synthetic_input": true,
+  "real_model_artifacts": true,
+  "hardware_used": false,
+  "crops_attempted": [
+    "cucumber",
+    "tomato"
+  ],
+  "results": {
+    "cucumber": {
+      "status": "PASS",
+      "scope": {
+        "farm_id": "m08-smoke-farm",
+        "plot_id": "m08-cucumber",
+        "crop_id": "cucumber",
+        "device_id": "testclient",
+        "session_id": "m08-real-artifacts"
+      },
+      "readings_used": 6,
+      "predicted_temperature": 19.90303012753024,
+      "predicted_humidity": 83.92635098605624,
+      "rule3_status": "insufficient_data",
+      "rule3_missing": [
+        "light"
+      ],
+      "rule4_status": "insufficient_data",
+      "rule4_decision": "blocked_unverified_threshold",
+      "m08_status": "blocked",
+      "m08_missing": [
+        "irrigation_safety_clearance",
+        "light",
+        "verified_moisture_threshold"
+      ],
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    },
+    "tomato": {
+      "status": "PASS",
+      "scope": {
+        "farm_id": "m08-smoke-farm",
+        "plot_id": "m08-tomato",
+        "crop_id": "tomato",
+        "device_id": "testclient",
+        "session_id": "m08-real-artifacts"
+      },
+      "readings_used": 6,
+      "predicted_temperature": 25.0,
+      "predicted_humidity": 65.27775518000125,
+      "rule3_status": "insufficient_data",
+      "rule3_missing": [
+        "light"
+      ],
+      "rule4_status": "insufficient_data",
+      "rule4_decision": "blocked_unverified_threshold",
+      "m08_status": "blocked",
+      "m08_missing": [
+        "irrigation_safety_clearance",
+        "light",
+        "verified_moisture_threshold"
+      ],
+      "physical_command_sent": false,
+      "simulation_command_sent": false
+    }
+  },
+  "result": "PASS",
+  "error": null
+}

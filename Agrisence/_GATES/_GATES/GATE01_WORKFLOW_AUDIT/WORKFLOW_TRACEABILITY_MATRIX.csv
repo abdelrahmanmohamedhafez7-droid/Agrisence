@@ -1,0 +1,11 @@
+﻿environment,scenario,crop,declared_routing,entrypoint,primary_input,expected_behavior,safety_or_skip
+open_field,recommend_crop,discovery,Rule1 -> outdoor weather advisory -> Rule2,pre-planting,soil + optional weather,advisory ranking; planting clearance=false,"Rule3/4, disease no run"
+open_field,plant_selected_crop,tomato,Rule1 -> outdoor weather advisory -> Rule2,pre-planting,soil + tomato + optional weather,single-crop advisory; planting clearance=false,"Rule3/4, disease no run"
+open_field,plant_selected_crop,cucumber,Rule1 -> outdoor weather advisory -> Rule2,pre-planting,soil + cucumber + optional weather,single-crop advisory; planting clearance=false,"Rule3/4, disease no run"
+open_field,monitor_existing_crop,tomato,Rule1 optional + weather context + tomato disease -> Rule5 when image,monitor,tomato + optional soil/weather/image,partial without image; guidance with real image,no greenhouse control
+open_field,monitor_existing_crop,cucumber,Rule1 optional + weather context + cucumber disease -> Rule5 when image,monitor,cucumber + optional soil/weather/image,partial without image; guidance with real image,no greenhouse control
+greenhouse,recommend_crop,discovery,Rule1 + observations -> Rule2,pre-planting,soil + greenhouse observations optional,advisory ranking; planting clearance=false,Rule3/4 not executed
+greenhouse,plant_selected_crop,tomato,Rule1 + observations -> Rule2,pre-planting,soil + tomato + observations optional,single-crop advisory; planting clearance=false,Rule3/4 not executed
+greenhouse,plant_selected_crop,cucumber,Rule1 + observations -> Rule2,pre-planting,soil + cucumber + observations optional,single-crop advisory; planting clearance=false,Rule3/4 not executed
+greenhouse,monitor_existing_crop,tomato,Rule1 optional + 6 readings -> climate tomato -> Rule3 -> Rule4 iff irrigation; disease tomato -> Rule5 iff image,monitor,tomato + optional soil/6 readings/irrigation/image,conditional climate/disease responses,no actuator execution
+greenhouse,monitor_existing_crop,cucumber,Rule1 optional + 6 readings -> climate cucumber -> Rule3 -> Rule4 iff irrigation; disease cucumber -> Rule5 iff image,monitor,cucumber + optional soil/6 readings/irrigation/image,conditional climate/disease responses,no actuator execution

@@ -1,0 +1,4 @@
+{
+  "crop_type":"tomato","setting":"greenhouse","stage":"vegetative",
+  "prediction":{"predicted_class":"Tomato___Early_blight","confidence":0.91,"status":"classified","model_version":"tomato-model-v1.0.0-integration"}
+}
