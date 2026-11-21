@@ -312,7 +312,9 @@ def _exposure_block_record(rule2: dict, environment: str) -> dict:
         else:
             per_field[field] = None
     exposure = (top or {}).get("weather_exposure")
+    engine_sub = None
     if isinstance(exposure, dict):
+        engine_sub = exposure.get("subfield_eligibility") if isinstance(exposure.get("subfield_eligibility"), dict) else None
         derived = True
         status = exposure.get("status")
         flags = exposure.get("flags")
@@ -325,6 +327,16 @@ def _exposure_block_record(rule2: dict, environment: str) -> dict:
         flags = None
         reason = ("Exposure block excluded: no usable fresh weather (stale/unverified/missing/invalid/future-dated) — "
                   "never re-screened from stale or unverified readings.")
+    # Per-field honesty with the ENGINE's actual evaluated inputs: every
+    # recorded per-field entry carries the engine's own subfield eligibility,
+    # so the caller record and the engine's scored/advisory inputs cannot
+    # disagree about which sub-fields were usable.
+    for field, entry in per_field.items():
+        if not isinstance(entry, dict):
+            continue
+        engine_entry = (engine_sub or {}).get(field) if isinstance(engine_sub, dict) else None
+        entry["engine_eligible"] = bool(engine_entry.get("eligible")) if isinstance(engine_entry, dict) else None
+        entry["engine_reason"] = engine_entry.get("reason") if isinstance(engine_entry, dict) else None
     return {
         "derived": derived,
         "status": status,

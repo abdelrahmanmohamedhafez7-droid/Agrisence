@@ -1683,29 +1683,44 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
     # and weather_exposure_risk_advisory) -> contextual_modifier for open-field;
     # for greenhouse they are informational_only (never an indoor decision
     # input, never a feasibility input without structural/ventilation config).
-    # Eligibility gate (P0-1/P1-1): the same central trust contract used by the
-    # exposure screen decides whether these sub-fields may be presented as usable
-    # evidence. A stale/unverified/missing/future-dated/invalid reading makes
-    # every sub-field honestly ineligible, never relabeled as contextual_modifier.
-    from services.weather_provider import weather_scoring_eligible as _classify_gate
-    _sub_gate = _classify_gate(weather)
-    _sub_gate_ok = bool(_sub_gate.get("eligible")) and not bool(_sub_gate.get("provisional"))
-    _sub_gate_reason = _sub_gate.get("reason") or "weather_not_eligible"
+    # Per-sub-field eligibility (P0-1/P1-2): never label a sub-field
+    # contextual_modifier solely because the overall reading is eligible.
+    # Each received sub-field is classified against its own central-trust
+    # validation (unit, range, window, freshness, provenance) via the same
+    # validator the exposure screen uses — a sub-field that fails is honestly
+    # reported invalid_or_stale and never presented as a decision modifier.
+    from services.weather_provider import weather_subfields_validated as _subfields
+    from services.weather_provider import _validate_hourly_forecast_entries as _validate_entries
+
+    _validated = _subfields(weather)
+    _temp_sub = _validated.get("air_temperature_c") or {}
+    _base_eligible = bool(_temp_sub.get("eligible"))
+    _base_provisional = bool(_temp_sub.get("provisional"))
+    _base_reason = _temp_sub.get("reason") or "weather_not_eligible"
 
     for fname, key, note in (
         ("relative_humidity_pct", "relative_humidity_pct", "Relative humidity drives no downstream decision in any profile or exposure screen."),
         ("precipitation_mm", "precipitation_mm", "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly."),
         ("wind_speed_kmh", "wind_speed_kmh", "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly."),
     ):
-        value = weather.get(key)
-        if value is None:
+        sub = _validated.get(fname) or {}
+        sub_value = sub.get("value")
+        raw_value = weather.get(key)
+        sub_eligible = bool(sub.get("eligible")) and not _base_provisional
+        if raw_value is None and sub_value is None:
             prov[fname] = _classify_field(fname, presence="absent", applicability="not_applicable",
                                           reason=f"{note} Weather field not received/supported by provider.", provenance=None)
-        elif not _sub_gate_ok:
+        elif not _base_eligible:
             prov[fname] = _classify_field(fname, presence="present", applicability="invalid_or_stale",
-                                          reason=(f"{note} Reading not usable for scoring ({_sub_gate_reason}); "
+                                          reason=(f"{note} Reading not usable for scoring ({_base_reason}); "
                                                    "never presented as usable evidence or a decision modifier."),
-                                          provenance={"value": value, "unit": None,
+                                          provenance={"value": sub_value, "unit": None,
+                                                      "source": weather.get("source"), "provider": weather.get("provider")})
+        elif not sub_eligible:
+            prov[fname] = _classify_field(fname, presence="present", applicability="invalid_or_stale",
+                                          reason=(f"{note} Sub-field not usable for scoring ({sub.get('reason') or 'invalid'}); "
+                                                   "never presented as usable evidence or a decision modifier."),
+                                          provenance={"value": sub_value, "unit": None,
                                                       "source": weather.get("source"), "provider": weather.get("provider")})
         else:
             if fname == "relative_humidity_pct":
@@ -1722,53 +1737,89 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                                  "structural/ventilation/heating configuration.")
             prov[fname] = _classify_field(fname, presence="present", applicability=applicability,
                                           reason=reason,
-                                          provenance={"value": value, "unit": None,
+                                          provenance={"value": sub_value, "unit": None,
                                                        "source": weather.get("source"), "provider": weather.get("provider")})
 
     # Hourly forecast — advisory only, where supported AND eligible.
-    # Same central eligibility contract as the exposure screen: a stale/
-    # unverified/future-dated reading never drives derived forecast exposure
-    # features. The legacy call site (_forecast_exposure_features without
-    # now=/horizon_hours=) is never presented as usable evidence in that case.
+    # Same central eligibility contract as the exposure screen, PER ENTRY: a
+    # reading that is stale/unverified/future-dated is rejected outright; and
+    # when every entry fails timestamp/horizon/unit validation the forecast and
+    # the derived forecast exposure are reported excluded/invalid — never
+    # presented as decision modifiers.
     hourly = weather.get("hourly_forecast")
+    hourly_block = _validated.get("hourly_forecast") or {}
+    _validated_entries = (hourly_block.get("value")
+                          if hourly_block.get("eligible") and not _base_provisional else None)
     if isinstance(hourly, list) and hourly:
-        if not _sub_gate_ok:
+        if not _base_eligible:
             prov["hourly_forecast"] = _classify_field(
                 "hourly_forecast", presence="present", applicability="invalid_or_stale",
-                reason=(f"24h hourly forecast not usable for scoring ({_sub_gate_reason}); exposure block excluded. "
+                reason=(f"24h hourly forecast not usable for scoring ({_base_reason}); exposure block excluded. "
                         "never presented as advisory usable evidence or a decision modifier."),
                 provenance={"entries_provided": len(hourly),
                             "note": "entries not derived or presented; reading not usable for scoring"})
             prov["forecast_exposure"] = _classify_field(
                 "forecast_exposure", presence="present", applicability="invalid_or_stale",
                 reason=(f"Derived 24h forecast exposure features excluded: reading not usable for scoring "
-                        f"({_sub_gate_reason})."),
+                        f"({_base_reason})."),
                 provenance={"entries_provided": len(hourly),
                             "note": "features not derived; reading not usable for scoring"})
-            return prov
-        exposure = _forecast_exposure_features(hourly)
-        _forecast_applicability = "contextual_modifier" if environment == "open_field" else "informational_only"
-        _forecast_note = ("24h hourly forecast is advisory context only (feeds the open-field exposure screen; "
-                          "not a suitability score or seasonal forecast)." if environment == "open_field"
-                          else "24h hourly forecast is informational-only for greenhouse; not scored, not an indoor "
-                                  "substitute, not quantifiable without structural/ventilation configuration.")
-        prov["hourly_forecast"] = _classify_field(
-            "hourly_forecast", presence="present", applicability=_forecast_applicability,
-            reason=_forecast_note,
-            provenance={"hours_considered": exposure.get("hours_considered"),
-                        "max_temp": exposure.get("max_temp"), "min_temp": exposure.get("min_temp"),
-                        "mean_temp": exposure.get("mean_temp"),
-                        "frost_proxy_hours": exposure.get("frost_proxy_hours"),
-                        "heat_proxy_hours": exposure.get("heat_proxy_hours"),
-                        "precipitation_hours": exposure.get("precipitation_hours"),
-                        "forecast_uncertainty": "hourly forecast is deterministic fixture/Open-Meteo style advisory data",
-                        "note": "not a seasonal forecast; not a planting clearance"})
-        prov["forecast_exposure"] = _classify_field(
-            "forecast_exposure", presence="present", applicability=_forecast_applicability,
-            reason=("Derived 24h forecast exposure features (advisory): " if environment == "open_field"
-                    else "Derived 24h forecast exposure features (informational-only for greenhouse): ") + "; ".join(
-                f"{k}={exposure[k]}" for k in ("hours_considered", "max_temp", "min_temp", "frost_proxy_hours", "heat_proxy_hours", "precipitation_hours") if k in exposure),
-            provenance=exposure)
+        elif not _validated_entries:
+            # Every entry failed timestamp/horizon/unit validation.
+            _reject_reason = hourly_block.get("reason") or "hourly_forecast_no_valid_entries"
+            _reject_completeness = hourly_block.get("completeness")
+            prov["hourly_forecast"] = _classify_field(
+                "hourly_forecast", presence="present", applicability="invalid_or_stale",
+                reason=(f"24h hourly forecast rejected: every entry failed timestamp/horizon/unit validation "
+                        f"({_reject_reason}); never presented as advisory usable evidence or a decision modifier."),
+                provenance={"entries_provided": len(hourly),
+                            "note": "entries not derived or presented; all entries failed validation",
+                            "completeness": _reject_completeness})
+            prov["forecast_exposure"] = _classify_field(
+                "forecast_exposure", presence="present", applicability="invalid_or_stale",
+                reason=(f"Derived 24h forecast exposure features excluded: every entry failed "
+                        f"timestamp/horizon/unit validation ({_reject_reason})."),
+                provenance={"entries_provided": len(hourly),
+                            "note": "features not derived; all entries failed validation",
+                            "completeness": _reject_completeness})
+        else:
+            exposure = _forecast_exposure_features(hourly)
+            if not exposure or not exposure.get("hours_considered"):
+                # Defend against a feature derivation with no usable entries.
+                prov["hourly_forecast"] = _classify_field(
+                    "hourly_forecast", presence="present", applicability="invalid_or_stale",
+                    reason="24h hourly forecast rejected: no valid entries after validation; "
+                           "never presented as advisory usable evidence or a decision modifier.",
+                    provenance={"entries_provided": len(hourly),
+                                "note": "entries not derived or presented"})
+                prov["forecast_exposure"] = _classify_field(
+                    "forecast_exposure", presence="present", applicability="invalid_or_stale",
+                    reason="Derived 24h forecast exposure features excluded: no valid entries after validation.",
+                    provenance={"entries_provided": len(hourly),
+                                "note": "features not derived; no valid entries"})
+                return prov
+            _forecast_applicability = "contextual_modifier" if environment == "open_field" else "informational_only"
+            _forecast_note = ("24h hourly forecast is advisory context only (feeds the open-field exposure screen; "
+                              "not a suitability score or seasonal forecast)." if environment == "open_field"
+                              else "24h hourly forecast is informational-only for greenhouse; not scored, not an indoor "
+                                      "substitute, not quantifiable without structural/ventilation configuration.")
+            prov["hourly_forecast"] = _classify_field(
+                "hourly_forecast", presence="present", applicability=_forecast_applicability,
+                reason=_forecast_note,
+                provenance={"hours_considered": exposure.get("hours_considered"),
+                            "max_temp": exposure.get("max_temp"), "min_temp": exposure.get("min_temp"),
+                            "mean_temp": exposure.get("mean_temp"),
+                            "frost_proxy_hours": exposure.get("frost_proxy_hours"),
+                            "heat_proxy_hours": exposure.get("heat_proxy_hours"),
+                            "precipitation_hours": exposure.get("precipitation_hours"),
+                            "forecast_uncertainty": "hourly forecast is deterministic fixture/Open-Meteo style advisory data",
+                            "note": "not a seasonal forecast; not a planting clearance"})
+            prov["forecast_exposure"] = _classify_field(
+                "forecast_exposure", presence="present", applicability=_forecast_applicability,
+                reason=("Derived 24h forecast exposure features (advisory): " if environment == "open_field"
+                        else "Derived 24h forecast exposure features (informational-only for greenhouse): ") + "; ".join(
+                    f"{k}={exposure[k]}" for k in ("hours_considered", "max_temp", "min_temp", "frost_proxy_hours", "heat_proxy_hours", "precipitation_hours") if k in exposure),
+                provenance=exposure)
     else:
         prov["hourly_forecast"] = _classify_field(
             "hourly_forecast", presence="absent", applicability="not_applicable",

@@ -47,6 +47,38 @@ TEMPERATURE_UNITS = {"°C", "C", "celsius", "CELSIUS", "c"}
 _KMH_UNITS = {"km/h", "kmh", "km/hr", "km/hour", "km/hours", "km h-1", "km h\u207b\u00b9", "kmph"}
 _MS_UNITS = {"m/s", "ms", "m/sec", "m/second", "meter/s", "meter/sec", "meter/second", "m sec-1"}
 
+# Documented unit families for optional forecast/current sub-fields. Only
+# documented units are accepted; an explicit incompatible unit is rejected
+# (never silently relabeled).
+_PRECIP_MM_UNITS = {"mm", "millimeter", "millimeters"}
+_RH_PCT_UNITS = {"%", "percent", "pct"}
+
+
+def _first_declared_unit(*values):
+    """Return the first explicitly-provided unit value (a blank string is
+    preserved, not skipped), so downstream validation fails closed instead
+    of silently falling back. Returns None only when NOTHING was provided."""
+    for v in values:
+        if isinstance(v, str) and v.strip():
+            return v
+    for v in values:
+        if v is not None:
+            return v
+    return None
+
+
+def _declared_unit_ok(unit, allowed_units):
+    """Return True when the declared unit is absent (None — the key-name
+    contract documents the value) or a supported unit in `allowed_units`.
+    Any other value — a blank string, a non-string, or an incompatible —
+    fails closed; it is never silently relabeled as documented."""
+    if unit is None:
+        return True
+    if not isinstance(unit, str):
+        return False
+    unit_s = unit.strip().lower()
+    return bool(unit_s) and unit_s in allowed_units
+
 
 def _wind_speed_kmh(value, unit):
     """Validate/convert a wind-speed value to km/h.
@@ -594,6 +626,15 @@ class HttpWeatherProvider:
         declared_temp_unit = units.get("temperature_2m")
         if declared_temp_unit is not None and not _unit_ok(declared_temp_unit):
             return None
+        # Precipitation and relative-humidity declared units are validated the
+        # same way temperature is: a declared unit that is not documented as
+        # mm/% makes the hourly block unusable — it is never silently relabeled.
+        declared_precip_unit = units.get("precipitation")
+        if not _declared_unit_ok(declared_precip_unit, _PRECIP_MM_UNITS):
+            return None
+        declared_rh_unit = units.get("relative_humidity_2m")
+        if not _declared_unit_ok(declared_rh_unit, _RH_PCT_UNITS):
+            return None
         declared_wind_unit = units.get("wind_speed_10m")
         raw_entries: list[dict] = []
         for index, raw_time in enumerate(times[: self.FORECAST_HOURS]):
@@ -620,6 +661,13 @@ class HttpWeatherProvider:
                     "precipitation": "precipitation_mm",
                 }[key]
                 entry[normalized] = round(float(number), 2)
+                # Carry the provider's declared unit with the field so the
+                # central entry validator sees it — honest unit contract,
+                # never a silent relabel.
+                if key == "relative_humidity_2m" and declared_rh_unit:
+                    entry["humidity_unit"] = declared_rh_unit
+                elif key == "precipitation" and declared_precip_unit:
+                    entry["precipitation_unit"] = declared_precip_unit
             raw_entries.append(entry)
         # P0-2: re-validate the parsed entries — timestamp parsing, timezone
         # normalization, chronological ordering, dedup, 24h horizon filter and
@@ -663,13 +711,18 @@ class HttpWeatherProvider:
             unit_source="provider_contract_celsius",
         )
         # Humidity / precipitation / wind: reported when present, never fabricated.
-        humidity = _number(current.get("relative_humidity_2m"))
-        if humidity is not None:
-            payload_out["relative_humidity_pct"] = round(float(humidity), 1)
-        precipitation = _number(current.get("precipitation"))
-        if precipitation is not None:
-            payload_out["precipitation_mm"] = round(float(precipitation), 2)
         units_raw = payload.get("current_units") if isinstance(payload.get("current_units"), dict) else {}
+        declared_rh_unit = units_raw.get("relative_humidity_2m")
+        humidity = _number(current.get("relative_humidity_2m"))
+        if humidity is not None and _declared_unit_ok(declared_rh_unit, _RH_PCT_UNITS):
+            # A declared-incompatible unit makes the field unusable — omit it
+            # honestly (never silently relabeled as documented %). units_detail
+            # still reports the declared unit.
+            payload_out["relative_humidity_pct"] = round(float(humidity), 1)
+        declared_precip_unit = units_raw.get("precipitation")
+        precipitation = _number(current.get("precipitation"))
+        if precipitation is not None and _declared_unit_ok(declared_precip_unit, _PRECIP_MM_UNITS):
+            payload_out["precipitation_mm"] = round(float(precipitation), 2)
         # Temperature unit: if the provider explicitly declares a unit, validate
         # it before claiming °C. If the unit is absent, the documented key name
         # (temperature_2m) is the documented °C contract — same convention as the
@@ -814,44 +867,79 @@ def _validate_hourly_forecast_entries(hourly, *, now=None,
                 dropped.append({"index": index, "reason": "temperature_out_of_range"})
                 continue
             entry["temperature_2m"] = round(float(t_n), 2)
-        # Precipitation: mm only (documented); unit must be mm or absent-documented.
+        # Precipitation: mm only (documented); an explicit declared unit must
+        # be mm-family — never silently relabeled.
         _p_raw = raw_entry.get("precipitation_mm") if raw_entry.get("precipitation_mm") is not None else raw_entry.get("precipitation")
         p_n = _number(_p_raw)
         if p_n is not None:
+            _precip_unit = _first_declared_unit(raw_entry.get("precipitation_unit"),
+                                                raw_entry.get("precipitation_mm_unit"),
+                                                raw_entry.get("precipitation_amount_unit"))
+            if not _declared_unit_ok(_precip_unit, _PRECIP_MM_UNITS):
+                dropped.append({"index": index, "reason": "precipitation_unit_unsupported"})
+                continue
             if not (0.0 <= p_n <= 500.0):
                 dropped.append({"index": index, "reason": "precipitation_out_of_range"})
                 continue
             entry["precipitation_mm"] = round(float(p_n), 2)
-        # Relative humidity: 0..100% ; unit must be % or absent-documented.
+        # Relative humidity: 0..100% ; an explicit declared unit must be
+        # %-family — never silently relabeled.
         _rh_raw = raw_entry.get("relative_humidity_pct") if raw_entry.get("relative_humidity_pct") is not None else (raw_entry.get("relative_humidity_2m") if raw_entry.get("relative_humidity_2m") is not None else raw_entry.get("humidity"))
         rh_n = _number(_rh_raw)
         if rh_n is not None:
+            _rh_unit = _first_declared_unit(raw_entry.get("humidity_unit"),
+                                            raw_entry.get("relative_humidity_unit"),
+                                            raw_entry.get("relative_humidity_2m_unit"),
+                                            raw_entry.get("humidity_2m_unit"))
+            if not _declared_unit_ok(_rh_unit, _RH_PCT_UNITS):
+                dropped.append({"index": index, "reason": "humidity_unit_unsupported"})
+                continue
             if not (0.0 <= rh_n <= 100.0):
                 dropped.append({"index": index, "reason": "humidity_out_of_range"})
                 continue
             entry["relative_humidity_pct"] = round(float(rh_n), 1)
-        # Wind: explicit unit respected/converted; ambiguous units dropped.
-        wind_kmh = _number(raw_entry.get("wind_speed_kmh"))
-        _ws_raw = raw_entry.get("wind_speed_ms") if raw_entry.get("wind_speed_ms") is not None else raw_entry.get("wind_speed")
-        wind_ms = _number(_ws_raw)
-        wind_unit = raw_entry.get("wind_speed_unit") or raw_entry.get("wind_unit") or raw_entry.get("wind_speed_10m_unit")
-        if wind_kmh is not None:
-            if not (0.0 <= wind_kmh <= 200.0):
-                dropped.append({"index": index, "reason": "wind_out_of_range"})
+        # Wind: the explicitly named wind_speed_kmh key documents km/h and the
+        # explicitly named wind_speed_ms key documents m/s. A generic
+        # `wind_speed` key documents NOTHING, so without an explicit declared
+        # unit it must fail closed — never silently default to m/s. An explicit
+        # declared unit always wins over the key-name convention.
+        _wind_unit_raw = raw_entry.get("wind_speed_unit") or raw_entry.get("wind_unit") or raw_entry.get("wind_speed_10m_unit")
+        _wind_unit = _wind_unit_raw.strip() if isinstance(_wind_unit_raw, str) and _wind_unit_raw.strip() else None
+        _named_kmh = raw_entry.get("wind_speed_kmh")
+        _named_ms = raw_entry.get("wind_speed_ms")
+        _generic = raw_entry.get("wind_speed")
+        _wind_value_raw = None
+        if _named_kmh is not None:
+            _wind_value_raw = _named_kmh
+            _unit_for_value = _wind_unit or "km/h"
+        elif _named_ms is not None:
+            _wind_value_raw = _named_ms
+            _unit_for_value = _wind_unit or "m/s"
+        elif _generic is not None:
+            # Generic key documents nothing — only an explicit declared unit
+            # may pick a unit; otherwise fail closed.
+            _wind_value_raw = _generic
+            _unit_for_value = _wind_unit
+        else:
+            _wind_value_raw = None
+            _unit_for_value = None
+        if _wind_value_raw is not None:
+            _wind_value = _number(_wind_value_raw)
+            if _wind_value is None:
+                _wind_value = None
+            elif _unit_for_value is None:
+                # Ambiguous generic key without a unit: never default to m/s.
+                dropped.append({"index": index, "reason": "wind_unit_missing"})
                 continue
-            entry["wind_speed_kmh"] = round(float(wind_kmh), 2)
-        elif wind_ms is not None:
-            if wind_unit is not None and not _wind_speed_kmh(wind_ms, wind_unit)[1]:
-                dropped.append({"index": index, "reason": "wind_unit_unsupported"})
-                continue
-            kmh, wind_source = _wind_speed_kmh(wind_ms, wind_unit or "m/s")
-            if kmh is None:
-                dropped.append({"index": index, "reason": "wind_unit_unsupported"})
-                continue
-            if not (0.0 <= kmh <= 200.0):
-                dropped.append({"index": index, "reason": "wind_out_of_range"})
-                continue
-            entry["wind_speed_kmh"] = round(float(kmh), 2)
+            else:
+                kmh, wind_source = _wind_speed_kmh(_wind_value, _unit_for_value)
+                if kmh is None:
+                    dropped.append({"index": index, "reason": "wind_unit_unsupported"})
+                    continue
+                if not (0.0 <= kmh <= 200.0):
+                    dropped.append({"index": index, "reason": "wind_out_of_range"})
+                    continue
+                entry["wind_speed_kmh"] = round(float(kmh), 2)
         if len(entry) <= 1:
             dropped.append({"index": index, "reason": "no_usable_fields"})
             continue
@@ -935,33 +1023,47 @@ def weather_subfields_validated(reading, *, now=None,
         return out
     # Verified/provisional reading: each sub-field validated on its own.
     prov_note = None if not base_provisional else "provisional_legacy_unverified"
-    rh = _number(reading.get("relative_humidity_pct") or reading.get("relative_humidity_2m"))
-    rh_unit = reading.get("humidity_unit") or reading.get("relative_humidity_unit")
-    if rh is not None and rh_unit is None and (reading.get("relative_humidity_pct") is not None):
-        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
-                                        "reason": prov_note, "provisional": base_provisional}
-    elif rh is not None and (rh_unit is not None and not isinstance(rh_unit, str)):
-        out["relative_humidity_pct"] = {"value": None, "eligible": False,
-                                        "reason": "humidity_unit_unsupported",
-                                        "provisional": False}
-    elif rh is not None and rh_unit is not None and rh_unit.strip().lower() in ("%", "percent", "pct"):
-        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
-                                        "reason": prov_note, "provisional": base_provisional}
-    elif rh is not None and 0.0 <= rh <= 100.0:
-        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
-                                        "reason": prov_note, "provisional": base_provisional}
-    else:
+    rh = _number(reading.get("relative_humidity_pct") if reading.get("relative_humidity_pct") is not None
+                 else reading.get("relative_humidity_2m"))
+    rh_unit = _first_declared_unit(reading.get("humidity_unit"),
+                                   reading.get("relative_humidity_unit"),
+                                   reading.get("relative_humidity_2m_unit"),
+                                   reading.get("humidity_2m_unit"))
+    if rh is None:
         out["relative_humidity_pct"] = {"value": None, "eligible": False,
                                         "reason": "humidity_out_of_range_or_unit_unsupported",
                                         "provisional": False}
-    precip = _number(reading.get("precipitation_mm") or reading.get("precipitation"))
-    if precip is not None and 0.0 <= precip <= 500.0:
-        out["precipitation_mm"] = {"value": round(float(precip), 2), "eligible": True,
-                                   "reason": prov_note, "provisional": base_provisional}
+    elif not _declared_unit_ok(rh_unit, _RH_PCT_UNITS):
+        out["relative_humidity_pct"] = {"value": None, "eligible": False,
+                                        "reason": "humidity_unit_unsupported",
+                                        "provisional": False}
+    elif not (0.0 <= rh <= 100.0):
+        out["relative_humidity_pct"] = {"value": None, "eligible": False,
+                                        "reason": "humidity_out_of_range",
+                                        "provisional": False}
     else:
+        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
+                                        "reason": prov_note, "provisional": base_provisional}
+    precip = _number(reading.get("precipitation_mm") if reading.get("precipitation_mm") is not None
+                     else reading.get("precipitation"))
+    precip_unit = _first_declared_unit(reading.get("precipitation_unit"),
+                                       reading.get("precipitation_mm_unit"),
+                                       reading.get("precipitation_amount_unit"))
+    if precip is None:
         out["precipitation_mm"] = {"value": None, "eligible": False,
                                   "reason": "precipitation_out_of_range",
                                   "provisional": False}
+    elif not _declared_unit_ok(precip_unit, _PRECIP_MM_UNITS):
+        out["precipitation_mm"] = {"value": None, "eligible": False,
+                                  "reason": "precipitation_unit_unsupported",
+                                  "provisional": False}
+    elif not (0.0 <= precip <= 500.0):
+        out["precipitation_mm"] = {"value": None, "eligible": False,
+                                  "reason": "precipitation_out_of_range",
+                                  "provisional": False}
+    else:
+        out["precipitation_mm"] = {"value": round(float(precip), 2), "eligible": True,
+                                  "reason": prov_note, "provisional": base_provisional}
     wind_val = _number(reading.get("wind_speed_kmh"))
     if wind_val is not None and 0.0 <= wind_val <= 200.0:
         out["wind_speed_kmh"] = {"value": round(float(wind_val), 1), "eligible": True,
@@ -1005,15 +1107,19 @@ def _optional_weather_fields(payload: dict, *, now=None,
     All optional fields are simply absent when not present or unusable.
     """
     out: dict = {}
-    rh_unit = payload.get("humidity_unit") or payload.get("relative_humidity_unit")
+    rh_unit = _first_declared_unit(payload.get("humidity_unit"),
+                                   payload.get("relative_humidity_unit"),
+                                   payload.get("relative_humidity_2m_unit"))
     rh = _optional_field_value(payload, "relative_humidity_pct", "relative_humidity_2m",
                               "humidity", validator=lambda n: 0.0 <= n <= 100.0)
-    if rh is not None and (rh_unit is None or (isinstance(rh_unit, str)
-                                              and rh_unit.strip().lower() in ("%", "percent", "pct"))):
+    if rh is not None and _declared_unit_ok(rh_unit, _RH_PCT_UNITS):
         out["relative_humidity_pct"] = round(rh, 1)
+    precip_unit = _first_declared_unit(payload.get("precipitation_unit"),
+                                       payload.get("precipitation_mm_unit"),
+                                       payload.get("precipitation_amount_unit"))
     precip = _optional_field_value(payload, "precipitation_mm", "precipitation",
                                     "precipitation_amount", validator=lambda n: 0.0 <= n <= 500.0)
-    if precip is not None:
+    if precip is not None and _declared_unit_ok(precip_unit, _PRECIP_MM_UNITS):
         out["precipitation_mm"] = round(precip, 2)
     # Wind: explicit unit respected; ambiguous/unsupported units are dropped,
     # never assumed km/h.
