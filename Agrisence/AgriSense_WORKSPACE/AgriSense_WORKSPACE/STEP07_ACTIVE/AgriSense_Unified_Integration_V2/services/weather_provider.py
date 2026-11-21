@@ -42,6 +42,30 @@ MIN_TEMPERATURE_C = -50.0
 # Acceptable units for the temperature criterion. Anything else is invalid.
 TEMPERATURE_UNITS = {"°C", "C", "celsius", "CELSIUS", "c"}
 
+# Explicitly recognised wind-speed units. A value declared in m/s is converted
+# to km/h (x3.6) with provenance; anything else is never silently relabeled.
+_KMH_UNITS = {"km/h", "kmh", "km/hr", "km/hour", "km/hours", "km h-1", "km h\u207b\u00b9", "kmph"}
+_MS_UNITS = {"m/s", "ms", "m/sec", "m/second", "meter/s", "meter/sec", "meter/second", "m sec-1"}
+
+
+def _wind_speed_kmh(value, unit):
+    """Validate/convert a wind-speed value to km/h.
+
+    Returns (kmh, provenance): provenance is 'as_is_kmh' or 'converted_from_ms'.
+    Returns (None, None) when the unit is missing or unsupported: the
+    measurement is honestly omitted (never relabeled as km/h).
+    """
+    if unit is None:
+        return None, None
+    if not isinstance(unit, str):
+        return None, None
+    key = unit.strip().lower()
+    if key in _KMH_UNITS:
+        return float(value), "as_is_kmh"
+    if key in _MS_UNITS:
+        return float(value) * 3.6, "converted_from_ms"
+    return None, None
+
 
 class WeatherProviderError(RuntimeError):
     """Raised when a provider cannot return a usable reading."""
@@ -276,6 +300,11 @@ def load_farm_locations(path: str | Path | None = None) -> dict[str, dict]:
         region = entry.get("region")
         if isinstance(region, str) and region.strip():
             clean["region"] = region.strip().lower()
+        tz = entry.get("timezone")
+        if isinstance(tz, str) and tz.strip():
+            # Trusted, explicitly configured per-farm calendar timezone (P0-1).
+            # Validated at use time; an unparseable value is rejected honestly.
+            clean["timezone"] = tz.strip()
         if entry.get("pinned") is True:
             clean["pinned"] = True
         if clean:
@@ -317,6 +346,7 @@ def resolve_farm_location(farm: Any, *, request_latitude: Any = None,
                         f"the trusted configured location ({tlat},{tlon}) for farm {farm_key!r}"
                     ),
                     "latitude": tlat, "longitude": tlon,
+                    "region": trusted.get("region"),
                     "source": "trusted_farm_config",
                 }
         if located:
@@ -355,20 +385,21 @@ def location_for(farm: Any, *, request_latitude=None, request_longitude=None,
     if loc.get("status") == "location_conflict":
         return loc
     if loc.get("status") == "ok":
-        if loc.get("latitude") is not None:
-            return loc
-        # trusted region-only entry: resolve region in the provider
+        # Either a trusted entry (with or without explicit coordinates), or
+        # valid explicit request coordinates. Both are trusted/authoritative
+        # for the request and are never overridden by region/config defaults.
         return loc
-    # No trusted farm entry: explicit request lat/lon, else region, else config
-    if loc.get("status") == "ok":
+    if loc.get("status") == "invalid_location":
+        # Invalid explicit request coordinates (out of range, partial, or
+        # non-numeric) must NEVER silently fall back to a region or a config
+        # default: the explicit request is rejected honestly instead.
         return loc
-    # explicit request region beats config coordinates (documented policy)
+    # No trusted farm entry, no explicit coordinates: explicit request region
+    # wins over the config coordinate pair (documented policy). Config explicit
+    # coordinates beat the config region, which is the last-resort fallback.
     if request_region:
         return {"status": "ok", "latitude": None, "longitude": None,
                 "source": "request_region", "region": request_region}
-    if config_region:
-        return {"status": "ok", "latitude": None, "longitude": None,
-                "source": "config_region", "region": config_region}
     lat = _number(config_latitude)
     lon = _number(config_longitude)
     if lat is not None and lon is not None:
@@ -377,6 +408,9 @@ def location_for(farm: Any, *, request_latitude=None, request_longitude=None,
                     "reason": f"configured coordinates out of range: lat={lat}, lon={lon}"}
         return {"status": "ok", "latitude": lat, "longitude": lon,
                 "source": "config_explicit", "region": None}
+    if config_region:
+        return {"status": "ok", "latitude": None, "longitude": None,
+                "source": "config_region", "region": config_region}
     return {"status": "missing_location",
             "reason": "no farm location, no explicit coordinates, no region configured",
             "latitude": None, "longitude": None, "source": None, "region": None}
@@ -535,6 +569,13 @@ class HttpWeatherProvider:
         if not isinstance(times, list):
             return None
         units = payload.get("hourly_units") if isinstance(payload.get("hourly_units"), dict) else {}
+        # The hourly forecast is advisory. Temperature is reported only when its
+        # declared unit is documented as Celsius (or absent entirely, where the
+        # key name is itself the documented °C contract): never a silent °F-as-°C.
+        declared_temp_unit = units.get("temperature_2m")
+        if declared_temp_unit is not None and not _unit_ok(declared_temp_unit):
+            return None
+        declared_wind_unit = units.get("wind_speed_10m")
         entries: list[dict] = []
         for index, raw_time in enumerate(times[: self.FORECAST_HOURS]):
             entry: dict = {}
@@ -547,6 +588,16 @@ class HttpWeatherProvider:
                 raw = series[index] if isinstance(series, list) and index < len(series) else None
                 number = _number(raw)
                 if number is None:
+                    continue
+                if key == "temperature_2m" and declared_temp_unit is None:
+                    # Key name is the documented °C contract (no unit declared).
+                    entry["temperature_2m"] = round(float(number), 2)
+                    continue
+                if key == "wind_speed_10m":
+                    kmh, wind_source = _wind_speed_kmh(number, declared_wind_unit)
+                    if kmh is None:
+                        continue
+                    entry["wind_speed_kmh"] = round(kmh, 2)
                     continue
                 normalized = {
                     "temperature_2m": "temperature_2m",
@@ -599,12 +650,28 @@ class HttpWeatherProvider:
         precipitation = _number(current.get("precipitation"))
         if precipitation is not None:
             payload_out["precipitation_mm"] = round(float(precipitation), 2)
-        wind = _number(current.get("wind_speed_10m"))
-        if wind is not None:
-            payload_out["wind_speed_kmh"] = round(float(wind), 1)
         units_raw = payload.get("current_units") if isinstance(payload.get("current_units"), dict) else {}
+        # Temperature unit: if the provider explicitly declares a unit, validate
+        # it before claiming °C. If the unit is absent, the documented key name
+        # (temperature_2m) is the documented °C contract — same convention as the
+        # fixture provider. An explicitly declared non-Celsius unit is rejected,
+        # never silently labeled °C.
+        declared_temp_unit = units_raw.get("temperature_2m")
+        if declared_temp_unit is not None and not _unit_ok(declared_temp_unit):
+            raise WeatherProviderError(
+                f"unsupported temperature unit {declared_temp_unit!r}; "
+                "refusing to claim °C for this temperature")
+        # Wind speed: validated/converted to km/h, never silently relabeled.
+        wind_raw = _number(current.get("wind_speed_10m"))
+        if wind_raw is not None:
+            wind_unit = units_raw.get("wind_speed_10m")
+            kmh, wind_source = _wind_speed_kmh(wind_raw, wind_unit)
+            if kmh is not None:
+                payload_out["wind_speed_kmh"] = round(kmh, 1)
+                if wind_source == "converted_from_ms":
+                    payload_out["wind_speed_note"] = "converted from m/s (x3.6)"
         payload_out["units_detail"] = {
-            "temperature_2m": units_raw.get("temperature_2m"),
+            "temperature_2m": declared_temp_unit,
             "relative_humidity_2m": units_raw.get("relative_humidity_2m"),
             "precipitation": units_raw.get("precipitation"),
             "wind_speed_10m": units_raw.get("wind_speed_10m"),
@@ -881,6 +948,12 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "fetched_at": None,
             "freshness_s": None,
             "usable_for_scoring": False,
+            "effective_location": {
+                "latitude": loc.get("latitude"),
+                "longitude": loc.get("longitude"),
+                "region": loc.get("region"),
+                "source": location_source,
+            },
             "provenance": {
                 "source": "location_conflict",
                 "provider": provider_name,
@@ -890,6 +963,12 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                 "farm": str(farm) if farm else None,
                 "plot": plot,
                 "location_source": location_source,
+                "effective_location": {
+                    "latitude": loc.get("latitude"),
+                    "longitude": loc.get("longitude"),
+                    "region": loc.get("region"),
+                    "source": location_source,
+                },
                 "error": loc.get("reason"),
             },
         }
@@ -902,6 +981,12 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "fetched_at": None,
             "freshness_s": None,
             "usable_for_scoring": False,
+            "effective_location": {
+                "latitude": loc.get("latitude"),
+                "longitude": loc.get("longitude"),
+                "region": loc.get("region"),
+                "source": location_source,
+            },
             "provenance": {
                 "source": "location_invalid",
                 "provider": provider_name,
@@ -911,6 +996,12 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                 "farm": str(farm) if farm else None,
                 "plot": plot,
                 "location_source": location_source,
+                "effective_location": {
+                    "latitude": loc.get("latitude"),
+                    "longitude": loc.get("longitude"),
+                    "region": loc.get("region"),
+                    "source": location_source,
+                },
                 "error": loc.get("reason"),
             },
         }
@@ -939,6 +1030,12 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
     effective_region = loc.get("region")
     effective_latitude = loc.get("latitude")
     effective_longitude = loc.get("longitude")
+    effective_location = {
+        "latitude": effective_latitude,
+        "longitude": effective_longitude,
+        "region": effective_region,
+        "source": location_source,
+    }
     if provider_name == "fixture" and effective_region is None:
         # Fixture provider requires a region key; coordinates are not a
         # fixture selector.
@@ -963,7 +1060,10 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
         }
     try:
         if provider_name == "fixture":
-            provider = PROVIDERS["fixture"]()
+            fixture_kwargs = {}
+            if effective_config is not None and effective_config.fixtures_path:
+                fixture_kwargs["fixtures_path"] = effective_config.fixtures_path
+            provider = PROVIDERS["fixture"](**fixture_kwargs)
             reading = provider.fetch(
                 effective_region, now=now_dt,
                 latitude=effective_latitude, longitude=effective_longitude)
@@ -1081,11 +1181,13 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
         "unit_verified": reading.get("unit_verified", True),
         "unit_source": reading.get("unit_source", "explicit"),
         "location_source": location_source,
+        "effective_location": effective_location,
     }
     if farm:
         prov["farm"] = str(farm)
     if plot:
         prov["plot"] = str(plot)
     reading["provenance"] = prov
+    reading["effective_location"] = effective_location
     reading["usable_for_scoring"] = weather_scoring_eligible(reading, now=now_dt, max_age_s=max_age_s)["eligible"]
     return reading

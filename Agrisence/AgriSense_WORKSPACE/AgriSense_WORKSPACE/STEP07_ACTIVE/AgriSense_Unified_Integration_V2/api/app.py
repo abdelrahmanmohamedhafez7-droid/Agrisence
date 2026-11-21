@@ -247,7 +247,35 @@ irrigation_controller = IrrigationController()
 ventilation_controller = VentilationController()
 iot_adapter = DisabledESP32Adapter()  # Never connects to physical ESP32 in this release.
 _db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisense_state.sqlite3")))
-store = GreenhouseStore(_db_path)
+# Trusted irrigation calendar-day timezone (P0-1): an IANA name (e.g.
+# "Africa/Cairo") from the deployment environment. Absent: UTC, the canonical
+# offset-free default. Misconfiguration raises at startup, never silently.
+_irrigation_tz = os.getenv("AGRISENSE_IRRIGATION_TZ", "").strip() or None
+store = GreenhouseStore(_db_path, timezone=_irrigation_tz)
+
+
+def _trusted_farm_timezone(farm: str | None):
+    """Resolve the trusted per-farm timezone from the trusted farm-location config.
+
+    P0-1: the farm's trusted timezone is the trusted, application-configured
+    value for the farm; incoming timestamp offsets are never trusted. Returns
+    None when the farm has no trusted timezone configured (caller falls back
+    to the store default). An unresolvable zone raises ValueError.
+    """
+    if farm is None:
+        return None
+    try:
+        from services.weather_provider import load_farm_locations
+        entry = load_farm_locations().get(farm.strip().lower())
+    except Exception:
+        return None
+    if not isinstance(entry, dict):
+        return None
+    tz = entry.get("timezone")
+    if not isinstance(tz, str) or not tz.strip():
+        return None
+    from services.persistence import GreenhouseStore
+    return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
 
 
 @app.get("/")
@@ -562,13 +590,16 @@ def record_confirmed_irrigation(item: ConfirmedIrrigationIn):
     A simulation recommendation is never recorded here — only measured deliveries.
     """
     try:
+        farm_tz = _trusted_farm_timezone(item.farm)
         saved = store.record_confirmed_irrigation(
             item.crop, item.medium, item.moisture_method, item.event_id,
             item.timestamp, item.delivered_ml, item.moisture_vwc_pct,
             farm=item.farm, plot=item.plot,
+            timezone=farm_tz,
         )
         return {"status": "recorded", "state": saved,
                 "scope": {"farm": item.farm, "plot": item.plot},
+                "trusted_timezone": str(getattr(farm_tz, "key", farm_tz)) if farm_tz else None,
                 "actuation_enabled": False}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -579,15 +610,19 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
                          local_datetime: datetime | None = None,
                          farm: str | None = None, plot: str | None = None):
     try:
-        local_dt = local_datetime or datetime.now().astimezone()
-        if local_dt.tzinfo is None or local_dt.utcoffset() is None:
-            raise ValueError("local_datetime must include timezone information")
+        farm_tz = _trusted_farm_timezone(farm)
+        if local_datetime is not None:
+            if local_datetime.tzinfo is None or local_datetime.utcoffset() is None:
+                raise ValueError("local_datetime must include timezone information")
+            local_dt = local_datetime.astimezone(farm_tz or store.trusted_tz)
+        else:
+            local_dt = datetime.now(farm_tz or store.trusted_tz)
         for label, value in (("farm", farm), ("plot", plot)):
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{label} must be a non-empty string when provided")
         state = store.get_irrigation_state(
-            crop, medium, moisture_method, local_dt.date(),
-            farm=farm, plot=plot,
+            crop, medium, moisture_method, local_dt,
+            farm=farm, plot=plot, timezone=farm_tz,
         )
         return {"state": state, "persisted": state is not None,
                 "scope": {"farm": farm, "plot": plot}}
@@ -757,9 +792,14 @@ def run_cycle(context: CycleContext):
             if context.irrigation is not None:
                 readings["soil_moisture"] = context.soil_moisture
                 readings["water_level"] = context.water_level
-            local_dt = context.local_datetime or now.astimezone()
-            if local_dt.tzinfo is None or local_dt.utcoffset() is None:
+            # P0-1: day/time boundaries derive in the trusted per-farm timezone,
+            # never from the host system clock. An explicit context.local_datetime
+            # (any zone) is converted to the trusted zone; omitted means "now".
+            _trusted_tz_cycle = _trusted_farm_timezone(context.farm) or store.trusted_tz
+            _raw_local = context.local_datetime if context.local_datetime is not None else now
+            if _raw_local.tzinfo is None or _raw_local.utcoffset() is None:
                 raise ValueError("local_datetime must include timezone information")
+            local_dt = _raw_local.astimezone(_trusted_tz_cycle)
             if context.ppfd_series is not None and context.lux_series is not None:
                 raise ValueError("Supply either ppfd_series or lux_series, not both")
             if context.ppfd_series is not None:

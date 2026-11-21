@@ -180,10 +180,15 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         "weather_location": {
             "farm": payload.get("farm") or payload.get("farm_name"),
             "plot": payload.get("plot") or payload.get("plot_name"),
-            "latitude": payload.get("weather_latitude"),
-            "longitude": payload.get("weather_longitude"),
-            "region": weather_region,
+            # Effective location as resolved by the weather provider (P1-1),
+            # never just the request-reported position.
+            "latitude": (weather_resolved.get("effective_location") or {}).get("latitude"),
+            "longitude": (weather_resolved.get("effective_location") or {}).get("longitude"),
+            "region": (weather_resolved.get("effective_location") or {}).get("region"),
             "location_source": (weather_resolved.get("provenance") or {}).get("location_source"),
+            "request_latitude": payload.get("weather_latitude"),
+            "request_longitude": payload.get("weather_longitude"),
+            "request_region": weather_region,
         },
         "profile_validation": validation,
         "safety": {"ml_inference_performed": False, "pump_command_sent": False,

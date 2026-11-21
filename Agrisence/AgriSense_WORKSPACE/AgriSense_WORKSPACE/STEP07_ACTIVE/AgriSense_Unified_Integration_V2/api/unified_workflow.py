@@ -304,11 +304,21 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 "farm": farm,
                 "plot": plot,
             }
-    local_date = now.astimezone().date()
+    # P0-1: calendar-day boundaries come from the trusted per-farm timezone,
+    # never from the system-local clock (now.astimezone() with no zone argument).
+    farm_tz = None
+    try:
+        import api.app as api_module_tz
+        farm_tz = api_module_tz._trusted_farm_timezone(farm)
+    except Exception:
+        farm_tz = None
+    effective_tz = farm_tz or store.trusted_tz
+    now_local = now.astimezone(effective_tz)
+    local_date = now_local.date()
     persisted = None
     try:
-        persisted = store.get_irrigation_state(item.crop, medium, moisture_method, local_date,
-                                              farm=farm, plot=plot)
+        persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
+                                              farm=farm, plot=plot, timezone=farm_tz)
     except Exception as exc:
         return {
             "evaluated": False,
@@ -572,12 +582,19 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["weather_provenance"] = weather_assessment.get("provenance")
         result["weather_provider_status"] = weather_assessment.get("provider_status") or weather_assessment.get("status")
         result["scope"] = {"farm": effective_farm, "plot": effective_plot}
+        effective_loc = weather_assessment.get("provenance", {}).get("effective_location") if isinstance(weather_assessment.get("provenance"), dict) else None
         result["weather_location"] = {
-            "latitude": item.weather_latitude,
-            "longitude": item.weather_longitude,
-            "region": item.weather_region,
+            # Effective location as resolved by the weather provider (P1-1),
+            # with the request-reported values kept alongside for transparency.
+            "latitude": (effective_loc or {}).get("latitude"),
+            "longitude": (effective_loc or {}).get("longitude"),
+            "region": (effective_loc or {}).get("region"),
             "farm": effective_farm,
             "plot": effective_plot,
+            "location_source": (weather_assessment.get("provenance") or {}).get("location_source"),
+            "request_latitude": item.weather_latitude,
+            "request_longitude": item.weather_longitude,
+            "request_region": item.weather_region,
         }
         # Honest provider status (not the score/not_scored flag used for the
         # ranking contract). Both signals are kept, clearly labeled.
@@ -666,12 +683,22 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     result["weather_provider_status"] = weather_resolved.get("status")
     result["weather_provenance"] = weather_resolved.get("provenance")
     result["scope"] = {"farm": _irrigation_farm, "plot": _irrigation_plot}
+    effective_loc = weather_resolved.get("effective_location")
+    prov_loc = (weather_resolved.get("provenance") or {}).get("effective_location")
+    if effective_loc is None and isinstance(prov_loc, dict):
+        effective_loc = prov_loc
     result["weather_location"] = {
-        "latitude": item.weather_latitude,
-        "longitude": item.weather_longitude,
-        "region": item.weather_region,
+        # Effective location as resolved by the weather provider (P1-1),
+        # with the request-reported values kept alongside for transparency.
+        "latitude": (effective_loc or {}).get("latitude"),
+        "longitude": (effective_loc or {}).get("longitude"),
+        "region": (effective_loc or {}).get("region"),
         "farm": _irrigation_farm,
         "plot": _irrigation_plot,
+        "location_source": (weather_resolved.get("provenance") or {}).get("location_source"),
+        "request_latitude": item.weather_latitude,
+        "request_longitude": item.weather_longitude,
+        "request_region": item.weather_region,
     }
 
     if item.environment == "open_field":

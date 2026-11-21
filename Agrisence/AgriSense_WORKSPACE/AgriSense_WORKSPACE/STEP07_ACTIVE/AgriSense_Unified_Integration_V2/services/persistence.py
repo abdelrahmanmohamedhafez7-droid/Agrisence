@@ -30,10 +30,24 @@ Confirmed-event ordering policy (M1-B, deterministic and safe):
         last_dose_time/last_dose_ml and cooldown state are never replaced with
         an older delivery. cycle_used_ml always accumulates confirmed delivered
         water so dose limits remain conservative.
-  * Local-day semantics: the local irrigation date is the event's own local
-    date at the event timestamp's own timezone offset. Trusted farm timezone
-    is not currently configured; callers must not use raw caller-supplied dates
-    as trusted truth (they are routing hints only).
+  * Trusted timezone policy (P0-1): the irrigation calendar day is derived
+    ONLY in a trusted, explicitly configured timezone. An incoming timestamp's
+    own offset is never used to redefine the farm's daily consumption day.
+      - The store is created with a trusted timezone: an IANA name
+        (e.g. "Africa/Cairo") or a datetime.timezone. When omitted, UTC
+        (Etc/UTC) is used — the canonical, offset-free default.
+      - A per-call `timezone=` argument (str IANA name or tzinfo) overrides the
+        store default for that call only. Deployments should pass the farm's
+        trusted timezone (from the trusted farm-location config) per scope.
+      - All day boundaries (rollover, daily accumulation, requested-date
+        comparison, the record path's local_day) are computed in the effective
+        trusted zone. Two events that are on the same trusted-zone day are the
+        same daily bucket no matter which offset each arrived with.
+      - Immutable event records are unaffected: timestamp_utc is still stored
+        as the exact UTC instant the event represents.
+
+The store never issues actuator commands or assumes that a recommended dose
+was delivered.
 """
 from __future__ import annotations
 
@@ -46,16 +60,69 @@ from threading import RLock
 from typing import Any
 
 
+_UTC = timezone.utc
+
+
 class PersistenceError(RuntimeError):
     pass
 
 
 class GreenhouseStore:
-    def __init__(self, db_path: str | Path):
+    def __init__(self, db_path: str | Path, timezone=None):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = RLock()
+        # Trusted timezone for all calendar-day boundaries (P0-1).
+        self._tz = self._resolve_timezone(timezone, "timezone")
         self._initialize()
+
+    # -- trusted timezone helpers -------------------------------------------
+    @staticmethod
+    def _resolve_timezone(value, field):
+        """Parse a trusted timezone specification (IANA name, tzinfo or None).
+
+        Anything unparseable raises ValueError — misconfiguration is never
+        silently substituted with a default. Timestamp-aware callers are the
+        only way to set the trusted zone; incoming timestamp offsets are not
+        trusted.
+        """
+        if value is None:
+            return timezone.utc
+        if isinstance(value, str):
+            name = value.strip()
+            if not name:
+                return timezone.utc
+            try:
+                from zoneinfo import ZoneInfo
+                return ZoneInfo(name)
+            except Exception as exc:
+                raise ValueError(f"{field} is not a resolvable IANA timezone {name!r}: {exc}") from exc
+        if isinstance(value, datetime) and value.utcoffset() is not None:
+            # A bare datetime is not a tz spec; guard against accidents.
+            raise ValueError(f"{field} must be a timezone name or tzinfo, not a datetime")
+        tzinfo = getattr(value, "utcoffset", None)
+        if callable(tzinfo):
+            try:
+                value.utcoffset(None)
+            except Exception as exc:
+                raise ValueError(f"{field} is not a valid tzinfo: {exc}") from exc
+            return value
+        raise ValueError(f"{field} must be an IANA timezone name or tzinfo")
+
+    @property
+    def trusted_tz(self):
+        """The store's trusted timezone (constructor-default, not incoming-call)."""
+        return self._tz
+
+    def _effective_tz(self, override=None):
+        if override is None:
+            return self._tz
+        return self._resolve_timezone(override, "timezone")
+
+    @staticmethod
+    def _local_day(ts: datetime, tz) -> str:
+        """The calendar day of an instant in the trusted zone, as an ISO date."""
+        return ts.astimezone(tz).date().isoformat()
 
     def _connect(self):
         conn = sqlite3.connect(str(self.db_path), timeout=10)
@@ -250,7 +317,18 @@ class GreenhouseStore:
         return clean
 
     def get_irrigation_state(self, crop: str, medium: str | None, method: str | None, local_date,
-                              farm: str | None = None, plot: str | None = None) -> dict[str, Any] | None:
+                              farm: str | None = None, plot: str | None = None,
+                              timezone=None) -> dict[str, Any] | None:
+        tz = self._effective_tz(timezone)
+        # A caller may pass a tz-aware datetime as `local_date`; it is converted
+        # to the trusted zone (P0-1). A plain `date` is already a trusted-zone
+        # calendar day and is used as-is.
+        if isinstance(local_date, datetime):
+            if local_date.tzinfo is None or local_date.utcoffset() is None:
+                raise ValueError("local_date must include timezone information when passed as a datetime")
+            local_date = local_date.astimezone(tz).date()
+        if local_date is not None and not hasattr(local_date, "isoformat"):
+            raise ValueError("local_date must be a date (or tz-aware datetime)")
         key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
         with self._lock, self._connect() as conn:
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
@@ -276,7 +354,7 @@ class GreenhouseStore:
                               farm: str | None = None, plot: str | None = None) -> dict[str, Any]:
         key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
         clean = self.validate_irrigation_state(state)
-        clean.setdefault("daily_date", datetime.now(timezone.utc).date().isoformat())
+        clean.setdefault("daily_date", self._local_day(datetime.now(timezone.utc), self._tz))
         payload = json.dumps(clean, ensure_ascii=False, allow_nan=False)
         now = datetime.now(timezone.utc).isoformat()
         with self._lock, self._connect() as conn:
@@ -289,26 +367,32 @@ class GreenhouseStore:
     def record_confirmed_irrigation(self, crop: str, medium: str | None, method: str | None,
                                     event_id: str, timestamp: Any, delivered_ml: float,
                                     moisture_vwc_pct: float | None = None,
-                                    farm: str | None = None, plot: str | None = None) -> dict[str, Any]:
+                                    farm: str | None = None, plot: str | None = None,
+                                    timezone=None) -> dict[str, Any]:
         """Record a confirmed physical delivery.
 
         M1-B policy (see module docstring): immutable events, deterministic
         ordering, no rollback of authoritative state. Returns the authoritative
         state with non-stored marker keys (``event_recorded``/``duplicate``)
         added; the stored payload never holds markers.
+
+        P0-1 policy (see module docstring): the calendar day used for rollover
+        and daily accumulation is derived in the effective trusted timezone,
+        never from the incoming timestamp's own offset.
         """
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id is required for idempotent irrigation recording")
         ts = self._aware_timestamp(timestamp, "timestamp")
-        if ts.astimezone(timezone.utc) > datetime.now(timezone.utc) + timedelta(seconds=60):
+        if ts.astimezone(_UTC) > datetime.now(_UTC) + timedelta(seconds=60):
             raise ValueError("confirmed irrigation timestamp cannot be in the future")
         if isinstance(delivered_ml, bool) or not isinstance(delivered_ml, (int, float)) or not math.isfinite(float(delivered_ml)) or delivered_ml <= 0:
             raise ValueError("delivered_ml must be finite and positive")
         if moisture_vwc_pct is not None and (isinstance(moisture_vwc_pct, bool) or not isinstance(moisture_vwc_pct, (int, float)) or not math.isfinite(float(moisture_vwc_pct)) or not 0 <= moisture_vwc_pct <= 100):
             raise ValueError("moisture_vwc_pct must be between 0 and 100")
+        tz = self._effective_tz(timezone)
         key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
-        local_day = ts.date().isoformat()
-        event_utc_iso = ts.astimezone(timezone.utc).isoformat()
+        local_day = self._local_day(ts, tz)
+        event_utc_iso = ts.astimezone(_UTC).isoformat()
         moisture = None if moisture_vwc_pct is None else float(moisture_vwc_pct)
         with self._lock, self._connect() as conn:
             # Serialize read-modify-write so concurrent API workers cannot count
@@ -326,8 +410,8 @@ class GreenhouseStore:
                         "use a distinct event_id for this scope" % event_id
                     )
                 stored_payload = json.loads(event_row["payload"] or "{}")
-                stored_ts = self._aware_timestamp(event_row["timestamp_utc"], "stored event timestamp").astimezone(timezone.utc)
-                incoming_ts = ts.astimezone(timezone.utc)
+                stored_ts = self._aware_timestamp(event_row["timestamp_utc"], "stored event timestamp").astimezone(_UTC)
+                incoming_ts = ts.astimezone(_UTC)
                 identical = (
                     stored_ts == incoming_ts
                     and float(stored_payload.get("delivered_ml", 0)) == float(delivered_ml)
@@ -352,10 +436,10 @@ class GreenhouseStore:
             if state_last_dose_iso is not None:
                 try:
                     state_last_dose = self._aware_timestamp(state_last_dose_iso, "state.last_dose_time")
-                    state_last_dose = state_last_dose.astimezone(timezone.utc)
+                    state_last_dose = state_last_dose.astimezone(_UTC)
                 except ValueError:
                     state_last_dose = None
-            incoming_ts = ts.astimezone(timezone.utc)
+            incoming_ts = ts.astimezone(_UTC)
             out_of_order = state_last_dose is not None and incoming_ts <= state_last_dose
             newer_than_current = state_last_dose is None or incoming_ts > state_last_dose
 
@@ -389,7 +473,7 @@ class GreenhouseStore:
             payload = json.dumps(clean, ensure_ascii=False, allow_nan=False)
             conn.execute("""INSERT INTO irrigation_states(state_key,crop,medium,method,payload,updated_at)
                 VALUES(?,?,?,?,?,?) ON CONFLICT(state_key) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at""",
-                (key, crop, medium or "", method or "", payload, datetime.now(timezone.utc).isoformat()))
+                (key, crop, medium or "", method or "", payload, datetime.now(_UTC).isoformat()))
             event_payload = {"delivered_ml": float(delivered_ml)}
             if moisture is not None:
                 event_payload["moisture_vwc_pct"] = moisture
