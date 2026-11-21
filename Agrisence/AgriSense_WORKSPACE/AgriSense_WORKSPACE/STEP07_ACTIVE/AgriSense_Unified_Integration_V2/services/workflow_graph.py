@@ -15,12 +15,13 @@ ENVIRONMENTS=('open_field','greenhouse')
 KNOWN={'rule1','rule2','weather_context','greenhouse_observations',
        'climate_model','rule3','rule4','disease_model','rule5'}
 
-# No pre-planting hardware control. Greenhouse climate model and rules only on
-# existing crops with six valid readings. Disease model must precede Rule 5.
+# Rule 2 requires Rule 1. Rule 3 requires the climate model (six cadenced readings).
+# Rule 4 is INDEPENDENT: it runs on its own irrigation inputs (moisture, tank level,
+# dose config and state supplied by the caller) and never requires the climate
+# model or Rule 3. Disease model must precede Rule 5.
 MANDATORY_EDGES={
     'rule2':{'rule1'},
     'rule3':{'climate_model'},
-    'rule4':{'rule3'},
     'rule5':{'disease_model'},
 }
 
@@ -59,8 +60,8 @@ def validate_graph(graph:dict) -> dict:
                 raise WorkflowGraphError(f'Monitoring requires optional disease branch: {key}')
             if env=='open_field' and any(n in seq for n in ('climate_model','rule3','rule4','greenhouse_observations')):
                 raise WorkflowGraphError('Open field cannot invoke greenhouse control')
-            if env=='greenhouse' and not {'climate_model','rule3','rule4'}<=set(seq):
-                raise WorkflowGraphError('Greenhouse monitoring must declare optional climate and Rule 3/4 branches')
+            if env=='greenhouse' and not {'climate_model','rule3'}<=set(seq):
+                raise WorkflowGraphError('Greenhouse monitoring must declare the climate-model/Rule 3 branch; Rule 4 is an optional independent branch')
         for node in seq:
             needed=MANDATORY_EDGES.get(node,set())
             for before in needed:

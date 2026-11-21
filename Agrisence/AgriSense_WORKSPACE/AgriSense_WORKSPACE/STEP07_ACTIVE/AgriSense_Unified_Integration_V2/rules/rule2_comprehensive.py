@@ -179,14 +179,35 @@ def _extract_weather_temperature(weather: dict | None) -> tuple[float | None, st
 
 
 def _weather_criterion(weather: dict | None, weather_spec: dict | None):
+    """Evaluate a crop-specific weather-temperature band.
+
+    A weather dict is only evaluated when it is a *fresh* resolved reading
+    (i.e. it carries status='fresh') or a legacy numeric payload. Stale,
+    invalid, missing and provider-failure weather is never scored.
+    """
     if not isinstance(weather_spec, dict):
         return None
     temp_spec = weather_spec.get("temperature_c")
     if not isinstance(temp_spec, dict):
         return {"status": "insufficient_data", "reason": "profile_requirement_missing", "profile_status": "unspecified"}
-    value, source_key = _extract_weather_temperature(weather)
+    resolved = weather if isinstance(weather, dict) else None
+    resolved_status = resolved.get("status") if isinstance(resolved, dict) else None
+    if resolved_status is not None and resolved_status != "fresh":
+        reason = {
+            "provider_failure": "weather_provider_unavailable",
+            "stale": "weather_timestamp_stale",
+            "missing": "weather_temperature_missing",
+            "invalid": "weather_temperature_invalid",
+        }.get(resolved_status, "weather_not_usable")
+        return {"status": "insufficient_data", "reason": reason,
+                "weather_provenance": resolved.get("provenance"),
+                "profile_status": "unspecified"}
+    value, source_key = _extract_weather_temperature(resolved)
     if value is None:
         return {"status": "insufficient_data", "reason": "weather_temperature_missing", "profile_status": "unspecified"}
+    if not -50 <= value <= 65:
+        return {"status": "insufficient_data", "reason": "weather_temperature_invalid",
+                "profile_status": "unspecified"}
     optimal = temp_spec.get("optimal"); stress_min = temp_spec.get("stress_min"); stress_max = temp_spec.get("stress_max")
     opt_lo = float(optimal[0]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
     opt_hi = float(optimal[1]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
@@ -419,7 +440,9 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
     if environment == "greenhouse":
         limitations.append("External weather is advisory for greenhouse crops; internal sensor readings remain authoritative.")
 
+    weather_provenance = (weather or {}).get("provenance") if isinstance(weather, dict) else None
     return {**base,
+            "weather_provenance": weather_provenance,
             "status": status,
             "eligible": True,
             "score": score_complete,
@@ -429,7 +452,7 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
             "coverage_pct": coverage,
             "coverage": {"applicable": len(applicable), "evaluated": len(evaluated), "missing": missing, "excluded": []},
             "criteria": criteria,
-            "weather_scored": environment == "open_field" and weather_criterion is not None,
+            "weather_scored": environment == "open_field" and weather_criterion is not None and weather_criterion.get("status") in SCORE_BY_STATUS,
             "limitations": limitations,
             "key_reasons": key_reasons,
             "reason": key_reasons[0] if key_reasons else None,
@@ -504,11 +527,13 @@ def evaluate_crops(profile_data: dict, *, environment: str, soil_result: dict,
     mode = "target_crop_assessment" if target_crop else "crop_discovery"
     weather_scored = environment == "open_field" and weather is not None and any(
         a.get("weather_scored") for a in assessments)
+    weather_provenance = (weather or {}).get("provenance") if isinstance(weather, dict) else None
     return {"rule": "rule2_crop_suitability", "mode": mode, "environment": environment,
             "target_crop": target_crop, "status": overall_status,
             "ranked_crops": assessments, "excluded": excluded,
             "actual_crop_recommendations": actual_recommendations,
             "weather_scored": weather_scored,
+            "weather_provenance": weather_provenance,
             "scoring_policy": {
                 "basis": "coverage-adjusted weighted mean over applicable criteria (0..100); not a probability of success",
                 "weights": (OPEN_FIELD_WEIGHTS if environment == "open_field" else GREENHOUSE_WEIGHTS),

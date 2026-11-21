@@ -156,7 +156,8 @@ def test_forbidden_cross_branch_inputs_return_422(case_payload):
     ('open_field:plant_selected_crop','greenhouse_observations','insert'),
     ('open_field:monitor_existing_crop','weather_context','remove'),
     ('greenhouse:recommend_crop','greenhouse_observations','remove'),
-    ('greenhouse:monitor_existing_crop','rule4','before_rule3'),
+    ('greenhouse:monitor_existing_crop','rule3','before_climate_model'),
+    ('greenhouse:monitor_existing_crop','rule5','before_disease_model'),
 ])
 def test_workflow_graph_rejects_cross_environment_or_dependency_break(mutation):
     key,node,action=mutation
@@ -164,8 +165,25 @@ def test_workflow_graph_rejects_cross_environment_or_dependency_break(mutation):
     seq=graph['plans'][key]['sequence']
     if action=='insert':seq.insert(0,node)
     elif action=='remove':seq.remove(node)
-    else:seq.remove(node);seq.insert(seq.index('rule3'),node)
+    elif action=='before_climate_model':seq.remove(node);seq.insert(seq.index('climate_model'),node)
+    elif action=='before_disease_model':seq.remove(node);seq.insert(seq.index('disease_model'),node)
     with pytest.raises(WorkflowGraphError):validate_graph(graph)
+
+
+def test_workflow_graph_allows_rule4_independent_of_rule3_and_absent():
+    # Rule 4 is an independent branch: it may precede rule3, follow it, or be
+    # omitted entirely when its own inputs are not supplied.
+    key='greenhouse:monitor_existing_crop'
+    for action in ('before_rule3','absent','after_rule3'):
+        graph=copy.deepcopy(load_graph())
+        seq=graph['plans'][key]['sequence']
+        seq.remove('rule4')
+        if action=='before_rule3':
+            seq.insert(seq.index('rule3'),'rule4')
+        elif action=='after_rule3':
+            seq.insert(seq.index('rule3')+1,'rule4')
+        # action=='absent': leave it out
+        validate_graph(graph)
 
 @pytest.mark.parametrize('crop',['tomato','cucumber'])
 def test_climate_context_cannot_change_crop(crop,monkeypatch):

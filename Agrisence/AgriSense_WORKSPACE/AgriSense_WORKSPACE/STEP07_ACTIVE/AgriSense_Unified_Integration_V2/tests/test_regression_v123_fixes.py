@@ -91,8 +91,9 @@ def test_preplanting_weather_is_scored_for_open_field_with_crop_specific_criteri
                                   "weather": {"temperature": 38, "rainfall": 0},
                                   "soil": {"measurements": {"ph": 6.0}}})
     weather = result["context"]["weather_assessment"]
-    assert weather["status"] == "evaluated_open_field"
+    assert weather["status"] == "scored"
     assert weather["received"] is True
+    assert weather["scored"] is True
     assert result["weather_scored"] is True
     assert result["results"]["rule3"]["evaluated"] is False
     assert result["results"]["rule4"]["evaluated"] is False

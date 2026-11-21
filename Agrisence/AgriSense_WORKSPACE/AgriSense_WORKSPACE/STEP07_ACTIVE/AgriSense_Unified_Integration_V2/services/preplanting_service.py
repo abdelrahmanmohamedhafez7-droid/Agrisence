@@ -2,6 +2,8 @@
 from __future__ import annotations
 from pathlib import Path
 from services.core_component_registry import invoke
+from services.weather_provider import resolve_weather, WeatherProviderError
+from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 
 def analyze_soil(*args, **kwargs):
     return invoke("rule1", *args, **kwargs)
@@ -10,7 +12,6 @@ def evaluate_crops(*args, **kwargs):
     return invoke("rule2", *args, **kwargs)
 from rules.profile_validator import validate_profile_file
 from rules.backend_adapter import _load_profile_data
-from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 
 
 def _validate_greenhouse_selectors(observations: dict, profile_data: dict,
@@ -49,6 +50,15 @@ def _validate_greenhouse_selectors(observations: dict, profile_data: dict,
 
 
 def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) -> dict:
+    """Evaluate the pre-planting workflow.
+
+    Weather resolution: an explicitly injected `weather` object wins (with
+    provenance); otherwise a caller-configured provider (e.g. the explicit
+    fixture provider) is consulted. Provider failure is never fabricated.
+    Stale, invalid, missing or failed weather is reported honestly and is
+    never scored. With neither an injected payload nor a configured source,
+    weather is reported as unavailable (nothing is silently substituted).
+    """
     environment = payload.get("environment")
     if environment not in {"open_field", "greenhouse"}:
         raise ValueError("environment must be 'open_field' or 'greenhouse'")
@@ -82,6 +92,20 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
             enabled_media.update(env_profile.get("allowed_media", []))
         if medium not in enabled_media:
             raise ValueError(f"Unknown or unsupported growing_medium '{medium}' for {environment}; accepted values: {sorted(enabled_media)}")
+    # --- external weather resolution (never fabricated) ---
+    weather_requested = payload.get("weather")
+    weather_source = payload.get("weather_source")
+    weather_region = payload.get("weather_region")
+    weather_resolved = resolve_weather(
+        weather_requested if isinstance(weather_requested, dict) else None,
+        source=weather_source,
+        region=weather_region,
+    )
+    # Open-field rule2 receives the resolved weather evidence. If it is
+    # unusable (missing/stale/invalid/failed), it is passed so the rule reports
+    # an honest insufficient-data criterion rather than a clean pass.
+    weather_payload_for_rule2 = weather_resolved if environment == "open_field" else None
+
     observations = payload.get("greenhouse_observations")
     if environment == "greenhouse" and observations is not None:
         if not isinstance(observations, dict):
@@ -91,12 +115,11 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
             raise ValueError(f"Unknown greenhouse observation fields: {sorted(unknown)}")
         validate_observation_payload(observations)
         _validate_greenhouse_selectors(observations, profile_data, payload.get("target_crop"))
-    observations = payload.get("greenhouse_observations")
     rule2 = evaluate_crops(profile_data, environment=environment, soil_result=soil_result,
                            target_crop=payload.get("target_crop"),
                            measurement_methods=payload.get("measurement_methods"),
                            environmental_observations=observations if environment == "greenhouse" else None,
-                           weather=payload.get("weather") if environment == "open_field" else None,
+                           weather=weather_payload_for_rule2 if environment == "open_field" else None,
                            stage=payload.get("stage") or (observations.get("stage") if isinstance(observations, dict) else None),
                            period=payload.get("period") or (observations.get("period") if isinstance(observations, dict) else None))
     actual_crop_recommendations = rule2.get("actual_crop_recommendations", [])
@@ -120,12 +143,29 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                     "greenhouse_observations": payload.get("greenhouse_observations") if environment == "greenhouse" else None,
                     "observation_policy": "Only greenhouse observations with explicit crop profile requirements are scored. External weather temperature is scored against crop-specific optimal/stress bands (open field); greenhouse internal readings remain authoritative.",
                     "weather_assessment": {
-                        "status": "evaluated_open_field" if environment == "open_field" else "advisory_greenhouse_not_internal",
-                        "received": payload.get("weather") is not None,
-                        "scored": environment == "open_field" and payload.get("weather") is not None,
-                        "reason": "Open-field weather temperature is evaluated against crop-specific optimal/stress bands. Greenhouse internal readings remain authoritative for the internal environment; external weather is advisory."}},
+                        "status": ("scored" if rule2.get("weather_scored") else "not_scored") if environment == "open_field" else "advisory_greenhouse_not_internal",
+                        "received": weather_resolved.get("status") != "missing",
+                        "scored": bool(rule2.get("weather_scored")) if environment == "open_field" else False,
+                        "source": weather_resolved.get("source"),
+                        "provider": weather_resolved.get("provider"),
+                        "read": weather_resolved.get("air_temperature_c"),
+                        "unit": weather_resolved.get("unit", "°C"),
+                        "fetched_at": weather_resolved.get("fetched_at"),
+                        "freshness_seconds": weather_resolved.get("freshness_s"),
+                        "fresh": weather_resolved.get("status") == "fresh",
+                        "reason": weather_resolved.get("reason") or (
+                            "Open-field weather temperature was evaluated against crop-specific optimal/stress bands."
+                            if environment == "open_field" and rule2.get("weather_scored") else
+                            ("Insufficient weather evidence; weather is unscored for this assessment."
+                             if environment == "open_field" else
+                             "External weather is advisory for greenhouse crops; internal readings remain authoritative.")),
+                        "provenance": weather_resolved.get("provenance"),
+                    },
+                },
         "actual_crop_recommendations": actual_crop_recommendations,
-        "weather_scored": environment == "open_field" and payload.get("weather") is not None,
+        "weather_scored": bool(rule2.get("weather_scored")),
+        "weather_provenance": rule2.get("weather_provenance"),
+        "weather_provider_status": weather_resolved.get("status"),
         "profile_validation": validation,
         "safety": {"ml_inference_performed": False, "pump_command_sent": False,
                    "actuator_execution_performed": False,

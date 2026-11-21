@@ -1,12 +1,21 @@
 # GATE05 OWNER REVIEW — INDEX OF EVIDENCE
 
-Date: 2026-11-20 · branch `arena/38ada4cb-agrisence` · HEAD `42678cf`
+Date: 2026-11-21 · branch `arena/38ada4cb-agrisence` · base HEAD `80420f6` · **correction set in working tree (uncommitted)**
 
 ## Final test evidence
 
 - Command: `/home/user/Agrisence/.venv/bin/python -m pytest tests tests_disease -q`
-- Result: **394 passed, 1 warning in 8.84s**
-- Test count breakdown: `tests/` = 308, `tests_disease/` = 86, total = 394
+- Result: **396 passed, 1 warning in 8.54s** (raw log: `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/raw_pytest_linux_396_passed.txt`)
+- Test count breakdown (correction-set tree): `tests/` = 310, `tests_disease/` = 86, total = 396 passed (2 new graph-independence tests added this session on top of the 394 pre-existing)
+- Linux evidence is NOT interchangeable with the Windows acceptance run (see `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/OWNER_STEPS_NOT_VERIFIED.md`)
+
+## Technical-review correction set (this session)
+
+- New: `services/weather_provider.py` + `config/weather_fixtures.json`
+- Changed: `services/preplanting_service.py`, `rules/rule2_comprehensive.py`, `services/workflow_graph.py`, `config/workflow_graph.json`, `api/unified_workflow.py`, `tests/test_unified_workflow_phase3.py`, `tests/test_regression_v123_fixes.py`
+- Before/after API evidence: `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/BEFORE_AFTER_API_EVIDENCE.json`
+- Not verified (owner steps): `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/OWNER_STEPS_NOT_VERIFIED.md`
+- Review notes: `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/README.md`
 
 ## Profile / catalog evidence
 
@@ -37,7 +46,7 @@ config/outdoor_weather_screening.json f8af4bf8...  (2026-11-20)
 ## Review checklist — owner must verify
 
 - [ ] Gate05 explicitly NOT approved; no Gate06/07 started.
-- [ ] All 394 tests pass on a clean machine (expected `ln -s`-free).
+- [ ] All tests pass on the owner's clean machine (Linux count 396; Windows run NOT VERIFIED — see owner steps).
 - [ ] Profile files have `provisional_unverified` status on every threshold.
 - [ ] `weather_scored` semantics documented and honestly reflected in UI.
 - [ ] Rule 2 builtin rollback is functional and tests the rebuilt plugin.

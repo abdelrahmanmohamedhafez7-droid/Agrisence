@@ -57,7 +57,7 @@
         "rule5"
       ],
       "execution_policy": "optional_nodes_run_only_with_data",
-      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings. Rule 3 and climate inference do not gate Rule 4; Rule 4 runs independently when its own irrigation inputs are supplied."
     }
   }
 }
