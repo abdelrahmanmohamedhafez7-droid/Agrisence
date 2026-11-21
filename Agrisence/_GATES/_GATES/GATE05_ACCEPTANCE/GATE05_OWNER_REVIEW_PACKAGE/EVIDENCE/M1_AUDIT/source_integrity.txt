@@ -1,0 +1,17 @@
+# Source-integrity report at final HEAD
+# Captured: 2026-11-21T12:24:41.221733+00:00
+# Head SHA: d517ecb6efc2f1b3b4b94eb132433493fb23e648
+
+legacy_builtin.path: rules/rule2_crop_suitability.py
+legacy_builtin.sha256: 2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2
+legacy_builtin.pinned_sha256: 2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2
+legacy_builtin.matches_pinned_trusted_artifact: True
+legacy_builtin.signature_has_weather_kwarg: False
+
+active_comprehensive_path.path: rules/rule2_comprehensive.py
+active_comprehensive_path.sha256: a319c2efebee9c42ec172fc7b40ae76f6dc59d3df09f0d559c688793f774fe0b
+active_comprehensive_path.registry_selected_rule2: rule2_comprehensive_v2
+active_comprehensive_path.registry_selected_type: reviewed_rule_plugin_v1
+
+Note: the legacy builtin is byte-identical to the pinned trusted artifact and is NOT
+active; the registry-selected path is the reviewed comprehensive plugin.

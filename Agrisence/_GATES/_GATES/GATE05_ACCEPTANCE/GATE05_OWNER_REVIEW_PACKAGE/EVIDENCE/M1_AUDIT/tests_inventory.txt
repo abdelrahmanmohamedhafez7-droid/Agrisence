@@ -1,0 +1,63 @@
+# Test collection inventory (pytest --collect-only -q)
+# Captured: 2026-11-21T12:24:41.221537+00:00
+# Head SHA: d517ecb6efc2f1b3b4b94eb132433493fb23e648
+# Total collected: 626
+
+Per-file counts (most tests first):
+    47  tests/test_p1_regression_weather_rule4_simulation.py
+    33  tests/test_p0_cross_endpoint_integration.py
+    32  tests/test_unified_workflow_phase3.py
+    27  tests_disease/test_integration_contracts.py
+    25  tests/test_regression_v123_fixes.py
+    24  tests/test_unified_disease_phase4.py
+    24  tests_disease/test_rule5_evidence_v1_4.py
+    23  tests/test_patch_greenhouse_validation.py
+    22  tests/test_physical_boundaries.py
+    20  tests/test_unified_workflow_v2.py
+    19  tests/test_m1_weather_eligibility.py
+    17  tests/test_m1_irrigation_ordering.py
+    15  tests/test_p0_1_trusted_timezone.py
+    15  tests/test_sensor_modularity.py
+    14  tests/test_m1_scope_contract.py
+    13  tests/test_p0_weather_provider.py
+    13  tests_disease/test_component_lifecycle_v1_5.py
+    11  tests/test_patch_iot_base.py
+    11  tests/test_unified_release_phase5.py
+    10  tests/test_outdoor_weather_screening_unified.py
+    10  tests/test_p0_2_location_precedence.py
+    10  tests/test_p1_1_provisional_weather.py
+    10  tests/test_p1_1_weather.py
+    10  tests_disease/test_model_lifecycle_v1_3.py
+     9  tests/test_legacy_rule_scenarios.py
+     9  tests/test_m1_six_journey_config.py
+     8  tests/test_api_smoke.py
+     8  tests/test_artifact_contract.py
+     8  tests/test_core_lifecycle_unified.py
+     8  tests/test_light_conversion.py
+     8  tests/test_p1_2_rule2_paths.py
+     8  tests/test_patch_rule3_device_safety.py
+     8  tests/test_rule1_rule2_preplanting.py
+     8  tests/test_six_journey_contracts.py
+     6  tests/test_p0_2_trusted_adapter.py
+     6  tests/test_p0_c_scope_identity.py
+     6  tests/test_persistence.py
+     6  tests_disease/test_guidance_overlay_v1_2.py
+     6  tests_disease/test_validation_tools.py
+     5  tests/test_cucumber_prediction_pipeline.py
+     5  tests/test_irrigation_limits.py
+     5  tests/test_p0_rule2_explicit_missing_air_criteria.py
+     5  tests/test_unified_api_phase2.py
+     4  tests/test_patch_buffer_response.py
+     4  tests/test_unified_dependency_guard.py
+     3  tests/test_api_crop_routing.py
+     3  tests/test_api_persistence.py
+     3  tests/test_dynamic_profile_reload.py
+     3  tests/test_model_adapter_registry.py
+     3  tests/test_model_input_validation.py
+     3  tests/test_profile_production_gate.py
+     3  tests/test_system_orchestrator.py
+     3  tests/test_unified_profile_gate_phase5.py
+     2  tests/test_crop_model_router.py
+     2  tests/test_dynamic_registry_crud.py
+     2  tests/test_guidance_audit_phase5.py
+     1  tests/test_api_controller_routing.py

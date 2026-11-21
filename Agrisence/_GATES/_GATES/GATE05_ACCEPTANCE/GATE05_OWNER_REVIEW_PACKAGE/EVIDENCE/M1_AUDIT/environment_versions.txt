@@ -1,0 +1,12 @@
+# Environment / dependency versions at final HEAD
+# Captured: 2026-11-21T12:24:41.221675+00:00
+# Head SHA: d517ecb6efc2f1b3b4b94eb132433493fb23e648
+
+python: 3.11.2
+platform: Linux-6.1.158+-x86_64-with-glibc2.36
+pytest: 9.2.0
+fastapi: 0.165.0
+pydantic: 2.14.4
+starlette: 1.10.0
+sqlite3: 3.40.1
+network: offline (fixture/injected weather only; no live calls)

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "captured_at": "2026-11-21T11:57:50.282259+00:00",
+  "captured_at": "2026-11-21T12:24:53.337739+00:00",
   "environment": "linux_test_sandbox_offline",
   "matrix": [
     {
@@ -59,49 +59,56 @@
     },
     {
       "id": "M1-F",
-      "title": "Regression coverage + full-suite verification (610 passed)",
+      "title": "Regression coverage + full-suite verification (626 passed)",
       "status": "verified",
       "tests": [
-        "tests/test_p0_rule2_explicit_missing_air_criteria.py"
+        "tests/test_p1_1_provisional_weather.py",
+        "tests/test_p0_2_trusted_adapter.py",
+        "tests/test_m1_weather_eligibility.py"
       ],
       "evidence_keys": []
     },
     {
       "id": "P0-1",
-      "title": "Trusted per-farm timezone for all calendar-day boundaries",
+      "title": "Trusted per-farm timezone for all calendar-day boundaries; read-only GET; future-dated selector rejected",
       "status": "verified",
       "tests": [
+        "tests/test_p0_2_trusted_adapter.py",
         "tests/test_p0_1_trusted_timezone.py"
       ],
       "evidence_keys": [
         "p0_1_cairo_day_boundary",
-        "p1_1_effective_location_reported",
         "p0_1_store_default_utc_contrast",
-        "p0_1_trusted_farm_conflict_reported"
+        "p0_1_trusted_farm_conflict_reported",
+        "p0_1_future_selector_rejected"
       ]
     },
     {
       "id": "P0-2",
-      "title": "Invalid explicit location never silently falls back; config precedence honest",
+      "title": "Invalid explicit location never silently falls back; config precedence honest; untrusted state replacement closed",
       "status": "verified",
       "tests": [
-        "tests/test_p0_2_location_precedence.py"
+        "tests/test_p0_2_location_precedence.py",
+        "tests/test_p0_2_trusted_adapter.py"
       ],
       "evidence_keys": [
-        "p0_2_invalid_coordinates_never_fall_back"
+        "p0_2_invalid_coordinates_never_fall_back",
+        "p0_2_trusted_adapter_boundary"
       ]
     },
     {
       "id": "P1-1",
-      "title": "Fixtures/units validated; effective location reported in weather_location & provenance",
+      "title": "Fixtures/units validated; effective location reported; provisional legacy weather kept separate from verified scoring",
       "status": "verified",
       "tests": [
-        "tests/test_p1_1_weather.py"
+        "tests/test_p1_1_weather.py",
+        "tests/test_p1_1_provisional_weather.py"
       ],
       "evidence_keys": [
         "p1_1_fixture_path_injected",
         "p1_1_effective_location_reported",
-        "p1_1_wind_m_s_converted_to_kmh"
+        "p1_1_wind_m_s_converted_to_kmh",
+        "p1_1_provisional_vs_verified_split"
       ]
     },
     {
@@ -125,5 +132,5 @@
       ]
     }
   ],
-  "head_sha_pinned": "6d6fd883a75d924f55d0be40d28e5fac9a70deed"
+  "head_sha_pinned": "d517ecb6efc2f1b3b4b94eb132433493fb23e648"
 }
