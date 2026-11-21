@@ -12,12 +12,28 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from datetime import datetime, timezone
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime.now(timezone.utc)
 
+# Record the exact implementation commit the evidence was captured against.
+# The build/runner executes in the evidence commit: HEAD~1 is the implementation
+# commit (a single parent). When no parent exists, the SHA is reported honestly
+# as "unknown" rather than raised to a bogus value.
+try:
+    EVIDENCE_SHA = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    IMPLEMENTATION_SHA = subprocess.check_output(
+        ["git", "rev-parse", "HEAD~1"], cwd=ROOT, text=True).strip()
+except Exception:
+    IMPLEMENTATION_SHA = "unknown"
+    EVIDENCE_SHA = "unknown"
+
 EVIDENCE = {
     "generated_at": NOW.isoformat(),
+    "implementation_sha": IMPLEMENTATION_SHA,
+    "evidence_commit": EVIDENCE_SHA,
     "source": "M2 Fix 2 closeout runner — static evidence + behavior confirmation from current code/tests",
     "implementation_status": "implemented (open-field RH exposure flag; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",
     "groups": [
