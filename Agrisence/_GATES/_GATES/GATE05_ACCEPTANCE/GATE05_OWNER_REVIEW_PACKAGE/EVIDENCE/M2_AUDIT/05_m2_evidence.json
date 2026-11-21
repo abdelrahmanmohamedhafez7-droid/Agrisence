@@ -1,0 +1,163 @@
+{
+  "captured_at": "2026-11-21T13:56:13.552329+00:00",
+  "head_sha_pinned": "b4c691494e03771d5f0ea8a102638d2810a91784",
+  "environment_versions": {
+    "captured_at": "2026-11-21T13:56:13.552329+00:00",
+    "head_sha": "b4c691494e03771d5f0ea8a102638d2810a91784",
+    "python": "3.11.2",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "pytest": "9.2.0",
+    "network": "offline (fixture/injected weather only)"
+  },
+  "source_integrity": {
+    "captured_at": "2026-11-21T13:56:13.552329+00:00",
+    "head_sha": "b4c691494e03771d5f0ea8a102638d2810a91784",
+    "pinned_artifacts_unchanged": {
+      "rules/rule1_soil_analysis.py": {
+        "sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+        "pinned_sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+        "matches_pinned_trusted_artifact": true
+      },
+      "rules/rule2_crop_suitability.py": {
+        "sha256": "2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2",
+        "pinned_sha256": "2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2",
+        "matches_pinned_trusted_artifact": true
+      },
+      "components/team_rule2/rule2_comprehensive_v2/rule2_comprehensive_v2.py": {
+        "sha256": "480bc46553027a2132060a4d692b2cd1b4fbd1f01dd778e3b6a96a18e2cea07e",
+        "pinned_sha256": "480bc46553027a2132060a4d692b2cd1b4fbd1f01dd778e3b6a96a18e2cea07e",
+        "matches_pinned_trusted_artifact": true
+      },
+      "config/core_component_registry.json": {
+        "sha256": "ccd4e932513f902affce3eba40a6880fa7beceaca2ab6855dbe5fc7f9333cbdc",
+        "note": "unchanged; active rule1=team_v1_2_4, rule2=rule2_comprehensive_v2"
+      }
+    },
+    "changed_files": {
+      "rules/rule2_comprehensive.py": {
+        "sha256": "2de9d3d955a2f96f2806a4d0e2da6be3df8e2a0605c92bc1a2dfeeeff67c732d",
+        "note": "shared unpinned module code; imported by active rule2 plugin (plugin file unchanged)"
+      },
+      "services/preplanting_service.py": {
+        "sha256": "5e7574000386d8f6e5078c35beee030f1588b61af0ea287d7118dea7a7461a13",
+        "note": "service-level completeness + season/region block"
+      },
+      "config/profiles_dynamic_draft.json": {
+        "sha256": "f78b7f3d5520492f1c1cdc83804d060d38ee23084d516d3e3e6d9ecdb7dca241",
+        "note": "M2-B researched profile data (schema 2.1.0)"
+      }
+    }
+  },
+  "profile_validation": {
+    "valid": true,
+    "production_ready": false,
+    "errors": [],
+    "warning_count": 51,
+    "summary": {
+      "crop_count": 20,
+      "reference_count": 30,
+      "irrigation_threshold_count": 1,
+      "error_count": 0,
+      "warning_count": 51
+    }
+  },
+  "counterfactuals": {
+    "fresh_weather_piecewise_ladder_tomato": {
+      "5.0": {
+        "status": "needs_adjustment",
+        "criterion_score": 0.0,
+        "score_basis": "piecewise_linear_declared_band",
+        "final_index": 80.0,
+        "score": 80.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "score_anchors": {
+          "opt_lo": 20.0,
+          "opt_hi": 28.0,
+          "stress_min": 10.0,
+          "stress_max": 35.0
+        }
+      },
+      "15.0": {
+        "status": "needs_adjustment",
+        "criterion_score": 0.5,
+        "score_basis": "piecewise_linear_declared_band",
+        "final_index": 90.0,
+        "score": 90.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "score_anchors": {
+          "opt_lo": 20.0,
+          "opt_hi": 28.0,
+          "stress_min": 10.0,
+          "stress_max": 35.0
+        }
+      },
+      "25.0": {
+        "status": "suitable_per_available",
+        "criterion_score": 1.0,
+        "score_basis": "piecewise_linear_declared_band",
+        "final_index": 100.0,
+        "score": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "score_anchors": {
+          "opt_lo": 20.0,
+          "opt_hi": 28.0,
+          "stress_min": 10.0,
+          "stress_max": 35.0
+        }
+      },
+      "36.0": {
+        "status": "needs_adjustment",
+        "criterion_score": 0.0,
+        "score_basis": "piecewise_linear_declared_band",
+        "final_index": 80.0,
+        "score": 80.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "score_anchors": {
+          "opt_lo": 20.0,
+          "opt_hi": 28.0,
+          "stress_min": 10.0,
+          "stress_max": 35.0
+        }
+      }
+    },
+    "legacy_provisional_weather_excluded": {
+      "criterion_status": "suitable_per_available",
+      "criterion_score": null,
+      "score_basis": "advisory_excluded_from_authoritative_score",
+      "provisional": true,
+      "weather_scored": false,
+      "weather_provisional": true
+    },
+    "archived_legacy_excluded": {
+      "wheat": {
+        "ranked": 0,
+        "excluded": [
+          "crop_disabled"
+        ]
+      },
+      "maize": {
+        "ranked": 0,
+        "excluded": [
+          "crop_disabled"
+        ]
+      }
+    },
+    "garlic_out_of_season_out_of_region": {
+      "season_status": "out_of_preferred_season",
+      "region_status": "region_unsupported",
+      "advisories": [
+        "Season advisory: current month 6 is outside the declared preferred months for this crop ([10, 11, 12]); treat suitability as advisory, not a planting clearance.",
+        "Region advisory: farm region 'sinai' is not in the crop's declared supported regions (['nile_delta', 'upper_egypt', 'fayoum']); treat as advisory."
+      ]
+    }
+  },
+  "tests_final": {
+    "command": "pytest tests tests_disease -q -p no:cacheprovider",
+    "passed": 653,
+    "duration_seconds_approx": 12.5
+  }
+}

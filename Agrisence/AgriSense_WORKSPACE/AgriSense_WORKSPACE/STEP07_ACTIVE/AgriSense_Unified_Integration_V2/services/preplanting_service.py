@@ -12,6 +12,12 @@ def evaluate_crops(*args, **kwargs):
     return invoke("rule2", *args, **kwargs)
 from rules.profile_validator import validate_profile_file
 from rules.backend_adapter import _load_profile_data
+from rules.rule2_comprehensive import _season_region_block as _engine_season_region_block
+
+# Required core fields determine pre-planting completeness; optional fields
+# (salinity/TDS and nutrient registers) never force "partial" on their own.
+_REQUIRED_CORE_FIELDS = ("ph", "ec", "soil_moisture", "soil_temperature")
+_OPTIONAL_AUX_FIELDS = ("salinity", "tds", "nitrogen", "phosphorus", "potassium")
 
 
 def _validate_greenhouse_selectors(observations: dict, profile_data: dict,
@@ -47,6 +53,41 @@ def _validate_greenhouse_selectors(observations: dict, profile_data: dict,
                                not period.strip() or (period_options and period not in period_options)):
         raise ValueError(f"Unknown greenhouse period {period!r}; accepted periods: {sorted(period_options)}")
 
+
+
+def _service_season_region_block(profile_data: dict, environment: str, target_crop,
+                                month, farm_region) -> dict:
+    """Service-level season/region advisory block.
+
+    Season and region are ACTIVE contextual factors, never scored inputs. This
+    block applies the same declared-metadata policy as the engine
+    (_season_region_block) for the target/selected crop, using ONLY metadata
+    declared in the profile (preferred_months / supported_regions) and the
+    caller-declared context (month / farm_region). No weather, forecast or
+    current-day observation is used to infer season suitability.
+    """
+    crops = profile_data.get("crops", {}) if isinstance(profile_data, dict) else {}
+    target = target_crop if target_crop in crops else None
+    crop_ids = [target] if target else list(crops)
+    advisories = []
+    per_crop = {}
+    for crop_id in crop_ids:
+        crop = crops.get(crop_id)
+        if not isinstance(crop, dict):
+            continue
+        if crop.get("metadata", {}).get("enabled", True) is not True:
+            continue
+        if environment not in crop.get("supported_environments", []):
+            continue
+        meta = crop.get("metadata", {}) if isinstance(crop.get("metadata"), dict) else {}
+        ctx = {"month": month, "farm_region": farm_region}
+        sr = _engine_season_region_block(meta, ctx)
+        per_crop[crop_id] = {"season": sr.get("season"), "region": sr.get("region")}
+        for advisory in sr.get("advisories", []):
+            advisories.append(f"{crop_id}: {advisory}")
+    return {"policy": "Season/region are contextual, advisory, never planting clearances. They are compared only against declared crop metadata; an unverifiable/absent month/region never silently marks any crop suitable.",
+            "month": month, "farm_region": farm_region,
+            "per_crop": per_crop, "advisories": advisories}
 
 
 def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) -> dict:
@@ -142,6 +183,24 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                            weather=weather_payload_for_rule2 if environment == "open_field" else None,
                            stage=payload.get("stage") or (observations.get("stage") if isinstance(observations, dict) else None),
                            period=payload.get("period") or (observations.get("period") if isinstance(observations, dict) else None))
+    # --- required vs optional completeness semantics (never force partial) ---
+    rule1_missing = soil_result.get("missing") or []
+    missing_required = [f for f in _REQUIRED_CORE_FIELDS if f in rule1_missing]
+    missing_optional = [f for f in _OPTIONAL_AUX_FIELDS if f in rule1_missing]
+    completeness_detail = {
+        "required_missing": missing_required,
+        "optional_missing": missing_optional,
+        "completeness": "complete" if not missing_required else "partial",
+        "note": "Only required core fields (ph, ec, soil_moisture, soil_temperature) determine completeness; salinity/TDS and nutrient registers are optional context and never force partial.",
+    }
+
+    # --- season / region context (advisory; never a planting clearance) ---
+    season_month = payload.get("month") if isinstance(payload.get("month"), int) and 1 <= payload.get("month") <= 12 else None
+    farm_region = payload.get("farm_region") if isinstance(payload.get("farm_region"), str) and payload.get("farm_region").strip() else None
+    season_region_active = _service_season_region_block(
+        profile_data, environment, payload.get("target_crop"),
+        season_month, farm_region)
+
     actual_crop_recommendations = rule2.get("actual_crop_recommendations", [])
     # Rule 3/4 are intentionally observation-only/not invoked here. This prevents
     # accidental irrigation/actuator decisions in the pre-planting workflow.
@@ -159,6 +218,8 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         "context": {"soil_type": soil_payload.get("soil_type"),
                     "growing_medium": soil_payload.get("growing_medium"),
                     "target_crop": payload.get("target_crop"),
+                    "completeness": completeness_detail,
+                    "season_region": season_region_active,
                     "weather": payload.get("weather"),
                     "greenhouse_observations": payload.get("greenhouse_observations") if environment == "greenhouse" else None,
                     "observation_policy": "Only greenhouse observations with explicit crop profile requirements are scored. External weather temperature is scored against crop-specific optimal/stress bands (open field); greenhouse internal readings remain authoritative.",
