@@ -58,7 +58,11 @@ except subprocess.CalledProcessError as e:
 EVIDENCE = {
     "generated_at": NOW.isoformat(),
     "implementation_sha": IMPLEMENTATION_SHA,
-    "evidence_commit": EVIDENCE_SHA,
+    "evidence_head_at_generation": EVIDENCE_SHA,
+    "evidence_commit_note": (
+        "Evidence was generated at evidence_head_at_generation. The files in this directory "
+        "were committed as the evidence commit immediately following generation; the evidence "
+        "commit SHA is recorded in PR #1 and reported in the acceptance report."),
     "source": "M2 Fix 2 closeout runner — static evidence + behavior confirmation from current code/tests",
     "implementation_status": "implemented (open-field RH advisory risk flag in the exposure screen; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",
     "groups": [
