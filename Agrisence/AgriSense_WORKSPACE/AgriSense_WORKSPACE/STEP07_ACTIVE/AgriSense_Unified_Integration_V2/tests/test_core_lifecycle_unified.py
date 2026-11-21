@@ -53,7 +53,17 @@ def evaluate(*args, **kwargs):
 def test_team_rules_four_pinned_preflight_green():
     for name in core.NAMES:
         assert core.preflight(name,'team_v1_2_4')['status']=='technical_preflight_passed'
-    assert core.status()['active']=={name:'team_v1_2_4' for name in core.NAMES}
+    # rule2 has been rebuilt as a reviewed plugin; the pinned team builtin stays green for rollback.
+    for name,active in core.status()['active'].items():
+        assert core.preflight(name,active)['status']=='technical_preflight_passed'
+    assert core.status()['active']['rule1']=='team_v1_2_4'
+    assert core.status()['active']['rule3']=='team_v1_2_4'
+    assert core.status()['active']['rule4']=='team_v1_2_4'
+    assert core.status()['active']['rule2']=='rule2_comprehensive_v3'
+    assert core.status()['previous_active']['rule2']=='rule2_comprehensive_v2'
+    assert core.selected('rule2')[0]=='rule2_comprehensive_v3'
+    assert core.preflight('rule2','team_v1_2_4')['status']=='technical_preflight_passed'  # rollback path stays green
+    assert core.preflight('rule2','rule2_comprehensive_v2')['status']=='technical_preflight_passed'  # prior plugin stays green for rollback
 
 
 def test_rule1_register_preflight_activation_rollback_without_editing_team_source(sandbox):
@@ -91,10 +101,15 @@ def test_tampered_version_is_rejected(sandbox):
     assert core.selected('rule1')[0]=='team_v1_2_4'
 
 
-def test_prevent_delete_builtin_or_previous_version(sandbox):
+def test_prevent_delete_active_or_previous_version(sandbox):
+    # The active plugin cannot be deleted.
     with pytest.raises(core.CoreComponentError,match='active/rollback'):
-        core.remove('rule2','team_v1_2_4')
-    assert len(core.status()['components']['rule2'])==1
+        core.remove('rule2', core.selected('rule2')[0])
+    # The previous (rollback) plugin cannot be deleted either.
+    with pytest.raises(core.CoreComponentError,match='active/rollback'):
+        core.remove('rule2', core.status()['previous_active']['rule2'])
+    # The retained builtin stays registered in the live registry (rollback path).
+    assert core.status()['components']['rule2'].get('team_v1_2_4') is not None
 
 
 def test_unified_component_api_hides_obsolete_roles():

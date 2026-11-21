@@ -1,0 +1,134 @@
+{
+  "description": "Before/after capture for the independent-review correction round (scope-aware persistence, strict simulation opt-in, tensiometer profile disable, weather unit provenance). 'before' = pre-change tree (df02548); 'after' = current working-tree code. Signals only — not a raw regression suite.",
+  "captured_at": "2026-11-21 (Linux test environment, TestClient, offline)",
+  "capture_mode": "offline_testclient_fixture",
+  "before": {
+    "captured_at": "2026-11-21 (Linux test environment, TestClient, offline)",
+    "capture_mode": "offline_testclient_fixture",
+    "pre_change_head": "df02548ec42e9c0f11c24a75b6b3096fa4a986cb",
+    "cases": {
+      "1_cross_scope_event_id": {
+        "farm_a_recorded": {
+          "status_code": 200,
+          "duplicate": false,
+          "daily_used_ml": 120.0,
+          "scope": null
+        },
+        "farm_b_same_event_id": {
+          "status_code": 200,
+          "duplicate": true,
+          "daily_used_ml": 120.0
+        },
+        "farm_b_readback": {
+          "persisted": true,
+          "daily_used_ml": 120.0
+        },
+        "meaning": "Same event_id reused for Farm B/Plot 2 was silently reported as a duplicate of Farm A/Plot 1; Farm B never got its own recorded delivery."
+      },
+      "2_string_simulation_confirmed": {
+        "status_code": 200,
+        "rule4_simulated": true,
+        "meaning": "simulation_confirmed: 'yes' (string) was accepted and simulation mode was enabled."
+      },
+      "3_confirmed_without_simulation": {
+        "status_code": 200,
+        "rule4_simulated": false,
+        "meaning": "simulation_confirmed: true with no simulation flag was accepted silently; the flag was ignored even though software-only simulation requires an explicit double opt-in."
+      },
+      "4_whitespace_farm": {
+        "status_code": 200,
+        "scope": null,
+        "meaning": "Whitespace-only farm tag was accepted; scope was stored as None (unscoped) instead of rejecting the ambiguous value."
+      },
+      "5_coco_tensiometer_profile": {
+        "enabled_profiles": [
+          "coco_tensiometer",
+          "mineral_soil_capacitive_calibrated",
+          "peat_perlite_capacitive_calibrated"
+        ],
+        "coco_profile_selected": "coco_tensiometer",
+        "coco_profile_unit": "%VWC",
+        "meaning": "coco/tensiometer was loaded and usable as a %VWC profile for a tension sensor: a fabricated scientific relationship."
+      },
+      "6_ambiguous_unit": {
+        "status_code": 200,
+        "unit_verified": null,
+        "unit_source": null,
+        "meaning": "A weather reading in an ambiguous unit was reported without explicit verification labeling."
+      },
+      "7_explicit_celsius": {
+        "status_code": 200,
+        "unit_verified": null,
+        "unit_source": null,
+        "meaning": "An explicit °C unit was not labeled as verified."
+      }
+    }
+  },
+  "after": {
+    "captured_at": "2026-11-21 (Linux test environment, TestClient, offline)",
+    "capture_mode": "offline_testclient_fixture",
+    "post_change_head": "working tree (committed on arena/38ada4cb-agrisence)",
+    "cases": {
+      "1_cross_scope_event_id": {
+        "farm_a_recorded": {
+          "status_code": 200,
+          "duplicate": false,
+          "daily_used_ml": 120.0,
+          "scope": {
+            "farm": "al_zahra",
+            "plot": "A-7"
+          }
+        },
+        "farm_b_same_event_id": {
+          "status_code": 422,
+          "detail": "event_id 'cross-scope-evt' is already recorded for a different farm/plot scope; use a distinct event_id for this scope"
+        },
+        "farm_b_readback": {
+          "persisted": false,
+          "daily_used_ml": null
+        },
+        "meaning": "Farm B's event_id is rejected deterministically; Farm B state is not silently polluted by Farm A's event."
+      },
+      "2_string_simulation_confirmed": {
+        "status_code": 422,
+        "rule4_simulated": null,
+        "detail": "irrigation.simulation_confirmed must be a literal boolean (true or false); string/integer/null values are not accepted",
+        "meaning": "Only literal boolean simulation_confirmed is accepted; a string 'yes' never enables software-only simulation."
+      },
+      "3_confirmed_without_simulation": {
+        "status_code": 422,
+        "rule4_simulated": null,
+        "detail": "irrigation.simulation_confirmed=true without irrigation.simulation=true is not a valid opt-in",
+        "meaning": "simulation_confirmed without simulation=true is rejected; the double opt-in is enforced."
+      },
+      "4_whitespace_farm": {
+        "status_code": 422,
+        "detail": "farm and plot must be non-empty strings when provided",
+        "meaning": "Whitespace-only farm tags are rejected; no unscoped silent fallback."
+      },
+      "5_coco_tensiometer_profile": {
+        "enabled_profiles": [
+          "mineral_soil_capacitive_calibrated",
+          "peat_perlite_capacitive_calibrated"
+        ],
+        "coco_profile_selected": null,
+        "coco_profile_unit": null,
+        "meaning": "The tensiometer/%VWC incompatible profile is disabled and excluded from the simulation loader; only calibrated capacitive (%VWC) profiles remain usable."
+      },
+      "6_ambiguous_unit": {
+        "status_code": 200,
+        "unit_verified": false,
+        "unit_source": "assumed_provisional",
+        "units": "°C",
+        "meaning": "Ambiguous unit labeled explicitly as provisional, never presented as a verified Celsius measurement."
+      },
+      "7_explicit_celsius": {
+        "status_code": 200,
+        "unit_verified": true,
+        "unit_source": "explicit",
+        "meaning": "Explicit unit labeled as verified."
+      }
+    }
+  },
+  "evidence_file": "REAL_REQUEST_RESPONSE_JSON.json (six-journey captures)"
+}

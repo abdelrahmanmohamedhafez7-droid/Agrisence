@@ -1,0 +1,3319 @@
+{
+  "generated_at": "2026-11-21T18:17:12.154351+00:00",
+  "source": "/api/v1/workflow/evaluate recommend_crop journey (Unified API, TestClient) \u2014 full run",
+  "common_inputs": {
+    "open_field": {
+      "soil": {
+        "timestamp": "2026-11-21T18:17:07.154351+00:00",
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1800,
+          "soil_moisture": 38,
+          "soil_temperature": 22
+        }
+      },
+      "weather": {
+        "status": "fresh",
+        "air_temperature_c": 24.0,
+        "unit_verified": true,
+        "unit_source": "explicit_key_celsius",
+        "source": "request_payload",
+        "provider": "request_payload",
+        "fetched_at": "2026-11-21T18:17:07.154351+00:00",
+        "provenance": {
+          "source": "request_payload",
+          "provider": "request_payload",
+          "fetched_at": "2026-11-21T18:17:07.154351+00:00"
+        },
+        "wind_speed_kmh": 12.0
+      },
+      "weather_hourly_entries": [
+        {
+          "time": "2026-11-21T19:17:12.154351+00:00",
+          "temperature_2m": 24.0,
+          "precipitation_mm": 0.5,
+          "wind_speed_kmh": 10.0
+        },
+        {
+          "time": "2026-11-21T23:17:12.154351+00:00",
+          "temperature_2m": 26.0,
+          "precipitation_mm": 1.5,
+          "wind_speed_kmh": 12.0
+        }
+      ],
+      "measurement_methods": {
+        "soil_moisture": "capacitance_calibrated",
+        "ec": "saturated_paste",
+        "ph": "soil_water_1:2",
+        "soil_temperature": "device_temp"
+      },
+      "season_region": {
+        "month": 11,
+        "farm_region": "nile_delta",
+        "planting_intent": "current_planting"
+      },
+      "growing_medium": "mineral_soil"
+    },
+    "greenhouse": {
+      "soil": {
+        "timestamp": "2026-11-21T18:17:07.154351+00:00",
+        "measurements": {
+          "ph": 6.2,
+          "ec": 1800,
+          "soil_moisture": 38,
+          "soil_temperature": 22
+        }
+      },
+      "outdoor_weather": {
+        "status": "fresh",
+        "air_temperature_c": 24.0,
+        "unit_verified": true,
+        "unit_source": "explicit_key_celsius",
+        "source": "request_payload",
+        "provider": "request_payload",
+        "fetched_at": "2026-11-21T18:17:07.154351+00:00",
+        "provenance": {
+          "source": "request_payload",
+          "provider": "request_payload",
+          "fetched_at": "2026-11-21T18:17:07.154351+00:00"
+        },
+        "wind_speed_kmh": 12.0
+      },
+      "greenhouse_observations": {
+        "air_temperature": 26.5,
+        "air_humidity": 70.0,
+        "co2_ppm": 900.0,
+        "dli_mol": 17.0,
+        "stage": "vegetative",
+        "period": "day"
+      },
+      "greenhouse_capability": {
+        "ventilation_type": "ridge_vent",
+        "heat_load_kw": 12.5,
+        "wind_shield_installed": true
+      },
+      "measurement_methods": {
+        "soil_moisture": "capacitance_calibrated",
+        "ec": "saturated_paste",
+        "ph": "soil_water_1:2",
+        "soil_temperature": "device_temp"
+      },
+      "season_region": {
+        "month": 11,
+        "farm_region": "nile_delta",
+        "planting_intent": "current_planting"
+      },
+      "growing_medium": "mineral_soil"
+    },
+    "note": "One common set \u2014 never crop-specific. Not idealized per crop."
+  },
+  "open_field": {
+    "ranked_crops": [
+      {
+        "crop_id": "cucumber",
+        "display_name": "Cucumber",
+        "rank": 1,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "faba_bean",
+        "display_name": "Faba Bean",
+        "rank": 2,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "grapes",
+        "display_name": "Grapes",
+        "rank": 3,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this perennial crop ([3, 4, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "onion",
+        "display_name": "Onion",
+        "rank": 4,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "pepper",
+        "display_name": "Pepper",
+        "rank": 5,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "tomato",
+        "display_name": "Tomato",
+        "rank": 6,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "citrus",
+        "display_name": "Citrus",
+        "rank": 7,
+        "status": "needs_adjustment",
+        "score": 98.7,
+        "final_index": 98.7,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "weather_temperature outside target: below (24.0 \u00b0C, target [25.0, 30.0])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "eggplant",
+        "display_name": "Eggplant",
+        "rank": 8,
+        "status": "needs_adjustment",
+        "score": 98.0,
+        "final_index": 98.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "soil_temperature outside target: below (22.0 \u00b0C, target [24, 32])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "garlic",
+        "display_name": "Garlic",
+        "rank": 9,
+        "status": "needs_adjustment",
+        "score": 97.4,
+        "final_index": 97.4,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "ec outside target: above (1.8 mS/cm, target 1.5)",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "strawberry",
+        "display_name": "Strawberry",
+        "rank": 10,
+        "status": "needs_adjustment",
+        "score": 97.4,
+        "final_index": 97.4,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "ec outside target: above (1.8 mS/cm, target 1.5)",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "potato",
+        "display_name": "Potato",
+        "rank": 11,
+        "status": "needs_adjustment",
+        "score": 95.0,
+        "final_index": 95.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "weather_temperature outside target: above (24.0 \u00b0C, target [16.0, 22.0])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "lettuce",
+        "display_name": "Lettuce",
+        "rank": 12,
+        "status": "needs_adjustment",
+        "score": 84.9,
+        "final_index": 84.9,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "ec outside target: above (1.8 mS/cm, target 1.5)",
+          "soil_moisture outside target: below (38.0 %VWC, target [40, 60])",
+          "weather_temperature outside target: above (24.0 \u00b0C, target [15.5, 18.3])"
+        ]
+      },
+      {
+        "crop_id": "mango",
+        "display_name": "Mango",
+        "rank": 13,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "melon",
+        "display_name": "Melon",
+        "rank": 14,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "sweet_potato",
+        "display_name": "Sweet Potato",
+        "rank": 15,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "watermelon",
+        "display_name": "Watermelon",
+        "rank": 16,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "guava",
+        "display_name": "Guava",
+        "rank": 17,
+        "status": "needs_adjustment",
+        "score": 91.0,
+        "final_index": 91.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "ph outside target: below (6.2 pH, target [6.5, 8.2])",
+          "Criteria outside target range; adjust before planting.",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance."
+        ]
+      },
+      {
+        "crop_id": "date_palm",
+        "display_name": "Date Palm",
+        "rank": 18,
+        "status": "critical_stress_advisory",
+        "score": 50.0,
+        "final_index": 50.0,
+        "coverage_pct": 100.0,
+        "weather_scored": true,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "ph outside target: below (6.2 pH, target [8.0, 10.0])",
+          "Critical stress constraint violated: ph; final index capped at 50 (advisory, not a planting clearance).",
+          "Criteria outside target range; adjust before planting."
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "crop_id": "wheat",
+        "status": "disabled",
+        "excluded_reason": "crop_disabled"
+      },
+      {
+        "crop_id": "maize",
+        "status": "disabled",
+        "excluded_reason": "crop_disabled"
+      }
+    ],
+    "top_five_recommendations": [
+      {
+        "crop_id": "cucumber",
+        "display_name": "Cucumber",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 1,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "faba_bean",
+        "display_name": "Faba Bean",
+        "category": "legume",
+        "lifecycle": "annual",
+        "rank": 2,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "grapes",
+        "display_name": "Grapes",
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "rank": 3,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this perennial crop ([3, 4, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "onion",
+        "display_name": "Onion",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 4,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "pepper",
+        "display_name": "Pepper",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 5,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment."
+        ],
+        "season_region_feasibility": "feasible"
+      }
+    ],
+    "trace_top_crop": {
+      "crop": "cucumber",
+      "display_name": "Cucumber",
+      "rank": 1,
+      "final_index": 100.0,
+      "score": 100.0,
+      "partial_score": 100.0,
+      "status": "suitable_per_available",
+      "coverage_pct": 100.0,
+      "weather_scored": true,
+      "weather_provisional": false,
+      "key_reasons": [
+        "All applicable criteria are within target ranges (advisory, not a planting permit).",
+        "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+      ],
+      "criteria": [
+        {
+          "field": "ph",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 6.2,
+          "unit": "pH",
+          "method": "soil_water_1:2",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "ec",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "threshold_within_limit",
+          "critical": null,
+          "value": 1.8,
+          "unit": "mS/cm",
+          "method": "saturated_paste",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "soil_moisture",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 38.0,
+          "unit": "%VWC",
+          "method": "capacitance_calibrated",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "soil_temperature",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 22.0,
+          "unit": "\u00b0C",
+          "method": "device_temp",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "weather_temperature",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "piecewise_linear_declared_band",
+          "critical": null,
+          "value": 24.0,
+          "unit": "\u00b0C",
+          "method": null,
+          "method_compatibility": null,
+          "provisional_method": null
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "weather_exposure",
+          "status": "none",
+          "flags": {
+            "frost": "none",
+            "heat": "none",
+            "wind": "none",
+            "rain": "none",
+            "humidity": "none"
+          },
+          "reason": "documented generic engineering-assumption thresholds; advisory, not crop-specific biology",
+          "subfield_eligibility": {
+            "air_temperature_c": {
+              "eligible": true,
+              "reason": null
+            },
+            "relative_humidity_pct": {
+              "eligible": false,
+              "reason": "humidity_out_of_range_or_unit_unsupported"
+            },
+            "precipitation_mm": {
+              "eligible": false,
+              "reason": "precipitation_out_of_range"
+            },
+            "wind_speed_kmh": {
+              "eligible": true,
+              "reason": null
+            },
+            "hourly_forecast": {
+              "eligible": true,
+              "reason": null
+            }
+          },
+          "forecast_hours_considered": 2,
+          "forecast_completeness": {
+            "total_provided": 2,
+            "valid": 2,
+            "deduplicated": 0,
+            "dropped": 0,
+            "horizon_hours": 24,
+            "first_valid_time": "2026-11-21T19:17:12.154351+00:00",
+            "last_valid_time": "2026-11-21T23:17:12.154351+00:00",
+            "dropped_by_reason": {}
+          }
+        },
+        {
+          "name": "season_region",
+          "month": 11,
+          "month_source": "caller_declared_unverified",
+          "season_status": "in_preferred_season",
+          "farm_region": "nile_delta",
+          "farm_region_source": "caller_declared_unverified",
+          "farm_region_trusted": false,
+          "region_status": "region_supported",
+          "advisories": [
+            "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+          ]
+        },
+        {
+          "name": "season_region_eligibility",
+          "feasible": true,
+          "recommendation_feasibility": "feasible",
+          "reason": null
+        },
+        {
+          "name": "outdoor_weather_risk_screen",
+          "status": "qualitative_literature_screening_only",
+          "reason": "Single temperature screens obvious risks only; rain, humidity, frost risk and multi-day forecasts need crop-specific verified criteria and data"
+        }
+      ]
+    },
+    "field_provenance_top_crop": {
+      "ph": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "ec": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "soil_moisture": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "soil_temperature": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "nitrogen": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "NPK is not used for suitability scoring; no profile binding."
+      },
+      "phosphorus": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "NPK is not used for suitability scoring; no profile binding."
+      },
+      "potassium": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "NPK is not used for suitability scoring; no profile binding."
+      },
+      "salinity": {
+        "presence": "absent",
+        "applicability": "optional_missing",
+        "reason": "Optional field absent; EC is already an EC-based salinity proxy. Never blocks scoring."
+      },
+      "tds": {
+        "presence": "absent",
+        "applicability": "optional_missing",
+        "reason": "Optional field absent; EC is already an EC-based salinity proxy. Never blocks scoring."
+      },
+      "air_temperature_c": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Fresh, unit-verified, provenance-identifiable reading scored against crop-specific optimal/stress band."
+      },
+      "relative_humidity_pct": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider."
+      },
+      "precipitation_mm": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider."
+      },
+      "wind_speed_kmh": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. (advisory exposure input; not a profile criterion)."
+      },
+      "hourly_forecast": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast)."
+      },
+      "forecast_exposure": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2"
+      },
+      "weather_exposure": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion)."
+      },
+      "weather": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Fresh, unit-verified, provenance-identifiable reading; scored against crop-specific optimal/stress band."
+      },
+      "air_temperature": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Open-field assessment; greenhouse observations not applicable."
+      },
+      "air_humidity": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Open-field assessment; greenhouse observations not applicable."
+      },
+      "co2_ppm": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Open-field assessment; greenhouse observations not applicable."
+      },
+      "dli_mol": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Open-field assessment; greenhouse observations not applicable."
+      },
+      "stage": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Season stage not applicable to open-field scoring."
+      },
+      "period": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Period not applicable."
+      },
+      "season": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Season is within the declared preferred months (advisory; not a planting clearance)."
+      },
+      "region": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Farm region supported by crop (advisory)."
+      },
+      "season_region_eligibility": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "season within declared preferred months"
+      },
+      "growing_medium": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Medium checked against crop allowed_media at eligibility time; not a score input."
+      },
+      "soil_type": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Soil type not declared; no calibrated soil-texture thresholds in this schema."
+      },
+      "completeness": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Rule1 completeness = partial."
+      },
+      "_exposure_record": {
+        "derived": true,
+        "status": "none",
+        "per_field": {
+          "weather_exposure": {
+            "presence": "present",
+            "applicability": "contextual_modifier",
+            "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
+            "engine_eligible": null,
+            "engine_reason": null
+          },
+          "hourly_forecast": {
+            "presence": "present",
+            "applicability": "contextual_modifier",
+            "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast).",
+            "engine_eligible": true,
+            "engine_reason": null
+          },
+          "forecast_exposure": {
+            "presence": "present",
+            "applicability": "contextual_modifier",
+            "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+            "engine_eligible": null,
+            "engine_reason": null
+          },
+          "precipitation_mm": {
+            "presence": "absent",
+            "applicability": "not_applicable",
+            "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+            "engine_eligible": false,
+            "engine_reason": "precipitation_out_of_range"
+          },
+          "wind_speed_kmh": {
+            "presence": "present",
+            "applicability": "contextual_modifier",
+            "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. (advisory exposure input; not a profile criterion).",
+            "engine_eligible": true,
+            "engine_reason": null
+          },
+          "relative_humidity_pct": {
+            "presence": "absent",
+            "applicability": "not_applicable",
+            "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
+            "engine_eligible": false,
+            "engine_reason": "humidity_out_of_range_or_unit_unsupported"
+          }
+        },
+        "excluded_fields": []
+      }
+    },
+    "weather_exposure": {
+      "derived": true,
+      "status": "none",
+      "flags": {
+        "frost": "none",
+        "heat": "none",
+        "wind": "none",
+        "rain": "none",
+        "humidity": "none"
+      },
+      "applicability": "contextual_modifier",
+      "reason": "Derived from validated fresh weather; advisory only, never a planting clearance.",
+      "humidity_advisory": null,
+      "excluded_fields": [],
+      "per_field": {
+        "weather_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "hourly_forecast": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "forecast_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "precipitation_mm": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "precipitation_out_of_range"
+        },
+        "wind_speed_kmh": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. (advisory exposure input; not a profile criterion).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "relative_humidity_pct": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "humidity_out_of_range_or_unit_unsupported"
+        }
+      }
+    },
+    "season_region": {
+      "policy": "Season/region are contextual, advisory, never planting clearances. They are compared only against declared crop metadata; an unverified/absent month/region never silently marks any crop suitable.",
+      "month": 11,
+      "farm_region": "nile_delta",
+      "month_source": "caller_declared_unverified",
+      "farm_region_source": "caller_declared_unverified",
+      "farm_region_trusted": false,
+      "planting_date": null,
+      "planting_intent": "current_planting",
+      "planting_intent_validation": {
+        "caller_intent": "current_planting",
+        "calendar_intent": null,
+        "local_today": "2026-11-21",
+        "local_date_source": "utc_fallback_unverified",
+        "consistent": false,
+        "mismatch_reason": "No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "effective_intent": "current_planting",
+        "intent_source": "caller_declared_no_date"
+      },
+      "planting_date_source": null,
+      "planting_month": null,
+      "planting_month_source": null,
+      "per_crop": {
+        "cucumber": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum",
+              "sinai",
+              "red_sea_coast"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "tomato": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum",
+              "sinai",
+              "red_sea_coast"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "garlic": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "sweet_potato": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "potato": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "sinai"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "pepper": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "eggplant": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "lettuce": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "fayoum"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "onion": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "faba_bean": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "strawberry": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "melon": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "watermelon": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "grapes": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              3,
+              4,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "fayoum",
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "citrus": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "mango": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "guava": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "date_palm": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              7,
+              8,
+              9,
+              10
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "red_sea_coast"
+            ],
+            "farm_region": "nile_delta"
+          }
+        }
+      },
+      "advisories": [
+        "cucumber: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "tomato: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "garlic: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "sweet_potato: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "sweet_potato: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "potato: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "pepper: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "eggplant: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "lettuce: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "onion: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "faba_bean: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "strawberry: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "melon: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "melon: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "watermelon: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "watermelon: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "grapes: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "citrus: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "mango: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "mango: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "guava: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "guava: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "date_palm: Season advisory: current month 11 is outside the declared preferred months for this crop ([7, 8, 9, 10]); treat suitability as advisory, not a planting clearance.",
+        "date_palm: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+      ]
+    },
+    "effective_season": {
+      "month": 11,
+      "month_source": "caller_declared_unverified",
+      "planting_date": null,
+      "planting_intent": "current_planting",
+      "planting_date_source": null,
+      "planting_intent_validation": {
+        "caller_intent": "current_planting",
+        "calendar_intent": null,
+        "local_today": "2026-11-21",
+        "local_date_source": "utc_fallback_unverified",
+        "consistent": false,
+        "mismatch_reason": "No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "effective_intent": "current_planting",
+        "intent_source": "caller_declared_no_date"
+      }
+    },
+    "effective_region": {
+      "farm_region": "nile_delta",
+      "farm_region_source": "caller_declared_unverified",
+      "farm_region_trusted": false
+    },
+    "outdoor_weather_risk_screen": {
+      "status": "qualitative_literature_screening_only",
+      "received": true,
+      "air_temperature_c": 24.0,
+      "crop_screening": {
+        "cucumber": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://extension.psu.edu/cucumber-production"
+          ],
+          "caveat": "Penn State describes growth effects above 95F (~35C) and below 50F (~10C); this does not define absolute planting feasibility, which also depends on soil temperatures and weather forecast."
+        },
+        "faba_bean": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+            "https://www.fao.org/3/a-ca889e.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "grapes": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://pau.edu/content/ccil/pf/pp_fruits.pdf",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "onion": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://divisi.africa/when-to-plant/onion/egypt/",
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "pepper": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+            "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "tomato": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops"
+          ],
+          "caveat": "Higher than 35C can reduce tomato fruit set, particularly when flowering; 0-5C can cause chilling injury; the low-temperature screening trigger is precautionary and not a planting cutoff. Requires stage, day-night exposure, cultivar and local review."
+        },
+        "citrus": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://seedfarm.co.ke/2024/07/19/ecological-requirements-for-growing-citruses/",
+            "https://pau.edu/content/ccil/pf/pp_fruits.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "eggplant": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://greenupside.com/vegetables-for-acidic-soil-10-vegetables-for-soil-with-low-ph/",
+            "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "garlic": {
+          "status": "not_configured",
+          "risks": [],
+          "note": "New crop needs reviewed outdoor weather screening configuration"
+        },
+        "strawberry": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://www.techscience.com/phyton/v95n5/67468/html",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "potato": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/",
+            "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "lettuce": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+            "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "mango": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "http://www.quisqualis.com/egyptmanknight.html",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "melon": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "sweet_potato": {
+          "status": "not_configured",
+          "risks": [],
+          "note": "New crop needs reviewed outdoor weather screening configuration"
+        },
+        "watermelon": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "guava": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        },
+        "date_palm": {
+          "status": "no_single_reading_stress_flag",
+          "risks": [],
+          "references": [
+            "https://www.academia.edu/82301693/Land_Suitability_Assessment_for_Date_Palm_Cultivation_in_the_Eastern_Nile_Delta_Egypt_Using_an_Automated_Land_Evaluation_System_",
+            "https://www.cabidigitallibrary.org/doi/10.1079/9781800620209.0005"
+          ],
+          "caveat": "Precautionary literature-derived stress triggers from the profile catalog (current air-temperature screen). Not a planting cutoff; crop-specific stage, day-night exposure, cultivar and local agronomic review are required."
+        }
+      },
+      "weather_suitability_score_calculated": false,
+      "seasonal_forecast_evaluated": false,
+      "planting_clearance_authorized": false,
+      "reason": "Single temperature screens obvious risks only; rain, humidity, frost risk and multi-day forecasts need crop-specific verified criteria and data",
+      "approval_status": "literature_screening_only_not_local_agronomic_clearance",
+      "weather_provenance": {
+        "source": "request_payload",
+        "provider": "request_payload",
+        "fetched_at": "2026-11-21T18:17:07.154351+00:00",
+        "freshness_seconds": 5.028894,
+        "units": "\u00b0C",
+        "unit_verified": true,
+        "unit_source": "explicit_key_celsius"
+      },
+      "weather_provider_status": "fresh"
+    },
+    "combined_advisory_ranking": {
+      "status": "provisional_combined_advisory_only",
+      "candidate_crops": [
+        {
+          "crop": "cucumber",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://extension.psu.edu/cucumber-production"
+          ]
+        },
+        {
+          "crop": "faba_bean",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+            "https://www.fao.org/3/a-ca889e.pdf"
+          ]
+        },
+        {
+          "crop": "grapes",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://pau.edu/content/ccil/pf/pp_fruits.pdf",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ]
+        },
+        {
+          "crop": "onion",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://divisi.africa/when-to-plant/onion/egypt/",
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+          ]
+        },
+        {
+          "crop": "pepper",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+            "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+          ]
+        },
+        {
+          "crop": "tomato",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops"
+          ]
+        },
+        {
+          "crop": "citrus",
+          "soil_score": 98.7,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://seedfarm.co.ke/2024/07/19/ecological-requirements-for-growing-citruses/",
+            "https://pau.edu/content/ccil/pf/pp_fruits.pdf"
+          ]
+        },
+        {
+          "crop": "eggplant",
+          "soil_score": 98.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://greenupside.com/vegetables-for-acidic-soil-10-vegetables-for-soil-with-low-ph/",
+            "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/"
+          ]
+        },
+        {
+          "crop": "strawberry",
+          "soil_score": 97.4,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://www.techscience.com/phyton/v95n5/67468/html",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ]
+        },
+        {
+          "crop": "potato",
+          "soil_score": 95.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://agriculturereview.com/best-soil-ph-for-growing-crops-know-ideal-ph-levels/",
+            "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+          ]
+        },
+        {
+          "crop": "lettuce",
+          "soil_score": 84.9,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/",
+            "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination"
+          ]
+        },
+        {
+          "crop": "mango",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "http://www.quisqualis.com/egyptmanknight.html",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ]
+        },
+        {
+          "crop": "melon",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+            "https://infurpose.com/ph-soil-levels-for-optimal-vegetable-growth-needs/"
+          ]
+        },
+        {
+          "crop": "watermelon",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://www.itfnet.org/v1/2016/05/watermelon-agronomy/",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ]
+        },
+        {
+          "crop": "guava",
+          "soil_score": 91.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
+            "https://agrospheresmagazine.vitalbiotech.org/aadmin/articles/Agrospheres-2025-6-12-12-14.pdf"
+          ]
+        },
+        {
+          "crop": "date_palm",
+          "soil_score": 50.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "critical_stress_advisory",
+          "weather_risk_status": "no_single_reading_stress_flag",
+          "weather_risks": [],
+          "weather_reference_urls": [
+            "https://www.academia.edu/82301693/Land_Suitability_Assessment_for_Date_Palm_Cultivation_in_the_Eastern_Nile_Delta_Egypt_Using_an_Automated_Land_Evaluation_System_",
+            "https://www.cabidigitallibrary.org/doi/10.1079/9781800620209.0005"
+          ]
+        },
+        {
+          "crop": "garlic",
+          "soil_score": 97.4,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "needs_adjustment",
+          "weather_risk_status": "not_configured",
+          "weather_risks": [],
+          "weather_reference_urls": []
+        },
+        {
+          "crop": "sweet_potato",
+          "soil_score": 100.0,
+          "soil_coverage_pct": 100.0,
+          "soil_status": "suitable_per_available",
+          "weather_risk_status": "not_configured",
+          "weather_risks": [],
+          "weather_reference_urls": []
+        }
+      ],
+      "sort_policy": "screened_heat_cold_risks_first_then_existing_soil_rank; screening_not_scientifically_calibrated",
+      "weather_suitability_scored": false,
+      "full_multiday_weather_evaluation": false,
+      "no_final_crop_recommendation": true,
+      "note": "Provisional candidates combine available soil evidence and outdoor heat/cold stress flags; full weather suitability is unverified and must not authorize planting."
+    },
+    "recommendation_limit": "Weather screening is qualitative and not a certified suitability score; Rule2's advisory score does not authorize planting"
+  },
+  "greenhouse": {
+    "ranked_crops": [
+      {
+        "crop_id": "cucumber",
+        "display_name": "Cucumber",
+        "rank": 1,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "pepper",
+        "display_name": "Pepper",
+        "rank": 2,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "tomato",
+        "display_name": "Tomato",
+        "rank": 3,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ]
+      },
+      {
+        "crop_id": "eggplant",
+        "display_name": "Eggplant",
+        "rank": 4,
+        "status": "needs_adjustment",
+        "score": 98.8,
+        "final_index": 98.8,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "soil_temperature outside target: below (22.0 \u00b0C, target [24, 32])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "strawberry",
+        "display_name": "Strawberry",
+        "rank": 5,
+        "status": "needs_adjustment",
+        "score": 91.2,
+        "final_index": 91.2,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "ec outside target: above (1.8 mS/cm, target 1.5)",
+          "air_temperature outside target: above (26.5 \u00b0C, target [20.0, 25.0])",
+          "Criteria outside target range; adjust before planting."
+        ]
+      },
+      {
+        "crop_id": "onion",
+        "display_name": "Onion",
+        "rank": 6,
+        "status": "needs_adjustment",
+        "score": 89.2,
+        "final_index": 89.2,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "air_temperature outside target: above (26.5 \u00b0C, target [18.0, 24.0])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "lettuce",
+        "display_name": "Lettuce",
+        "rank": 7,
+        "status": "needs_adjustment",
+        "score": 76.5,
+        "final_index": 76.5,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "feasible",
+        "key_reasons": [
+          "ec outside target: above (1.8 mS/cm, target 1.5)",
+          "soil_moisture outside target: below (38.0 %VWC, target [40, 60])",
+          "air_temperature outside target: above (26.5 \u00b0C, target [17.0, 22.0])"
+        ]
+      },
+      {
+        "crop_id": "melon",
+        "display_name": "Melon",
+        "rank": 8,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      },
+      {
+        "crop_id": "watermelon",
+        "display_name": "Watermelon",
+        "rank": 9,
+        "status": "suitable_per_available",
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "weather_scored": false,
+        "weather_provisional": false,
+        "season_region_feasibility": "not_recommended_season",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "crop_id": "garlic",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "sweet_potato",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "potato",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "faba_bean",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "grapes",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "citrus",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "mango",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "guava",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "date_palm",
+        "status": "unsupported_environment",
+        "excluded_reason": "unsupported_environment"
+      },
+      {
+        "crop_id": "wheat",
+        "status": "disabled",
+        "excluded_reason": "crop_disabled"
+      },
+      {
+        "crop_id": "maize",
+        "status": "disabled",
+        "excluded_reason": "crop_disabled"
+      }
+    ],
+    "top_five_recommendations": [
+      {
+        "crop_id": "cucumber",
+        "display_name": "Cucumber",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 1,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "External weather is advisory for greenhouse crops; internal sensor readings remain authoritative."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "pepper",
+        "display_name": "Pepper",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 2,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "External weather is advisory for greenhouse crops; internal sensor readings remain authoritative."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "tomato",
+        "display_name": "Tomato",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 3,
+        "score": 100.0,
+        "final_index": 100.0,
+        "coverage_pct": 100.0,
+        "status": "suitable_per_available",
+        "key_reasons": [
+          "All applicable criteria are within target ranges (advisory, not a planting permit).",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "External weather is advisory for greenhouse crops; internal sensor readings remain authoritative."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "eggplant",
+        "display_name": "Eggplant",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "rank": 4,
+        "score": 98.8,
+        "final_index": 98.8,
+        "coverage_pct": 100.0,
+        "status": "needs_adjustment",
+        "key_reasons": [
+          "soil_temperature outside target: below (22.0 \u00b0C, target [24, 32])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "External weather is advisory for greenhouse crops; internal sensor readings remain authoritative."
+        ],
+        "season_region_feasibility": "feasible"
+      },
+      {
+        "crop_id": "strawberry",
+        "display_name": "Strawberry",
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "rank": 5,
+        "score": 91.2,
+        "final_index": 91.2,
+        "coverage_pct": 100.0,
+        "status": "needs_adjustment",
+        "key_reasons": [
+          "ec outside target: above (1.8 mS/cm, target 1.5)",
+          "air_temperature outside target: above (26.5 \u00b0C, target [20.0, 25.0])",
+          "Criteria outside target range; adjust before planting.",
+          "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+          "Season is within the declared preferred months for this perennial crop ([1, 2, 10, 11, 12])."
+        ],
+        "limitations": [
+          "Criteria are research-backed advisory estimates; they are not an agronomic guarantee or planting permit.",
+          "profile data status: research_supported_unverified",
+          "External weather is advisory for greenhouse crops; internal sensor readings remain authoritative."
+        ],
+        "season_region_feasibility": "feasible"
+      }
+    ],
+    "trace_top_crop": {
+      "crop": "cucumber",
+      "display_name": "Cucumber",
+      "rank": 1,
+      "final_index": 100.0,
+      "score": 100.0,
+      "partial_score": 100.0,
+      "status": "suitable_per_available",
+      "coverage_pct": 100.0,
+      "weather_scored": false,
+      "weather_provisional": false,
+      "key_reasons": [
+        "All applicable criteria are within target ranges (advisory, not a planting permit).",
+        "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "Season is within the declared preferred months for this annual crop ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])."
+      ],
+      "criteria": [
+        {
+          "field": "ph",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 6.2,
+          "unit": "pH",
+          "method": "soil_water_1:2",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "ec",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "threshold_within_limit",
+          "critical": null,
+          "value": 1.8,
+          "unit": "mS/cm",
+          "method": "saturated_paste",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "soil_moisture",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 38.0,
+          "unit": "%VWC",
+          "method": "capacitance_calibrated",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "soil_temperature",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 22.0,
+          "unit": "\u00b0C",
+          "method": "device_temp",
+          "method_compatibility": "verified_comparable",
+          "provisional_method": null
+        },
+        {
+          "field": "air_temperature",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 26.5,
+          "unit": "\u00b0C",
+          "method": null,
+          "method_compatibility": null,
+          "provisional_method": null
+        },
+        {
+          "field": "air_humidity",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 70.0,
+          "unit": "%RH",
+          "method": null,
+          "method_compatibility": null,
+          "provisional_method": null
+        },
+        {
+          "field": "co2_ppm",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 900.0,
+          "unit": "ppm",
+          "method": null,
+          "method_compatibility": null,
+          "provisional_method": null
+        },
+        {
+          "field": "dli_mol",
+          "status": "suitable_per_available",
+          "score": 1.0,
+          "basis": "within_range",
+          "critical": null,
+          "value": 17.0,
+          "unit": "mol/m\u00b2/day",
+          "method": null,
+          "method_compatibility": null,
+          "provisional_method": null
+        }
+      ],
+      "modifiers": [
+        {
+          "name": "weather_exposure",
+          "status": "none",
+          "flags": {
+            "frost": "none",
+            "heat": "none",
+            "wind": "none",
+            "rain": "none",
+            "humidity": "none"
+          },
+          "reason": "documented generic engineering-assumption thresholds; advisory, not crop-specific biology",
+          "subfield_eligibility": {
+            "air_temperature_c": {
+              "eligible": true,
+              "reason": null
+            },
+            "relative_humidity_pct": {
+              "eligible": false,
+              "reason": "humidity_out_of_range_or_unit_unsupported"
+            },
+            "precipitation_mm": {
+              "eligible": false,
+              "reason": "precipitation_out_of_range"
+            },
+            "wind_speed_kmh": {
+              "eligible": true,
+              "reason": null
+            },
+            "hourly_forecast": {
+              "eligible": true,
+              "reason": null
+            }
+          },
+          "forecast_hours_considered": 2,
+          "forecast_completeness": {
+            "total_provided": 2,
+            "valid": 2,
+            "deduplicated": 0,
+            "dropped": 0,
+            "horizon_hours": 24,
+            "first_valid_time": "2026-11-21T19:17:12.154351+00:00",
+            "last_valid_time": "2026-11-21T23:17:12.154351+00:00",
+            "dropped_by_reason": {}
+          }
+        },
+        {
+          "name": "season_region",
+          "month": 11,
+          "month_source": "caller_declared_unverified",
+          "season_status": "in_preferred_season",
+          "farm_region": "nile_delta",
+          "farm_region_source": "caller_declared_unverified",
+          "farm_region_trusted": false,
+          "region_status": "region_supported",
+          "advisories": [
+            "Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+          ]
+        },
+        {
+          "name": "season_region_eligibility",
+          "feasible": true,
+          "recommendation_feasibility": "feasible",
+          "reason": null
+        }
+      ]
+    },
+    "field_provenance_top_crop": {
+      "ph": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "ec": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "soil_moisture": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "soil_temperature": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against crop-specific profile band."
+      },
+      "nitrogen": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "NPK is not used for suitability scoring; no profile binding."
+      },
+      "phosphorus": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "NPK is not used for suitability scoring; no profile binding."
+      },
+      "potassium": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "NPK is not used for suitability scoring; no profile binding."
+      },
+      "salinity": {
+        "presence": "absent",
+        "applicability": "optional_missing",
+        "reason": "Optional field absent; EC is already an EC-based salinity proxy. Never blocks scoring."
+      },
+      "tds": {
+        "presence": "absent",
+        "applicability": "optional_missing",
+        "reason": "Optional field absent; EC is already an EC-based salinity proxy. Never blocks scoring."
+      },
+      "air_temperature_c": {
+        "presence": "present",
+        "applicability": "informational_only",
+        "reason": "Outdoor air temperature is informational-only for this greenhouse prototype; it is never an indoor substitute, never scored, and never a decision modifier. Structural/ventilation configuration is required to quantify outdoor exposure feasibility (not available here). Indoor sensor readings remain authoritative."
+      },
+      "relative_humidity_pct": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider."
+      },
+      "precipitation_mm": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider."
+      },
+      "wind_speed_kmh": {
+        "presence": "present",
+        "applicability": "informational_only",
+        "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. For greenhouse it is informational-only context: not scored, not an indoor substitute, and not quantifiable against greenhouse feasibility without structural/ventilation/heating configuration."
+      },
+      "hourly_forecast": {
+        "presence": "present",
+        "applicability": "informational_only",
+        "reason": "24h hourly forecast is informational-only for greenhouse; not scored, not an indoor substitute, not quantifiable without structural/ventilation configuration."
+      },
+      "forecast_exposure": {
+        "presence": "present",
+        "applicability": "informational_only",
+        "reason": "Derived 24h forecast exposure features (informational-only for greenhouse): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2"
+      },
+      "weather_exposure": {
+        "presence": "present",
+        "applicability": "informational_only",
+        "reason": "Derived frost/heat/wind/rain/humidity exposure screen is informational-only for greenhouse; never an indoor suitability input, never an actuation trigger, never quantifiable against structure/ventilation configuration (not available here): all proxies nominal"
+      },
+      "weather": {
+        "presence": "present",
+        "applicability": "informational_only",
+        "reason": "Greenhouse: outdoor weather is informational-only context (never an indoor substitute, never a decision modifier); internal sensor readings remain authoritative."
+      },
+      "air_temperature": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against stage/period-specific profile band."
+      },
+      "air_humidity": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against stage/period-specific profile band."
+      },
+      "co2_ppm": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against stage/period-specific profile band."
+      },
+      "dli_mol": {
+        "presence": "present",
+        "applicability": "scored",
+        "reason": "Scored against stage/period-specific profile band."
+      },
+      "stage": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Selected growth stage (required for day/night air criteria)."
+      },
+      "period": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Selected daypart (required for stage band selection)."
+      },
+      "season": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Season is within the declared preferred months (advisory; not a planting clearance)."
+      },
+      "region": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Farm region supported by crop (advisory)."
+      },
+      "season_region_eligibility": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "season within declared preferred months"
+      },
+      "growing_medium": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Medium checked against crop allowed_media at eligibility time; not a score input."
+      },
+      "soil_type": {
+        "presence": "absent",
+        "applicability": "not_applicable",
+        "reason": "Soil type not declared; no calibrated soil-texture thresholds in this schema."
+      },
+      "completeness": {
+        "presence": "present",
+        "applicability": "contextual_modifier",
+        "reason": "Rule1 completeness = partial."
+      },
+      "_exposure_record": {
+        "derived": true,
+        "status": "none",
+        "per_field": {
+          "weather_exposure": {
+            "presence": "present",
+            "applicability": "informational_only",
+            "reason": "Derived frost/heat/wind/rain/humidity exposure screen is informational-only for greenhouse; never an indoor suitability input, never an actuation trigger, never quantifiable against structure/ventilation configuration (not available here): all proxies nominal",
+            "engine_eligible": null,
+            "engine_reason": null
+          },
+          "hourly_forecast": {
+            "presence": "present",
+            "applicability": "informational_only",
+            "reason": "24h hourly forecast is informational-only for greenhouse; not scored, not an indoor substitute, not quantifiable without structural/ventilation configuration.",
+            "engine_eligible": true,
+            "engine_reason": null
+          },
+          "forecast_exposure": {
+            "presence": "present",
+            "applicability": "informational_only",
+            "reason": "Derived 24h forecast exposure features (informational-only for greenhouse): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+            "engine_eligible": null,
+            "engine_reason": null
+          },
+          "precipitation_mm": {
+            "presence": "absent",
+            "applicability": "not_applicable",
+            "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+            "engine_eligible": false,
+            "engine_reason": "precipitation_out_of_range"
+          },
+          "wind_speed_kmh": {
+            "presence": "present",
+            "applicability": "informational_only",
+            "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. For greenhouse it is informational-only context: not scored, not an indoor substitute, and not quantifiable against greenhouse feasibility without structural/ventilation/heating configuration.",
+            "engine_eligible": true,
+            "engine_reason": null
+          },
+          "relative_humidity_pct": {
+            "presence": "absent",
+            "applicability": "not_applicable",
+            "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
+            "engine_eligible": false,
+            "engine_reason": "humidity_out_of_range_or_unit_unsupported"
+          }
+        },
+        "excluded_fields": []
+      }
+    },
+    "weather_exposure": {
+      "derived": true,
+      "status": "none",
+      "flags": {
+        "frost": "none",
+        "heat": "none",
+        "wind": "none",
+        "rain": "none",
+        "humidity": "none"
+      },
+      "applicability": "informational_only",
+      "reason": "Derived as advisory outdoor context for a greenhouse; never an indoor substitute, never a decision modifier.",
+      "humidity_advisory": null,
+      "excluded_fields": [],
+      "per_field": {
+        "weather_exposure": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen is informational-only for greenhouse; never an indoor suitability input, never an actuation trigger, never quantifiable against structure/ventilation configuration (not available here): all proxies nominal",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "hourly_forecast": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "24h hourly forecast is informational-only for greenhouse; not scored, not an indoor substitute, not quantifiable without structural/ventilation configuration.",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "forecast_exposure": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Derived 24h forecast exposure features (informational-only for greenhouse): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "precipitation_mm": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "precipitation_out_of_range"
+        },
+        "wind_speed_kmh": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. For greenhouse it is informational-only context: not scored, not an indoor substitute, and not quantifiable against greenhouse feasibility without structural/ventilation/heating configuration.",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "relative_humidity_pct": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "humidity_out_of_range_or_unit_unsupported"
+        }
+      }
+    },
+    "greenhouse_structural_context": {
+      "policy": "Greenhouse-capability/structural context is OPTIONAL, validated, caller-declared advisory context only. Outdoor weather is advisory; indoor greenhouse readings remain authoritative; no equipment is assumed. No decision is made from this block.",
+      "status": "advisory_contextual_only",
+      "advisory_only": true,
+      "capability_received": true,
+      "capability_declared_fields": [
+        "heat_load_kw",
+        "ventilation_type",
+        "wind_shield_installed"
+      ],
+      "capability_values": {
+        "ventilation_type": "ridge_vent",
+        "heat_load_kw": 12.5,
+        "wind_shield_installed": true
+      },
+      "indoor_authoritative": true,
+      "items": [
+        {
+          "item": "ventilation",
+          "status": "informational_only",
+          "reason": "Ventilation feasibility needs a validated ventilation type/capacity, an indoor/outdoor temperature differential measured from indoor sensors, and equipment ratings; it is not decision-applicable without those facts. Reported as advisory context only.",
+          "required_evidence_dependency": "validated indoor sensor differential + ventilation configuration + equipment ratings"
+        },
+        {
+          "item": "heat_load",
+          "status": "informational_only",
+          "reason": "Heat-load feasibility needs equipment heat-load ratings AND measured indoor temperature differential; the greenhouse is indoor-authoritative and outdoor weather is an advisory context only. No equipment is assumed to exist.",
+          "required_evidence_dependency": "equipment heat-load rating + validated indoor temperature differential"
+        },
+        {
+          "item": "wind",
+          "status": "informational_only",
+          "reason": "Wind feasibility needs wind-shield/roof coverage evidence AND a wind-speed reading; the outdoor wind speed is an advisory external context only, never a structural assumption.",
+          "required_evidence_dependency": "wind-shield/roof coverage evidence + outdoor wind-speed reading"
+        },
+        {
+          "item": "rainfall",
+          "status": "informational_only",
+          "reason": "Rainfall feasibility needs roof coverage/drainage evidence AND precipitation; the outdoor precipitation is an advisory external context only, never a structural assumption.",
+          "required_evidence_dependency": "roof coverage/drainage evidence + outdoor precipitation reading"
+        }
+      ]
+    },
+    "greenhouse_heat_context": {
+      "policy": "Outdoor heat context is ADVISORY-ONLY risk context built from the outdoor reading and the caller-declared capability. It is an engineering screening heuristic, never a verified critical threshold and never a crop-suitability claim \u2014 never a cooling-performance claim, never a planting clearance, and never an assertion of indoor heat stress or equipment inadequacy from the outdoor reading alone. Indoor sensor evidence remains authoritative.",
+      "status": "nominal",
+      "flags": {
+        "outdoor_heat": "none"
+      },
+      "advisory_only": true,
+      "thresholds_kind": "engineering_screening_heuristic",
+      "outdoor_temperature_c": 24.0,
+      "indoor_observation_present": true,
+      "capability_declared_fields": [
+        "heat_load_kw",
+        "ventilation_type",
+        "wind_shield_installed"
+      ],
+      "capability_values": {
+        "ventilation_type": "ridge_vent",
+        "heat_load_kw": 12.5,
+        "wind_shield_installed": true
+      },
+      "thresholds": {
+        "nominal_max_c": 30.0,
+        "critical_c": 32.0
+      },
+      "thresholds_basis": "engineering_screening_heuristic (withdrawn-standard reference, ~30\u201332 \u00b0C general greenhouse management band)",
+      "indoor_authoritative": true,
+      "notes": [
+        "Outdoor air temperature 24.0 \u00b0C (engineering screening heuristic; the ~30\u201332 \u00b0C ceiling is a withdrawn-standard reference, NOT a verified critical outside-air threshold).",
+        "Outdoor heat is within the documented nominal band; indoor thermal comfort is still verified by indoor sensor readings, which remain authoritative.",
+        "Caller-declared capability (NOT equipment-verified): heat_load_kw=12.5, ventilation_type='ridge_vent', wind_shield_installed=True. No equipment performance is assumed or verified here.",
+        "Indoor greenhouse observations were received; they remain authoritative for suitability."
+      ]
+    },
+    "greenhouse_observations": {
+      "received": [
+        "air_humidity",
+        "air_temperature",
+        "co2_ppm",
+        "dli_mol",
+        "period",
+        "stage"
+      ],
+      "status": "advisory_inputs_for_suitability_not_monitoring",
+      "reason": "Greenhouse observations are evaluated as Rule 2 suitability criteria (pre-planting); they are never monitoring decisions and never actuation inputs.",
+      "excluded_from_monitoring": true
+    },
+    "season_region": {
+      "policy": "Season/region are contextual, advisory, never planting clearances. They are compared only against declared crop metadata; an unverified/absent month/region never silently marks any crop suitable.",
+      "month": 11,
+      "farm_region": "nile_delta",
+      "month_source": "caller_declared_unverified",
+      "farm_region_source": "caller_declared_unverified",
+      "farm_region_trusted": false,
+      "planting_date": null,
+      "planting_intent": "current_planting",
+      "planting_intent_validation": {
+        "caller_intent": "current_planting",
+        "calendar_intent": null,
+        "local_today": "2026-11-21",
+        "local_date_source": "utc_fallback_unverified",
+        "consistent": false,
+        "mismatch_reason": "No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "effective_intent": "current_planting",
+        "intent_source": "caller_declared_no_date"
+      },
+      "planting_date_source": null,
+      "planting_month": null,
+      "planting_month_source": null,
+      "per_crop": {
+        "cucumber": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum",
+              "sinai",
+              "red_sea_coast"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "tomato": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum",
+              "sinai",
+              "red_sea_coast"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "pepper": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "eggplant": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "lettuce": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "fayoum"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "onion": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "strawberry": {
+          "season": {
+            "status": "in_preferred_season",
+            "preferred_months": [
+              1,
+              2,
+              10,
+              11,
+              12
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt",
+              "fayoum"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "melon": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        },
+        "watermelon": {
+          "season": {
+            "status": "out_of_preferred_season",
+            "preferred_months": [
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "month": 11
+          },
+          "region": {
+            "status": "region_supported",
+            "supported_regions": [
+              "nile_delta",
+              "upper_egypt"
+            ],
+            "farm_region": "nile_delta"
+          }
+        }
+      },
+      "advisories": [
+        "cucumber: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "tomato: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "pepper: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "eggplant: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "lettuce: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "onion: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "strawberry: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "melon: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "melon: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase.",
+        "watermelon: Season advisory: current month 11 is outside the declared preferred months for this crop ([4, 5, 6, 7, 8]); treat suitability as advisory, not a planting clearance.",
+        "watermelon: Planting intent mismatch (never silently reported as genuine current_planting): No planting_date declared; caller intent label is unverified and cannot confirm establishment phase."
+      ]
+    },
+    "effective_region": {
+      "farm_region": "nile_delta",
+      "farm_region_source": "caller_declared_unverified",
+      "farm_region_trusted": false
+    }
+  },
+  "counterfactuals": [
+    {
+      "id": "external_rh_below_threshold_added",
+      "expected_outcome": "unchanged",
+      "environment": "open_field",
+      "changed": "weather.relative_humidity_pct  -> 60% (below every exposure-screen proxy)",
+      "expected_effect": "none (RH below the moderate proxy is advisory-only; outcomes must not move)",
+      "observed_effect": "unchanged",
+      "recommendation_count": 5,
+      "per_field": {
+        "weather_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "hourly_forecast": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "forecast_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "precipitation_mm": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "precipitation_out_of_range"
+        },
+        "wind_speed_kmh": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. (advisory exposure input; not a profile criterion).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "relative_humidity_pct": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. (validated risk-context input; the humidity flag is visible in the exposure block; duration/leaf-wetness evidence is not available in this prototype).",
+          "engine_eligible": true,
+          "engine_reason": null
+        }
+      }
+    },
+    {
+      "id": "external_rh_out_of_band",
+      "expected_outcome": "unchanged",
+      "environment": "open_field",
+      "changed": "weather.relative_humidity_pct  -> 90% (above the moderate/critical proxies)",
+      "expected_effect": "unchanged (RH is advisory risk context only; final_index/status/ranking/recommendations must not move; the humidity flag stays visible)",
+      "observed_effect": "unchanged",
+      "humidity_flag_visible": "critical",
+      "humidity_advisory_visible": true,
+      "recommendation_count": 5,
+      "per_field": {
+        "weather_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): humidity=critical \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "hourly_forecast": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "forecast_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "precipitation_mm": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "precipitation_out_of_range"
+        },
+        "wind_speed_kmh": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. (advisory exposure input; not a profile criterion).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "relative_humidity_pct": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. (validated risk-context input; the humidity flag is visible in the exposure block; duration/leaf-wetness evidence is not available in this prototype).",
+          "engine_eligible": true,
+          "engine_reason": null
+        }
+      },
+      "final_index_top": 100.0,
+      "status_top": "suitable_per_available"
+    },
+    {
+      "id": "incompatible_precip_unit_dropped",
+      "expected_outcome": "unchanged",
+      "environment": "open_field",
+      "changed": "weather.precipitation_mm=4.0 + precipitation_unit='inch' (incompatible declared unit)",
+      "expected_effect": "none (incompatible declared unit fails closed; field never relabeled mm)",
+      "observed_effect": "unchanged",
+      "per_field": {
+        "weather_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "hourly_forecast": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "forecast_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "precipitation_mm": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "precipitation_out_of_range"
+        },
+        "wind_speed_kmh": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. (advisory exposure input; not a profile criterion).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "relative_humidity_pct": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "humidity_out_of_range_or_unit_unsupported"
+        }
+      }
+    },
+    {
+      "id": "generic_wind_unitless_or_unsupported_dropped",
+      "expected_outcome": "unchanged",
+      "environment": "open_field",
+      "changed": "weather.wind_speed=5.0 + wind_unit='knots' (ambiguous generic key)",
+      "expected_effect": "none (ambiguous generic keys fail closed; never defaulted to m/s)",
+      "observed_effect": "unchanged",
+      "per_field": {
+        "weather_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "hourly_forecast": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "24h hourly forecast is advisory context only (feeds the open-field exposure screen; not a suitability score or seasonal forecast).",
+          "engine_eligible": true,
+          "engine_reason": null
+        },
+        "forecast_exposure": {
+          "presence": "present",
+          "applicability": "contextual_modifier",
+          "reason": "Derived 24h forecast exposure features (advisory): hours_considered=2; max_temp=26.0; min_temp=24.0; frost_proxy_hours=0; heat_proxy_hours=0; precipitation_hours=2",
+          "engine_eligible": null,
+          "engine_reason": null
+        },
+        "precipitation_mm": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "precipitation_out_of_range"
+        },
+        "wind_speed_kmh": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "wind_absent"
+        },
+        "relative_humidity_pct": {
+          "presence": "absent",
+          "applicability": "not_applicable",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
+          "engine_eligible": false,
+          "engine_reason": "humidity_out_of_range_or_unit_unsupported"
+        }
+      }
+    },
+    {
+      "id": "independent_npk_added",
+      "expected_outcome": "unchanged",
+      "environment": "open_field",
+      "changed": "soil measurements nitrogen/phosphorus/potassium + npk_mode='lab_tested' (independent)",
+      "expected_effect": "none (independent NPK has no profile-declared criterion; informational-only)",
+      "observed_effect": "unchanged",
+      "field_classifications": {
+        "nitrogen": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Independent NPK reading (lab/independent sensor); no profile-declared nutrient criterion for this crop/environment, so it is NOT scored and is never a decision modifier. Indicative only; never fertilizer-dosing guidance."
+        },
+        "phosphorus": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Independent NPK reading (lab/independent sensor); no profile-declared nutrient criterion for this crop/environment, so it is NOT scored and is never a decision modifier. Indicative only; never fertilizer-dosing guidance."
+        },
+        "potassium": {
+          "presence": "present",
+          "applicability": "informational_only",
+          "reason": "Independent NPK reading (lab/independent sensor); no profile-declared nutrient criterion for this crop/environment, so it is NOT scored and is never a decision modifier. Indicative only; never fertilizer-dosing guidance."
+        }
+      },
+      "note": "must be classified informational_only with independent=true"
+    },
+    {
+      "id": "soil_moisture_out_of_band",
+      "expected_outcome": "changed",
+      "environment": "open_field",
+      "changed": "soil.measurements.soil_moisture 38 -> 48 (%VWC); exceeds every top-ranked crop band (30-45)",
+      "expected_effect": "changed (soil moisture is a decision input; status/final_index and the top-five recommendations must move)",
+      "observed_effect": "CHANGED"
+    },
+    {
+      "id": "structural_context_removed_greenhouse",
+      "expected_outcome": "unchanged",
+      "environment": "greenhouse",
+      "changed": "greenhouse_capability removed entirely (baseline carries it)",
+      "expected_effect": "none (structural context is advisory-only; never an equipment assumption or indoor proxy)",
+      "observed_effect": "unchanged",
+      "structural_context_block_baseline_only": true
+    },
+    {
+      "id": "greenhouse_outdoor_heat_out_of_band",
+      "expected_outcome": "changed",
+      "environment": "greenhouse",
+      "changed": "outdoor.air_temperature_c 24 -> 38 \u00b0C (above the documented 30\u201332 \u00b0C ceiling), capability unchanged (ridge_vent, no cooling capacity declared)",
+      "expected_effect": "changed (advisory exposure status + greenhouse heat-context block shift; suitability/recommendations intentionally unchanged)",
+      "observed_effect": "CHANGED",
+      "heat_context_status_baseline": "nominal",
+      "heat_context_status_counterfactual": "critical",
+      "heat_context_flags_counterfactual": {
+        "outdoor_heat": "critical"
+      },
+      "final_index_top": 100.0,
+      "status_top": "suitable_per_available"
+    },
+    {
+      "id": "greenhouse_rh_out_of_band",
+      "expected_outcome": "changed",
+      "environment": "greenhouse",
+      "changed": "greenhouse_observations.air_humidity 70 -> 95% (outside every vegetative/day band 60-80%)",
+      "expected_effect": "changed (indoor air humidity is a scored criterion in greenhouse profiles)",
+      "observed_effect": "CHANGED"
+    }
+  ],
+  "counterfactual_gaps_note": "informational-only/advisory inputs (RH below threshold, external RH out-of-band [advisory flag visible only; outcomes unchanged], incompatible-unit precip, generic wind without unit, independent NPK, greenhouse structural context removed) must show observed_effect='unchanged'; decision inputs (soil moisture band, indoor RH band, greenhouse outdoor heat out-of-band) must show observed_effect='CHANGED'.",
+  "unsupported_and_informational_only": {
+    "external_relative_humidity_pct": {
+      "status": "advisory risk context only (visible humidity flag); never a decision input; informational-only (greenhouse)",
+      "implemented": true,
+      "reason": "Open-field external RH feeds the outdoor exposure screen's humidity flag (>=70% moderate, >=85% critical \u2014 crop-agnostic engineering screening proxies informed by UKY PPFS-GH-1 / UMN tomato-leaf-mold and tree/shrub leaf-spot guidance; NOT a crop/stage-specific criterion, not a disease/infection probability, never a final-index cap). In greenhouse it is advisory-only outdoor context; the indoor RH criterion is scored from greenhouse_observations (stage x period profile bands), never from outdoor RH."
+    },
+    "independent_npk": {
+      "status": "informational_only",
+      "implemented": false,
+      "reason": "Published extension literature (OSU, Nebraska, Michigan, Cornell/Ohio, Oklahoma State) shows N/P/K sufficiency criteria are crop-, stage-, and soil-test-method-specific (Mehlich-3, Bray-1, Olsen) and are used for fertilizer recommendation, NOT for crop-suitability screening. The project declares no profile nutrient-sufficiency band and no soil-test-method contract; independent NPK is never scored, never a dosing prescription, and never a decision modifier.; missing: crop/stage-specific nutrient sufficiency bands plus a validated soil-test-method contract before any decision participation."
+    },
+    "greenhouse_structural_context": {
+      "status": "advisory_informational_only",
+      "implemented": false,
+      "reason": "Structural/ventilation/heat configuration is never an indoor suitability input here; it is carried as advisory-only context. No equipment is assumed."
+    },
+    "greenhouse_outdoor_heat_context": {
+      "status": "advisory_informational_only (implemented; risk context only)",
+      "implemented": true,
+      "reason": "Outdoor heat context block is an engineering screening heuristic (<30 \u00b0C nominal, 30-32 \u00b0C elevated, >=32 \u00b0C critical) built from the withdrawn ASAE EP406.4 greenhouse temperature-management reference; the reference is not a verified outdoor-air critical threshold. It never asserts indoor heat stress or equipment inadequacy and never feeds suitability; indoor observations remain authoritative."
+    },
+    "indoor_air_humidity_greenhouse": {
+      "status": "scored (decision input)",
+      "implemented": true,
+      "reason": "Greenhouse air humidity is a profile-declared criterion (indoor profile band); it IS scored."
+    },
+    "indoor_air_temperature_greenhouse": {
+      "status": "scored (decision input)",
+      "implemented": true,
+      "reason": "Greenhouse air temperature is a profile-declared criterion (indoor profile band); it IS scored."
+    },
+    "indoor_co2_dli": {
+      "status": "scored (decision input)",
+      "implemented": true,
+      "reason": "Greenhouse CO2/DLI are profile-declared criteria (vegetative stage bands); they ARE scored."
+    },
+    "open_field_weather_temperature": {
+      "status": "scored (decision input)",
+      "implemented": true,
+      "reason": "Fresh, unit-verified open-field weather temperature is a scored criterion against crop-specific bands."
+    },
+    "season_region": {
+      "status": "active contextual modifier (advisory, never a planting clearance)",
+      "implemented": true,
+      "reason": "Season/region feasibility gates recommendation feasibility honestly; it is never a scored input and never a planting permit."
+    },
+    "weather_exposure_block": {
+      "status": "active contextual modifier (open_field), informational-only (greenhouse)",
+      "implemented": true,
+      "reason": "Frost/heat/wind/rain advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Humidity is recorded as advisory risk context only (never a cap, never an indoor substitution)."
+    },
+    "outdoor_weather_risk_screen": {
+      "status": "advisory (qualitative, uncalibrated)",
+      "implemented": true,
+      "reason": "Qualitative literature-screening only; not a certified score; the response is labelled as such."
+    },
+    "combined_advisory_ranking": {
+      "status": "advisory (provisional)",
+      "implemented": true,
+      "reason": "The combined ranking is provisional advisory output, never a certified score."
+    }
+  },
+  "decision_participating_inputs": {
+    "soil": [
+      "ph",
+      "ec",
+      "soil_moisture",
+      "soil_temperature"
+    ],
+    "open_field_weather_temperature": [
+      "scored criterion"
+    ],
+    "greenhouse_indoor_observations": [
+      "air_temperature",
+      "air_humidity",
+      "co2_ppm",
+      "dli_mol"
+    ],
+    "soil_context": [
+      "growing medium (validated vs crops)"
+    ]
+  },
+  "informational_only_inputs": [
+    "independent NPK",
+    "open-field external RH (advisory risk context; never a decision input)",
+    "greenhouse structural context (advisory-only)",
+    "greenhouse outdoor-heat context (advisory-only risk context; not a suitability input)",
+    "outdoor weather for greenhouse (advisory context)"
+  ]
+}

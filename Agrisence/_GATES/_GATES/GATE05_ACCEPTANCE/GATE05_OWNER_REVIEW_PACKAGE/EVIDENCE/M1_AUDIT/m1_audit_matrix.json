@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-11-21T12:36:30.373213+00:00",
+  "environment": "linux_test_sandbox_offline",
+  "matrix": [
+    {
+      "id": "M1-A",
+      "title": "Timestamp freshness is separate from verified usability",
+      "status": "verified",
+      "tests": [
+        "tests/test_m1_weather_eligibility.py"
+      ],
+      "evidence_keys": [
+        "m1a_freshness_separate_from_usability",
+        "m1a_fresh_explicit_celsius"
+      ]
+    },
+    {
+      "id": "M1-B",
+      "title": "Confirmed-irrigation event ordering / idempotency",
+      "status": "verified",
+      "tests": [
+        "tests/test_m1_irrigation_ordering.py"
+      ],
+      "evidence_keys": [
+        "m1b_first_event",
+        "m1b_exact_duplicate",
+        "m1b_conflict_rejected"
+      ]
+    },
+    {
+      "id": "M1-C",
+      "title": "One canonical farm/plot scope per request",
+      "status": "verified",
+      "tests": [
+        "tests/test_m1_scope_contract.py"
+      ],
+      "evidence_keys": [
+        "m1c_component_scope_conflict"
+      ]
+    },
+    {
+      "id": "M1-D",
+      "title": "Six journeys share the same config/location contract",
+      "status": "verified",
+      "tests": [
+        "tests/test_m1_six_journey_config.py"
+      ],
+      "evidence_keys": [
+        "m1d_trusted_config_beats_request_coords"
+      ]
+    },
+    {
+      "id": "M1-E",
+      "title": "Sweep of remaining inconsistent consumers",
+      "status": "verified",
+      "tests": [],
+      "evidence_keys": []
+    },
+    {
+      "id": "M1-F",
+      "title": "Regression coverage + full-suite verification (640 passed)",
+      "status": "verified",
+      "tests": [
+        "tests/test_p1_1_provisional_weather.py",
+        "tests/test_confirmed_dose_trusted_adapter.py",
+        "tests/test_p0_2_trusted_adapter.py",
+        "tests/test_m1_weather_eligibility.py"
+      ],
+      "evidence_keys": []
+    },
+    {
+      "id": "P0-1",
+      "title": "Trusted per-farm timezone for all calendar-day boundaries; read-only GET; future-dated selector rejected",
+      "status": "verified",
+      "tests": [
+        "tests/test_p0_2_trusted_adapter.py",
+        "tests/test_p0_1_trusted_timezone.py"
+      ],
+      "evidence_keys": [
+        "p0_1_cairo_day_boundary",
+        "p0_1_store_default_utc_contrast",
+        "p0_1_trusted_farm_conflict_reported",
+        "p0_1_future_selector_rejected"
+      ]
+    },
+    {
+      "id": "P0-2",
+      "title": "Invalid explicit location never silently falls back; config precedence honest; untrusted state replacement closed",
+      "status": "verified",
+      "tests": [
+        "tests/test_p0_2_location_precedence.py",
+        "tests/test_p0_2_trusted_adapter.py"
+      ],
+      "evidence_keys": [
+        "p0_2_invalid_coordinates_never_fall_back",
+        "p0_2_trusted_adapter_boundary",
+        "confirmed_dose_auth_boundary"
+      ]
+    },
+    {
+      "id": "P0-3",
+      "title": "Confirmed-dose delivery requires a trusted adapter (403 without the configured token; no SQLite mutation)",
+      "status": "verified",
+      "tests": [
+        "tests/test_confirmed_dose_trusted_adapter.py",
+        "tests/test_p0_cross_endpoint_integration.py",
+        "tests/test_m1_scope_contract.py"
+      ],
+      "evidence_keys": [
+        "confirmed_dose_auth_boundary",
+        "p0_2_trusted_adapter_boundary"
+      ]
+    },
+    {
+      "id": "P1-1",
+      "title": "Fixtures/units validated; effective location reported; provisional legacy weather kept separate from verified scoring",
+      "status": "verified",
+      "tests": [
+        "tests/test_p1_1_weather.py",
+        "tests/test_p1_1_provisional_weather.py"
+      ],
+      "evidence_keys": [
+        "p1_1_fixture_path_injected",
+        "p1_1_effective_location_reported",
+        "p1_1_wind_m_s_converted_to_kmh",
+        "p1_1_provisional_vs_verified_split",
+        "counterfactual_rule2_provisional_excluded"
+      ]
+    },
+    {
+      "id": "P1-2",
+      "title": "Trusted comprehension path separate from the legacy builtin rule2",
+      "status": "verified",
+      "tests": [
+        "tests/test_p1_2_rule2_paths.py"
+      ],
+      "evidence_keys": [
+        "p1_2_rule2_separation"
+      ]
+    },
+    {
+      "id": "P1-3",
+      "title": "Evidence bundle refreshed at the current HEAD",
+      "status": "verified",
+      "tests": [],
+      "evidence_keys": [
+        "p1_2_rule2_separation"
+      ]
+    }
+  ],
+  "head_sha_pinned": "d2f229f9b6b1fec99e7f05c811198e677f814fac"
+}

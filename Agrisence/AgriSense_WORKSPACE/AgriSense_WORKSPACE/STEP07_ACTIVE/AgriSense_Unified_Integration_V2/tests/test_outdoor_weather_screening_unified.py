@@ -15,7 +15,9 @@ def test_hot_tomato_and_cucumber_cannot_be_automatically_approved():
 
 def test_missing_weather_and_unknown_crop_are_honest():
     assert screen_outdoor_weather(None,['tomato'])['status'] == 'insufficient_data'
-    assert screen_outdoor_weather({'air_temperature_c':25}, ['pepper'])['crop_screening']['pepper']['status']=='not_configured'
+    assert screen_outdoor_weather({'air_temperature_c':25}, ['not-a-real-crop'])['crop_screening']['not-a-real-crop']['status']=='not_configured'
+    # Known crops are now screened against literature-derived triggers (advisory only).
+    assert screen_outdoor_weather({'air_temperature_c':25}, ['pepper'])['crop_screening']['pepper']['status']=='no_single_reading_stress_flag'
 
 
 @pytest.mark.parametrize('value', [float('nan'), True, '25', 100, -100])
@@ -27,13 +29,14 @@ def test_unified_preplanting_marks_weather_advisory_and_keeps_rule2_original():
     c=TestClient(app)
     req={'environment':'open_field','scenario':'recommend_crop',
          'soil':{'timestamp':datetime.now(timezone.utc).isoformat(),'measurements':{'ph':6.2,'ec':1200}},
-         'weather':{'air_temperature_c':38}}
+         'weather':{'air_temperature_c':38,'timestamp':datetime.now(timezone.utc).isoformat()}}
     r=c.post('/api/v1/workflow/evaluate',json=req)
     assert r.status_code==200,r.text
     result=r.json()
     assert result['outdoor_weather_risk_screen']['status']=='qualitative_literature_screening_only'
     assert result['outdoor_weather_risk_screen']['crop_screening']['tomato']['risks']==['potential_heat_stress']
-    assert result['weather_scored'] is False
+    # Weather is now scored in the crop criterion (advisory); it still does not certify planting.
+    assert result['weather_scored'] is True
     assert result['planting_clearance']['authorized'] is False
     assert result['pre_planting']['results']['rule2']['ranked_crops']
 

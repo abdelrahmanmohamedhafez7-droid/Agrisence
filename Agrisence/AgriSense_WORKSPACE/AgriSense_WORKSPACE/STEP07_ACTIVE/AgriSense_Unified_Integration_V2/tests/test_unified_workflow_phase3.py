@@ -1,6 +1,7 @@
 """Phase 3 acceptance: all shipped scenario fixtures and real Rule 1/2 routing."""
 import copy
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,12 @@ def test_shipped_case_routing_and_safety(case,monkeypatch):
     monkeypatch.setattr(flow,'evaluate_preplanting',observe)
     monkeypatch.setattr(core,'run_cycle',lambda *_:pytest.fail('Unrequested climate cycle'))
     payload=copy.deepcopy(case['request'])
+    # Shipped examples carry illustrative (untimestamped) weather. A fresh
+    # timestamp must be supplied at request time for the reading to be scored;
+    # injecting the fresh timestamp keeps the shipped examples static while
+    # making the request honest.
+    if isinstance(payload.get('weather'), dict):
+        payload['weather']['timestamp'] = datetime.now(timezone.utc).isoformat()
     resp=client.post('/api/v1/workflow/evaluate',json=payload)
     assert resp.status_code==200,resp.text
     d=resp.json()
@@ -45,7 +52,12 @@ def test_shipped_case_routing_and_safety(case,monkeypatch):
         assert d['pre_planting']['results']['rule3']['evaluated'] is False
         assert d['pre_planting']['results']['rule4']['evaluated'] is False
         assert d['planting_clearance']['authorized'] is False
-        assert d['weather_scored'] is False
+        # Weather is scored in the post-rebuild Rule 2 for open-field; unverified
+        # weather still cannot authorize planting. Greenhouse external weather is advisory-only.
+        if payload['environment']=='open_field' and payload.get('weather') is not None:
+            assert d['weather_scored'] is True
+        else:
+            assert d['weather_scored'] is False
         if payload['environment']=='open_field':
             assert d['combined_advisory_ranking']['no_final_crop_recommendation'] is True
 
@@ -66,14 +78,16 @@ def test_greenhouse_observations_are_evaluated_in_team_rule2(crop):
 @pytest.mark.parametrize('crop',['tomato','cucumber'])
 def test_outdoor_weather_heat_screen_does_not_authorize_planting(crop):
     req=copy.deepcopy(next(x for x in CASES if x['id']==f'open_field:plant_selected_crop:{crop}')['request'])
-    req['weather']={'air_temperature_c':40}
+    req['weather']={'air_temperature_c':40,'timestamp':datetime.now(timezone.utc).isoformat()}
     req['measurement_methods']={'ph':'soil_water_1:2','ec':'saturated_paste'}
     res=client.post('/api/v1/workflow/evaluate',json=req)
     assert res.status_code==200,res.text
     d=res.json()
     assert d['pre_planting']['results']['rule2']['ranked_crops'][0]['criteria']['ph']['status']=='suitable_per_available'
     assert 'potential_heat_stress' in d['outdoor_weather_risk_screen']['crop_screening'][crop]['risks']
-    assert d['weather_scored'] is False
+    # Weather temperature is now scored as a crop criterion (advisory); it still does not authorize planting.
+    assert d['weather_scored'] is True
+    assert d['pre_planting']['results']['rule2']['ranked_crops'][0]['criteria']['weather_temperature']['status']=='needs_adjustment'  # 40C fast above optimal band
     assert d['planting_clearance']['authorized'] is False
 
 def test_absent_weather_and_soil_are_reported_not_invented():
@@ -149,7 +163,8 @@ def test_forbidden_cross_branch_inputs_return_422(case_payload):
     ('open_field:plant_selected_crop','greenhouse_observations','insert'),
     ('open_field:monitor_existing_crop','weather_context','remove'),
     ('greenhouse:recommend_crop','greenhouse_observations','remove'),
-    ('greenhouse:monitor_existing_crop','rule4','before_rule3'),
+    ('greenhouse:monitor_existing_crop','rule3','before_climate_model'),
+    ('greenhouse:monitor_existing_crop','rule5','before_disease_model'),
 ])
 def test_workflow_graph_rejects_cross_environment_or_dependency_break(mutation):
     key,node,action=mutation
@@ -157,8 +172,25 @@ def test_workflow_graph_rejects_cross_environment_or_dependency_break(mutation):
     seq=graph['plans'][key]['sequence']
     if action=='insert':seq.insert(0,node)
     elif action=='remove':seq.remove(node)
-    else:seq.remove(node);seq.insert(seq.index('rule3'),node)
+    elif action=='before_climate_model':seq.remove(node);seq.insert(seq.index('climate_model'),node)
+    elif action=='before_disease_model':seq.remove(node);seq.insert(seq.index('disease_model'),node)
     with pytest.raises(WorkflowGraphError):validate_graph(graph)
+
+
+def test_workflow_graph_allows_rule4_independent_of_rule3_and_absent():
+    # Rule 4 is an independent branch: it may precede rule3, follow it, or be
+    # omitted entirely when its own inputs are not supplied.
+    key='greenhouse:monitor_existing_crop'
+    for action in ('before_rule3','absent','after_rule3'):
+        graph=copy.deepcopy(load_graph())
+        seq=graph['plans'][key]['sequence']
+        seq.remove('rule4')
+        if action=='before_rule3':
+            seq.insert(seq.index('rule3'),'rule4')
+        elif action=='after_rule3':
+            seq.insert(seq.index('rule3')+1,'rule4')
+        # action=='absent': leave it out
+        validate_graph(graph)
 
 @pytest.mark.parametrize('crop',['tomato','cucumber'])
 def test_climate_context_cannot_change_crop(crop,monkeypatch):

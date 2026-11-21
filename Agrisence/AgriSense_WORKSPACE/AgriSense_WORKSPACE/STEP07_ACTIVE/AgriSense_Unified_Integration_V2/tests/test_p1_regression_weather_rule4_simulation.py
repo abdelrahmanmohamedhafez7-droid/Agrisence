@@ -1,0 +1,603 @@
+"""P1 regression tests: weather provenance/freshness, Rule 4 simulation mode,
+persistent irrigation-state isolation, and no-duplicate-Rule-4 guards.
+
+These tests are written against the *current* (corrected) contracts and never
+re-pin the production registry. Provisional irrigation thresholds are never
+treated as verified here.
+"""
+import copy
+import io
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from rules.common import Reading
+from rules.rule4_dynamic import greenhouse_irrigation_decision
+import api.app as api_module
+import api.unified_workflow as workflow_module
+from api.app import app
+from services.persistence import GreenhouseStore
+from services.weather_provider import (
+    HttpWeatherProvider, FixtureWeatherProvider,
+    normalize_injected_weather, resolve_weather,
+)
+from services.rule4_simulation import (
+    Rule4SimulationError, load_simulation_thresholds,
+    simulation_irrigation_decision, simulation_profile_for,
+    DEFAULT_SIMULATION_CONFIG,
+)
+
+client = TestClient(app)
+NOW = datetime.now(timezone.utc)
+FRESH = (NOW - timedelta(seconds=5)).isoformat()
+
+
+# ============ Weather provider: injected normalization ============
+
+def test_injected_weather_without_timestamp_is_unverified_not_fresh():
+    res = normalize_injected_weather({"air_temperature_c": 28.5})
+    assert res["status"] == "unverified"
+    assert res["provenance_note"] == "request_payload_timestamp_unverified"
+    assert res.get("fetched_at") is None
+    assert res.get("freshness_s") is None
+
+
+def test_injected_weather_with_fresh_timestamp_is_fresh():
+    res = normalize_injected_weather({"air_temperature_c": 28.5, "timestamp": FRESH})
+    assert res["status"] == "fresh"
+    assert res["air_temperature_c"] == 28.5
+    assert res["fetched_at"] is not None
+
+
+def test_injected_weather_future_timestamp_is_future_dated_not_zero_age():
+    future = (NOW + timedelta(hours=2)).isoformat()
+    res = normalize_injected_weather({"air_temperature_c": 30.0, "timestamp": future})
+    assert res["status"] == "future_dated"
+    assert res["freshness_s"] < 0  # not clamped to zero
+
+
+def test_injected_weather_future_within_60s_grace_is_fresh():
+    nearly_now = (NOW + timedelta(seconds=30)).isoformat()
+    res = normalize_injected_weather({"air_temperature_c": 27.0, "timestamp": nearly_now})
+    assert res["status"] == "fresh"
+
+
+def test_injected_weather_stale_timestamp_is_stale():
+    stale = (NOW - timedelta(hours=36)).isoformat()
+    res = normalize_injected_weather({"air_temperature_c": 30.0, "timestamp": stale})
+    assert res["status"] == "stale"
+
+
+def test_injected_weather_unparseable_timestamp_is_invalid_not_now():
+    res = normalize_injected_weather({"air_temperature_c": 30.0, "timestamp": "not-a-date"})
+    assert res["status"] == "invalid"
+
+
+def test_injected_weather_unsupported_unit_is_invalid():
+    res = normalize_injected_weather({"air_temperature_c": 30.0, "unit": "F", "timestamp": FRESH})
+    assert res["status"] == "invalid"
+
+
+def test_injected_weather_out_of_range_is_invalid():
+    res = normalize_injected_weather({"air_temperature_c": 120.0, "timestamp": FRESH})
+    assert res["status"] == "invalid"
+
+
+def test_injected_weather_missing_temperature_is_missing():
+    res = normalize_injected_weather({"timestamp": FRESH})
+    assert res["status"] == "missing"
+
+
+def test_injected_weather_non_object_is_invalid():
+    assert normalize_injected_weather("hot")["status"] == "invalid"
+
+
+def test_injected_weather_unwraps_current_dict():
+    res = normalize_injected_weather({"current": {"temperature_2m": 26.5}, "timestamp": FRESH})
+    assert res["status"] == "fresh"
+    assert res["air_temperature_c"] == 26.5
+
+
+def test_injected_weather_farm_and_plot_provenance_merged():
+    res = resolve_weather({"air_temperature_c": 28.0, "timestamp": FRESH},
+                          farm="Al-Zahra", plot="A-7")
+    assert res["provenance"]["farm"] == "Al-Zahra"
+    assert res["provenance"]["plot"] == "A-7"
+    assert res["status"] == "fresh"
+
+
+# ============ Weather provider: fixture vs HTTP ============
+
+def test_fixture_provider_giza_is_fresh_and_scoped_provenance():
+    res = resolve_weather(None, source="fixture", region="giza", farm="Al-Zahra", plot="A-7")
+    assert res["status"] == "fresh"
+    assert res["source"] == "fixture:giza"
+    assert res["provenance"]["farm"] == "Al-Zahra"
+    assert res["provenance"]["plot"] == "A-7"
+
+
+def test_fixture_provider_unknown_region_is_honest_failure():
+    res = resolve_weather(None, source="fixture", region="atlantis")
+    assert res["status"] == "provider_failure"
+
+
+def test_http_provider_requires_a_farm_plot_location_never_a_default_city():
+    res = resolve_weather(None, source="http", region="atlantis")
+    assert res["status"] == "provider_failure"
+    res = resolve_weather(None, source="http")  # no region, no coordinates
+    assert res["status"] == "missing_location"
+
+
+def test_http_provider_parses_open_meteo_local_time_with_its_timezone():
+    provider = HttpWeatherProvider()
+    payload = {
+        "timezone": "Africa/Cairo",
+        "current": {"time": "2026-11-20T12:00", "temperature_2m": 30.4},
+    }
+    reading = provider._parse_open_meteo(payload, NOW)
+    # Africa/Cairo is UTC+2 (no DST), so 12:00 local == 10:00 UTC
+    assert reading["fetched_at"] == "2026-11-20T10:00:00+00:00"
+    assert reading["air_temperature_c"] == 30.4
+
+
+def test_http_provider_rejects_payload_without_timezone():
+    provider = HttpWeatherProvider()
+    with pytest.raises(Exception):
+        provider._parse_open_meteo({"current": {"time": "2026-11-20T12:00", "temperature_2m": 30.0}}, NOW)
+
+
+def test_http_provider_full_fetch_path_with_mocked_network():
+    import urllib.request
+    import json as _json
+
+    class _FakeResponse:
+        def __init__(self, data): self.data = data
+        def read(self): return self.data
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake_urlopen(url, timeout=None):
+        assert "latitude=" in url and "longitude=" in url
+        assert "timezone=auto" in url
+        now = NOW
+        local = now.astimezone(__import__("zoneinfo", fromlist=["ZoneInfo"]).ZoneInfo("Africa/Cairo"))
+        payload = {
+            "timezone": "Africa/Cairo",
+            "current": {"time": local.strftime("%Y-%m-%dT%H:%M"), "temperature_2m": 31.2},
+        }
+        return _FakeResponse(_json.dumps(payload).encode("utf-8"))
+
+    real_urlopen = urllib.request.urlopen
+    urllib.request.urlopen = fake_urlopen
+    try:
+        res = resolve_weather(None, source="http", latitude=29.98, longitude=31.13,
+                              farm="Al-Zahra", plot="A-7")
+    finally:
+        urllib.request.urlopen = real_urlopen
+    assert res["status"] == "fresh"
+    assert res["air_temperature_c"] == 31.2
+    assert res["provenance"]["farm"] == "Al-Zahra"
+
+
+# ============ Simulation threshold config ============
+
+def test_simulation_config_loads_and_is_provisional_only():
+    profiles = load_simulation_thresholds()
+    assert set(profiles) == {"peat_perlite_capacitive_calibrated",
+                             "mineral_soil_capacitive_calibrated"}
+    for key, item in profiles.items():
+        assert item["status"] == "provisional_unverified"
+        assert item["verified"] is False
+        assert item["unit"] == "%VWC"
+        assert 0 <= item["start"] < item["target"] < item["stop"] <= 100
+        assert item["source"]
+
+
+def test_simulation_config_rejects_verified_claim(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({
+        "mode": "software_only_simulation", "verified": True, "status": "verified",
+        "threshold_profiles": {"x": {"media": "m", "method": "x", "unit": "%VWC",
+                                    "start": 1, "target": 2, "stop": 3, "verified": True,
+                                    "source": "x"}}
+    }))
+    with pytest.raises(Rule4SimulationError):
+        load_simulation_thresholds(bad)
+
+
+def test_simulation_config_rejects_out_of_order_thresholds(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps({
+        "mode": "software_only_simulation", "verified": False,
+        "threshold_profiles": {"x": {"media": "m", "method": "x", "unit": "%VWC",
+                                    "start": 60, "target": 40, "stop": 50, "source": "x"}}
+    }))
+    with pytest.raises(Rule4SimulationError):
+        load_simulation_thresholds(bad)
+
+
+# ============ Rule 4 simulation decisions ============
+
+PROF = load_simulation_thresholds()
+DOSE = {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+        "max_daily_ml": 500, "max_run_s": 600, "flow_ml_per_min": 20}
+
+
+def _sim(medium="peat_perlite", method="capacitive_calibrated",
+         moisture_value=30.0, tank_value=80.0, state=None, **kwargs):
+    state = state if state is not None else {"daily_used_ml": 0.0, "cycle_used_ml": 0.0,
+                                              "irrigating": False}
+    moisture = Reading(value=moisture_value, unit="%VWC", timestamp=NOW, method=method)
+    tank = Reading(value=tank_value, unit="%", timestamp=NOW)
+    return simulation_irrigation_decision(
+        "tomato", "vegetative", medium, moisture, tank, DOSE, state,
+        method=method, now=NOW, tank_unit="%",
+        simulation_profiles=PROF, **kwargs)
+
+
+def test_simulation_below_start_recommends_dose():
+    res = _sim()
+    assert res.status == "needs_adjustment"
+    assert res.details["decision"] == "irrigate_recommended"
+    assert res.details["dose_ml"] == 150.0
+    assert res.details["estimated_run_s"] > 0
+    assert res.details["simulated"] is True
+    assert res.details["approval_status"] == "provisional_unverified_not_for_production"
+    assert res.details["threshold_status"] == "provisional_simulation"
+    assert res.details["pump_on"] is False
+    assert res.details["threshold_profile_id"] == "peat_perlite_capacitive_calibrated"
+
+
+def test_simulation_above_start_no_action():
+    res = _sim(moisture_value=40.0)
+    assert res.details["decision"] == "no_action"
+    assert res.details["irrigating_next"] is False
+
+
+def test_simulation_stop_reached_no_irrigation():
+    res = _sim(moisture_value=58.0)
+    assert res.details["decision"] == "stop_target_reached"
+
+
+def test_simulation_daily_limit_reached_blocks():
+    res = _sim(state={"daily_used_ml": 500.0, "cycle_used_ml": 0.0,
+                      "irrigating": False})
+    assert res.details["decision"] == "limit_reached"
+
+
+def test_simulation_tank_low_blocks():
+    res = _sim(tank_value=3.0)
+    assert res.details["decision"] == "blocked_tank"
+
+
+def test_simulation_stale_moisture_blocks_sensor():
+    moisture = Reading(value=30.0, unit="%VWC",
+                       timestamp=NOW - timedelta(minutes=20), method="capacitive_calibrated")
+    res = simulation_irrigation_decision(
+        "tomato", "vegetative", "peat_perlite", moisture,
+        Reading(value=80.0, unit="%", timestamp=NOW), DOSE,
+        {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False},
+        method="capacitive_calibrated", now=NOW, tank_unit="%",
+        simulation_profiles=PROF)
+    assert res.details["decision"] == "blocked_sensor"
+
+
+def test_simulation_invalid_state_rejected():
+    res = _sim(state={"daily_used_ml": -5.0, "cycle_used_ml": 0.0,
+                      "irrigating": False})
+    assert res.status == "insufficient_data"
+    assert res.details["decision"] == "state_invalid"
+
+
+def test_simulation_waiting_after_recent_dose():
+    state = {"daily_used_ml": 100.0, "cycle_used_ml": 100.0,
+             "irrigating": True,
+             "last_dose_time": NOW - timedelta(seconds=60),
+             "last_dose_ml": 100.0,
+             "prev_moisture_vwc_pct": 25.0}
+    # moisture reading must be newer than the dose (timestamp after dose)
+    res = simulation_irrigation_decision(
+        "tomato", "vegetative", "peat_perlite",
+        Reading(value=30.0, unit="%VWC", timestamp=NOW, method="capacitive_calibrated"),
+        Reading(value=80.0, unit="%", timestamp=NOW),
+        DOSE, state, method="capacitive_calibrated", now=NOW, tank_unit="%",
+        simulation_profiles=PROF)
+    assert res.details["decision"] == "waiting"
+    assert res.details["wait_remaining_s"] > 0
+
+
+def test_simulation_flow_fault_detected():
+    state = {"daily_used_ml": 100.0, "cycle_used_ml": 100.0,
+             "irrigating": True,
+             "last_dose_time": NOW - timedelta(seconds=400),
+             "last_dose_ml": 100.0,
+             "prev_moisture_vwc_pct": 30.0}
+    moisture = Reading(value=35.0, unit="%VWC", timestamp=NOW, method="capacitive_calibrated")
+    res = simulation_irrigation_decision(
+        "tomato", "vegetative", "peat_perlite", moisture,
+        Reading(value=80.0, unit="%", timestamp=NOW),
+        DOSE, state, method="capacitive_calibrated", now=NOW, tank_unit="%",
+        actual_flow_ml=40.0, simulation_profiles=PROF)
+    assert res.details["decision"] == "flow_fault"
+
+
+def test_simulation_mineral_soil_profile_exists():
+    key, profile = simulation_profile_for(PROF, "mineral_soil", "capacitive_calibrated")
+    assert key is not None
+    assert profile["unit"] == "%VWC"
+
+
+def test_simulation_coco_tensiometer_profile_is_disabled():
+    # A tensiometer reports kPa/centibar tension, not %VWC; the coco profile is
+    # deliberately disabled rather than mis-compared against a %VWC threshold.
+    key, profile = simulation_profile_for(PROF, "coco", "tensiometer")
+    assert key is None and profile is None
+
+    res = simulation_irrigation_decision(
+        "tomato", "vegetative", "coco",
+        Reading(value=30.0, unit="kPa", timestamp=NOW, method="tensiometer"),
+        Reading(value=80.0, unit="%", timestamp=NOW),
+        DOSE, {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False},
+        method="tensiometer", now=NOW, tank_unit="%", simulation_profiles=PROF)
+    assert res.status == "insufficient_data"
+    assert res.details["decision"] == "insufficient_data"
+    assert "simulation_threshold" in (res.missing or [])
+
+
+def test_production_rule4_still_blocks_on_unverified_threshold():
+    """Production Rule 4 is strict: draft profiles never score real decisions."""
+    moisture = Reading(value=30.0, unit="%VWC", timestamp=NOW, method="capacitive_calibrated")
+    tank = Reading(value=80.0, unit="%", timestamp=NOW)
+    res = greenhouse_irrigation_decision(
+        "tomato", "vegetative", "peat_perlite", moisture, tank, DOSE,
+        {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False},
+        method="capacitive_calibrated", now=NOW, tank_unit="%")
+    assert res.details["decision"] == "blocked_unverified_threshold"
+
+
+# ============ Persistence: farm/plot scoping ============
+
+def test_persistence_farm_and_plot_scoping_isolated(tmp_path):
+    store = GreenhouseStore(tmp_path / "state.sqlite3")
+    local_day = NOW.date()
+    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                {"daily_used_ml": 120.0, "cycle_used_ml": 30.0,
+                                 "irrigating": False, "daily_date": local_day.isoformat()},
+                                farm="al_zahra", plot="A-7")
+    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                {"daily_used_ml": 10.0, "cycle_used_ml": 0.0,
+                                 "irrigating": False, "daily_date": local_day.isoformat()},
+                                farm="other_farm", plot="A-7")
+    al_zahra = store.get_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                          local_day, farm="al_zahra", plot="A-7")
+    other = store.get_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                       local_day, farm="other_farm", plot="A-7")
+    assert al_zahra["daily_used_ml"] == 120.0
+    assert other["daily_used_ml"] == 10.0
+
+
+def test_persistence_rejects_invalid_farm_and_plot(tmp_path):
+    store = GreenhouseStore(tmp_path / "state.sqlite3")
+    with pytest.raises(ValueError):
+        store.irrigation_key("tomato", "peat_perlite", "capacitive_calibrated",
+                             farm="   ")
+    with pytest.raises(ValueError):
+        store.irrigation_key("tomato", "peat_perlite", "capacitive_calibrated",
+                             plot=123)
+
+
+def test_persistence_ignores_legacy_unscoped_when_scoped_saved(tmp_path):
+    store = GreenhouseStore(tmp_path / "state.sqlite3")
+    local_day = NOW.date()
+    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                {"daily_used_ml": 50.0, "cycle_used_ml": 10.0,
+                                 "irrigating": False, "daily_date": local_day.isoformat()},
+                                farm="al_zahra", plot="A-7")
+    # An unscoped read must NOT see the scoped record (and vice versa).
+    unscoped = store.get_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated", local_day)
+    assert unscoped is None
+
+
+def test_record_confirmed_irrigation_is_scoped_and_idempotent(tmp_path):
+    store = GreenhouseStore(tmp_path / "state.sqlite3")
+    ts = NOW
+    first = store.record_confirmed_irrigation(
+        "tomato", "peat_perlite", "capacitive_calibrated", "evt-1", ts,
+        delivered_ml=120.0, moisture_vwc_pct=33.0, farm="al_zahra", plot="A-7")
+    second = store.record_confirmed_irrigation(
+        "tomato", "peat_perlite", "capacitive_calibrated", "evt-1", ts,
+        delivered_ml=120.0, moisture_vwc_pct=33.0, farm="al_zahra", plot="A-7")
+    assert second["duplicate"] is True
+    assert first["daily_used_ml"] == 120.0
+
+
+def test_persistence_daily_reset(tmp_path):
+    store = GreenhouseStore(tmp_path / "state.sqlite3")
+    local_day = NOW.date() - timedelta(days=1)
+    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                {"daily_used_ml": 100.0, "cycle_used_ml": 100.0,
+                                 "irrigating": False, "daily_date": local_day.isoformat()})
+    fresh = store.get_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated", NOW.date())
+    assert fresh["daily_used_ml"] == 0.0
+    assert fresh["daily_date"] == NOW.date().isoformat()
+
+
+# ============ Independent Rule 4 workflow behavior ============
+
+def _irrigation_block(**overrides):
+    block = {
+        "medium": "peat_perlite",
+        "moisture_method": "capacitive_calibrated",
+        "farm": "al_zahra",
+        "plot": "A-7",
+        "moisture": {"value": 30.0, "unit": "%VWC", "timestamp": NOW.isoformat(),
+                     "method": "capacitive_calibrated"},
+        "water_level": {"value": 80.0, "unit": "%", "timestamp": NOW.isoformat()},
+        "dose": dict(DOSE),
+        "low_tank_pct": 5.0,
+    }
+    block.update(overrides)
+    return block
+
+
+def _monitor_payload(**overrides):
+    payload = {
+        "environment": "greenhouse",
+        "scenario": "monitor_existing_crop",
+        "crop": "tomato",
+        "stage": "vegetative",
+        "soil": None,
+        "weather": {"air_temperature_c": 25.0, "timestamp": NOW.isoformat()},
+        "irrigation": _irrigation_block(),
+    }
+    payload.update(overrides)
+    return payload
+
+
+def _patch_store(monkeypatch, tmp_path):
+    store = GreenhouseStore(tmp_path / "test.sqlite3")
+    monkeypatch.setattr(api_module, "store", store)
+    return store
+
+
+def test_independent_rule4_strict_default_reports_unverified_threshold(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    res = client.post("/api/v1/workflow/evaluate", json=_monitor_payload())
+    assert res.status_code == 200, res.text
+    data = res.json()
+    rule4 = data["rule4_independent"]
+    assert rule4["evaluated"] is True
+    assert rule4["simulated"] is False
+    assert rule4["independent_of_climate_model"] is True
+    assert rule4["pump_command_sent"] is False
+    assert rule4["farm"] == "al_zahra"
+    assert rule4["plot"] == "A-7"
+    assert rule4["state_source"] == "empty_baseline"
+    assert rule4["client_state_claim"]["provided"] is False
+    assert rule4["details"]["decision"] == "blocked_unverified_threshold"
+
+
+def test_independent_rule4_simulation_opt_in_produces_advisory_decision(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    payload = _monitor_payload(irrigation=_irrigation_block(
+        simulation=True, simulation_confirmed=True))
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    data = res.json()
+    rule4 = data["rule4_independent"]
+    assert rule4["evaluated"] is True
+    assert rule4["simulated"] is True
+    assert rule4["simulation_requested"] is True
+    assert rule4["farm"] == "al_zahra"
+    assert rule4["details"]["simulated"] is True
+    assert rule4["details"]["threshold_status"] == "provisional_simulation"
+    assert rule4["details"]["approval_status"] == "provisional_unverified_not_for_production"
+    assert rule4["details"]["pump_on"] is False
+    assert rule4["details"]["decision"] == "irrigate_recommended"
+    # Simulation NEVER replaces the production verification gate.
+    assert rule4["independent_of_climate_model"] is True
+
+
+def test_independent_rule4_simulation_requires_double_opt_in(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    payload = _monitor_payload(irrigation=_irrigation_block(simulation=True))
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 422
+
+
+def test_independent_rule4_client_claim_cannot_reset_daily_usage(monkeypatch, tmp_path):
+    store = _patch_store(monkeypatch, tmp_path)
+    # Persisted state: 400 ml already used (below 500 max).
+    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                {"daily_used_ml": 400.0, "cycle_used_ml": 0.0,
+                                 "irrigating": False, "daily_date": NOW.date().isoformat()},
+                                farm="al_zahra", plot="A-7")
+    # Client claims 0 used (a bypass attempt).
+    payload = _monitor_payload(irrigation=_irrigation_block(
+        simulation=True, simulation_confirmed=True,
+        state={"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}))
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    data = res.json()
+    rule4 = data["rule4_independent"]
+    assert rule4["client_state_claim"]["provided"] is True
+    assert rule4["client_state_claim"]["authoritative_state_used"] == "persisted"
+    assert any("daily_used_ml" in note for note in rule4["client_state_claim"]["ignored_conflicts"])
+    # Decision respects the persisted usage (tolerate 400/500 -> dose reduced to ~100),
+    # never the client claim (which would allow the full 150 ml dose).
+    assert rule4["details"]["decision"] == "irrigate_recommended"
+    assert rule4["details"]["dose_ml"] == 100.0
+
+
+def test_independent_rule4_repeated_calls_are_idempotent_and_do_not_write(monkeypatch, tmp_path):
+    store = _patch_store(monkeypatch, tmp_path)
+    payload = _monitor_payload(irrigation=_irrigation_block(
+        simulation=True, simulation_confirmed=True))
+    r1 = client.post("/api/v1/workflow/evaluate", json=payload).json()["rule4_independent"]
+    r2 = client.post("/api/v1/workflow/evaluate", json=payload).json()["rule4_independent"]
+    assert r1["evaluated"] is True and r2["evaluated"] is True
+    assert r1["state_source"] == r2["state_source"] == "empty_baseline"
+    assert r1["details"]["decision"] == r2["details"]["decision"]
+    assert r1["details"]["dose_ml"] == r2["details"]["dose_ml"]
+    # No delivery/usage write occurred on evaluate-only calls.
+    assert store.get_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                      NOW.date(), farm="al_zahra", plot="A-7") is None
+
+
+def test_independent_rule4_farm_plot_isolation_in_workflow(monkeypatch, tmp_path):
+    store = _patch_store(monkeypatch, tmp_path)
+    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
+                                {"daily_used_ml": 480.0, "cycle_used_ml": 0.0,
+                                 "irrigating": False, "daily_date": NOW.date().isoformat()},
+                                farm="al_zahra", plot="A-7")
+    payload = _monitor_payload(irrigation=_irrigation_block(
+        simulation=True, simulation_confirmed=True,
+        farm="other_farm", plot="B-2",
+        state={"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}))
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    data = res.json()
+    rule4 = data["rule4_independent"]
+    assert rule4["farm"] == "other_farm"
+    assert rule4["state_source"] == "empty_baseline"
+    # other_farm has no persisted state -> dose recommended, not limit_reached
+    assert rule4["details"]["decision"] == "irrigate_recommended"
+
+
+def test_independent_rule4_rejects_climate_context_plus_standalone_irrigation(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    payload = _monitor_payload(
+        irrigation=_irrigation_block(simulation=True, simulation_confirmed=True),
+        climate_context={"crop": "tomato", "stage": "vegetative",
+                         "environment": "greenhouse",
+                         "irrigation": {"medium": "coco", "moisture_method": "tensiometer"}})
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 422
+
+
+def test_independent_rule4_rejects_irrigation_outside_greenhouse_monitoring(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    payload = _monitor_payload(
+        scenario="plant_selected_crop",
+        irrigation=_irrigation_block(
+            simulation=True, simulation_confirmed=True))
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 422
+    payload = _monitor_payload(environment="open_field",
+                               irrigation=_irrigation_block())
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 422
+
+
+def test_weather_provenance_present_in_monitor_payload(monkeypatch, tmp_path):
+    _patch_store(monkeypatch, tmp_path)
+    res = client.post("/api/v1/workflow/evaluate", json=_monitor_payload())
+    assert res.status_code == 200, res.text
+    data = res.json()
+    assert data["weather_provider_status"] in ("fresh", "unverified")
+    assert data["weather_provenance"] is not None
+    assert data["weather_location"]["farm"] == "al_zahra"
+    assert data["weather_location"]["plot"] == "A-7"

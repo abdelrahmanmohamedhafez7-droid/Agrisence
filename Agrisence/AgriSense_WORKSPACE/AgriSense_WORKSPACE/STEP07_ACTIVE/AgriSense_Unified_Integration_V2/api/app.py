@@ -13,7 +13,8 @@ from typing import Any
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Body
+import hmac as _hmac
+from fastapi import FastAPI, HTTPException, Body, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -67,12 +68,28 @@ lock = RLock()
 
 
 class ReadingIn(BaseModel):
-    """Flexible input with backward-compatible legacy feature fields."""
+    """Flexible input with backward-compatible legacy feature fields.
+
+    `farm` and `plot` optionally pin the climate-buffer scope. They are NOT an
+    authentication boundary: they select which in-memory six-sample buffer is
+    read/written, keeping unrelated farms/plots from mixing climate history.
+    """
     model_config = ConfigDict(extra="allow")
     timestamp: datetime | None = None
     features: dict[str, Any] = Field(default_factory=dict)
     sensors: dict[str, dict[str, Any]] = Field(default_factory=dict)
     external: dict[str, Any] = Field(default_factory=dict)
+    farm: str | None = None
+    plot: str | None = None
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
 
 
 class PrePlantingRequest(BaseModel):
@@ -85,6 +102,37 @@ class PrePlantingRequest(BaseModel):
     measurement_methods: dict[str, str] = Field(default_factory=dict)
     weather: dict[str, Any] | None = None
     greenhouse_observations: dict[str, Any] | None = None
+    farm: str | None = None
+    plot: str | None = None
+    weather_source: str | None = None
+    weather_region: str | None = None
+    weather_latitude: float | None = None
+    weather_longitude: float | None = None
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
+
+    @field_validator("weather_latitude", "weather_longitude")
+    @classmethod
+    def _validate_coord(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("weather coordinates must be finite numbers")
+        return float(value)
+
+    @field_validator("weather_source")
+    @classmethod
+    def _validate_weather_source(cls, value):
+        if value is not None and value not in ("fixture", "http"):
+            raise ValueError("weather_source must be 'fixture' or 'http'")
+        return value
 
     @field_validator("greenhouse_observations")
     @classmethod
@@ -104,6 +152,8 @@ class CycleContext(BaseModel):
     local_datetime: datetime | None = None
     medium: str | None = None
     moisture_method: str | None = None
+    farm: str | None = None
+    plot: str | None = None
     irrigation: dict[str, Any] | None = None
     soil_moisture: dict[str, Any] | None = None
     soil_analysis: dict[str, Any] | None = None
@@ -112,28 +162,84 @@ class CycleContext(BaseModel):
     lux_series: list[dict[str, Any]] | None = None
     devices: dict[str, Any] | None = None
 
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
+
 
 class IrrigationStateIn(BaseModel):
     crop: str
     medium: str | None = None
     moisture_method: str | None = None
+    farm: str | None = None
+    plot: str | None = None
     state: dict[str, Any]
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope_field(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
 
 
 class ConfirmedIrrigationIn(BaseModel):
     crop: str
     medium: str | None = None
     moisture_method: str | None = None
+    farm: str | None = None
+    plot: str | None = None
     event_id: str
     timestamp: datetime
     delivered_ml: float = Field(gt=0)
     moisture_vwc_pct: float | None = Field(default=None, ge=0, le=100)
 
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope_field(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
+
 
 sensors = SensorsManager()
 apis = APIManager()
 merger = DataMerger()
-buffer = DataBuffer()
+buffer = DataBuffer()  # Default-scope buffer, kept for backward compatibility.
+_buffers: dict[tuple[str | None, str | None], DataBuffer] = {}
+
+
+def _buffer_for(farm: str | None = None, plot: str | None = None) -> DataBuffer:
+    """Return the six-sample climate buffer pinned to an optional farm/plot scope.
+
+    Farm/plot is a persistence/routing scope, not an authentication boundary.
+    Omitting both selects the legacy default-scope buffer, preserving older
+    integrations. A scoped caller never shares climate history with another scope.
+    """
+    farm_s = (farm or "").strip().lower() or None
+    plot_s = (plot or "").strip().lower() or None
+    key = (farm_s, plot_s)
+    if key == (None, None):
+        return buffer
+    return _buffers.setdefault(key, DataBuffer())
+
+
+def _clear_all_buffers() -> None:
+    buffer.clear()
+    for scoped in list(_buffers.values()):
+        scoped.clear()
+    _buffers.clear()
+
+
 predictor = None  # Backward-compatible tomato pipeline handle used by existing tests/integrations.
 crop_router = None
 models_loaded = False
@@ -142,7 +248,37 @@ irrigation_controller = IrrigationController()
 ventilation_controller = VentilationController()
 iot_adapter = DisabledESP32Adapter()  # Never connects to physical ESP32 in this release.
 _db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisense_state.sqlite3")))
-store = GreenhouseStore(_db_path)
+# Trusted irrigation calendar-day timezone (P0-1): an IANA name (e.g.
+# "Africa/Cairo") from the deployment environment. Absent: UTC, the canonical
+# offset-free default. Misconfiguration raises at startup, never silently.
+_irrigation_tz = os.getenv("AGRISENSE_IRRIGATION_TZ", "").strip() or None
+store = GreenhouseStore(_db_path, timezone=_irrigation_tz)
+
+
+def _trusted_farm_timezone(farm: str | None):
+    """Resolve the trusted per-farm timezone from the trusted farm-location config.
+
+    P0-1: the farm's trusted timezone is the trusted, application-configured
+    value for the farm; incoming timestamp offsets are never trusted. Returns
+    None when the farm has no trusted timezone configured (caller falls back
+    to the store default). An unresolvable zone raises ValueError.
+    """
+    if farm is None:
+        return None
+    try:
+        from services.weather_provider import load_farm_locations
+        # Same trusted farm-location configuration the weather resolver uses.
+        loc_path = os.getenv("AGRISENCE_FARM_LOCATIONS") or None
+        entry = load_farm_locations(loc_path).get(farm.strip().lower())
+    except Exception:
+        return None
+    if not isinstance(entry, dict):
+        return None
+    tz = entry.get("timezone")
+    if not isinstance(tz, str) or not tz.strip():
+        return None
+    from services.persistence import GreenhouseStore
+    return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
 
 
 @app.get("/")
@@ -330,7 +466,7 @@ def upsert_sensor(sensor_id: str, spec: dict = Body(...)):
     with lock:
         try:
             configuration = sensors.upsert_sensor(sensor_id, spec)
-            buffer.clear()
+            _clear_all_buffers()
             return {"status": "saved", "sensor_id": sensor_id,
                     "registered_sensors": len(configuration["registry"]["sensors"]),
                     "buffer_cleared": True}
@@ -343,7 +479,7 @@ def delete_sensor(sensor_id: str):
     with lock:
         try:
             configuration = sensors.delete_sensor(sensor_id)
-            buffer.clear()
+            _clear_all_buffers()
             return {"status": "deleted", "sensor_id": sensor_id,
                     "registered_sensors": len(configuration["registry"]["sensors"]),
                     "buffer_cleared": True}
@@ -360,7 +496,7 @@ def reload_sensor_configuration():
         try:
             configuration = sensors.reload()
             # A changed feature source should not be mixed with an old sequence.
-            buffer.clear()
+            _clear_all_buffers()
             return {
                 "status": "reloaded",
                 "buffer_cleared": True,
@@ -430,37 +566,119 @@ def reload_profiles():
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+def _trusted_adapter(request: Request) -> tuple[bool, str | None]:
+    """Check the genuinely trusted internal adapter boundary.
+
+    Farm/plot scope is NOT authentication: it is an explicit partition key.
+    A genuinely trusted internal adapter is an application-configured shared
+    secret — the caller MUST present that exact token in the dedicated header.
+    When `AGRISENCE_TRUSTED_ADAPTER_TOKEN` is not configured on this deployment,
+    no external caller may use the state-replacement endpoint (fail closed).
+    """
+    token = os.environ.get("AGRISENCE_TRUSTED_ADAPTER_TOKEN")
+    if not token:
+        return False, ("trusted adapter token not configured on this deployment; "
+                        "PUT /api/v1/irrigation/state is unavailable to external callers")
+    supplied = request.headers.get("x-agrisence-trusted-adapter-token")
+    if not supplied:
+        return False, "missing trusted adapter token"
+    if not _hmac.compare_digest(supplied, token):
+        return False, "invalid trusted adapter token"
+    return True, None
+
+
 @app.put("/api/v1/irrigation/state")
-def put_irrigation_state(item: IrrigationStateIn):
-    """Persist a validated state snapshot supplied by the trusted control layer."""
+def put_irrigation_state(item: IrrigationStateIn, request: Request):
+    """Persist a validated state snapshot supplied by the TRUSTED internal adapter.
+
+    This is deliberately a genuinely-trusted path: farm/plot scope is an
+    explicit persistence partition, NOT an authentication boundary. Normal
+    untrusted callers can never reach this endpoint — without the configured
+    trusted adapter token they get 403, and without the token they can never
+    lower daily/cycle counters, change cooldown history, or forge last-dose
+    information. Omitting farm/plot selects the legacy/unscoped key for
+    backward compatibility.
+    """
+    trusted, reason = _trusted_adapter(request)
+    if not trusted:
+        raise HTTPException(status_code=403, detail=reason)
     try:
-        saved = store.save_irrigation_state(item.crop, item.medium, item.moisture_method, item.state)
-        return {"status": "saved", "state": saved, "actuation_enabled": False}
+        saved = store.save_irrigation_state(
+            item.crop, item.medium, item.moisture_method, item.state,
+            farm=item.farm, plot=item.plot,
+        )
+        return {"status": "saved", "state": saved,
+                "scope": {"farm": item.farm, "plot": item.plot},
+                "actuation_enabled": False}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/v1/irrigation/confirmed-dose")
-def record_confirmed_irrigation(item: ConfirmedIrrigationIn):
-    """Record measured delivered water; a recommendation alone is never recorded."""
+def record_confirmed_irrigation(item: ConfirmedIrrigationIn, request: Request):
+    """Record measured delivered water; a recommendation alone is never recorded.
+
+    This is deliberately a genuinely-trusted path: farm/plot is an explicit
+    persistence partition, NOT an authentication boundary. Normal untrusted
+    callers can never reach this endpoint — without the configured trusted
+    adapter token they get 403 and no authoritative delivery event is written.
+    A simulation recommendation is never recorded here — only measured deliveries.
+    """
+    trusted, reason = _trusted_adapter(request)
+    if not trusted:
+        raise HTTPException(status_code=403, detail=reason)
     try:
+        farm_tz = _trusted_farm_timezone(item.farm)
         saved = store.record_confirmed_irrigation(
             item.crop, item.medium, item.moisture_method, item.event_id,
             item.timestamp, item.delivered_ml, item.moisture_vwc_pct,
+            farm=item.farm, plot=item.plot,
+            timezone=farm_tz,
         )
-        return {"status": "recorded", "state": saved, "actuation_enabled": False}
+        return {"status": "recorded", "state": saved,
+                "scope": {"farm": item.farm, "plot": item.plot},
+                "trusted_timezone": str(getattr(farm_tz, "key", farm_tz)) if farm_tz else None,
+                "actuation_enabled": False}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/v1/irrigation/state")
-def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: str | None = None, local_datetime: datetime | None = None):
+def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: str | None = None,
+                         local_datetime: datetime | None = None,
+                         farm: str | None = None, plot: str | None = None):
+    """Read the authoritative state for the requested farm/plot scope.
+
+    Read-only by contract: a read or future-dated query can never rewrite
+    authoritative irrigation history or reset usage. Rollover is derived from
+    the trusted clock and the event-derived authoritative record only; the
+    `local_datetime` query selector is a read-only hint and is never persisted.
+    Future-dated selector values are rejected (rollover uses the trusted clock).
+    """
     try:
-        local_dt = local_datetime or datetime.now().astimezone()
-        if local_dt.tzinfo is None or local_dt.utcoffset() is None:
-            raise ValueError("local_datetime must include timezone information")
-        state = store.get_irrigation_state(crop, medium, moisture_method, local_dt.date())
-        return {"state": state, "persisted": state is not None}
+        farm_tz = _trusted_farm_timezone(farm)
+        trusted_tz = farm_tz or store.trusted_tz
+        if local_datetime is not None:
+            if local_datetime.tzinfo is None or local_datetime.utcoffset() is None:
+                raise ValueError("local_datetime must include timezone information")
+            local_dt = local_datetime.astimezone(trusted_tz)
+        else:
+            local_dt = datetime.now(trusted_tz)
+        for label, value in (("farm", farm), ("plot", plot)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{label} must be a non-empty string when provided")
+        today = datetime.now(trusted_tz).date().isoformat()
+        requested_day = local_dt.date().isoformat()
+        if requested_day > today:
+            raise ValueError(
+                "local_datetime cannot be in the future; rollover uses the trusted current day"
+            )
+        state = store.get_irrigation_state(
+            crop, medium, moisture_method, local_dt,
+            farm=farm, plot=plot, timezone=farm_tz,
+        )
+        return {"state": state, "persisted": state is not None,
+                "scope": {"farm": farm, "plot": plot}}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -468,26 +686,32 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
 def _ingest_reading(item: ReadingIn) -> dict:
     payload = item.model_dump()
     external = payload.pop("external", {})
+    farm = payload.pop("farm", None)
+    plot = payload.pop("plot", None)
     timestamp = payload.get("timestamp") or datetime.now(timezone.utc)
     payload["timestamp"] = timestamp
+    scope_buffer = _buffer_for(farm, plot)
     with lock:
         sensor_data = sensors.process_reading(payload, external_data=external)
         provider_data = apis.fetch_all()
         merged = merger.merge(sensor_data, provider_data)
-        buffer.add_reading(merged)
+        scope_buffer.add_reading(merged)
         return {
-            "status": "ready" if buffer.is_ready() else "collecting",
-            "readings_collected": len(buffer),
+            "status": "ready" if scope_buffer.is_ready() else "collecting",
+            "readings_collected": len(scope_buffer),
             "readings_required": REQUIRED_READINGS,
             "timestamp": timestamp.isoformat(),
+            "scope": {"farm": farm, "plot": plot},
         }
 
 
-def _restart_acknowledgment(exc: ReadingIntervalRestarted) -> dict:
+def _restart_acknowledgment(exc: ReadingIntervalRestarted, farm: str | None = None,
+                             plot: str | None = None) -> dict:
     """Explicitly acknowledge the new buffer state after a cadence break."""
     with lock:
-        count = len(buffer)
-    return {
+        count = len(_buffer_for(farm, plot))
+    scope_note = {"farm": farm, "plot": plot} if (farm or plot) else None
+    body = {
         "status": "buffer_restarted",
         "reason": "irregular_reading_interval",
         "message": str(exc),
@@ -496,6 +720,9 @@ def _restart_acknowledgment(exc: ReadingIntervalRestarted) -> dict:
         "readings_collected": count,
         "readings_required": REQUIRED_READINGS,
     }
+    if scope_note is not None:
+        body["scope"] = scope_note
+    return body
 
 
 @app.post("/api/v1/readings")
@@ -503,7 +730,7 @@ def add_reading(item: ReadingIn):
     try:
         return _ingest_reading(item)
     except ReadingIntervalRestarted as exc:
-        return JSONResponse(status_code=202, content=_restart_acknowledgment(exc))
+        return JSONResponse(status_code=202, content=_restart_acknowledgment(exc, item.farm, item.plot))
     except Exception as exc:
         log.warning("Reading rejected: %s", exc)
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -519,7 +746,7 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
         try:
             results.append(_ingest_reading(item))
         except ReadingIntervalRestarted as exc:
-            response = _restart_acknowledgment(exc)
+            response = _restart_acknowledgment(exc, item.farm, item.plot)
             response.update({
                 "index": index,
                 "accepted_before_restart": len(results),
@@ -528,7 +755,7 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
             return JSONResponse(status_code=202, content=response)
         except Exception as exc:
             with lock:
-                count = len(buffer)
+                count = len(_buffer_for(item.farm, item.plot))
             raise HTTPException(
                 status_code=422,
                 detail={
@@ -545,11 +772,12 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
 @app.post("/api/v1/cycle")
 def run_cycle(context: CycleContext):
     global predictor, crop_router, models_loaded
+    scope_buffer = _buffer_for(context.farm, context.plot)
     with lock:
-        if not buffer.is_ready():
+        if not scope_buffer.is_ready():
             raise HTTPException(
                 status_code=409,
-                detail=f"Need {REQUIRED_READINGS} readings; currently have {len(buffer)}",
+                detail=f"Need {REQUIRED_READINGS} readings; currently have {len(scope_buffer)}",
             )
         if context.environment != "greenhouse":
             raise HTTPException(
@@ -557,7 +785,7 @@ def run_cycle(context: CycleContext):
                 detail="This API version supports greenhouse only. Open-field modes are not implemented.",
             )
         try:
-            history = buffer.get_readings()
+            history = scope_buffer.get_readings()
             latest = history[-1]
             now = datetime.now(timezone.utc)
             latest_time = latest["timestamp"].astimezone(timezone.utc)
@@ -617,25 +845,33 @@ def run_cycle(context: CycleContext):
             if context.irrigation is not None:
                 readings["soil_moisture"] = context.soil_moisture
                 readings["water_level"] = context.water_level
-            local_dt = context.local_datetime or now.astimezone()
-            if local_dt.tzinfo is None or local_dt.utcoffset() is None:
+            # P0-1: day/time boundaries derive in the trusted per-farm timezone,
+            # never from the host system clock. An explicit context.local_datetime
+            # (any zone) is converted to the trusted zone; omitted means "now".
+            _trusted_tz_cycle = _trusted_farm_timezone(context.farm) or store.trusted_tz
+            _raw_local = context.local_datetime if context.local_datetime is not None else now
+            if _raw_local.tzinfo is None or _raw_local.utcoffset() is None:
                 raise ValueError("local_datetime must include timezone information")
+            local_dt = _raw_local.astimezone(_trusted_tz_cycle)
             if context.ppfd_series is not None and context.lux_series is not None:
                 raise ValueError("Supply either ppfd_series or lux_series, not both")
             if context.ppfd_series is not None:
-                store.add_light_samples("ppfd", context.ppfd_series)
+                store.add_light_samples("ppfd", context.ppfd_series, farm=context.farm, plot=context.plot)
             if context.lux_series is not None:
-                store.add_light_samples("lux", context.lux_series)
+                store.add_light_samples("lux", context.lux_series, farm=context.farm, plot=context.plot)
             if context.ppfd_series is not None or context.lux_series is not None:
                 light_kind = "ppfd" if context.ppfd_series is not None else "lux"
             else:
                 # Prefer the previously established source for this local day.
                 light_kind = "ppfd"
-                if not store.get_light_samples("ppfd", local_dt.date(), local_dt.tzinfo, since=now - timedelta(hours=24), until=now):
+                if not store.get_light_samples("ppfd", local_dt.date(), local_dt.tzinfo,
+                                               since=now - timedelta(hours=24), until=now,
+                                               farm=context.farm, plot=context.plot):
                     light_kind = "lux"
             light_history = store.get_light_samples(
                 light_kind, local_dt.date(), local_dt.tzinfo,
                 since=now - timedelta(hours=24), until=now,
+                farm=context.farm, plot=context.plot,
             )
             if light_history:
                 readings["ppfd_series" if light_kind == "ppfd" else "lux_series"] = light_history
@@ -646,23 +882,49 @@ def run_cycle(context: CycleContext):
                     "rh_10m": prediction["Predicted_Rhair"],
                 }
             }
+            client_claim_note: dict | None = None
             if context.irrigation is not None:
                 irrigation_config = dict(context.irrigation)
+                supplied_claim = irrigation_config.get("state")
+                client_claim_ignored = []
                 persisted_state = store.get_irrigation_state(
-                    crop_id, context.medium, context.moisture_method, local_dt.date()
+                    crop_id, context.medium, context.moisture_method, local_dt.date(),
+                    farm=context.farm, plot=context.plot,
                 )
                 if persisted_state is None:
-                    # Backward compatibility: bootstrap once from a supplied legacy snapshot.
-                    supplied_state = irrigation_config.get("state")
-                    if supplied_state is not None:
-                        persisted_state = store.save_irrigation_state(
-                            crop_id, context.medium, context.moisture_method, supplied_state
-                        )
-                    else:
-                        persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False, "daily_date": local_dt.date().isoformat()}
-                        store.save_irrigation_state(crop_id, context.medium, context.moisture_method, persisted_state)
+                    # Uninitialized scope: honest empty baseline in memory only.
+                    # Deliberately NOT persisted — a read can never rewrite
+                    # authoritative irrigation history. Confirmation writes go
+                    # through the confirmed-dose path, which owns the record.
+                    persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False,
+                                        "daily_date": local_dt.date().isoformat(),
+                                        "state_basis": "empty_baseline_uninitialized"}
+                # A client-supplied state snapshot is never trusted to seed the
+                # authoritative store. It is reported as an ignored claim, never
+                # loaded into the authoritative path.
+                if supplied_claim is not None:
+                    try:
+                        persisted_daily = float(persisted_state.get("daily_used_ml", 0.0))
+                        claimed_daily = float(supplied_claim.get("daily_used_ml", 0.0))
+                        persisted_cycle = float(persisted_state.get("cycle_used_ml", 0.0))
+                        claimed_cycle = float(supplied_claim.get("cycle_used_ml", 0.0))
+                        if claimed_daily != persisted_daily:
+                            client_claim_ignored.append(
+                                f"client-state daily_used_ml={claimed_daily} differs from authoritative {persisted_daily}; ignored")
+                        if claimed_cycle != persisted_cycle:
+                            client_claim_ignored.append(
+                                f"client-state cycle_used_ml={claimed_cycle} differs from authoritative {persisted_cycle}; ignored")
+                    except (TypeError, ValueError):
+                        client_claim_ignored.append("client-state values are not numeric; ignored")
                 irrigation_config["state"] = persisted_state
                 config_obj["irrigation"] = irrigation_config
+                if supplied_claim is not None:
+                    # Reported honestly after the decision is produced; the client
+                    # snapshot is never used as the authoritative state by Rule 4.
+                    client_claim_note = {
+                        "provided": True, "ignored_conflicts": client_claim_ignored,
+                        "authoritative_state_used": "server_persisted" if persisted_state else "empty_baseline",
+                    }
             if context.devices is not None:
                 config_obj["devices"] = context.devices
 
@@ -684,20 +946,28 @@ def run_cycle(context: CycleContext):
                 "config": config_obj,
             }
             decisions = evaluate_request(request)
+            if client_claim_note is not None:
+                decisions.setdefault("safety", {})["client_state_claim"] = client_claim_note
             if context.irrigation is not None:
-                decisions.setdefault("safety", {})["irrigation_state_persisted"] = True
+                # Only a genuinely-persisted read counts as persisted; the
+                # in-memory empty baseline is not persisted state.
+                decisions.setdefault("safety", {})["irrigation_state_persisted"] = not (
+                    persisted_state.get("state_basis") == "empty_baseline_uninitialized"
+                )
                 decisions["safety"]["note"] = (
-                    "Irrigation decision state is stored locally in SQLite. "
-                    "No hardware command is sent and actuator execution remains disabled."
+                    "Irrigation decision state is read from the local SQLite record only; "
+                    "no state is written by a read. No hardware command is sent and "
+                    "actuator execution remains disabled."
                 )
             results = decisions.get("results", {})
             irrigation = irrigation_controller.evaluate(results.get("rule4", {}))
             ventilation = ventilation_controller.evaluate(results.get("rule3", {}))
 
-            return {
+            response = {
                 "status": "completed",
                 "prediction": prediction,
                 "decisions": decisions,
+                "scope": {"farm": context.farm, "plot": context.plot},
                 "controllers": {
                     "irrigation": irrigation,
                     "ventilation": ventilation,
@@ -712,6 +982,7 @@ def run_cycle(context: CycleContext):
                     ),
                 },
             }
+            return response
         except HTTPException:
             raise
         except Exception as exc:
@@ -720,10 +991,10 @@ def run_cycle(context: CycleContext):
 
 
 @app.delete("/api/v1/readings")
-def clear_readings():
+def clear_readings(farm: str | None = None, plot: str | None = None):
     with lock:
-        buffer.clear()
-    return {"status": "cleared"}
+        _buffer_for(farm, plot).clear()
+    return {"status": "cleared", "scope": {"farm": farm, "plot": plot}}
 
 
 # Unified Integration: keep the V1.2.4 team API as canonical, add the disease

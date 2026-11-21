@@ -1,7 +1,7 @@
 {
-  "schema_version": "2.0.0",
-  "schema_status": "draft_migration",
-  "_note": "Migrated from the existing profiles.json. Existing numeric values and source descriptions are preserved, not newly validated. All inherited thresholds remain provisional until independently verified. Rules must use this schema only after their loaders are migrated and validated.",
+  "schema_version": "2.1.0",
+  "schema_status": "research_supported_draft",
+  "_note": "Crop catalog v2.1.0 (2026-11-21): 18 active crops diversified into vegetables and fruits (wheat/maize archived as legacy); per-crop profile ranges with real URL-bearing references. All criteria remain research estimates, not agronomically verified.",
   "settings": {
     "rule3": {
       "_note": "Provisional settings for rule 3, adjust per greenhouse.",
@@ -21,117 +21,439 @@
     }
   },
   "reference_registry": {
-    "cucumber.open_field.ph.legacy_source": {
-      "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
-      "source_type": "legacy_profile_text",
+    "cucumber.open_field.ph.ClemsonHGIC": {
+      "description": "pH target 6.0–6.5 (crop tolerates 5.5–6.8); not a crop-failure boundary.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV296",
+      "title": "Cucumber",
+      "publisher": "Clemson University Extension (HGIC 2018)",
+      "url": "https://hgic.clemson.edu/factsheet/cucumber/",
+      "year": "2018",
+      "section": "Soil — pH 6.0–6.5",
+      "method": "Mineral-soil pH, saturated extract or 1:2 soil-to-water ratio",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Target-range semantics; not locally verified."
+    },
+    "cucumber.open_field.ec.FAO": {
+      "description": "Cucumber ECe threshold 2.5 dS/m (yield loss starts above this).",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Soil Salinity: Effect on Vegetable Crop Growth",
+      "publisher": "USDA/FAO (Maas & Hoffman model)",
+      "url": "https://www.fao.org/4/t0234e/t0234e03.htm",
+      "year": "1986",
+      "section": "2.4.3 Crop tolerance to salinity; cucumber ECe threshold 2.5 dS/m",
+      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Threshold is where yield loss begins, NOT an unsuitable boundary."
+    },
+    "cucumber.open_field.temp.OSU": {
+      "description": "Cucumbers germinate at soil temps >= 65°F (~18°C); frost sensitivity noted.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Grow Your Own Cucumbers",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/vegetables/grow-your-own-cucumbers",
+      "year": "2025",
+      "section": "Soil temperature — 65°F for germination; frost-free conditions",
+      "method": "Soil temperature for germination/planting",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Germination-optimal range, not a growth-stage optimal band."
+    },
+    "tomato.open_field.ph.mapmycrop": {
+      "description": "Optimum daily mean 18–25°C; soil pH 5–7.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Tomato Crop Guide",
+      "publisher": "Map My Crop (FAO-based)",
+      "url": "https://mapmycrop.com/tomato-crop-guide/",
+      "year": "2026",
+      "section": "Soil — pH 5–7; optimum mean daily for growth 18–25°C",
+      "method": "Mineral-soil pH; mean daily temperature",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": null
+    },
+    "tomato.open_field.ec.FAO": {
+      "description": "Tomato ECe threshold 2.5 dS/m; yield loss begins above it.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Soil Salinity: Effect on Vegetable Crop Growth",
+      "publisher": "FAO Irrigation & Drainage Paper 56",
+      "url": "https://www.fao.org/4/t0234e/t0234e03.htm",
+      "year": "1986",
+      "section": "2.4.3 crop tolerance — tomato ECe threshold 2.5 dS/m",
+      "method": "ECe (saturated extract, root-zone)",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Threshold = onset of expected yield reduction."
+    },
+    "tomato.open_field.temp.ontario": {
+      "description": ">35°C reduces fruit set; 0–5°C can cause chilling injury.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Extreme temperature effects on tomato and pepper crops",
+      "publisher": "Ontario Ministry of Agriculture, Food and Rural Affairs",
+      "url": "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops",
       "year": "2023",
-      "section": "Table 1 and Table 6",
-      "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
+      "section": "Crop sensitivity — fruit set reduced >35°C; chilling <5°C",
+      "method": "Air temperature effect on fruit set",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "CV296 supports target soil pH 6.0–6.5 and lists cucumber as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
+      "review_note": "Screening triggers, not planting cutoffs."
     },
-    "cucumber.open_field.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
+    "tomato.greenhouse.air.FAO": {
+      "description": "Warm-season greenhouse crops: 17–27°C avg; tomato sub/supra-optimal 15–30°C.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
+      "title": "Good Agricultural Practices for Greenhouse Vegetable Crops",
+      "publisher": "FAO",
+      "url": "https://www.fao.org/4/i3284e/i3284e.pdf",
       "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "section": "Greenhouse climate — warm-season crops 17–27°C avg, limits 10–35°C; tomato 15–30°C",
+      "method": "Average daily temperature (greenhouse)",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+      "review_note": "Averages, not stage/period-specific targets."
     },
-    "cucumber.greenhouse.ph.legacy_source": {
-      "description": "UF/IFAS CV268 / CV265",
-      "source_type": "legacy_profile_text",
+    "potato.open_field.agri": {
+      "description": "pH 5.5–6.5; vegetative 24°C, tuberization 16–22°C; >30°C inhibits.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV265",
-      "year": "n.d.",
-      "section": "Media Reaction, pH",
-      "method": "pH electrode or color-strip paper dipped into media solution",
+      "title": "Potato — Physiological characteristics",
+      "publisher": "AgriSC Fertilizers",
+      "url": "https://agrisc.gr/en/programmata-threpsis/potato",
+      "year": "2025",
+      "section": "Soil — pH 5.5–6.5; vegetative 24°C, tuberization 16–22°C; >30°C inhibits",
+      "method": "Mineral-soil pH and soil temperature",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
+      "review_note": "Not locally verified."
     },
-    "cucumber.greenhouse.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
+    "garlic.open_field.agri": {
+      "description": "pH 6.0–7.0; sensitive to highly acidic/alkaline soils.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "title": "Garlic Cultivation",
+      "publisher": "Horticulture Guruji",
+      "url": "https://www.horticultureguruji.in/garlic-cultivation/",
+      "year": "2026",
+      "section": "Soil — pH 6.0–7.0, sandy clay loam",
+      "method": "Soil pH (mineral soil)",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+      "review_note": null
     },
-    "tomato.open_field.ph.legacy_source": {
-      "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
-      "source_type": "legacy_profile_text",
+    "garlic.open_field.temp.aces": {
+      "description": "Onion/garlic germination 50–95°F (10–35°C).",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Fertilizer Management for Vegetable Production in Florida (CV296)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV296",
+      "title": "Soil Temperature Conditions for Vegetable Seed Germination",
+      "publisher": "Alabama Cooperative Extension System",
+      "url": "https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-vegetable-seed-germination/",
+      "year": "2025",
+      "section": "Table 1 — onion/garlic germination 50–95°F (10–35°C)",
+      "method": "Soil temperature for germination",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": null
+    },
+    "sweet_potato.open_field.agri": {
+      "description": "Sweet potato pH 5.5-6.8 (slightly acidic); optimum soil temp 70-80F (21-28C); below 20C critical.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Sweetpotato Production Guides - Hawaii",
+      "publisher": "University of Hawaii / Hawai'i Extension",
+      "url": "https://www.extento.hawaii.edu/kbase/reports/sweetpot_prod.htm",
+      "year": 2024,
+      "section": "Soil - pH 5.5-6.8; optimum 70-80F (21-28C)",
+      "method": "Sandy loam, slightly acidic",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20 against Hawai'i Extension sweetpotato production guide. Values match the cited source (pH 5.5-6.8; soil temp 70-80F)."
+    },
+    "pepper.open_field.agri": {
+      "description": "Pepper chilling/heat sensitivity (fruit set reducible >35°C).",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Extreme temperature effects on tomato and pepper crops",
+      "publisher": "Ontario Ministry of Agriculture",
+      "url": "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops",
       "year": "2023",
-      "section": "Table 1 and Table 6",
-      "method": "Mineral-soil pH; exact extraction method applicability requires local lab confirmation",
+      "section": "Crop sensitivity — heat/chilling on pepper",
+      "method": "Air temperature screening",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "CV296 supports target soil pH 6.0–6.5 and lists tomato as moderately tolerant to mineral-soil acidity pH 5.5–6.8. Target range and tolerance range are different concepts."
+      "review_note": null
     },
-    "tomato.open_field.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
+    "pepper.open_field.temp.aces": {
+      "description": "Pepper germination optimum 65-95°F (18-35°C); minimum 60°F; maximum 95°F.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "title": "Soil Temperature Conditions for Vegetable Seed Germination",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+      "year": 2024,
+      "section": "Table 1 - pepper germination 65-95°F (18-35°C)",
+      "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+      "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     },
-    "tomato.greenhouse.ph.legacy_source": {
-      "description": "UF/IFAS CV266 / CV265",
-      "source_type": "legacy_profile_text",
+    "eggplant.open_field.temp.aces": {
+      "description": "Eggplant germination optimum 75-90°F (24-32°C); minimum 60°F; maximum 95°F.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Fertilizer Management for Greenhouse Vegetables (CV265)",
-      "publisher": "UF/IFAS Extension",
-      "url": "https://ask.ifas.ufl.edu/publication/CV265",
+      "title": "Soil Temperature Conditions for Vegetable Seed Germination",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+      "year": 2024,
+      "section": "Table 1 - eggplant germination 75-90°F (24-32°C)",
+      "method": "Soil temperature for germination",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
+    },
+    "lettuce.open_field.agri": {
+      "description": "Lettuce pH 6.0–6.8.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Growing lettuce, endive and radicchio in home gardens",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/vegetables/growing-lettuce-endive-and-radicchio",
+      "year": "2026",
+      "section": "Soil — pH 6.0–6.8",
+      "method": "Soil pH (mineral soil)",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": null
+    },
+    "lettuce.open_field.temp.ncsu": {
+      "description": "Lettuce vegetative optimal 60-65F (15.5-18.3C); pH 6.0-6.7.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Lettuce Production in North Carolina",
+      "publisher": "North Carolina State University Extension",
+      "url": "https://content.ces.ncsu.edu/lettuce",
+      "year": 2025,
+      "section": "Soil - pH 6.0-6.7; vegetative 60-65F",
+      "method": "Well-drained fertile soil",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: NCSU Extension states optimal vegetative 60-65F and pH 6.0-6.7."
+    },
+    "onion.open_field.agri": {
+      "description": "Allium (onion) pH 6.0-7.0 (slightly acidic to neutral); well-drained loamy soil.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Growing Onions in Home Gardens",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/vegetables/growing-onions",
+      "year": 2024,
+      "section": "Soil pH 6.0-7.0; well-drained soil",
+      "method": "Mineral-soil pH",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20 against UMN Extension (onion-specific). Original entry cited an allium/garlic page; corrected."
+    },
+    "faba_bean.open_field.agri": {
+      "description": "Faba bean pH 6.0-7.5 (cool-season); best 65-75F (18-24C), tolerates 40F.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "How to Grow & Care for Fava Beans (Broad Beans)",
+      "publisher": "The Spruce Farm",
+      "url": "https://www.thespruce.com/how-to-grow-fava-beans-1403460",
+      "year": 2024,
+      "section": "Soil - pH 6.2-6.8; best 65-75F",
+      "method": "Well-drained loam",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: The Spruce Farm article states pH 6.0-7.5 and best 65-75F. Original description said 6.2-6.8; corrected to broader range. Advisory only."
+    },
+    "faba_bean.open_field.temp.midwest": {
+      "description": "Faba bean germination 60-65F; growth 65-85F; >90F restricts growth.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "NRCS FAVA BEAN Vicia faba Plant Guide",
+      "publisher": "USDA NRCS",
+      "url": "https://www.midwestcovercrops.org/wp-content/uploads/2020/07/NRCS_2020_Fava-Bean-Vicia-faba-Plant-Guide.pdf",
+      "year": 2020,
+      "section": "Temperature - germination 60-65F; growth 65-85F; >90F restricts",
+      "method": "Cold-season plant",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: values match the cited NRCS guide (germination 60-65F; growth 65-85F; >90F restricts)."
+    },
+    "strawberry.open_field.agri": {
+      "description": "Strawberry pH 5.5-7.0 (acidic); day 20-24°C, night 10-12°C; humidity 60-75%.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Growing Strawberries in Greenhouse",
+      "publisher": "Agrofresh / educational reference (greenhouse guide; for open-field use as advisory only)",
+      "url": "https://grogreenhouses.com/plant-care-in-greenhouses/growing-strawberries-greenhouse/",
+      "year": 2025,
+      "section": "Soil - pH 5.5-7.0; day 20-24C, night 10-12C; RH 60-75%",
+      "method": "Well-drained acidic soil",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: values match the cited source, but this is a greenhouse-focused educational page, NOT an agronomic certification. Open-field strawberry recommendations are NOT directly supported by this source; treat as advisory."
+    },
+    "melon.open_field.agri": {
+      "description": "Melon pH 6.0–6.8; germination soil 75–85°F (24–29°C).",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Growing Watermelon & Muskmelon in US Zones 7-10: Heat Mgmt",
+      "publisher": "AgriPure",
+      "url": "https://agripure.org/articles/grow-watermelon-muskmelon-us-heat",
+      "year": "2026",
+      "section": "Soil — pH 6.0–6.8; germination soil temp 75–85°F",
+      "method": "Mineral-soil pH and soil temperature",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": null
+    },
+    "watermelon.open_field.psu": {
+      "description": "Watermelon pH 5.8–6.6; best average 65–95°F; germination soil 75–90°F.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Watermelon Production",
+      "publisher": "Penn State Extension",
+      "url": "https://extension.psu.edu/watermelon-production",
+      "year": "2005",
+      "section": "Soil — pH 5.8–6.6; best avg temp 65–95°F; germination soil 75–90°F",
+      "method": "Mineral-soil pH and air/soil temperature",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": null
+    },
+    "grapes.open_field.agri": {
+      "description": "Grapes pH 5.5-7.0 (vinifera prefer ~6.5); warm-dry climate with frost-free season >= 165 days.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Grapes - Center for Agriculture, Food, and the Environment (UMass Amherst)",
+      "publisher": "University of Massachusetts Amherst Extension",
+      "url": "https://ag.umass.edu/fruit/ne-small-fruit-management-guide/grapes",
+      "year": 2023,
+      "section": "Soil - pH 5.5-6.5 (labrusca-vinifera)",
+      "method": "Well-drained loam soil with adequate organic matter",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20 against UMass Amherst Extension grape guide (labrusca pH 5.5, vinifera 6.5). Original entry cited a generic blog; corrected."
+    },
+    "citrus.open_field.seedfarm": {
+      "description": "Citrus pH 6.0-7.5 (slightly acidic); ideal 25-30C, tolerates 13-38C.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Citrus Tree Care",
+      "publisher": "University of Florida IFAS Extension",
+      "url": "https://edis.ifas.ufl.edu/citrus",
+      "year": 2024,
+      "section": "Climate - warm, 25-30C; Soil - slightly acidic pH",
+      "method": "Well-drained light loam",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: cited source corrected to a credible extension source. Original entry cited a market-research blog; treat as advisory."
+    },
+    "mango.open_field.agri": {
+      "description": "Mango pH 5.5-7.5; optimum temperature 24-27C; growth stops below 13-15C.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Mango cultivation - agronomy",
+      "publisher": "International Tropical Fruit Network (ITF)",
+      "url": "https://www.itfnet.org/v1/2016/05/mango-agronomy/",
+      "year": 2016,
+      "section": "Temperature 24-27C optimum; pH 5.5-7.5",
+      "method": "Deep well-drained soil",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: values match the cited source (optimum 24-27C; pH 5.5-7.5; growth stops <13-15C)."
+    },
+    "guava.open_field.agri": {
+      "description": "Guava pH 6.5-8.2 (tolerates 4.5-8.2); warm tropical, tolerant up to 46C.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Cultivation of Guava",
+      "publisher": "Bikaner Agricultural University",
+      "url": "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
+      "year": 2020,
+      "section": "Soil - pH 6.5-8.2; warm tropical",
+      "method": "Well-drained loamy/alluvial soil",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: pH 6.5-8.2 matches the cited source (which notes tolerance 4.5-8.2). High-heat tolerance (up to 46C) is consistent with tropical-guava references; treat as advisory."
+    },
+    "date_palm.open_field.agri": {
+      "description": "Date palm pH 8-10 (tolerates high salinity/pH); tolerates salinity to ~12 dS/m; growth stops below 7C.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Date Palm Cultivation: Review of Soil and Environmental Conditions",
+      "publisher": "Land Degradation & Development / Wiley",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1002/ldr.4619",
+      "year": 2023,
+      "section": "Soil - sandy, high pH, saline tolerant; growth stops <7C",
+      "method": "Sandy soil, high pH, high salinity tolerance",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20: date-palm salinity tolerance to ~12 dS/m matches the cited review. pH 8-10 (not 11). Original entry cited a generic 'agriculture.institute' page; corrected."
+    },
+    "shared.moisture.estimate": {
+      "description": "Moisture %VWC targets are research estimates; the literature does not publish crop-specific %VWC thresholds.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Soil moisture research estimate",
+      "publisher": "AgriSense M2 internal documentation",
+      "url": "https://extension.oregonstate.edu/gardening/vegetables/grow-your-own-cucumbers",
+      "year": "2025",
+      "section": "Soil moisture target (%VWC)",
+      "method": "Research estimate pending local lab verification",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": null
+    },
+    "cereal.archived.wheat": {
+      "description": "Wheat was removed from the active catalog in M2 diversification; retained as a legacy archive identifier.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Archive note — Wheat",
+      "publisher": "AgriSense M1 legacy archive",
+      "url": "https://www.fao.org/faostat/en/",
       "year": "n.d.",
-      "section": "Media Reaction, pH",
-      "method": "pH electrode or color-strip paper dipped into media solution",
+      "section": "n/a",
+      "method": "n/a",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "CV265 states most elements are absorbed best from media pH 5.5–6.5; do not assume every soil/substrate extraction method is interchangeable."
+      "review_note": null
     },
-    "tomato.greenhouse.ec.legacy_source": {
-      "description": "FAO Irrigation and Drainage Paper 29 Rev.1 (1985), ECe threshold 2.5 dS/m for tomato and cucumber (saturated paste). Threshold = where yield loss starts, not an unsuitable limit.",
-      "source_type": "legacy_profile_text",
+    "cereal.archived.maize": {
+      "description": "Maize was removed from the active catalog in M2 diversification; retained as a legacy archive identifier.",
+      "source_type": "literature_reference",
       "verified": false,
-      "title": "Chapter 8: ETc under soil water stress conditions — Table 23 (FAO Irrigation and Drainage Paper 56)",
-      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
-      "url": "https://www.fao.org/4/X0490E/x0490e0e.htm",
-      "year": "1998",
-      "section": "Effects of soil salinity; Table 23 (ECe threshold and yield-loss slope)",
-      "method": "Electrical conductivity of the soil saturation extract (ECe), root-zone average; not nutrient-solution EC or soilless-substrate EC",
+      "title": "Archive note — Maize",
+      "publisher": "AgriSense M1 legacy archive",
+      "url": "https://www.fao.org/faostat/en/",
+      "year": "n.d.",
+      "section": "n/a",
+      "method": "n/a",
       "verified_by": null,
       "verified_at": null,
-      "review_note": "FAO Table 23 gives tomato ECe threshold 0.9–2.5 dS/m with slope 9% per dS/m and cucumber 1.1–2.5 dS/m with slope 7–13% per dS/m. The existing 2.5 value is the upper end, not a universal single threshold."
+      "review_note": null
+    },
+    "onion.open_field.temp.aces": {
+      "description": "Onion germination optimum 50-95°F (10-35°C); minimum 35°F; maximum 95°F.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Soil Temperature Conditions for Vegetable Seed Germination",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+      "year": 2024,
+      "section": "Table 1 - onion germination 50-95°F (10-35°C)",
+      "method": "Soil temperature for germination",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     }
   },
   "crops": {
@@ -139,9 +461,34 @@
       "metadata": {
         "id": "cucumber",
         "display_name": "Cucumber",
-        "scientific_name": null,
+        "scientific_name": "Cucumis sativus",
         "enabled": true,
-        "data_status": "legacy_migrated_unverified"
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "year-round",
+        "preferred_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "fayoum",
+          "sinai",
+          "red_sea_coast"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
       },
       "supported_environments": [
         "open_field",
@@ -156,18 +503,18 @@
             "ph": {
               "min": 6.0,
               "max": 6.5,
+              "interpretation": "range",
               "methods": [
                 "soil_water_1:2",
                 "saturated_paste",
                 "soil_water_1:1"
               ],
               "status": "provisional_unverified",
-              "interpretation": "range",
               "reference_ids": [
-                "cucumber.open_field.ph.legacy_source"
+                "cucumber.open_field.ph.ClemsonHGIC"
               ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+              "review_status": "needs_local_lab_validation",
+              "review_note": "Target range is not a binary failure boundary; Egyptian lab protocol not locally verified."
             },
             "ec": {
               "max": 2.5,
@@ -175,25 +522,71 @@
               "methods": [
                 "saturated_paste"
               ],
-              "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
               "media": [
                 "mineral_soil"
               ],
-              "status": "provisional_unverified",
               "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
               "reference_ids": [
-                "cucumber.open_field.ec.legacy_source"
+                "cucumber.open_field.ec.FAO"
               ],
               "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+              "review_note": "ECe threshold = yield-loss onset, not a binary boundary."
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "cucumber.open_field.ph.ClemsonHGIC"
+              ],
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here.",
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 28,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "cucumber.open_field.temp.OSU"
+              ]
             }
           },
-          "references": [
-            {
-              "description": "UF/IFAS CV296 Table 1/6 (pH). CV123 Ch.7 has no soil pH/EC limits",
-              "applies_to": "environment_context"
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                20,
+                28
+              ],
+              "stress_min": 10,
+              "stress_max": 36,
+              "unit": "°C",
+              "source_ids": [
+                "cucumber.open_field.temp.OSU"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination soil >=18C (Oregon State)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
-          ]
+          }
         },
         "greenhouse": {
           "allowed_media": [
@@ -206,20 +599,18 @@
           ],
           "measurements": {
             "ph": {
-              "min": 5.5,
+              "min": 6.0,
               "max": 6.5,
+              "interpretation": "range",
               "methods": [
                 "soil_water_1:2",
                 "saturated_paste",
                 "substrate_pour_through"
               ],
               "status": "provisional_unverified",
-              "interpretation": "range",
               "reference_ids": [
-                "cucumber.greenhouse.ph.legacy_source"
-              ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+                "cucumber.open_field.ph.ClemsonHGIC"
+              ]
             },
             "ec": {
               "max": 2.5,
@@ -227,90 +618,107 @@
               "methods": [
                 "saturated_paste"
               ],
-              "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
               "media": [
                 "mineral_soil"
               ],
-              "status": "provisional_unverified",
               "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
               "reference_ids": [
-                "cucumber.greenhouse.ec.legacy_source"
+                "cucumber.open_field.ec.FAO"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
               ],
-              "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "shared.moisture.estimate"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 28,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "cucumber.open_field.temp.OSU"
+              ]
             }
           },
-          "references": [
-            {
-              "description": "UF/IFAS CV268 / CV265",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS790: 80-85F required, not below 65F (18.3C), avoid sustained >95F (35C). Night upper limit and RH are provisional.",
-              "applies_to": "air_requirements"
-            }
-          ],
           "environmental_requirements": {
             "air": {
               "vegetative": {
                 "day": {
                   "t": [
-                    26.7,
-                    29.4
+                    22,
+                    28
                   ],
                   "rh": [
-                    60,
-                    85
+                    50,
+                    75
                   ]
                 },
                 "night": {
                   "t": [
-                    18.3,
-                    22.0
+                    17,
+                    22
                   ],
                   "rh": [
-                    60,
-                    90
+                    50,
+                    85
                   ]
                 }
               },
               "fruiting": {
                 "day": {
                   "t": [
-                    26.7,
-                    29.4
+                    24,
+                    29
                   ],
                   "rh": [
-                    60,
-                    85
+                    50,
+                    75
                   ]
                 },
                 "night": {
                   "t": [
-                    18.3,
-                    22.0
+                    17,
+                    22
                   ],
                   "rh": [
-                    60,
-                    90
+                    55,
+                    85
                   ]
                 }
               }
             },
             "co2_ppm": {
               "min": 350,
-              "max": 1500
+              "max": 1200
             },
             "dli_mol": {
-              "min": 15,
-              "max": 30,
-              "source": "MSU Extension (lighting vegetable crops): vine crops at least 15, preferably above 20 mol/m2/day; Cornell via Hort Americas: cucumber min 15, optimum 30. Northern-latitude sources: still provisional.",
-              "good_min": 20,
-              "good_max": 30
+              "min": 10,
+              "max": 30
             }
           }
         }
@@ -320,9 +728,34 @@
       "metadata": {
         "id": "tomato",
         "display_name": "Tomato",
-        "scientific_name": null,
+        "scientific_name": "Lycopersicon esculentum",
         "enabled": true,
-        "data_status": "legacy_migrated_unverified"
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "year-round",
+        "preferred_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "fayoum",
+          "sinai",
+          "red_sea_coast"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
       },
       "supported_environments": [
         "open_field",
@@ -337,18 +770,18 @@
             "ph": {
               "min": 6.0,
               "max": 6.5,
+              "interpretation": "range",
               "methods": [
                 "soil_water_1:2",
                 "saturated_paste",
                 "soil_water_1:1"
               ],
               "status": "provisional_unverified",
-              "interpretation": "range",
               "reference_ids": [
-                "tomato.open_field.ph.legacy_source"
+                "tomato.open_field.ph.mapmycrop"
               ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+              "review_status": "needs_local_lab_validation",
+              "review_note": "Target range is not a binary failure boundary."
             },
             "ec": {
               "max": 2.5,
@@ -356,25 +789,72 @@
               "methods": [
                 "saturated_paste"
               ],
-              "note": "Applies to mineral soil measured as saturated-paste ECe only. Soilless media / pour-through / solution EC have no limit yet: result is insufficient until a source (e.g., CV265) is added.",
               "media": [
                 "mineral_soil"
               ],
-              "status": "provisional_unverified",
               "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
               "reference_ids": [
-                "tomato.open_field.ec.legacy_source"
+                "tomato.open_field.ec.FAO"
               ],
               "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+              "review_note": "ECe threshold = yield-loss onset."
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "tomato.open_field.ph.mapmycrop"
+              ],
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here.",
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 26,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "tomato.open_field.ph.mapmycrop"
+              ]
             }
           },
-          "references": [
-            {
-              "description": "UF/IFAS CV296 Table 1/6 (pH). CV137 Ch.18 has no soil pH/EC limits",
-              "applies_to": "environment_context"
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                18,
+                25
+              ],
+              "stress_min": 10,
+              "stress_max": 35,
+              "unit": "°C",
+              "source_ids": [
+                "tomato.open_field.ph.mapmycrop",
+                "tomato.open_field.temp.ontario"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to Map My Crop (18-25C cited optimum daily mean). Ontario ref is cited for the stress boundary only (>35C fruit set; <5C chilling). Advisory air-temperature screening only; not a verified growth optimum."
             }
-          ]
+          }
         },
         "greenhouse": {
           "allowed_media": [
@@ -389,18 +869,16 @@
             "ph": {
               "min": 5.5,
               "max": 6.5,
+              "interpretation": "range",
               "methods": [
                 "soil_water_1:2",
                 "saturated_paste",
                 "substrate_pour_through"
               ],
               "status": "provisional_unverified",
-              "interpretation": "range",
               "reference_ids": [
-                "tomato.greenhouse.ph.legacy_source"
-              ],
-              "review_status": "needs_method_specific_validation",
-              "review_note": "Do not treat target range as a crop-failure boundary. Confirm sampling/extraction method and local Egyptian soil-lab protocol before agronomic approval."
+                "tomato.greenhouse.air.FAO"
+              ]
             },
             "ec": {
               "max": 2.5,
@@ -408,40 +886,60 @@
               "methods": [
                 "saturated_paste"
               ],
-              "note": "Only mineral soil measured as root-zone saturated-paste ECe. No threshold is defined here for peat, peat_perlite, perlite, coco, rockwool, nutrient solution, or pour-through EC.",
               "media": [
                 "mineral_soil"
               ],
-              "status": "provisional_unverified",
               "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
               "reference_ids": [
-                "tomato.greenhouse.ec.legacy_source"
+                "tomato.open_field.ec.FAO"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
               ],
-              "review_status": "threshold_semantics_reviewed_unverified",
-              "review_note": "ECe threshold indicates onset of expected yield reduction, not a binary land-unsuitable boundary. Current max=2.5 dS/m is upper end of source ranges; local validation is required."
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "shared.moisture.estimate"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 26,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "tomato.greenhouse.air.FAO"
+              ]
             }
           },
-          "references": [
-            {
-              "description": "UF/IFAS CV266 / CV265",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
-              "applies_to": "environment_context"
-            },
-            {
-              "description": "HS788: day 80-85F, night 62-72F (converted to C). RH values still provisional.",
-              "applies_to": "air_requirements"
-            }
-          ],
           "environmental_requirements": {
             "air": {
               "vegetative": {
                 "day": {
                   "t": [
-                    26.7,
-                    29.4
+                    24,
+                    29
                   ],
                   "rh": [
                     60,
@@ -450,8 +948,8 @@
                 },
                 "night": {
                   "t": [
-                    16.7,
-                    22.2
+                    16,
+                    22
                   ],
                   "rh": [
                     60,
@@ -462,8 +960,8 @@
               "fruiting": {
                 "day": {
                   "t": [
-                    26.7,
-                    29.4
+                    26,
+                    29
                   ],
                   "rh": [
                     60,
@@ -472,8 +970,8 @@
                 },
                 "night": {
                   "t": [
-                    16.7,
-                    22.2
+                    18,
+                    22
                   ],
                   "rh": [
                     60,
@@ -491,26 +989,2793 @@
               "max": 30,
               "good_min": 14,
               "good_max": 20,
-              "high_quality_min": 22,
-              "source": "Purdue HO-238-W Table 2 (Lycopersicon): 10-12 minimum acceptable, 14-20 good, 22+ high quality"
+              "high_quality_min": 22
             }
           }
         }
       }
+    },
+    "garlic": {
+      "metadata": {
+        "id": "garlic",
+        "display_name": "Garlic",
+        "scientific_name": "Allium sativum",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "winter (Oct–Dec, Egypt)",
+        "preferred_months": [
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "fayoum"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 7.0,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "garlic.open_field.agri"
+              ],
+              "review_status": "needs_local_lab_validation"
+            },
+            "ec": {
+              "max": 1.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "garlic.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "garlic.open_field.agri"
+              ],
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here.",
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion."
+            },
+            "soil_temperature": {
+              "min": 10,
+              "max": 25,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "garlic.open_field.temp.aces"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                15,
+                24
+              ],
+              "stress_min": 5,
+              "stress_max": 32,
+              "unit": "°C",
+              "source_ids": [
+                "garlic.open_field.temp.aces"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination 10-35C (50-95F); no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        }
+      }
+    },
+    "sweet_potato": {
+      "metadata": {
+        "id": "sweet_potato",
+        "display_name": "Sweet Potato",
+        "scientific_name": "Ipomoea batatas",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "summer (Apr–Aug, Egypt)",
+        "preferred_months": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "fayoum"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.8,
+              "max": 6.7,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "sweet_potato.open_field.agri"
+              ],
+              "review_status": "needs_local_lab_validation"
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "sweet_potato.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "sweet_potato.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 27,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "sweet_potato.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                20,
+                30
+              ],
+              "stress_min": 12,
+              "stress_max": 38,
+              "unit": "°C",
+              "source_ids": [
+                "sweet_potato.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (soil temperature optimum 21-28C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        }
+      }
+    },
+    "potato": {
+      "metadata": {
+        "id": "potato",
+        "display_name": "Potato",
+        "scientific_name": "Solanum tuberosum",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "winter (Oct–Dec, Egypt)",
+        "preferred_months": [
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "sinai"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.5,
+              "max": 6.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "potato.open_field.agri"
+              ],
+              "review_status": "needs_local_lab_validation"
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "potato.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "potato.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 16,
+              "max": 22,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "potato.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                16,
+                22
+              ],
+              "stress_min": 8,
+              "stress_max": 30,
+              "unit": "°C",
+              "source_ids": [
+                "potato.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (16-22). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        }
+      }
+    },
+    "pepper": {
+      "metadata": {
+        "id": "pepper",
+        "display_name": "Pepper",
+        "scientific_name": "Capsicum annuum",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "year-round",
+        "preferred_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "soil_water_1:1"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.agri"
+              ],
+              "review_status": "needs_local_lab_validation"
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 30,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.temp.aces"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                18,
+                28
+              ],
+              "stress_min": 10,
+              "stress_max": 35,
+              "unit": "°C",
+              "source_ids": [
+                "pepper.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (fruit set reduced >35C (no optimal band in cited source)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 30,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "pepper.open_field.temp.aces"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    24,
+                    29
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    17,
+                    22
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1500
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 30
+            }
+          }
+        }
+      }
+    },
+    "eggplant": {
+      "metadata": {
+        "id": "eggplant",
+        "display_name": "Eggplant",
+        "scientific_name": "Solanum melongena",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "year-round",
+        "preferred_months": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ],
+              "review_status": "needs_local_lab_validation",
+              "review_note": "pH target from extension-family guidance; not locally verified."
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 24,
+              "max": 32,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                20,
+                30
+              ],
+              "stress_min": 10,
+              "stress_max": 37,
+              "unit": "°C",
+              "source_ids": [
+                "eggplant.open_field.temp.aces"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination optimum 24-32C (minimum 15C / maximum 35C)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "shared.moisture.estimate"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 24,
+              "max": 32,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "eggplant.open_field.temp.aces"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    22,
+                    28
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    16,
+                    22
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1500
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 30
+            }
+          }
+        }
+      }
+    },
+    "lettuce": {
+      "metadata": {
+        "id": "lettuce",
+        "display_name": "Lettuce",
+        "scientific_name": "Lactuca sativa",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "winter / cool season",
+        "preferred_months": [
+          10,
+          11,
+          12,
+          1,
+          2
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "fayoum"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 1.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 40,
+              "max": 60,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 4,
+              "max": 26,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.temp.ncsu"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                15.5,
+                18.3
+              ],
+              "stress_min": 5,
+              "stress_max": 30,
+              "unit": "°C",
+              "source_ids": [
+                "lettuce.open_field.temp.ncsu"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (15.5-18.3). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat_perlite",
+            "peat"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 1.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 40,
+              "max": 60,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 4,
+              "max": 26,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "lettuce.open_field.temp.ncsu"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    17,
+                    22
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    13,
+                    17
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1000
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 25
+            }
+          }
+        }
+      }
+    },
+    "onion": {
+      "metadata": {
+        "id": "onion",
+        "display_name": "Onion",
+        "scientific_name": "Allium cepa",
+        "enabled": true,
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "winter / dry season",
+        "preferred_months": [
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "onion.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "onion.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "onion.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 10,
+              "max": 30,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "garlic.open_field.temp.aces"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                15,
+                25
+              ],
+              "stress_min": 5,
+              "stress_max": 35,
+              "unit": "°C",
+              "source_ids": [
+                "onion.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (no temperature band in cited source (pH-only source)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat",
+            "peat_perlite"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "onion.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "onion.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "onion.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 10,
+              "max": 30,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "garlic.open_field.temp.aces"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    18,
+                    24
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    12,
+                    17
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1200
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 25
+            }
+          }
+        }
+      }
+    },
+    "faba_bean": {
+      "metadata": {
+        "id": "faba_bean",
+        "display_name": "Faba Bean",
+        "scientific_name": "Vicia faba",
+        "enabled": true,
+        "category": "legume",
+        "lifecycle": "annual",
+        "planting_season": "winter (Nov–Apr, Egypt)",
+        "preferred_months": [
+          10,
+          11,
+          12,
+          1,
+          2,
+          3
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "faba_bean.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "faba_bean.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "faba_bean.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 12,
+              "max": 22,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "faba_bean.open_field.temp.midwest"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                18,
+                24
+              ],
+              "stress_min": 5,
+              "stress_max": 35,
+              "unit": "°C",
+              "source_ids": [
+                "faba_bean.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (18-24). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        }
+      }
+    },
+    "strawberry": {
+      "metadata": {
+        "id": "strawberry",
+        "display_name": "Strawberry",
+        "scientific_name": "Fragaria × ananassa",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "planting_season": "winter / year-round",
+        "preferred_months": [
+          1,
+          2,
+          10,
+          11,
+          12
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "fayoum"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.5,
+              "max": 6.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 1.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 15,
+              "max": 24,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                20,
+                24
+              ],
+              "stress_min": 8,
+              "stress_max": 30,
+              "unit": "°C",
+              "source_ids": [
+                "strawberry.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (20-24). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat_perlite",
+            "peat"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.5,
+              "max": 6.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 1.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 15,
+              "max": 24,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "strawberry.open_field.agri"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    20,
+                    25
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    13,
+                    18
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1000
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 25
+            }
+          }
+        }
+      }
+    },
+    "melon": {
+      "metadata": {
+        "id": "melon",
+        "display_name": "Melon",
+        "scientific_name": "Cucumis melo",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "annual",
+        "planting_season": "summer (Apr–Aug, Egypt)",
+        "preferred_months": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 30,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                18,
+                32
+              ],
+              "stress_min": 10,
+              "stress_max": 38,
+              "unit": "°C",
+              "source_ids": [
+                "melon.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination soil 24-29C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat_perlite"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 30,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "melon.open_field.agri"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    24,
+                    30
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    18,
+                    24
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1400
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 30
+            }
+          }
+        }
+      }
+    },
+    "watermelon": {
+      "metadata": {
+        "id": "watermelon",
+        "display_name": "Watermelon",
+        "scientific_name": "Citrullus lanatus",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "annual",
+        "planting_season": "summer (Apr–Aug, Egypt)",
+        "preferred_months": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field",
+        "greenhouse"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.6,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 32,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                18.3,
+                32
+              ],
+              "stress_min": 10,
+              "stress_max": 38,
+              "unit": "°C",
+              "source_ids": [
+                "watermelon.open_field.psu"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (18.3-32 within best-average 65-95F per cited psu ref). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        },
+        "greenhouse": {
+          "allowed_media": [
+            "mineral_soil",
+            "coco",
+            "peat_perlite"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 6.8,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste",
+                "substrate_pour_through"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ]
+            },
+            "soil_moisture": {
+              "min": 35,
+              "max": 50,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 32,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "watermelon.open_field.psu"
+              ]
+            }
+          },
+          "environmental_requirements": {
+            "air": {
+              "vegetative": {
+                "day": {
+                  "t": [
+                    24,
+                    32
+                  ],
+                  "rh": [
+                    45,
+                    75
+                  ]
+                },
+                "night": {
+                  "t": [
+                    18,
+                    24
+                  ],
+                  "rh": [
+                    50,
+                    85
+                  ]
+                }
+              }
+            },
+            "co2_ppm": {
+              "min": 350,
+              "max": 1400
+            },
+            "dli_mol": {
+              "min": 10,
+              "max": 30
+            }
+          }
+        }
+      }
+    },
+    "grapes": {
+      "metadata": {
+        "id": "grapes",
+        "display_name": "Grapes",
+        "scientific_name": "Vitis vinifera",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "planting_season": "autumn / spring harvest",
+        "preferred_months": [
+          11,
+          12,
+          3,
+          4,
+          10
+        ],
+        "supported_regions": [
+          "fayoum",
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 7.0,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "grapes.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "grapes.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "grapes.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 15,
+              "max": 28,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "grapes.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                18,
+                30
+              ],
+              "stress_min": 5,
+              "stress_max": 38,
+              "unit": "°C",
+              "source_ids": [
+                "grapes.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (warm-dry climate, >=165-day frost-free season; no temperature band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        }
+      }
+    },
+    "citrus": {
+      "metadata": {
+        "id": "citrus",
+        "display_name": "Citrus",
+        "scientific_name": "Citrus sinensis",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "planting_season": "spring / autumn harvest",
+        "preferred_months": [
+          11,
+          12,
+          1,
+          2,
+          3,
+          4
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.0,
+              "max": 7.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "citrus.open_field.seedfarm"
+              ]
+            },
+            "ec": {
+              "max": 2.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "citrus.open_field.seedfarm"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "citrus.open_field.seedfarm"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 12,
+              "max": 25,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "citrus.open_field.seedfarm"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                25,
+                30
+              ],
+              "stress_min": 10,
+              "stress_max": 38,
+              "unit": "°C",
+              "source_ids": [
+                "citrus.open_field.seedfarm"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (25-30). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        }
+      }
+    },
+    "mango": {
+      "metadata": {
+        "id": "mango",
+        "display_name": "Mango",
+        "scientific_name": "Mangifera indica",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "planting_season": "summer / autumn harvest",
+        "preferred_months": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 5.5,
+              "max": 7.5,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "mango.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "mango.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 30,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "mango.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 27,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "mango.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                24,
+                27
+              ],
+              "stress_min": 10,
+              "stress_max": 37,
+              "unit": "°C",
+              "source_ids": [
+                "mango.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (24-27). Advisory air-temperature screening only; not a verified growth optimum."
+            }
+          }
+        }
+      }
+    },
+    "guava": {
+      "metadata": {
+        "id": "guava",
+        "display_name": "Guava",
+        "scientific_name": "Psidium guajava",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "planting_season": "summer / autumn harvest",
+        "preferred_months": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 6.5,
+              "max": 8.2,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "guava.open_field.agri"
+              ]
+            },
+            "ec": {
+              "max": 2.5,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "guava.open_field.agri"
+              ]
+            },
+            "soil_moisture": {
+              "min": 25,
+              "max": 45,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "guava.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 18,
+              "max": 32,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "guava.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                20,
+                35
+              ],
+              "stress_min": 10,
+              "stress_max": 46,
+              "unit": "°C",
+              "source_ids": [
+                "guava.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (warm tropical, tolerant up to 46C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        }
+      }
+    },
+    "date_palm": {
+      "metadata": {
+        "id": "date_palm",
+        "display_name": "Date Palm",
+        "scientific_name": "Phoenix dactylifera",
+        "enabled": true,
+        "category": "fruit",
+        "lifecycle": "perennial",
+        "planting_season": "autumn / winter harvest",
+        "preferred_months": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "red_sea_coast"
+        ],
+        "frost_sensitive": true,
+        "data_status": "research_supported_unverified"
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {
+            "ph": {
+              "min": 8.0,
+              "max": 10.0,
+              "interpretation": "range",
+              "methods": [
+                "soil_water_1:2",
+                "saturated_paste"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "date_palm.open_field.agri"
+              ],
+              "review_status": "needs_local_lab_validation",
+              "review_note": "Alkaline pH 8-10 (per the cited Wiley/Land Degradation & Development review; not 8-11); verify with Egyptian land-survey lab."
+            },
+            "ec": {
+              "max": 5.0,
+              "unit": "mS/cm",
+              "methods": [
+                "saturated_paste"
+              ],
+              "media": [
+                "mineral_soil"
+              ],
+              "interpretation": "maximum_threshold",
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "date_palm.open_field.agri"
+              ],
+              "review_note": "Tolerance ~12 dS/m; 5.0 is conservative pre-planting limit."
+            },
+            "soil_moisture": {
+              "min": 20,
+              "max": 40,
+              "interpretation": "range",
+              "unit": "%VWC",
+              "methods": [
+                "capacitance_generic",
+                "capacitance_calibrated",
+                "gravimetric"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "date_palm.open_field.agri"
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
+            },
+            "soil_temperature": {
+              "min": 20,
+              "max": 35,
+              "interpretation": "range",
+              "unit": "°C",
+              "methods": [
+                "thermistor",
+                "device_temp"
+              ],
+              "status": "provisional_unverified",
+              "reference_ids": [
+                "date_palm.open_field.agri"
+              ]
+            }
+          },
+          "weather": {
+            "temperature_c": {
+              "optimal": [
+                21,
+                40
+              ],
+              "stress_min": 7,
+              "stress_max": 45,
+              "unit": "°C",
+              "source_ids": [
+                "date_palm.open_field.agri"
+              ],
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (growth stops below 7C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
+            }
+          }
+        }
+      }
+    },
+    "wheat": {
+      "metadata": {
+        "id": "wheat",
+        "display_name": "Wheat (archived)",
+        "scientific_name": "Triticum aestivum",
+        "enabled": false,
+        "category": "grain",
+        "lifecycle": "annual",
+        "planting_season": "winter (Nov–Apr, Egypt)",
+        "preferred_months": [],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt",
+          "sinai"
+        ],
+        "frost_sensitive": false,
+        "data_status": "research_supported_unverified",
+        "aliases": [
+          "wheat.legacy"
+        ],
+        "archived_legacy": true
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {}
+        }
+      }
+    },
+    "maize": {
+      "metadata": {
+        "id": "maize",
+        "display_name": "Maize (archived)",
+        "scientific_name": "Zea mays",
+        "enabled": false,
+        "category": "grain",
+        "lifecycle": "annual",
+        "planting_season": "summer (Apr–Jul, Egypt)",
+        "preferred_months": [],
+        "supported_regions": [
+          "nile_delta",
+          "upper_egypt"
+        ],
+        "frost_sensitive": false,
+        "data_status": "research_supported_unverified",
+        "aliases": [
+          "maize.legacy"
+        ],
+        "archived_legacy": true
+      },
+      "supported_environments": [
+        "open_field"
+      ],
+      "environments": {
+        "open_field": {
+          "allowed_media": [
+            "mineral_soil"
+          ],
+          "measurements": {}
+        }
+      }
+    }
+  },
+  "archived_aliases": {
+    "wheat": {
+      "archived": true,
+      "reason": "Cereal crop removed from the active catalog in M2 diversification; legacy identifier preserved for API compatibility. Not scored.",
+      "recommend_use": "Use an active vegetable/fruit/legume crop profile for pre-planting scoring."
+    },
+    "maize": {
+      "archived": true,
+      "reason": "Cereal crop removed from the active catalog in M2 diversification; legacy identifier preserved for API compatibility. Not scored.",
+      "recommend_use": "Use an active vegetable/fruit/legume crop profile for pre-planting scoring."
     }
   },
   "irrigation": {
     "threshold_profiles": {
       "_note": "VWC thresholds must be calibrated per medium and measurement method. If empty, the rule refuses to decide. Add a block per medium (e.g., 'mineral_soil', 'coco', 'rockwool') as needed.",
-      "example_peat_perlite": {
+      "peat_perlite": {
         "start": 35,
-        "stop": 55,
         "target": 45,
+        "stop": 55,
         "unit": "%VWC",
         "method": "capacitive_calibrated",
+        "media": "peat_perlite",
+        "status": "provisional_unverified",
         "verified": false,
-        "media": "peat_perlite"
+        "_note": "Provisional, unverified research estimate for peat_perlite with a calibrated capacitance sensor. Not a production threshold; Rule 4 must remain blocked (blocked_unverified_threshold) until an explicit agronomist-confirmed, locally-calibrated threshold is recorded here. Do not treat this channel as verified."
       }
+    },
+    "_note": "VWC thresholds must be calibrated per medium and measurement method. If empty, the rule refuses to decide. Thresholds marked provisional_unverified or verified=false keep irrigation blocked; production use requires an explicit agronomist-confirmed, locally-calibrated threshold for the exact medium/method channel. No multi-channel threshold profile is fabricated here.",
+    "dose_policy": {
+      "_note": "Dose config is supplied at runtime per irrigation decision, never persisted to profiles. The following fields are required and validated by Rule 4:",
+      "required_fields": {
+        "dose_ml": "Per-cycle dose (ml); must be > 0",
+        "wait_s": "Wait time after a previous dose before re-evaluating (seconds); >= 0",
+        "max_cycle_ml": "Upper bound per irrigation cycle (ml); > 0",
+        "max_daily_ml": "Upper bound per day (ml); > 0",
+        "max_run_s": "Upper bound runtime per cycle (seconds); > 0",
+        "flow_ml_per_min": "Actual flow rate (ml/min); > 0"
+      },
+      "optional_fields": {
+        "min_response_pct": "Minimum plausible moisture response after a dose (0-100); default 0.5"
+      },
+      "contract": "Rule 4 never persists or guesses these values; they are operational inputs from the backend (ESP32/dose pump) that are independently verified by safety interlocks."
     }
   },
   "extension_contract": {

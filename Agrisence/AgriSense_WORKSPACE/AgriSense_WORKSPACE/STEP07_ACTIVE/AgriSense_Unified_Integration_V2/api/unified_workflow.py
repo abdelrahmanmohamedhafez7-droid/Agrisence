@@ -13,11 +13,44 @@ from typing import Any, Literal
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from datetime import datetime, timezone
+from typing import Any as AnyT
+from services.weather_provider import resolve_weather, WeatherProviderError
+from rules.common import Reading
+from services.core_component_registry import invoke
 from rules.rule1_soil_analysis import analyze_soil
 from services.preplanting_service import evaluate_preplanting
 from services.profile_service import ProfileService
 from services.workflow_graph import plan_for, WorkflowGraphError
 from services.outdoor_weather_screening import screen_outdoor_weather, provisional_combined_ranking
+from services.persistence import GreenhouseStore
+from services.greenhouse_structural_context import (
+    validate_greenhouse_capability as _validate_gh_capability,
+    greenhouse_structural_context_block as _gh_structural_block,
+    greenhouse_outdoor_heat_context as _greenhouse_outdoor_heat_block,
+)
+
+
+def _greenhouse_heat_block(item, weather_resolved):
+    """Advisory outdoor-heat context for a greenhouse (service parity).
+
+    Never a suitability score or a cooling-performance claim; indoor readings
+    remain authoritative.
+    """
+    if not isinstance(weather_resolved, dict) or weather_resolved.get("status") != "fresh":
+        temp = None
+    else:
+        temp = weather_resolved.get("air_temperature_c")
+    return _greenhouse_outdoor_heat_block(
+        temp,
+        capability=_validate_gh_capability(item.greenhouse_capability),
+        indoor_observation_present=(item.greenhouse_observations is not None),
+    )
+from services.rule4_simulation import (
+    load_simulation_thresholds,
+    simulation_irrigation_decision,
+    Rule4SimulationError,
+)
 
 router = APIRouter(prefix="/api/v1/workflow", tags=["Unified Workflow"])
 
@@ -39,6 +72,77 @@ class WorkflowRequest(BaseModel):
     # Optional registered disease checkpoint for monitoring A/B/preflight tests.
     # Never overrides the active model registry unless explicitly requested.
     disease_model_version: str | None = None
+    # Optional explicit external weather source selection. When absent, no
+    # provider is silently selected. The `weather` object is injected
+    # explicitly and wins over the provider; its provenance is reported.
+    weather_source: str | None = None
+    weather_region: str | None = None
+    # Optional farm/plot location for live weather resolution. Used by the
+    # HTTP provider directly; never a fixed-city fallback.
+    weather_latitude: float | None = None
+    weather_longitude: float | None = None
+    # Optional farm/plot identity for the whole request. This is the
+    # canonical scope for the unified workflow: climate buffer, light history,
+    # irrigation state, weather provenance and the effective response identity
+    # all derive from it. It is NOT an authentication boundary.
+    farm: str | None = None
+    plot: str | None = None
+    # Optional season/region context for the unified API. Trusted farm
+    # geography (config/farm_locations.json) always wins over caller-declared
+    # values; caller-declared month/region are honestly labelled unverified and
+    # never elevated to trusted. P0-C: planting_date (ISO YYYY-MM-DD) and
+    # planting_intent distinguish a future planting / perennial establishment
+    # from the current month; the season check uses the planting month when a
+    # future date is declared.
+    month: int | None = None
+    farm_region: str | None = None
+    planting_date: str | None = None
+    planting_intent: str | None = None
+    # Optional, validated greenhouse-capability/structural context — never an
+    # assumed capability, never a substitute for indoor sensors.
+    greenhouse_capability: dict[str, Any] | None = None
+    # Optional independent Rule 4 (irrigation) block for greenhouse monitoring.
+    # Rule 4 does NOT require the climate model or Rule 3; it runs independently
+    # when its own inputs are supplied. Never actuates. The block may carry
+    # `farm`, `plot`, `simulation` (explicit software-only simulation opt-in)
+    # and an optional `state` claim: the server-persisted state is authoritative
+    # and a client state is never trusted to lower daily/cycle usage.
+    irrigation: dict[str, AnyT] | None = None
+
+    @model_validator(mode="after")
+    def validate_scope_fields(self):
+        for label in ("farm", "plot"):
+            value = getattr(self, label)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{label} must be a non-empty string when provided")
+        if self.month is not None and (not isinstance(self.month, int) or isinstance(self.month, bool) or not 1 <= self.month <= 12):
+            raise ValueError("month must be an integer in 1..12 when provided")
+        if self.farm_region is not None and (not isinstance(self.farm_region, str) or not self.farm_region.strip()):
+            raise ValueError("farm_region must be a non-empty string when provided")
+        if self.planting_date is not None:
+            if not isinstance(self.planting_date, str) or not self.planting_date.strip():
+                raise ValueError("planting_date must be a non-empty ISO-8601 date string (YYYY-MM-DD) when provided")
+            try:
+                from datetime import date as _date
+                _date.fromisoformat(self.planting_date.strip())
+            except ValueError as exc:
+                raise ValueError("planting_date must be an ISO-8601 date (YYYY-MM-DD)") from exc
+        if self.greenhouse_capability is not None:
+            if not isinstance(self.greenhouse_capability, dict):
+                raise ValueError("greenhouse_capability must be an object when provided")
+            if self.environment != "greenhouse":
+                raise ValueError("greenhouse_capability is valid for greenhouse environments only")
+        if self.planting_intent is not None:
+            if not isinstance(self.planting_intent, str) or not self.planting_intent.strip():
+                raise ValueError("planting_intent must be a non-empty string when provided")
+            if self.planting_intent.strip().lower() not in ("current_planting", "future_planting", "perennial_establishment", "monitoring"):
+                raise ValueError("planting_intent must be one of current_planting|future_planting|perennial_establishment|monitoring when provided")
+            if self.scenario == "monitor_existing_crop" and self.planting_intent.strip().lower() == "perennial_establishment":
+                # Monitoring does not re-run crop recommendations; perennial
+                # establishment is a pre-planting intent. Rejecting avoids a
+                # misleading pre-planting signal on a monitoring journey.
+                raise ValueError("planting_intent=perennial_establishment is not valid for monitor_existing_crop")
+        return self
 
     @model_validator(mode="after")
     def validate_scenario(self):
@@ -60,6 +164,43 @@ class WorkflowRequest(BaseModel):
                 raise ValueError("Disease model version is available for monitoring only")
             if not self.disease_model_version.strip():
                 raise ValueError("disease_model_version cannot be blank")
+        if self.weather_source is not None and self.weather_source not in ("fixture", "http"):
+            raise ValueError("weather_source must be 'fixture' or 'http'")
+        if self.irrigation is not None:
+            if self.scenario != "monitor_existing_crop":
+                raise ValueError("Independent irrigation evaluation is available during greenhouse monitoring only")
+            if self.environment != "greenhouse":
+                raise ValueError("Independent irrigation evaluation is available for greenhouse monitoring only")
+            if not isinstance(self.irrigation, dict):
+                raise ValueError("irrigation must be an object")
+            for key in ("farm", "plot"):
+                if self.irrigation.get(key) is not None:
+                    if not isinstance(self.irrigation.get(key), str) or not self.irrigation.get(key).strip():
+                        raise ValueError(f"irrigation.{key} must be a non-empty string when provided")
+            # Simulation opt-in is strict: only literal booleans are accepted.
+            # Strings ("yes", "true", "false"), integers, null and similar
+            # ambiguous values are always rejected, even when simulation is
+            # not being requested.
+            sim = self.irrigation.get("simulation")
+            sim_confirm = self.irrigation.get("simulation_confirmed")
+            for label, value in (("simulation", sim), ("simulation_confirmed", sim_confirm)):
+                if value is not None and not isinstance(value, bool):
+                    raise ValueError(
+                        f"irrigation.{label} must be a literal boolean (true or false); "
+                        "string/integer/null values are not accepted"
+                    )
+            if sim is True:
+                if sim_confirm is not True:
+                    raise ValueError(
+                        "irrigation.simulation=true also requires irrigation.simulation_confirmed=true "
+                        "(explicit double opt-in for software-only simulation)"
+                    )
+            if sim_confirm is True and sim is not True:
+                raise ValueError(
+                    "irrigation.simulation_confirmed=true without irrigation.simulation=true is not a valid opt-in"
+                )
+        if self.climate_context is not None and self.climate_context.get("irrigation") is not None and self.irrigation is not None:
+            raise ValueError("Cannot supply both climate_context.irrigation and an independent irrigation block; supply one")
         return self
 
 
@@ -76,9 +217,356 @@ def _crop_is_supported(crop: str, environment: str):
         raise ValueError(f"Crop {crop!r} is not enabled for {environment}")
 
 
+
+
+def _recommendation_contract(*, environment: str,
+                             weather_scored: bool,
+                             weather_provisional: bool = False) -> dict[str, AnyT]:
+    """One explicit, honest recommendation contract for the pre-planting response.
+
+    Everything is advisory. Nothing here authorizes planting, irrigation or any
+    physical actuation. Legacy fields remain present for compatibility but this
+    block is the authoritative statement of what the response means.
+    """
+    return {
+        "schema_version": "1.0",
+        "authority": "advisory_not_planting_permit",
+        "advisory_only": True,
+        "final_crop_recommendation": None,
+        "no_final_crop_recommendation": True,
+        "recommendation_basis": "Rule 2 advisory ranking (soil + weather where a fresh reading was evaluated) plus qualitative outdoor heat/cold stress screen; not a certified crop suitability score",
+        "field_semantics": {
+            "actual_crop_recommendations": "Rule 2 advisory top-5 crop ranking for this environment (advisory context; never a permit)",
+            "ranked_crops": "Rule 2 advisory ranking with per-criterion evidence (advisory; never a permit)",
+            "combined_advisory_ranking": "qualitative combined soil+heat/cold view; not a certified score",
+            "weather_scored": "true only when a fresh, timestamp-verified, unit-verified weather reading was evaluated by Rule 2; never implies planting clearance",
+            "weather_provisional": "true when only a provisional, timestamp-unverified legacy reading was evaluated; never a verified current suitability measurement; never implies planting clearance",
+            "weather_suitability_scored": "always false: a single qualitative stress screen is never a numerical weather score",
+            "no_final_crop_recommendation": "always true: the API never returns a final crop selection",
+        },
+        "weather_scored": bool(weather_scored),
+        "weather_provisional": bool(weather_provisional),
+        "weather_suitability_scored": False,
+        "no_final_crop_recommendation": True,
+        "note": "Full multi-day weather suitability is NOT evaluated; any verified weather score is a single-reading advisory screen only; provisional evidence is not a verified current suitability measurement",
+    }
+
+
+def _decode_state(state: dict, name: str = "state") -> dict:
+    """Decode a client- or store-supplied state into a safe decision dict."""
+    out = dict(state or {})
+    last_dose_time = out.get("last_dose_time")
+    if last_dose_time is not None:
+        if isinstance(last_dose_time, str):
+            try:
+                out["last_dose_time"] = datetime.fromisoformat(last_dose_time.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError(f"{name}.last_dose_time must be ISO-8601") from exc
+        elif not isinstance(last_dose_time, datetime):
+            raise ValueError(f"{name}.last_dose_time must be ISO-8601")
+        if out["last_dose_time"].tzinfo is None or out["last_dose_time"].utcoffset() is None:
+            raise ValueError(f"{name}.last_dose_time must include timezone information")
+    return out
+
+
+def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+    """Independent Rule 4 evaluation for greenhouse monitoring.
+
+    Runs when the caller supplies an `irrigation` block with its own inputs.
+    It does NOT depend on the climate model, climate cycle or Rule 3.
+
+    Security contract (see technical review):
+    - The server-persisted irrigation state for the (farm, plot, crop, medium,
+      method) scope is authoritative. A client-supplied `state` is an untrusted
+      claim: it is validated and reported, but never used to lower or reset
+      daily/cycle usage. Fresh client state objects cannot bypass dose/cycle
+      protection.
+    - Repeated identical calls are idempotent by construction (evaluate-only;
+      nothing is written to the store here).
+    - A `simulation: true` opt-in is explicit (`simulation_confirmed: true`
+      must also be present) and is software-only research/evaluation; the
+      result is marked `simulated` and never counts toward production decisions.
+    - The effective farm/plot scope is the request-level scope. A block
+      supplied with a different scope fails earlier in _resolve_effective_scope.
+    """
+    effective_scope = _resolve_effective_scope(item)
+    effective_farm, effective_plot = effective_scope
+    block = dict(item.irrigation or {})
+    block.setdefault("farm", effective_farm)
+    block.setdefault("plot", effective_plot)
+    now = datetime.now(timezone.utc)
+    missing = []
+    medium = block.get("medium")
+    moisture_method = block.get("moisture_method")
+    moisture_in = block.get("moisture")
+    water_level_in = block.get("water_level")
+    dose = block.get("dose")
+    farm = block.get("farm") or None
+    plot = block.get("plot") or None
+    tank_unit = block.get("tank_unit", "%")
+    low_tank_pct = block.get("low_tank_pct", 5.0)
+    actual_flow_ml = block.get("actual_flow_ml")
+    require_flow_feedback = block.get("require_flow_feedback", False)
+
+    if not isinstance(medium, str) or not medium.strip():
+        missing.append("medium")
+    if not isinstance(moisture_method, str) or not moisture_method.strip():
+        missing.append("moisture_method")
+    if not isinstance(dose, dict) or not dose:
+        missing.append("dose")
+    if not isinstance(moisture_in, dict) or not isinstance(moisture_in.get("value"), (int, float)):
+        missing.append("moisture")
+    if not isinstance(water_level_in, dict) or not isinstance(water_level_in.get("value"), (int, float)):
+        missing.append("water_level")
+    if missing:
+        return {
+            "evaluated": False,
+            "status": "insufficient_data",
+            "missing": missing,
+            "reason": "Independent irrigation decision requires its own inputs; none fabricated here",
+            "pump_command_sent": False,
+            "farm": farm,
+            "plot": plot,
+        }
+
+    def _reading(raw, name):
+        if isinstance(raw, Reading):
+            return raw
+        ts = raw.get("timestamp")
+        try:
+            from datetime import datetime as _dt
+            ts_parsed = _dt.fromisoformat(ts.replace("Z", "+00:00")) if isinstance(ts, str) else ts
+        except ValueError:
+            raise ValueError(f"{name}.timestamp must be ISO-8601")
+        if ts_parsed is not None and ts_parsed.tzinfo is None:
+            raise ValueError(f"{name}.timestamp must include timezone information")
+        return Reading(
+            value=raw.get("value"), unit=raw.get("unit") or "",
+            method=raw.get("method"), timestamp=ts_parsed,
+            quality=raw.get("quality", "ok"), source=raw.get("source", "sensor"),
+        )
+
+    moisture_reading = _reading(moisture_in, "moisture")
+    water_level_reading = _reading(water_level_in, "water_level")
+
+    # --- Load the authoritative scoped state from persistent storage ---
+    import api.app as api_module
+    store: GreenhouseStore = api_module.store
+    client_claim = None
+    claim_conflicts: list[str] = []
+    raw_claim = block.get("state")
+    if raw_claim is not None:
+        if not isinstance(raw_claim, dict):
+            raise ValueError("state must be an object when supplied")
+        try:
+            client_claim = _decode_state(raw_claim, "state")
+        except ValueError as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["state"],
+                "reason": str(exc),
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+            }
+    # P0-1: calendar-day boundaries come from the trusted per-farm timezone,
+    # never from the system-local clock (now.astimezone() with no zone argument).
+    farm_tz = None
+    try:
+        import api.app as api_module_tz
+        farm_tz = api_module_tz._trusted_farm_timezone(farm)
+    except Exception:
+        farm_tz = None
+    effective_tz = farm_tz or store.trusted_tz
+    now_local = now.astimezone(effective_tz)
+    local_date = now_local.date()
+    persisted = None
+    try:
+        persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
+                                              farm=farm, plot=plot, timezone=farm_tz)
+    except Exception as exc:
+        return {
+            "evaluated": False,
+            "status": "insufficient_data",
+            "missing": ["state"],
+            "reason": f"Persisted irrigation state unavailable: {exc}",
+            "pump_command_sent": False,
+            "farm": farm,
+            "plot": plot,
+        }
+    if persisted is not None:
+        persisted = _decode_state(persisted, "persisted_state")
+        effective_state = persisted
+        state_source = "persisted"
+    else:
+        # No persisted state: use an empty honest baseline. A client-supplied
+        # `state` is never allowed to bootstrap itself into "low usage" — it is
+        # reported as a claim, not used for the decision.
+        effective_state = {
+            "daily_used_ml": 0.0,
+            "cycle_used_ml": 0.0,
+            "irrigating": False,
+            "daily_date": local_date.isoformat(),
+        }
+        state_source = "empty_baseline"
+    if client_claim is not None:
+        # Compare what the client claimed against what the server persists.
+        for key in ("daily_used_ml", "cycle_used_ml"):
+            claimed = client_claim.get(key, 0.0)
+            trusted = effective_state.get(key, 0.0)
+            try:
+                if float(claimed) != float(trusted):
+                    claim_conflicts.append(
+                        f"client-state {key}={claimed} differs from authoritative {trusted}; ignored"
+                    )
+            except (TypeError, ValueError):
+                claim_conflicts.append(f"client-state {key}={claimed} is not a number; ignored")
+        # Never let the client's claim stand in for freshness/last-dose evidence.
+        if "last_dose_time" in client_claim and client_claim.get("last_dose_time") != effective_state.get("last_dose_time"):
+            claim_conflicts.append("client-state last_dose_time differs from authoritative state; ignored")
+
+    # --- Optional explicit software-only simulation opt-in ---
+    simulation = bool(block.get("simulation"))
+    simulation_profiles = None
+    sim_error = None
+    if simulation:
+        try:
+            simulation_profiles = load_simulation_thresholds()
+        except Rule4SimulationError as exc:
+            sim_error = str(exc)
+
+    if sim_error is not None:
+        return {
+            "evaluated": False,
+            "status": "insufficient_data",
+            "missing": ["simulation_config"],
+            "reason": f"Software-only simulation opt-in failed: {sim_error}",
+            "pump_command_sent": False,
+            "farm": farm,
+            "plot": plot,
+            "simulated": True,
+            "state_source": state_source,
+            "client_state_claim": {"provided": True, "ignored_conflicts": claim_conflicts},
+        }
+
+    try:
+        if simulation:
+            # Explicit software-only simulation opt-in: provisional thresholds,
+            # advisory decisions only, never production.
+            result = simulation_irrigation_decision(
+                item.crop, item.stage, medium, moisture_reading, water_level_reading,
+                dose, effective_state,
+                method=moisture_method, now=now, tank_unit=tank_unit,
+                low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
+                require_flow_feedback=bool(require_flow_feedback),
+                simulation_profiles=simulation_profiles,
+            )
+        else:
+            result = invoke(
+                "rule4", item.crop, item.stage, medium, moisture_reading, water_level_reading,
+                dose, effective_state,
+                method=moisture_method, now=now, tank_unit=tank_unit,
+                low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
+                require_flow_feedback=bool(require_flow_feedback),
+            )
+    except Rule4SimulationError as exc:
+        return {
+            "evaluated": False,
+            "status": "insufficient_data",
+            "missing": ["simulation_config"],
+            "reason": str(exc),
+            "pump_command_sent": False,
+            "farm": farm,
+            "plot": plot,
+            "simulated": True if simulation else False,
+            "state_source": state_source,
+            "client_state_claim": {"provided": client_claim is not None, "ignored_conflicts": claim_conflicts},
+        }
+    output = result.to_dict() if hasattr(result, "to_dict") else result
+    output["evaluated"] = True
+    output["pump_command_sent"] = False
+    output["independent_of_climate_model"] = True
+    output["farm"] = farm
+    output["plot"] = plot
+    output["state_source"] = state_source
+    output["simulation_requested"] = simulation
+    output["simulated"] = bool(simulation)
+    output["client_state_claim"] = {
+        "provided": client_claim is not None,
+        "ignored_conflicts": claim_conflicts,
+        "authoritative_state_used": state_source,
+    }
+    output["idempotent_repeated_calls"] = True
+    output["replay_note"] = (
+        "Evaluate-only; no delivery confirmation is recorded here. "
+        "Use /api/v1/irrigation/confirmed-dose for idempotent confirmed-delivery recording."
+    )
+    return output
+
+
+def _canonical_pair(source_label: str, pair: dict) -> tuple:
+    """Return a canonical (farm, plot) tuple for one supplied source."""
+    if not isinstance(pair, dict):
+        return None
+    farm = pair.get("farm")
+    plot = pair.get("plot")
+    if farm is None and plot is None:
+        return None
+    if farm is not None and (not isinstance(farm, str) or not farm.strip()):
+        raise ValueError(f"{source_label}.farm must be a non-empty string when provided")
+    if plot is not None and (not isinstance(plot, str) or not plot.strip()):
+        raise ValueError(f"{source_label}.plot must be a non-empty string when provided")
+    return ((farm.strip() if isinstance(farm, str) else None) or None,
+            (plot.strip() if isinstance(plot, str) else None) or None)
+
+
+def _resolve_effective_scope(item: WorkflowRequest) -> tuple:
+    """Resolve ONE canonical (farm, plot) scope for the whole workflow request.
+
+    Priority (documented):
+      1. Top-level farm/plot on the request — the canonical identity.
+      2. The single farm/plot supplied by any component (climate_context,
+         irrigation block).
+      3. Unscoped (None, None) — legacy compatibility.
+
+    Any supplied scope that disagrees with the effective scope is an explicit
+    conflict and is rejected (never silently mixed).
+    """
+    def _norm(pair):
+        return (pair[0].strip().lower() if pair and pair[0] else None,
+                pair[1].strip().lower() if pair and pair[1] else None)
+
+    top_pair = _canonical_pair("request", {"farm": item.farm, "plot": item.plot})
+    cli_pair = _canonical_pair("climate_context", item.climate_context or {}) if item.climate_context else None
+    irr_pair = _canonical_pair("irrigation", item.irrigation or {}) if item.irrigation else None
+    supplied = [("climate_context", cli_pair), ("irrigation", irr_pair)]
+    supplied = [(label, pair) for label, pair in supplied if pair is not None]
+    if top_pair is not None:
+        effective = top_pair
+        norm_top = _norm(top_pair)
+        for label, pair in supplied:
+            if _norm(pair) != norm_top:
+                raise ValueError(
+                    f"{label} scope (farm={pair[0]!r}, plot={pair[1]!r}) conflicts with the "
+                    f"request-level scope (farm={effective[0]!r}, plot={effective[1]!r})"
+                )
+        return effective
+    if supplied:
+        distinct = {_norm(pair) for _, pair in supplied}
+        if len(distinct) > 1:
+            descr = ", ".join(f"{label}: farm={pair[0]!r} plot={pair[1]!r}" for label, pair in supplied)
+            raise ValueError(f"Conflicting farm/plot scopes supplied across components ({descr})")
+        return supplied[0][1]
+    return (None, None)
+
+
 def _result(item: WorkflowRequest) -> dict[str, Any]:
     if item.crop is not None:
         _crop_is_supported(item.crop, item.environment)
+    effective_scope = _resolve_effective_scope(item)
+    effective_farm, effective_plot = effective_scope
+
     scenario = item.scenario
     declared_plan = plan_for(item.environment, scenario)
     result: dict[str, Any] = {
@@ -90,7 +578,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "crop": item.crop,
         "data_sources": {
             "soil": "request_payload_unverified" if item.soil is not None else "missing",
-            "weather": "provided_unscored" if item.weather is not None else "missing",
+            "weather": "request_payload" if item.weather is not None else "provider",
         },
         "safety": {"actuator_execution_performed": False, "pump_command_sent": False,
                    "automatic_treatment": False, "hardware_connected": False},
@@ -103,21 +591,68 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                    "growing_medium":item.growing_medium,
                    "measurement_methods":item.measurement_methods,
                    "weather":item.weather,
-                   "greenhouse_observations": item.greenhouse_observations}
+                   "greenhouse_observations": item.greenhouse_observations,
+                   "weather_source":item.weather_source,
+                   "weather_region":item.weather_region,
+                   "weather_latitude":item.weather_latitude,
+                   "weather_longitude":item.weather_longitude,
+                   "farm": effective_farm,
+                   "plot": effective_plot,
+                   "month":item.month,
+                   "farm_region":item.farm_region,
+                   "planting_date":item.planting_date,
+                   "planting_intent":item.planting_intent,
+                   "greenhouse_capability":item.greenhouse_capability}
+        observations_stage = item.greenhouse_observations.get("stage") if isinstance(item.greenhouse_observations, dict) else None
+        observations_period = item.greenhouse_observations.get("period") if isinstance(item.greenhouse_observations, dict) else None
+        payload["stage"] = observations_stage
+        payload["period"] = observations_period
         output = evaluate_preplanting(payload)
         result["pre_planting"] = output
         result["executed_components"] = ["rule1_team_soil_analysis", "rule2_team_crop_suitability"]
         result["skipped_components"] = ["rule3_control", "rule4_irrigation", "disease_model", "rule5_disease"]
         result["weather_assessment"] = output["context"]["weather_assessment"]
+        # Caller-side honest record for the exposure block: never presented as
+        # usable evidence when the block is excluded by the engine gate.
+        result["weather_exposure"] = (output.get("context", {}).get("weather_assessment", {}) or {}).get("weather_exposure")
+        # Optional validated greenhouse structural context — advisory only, never
+        # an equipment assumption, never a substitute for indoor sensors.
+        if item.environment == "greenhouse":
+            result["greenhouse_structural_context"] = (output.get("context", {}) or {}).get("greenhouse_structural_context")
+            result["greenhouse_heat_context"] = (output.get("context", {}) or {}).get("greenhouse_heat_context")
+            if isinstance(item.greenhouse_observations, dict):
+                result["greenhouse_observations"] = {
+                    "received": sorted(item.greenhouse_observations),
+                    "status": "advisory_inputs_for_suitability_not_monitoring",
+                    "reason": "Greenhouse observations are evaluated as Rule 2 suitability criteria (pre-planting); "
+                              "they are never monitoring decisions and never actuation inputs.",
+                    "excluded_from_monitoring": True,
+                }
         if item.environment == "open_field":
             candidate_crops = [item.crop] if item.crop else [r['crop_id'] for r in output['results']['rule2']['ranked_crops']]
-            result["outdoor_weather_risk_screen"] = screen_outdoor_weather(item.weather, candidate_crops)
+            weather_reading = output.get("context", {}).get("weather_assessment", {})
+            # Only a fresh, verified reading reaches the qualitative stress screen.
+            # Stale, unverified, missing or failed weather is never screened as if current.
+            screen_payload = None
+            if (weather_reading.get("fresh") is True and weather_reading.get("usable_for_scoring") is True
+                    and weather_reading.get("read") is not None):
+                screen_payload = {"air_temperature_c": weather_reading.get("read")}
+            weather_screen_output = screen_outdoor_weather(screen_payload, candidate_crops)
+            if screen_payload is None and weather_reading.get("provider_status") not in (None, "missing"):
+                weather_screen_output["reason"] = (
+                    f"Not screened: weather status={weather_reading.get('provider_status')}; "
+                    f"{weather_reading.get('reason') or 'unverified/stale reading; not screened as current'}"
+                )
+            # Carry the weather provenance honestly into the advisory screen.
+            weather_screen_output["weather_provenance"] = weather_reading.get("provenance")
+            weather_screen_output["weather_provider_status"] = (
+                weather_reading.get("provider_status") or weather_reading.get("status"))
+            result["outdoor_weather_risk_screen"] = weather_screen_output
             result["combined_advisory_ranking"] = provisional_combined_ranking(
                 output["results"]["rule2"]["ranked_crops"], result["outdoor_weather_risk_screen"])
-            # The team's soil-only rank is preserved, not rebranded as an
-            # integrated soil+weather score. Adding unverified weather points
-            # would create false precision and unsafe planting clearance.
-            result["recommendation_limit"] = "Team Rule2 score is not a verified combined soil-and-weather suitability score"
+            # Qualitative stress-screening remains separate and unscientifically
+            # uncalibrated; it is NOT a certified soil+weather suitability score.
+            result["recommendation_limit"] = "Weather screening is qualitative and not a certified suitability score; Rule2's advisory score does not authorize planting"
         # There are no verified crop-specific outdoor weather criteria in the
         # supplied profiles. Do not treat a partial score as planting clearance.
         result["planting_clearance"] = {
@@ -126,11 +661,68 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             "reason": "Crop-specific weather/production thresholds are unverified or absent; ranking is advisory only.",
         }
         result["status"] = output["results"]["rule2"]["status"]
-        result["weather_scored"] = False
+        result["weather_scored"] = bool(output.get("weather_scored"))
+        result["weather_provisional"] = bool(output.get("weather_provisional"))
+        result["actual_crop_recommendations"] = output.get("actual_crop_recommendations", [])
+        # P0-C: effective season/region/trust/source exposure at the top level,
+        # shared by all four pre-planting journeys (recommend/plant × open field/
+        # greenhouse). Monitoring journeys never move crops here.
+        season_block = (output.get("context", {}) or {}).get("season_region")
+        if isinstance(season_block, dict):
+            result["season_region"] = season_block
+            result["effective_season"] = {
+                "month": season_block.get("month"),
+                "month_source": season_block.get("month_source"),
+                "planting_date": season_block.get("planting_date"),
+                "planting_intent": season_block.get("planting_intent"),
+                "planting_date_source": season_block.get("planting_date_source"),
+                "planting_intent_validation": season_block.get("planting_intent_validation"),
+            }
+            result["effective_region"] = {
+                "farm_region": season_block.get("farm_region"),
+                "farm_region_source": season_block.get("farm_region_source"),
+                "farm_region_trusted": season_block.get("farm_region_trusted"),
+            }
+        result["recommendation_policy"] = "Advisory ranked selection, not a planting permit; profiles are provisional and unverified."
+        # --- weather provenance + sourcing (honest) ---
+        weather_assessment = output.get("context", {}).get("weather_assessment", {})
+        result["weather_provenance"] = weather_assessment.get("provenance")
+        result["weather_provider_status"] = weather_assessment.get("provider_status") or weather_assessment.get("status")
+        result["scope"] = {"farm": effective_farm, "plot": effective_plot}
+        effective_loc = weather_assessment.get("provenance", {}).get("effective_location") if isinstance(weather_assessment.get("provenance"), dict) else None
+        result["weather_location"] = {
+            # Effective location as resolved by the weather provider (P1-1),
+            # with the request-reported values kept alongside for transparency.
+            "latitude": (effective_loc or {}).get("latitude"),
+            "longitude": (effective_loc or {}).get("longitude"),
+            "region": (effective_loc or {}).get("region"),
+            "farm": effective_farm,
+            "plot": effective_plot,
+            "location_source": (weather_assessment.get("provenance") or {}).get("location_source"),
+            "request_latitude": item.weather_latitude,
+            "request_longitude": item.weather_longitude,
+            "request_region": item.weather_region,
+        }
+        # Honest provider status (not the score/not_scored flag used for the
+        # ranking contract). Both signals are kept, clearly labeled.
+        result["weather_provider_state"] = weather_assessment.get("provider_status") or weather_assessment.get("status")
+        result["weather_provider_reason"] = weather_assessment.get("reason")
+        result["data_sources"]["weather"] = (
+            "request_payload" if item.weather is not None
+            else f"provider:{weather_assessment.get('provider', 'unknown')}"
+        )
+        # --- recommendation contract: one explicit interpretation of the fields ---
+        result["recommendation_contract"] = _recommendation_contract(
+            environment=item.environment,
+            weather_scored=result["weather_scored"],
+            weather_provisional=result["weather_provisional"],
+        )
+        result["weather_suitability_scored"] = False
+        result["no_final_crop_recommendation"] = True
         return result
 
-    # Existing crop. In both environments, soil may be supplied from the
-    # future 7-in-1 adapter; no reading is fabricated if absent.
+    # == Existing crop. In both environments, soil may be supplied from the
+    # 7-in-1 adapter; no reading is fabricated if absent. ==
     result["executed_components"] = []
     if item.soil is not None:
         payload = dict(item.soil)
@@ -142,42 +734,155 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     else:
         result["soil_monitoring"] = {"status":"awaiting_7in1_soil_sensor_data"}
         result["skipped_components"].append("rule1_missing_soil_data")
+
+    # External weather: advisory-only provenance for both environments. It is
+    # NEVER treated as indoor/greenhouse observation or as planting clearance.
+    _irrigation_farm = effective_farm
+    _irrigation_plot = effective_plot
+    weather_resolved = resolve_weather(
+        item.weather if isinstance(item.weather, dict) else None,
+        source=item.weather_source,
+        region=item.weather_region,
+        latitude=item.weather_latitude,
+        longitude=item.weather_longitude,
+        farm=_irrigation_farm,
+        plot=_irrigation_plot,
+    )
+    advisory: dict = {
+        "status": weather_resolved.get("status"),
+        "read": weather_resolved.get("air_temperature_c"),
+        "unit": weather_resolved.get("unit"),
+        "source": weather_resolved.get("source"),
+        "provider": weather_resolved.get("provider"),
+        "fetched_at": weather_resolved.get("fetched_at"),
+        "freshness_seconds": weather_resolved.get("freshness_s"),
+        "unit_verified": weather_resolved.get("unit_verified"),
+        "usable_for_scoring": bool(weather_resolved.get("usable_for_scoring")),
+        "unit_source": weather_resolved.get("unit_source"),
+        "provenance": weather_resolved.get("provenance"),
+        "role": "advisory_external_not_planting_clearance",
+        "reason": weather_resolved.get("reason"),
+        "forecast_role": "advisory_external_not_planting_clearance",
+        "forecast_is_advisory": True,
+    }
+    for optional_key in (
+        "relative_humidity_pct",
+        "precipitation_mm",
+        "wind_speed_kmh",
+        "units_detail",
+        "forecast_horizon_hours",
+        "forecast_completeness",
+    ):
+        if weather_resolved.get(optional_key) is not None:
+            advisory[optional_key] = weather_resolved.get(optional_key)
+    # Optional validated greenhouse-capability/structural context — advisory
+    # only, never an equipment assumption, never a substitute for indoor sensors.
+    if item.environment == "greenhouse":
+        capability = _validate_gh_capability(item.greenhouse_capability)
+        advisory["greenhouse_structural_context"] = _gh_structural_block(capability)
+        advisory["greenhouse_capability_received"] = len(capability) > 0
+        advisory["greenhouse_heat_context"] = _greenhouse_heat_block(item, weather_resolved)
+    hourly = weather_resolved.get("hourly_forecast")
+    if isinstance(hourly, list):
+        advisory["hourly_forecast"] = hourly
+        advisory["hourly_forecast_note"] = (
+            "Initial 24-hour advisory forecast from the configured external weather source; "
+            "not a planting clearance or suitability score."
+        )
+    if weather_resolved.get("hourly_units"):
+        advisory["hourly_units"] = weather_resolved.get("hourly_units")
+    result["weather_advisory"] = advisory
+    result["data_sources"]["weather"] = (
+        "request_payload" if item.weather is not None
+        else f"provider:{weather_resolved.get('provider', 'unknown')}"
+    )
+    result["weather_provider_status"] = weather_resolved.get("status")
+    result["weather_provenance"] = weather_resolved.get("provenance")
+    result["scope"] = {"farm": _irrigation_farm, "plot": _irrigation_plot}
+    effective_loc = weather_resolved.get("effective_location")
+    prov_loc = (weather_resolved.get("provenance") or {}).get("effective_location")
+    if effective_loc is None and isinstance(prov_loc, dict):
+        effective_loc = prov_loc
+    result["weather_location"] = {
+        # Effective location as resolved by the weather provider (P1-1),
+        # with the request-reported values kept alongside for transparency.
+        "latitude": (effective_loc or {}).get("latitude"),
+        "longitude": (effective_loc or {}).get("longitude"),
+        "region": (effective_loc or {}).get("region"),
+        "farm": _irrigation_farm,
+        "plot": _irrigation_plot,
+        "location_source": (weather_resolved.get("provenance") or {}).get("location_source"),
+        "request_latitude": item.weather_latitude,
+        "request_longitude": item.weather_longitude,
+        "request_region": item.weather_region,
+    }
+
     if item.environment == "open_field":
         result["environment_monitoring"] = {
             "status": "weather_context_only_not_scored",
             "weather_received": item.weather is not None,
-            "reason": "No verified crop-specific outdoor weather limits were supplied",
+            "reason": "Monitoring does not re-score crop suitability; the weather advisory is informational only. Use the pre-planting workflow for suitability advisory.",
         }
         result["skipped_components"].extend(["greenhouse_climate_model", "rule3_greenhouse", "rule4_irrigation"])
     elif item.run_climate_cycle:
         from api import app as api_module
         from api.app import CycleContext
-        if not api_module.buffer.is_ready():
+        context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse",
+                   "farm": effective_farm, "plot": effective_plot}
+        context.update(item.climate_context or {})
+        context["farm"] = effective_farm
+        context["plot"] = effective_plot
+        if context.get("crop") != item.crop or context.get("environment") != "greenhouse":
+            raise ValueError("climate_context cannot override selected crop/environment")
+        climate_scope_farm = context.get("farm")
+        climate_scope_plot = context.get("plot")
+        scope_buffer = api_module._buffer_for(climate_scope_farm, climate_scope_plot)
+        if not scope_buffer.is_ready():
             result["environment_monitoring"] = {
                 "status":"awaiting_six_cadenced_readings",
-                "received":len(api_module.buffer),
+                "received":len(scope_buffer),
                 "required":api_module.REQUIRED_READINGS,
+                "scope":{"farm":climate_scope_farm,"plot":climate_scope_plot},
                 "prediction_performed":False,
             }
-            result["skipped_components"].extend(["climate_model_missing_history", "rule3", "rule4"])
+            result["skipped_components"].extend(["climate_model_missing_history", "rule3"])
         else:
-            context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse"}
-            context.update(item.climate_context or {})
-            if context.get("crop") != item.crop or context.get("environment") != "greenhouse":
-                raise ValueError("climate_context cannot override selected crop/environment")
             cycle = api_module.run_cycle(CycleContext.model_validate(context))
             result["environment_monitoring"] = cycle
             result["executed_components"].extend(["team_climate_model", "rule3_team_greenhouse"])
             if context.get("irrigation") is not None:
                 result["executed_components"].append("rule4_team_irrigation")
-            else:
-                result["skipped_components"].append("rule4_irrigation_not_requested")
     else:
         result["environment_monitoring"] = {
             "status":"climate_cycle_not_requested",
             "instructions":"Submit 6 valid five-minute readings using /api/v1/readings before requesting run_climate_cycle",
         }
-        result["skipped_components"].extend(["climate_model", "rule3", "rule4"])
+        result["skipped_components"].extend(["climate_model", "rule3"])
+
+    # --- independent Rule 4 evaluation (when its own inputs are supplied) ---
+    if item.environment == "greenhouse":
+        if item.irrigation is None:
+            # Independent Rule 4 was not requested. This is NOT a climate-model gate.
+            if "rule4_irrigation_not_requested" not in result.get("skipped_components", []):
+                result["skipped_components"].append("rule4_irrigation_not_requested")
+            result["rule4_independent"] = {"evaluated": False, "status": "not_requested",
+                                           "reason": "No independent irrigation block was supplied; Rule 4 is independent of the climate model and Rule 3",
+                                           "independent_of_climate_model": True,
+                                           "pump_command_sent": False}
+        else:
+            try:
+                rule4_out = _independent_rule4(item)
+            except ValueError as exc:
+                rule4_out = {"evaluated": False, "status": "insufficient_data",
+                             "reason": str(exc), "pump_command_sent": False,
+                             "independent_of_climate_model": True}
+            result["rule4_independent"] = rule4_out
+            if rule4_out.get("evaluated"):
+                if "rule4_team_irrigation" not in result["executed_components"]:
+                    result["executed_components"].append("rule4_team_irrigation")
+            else:
+                result["skipped_components"].append("rule4_irrigation_insufficient_inputs")
+
     # Monitoring climate inference consumes the 6-sample validated /readings
     # buffer. Optional one-off pre-planting observations are NOT a substitute;
     # report them explicitly rather than silently ignoring a submitted input.
@@ -186,6 +891,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             "status": "received_not_used_for_monitoring_decisions",
             "fields_received": sorted(item.greenhouse_observations),
             "reason": "Submit six 5-minute readings through /api/v1/readings for the greenhouse climate model. The greenhouse_observations field is for pre-planting Rule 2 suitability, not Rule 3/4 monitoring.",
+            "structural_context": "Outdoor weather and greenhouse-capability context are advisory only; indoor sensor readings remain authoritative and no equipment is assumed to exist.",
         }
     result["disease_monitoring"] = {
         "status": "awaiting_leaf_image",
@@ -194,7 +900,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     }
     if item.disease_model_version is not None:
         result["disease_monitoring"]["requested_model_version"] = item.disease_model_version
-    result["skipped_components"].extend(["disease_model_no_image", "rule5_no_prediction"])
+    if "disease_model_no_image" not in result["skipped_components"]:
+        result["skipped_components"].extend(["disease_model_no_image", "rule5_no_prediction"])
     result["status"] = "monitoring_partial_without_image"
     return result
 
