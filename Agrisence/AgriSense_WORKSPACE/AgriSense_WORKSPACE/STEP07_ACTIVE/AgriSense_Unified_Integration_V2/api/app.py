@@ -67,12 +67,28 @@ lock = RLock()
 
 
 class ReadingIn(BaseModel):
-    """Flexible input with backward-compatible legacy feature fields."""
+    """Flexible input with backward-compatible legacy feature fields.
+
+    `farm` and `plot` optionally pin the climate-buffer scope. They are NOT an
+    authentication boundary: they select which in-memory six-sample buffer is
+    read/written, keeping unrelated farms/plots from mixing climate history.
+    """
     model_config = ConfigDict(extra="allow")
     timestamp: datetime | None = None
     features: dict[str, Any] = Field(default_factory=dict)
     sensors: dict[str, dict[str, Any]] = Field(default_factory=dict)
     external: dict[str, Any] = Field(default_factory=dict)
+    farm: str | None = None
+    plot: str | None = None
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
 
 
 class PrePlantingRequest(BaseModel):
@@ -85,6 +101,37 @@ class PrePlantingRequest(BaseModel):
     measurement_methods: dict[str, str] = Field(default_factory=dict)
     weather: dict[str, Any] | None = None
     greenhouse_observations: dict[str, Any] | None = None
+    farm: str | None = None
+    plot: str | None = None
+    weather_source: str | None = None
+    weather_region: str | None = None
+    weather_latitude: float | None = None
+    weather_longitude: float | None = None
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
+
+    @field_validator("weather_latitude", "weather_longitude")
+    @classmethod
+    def _validate_coord(cls, value):
+        if value is None:
+            return None
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError("weather coordinates must be finite numbers")
+        return float(value)
+
+    @field_validator("weather_source")
+    @classmethod
+    def _validate_weather_source(cls, value):
+        if value is not None and value not in ("fixture", "http"):
+            raise ValueError("weather_source must be 'fixture' or 'http'")
+        return value
 
     @field_validator("greenhouse_observations")
     @classmethod
@@ -104,6 +151,8 @@ class CycleContext(BaseModel):
     local_datetime: datetime | None = None
     medium: str | None = None
     moisture_method: str | None = None
+    farm: str | None = None
+    plot: str | None = None
     irrigation: dict[str, Any] | None = None
     soil_moisture: dict[str, Any] | None = None
     soil_analysis: dict[str, Any] | None = None
@@ -111,6 +160,15 @@ class CycleContext(BaseModel):
     ppfd_series: list[dict[str, Any]] | None = None
     lux_series: list[dict[str, Any]] | None = None
     devices: dict[str, Any] | None = None
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
 
 
 class IrrigationStateIn(BaseModel):
@@ -155,7 +213,32 @@ class ConfirmedIrrigationIn(BaseModel):
 sensors = SensorsManager()
 apis = APIManager()
 merger = DataMerger()
-buffer = DataBuffer()
+buffer = DataBuffer()  # Default-scope buffer, kept for backward compatibility.
+_buffers: dict[tuple[str | None, str | None], DataBuffer] = {}
+
+
+def _buffer_for(farm: str | None = None, plot: str | None = None) -> DataBuffer:
+    """Return the six-sample climate buffer pinned to an optional farm/plot scope.
+
+    Farm/plot is a persistence/routing scope, not an authentication boundary.
+    Omitting both selects the legacy default-scope buffer, preserving older
+    integrations. A scoped caller never shares climate history with another scope.
+    """
+    farm_s = (farm or "").strip().lower() or None
+    plot_s = (plot or "").strip().lower() or None
+    key = (farm_s, plot_s)
+    if key == (None, None):
+        return buffer
+    return _buffers.setdefault(key, DataBuffer())
+
+
+def _clear_all_buffers() -> None:
+    buffer.clear()
+    for scoped in list(_buffers.values()):
+        scoped.clear()
+    _buffers.clear()
+
+
 predictor = None  # Backward-compatible tomato pipeline handle used by existing tests/integrations.
 crop_router = None
 models_loaded = False
@@ -352,7 +435,7 @@ def upsert_sensor(sensor_id: str, spec: dict = Body(...)):
     with lock:
         try:
             configuration = sensors.upsert_sensor(sensor_id, spec)
-            buffer.clear()
+            _clear_all_buffers()
             return {"status": "saved", "sensor_id": sensor_id,
                     "registered_sensors": len(configuration["registry"]["sensors"]),
                     "buffer_cleared": True}
@@ -365,7 +448,7 @@ def delete_sensor(sensor_id: str):
     with lock:
         try:
             configuration = sensors.delete_sensor(sensor_id)
-            buffer.clear()
+            _clear_all_buffers()
             return {"status": "deleted", "sensor_id": sensor_id,
                     "registered_sensors": len(configuration["registry"]["sensors"]),
                     "buffer_cleared": True}
@@ -382,7 +465,7 @@ def reload_sensor_configuration():
         try:
             configuration = sensors.reload()
             # A changed feature source should not be mixed with an old sequence.
-            buffer.clear()
+            _clear_all_buffers()
             return {
                 "status": "reloaded",
                 "buffer_cleared": True,
@@ -515,26 +598,32 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
 def _ingest_reading(item: ReadingIn) -> dict:
     payload = item.model_dump()
     external = payload.pop("external", {})
+    farm = payload.pop("farm", None)
+    plot = payload.pop("plot", None)
     timestamp = payload.get("timestamp") or datetime.now(timezone.utc)
     payload["timestamp"] = timestamp
+    scope_buffer = _buffer_for(farm, plot)
     with lock:
         sensor_data = sensors.process_reading(payload, external_data=external)
         provider_data = apis.fetch_all()
         merged = merger.merge(sensor_data, provider_data)
-        buffer.add_reading(merged)
+        scope_buffer.add_reading(merged)
         return {
-            "status": "ready" if buffer.is_ready() else "collecting",
-            "readings_collected": len(buffer),
+            "status": "ready" if scope_buffer.is_ready() else "collecting",
+            "readings_collected": len(scope_buffer),
             "readings_required": REQUIRED_READINGS,
             "timestamp": timestamp.isoformat(),
+            "scope": {"farm": farm, "plot": plot},
         }
 
 
-def _restart_acknowledgment(exc: ReadingIntervalRestarted) -> dict:
+def _restart_acknowledgment(exc: ReadingIntervalRestarted, farm: str | None = None,
+                             plot: str | None = None) -> dict:
     """Explicitly acknowledge the new buffer state after a cadence break."""
     with lock:
-        count = len(buffer)
-    return {
+        count = len(_buffer_for(farm, plot))
+    scope_note = {"farm": farm, "plot": plot} if (farm or plot) else None
+    body = {
         "status": "buffer_restarted",
         "reason": "irregular_reading_interval",
         "message": str(exc),
@@ -543,6 +632,9 @@ def _restart_acknowledgment(exc: ReadingIntervalRestarted) -> dict:
         "readings_collected": count,
         "readings_required": REQUIRED_READINGS,
     }
+    if scope_note is not None:
+        body["scope"] = scope_note
+    return body
 
 
 @app.post("/api/v1/readings")
@@ -550,7 +642,7 @@ def add_reading(item: ReadingIn):
     try:
         return _ingest_reading(item)
     except ReadingIntervalRestarted as exc:
-        return JSONResponse(status_code=202, content=_restart_acknowledgment(exc))
+        return JSONResponse(status_code=202, content=_restart_acknowledgment(exc, item.farm, item.plot))
     except Exception as exc:
         log.warning("Reading rejected: %s", exc)
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -566,7 +658,7 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
         try:
             results.append(_ingest_reading(item))
         except ReadingIntervalRestarted as exc:
-            response = _restart_acknowledgment(exc)
+            response = _restart_acknowledgment(exc, item.farm, item.plot)
             response.update({
                 "index": index,
                 "accepted_before_restart": len(results),
@@ -575,7 +667,7 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
             return JSONResponse(status_code=202, content=response)
         except Exception as exc:
             with lock:
-                count = len(buffer)
+                count = len(_buffer_for(item.farm, item.plot))
             raise HTTPException(
                 status_code=422,
                 detail={
@@ -592,11 +684,12 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
 @app.post("/api/v1/cycle")
 def run_cycle(context: CycleContext):
     global predictor, crop_router, models_loaded
+    scope_buffer = _buffer_for(context.farm, context.plot)
     with lock:
-        if not buffer.is_ready():
+        if not scope_buffer.is_ready():
             raise HTTPException(
                 status_code=409,
-                detail=f"Need {REQUIRED_READINGS} readings; currently have {len(buffer)}",
+                detail=f"Need {REQUIRED_READINGS} readings; currently have {len(scope_buffer)}",
             )
         if context.environment != "greenhouse":
             raise HTTPException(
@@ -604,7 +697,7 @@ def run_cycle(context: CycleContext):
                 detail="This API version supports greenhouse only. Open-field modes are not implemented.",
             )
         try:
-            history = buffer.get_readings()
+            history = scope_buffer.get_readings()
             latest = history[-1]
             now = datetime.now(timezone.utc)
             latest_time = latest["timestamp"].astimezone(timezone.utc)
@@ -670,19 +763,22 @@ def run_cycle(context: CycleContext):
             if context.ppfd_series is not None and context.lux_series is not None:
                 raise ValueError("Supply either ppfd_series or lux_series, not both")
             if context.ppfd_series is not None:
-                store.add_light_samples("ppfd", context.ppfd_series)
+                store.add_light_samples("ppfd", context.ppfd_series, farm=context.farm, plot=context.plot)
             if context.lux_series is not None:
-                store.add_light_samples("lux", context.lux_series)
+                store.add_light_samples("lux", context.lux_series, farm=context.farm, plot=context.plot)
             if context.ppfd_series is not None or context.lux_series is not None:
                 light_kind = "ppfd" if context.ppfd_series is not None else "lux"
             else:
                 # Prefer the previously established source for this local day.
                 light_kind = "ppfd"
-                if not store.get_light_samples("ppfd", local_dt.date(), local_dt.tzinfo, since=now - timedelta(hours=24), until=now):
+                if not store.get_light_samples("ppfd", local_dt.date(), local_dt.tzinfo,
+                                               since=now - timedelta(hours=24), until=now,
+                                               farm=context.farm, plot=context.plot):
                     light_kind = "lux"
             light_history = store.get_light_samples(
                 light_kind, local_dt.date(), local_dt.tzinfo,
                 since=now - timedelta(hours=24), until=now,
+                farm=context.farm, plot=context.plot,
             )
             if light_history:
                 readings["ppfd_series" if light_kind == "ppfd" else "lux_series"] = light_history
@@ -693,23 +789,45 @@ def run_cycle(context: CycleContext):
                     "rh_10m": prediction["Predicted_Rhair"],
                 }
             }
+            client_claim_note: dict | None = None
             if context.irrigation is not None:
                 irrigation_config = dict(context.irrigation)
+                supplied_claim = irrigation_config.get("state")
+                client_claim_ignored = []
                 persisted_state = store.get_irrigation_state(
-                    crop_id, context.medium, context.moisture_method, local_dt.date()
+                    crop_id, context.medium, context.moisture_method, local_dt.date(),
+                    farm=context.farm, plot=context.plot,
                 )
                 if persisted_state is None:
-                    # Backward compatibility: bootstrap once from a supplied legacy snapshot.
-                    supplied_state = irrigation_config.get("state")
-                    if supplied_state is not None:
-                        persisted_state = store.save_irrigation_state(
-                            crop_id, context.medium, context.moisture_method, supplied_state
-                        )
-                    else:
-                        persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False, "daily_date": local_dt.date().isoformat()}
-                        store.save_irrigation_state(crop_id, context.medium, context.moisture_method, persisted_state)
+                    persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False, "daily_date": local_dt.date().isoformat()}
+                    store.save_irrigation_state(crop_id, context.medium, context.moisture_method, persisted_state,
+                                                farm=context.farm, plot=context.plot)
+                # A client-supplied state snapshot is never trusted to seed the
+                # authoritative store. It is reported as an ignored claim, never
+                # loaded into the authoritative path.
+                if supplied_claim is not None:
+                    try:
+                        persisted_daily = float(persisted_state.get("daily_used_ml", 0.0))
+                        claimed_daily = float(supplied_claim.get("daily_used_ml", 0.0))
+                        persisted_cycle = float(persisted_state.get("cycle_used_ml", 0.0))
+                        claimed_cycle = float(supplied_claim.get("cycle_used_ml", 0.0))
+                        if claimed_daily != persisted_daily:
+                            client_claim_ignored.append(
+                                f"client-state daily_used_ml={claimed_daily} differs from authoritative {persisted_daily}; ignored")
+                        if claimed_cycle != persisted_cycle:
+                            client_claim_ignored.append(
+                                f"client-state cycle_used_ml={claimed_cycle} differs from authoritative {persisted_cycle}; ignored")
+                    except (TypeError, ValueError):
+                        client_claim_ignored.append("client-state values are not numeric; ignored")
                 irrigation_config["state"] = persisted_state
                 config_obj["irrigation"] = irrigation_config
+                if supplied_claim is not None:
+                    # Reported honestly after the decision is produced; the client
+                    # snapshot is never used as the authoritative state by Rule 4.
+                    client_claim_note = {
+                        "provided": True, "ignored_conflicts": client_claim_ignored,
+                        "authoritative_state_used": "server_persisted" if persisted_state else "empty_baseline",
+                    }
             if context.devices is not None:
                 config_obj["devices"] = context.devices
 
@@ -731,6 +849,8 @@ def run_cycle(context: CycleContext):
                 "config": config_obj,
             }
             decisions = evaluate_request(request)
+            if client_claim_note is not None:
+                decisions.setdefault("safety", {})["client_state_claim"] = client_claim_note
             if context.irrigation is not None:
                 decisions.setdefault("safety", {})["irrigation_state_persisted"] = True
                 decisions["safety"]["note"] = (
@@ -741,10 +861,11 @@ def run_cycle(context: CycleContext):
             irrigation = irrigation_controller.evaluate(results.get("rule4", {}))
             ventilation = ventilation_controller.evaluate(results.get("rule3", {}))
 
-            return {
+            response = {
                 "status": "completed",
                 "prediction": prediction,
                 "decisions": decisions,
+                "scope": {"farm": context.farm, "plot": context.plot},
                 "controllers": {
                     "irrigation": irrigation,
                     "ventilation": ventilation,
@@ -759,6 +880,7 @@ def run_cycle(context: CycleContext):
                     ),
                 },
             }
+            return response
         except HTTPException:
             raise
         except Exception as exc:
@@ -767,10 +889,10 @@ def run_cycle(context: CycleContext):
 
 
 @app.delete("/api/v1/readings")
-def clear_readings():
+def clear_readings(farm: str | None = None, plot: str | None = None):
     with lock:
-        buffer.clear()
-    return {"status": "cleared"}
+        _buffer_for(farm, plot).clear()
+    return {"status": "cleared", "scope": {"farm": farm, "plot": plot}}
 
 
 # Unified Integration: keep the V1.2.4 team API as canonical, add the disease

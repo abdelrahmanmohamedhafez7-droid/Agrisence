@@ -164,10 +164,12 @@ def test_api_preplanting_ec_unit_conversion_and_partial_score_contract():
     crop = response.json()["results"]["rule2"]["ranked_crops"][0]
     assert crop["criteria"]["ec"]["value"] == pytest.approx(2.0)
     assert crop["criteria"]["ec"]["unit"] == "mS/cm"
-    # Partial assessment: ph+ec evaluated; soil moisture/temperature not supplied.
+    # Partial assessment: ph+ec evaluated; soil moisture/temperature and the
+    # greenhouse air/CO2/DLI criteria supplied no observations. Honest coverage:
+    # 2 evaluated of 8 applicable.
     assert crop["score"] is None
     assert crop["partial_score"] == 100
-    assert crop["coverage_pct"] == 50.0
+    assert crop["coverage_pct"] == 25.0
     assert crop["status"] == "partial_assessment"
 
 

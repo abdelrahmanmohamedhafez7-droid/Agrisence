@@ -193,7 +193,16 @@ class HttpWeatherProvider:
       2. a named region (looked up in `region_lookup`)
       3. nothing — fail honestly; this provider NEVER silently defaults to a
          fixed city.
+
+    Requested window: current conditions plus the initial 24-hour hourly
+    forecast (Open-Meteo `forecast_hours=24`). The hourly window is reported
+    as advisory forecast data, never as a suitability score or planting
+    clearance.
     """
+
+    CURRENT_VARIABLES = "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
+    HOURLY_VARIABLES = "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
+    FORECAST_HOURS = 24
 
     def __init__(self, base_url: str = "https://api.open-meteo.com/v1/forecast",
                  timeout_s: float = 10.0, region_lookup: dict | None = None):
@@ -229,40 +238,89 @@ class HttpWeatherProvider:
             "refusing to resolve weather against a fixed default city"
         )
 
+    def _resolve_timezone(self, payload: Any) -> Any:
+        if not isinstance(payload, dict):
+            raise WeatherProviderError("provider returned no payload")
+        timezone_name = payload.get("timezone")
+        if not isinstance(timezone_name, str) or not timezone_name.strip():
+            raise WeatherProviderError("provider returned no timezone; cannot verify the timestamp")
+        try:
+            from zoneinfo import ZoneInfo
+            return ZoneInfo(timezone_name)
+        except Exception as exc:
+            raise WeatherProviderError(f"provider timezone {timezone_name!r} is not resolvable: {exc}") from exc
+
+    @staticmethod
+    def _local_dt_to_utc(raw, tz) -> datetime:
+        if not isinstance(raw, str) or not raw.strip():
+            raise WeatherProviderError("provider returned no time")
+        try:
+            local_dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise WeatherProviderError(f"provider time {raw!r} is not parseable: {exc}") from exc
+        if local_dt.tzinfo is None:
+            local_dt = local_dt.replace(tzinfo=tz)
+        elif local_dt.tzinfo is not tz:
+            local_dt = local_dt.astimezone(tz)
+        return local_dt.astimezone(timezone.utc)
+
+    def _parse_hourly(self, payload: Any, tz, now: datetime) -> tuple[list[dict], dict] | None:
+        hourly = payload.get("hourly") if isinstance(payload, dict) else None
+        if not isinstance(hourly, dict) or not hourly:
+            return None
+        times = hourly.get("time")
+        if not isinstance(times, list):
+            return None
+        units = payload.get("hourly_units") if isinstance(payload.get("hourly_units"), dict) else {}
+        entries: list[dict] = []
+        for index, raw_time in enumerate(times[: self.FORECAST_HOURS]):
+            entry: dict = {}
+            try:
+                entry["time"] = self._local_dt_to_utc(raw_time, tz).isoformat()
+            except WeatherProviderError:
+                continue
+            for key in ("temperature_2m", "relative_humidity_2m", "precipitation", "wind_speed_10m"):
+                series = hourly.get(key)
+                raw = series[index] if isinstance(series, list) and index < len(series) else None
+                number = _number(raw)
+                if number is None:
+                    continue
+                normalized = {
+                    "temperature_2m": "temperature_2m",
+                    "relative_humidity_2m": "relative_humidity_pct",
+                    "precipitation": "precipitation_mm",
+                    "wind_speed_10m": "wind_speed_kmh",
+                }[key]
+                entry[normalized] = round(float(number), 2)
+            if entry.get("temperature_2m") is None and not any(k != "time" for k in entry):
+                continue
+            entries.append(entry)
+        hourly_units = {
+            "temperature_2m": units.get("temperature_2m"),
+            "relative_humidity_2m": units.get("relative_humidity_2m"),
+            "precipitation": units.get("precipitation"),
+            "wind_speed_10m": units.get("wind_speed_10m"),
+        }
+        return (entries, hourly_units)
+
     def _parse_open_meteo(self, payload: Any, now: datetime) -> dict:
         if not isinstance(payload, dict):
             raise WeatherProviderError("provider returned no payload")
         current = payload.get("current")
         if not isinstance(current, dict):
             raise WeatherProviderError("provider returned no current conditions")
-        # Open-Meteo returns LOCAL time when timezone=auto; parse it with the
-        # location timezone so freshness/age is computed in UTC.
         timezone_name = payload.get("timezone")
         if not isinstance(timezone_name, str) or not timezone_name.strip():
             raise WeatherProviderError("provider returned no timezone; cannot verify the timestamp")
-        try:
-            from zoneinfo import ZoneInfo
-            tz = ZoneInfo(timezone_name)
-        except Exception as exc:
-            raise WeatherProviderError(f"provider timezone {timezone_name!r} is not resolvable: {exc}") from exc
+        tz = self._resolve_timezone(payload)
         raw_time = current.get("time")
-        if not isinstance(raw_time, str) or not raw_time.strip():
-            raise WeatherProviderError("provider returned no current-time time")
-        try:
-            local_dt = datetime.fromisoformat(raw_time.replace("Z", "+00:00"))
-        except ValueError as exc:
-            raise WeatherProviderError(f"provider time {raw_time!r} is not parseable: {exc}") from exc
-        if local_dt.tzinfo is None:
-            local_dt = local_dt.replace(tzinfo=tz)
-        if local_dt.tzinfo is not None:
-            local_dt = local_dt.astimezone(tz)
-        fetched_at = local_dt.astimezone(timezone.utc)
+        fetched_at = self._local_dt_to_utc(raw_time, tz)
         value = _number(current.get("temperature_2m"))
         if value is None:
             raise WeatherProviderError("provider returned no temperature_2m")
         if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
             raise WeatherProviderError(f"provider temperature {value}C is out of plausible range")
-        return _reading_payload(
+        payload_out = _reading_payload(
             value,
             source="http:open-meteo",
             provider="open-meteo",
@@ -271,6 +329,31 @@ class HttpWeatherProvider:
             unit_verified=True,
             unit_source="provider_contract_celsius",
         )
+        # Humidity / precipitation / wind: reported when present, never fabricated.
+        humidity = _number(current.get("relative_humidity_2m"))
+        if humidity is not None:
+            payload_out["relative_humidity_pct"] = round(float(humidity), 1)
+        precipitation = _number(current.get("precipitation"))
+        if precipitation is not None:
+            payload_out["precipitation_mm"] = round(float(precipitation), 2)
+        wind = _number(current.get("wind_speed_10m"))
+        if wind is not None:
+            payload_out["wind_speed_kmh"] = round(float(wind), 1)
+        units_raw = payload.get("current_units") if isinstance(payload.get("current_units"), dict) else {}
+        payload_out["units_detail"] = {
+            "temperature_2m": units_raw.get("temperature_2m"),
+            "relative_humidity_2m": units_raw.get("relative_humidity_2m"),
+            "precipitation": units_raw.get("precipitation"),
+            "wind_speed_10m": units_raw.get("wind_speed_10m"),
+        }
+        payload_out["units_detail"] = {k: v for k, v in payload_out["units_detail"].items() if v}
+        parsed_hourly = self._parse_hourly(payload, tz, now)
+        if parsed_hourly is not None:
+            entries, hourly_units = parsed_hourly
+            payload_out["hourly_forecast"] = entries
+            payload_out["hourly_units"] = {k: v for k, v in hourly_units.items() if v}
+            payload_out["forecast_horizon_hours"] = self.FORECAST_HOURS
+        return payload_out
 
     def fetch(self, region: str | None = None, *, now: Any = None,
               latitude: Any = None, longitude: Any = None, **_: Any) -> dict:
@@ -280,7 +363,9 @@ class HttpWeatherProvider:
             import urllib.request
             url = (
                 f"{self.base_url}?latitude={lat}&longitude={lon}"
-                "&current=temperature_2m,relative_humidity_2m,windspeed_10m"
+                f"&current={self.CURRENT_VARIABLES}"
+                f"&hourly={self.HOURLY_VARIABLES}"
+                f"&forecast_hours={self.FORECAST_HOURS}"
                 "&timezone=auto"
             )
             with urllib.request.urlopen(url, timeout=self.timeout_s) as response:

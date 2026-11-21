@@ -363,24 +363,52 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
     # --- greenhouse air criteria (observations required) ---
     if environment == "greenhouse":
         req = env.get("environmental_requirements", {}) if isinstance(env, dict) else {}
-        req_air = req.get("air", {}) if isinstance(req, dict) else {}
-        if isinstance(req_air, dict) and req_air:
+        if isinstance(req, dict) and req:
+            req_air = req.get("air", {}) if isinstance(req.get("air"), dict) else {}
+            spec_co2 = req.get("co2_ppm") if isinstance(req.get("co2_ppm"), dict) else None
+            spec_dli = req.get("dli_mol") if isinstance(req.get("dli_mol"), dict) else None
             observations = environmental_observations if isinstance(environmental_observations, dict) else None
             stage_eff = stage or (observations or {}).get("stage") if observations else stage
             period_eff = period or (observations or {}).get("period") if observations else period
             if observations is not None:
-                at = _air_criterion(observations, req_air, "air_temperature", stage_eff, period_eff)
-                ah = _air_criterion(observations, req_air, "air_humidity", stage_eff, period_eff)
-                if at is not None:
-                    criteria["air_temperature"] = at
-                if ah is not None:
-                    criteria["air_humidity"] = ah
-                spec_co2 = req.get("co2_ppm") if isinstance(req, dict) else None
-                if isinstance(spec_co2, dict):
+                if isinstance(req_air, dict) and req_air:
+                    at = _air_criterion(observations, req_air, "air_temperature", stage_eff, period_eff)
+                    ah = _air_criterion(observations, req_air, "air_humidity", stage_eff, period_eff)
+                    if at is not None:
+                        criteria["air_temperature"] = at
+                    if ah is not None:
+                        criteria["air_humidity"] = ah
+                if spec_co2 is not None:
                     criteria["co2_ppm"] = _scalar_obs_criterion(observations, spec_co2, "co2_ppm")
-                spec_dli = req.get("dli_mol") if isinstance(req, dict) else None
-                if isinstance(spec_dli, dict):
+                if spec_dli is not None:
                     criteria["dli_mol"] = _scalar_obs_criterion(observations, spec_dli, "dli_mol")
+            else:
+                # Explicit missing representation: every air, CO2 and DLI criterion
+                # declared by the profile must appear in the criteria set as
+                # insufficient_data with a reason. They are never silently omitted
+                # from scoring, and the assessment can never claim a complete score.
+                if isinstance(req_air, dict) and req_air:
+                    for metric in ("air_temperature", "air_humidity"):
+                        criteria[metric] = {
+                            "status": "insufficient_data",
+                            "reason": "environmental_observations_missing",
+                            "profile_status": "unspecified",
+                            "missing_observations": True,
+                        }
+                if spec_co2 is not None:
+                    criteria["co2_ppm"] = {
+                        "status": "insufficient_data",
+                        "reason": "environmental_observations_missing",
+                        "profile_status": "unspecified",
+                        "missing_observations": True,
+                    }
+                if spec_dli is not None:
+                    criteria["dli_mol"] = {
+                        "status": "insufficient_data",
+                        "reason": "environmental_observations_missing",
+                        "profile_status": "unspecified",
+                        "missing_observations": True,
+                    }
 
     # --- open-field weather criterion ---
     weather_criterion = None

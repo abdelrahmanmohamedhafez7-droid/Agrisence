@@ -455,13 +455,21 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         if item.environment == "open_field":
             candidate_crops = [item.crop] if item.crop else [r['crop_id'] for r in output['results']['rule2']['ranked_crops']]
             weather_reading = output.get("context", {}).get("weather_assessment", {})
-            screen_payload = item.weather
-            if weather_reading.get("read") is not None:
+            # Only a fresh, verified reading reaches the qualitative stress screen.
+            # Stale, unverified, missing or failed weather is never screened as if current.
+            screen_payload = None
+            if weather_reading.get("fresh") is True and weather_reading.get("read") is not None:
                 screen_payload = {"air_temperature_c": weather_reading.get("read")}
             weather_screen_output = screen_outdoor_weather(screen_payload, candidate_crops)
+            if screen_payload is None and weather_reading.get("provider_status") not in (None, "missing"):
+                weather_screen_output["reason"] = (
+                    f"Not screened: weather status={weather_reading.get('provider_status')}; "
+                    f"{weather_reading.get('reason') or 'unverified/stale reading; not screened as current'}"
+                )
             # Carry the weather provenance honestly into the advisory screen.
             weather_screen_output["weather_provenance"] = weather_reading.get("provenance")
-            weather_screen_output["weather_provider_status"] = weather_reading.get("status")
+            weather_screen_output["weather_provider_status"] = (
+                weather_reading.get("provider_status") or weather_reading.get("status"))
             result["outdoor_weather_risk_screen"] = weather_screen_output
             result["combined_advisory_ranking"] = provisional_combined_ranking(
                 output["results"]["rule2"]["ranked_crops"], result["outdoor_weather_risk_screen"])
@@ -532,7 +540,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         farm=_irrigation_farm,
         plot=_irrigation_plot,
     )
-    result["weather_advisory"] = {
+    advisory: dict = {
         "status": weather_resolved.get("status"),
         "read": weather_resolved.get("air_temperature_c"),
         "unit": weather_resolved.get("unit"),
@@ -545,7 +553,28 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "provenance": weather_resolved.get("provenance"),
         "role": "advisory_external_not_planting_clearance",
         "reason": weather_resolved.get("reason"),
+        "forecast_role": "advisory_external_not_planting_clearance",
+        "forecast_is_advisory": True,
     }
+    for optional_key in (
+        "relative_humidity_pct",
+        "precipitation_mm",
+        "wind_speed_kmh",
+        "units_detail",
+        "forecast_horizon_hours",
+    ):
+        if weather_resolved.get(optional_key) is not None:
+            advisory[optional_key] = weather_resolved.get(optional_key)
+    hourly = weather_resolved.get("hourly_forecast")
+    if isinstance(hourly, list):
+        advisory["hourly_forecast"] = hourly
+        advisory["hourly_forecast_note"] = (
+            "Initial 24-hour advisory forecast from the configured external weather source; "
+            "not a planting clearance or suitability score."
+        )
+    if weather_resolved.get("hourly_units"):
+        advisory["hourly_units"] = weather_resolved.get("hourly_units")
+    result["weather_advisory"] = advisory
     result["data_sources"]["weather"] = (
         "request_payload" if item.weather is not None
         else f"provider:{weather_resolved.get('provider', 'unknown')}"
@@ -570,19 +599,23 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     elif item.run_climate_cycle:
         from api import app as api_module
         from api.app import CycleContext
-        if not api_module.buffer.is_ready():
+        context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse"}
+        context.update(item.climate_context or {})
+        if context.get("crop") != item.crop or context.get("environment") != "greenhouse":
+            raise ValueError("climate_context cannot override selected crop/environment")
+        climate_scope_farm = context.get("farm")
+        climate_scope_plot = context.get("plot")
+        scope_buffer = api_module._buffer_for(climate_scope_farm, climate_scope_plot)
+        if not scope_buffer.is_ready():
             result["environment_monitoring"] = {
                 "status":"awaiting_six_cadenced_readings",
-                "received":len(api_module.buffer),
+                "received":len(scope_buffer),
                 "required":api_module.REQUIRED_READINGS,
+                "scope":{"farm":climate_scope_farm,"plot":climate_scope_plot},
                 "prediction_performed":False,
             }
             result["skipped_components"].extend(["climate_model_missing_history", "rule3"])
         else:
-            context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse"}
-            context.update(item.climate_context or {})
-            if context.get("crop") != item.crop or context.get("environment") != "greenhouse":
-                raise ValueError("climate_context cannot override selected crop/environment")
             cycle = api_module.run_cycle(CycleContext.model_validate(context))
             result["environment_monitoring"] = cycle
             result["executed_components"].extend(["team_climate_model", "rule3_team_greenhouse"])

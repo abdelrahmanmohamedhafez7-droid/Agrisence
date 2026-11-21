@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-11-21T01:45:31.381740+00:00",
+  "environment": "linux_test_sandbox_offline",
+  "notes": [
+    "Real inputs/outputs captured through the actual API against the current HEAD; models are faked predictors, weather is fixture/injected (never live HTTP), SQLite is tmp.",
+    "No live network calls were made; the Open-Meteo HTTP path is documented but NOT verified here."
+  ],
+  "p0a_greenhouse_missing_observations": {
+    "request": "POST /api/v1/workflow/evaluate (greenhouse, tomato, soil ph only, no greenhouse_observations)",
+    "status_code": 200,
+    "response_excerpt": {
+      "recommendation_status": "partial_assessment",
+      "rule2_coverage": {
+        "applicable": 8,
+        "evaluated": 1,
+        "missing": [
+          "ec",
+          "soil_moisture",
+          "soil_temperature",
+          "air_temperature",
+          "air_humidity",
+          "co2_ppm",
+          "dli_mol"
+        ],
+        "excluded": []
+      },
+      "criteria_status": {
+        "ph": "suitable_per_available",
+        "ec": "insufficient_data",
+        "soil_moisture": "insufficient_data",
+        "soil_temperature": "insufficient_data",
+        "air_temperature": "insufficient_data",
+        "air_humidity": "insufficient_data",
+        "co2_ppm": "insufficient_data",
+        "dli_mol": "insufficient_data"
+      }
+    }
+  },
+  "p0b_stale_weather_not_screened": {
+    "request": "POST /api/v1/workflow/evaluate (open_field, tomato, stale 3-day-old weather)",
+    "status_code": 200,
+    "response_excerpt": {
+      "outdoor_weather_risk_screen_status": "insufficient_data",
+      "weather_provider_status": "stale",
+      "combined_advisory_ranking_status": "not_ranked_weather_insufficient",
+      "weather_scored": false
+    }
+  },
+  "p0b_fresh_weather_scored_and_screened": {
+    "request": "POST /api/v1/workflow/evaluate (open_field, cucumber, fresh weather)",
+    "status_code": 200,
+    "response_excerpt": {
+      "outdoor_weather_risk_screen_status": "qualitative_literature_screening_only",
+      "weather_scored": true,
+      "weather_provider_status": "fresh"
+    }
+  },
+  "p0c_scoped_climate_cycle": {
+    "request": "POST /api/v1/readings (farm=farm-a, plot=plot-1, 6 samples) + POST /api/v1/cycle (farm/plot)",
+    "status_code": 200,
+    "response_excerpt": {
+      "scope": {
+        "farm": "farm-a",
+        "plot": "plot-1"
+      },
+      "status": "completed",
+      "actuator_execution_performed": false
+    }
+  },
+  "p0c_other_scope_cannot_reuse_history": {
+    "request": "POST /api/v1/cycle (farm=farm-b) after farm-a readings",
+    "status_code": 409,
+    "response_excerpt": {
+      "detail": "Need 6 readings; currently have 0"
+    }
+  },
+  "p0c_scoped_light_samples": {
+    "request": "POST /api/v1/cycle (farm=farm-a, plot=plot-1, lux_series)",
+    "status_code": 200,
+    "response_excerpt": {
+      "scope": {
+        "farm": "farm-a",
+        "plot": "plot-1"
+      },
+      "scope_light_sample_count": 1,
+      "other_scope_light_sample_count": 0
+    }
+  }
+}

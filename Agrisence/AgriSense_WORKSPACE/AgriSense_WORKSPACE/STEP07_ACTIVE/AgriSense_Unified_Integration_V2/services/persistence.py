@@ -44,13 +44,7 @@ class GreenhouseStore:
     def _initialize(self):
         with self._lock, self._connect() as conn:
             conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("""CREATE TABLE IF NOT EXISTS light_samples (
-                kind TEXT NOT NULL CHECK(kind IN ('ppfd','lux')),
-                timestamp_utc TEXT NOT NULL,
-                payload TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                PRIMARY KEY(kind, timestamp_utc)
-            )""")
+            self._ensure_light_samples_table(conn)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_light_timestamp ON light_samples(timestamp_utc)")
             conn.execute("""CREATE TABLE IF NOT EXISTS irrigation_states (
                 state_key TEXT PRIMARY KEY,
@@ -79,11 +73,65 @@ class GreenhouseStore:
             raise ValueError(f"{field} must include timezone information")
         return value
 
-    def add_light_samples(self, kind: str, samples: list[dict[str, Any]]) -> int:
+    def _ensure_light_samples_table(self, conn):
+        """Create or migrate the light_samples table.
+
+        Scope model: light samples are keyed by (kind, timestamp_utc) plus an
+        optional explicit farm/plot scope. Omitting both selects the legacy
+        unscoped (empty-string) key, preserving older integrations. The
+        migration is data-preserving and idempotent.
+        """
+        rows = conn.execute("PRAGMA table_info(light_samples)").fetchall()
+        cols = [row[1] for row in rows]
+        if "farm" in cols and "plot" in cols:
+            return
+        if not cols:
+            conn.execute("""CREATE TABLE light_samples (
+                kind TEXT NOT NULL CHECK(kind IN ('ppfd','lux')),
+                timestamp_utc TEXT NOT NULL,
+                farm TEXT NOT NULL DEFAULT '',
+                plot TEXT NOT NULL DEFAULT '',
+                payload TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY(kind, timestamp_utc, farm, plot)
+            )""")
+            return
+        # Legacy shape: (kind, timestamp_utc) PK without scope columns.
+        conn.execute("""CREATE TABLE light_samples_mig (
+            kind TEXT NOT NULL CHECK(kind IN ('ppfd','lux')),
+            timestamp_utc TEXT NOT NULL,
+            farm TEXT NOT NULL DEFAULT '',
+            plot TEXT NOT NULL DEFAULT '',
+            payload TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY(kind, timestamp_utc, farm, plot)
+        )""")
+        conn.execute("""INSERT INTO light_samples_mig (kind, timestamp_utc, farm, plot, payload, created_at)
+                       SELECT kind, timestamp_utc, '', '', payload, created_at FROM light_samples""")
+        conn.execute("DROP TABLE light_samples")
+        conn.execute("ALTER TABLE light_samples_mig RENAME TO light_samples")
+
+    @staticmethod
+    def _scope(farm, plot):
+        if farm is not None and (not isinstance(farm, str) or not farm.strip()):
+            raise ValueError("farm must be a non-empty string when provided")
+        if plot is not None and (not isinstance(plot, str) or not plot.strip()):
+            raise ValueError("plot must be a non-empty string when provided")
+        farm_s = (farm or "").strip().lower()
+        plot_s = (plot or "").strip().lower()
+        return farm_s, plot_s
+
+    def _scope_filter(self, conn, farm, plot):
+        farm_s, plot_s = self._scope(farm, plot)
+        return (farm_s, plot_s)
+
+    def add_light_samples(self, kind: str, samples: list[dict[str, Any]],
+                           farm: str | None = None, plot: str | None = None) -> int:
         if kind not in {"ppfd", "lux"}:
             raise ValueError("light kind must be ppfd or lux")
         if not isinstance(samples, list):
             raise ValueError("light samples must be a list")
+        farm_s, plot_s = self._scope(farm, plot)
         now_dt = datetime.now(timezone.utc)
         now = now_dt.isoformat()
         retention_cutoff = (now_dt - timedelta(days=30)).isoformat(timespec="microseconds")
@@ -98,20 +146,22 @@ class GreenhouseStore:
                 ts_utc = ts.astimezone(timezone.utc).isoformat(timespec="microseconds")
                 payload = json.dumps(sample, ensure_ascii=False, allow_nan=False)
                 cur = conn.execute(
-                    "INSERT OR IGNORE INTO light_samples(kind,timestamp_utc,payload,created_at) VALUES(?,?,?,?)",
-                    (kind, ts_utc, payload, now),
+                    "INSERT OR IGNORE INTO light_samples(kind,timestamp_utc,farm,plot,payload,created_at) VALUES(?,?,?,?,?,?)",
+                    (kind, ts_utc, farm_s, plot_s, payload, now),
                 )
                 inserted += cur.rowcount
                 # A duplicate timestamp is idempotent. Do not silently replace an earlier measurement.
         return inserted
 
-    def get_light_samples(self, kind: str, local_date, tzinfo, *, since=None, until=None) -> list[dict[str, Any]]:
+    def get_light_samples(self, kind: str, local_date, tzinfo, *, since=None, until=None,
+                           farm: str | None = None, plot: str | None = None) -> list[dict[str, Any]]:
         if kind not in {"ppfd", "lux"}:
             raise ValueError("light kind must be ppfd or lux")
+        farm_s, plot_s = self._scope(farm, plot)
         with self._lock, self._connect() as conn:
             rows = conn.execute(
-                "SELECT payload FROM light_samples WHERE kind=? ORDER BY timestamp_utc",
-                (kind,),
+                "SELECT payload FROM light_samples WHERE kind=? AND farm=? AND plot=? ORDER BY timestamp_utc",
+                (kind, farm_s, plot_s),
             ).fetchall()
         start = self._aware_timestamp(since, "since") if since is not None else None
         end = self._aware_timestamp(until, "until") if until is not None else None
