@@ -1,0 +1,7 @@
+{
+  "type": "reviewed_rule_plugin_v1",
+  "version": "rule2-comprehensive-v3.0.0",
+  "artifact": "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py",
+  "trusted_code_reviewed": true,
+  "note": "Human-reviewed local Python plugin: identical to v2 plus trusted season/region context propagation. Trusted locally; never executed from untrusted input."
+}

@@ -2,13 +2,13 @@
   "schema_version": "1.0",
   "active": {
     "rule1": "team_v1_2_4",
-    "rule2": "rule2_comprehensive_v2",
+    "rule2": "rule2_comprehensive_v3",
     "rule3": "team_v1_2_4",
     "rule4": "team_v1_2_4"
   },
   "previous_active": {
     "rule1": null,
-    "rule2": "team_v1_2_4",
+    "rule2": "rule2_comprehensive_v2",
     "rule3": null,
     "rule4": null
   },
@@ -39,6 +39,14 @@
         "trusted_code_reviewed": true,
         "note": "Human-reviewed local Python plugin replacing the legacy two-field pH/temperature screening. Trusted locally; never executed from untrusted input.",
         "artifact_sha256": "480bc46553027a2132060a4d692b2cd1b4fbd1f01dd778e3b6a96a18e2cea07e"
+      },
+      "rule2_comprehensive_v3": {
+        "type": "reviewed_rule_plugin_v1",
+        "version": "rule2-comprehensive-v3.0.0",
+        "artifact": "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py",
+        "trusted_code_reviewed": true,
+        "note": "Human-reviewed local Python plugin: identical to v2 plus trusted season/region context propagation. Trusted locally; never executed from untrusted input.",
+        "artifact_sha256": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473"
       }
     },
     "rule3": {

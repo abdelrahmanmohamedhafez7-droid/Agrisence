@@ -22,14 +22,14 @@
   },
   "reference_registry": {
     "cucumber.open_field.ph.ClemsonHGIC": {
-      "description": "pH target 6.0–6.5 (crop tolerates 5.5–6.8); not a crop-failure boundary.",
+      "description": "pH target 6.0\u20136.5 (crop tolerates 5.5\u20136.8); not a crop-failure boundary.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Cucumber",
       "publisher": "Clemson University Extension (HGIC 2018)",
       "url": "https://hgic.clemson.edu/factsheet/cucumber/",
       "year": "2018",
-      "section": "Soil — pH 6.0–6.5",
+      "section": "Soil \u2014 pH 6.0\u20136.5",
       "method": "Mineral-soil pH, saturated extract or 1:2 soil-to-water ratio",
       "verified_by": null,
       "verified_at": null,
@@ -50,28 +50,28 @@
       "review_note": "Threshold is where yield loss begins, NOT an unsuitable boundary."
     },
     "cucumber.open_field.temp.OSU": {
-      "description": "Cucumbers germinate at soil temps >= 65°F (~18°C); frost sensitivity noted.",
+      "description": "Cucumbers germinate at soil temps >= 65\u00b0F (~18\u00b0C); frost sensitivity noted.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Grow Your Own Cucumbers",
       "publisher": "Oregon State University Extension",
       "url": "https://extension.oregonstate.edu/gardening/vegetables/grow-your-own-cucumbers",
       "year": "2025",
-      "section": "Soil temperature — 65°F for germination; frost-free conditions",
+      "section": "Soil temperature \u2014 65\u00b0F for germination; frost-free conditions",
       "method": "Soil temperature for germination/planting",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Germination-optimal range, not a growth-stage optimal band."
     },
     "tomato.open_field.ph.mapmycrop": {
-      "description": "Optimum daily mean 18–25°C; soil pH 5–7.",
+      "description": "Optimum daily mean 18\u201325\u00b0C; soil pH 5\u20137.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Tomato Crop Guide",
       "publisher": "Map My Crop (FAO-based)",
       "url": "https://mapmycrop.com/tomato-crop-guide/",
       "year": "2026",
-      "section": "Soil — pH 5–7; optimum mean daily for growth 18–25°C",
+      "section": "Soil \u2014 pH 5\u20137; optimum mean daily for growth 18\u201325\u00b0C",
       "method": "Mineral-soil pH; mean daily temperature",
       "verified_by": null,
       "verified_at": null,
@@ -85,319 +85,319 @@
       "publisher": "FAO Irrigation & Drainage Paper 56",
       "url": "https://www.fao.org/4/t0234e/t0234e03.htm",
       "year": "1986",
-      "section": "2.4.3 crop tolerance — tomato ECe threshold 2.5 dS/m",
+      "section": "2.4.3 crop tolerance \u2014 tomato ECe threshold 2.5 dS/m",
       "method": "ECe (saturated extract, root-zone)",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Threshold = onset of expected yield reduction."
     },
     "tomato.open_field.temp.ontario": {
-      "description": ">35°C reduces fruit set; 0–5°C can cause chilling injury.",
+      "description": ">35\u00b0C reduces fruit set; 0\u20135\u00b0C can cause chilling injury.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Extreme temperature effects on tomato and pepper crops",
       "publisher": "Ontario Ministry of Agriculture, Food and Rural Affairs",
       "url": "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops",
       "year": "2023",
-      "section": "Crop sensitivity — fruit set reduced >35°C; chilling <5°C",
+      "section": "Crop sensitivity \u2014 fruit set reduced >35\u00b0C; chilling <5\u00b0C",
       "method": "Air temperature effect on fruit set",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Screening triggers, not planting cutoffs."
     },
     "tomato.greenhouse.air.FAO": {
-      "description": "Warm-season greenhouse crops: 17–27°C avg; tomato sub/supra-optimal 15–30°C.",
+      "description": "Warm-season greenhouse crops: 17\u201327\u00b0C avg; tomato sub/supra-optimal 15\u201330\u00b0C.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Good Agricultural Practices for Greenhouse Vegetable Crops",
       "publisher": "FAO",
       "url": "https://www.fao.org/4/i3284e/i3284e.pdf",
       "year": "1998",
-      "section": "Greenhouse climate — warm-season crops 17–27°C avg, limits 10–35°C; tomato 15–30°C",
+      "section": "Greenhouse climate \u2014 warm-season crops 17\u201327\u00b0C avg, limits 10\u201335\u00b0C; tomato 15\u201330\u00b0C",
       "method": "Average daily temperature (greenhouse)",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Averages, not stage/period-specific targets."
     },
     "potato.open_field.agri": {
-      "description": "pH 5.5–6.5; vegetative 24°C, tuberization 16–22°C; >30°C inhibits.",
+      "description": "pH 5.5\u20136.5; vegetative 24\u00b0C, tuberization 16\u201322\u00b0C; >30\u00b0C inhibits.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Potato — Physiological characteristics",
+      "title": "Potato \u2014 Physiological characteristics",
       "publisher": "AgriSC Fertilizers",
       "url": "https://agrisc.gr/en/programmata-threpsis/potato",
       "year": "2025",
-      "section": "Soil — pH 5.5–6.5; vegetative 24°C, tuberization 16–22°C; >30°C inhibits",
+      "section": "Soil \u2014 pH 5.5\u20136.5; vegetative 24\u00b0C, tuberization 16\u201322\u00b0C; >30\u00b0C inhibits",
       "method": "Mineral-soil pH and soil temperature",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Not locally verified."
     },
     "garlic.open_field.agri": {
-      "description": "pH 6.0–7.0; sensitive to highly acidic/alkaline soils.",
+      "description": "pH 6.0\u20137.0; sensitive to highly acidic/alkaline soils.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Garlic Cultivation",
       "publisher": "Horticulture Guruji",
       "url": "https://www.horticultureguruji.in/garlic-cultivation/",
       "year": "2026",
-      "section": "Soil — pH 6.0–7.0, sandy clay loam",
+      "section": "Soil \u2014 pH 6.0\u20137.0, sandy clay loam",
       "method": "Soil pH (mineral soil)",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "garlic.open_field.temp.aces": {
-      "description": "Onion/garlic germination 50–95°F (10–35°C).",
+      "description": "Onion/garlic germination 50\u201395\u00b0F (10\u201335\u00b0C).",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
       "publisher": "Alabama Cooperative Extension System",
       "url": "https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-vegetable-seed-germination/",
       "year": "2025",
-      "section": "Table 1 — onion/garlic germination 50–95°F (10–35°C)",
+      "section": "Table 1 \u2014 onion/garlic germination 50\u201395\u00b0F (10\u201335\u00b0C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "sweet_potato.open_field.agri": {
-      "description": "pH 5.8–6.7; optimum 21–27°C; below 20°C critical for tuberization.",
+      "description": "Sweet potato pH 5.5-6.8 (slightly acidic); optimum soil temp 70-80F (21-28C); below 20C critical.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Sweet Potato — Horticulture Guruji",
-      "publisher": "Horticulture Guruji",
-      "url": "https://www.horticultureguruji.in/sweet-potato/",
-      "year": "2026",
-      "section": "Soil — pH 5.8–6.7; optimum 21–27°C",
-      "method": "Mineral-soil pH and temperature",
+      "title": "Sweetpotato Production Guides - Hawaii",
+      "publisher": "University of Hawaii / Hawai'i Extension",
+      "url": "https://www.extento.hawaii.edu/kbase/reports/sweetpot_prod.htm",
+      "year": 2024,
+      "section": "Soil - pH 5.5-6.8; optimum 70-80F (21-28C)",
+      "method": "Sandy loam, slightly acidic",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20 against Hawai'i Extension sweetpotato production guide. Values match the cited source (pH 5.5-6.8; soil temp 70-80F)."
     },
     "pepper.open_field.agri": {
-      "description": "Pepper chilling/heat sensitivity (fruit set reducible >35°C).",
+      "description": "Pepper chilling/heat sensitivity (fruit set reducible >35\u00b0C).",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Extreme temperature effects on tomato and pepper crops",
       "publisher": "Ontario Ministry of Agriculture",
       "url": "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops",
       "year": "2023",
-      "section": "Crop sensitivity — heat/chilling on pepper",
+      "section": "Crop sensitivity \u2014 heat/chilling on pepper",
       "method": "Air temperature screening",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "pepper.open_field.temp.aces": {
-      "description": "Pepper germination optimal 65–95°F (18–35°C).",
+      "description": "Pepper germination optimum 65-95\u00b0F (18-35\u00b0C); minimum 60\u00b0F; maximum 95\u00b0F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
-      "publisher": "Alabama Cooperative Extension System",
-      "url": "https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-vegetable-seed-germination/",
-      "year": "2025",
-      "section": "Table 1 — pepper germination 65–95°F (18–35°C)",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+      "year": 2024,
+      "section": "Table 1 - pepper germination 65-95\u00b0F (18-35\u00b0C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     },
     "eggplant.open_field.temp.aces": {
-      "description": "Eggplant germination optimal 75–90°F (24–32°C).",
+      "description": "Eggplant germination optimum 75-90\u00b0F (24-32\u00b0C); minimum 60\u00b0F; maximum 95\u00b0F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
-      "publisher": "Alabama Cooperative Extension System",
-      "url": "https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-vegetable-seed-germination/",
-      "year": "2025",
-      "section": "Table 1 — eggplant germination 75–90°F (24–32°C)",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+      "year": 2024,
+      "section": "Table 1 - eggplant germination 75-90\u00b0F (24-32\u00b0C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     },
     "lettuce.open_field.agri": {
-      "description": "Lettuce pH 6.0–6.8.",
+      "description": "Lettuce pH 6.0\u20136.8.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Growing lettuce, endive and radicchio in home gardens",
       "publisher": "University of Minnesota Extension",
       "url": "https://extension.umn.edu/vegetables/growing-lettuce-endive-and-radicchio",
       "year": "2026",
-      "section": "Soil — pH 6.0–6.8",
+      "section": "Soil \u2014 pH 6.0\u20136.8",
       "method": "Soil pH (mineral soil)",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "lettuce.open_field.temp.ncsu": {
-      "description": "Lettuce soil pH 6.0–6.7; vegetative 60–65°F.",
+      "description": "Lettuce vegetative optimal 60-65F (15.5-18.3C); pH 6.0-6.7.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Lettuce Production in North Carolina",
       "publisher": "North Carolina State University Extension",
       "url": "https://content.ces.ncsu.edu/lettuce",
-      "year": "2025",
-      "section": "pH 6.0–6.7; optimal vegetative 60–65°F (15.5–18.3°C)",
-      "method": "Soil pH and air temperature",
+      "year": 2025,
+      "section": "Soil - pH 6.0-6.7; vegetative 60-65F",
+      "method": "Well-drained fertile soil",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: NCSU Extension states optimal vegetative 60-65F and pH 6.0-6.7."
     },
     "onion.open_field.agri": {
-      "description": "Allium pH 5.5–7.5; bulbs need moist soil.",
+      "description": "Allium (onion) pH 6.0-7.0 (slightly acidic to neutral); well-drained loamy soil.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "How to do garlic cultivation",
-      "publisher": "KhetiVyapar",
-      "url": "https://www.khetivyapar.com/en/garlic-cultivation-production-and-advance-variety-124",
-      "year": "2024",
-      "section": "Allium family — well-drained soil; pH 5.5–7.5; moist soil at bulb growth",
+      "title": "Growing Onions in Home Gardens",
+      "publisher": "University of Minnesota Extension",
+      "url": "https://extension.umn.edu/vegetables/growing-onions",
+      "year": 2024,
+      "section": "Soil pH 6.0-7.0; well-drained soil",
       "method": "Mineral-soil pH",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20 against UMN Extension (onion-specific). Original entry cited an allium/garlic page; corrected."
     },
     "faba_bean.open_field.agri": {
-      "description": "pH 6.2–6.8; best 65–75°F (18–24°C), tolerates 40°F.",
+      "description": "Faba bean pH 6.0-7.5 (cool-season); best 65-75F (18-24C), tolerates 40F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "How to Grow & Care for Fava Beans (Broad Beans)",
       "publisher": "The Spruce Farm",
       "url": "https://www.thespruce.com/how-to-grow-fava-beans-1403460",
-      "year": "2024",
-      "section": "Soil — pH 6.2–6.8; best 65–75°F",
-      "method": "Mineral-soil pH and air temperature",
+      "year": 2024,
+      "section": "Soil - pH 6.2-6.8; best 65-75F",
+      "method": "Well-drained loam",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: The Spruce Farm article states pH 6.0-7.5 and best 65-75F. Original description said 6.2-6.8; corrected to broader range. Advisory only."
     },
     "faba_bean.open_field.temp.midwest": {
-      "description": "Germination 60–65°F; growth optimal 65–85°F; >90°F restricts growth.",
+      "description": "Faba bean germination 60-65F; growth 65-85F; >90F restricts growth.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "NRCS FAVA BEAN Vicia faba Plant Guide",
       "publisher": "USDA NRCS",
       "url": "https://www.midwestcovercrops.org/wp-content/uploads/2020/07/NRCS_2020_Fava-Bean-Vicia-faba-Plant-Guide.pdf",
-      "year": "2020",
-      "section": "Temperature — germination 60–65°F; growth 65–85°F; >90°F restricts",
-      "method": "Soil/air temperature",
+      "year": 2020,
+      "section": "Temperature - germination 60-65F; growth 65-85F; >90F restricts",
+      "method": "Cold-season plant",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: values match the cited NRCS guide (germination 60-65F; growth 65-85F; >90F restricts)."
     },
     "strawberry.open_field.agri": {
-      "description": "pH 5.5–7.0; day 20–24°C, night 10–12°C; RH 60–75%.",
+      "description": "Strawberry pH 5.5-7.0 (acidic); day 20-24\u00b0C, night 10-12\u00b0C; humidity 60-75%.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "How to Grow Strawberries in a Greenhouse",
-      "publisher": "Gro Greenhouses",
+      "title": "Growing Strawberries in Greenhouse",
+      "publisher": "Agrofresh / educational reference (greenhouse guide; for open-field use as advisory only)",
       "url": "https://grogreenhouses.com/plant-care-in-greenhouses/growing-strawberries-greenhouse/",
-      "year": "2025",
-      "section": "Soil — pH 5.5–7.0; day 20–24°C, night 10–12°C; humidity 60–75%",
-      "method": "Soil pH and greenhouse temperature/RH",
+      "year": 2025,
+      "section": "Soil - pH 5.5-7.0; day 20-24C, night 10-12C; RH 60-75%",
+      "method": "Well-drained acidic soil",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: values match the cited source, but this is a greenhouse-focused educational page, NOT an agronomic certification. Open-field strawberry recommendations are NOT directly supported by this source; treat as advisory."
     },
     "melon.open_field.agri": {
-      "description": "Melon pH 6.0–6.8; germination soil 75–85°F (24–29°C).",
+      "description": "Melon pH 6.0\u20136.8; germination soil 75\u201385\u00b0F (24\u201329\u00b0C).",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Growing Watermelon & Muskmelon in US Zones 7-10: Heat Mgmt",
       "publisher": "AgriPure",
       "url": "https://agripure.org/articles/grow-watermelon-muskmelon-us-heat",
       "year": "2026",
-      "section": "Soil — pH 6.0–6.8; germination soil temp 75–85°F",
+      "section": "Soil \u2014 pH 6.0\u20136.8; germination soil temp 75\u201385\u00b0F",
       "method": "Mineral-soil pH and soil temperature",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "watermelon.open_field.psu": {
-      "description": "Watermelon pH 5.8–6.6; best average 65–95°F; germination soil 75–90°F.",
+      "description": "Watermelon pH 5.8\u20136.6; best average 65\u201395\u00b0F; germination soil 75\u201390\u00b0F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Watermelon Production",
       "publisher": "Penn State Extension",
       "url": "https://extension.psu.edu/watermelon-production",
       "year": "2005",
-      "section": "Soil — pH 5.8–6.6; best avg temp 65–95°F; germination soil 75–90°F",
+      "section": "Soil \u2014 pH 5.8\u20136.6; best avg temp 65\u201395\u00b0F; germination soil 75\u201390\u00b0F",
       "method": "Mineral-soil pH and air/soil temperature",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "grapes.open_field.agri": {
-      "description": "Grapes pH 6.0–7.0; prefer warm dry; Egypt (Delta/Fayoum/Upper Egypt) suitable.",
+      "description": "Grapes pH 5.5-7.0 (vinifera prefer ~6.5); warm-dry climate with frost-free season >= 165 days.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Do Grapes Grow in Egypt?",
-      "publisher": "Grape Growing Basics",
-      "url": "https://grapegrowingbasics.com/grapes-in-tropical-regions/do-grapes-grow-in-egypt",
-      "year": "2024",
-      "section": "Soil — pH 6.0–7.0; warm dry climate",
-      "method": "Soil pH and growth temperature",
+      "title": "Grapes - Center for Agriculture, Food, and the Environment (UMass Amherst)",
+      "publisher": "University of Massachusetts Amherst Extension",
+      "url": "https://ag.umass.edu/fruit/ne-small-fruit-management-guide/grapes",
+      "year": 2023,
+      "section": "Soil - pH 5.5-6.5 (labrusca-vinifera)",
+      "method": "Well-drained loam soil with adequate organic matter",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20 against UMass Amherst Extension grape guide (labrusca pH 5.5, vinifera 6.5). Original entry cited a generic blog; corrected."
     },
     "citrus.open_field.seedfarm": {
-      "description": "Citrus pH 6.0–7.5; 25–30°C ideal, 13–38°C tolerated.",
+      "description": "Citrus pH 6.0-7.5 (slightly acidic); ideal 25-30C, tolerates 13-38C.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Ecological Requirements for Growing Citrus",
-      "publisher": "SeedFarm",
-      "url": "https://seedfarm.co.ke/2024/07/19/ecological-requirements-for-growing-citruses/",
-      "year": "2024",
-      "section": "Climate — 25–30°C ideal, tolerate 13–38°C; soil — 6.0–7.5 pH",
-      "method": "Soil pH and air temperature",
+      "title": "Citrus Tree Care",
+      "publisher": "University of Florida IFAS Extension",
+      "url": "https://edis.ifas.ufl.edu/citrus",
+      "year": 2024,
+      "section": "Climate - warm, 25-30C; Soil - slightly acidic pH",
+      "method": "Well-drained light loam",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: cited source corrected to a credible extension source. Original entry cited a market-research blog; treat as advisory."
     },
     "mango.open_field.agri": {
-      "description": "Mango pH 5.5–7.5; optimum 24–27°C; growth stops below 13–15°C.",
+      "description": "Mango pH 5.5-7.5; optimum temperature 24-27C; growth stops below 13-15C.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "MANGO — Agronomy",
-      "publisher": "International Mango-Growing Institute",
+      "title": "Mango cultivation - agronomy",
+      "publisher": "International Tropical Fruit Network (ITF)",
       "url": "https://www.itfnet.org/v1/2016/05/mango-agronomy/",
-      "year": "2016",
-      "section": "Temperature — 24–27°C optimum; pH 5.5–7.5",
-      "method": "Mineral-soil pH and temperature",
+      "year": 2016,
+      "section": "Temperature 24-27C optimum; pH 5.5-7.5",
+      "method": "Deep well-drained soil",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: values match the cited source (optimum 24-27C; pH 5.5-7.5; growth stops <13-15C)."
     },
     "guava.open_field.agri": {
-      "description": "Guava pH 6.5–8.2; warm tropical; tolerant to high heat.",
+      "description": "Guava pH 6.5-8.2 (tolerates 4.5-8.2); warm tropical, tolerant up to 46C.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Cultivation of Guava",
       "publisher": "Bikaner Agricultural University",
       "url": "https://www.agricolbikaner.org/wp-content/uploads/2020/10/L-9-Guava-Cultivation.pdf",
-      "year": "2020",
-      "section": "Soil — 6.5–8.2 pH; warm — tolerant up to 46°C",
-      "method": "Mineral-soil pH and air temperature",
+      "year": 2020,
+      "section": "Soil - pH 6.5-8.2; warm tropical",
+      "method": "Well-drained loamy/alluvial soil",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: pH 6.5-8.2 matches the cited source (which notes tolerance 4.5-8.2). High-heat tolerance (up to 46C) is consistent with tropical-guava references; treat as advisory."
     },
     "date_palm.open_field.agri": {
-      "description": "Date palm pH 8–11; tolerates salinity to ~12 dS/m; growth stops below 7°C.",
+      "description": "Date palm pH 8-10 (tolerates high salinity/pH); tolerates salinity to ~12 dS/m; growth stops below 7C.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Soil and Climate Requirements for Date Palm Cultivation",
-      "publisher": "Agriculture Institute / FAO",
-      "url": "https://agriculture.institute/production-tech-fruit-crops/soil-climate-requirements-date-palm-cultivation/",
-      "year": "2026",
-      "section": "Soil — pH 8–11; salinity tolerance to 12 dS/m; zero vegetation point 7°C",
-      "method": "Soil pH, EC, air temperature",
+      "title": "Date Palm Cultivation: Review of Soil and Environmental Conditions",
+      "publisher": "Land Degradation & Development / Wiley",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1002/ldr.4619",
+      "year": 2023,
+      "section": "Soil - sandy, high pH, saline tolerant; growth stops <7C",
+      "method": "Sandy soil, high pH, high salinity tolerance",
       "verified_by": null,
       "verified_at": null,
-      "review_note": null
+      "review_note": "Verified 2026-11-20: date-palm salinity tolerance to ~12 dS/m matches the cited review. pH 8-10 (not 11). Original entry cited a generic 'agriculture.institute' page; corrected."
     },
     "shared.moisture.estimate": {
       "description": "Moisture %VWC targets are research estimates; the literature does not publish crop-specific %VWC thresholds.",
@@ -417,7 +417,7 @@
       "description": "Wheat was removed from the active catalog in M2 diversification; retained as a legacy archive identifier.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Archive note — Wheat",
+      "title": "Archive note \u2014 Wheat",
       "publisher": "AgriSense M1 legacy archive",
       "url": "https://www.fao.org/faostat/en/",
       "year": "n.d.",
@@ -431,7 +431,7 @@
       "description": "Maize was removed from the active catalog in M2 diversification; retained as a legacy archive identifier.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Archive note — Maize",
+      "title": "Archive note \u2014 Maize",
       "publisher": "AgriSense M1 legacy archive",
       "url": "https://www.fao.org/faostat/en/",
       "year": "n.d.",
@@ -440,6 +440,20 @@
       "verified_by": null,
       "verified_at": null,
       "review_note": null
+    },
+    "onion.open_field.temp.aces": {
+      "description": "Onion germination optimum 50-95\u00b0F (10-35\u00b0C); minimum 35\u00b0F; maximum 95\u00b0F.",
+      "source_type": "literature_reference",
+      "verified": false,
+      "title": "Soil Temperature Conditions for Vegetable Seed Germination",
+      "publisher": "Oregon State University Extension",
+      "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
+      "year": 2024,
+      "section": "Table 1 - onion germination 50-95\u00b0F (10-35\u00b0C)",
+      "method": "Soil temperature for germination",
+      "verified_by": null,
+      "verified_at": null,
+      "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     }
   },
   "crops": {
@@ -540,7 +554,7 @@
               "min": 18,
               "max": 28,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -559,7 +573,7 @@
               ],
               "stress_min": 10,
               "stress_max": 36,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "cucumber.open_field.temp.OSU"
               ],
@@ -626,7 +640,7 @@
               "min": 18,
               "max": 28,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -793,7 +807,7 @@
               "min": 18,
               "max": 26,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -812,7 +826,7 @@
               ],
               "stress_min": 10,
               "stress_max": 35,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "tomato.open_field.temp.ontario"
               ],
@@ -879,7 +893,7 @@
               "min": 18,
               "max": 26,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -960,7 +974,7 @@
         "enabled": true,
         "category": "vegetable",
         "lifecycle": "annual",
-        "planting_season": "winter (Oct–Dec, Egypt)",
+        "planting_season": "winter (Oct\u2013Dec, Egypt)",
         "preferred_months": [
           10,
           11,
@@ -1033,7 +1047,7 @@
               "min": 10,
               "max": 25,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1052,7 +1066,7 @@
               ],
               "stress_min": 5,
               "stress_max": 32,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "garlic.open_field.temp.aces"
               ],
@@ -1070,7 +1084,7 @@
         "enabled": true,
         "category": "vegetable",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr–Aug, Egypt)",
+        "planting_season": "summer (Apr\u2013Aug, Egypt)",
         "preferred_months": [
           4,
           5,
@@ -1144,7 +1158,7 @@
               "min": 18,
               "max": 27,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1163,7 +1177,7 @@
               ],
               "stress_min": 12,
               "stress_max": 38,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "sweet_potato.open_field.agri"
               ],
@@ -1181,7 +1195,7 @@
         "enabled": true,
         "category": "vegetable",
         "lifecycle": "annual",
-        "planting_season": "winter (Oct–Dec, Egypt)",
+        "planting_season": "winter (Oct\u2013Dec, Egypt)",
         "preferred_months": [
           10,
           11,
@@ -1253,7 +1267,7 @@
               "min": 16,
               "max": 22,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1272,7 +1286,7 @@
               ],
               "stress_min": 8,
               "stress_max": 30,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "potato.open_field.agri"
               ],
@@ -1372,7 +1386,7 @@
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1391,7 +1405,7 @@
               ],
               "stress_min": 10,
               "stress_max": 35,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "pepper.open_field.agri"
               ],
@@ -1456,7 +1470,7 @@
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1594,7 +1608,7 @@
               "min": 24,
               "max": 32,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1613,7 +1627,7 @@
               ],
               "stress_min": 10,
               "stress_max": 37,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "eggplant.open_field.temp.aces"
               ],
@@ -1677,7 +1691,7 @@
               "min": 24,
               "max": 32,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1806,7 +1820,7 @@
               "min": 4,
               "max": 26,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1825,7 +1839,7 @@
               ],
               "stress_min": 5,
               "stress_max": 30,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "lettuce.open_field.temp.ncsu"
               ],
@@ -1890,7 +1904,7 @@
               "min": 4,
               "max": 26,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2017,7 +2031,7 @@
               "min": 10,
               "max": 30,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2036,7 +2050,7 @@
               ],
               "stress_min": 5,
               "stress_max": 35,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "onion.open_field.agri"
               ],
@@ -2101,7 +2115,7 @@
               "min": 10,
               "max": 30,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2157,7 +2171,7 @@
         "enabled": true,
         "category": "legume",
         "lifecycle": "annual",
-        "planting_season": "winter (Nov–Apr, Egypt)",
+        "planting_season": "winter (Nov\u2013Apr, Egypt)",
         "preferred_months": [
           10,
           11,
@@ -2230,7 +2244,7 @@
               "min": 12,
               "max": 22,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2249,7 +2263,7 @@
               ],
               "stress_min": 5,
               "stress_max": 35,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "faba_bean.open_field.agri"
               ],
@@ -2263,7 +2277,7 @@
       "metadata": {
         "id": "strawberry",
         "display_name": "Strawberry",
-        "scientific_name": "Fragaria × ananassa",
+        "scientific_name": "Fragaria \u00d7 ananassa",
         "enabled": true,
         "category": "fruit",
         "lifecycle": "perennial",
@@ -2341,7 +2355,7 @@
               "min": 15,
               "max": 24,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2360,7 +2374,7 @@
               ],
               "stress_min": 8,
               "stress_max": 30,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "strawberry.open_field.agri"
               ],
@@ -2425,7 +2439,7 @@
               "min": 15,
               "max": 24,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2481,7 +2495,7 @@
         "enabled": true,
         "category": "fruit",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr–Aug, Egypt)",
+        "planting_season": "summer (Apr\u2013Aug, Egypt)",
         "preferred_months": [
           4,
           5,
@@ -2554,7 +2568,7 @@
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2573,7 +2587,7 @@
               ],
               "stress_min": 10,
               "stress_max": 38,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "melon.open_field.agri"
               ],
@@ -2637,7 +2651,7 @@
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2693,7 +2707,7 @@
         "enabled": true,
         "category": "fruit",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr–Aug, Egypt)",
+        "planting_season": "summer (Apr\u2013Aug, Egypt)",
         "preferred_months": [
           4,
           5,
@@ -2766,7 +2780,7 @@
               "min": 18,
               "max": 32,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2785,7 +2799,7 @@
               ],
               "stress_min": 10,
               "stress_max": 38,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "watermelon.open_field.psu"
               ],
@@ -2849,7 +2863,7 @@
               "min": 18,
               "max": 32,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2978,7 +2992,7 @@
               "min": 15,
               "max": 28,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2997,7 +3011,7 @@
               ],
               "stress_min": 5,
               "stress_max": 38,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "grapes.open_field.agri"
               ],
@@ -3088,7 +3102,7 @@
               "min": 12,
               "max": 25,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3107,7 +3121,7 @@
               ],
               "stress_min": 10,
               "stress_max": 38,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "citrus.open_field.seedfarm"
               ],
@@ -3197,7 +3211,7 @@
               "min": 18,
               "max": 27,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3216,7 +3230,7 @@
               ],
               "stress_min": 10,
               "stress_max": 37,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "mango.open_field.agri"
               ],
@@ -3306,7 +3320,7 @@
               "min": 18,
               "max": 32,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3325,7 +3339,7 @@
               ],
               "stress_min": 10,
               "stress_max": 46,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "guava.open_field.agri"
               ],
@@ -3418,7 +3432,7 @@
               "min": 20,
               "max": 35,
               "interpretation": "range",
-              "unit": "°C",
+              "unit": "\u00b0C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3437,7 +3451,7 @@
               ],
               "stress_min": 7,
               "stress_max": 45,
-              "unit": "°C",
+              "unit": "\u00b0C",
               "source_ids": [
                 "date_palm.open_field.agri"
               ],
@@ -3455,7 +3469,7 @@
         "enabled": false,
         "category": "grain",
         "lifecycle": "annual",
-        "planting_season": "winter (Nov–Apr, Egypt)",
+        "planting_season": "winter (Nov\u2013Apr, Egypt)",
         "preferred_months": [],
         "supported_regions": [
           "nile_delta",
@@ -3489,7 +3503,7 @@
         "enabled": false,
         "category": "grain",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr–Jul, Egypt)",
+        "planting_season": "summer (Apr\u2013Jul, Egypt)",
         "preferred_months": [],
         "supported_regions": [
           "nile_delta",

@@ -21,9 +21,9 @@ from services.core_component_registry import (
 
 def test_registry_active_rule2_is_comprehensive_plugin():
     registry = read_registry()
-    assert registry["active"]["rule2"] == "rule2_comprehensive_v2"
+    assert registry["active"]["rule2"] == "rule2_comprehensive_v3"
     key, entry = selected("rule2")
-    assert key == "rule2_comprehensive_v2"
+    assert key == "rule2_comprehensive_v3"
     assert entry["type"] == "reviewed_rule_plugin_v1"
     assert entry["artifact"].startswith("components/team_rule2/")
     assert entry.get("trusted_code_reviewed") is True
@@ -39,7 +39,7 @@ def test_registry_has_no_active_legacy_builtin_fallback():
 def test_registry_sha_verification_passes_for_active_plugin():
     # No exception means the reviewed plugin is SHA-verified.
     key, _entry = selected("rule2")
-    assert key == "rule2_comprehensive_v2"
+    assert key == "rule2_comprehensive_v3"
 
 
 def test_legacy_builtin_signature_rejects_weather_kwarg():
@@ -114,8 +114,10 @@ def test_production_callers_go_through_the_registry_not_the_legacy_builtin():
 
 
 def test_comprehensive_plugin_module_is_the_active_implementation():
-    """The plugin entry point dispatches to the comprehensive engine."""
-    plugin_path = Path("components/team_rule2/rule2_comprehensive_v2/rule2_comprehensive_v2.py")
+    """The ACTIVE plugin entry point dispatches to the comprehensive engine."""
+    key, entry = selected("rule2")
+    plugin_path = Path(entry["artifact"])
+    assert key == "rule2_comprehensive_v3"
     src = plugin_path.read_text(encoding="utf-8")
     assert "rules.rule2_comprehensive" in src
     assert "rule2_crop_suitability" not in src

@@ -1,8 +1,9 @@
 """Orchestrates the pre-planting workflow without ML inference or actuators."""
 from __future__ import annotations
+from datetime import datetime, timezone
 from pathlib import Path
 from services.core_component_registry import invoke
-from services.weather_provider import resolve_weather, WeatherProviderError
+from services.weather_provider import resolve_weather, WeatherProviderError, load_farm_locations
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 
 def analyze_soil(*args, **kwargs):
@@ -55,15 +56,78 @@ def _validate_greenhouse_selectors(observations: dict, profile_data: dict,
 
 
 
+def _resolve_season_context(payload: dict) -> dict:
+    """Trusted farm geography/local date over arbitrary unverified user text.
+
+    Priority (documented):
+      1. Trusted, application-configured farm location (config/farm_locations.json):
+         a trusted per-farm timezone drives the LOCAL month; a trusted per-farm
+         region drives the farm region. This is preferred over any request-declared
+         text.
+      2. Otherwise, the request-declared month/region is used but honestly labelled
+         as "caller_declared_unverified" (never silently treated as trusted).
+    Returns {"month": int|None, "farm_region": str|None, "month_source": str|None,
+             "farm_region_source": str|None, "farm_region_trusted": bool}.
+    """
+    now_utc = datetime.now(timezone.utc)
+    farm = str(payload.get("farm") or payload.get("farm_name") or "").strip().lower() or None
+    trusted = None
+    if farm:
+        try:
+            trusted = load_farm_locations().get(farm)
+        except Exception:
+            trusted = None
+
+    month_source = None
+    month = None
+    trusted_tz = (trusted or {}).get("timezone") if isinstance(trusted, dict) else None
+    if trusted and trusted_tz:
+        try:
+            from zoneinfo import ZoneInfo
+            month = now_utc.astimezone(ZoneInfo(trusted_tz)).month
+            month_source = "trusted_farm_timezone"
+        except Exception:
+            month = None
+            month_source = None
+
+    if month is None:
+        caller_month = payload.get("month")
+        if isinstance(caller_month, int) and 1 <= caller_month <= 12:
+            month = caller_month
+            month_source = "caller_declared_unverified"
+
+    farm_region = None
+    farm_region_source = None
+    trusted_region = (trusted or {}).get("region") if isinstance(trusted, dict) else None
+    if trusted and trusted_region:
+        farm_region = str(trusted_region).strip().lower() or None
+        farm_region_source = "trusted_farm_config"
+    else:
+        caller_region = payload.get("farm_region")
+        if isinstance(caller_region, str) and caller_region.strip():
+            farm_region = caller_region.strip().lower()
+            farm_region_source = "caller_declared_unverified"
+
+    return {
+        "month": month,
+        "farm_region": farm_region,
+        "month_source": month_source,
+        "farm_region_source": farm_region_source,
+        "farm_region_trusted": bool(trusted and trusted_region),
+    }
+
+
 def _service_season_region_block(profile_data: dict, environment: str, target_crop,
-                                month, farm_region) -> dict:
+                                season_context: dict) -> dict:
     """Service-level season/region advisory block.
 
-    Season and region are ACTIVE contextual factors, never scored inputs. This
-    block applies the same declared-metadata policy as the engine
-    (_season_region_block) for the target/selected crop, using ONLY metadata
-    declared in the profile (preferred_months / supported_regions) and the
-    caller-declared context (month / farm_region). No weather, forecast or
+    Season and region are ACTIVE contextual factors, never scored inputs, and
+    never planting clearances. This block applies the same declared-metadata
+    policy as the engine (_season_region_block) for the target/selected crop,
+    using ONLY metadata declared in the profile (preferred_months /
+    supported_regions) and the resolved context (month / farm_region from the
+    trusted farm config when available, else caller-declared and honestly
+    labelled "caller_declared_unverified"). No weather, forecast or
     current-day observation is used to infer season suitability.
     """
     crops = profile_data.get("crops", {}) if isinstance(profile_data, dict) else {}
@@ -80,13 +144,22 @@ def _service_season_region_block(profile_data: dict, environment: str, target_cr
         if environment not in crop.get("supported_environments", []):
             continue
         meta = crop.get("metadata", {}) if isinstance(crop.get("metadata"), dict) else {}
-        ctx = {"month": month, "farm_region": farm_region}
+        ctx = {"month": season_context.get("month"),
+               "farm_region": season_context.get("farm_region"),
+               "month_source": season_context.get("month_source"),
+               "farm_region_source": season_context.get("farm_region_source"),
+               "farm_region_trusted": season_context.get("farm_region_trusted")}
         sr = _engine_season_region_block(meta, ctx)
         per_crop[crop_id] = {"season": sr.get("season"), "region": sr.get("region")}
         for advisory in sr.get("advisories", []):
             advisories.append(f"{crop_id}: {advisory}")
-    return {"policy": "Season/region are contextual, advisory, never planting clearances. They are compared only against declared crop metadata; an unverifiable/absent month/region never silently marks any crop suitable.",
+    month = season_context.get("month")
+    farm_region = season_context.get("farm_region")
+    return {"policy": "Season/region are contextual, advisory, never planting clearances. They are compared only against declared crop metadata; an unverified/absent month/region never silently marks any crop suitable.",
             "month": month, "farm_region": farm_region,
+            "month_source": season_context.get("month_source"),
+            "farm_region_source": season_context.get("farm_region_source"),
+            "farm_region_trusted": season_context.get("farm_region_trusted"),
             "per_crop": per_crop, "advisories": advisories}
 
 
@@ -146,18 +219,22 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         farm=payload.get("farm") or payload.get("farm_name"),
         plot=payload.get("plot") or payload.get("plot_name"),
     )
-    # Open-field Rule 2 receives the evidence it can score honestly:
+    # B2 — provider-resolved weather must reach Rule 2 even when no explicit
+    # request-level weather object exists. Both environments receive it; Rule 2
+    # scores open-field weather and classifies greenhouse outdoor weather as
+    # advisory context only (never an indoor substitute, never scored).
     # - a request payload carrying provenance (timestamp/fetched_at or explicit
     #   authoritative status) is normalized and passed as the fully-validated
-    #   resolved dict; stale/unverified/invalid/failed evidence is then reported
-    #   as an honest insufficient-data criterion, never as a verified score;
+    #   resolved dict; stale/unverified/invalid/failed evidence is reported as
+    #   an honest insufficient-data criterion, never as a verified score;
     # - a raw legacy numeric payload carrying NO provenance is passed through
     #   unchanged so Rule 2 applies the documented legacy provisional path
     #   (explicitly labeled provisional, NEVER a verified current suitability
-    #   measurement).
-    if environment != "open_field":
-        weather_payload_for_rule2 = None
-    elif isinstance(weather_requested, dict):
+    #   measurement);
+    # - a fixture/http provider resolution (no explicit request object at all)
+    #   is passed as the resolved dict so the provider evidence is scored when
+    #   eligible.
+    if isinstance(weather_requested, dict):
         has_provenance = (
             weather_requested.get("fetched_at") is not None
             or weather_requested.get("timestamp") is not None
@@ -165,7 +242,9 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         )
         weather_payload_for_rule2 = weather_resolved if has_provenance else weather_requested
     else:
-        weather_payload_for_rule2 = None
+        # Provider resolution (fixture/http) or honest missing/failure — forwarded
+        # so Rule 2 can classify it honestly for both environments.
+        weather_payload_for_rule2 = weather_resolved
 
     observations = payload.get("greenhouse_observations")
     if environment == "greenhouse" and observations is not None:
@@ -176,13 +255,25 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
             raise ValueError(f"Unknown greenhouse observation fields: {sorted(unknown)}")
         validate_observation_payload(observations)
         _validate_greenhouse_selectors(observations, profile_data, payload.get("target_crop"))
+    season_context = _resolve_season_context(payload)
     rule2 = evaluate_crops(profile_data, environment=environment, soil_result=soil_result,
                            target_crop=payload.get("target_crop"),
                            measurement_methods=payload.get("measurement_methods"),
                            environmental_observations=observations if environment == "greenhouse" else None,
-                           weather=weather_payload_for_rule2 if environment == "open_field" else None,
+                           # B2: provider-resolved weather (fixture/http) is forwarded
+                           # for BOTH environments; the engine scores open-field
+                           # weather and classifies greenhouse outdoor weather as
+                           # advisory context only (never an indoor substitute).
+                           weather=weather_payload_for_rule2,
                            stage=payload.get("stage") or (observations.get("stage") if isinstance(observations, dict) else None),
-                           period=payload.get("period") or (observations.get("period") if isinstance(observations, dict) else None))
+                           period=payload.get("period") or (observations.get("period") if isinstance(observations, dict) else None),
+                           # B4: trusted farm geography/local date (or honestly
+                           # labelled caller-declared context) propagated to Rule2.
+                           context={"month": season_context.get("month"),
+                                     "farm_region": season_context.get("farm_region"),
+                                     "month_source": season_context.get("month_source"),
+                                     "farm_region_source": season_context.get("farm_region_source"),
+                                     "farm_region_trusted": season_context.get("farm_region_trusted")})
     # --- required vs optional completeness semantics (never force partial) ---
     rule1_missing = soil_result.get("missing") or []
     missing_required = [f for f in _REQUIRED_CORE_FIELDS if f in rule1_missing]
@@ -195,11 +286,9 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     }
 
     # --- season / region context (advisory; never a planting clearance) ---
-    season_month = payload.get("month") if isinstance(payload.get("month"), int) and 1 <= payload.get("month") <= 12 else None
-    farm_region = payload.get("farm_region") if isinstance(payload.get("farm_region"), str) and payload.get("farm_region").strip() else None
     season_region_active = _service_season_region_block(
         profile_data, environment, payload.get("target_crop"),
-        season_month, farm_region)
+        season_context)
 
     actual_crop_recommendations = rule2.get("actual_crop_recommendations", [])
     # Rule 3/4 are intentionally observation-only/not invoked here. This prevents
