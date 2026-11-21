@@ -65,6 +65,17 @@ class WorkflowRequest(BaseModel):
     # all derive from it. It is NOT an authentication boundary.
     farm: str | None = None
     plot: str | None = None
+    # Optional season/region context for the unified API. Trusted farm
+    # geography (config/farm_locations.json) always wins over caller-declared
+    # values; caller-declared month/region are honestly labelled unverified and
+    # never elevated to trusted. P0-C: planting_date (ISO YYYY-MM-DD) and
+    # planting_intent distinguish a future planting / perennial establishment
+    # from the current month; the season check uses the planting month when a
+    # future date is declared.
+    month: int | None = None
+    farm_region: str | None = None
+    planting_date: str | None = None
+    planting_intent: str | None = None
     # Optional independent Rule 4 (irrigation) block for greenhouse monitoring.
     # Rule 4 does NOT require the climate model or Rule 3; it runs independently
     # when its own inputs are supplied. Never actuates. The block may carry
@@ -79,6 +90,28 @@ class WorkflowRequest(BaseModel):
             value = getattr(self, label)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{label} must be a non-empty string when provided")
+        if self.month is not None and (not isinstance(self.month, int) or isinstance(self.month, bool) or not 1 <= self.month <= 12):
+            raise ValueError("month must be an integer in 1..12 when provided")
+        if self.farm_region is not None and (not isinstance(self.farm_region, str) or not self.farm_region.strip()):
+            raise ValueError("farm_region must be a non-empty string when provided")
+        if self.planting_date is not None:
+            if not isinstance(self.planting_date, str) or not self.planting_date.strip():
+                raise ValueError("planting_date must be a non-empty ISO-8601 date string (YYYY-MM-DD) when provided")
+            try:
+                from datetime import date as _date
+                _date.fromisoformat(self.planting_date.strip())
+            except ValueError as exc:
+                raise ValueError("planting_date must be an ISO-8601 date (YYYY-MM-DD)") from exc
+        if self.planting_intent is not None:
+            if not isinstance(self.planting_intent, str) or not self.planting_intent.strip():
+                raise ValueError("planting_intent must be a non-empty string when provided")
+            if self.planting_intent.strip().lower() not in ("current_planting", "future_planting", "perennial_establishment", "monitoring"):
+                raise ValueError("planting_intent must be one of current_planting|future_planting|perennial_establishment|monitoring when provided")
+            if self.scenario == "monitor_existing_crop" and self.planting_intent.strip().lower() == "perennial_establishment":
+                # Monitoring does not re-run crop recommendations; perennial
+                # establishment is a pre-planting intent. Rejecting avoids a
+                # misleading pre-planting signal on a monitoring journey.
+                raise ValueError("planting_intent=perennial_establishment is not valid for monitor_existing_crop")
         return self
 
     @model_validator(mode="after")
@@ -534,7 +567,11 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                    "weather_latitude":item.weather_latitude,
                    "weather_longitude":item.weather_longitude,
                    "farm": effective_farm,
-                   "plot": effective_plot}
+                   "plot": effective_plot,
+                   "month":item.month,
+                   "farm_region":item.farm_region,
+                   "planting_date":item.planting_date,
+                   "planting_intent":item.planting_intent}
         observations_stage = item.greenhouse_observations.get("stage") if isinstance(item.greenhouse_observations, dict) else None
         observations_period = item.greenhouse_observations.get("period") if isinstance(item.greenhouse_observations, dict) else None
         payload["stage"] = observations_stage
@@ -580,6 +617,24 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["weather_scored"] = bool(output.get("weather_scored"))
         result["weather_provisional"] = bool(output.get("weather_provisional"))
         result["actual_crop_recommendations"] = output.get("actual_crop_recommendations", [])
+        # P0-C: effective season/region/trust/source exposure at the top level,
+        # shared by all four pre-planting journeys (recommend/plant × open field/
+        # greenhouse). Monitoring journeys never move crops here.
+        season_block = (output.get("context", {}) or {}).get("season_region")
+        if isinstance(season_block, dict):
+            result["season_region"] = season_block
+            result["effective_season"] = {
+                "month": season_block.get("month"),
+                "month_source": season_block.get("month_source"),
+                "planting_date": season_block.get("planting_date"),
+                "planting_intent": season_block.get("planting_intent"),
+                "planting_date_source": season_block.get("planting_date_source"),
+            }
+            result["effective_region"] = {
+                "farm_region": season_block.get("farm_region"),
+                "farm_region_source": season_block.get("farm_region_source"),
+                "farm_region_trusted": season_block.get("farm_region_trusted"),
+            }
         result["recommendation_policy"] = "Advisory ranked selection, not a planting permit; profiles are provisional and unverified."
         # --- weather provenance + sourcing (honest) ---
         weather_assessment = output.get("context", {}).get("weather_assessment", {})

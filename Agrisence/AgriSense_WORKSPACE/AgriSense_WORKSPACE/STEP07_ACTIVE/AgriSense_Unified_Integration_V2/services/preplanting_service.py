@@ -56,6 +56,17 @@ def _validate_greenhouse_selectors(observations: dict, profile_data: dict,
 
 
 
+def _parse_planting_date(value):
+    """Parse an ISO-8601 date (YYYY-MM-DD). Returns a date object or None."""
+    if isinstance(value, str) and value.strip():
+        try:
+            from datetime import date as _date
+            return _date.fromisoformat(value.strip())
+        except ValueError:
+            return None
+    return None
+
+
 def _resolve_season_context(payload: dict) -> dict:
     """Trusted farm geography/local date over arbitrary unverified user text.
 
@@ -63,12 +74,20 @@ def _resolve_season_context(payload: dict) -> dict:
       1. Trusted, application-configured farm location (config/farm_locations.json):
          a trusted per-farm timezone drives the LOCAL month; a trusted per-farm
          region drives the farm region. This is preferred over any request-declared
-         text.
-      2. Otherwise, the request-declared month/region is used but honestly labelled
-         as "caller_declared_unverified" (never silently treated as trusted).
+         text. A caller-supplied future planting date is honoured as an explicit,
+         documented fact and its LOCAL calendar month drives the season check; it
+         is never treated as an observed/trusted fact of its own.
+      2. Otherwise, the request-declared month/region/planting_date is used but
+         honestly labelled as "caller_declared_unverified" (never silently treated
+         as trusted).
     Returns {"month": int|None, "farm_region": str|None, "month_source": str|None,
-             "farm_region_source": str|None, "farm_region_trusted": bool}.
+             "farm_region_source": str|None, "farm_region_trusted": bool,
+             "planting_date": str|None, "planting_intent": str|None,
+             "planting_date_source": str|None, "planting_month": int|None,
+             "planting_month_source": str|None}.
     """
+    from datetime import date as _date
+    from datetime import datetime as _dt
     now_utc = datetime.now(timezone.utc)
     farm = str(payload.get("farm") or payload.get("farm_name") or "").strip().lower() or None
     trusted = None
@@ -78,27 +97,63 @@ def _resolve_season_context(payload: dict) -> dict:
         except Exception:
             trusted = None
 
+    trusted_tz = (trusted or {}).get("timezone") if isinstance(trusted, dict) else None
+    trusted_region = (trusted or {}).get("region") if isinstance(trusted, dict) else None
+
+    # --- planting date / intent (distinguish future planting from current) ---
+    planting_date_raw = payload.get("planting_date")
+    planting_date = _parse_planting_date(planting_date_raw)
+    planting_date_source = None
+    planting_date_valid = False
+    if planting_date is not None:
+        planting_date_valid = True
+        planting_date_source = ("trusted_farm_timezone_planting_date"
+                               if (trusted and trusted_tz) else "caller_declared_unverified")
+    if planting_date is not None:
+        # Planting date is a LOCAL calendar date on the farm (a calendar month,
+        # not a UTC instant). A trusted farm timezone confirms the intent; the
+        # month itself is the calendar month of the given date.
+        planting_month = int(planting_date.month)
+        planting_month_source = "planting_date"
+        if planting_date > now_utc.date():
+            intent = "future_planting"
+        elif planting_date < now_utc.date():
+            intent = "past_planting"
+        else:
+            intent = "current_planting"
+    else:
+        planting_month = None
+        planting_month_source = None
+        intent = None
+
+    # Explicit intent override (e.g. perennial establishment). Never invent one.
+    caller_intent = payload.get("planting_intent")
+    if isinstance(caller_intent, str) and caller_intent.strip():
+        intent = caller_intent.strip().lower()
+
+    # --- effective month: planting date (explicit) > trusted local current > caller ---
     month_source = None
     month = None
-    trusted_tz = (trusted or {}).get("timezone") if isinstance(trusted, dict) else None
-    if trusted and trusted_tz:
-        try:
-            from zoneinfo import ZoneInfo
-            month = now_utc.astimezone(ZoneInfo(trusted_tz)).month
-            month_source = "trusted_farm_timezone"
-        except Exception:
-            month = None
-            month_source = None
-
-    if month is None:
-        caller_month = payload.get("month")
-        if isinstance(caller_month, int) and 1 <= caller_month <= 12:
-            month = caller_month
-            month_source = "caller_declared_unverified"
+    if planting_date_valid:
+        month = planting_month
+        month_source = planting_month_source  # "planting_date"
+    else:
+        if trusted and trusted_tz:
+            try:
+                from zoneinfo import ZoneInfo
+                month = now_utc.astimezone(ZoneInfo(trusted_tz)).month
+                month_source = "trusted_farm_timezone"
+            except Exception:
+                month = None
+                month_source = None
+        if month is None:
+            caller_month = payload.get("month")
+            if isinstance(caller_month, int) and 1 <= caller_month <= 12:
+                month = caller_month
+                month_source = "caller_declared_unverified"
 
     farm_region = None
     farm_region_source = None
-    trusted_region = (trusted or {}).get("region") if isinstance(trusted, dict) else None
     if trusted and trusted_region:
         farm_region = str(trusted_region).strip().lower() or None
         farm_region_source = "trusted_farm_config"
@@ -114,6 +169,11 @@ def _resolve_season_context(payload: dict) -> dict:
         "month_source": month_source,
         "farm_region_source": farm_region_source,
         "farm_region_trusted": bool(trusted and trusted_region),
+        "planting_date": planting_date_raw if planting_date_valid else None,
+        "planting_intent": intent,
+        "planting_date_source": planting_date_source if planting_date_valid else None,
+        "planting_month": planting_month,
+        "planting_month_source": planting_month_source,
     }
 
 
@@ -148,7 +208,9 @@ def _service_season_region_block(profile_data: dict, environment: str, target_cr
                "farm_region": season_context.get("farm_region"),
                "month_source": season_context.get("month_source"),
                "farm_region_source": season_context.get("farm_region_source"),
-               "farm_region_trusted": season_context.get("farm_region_trusted")}
+               "farm_region_trusted": season_context.get("farm_region_trusted"),
+               "planting_date": season_context.get("planting_date"),
+               "planting_intent": season_context.get("planting_intent")}
         sr = _engine_season_region_block(meta, ctx)
         per_crop[crop_id] = {"season": sr.get("season"), "region": sr.get("region")}
         for advisory in sr.get("advisories", []):
@@ -160,6 +222,11 @@ def _service_season_region_block(profile_data: dict, environment: str, target_cr
             "month_source": season_context.get("month_source"),
             "farm_region_source": season_context.get("farm_region_source"),
             "farm_region_trusted": season_context.get("farm_region_trusted"),
+            "planting_date": season_context.get("planting_date"),
+            "planting_intent": season_context.get("planting_intent"),
+            "planting_date_source": season_context.get("planting_date_source"),
+            "planting_month": season_context.get("planting_month"),
+            "planting_month_source": season_context.get("planting_month_source"),
             "per_crop": per_crop, "advisories": advisories}
 
 
@@ -273,7 +340,10 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                                      "farm_region": season_context.get("farm_region"),
                                      "month_source": season_context.get("month_source"),
                                      "farm_region_source": season_context.get("farm_region_source"),
-                                     "farm_region_trusted": season_context.get("farm_region_trusted")})
+                                     "farm_region_trusted": season_context.get("farm_region_trusted"),
+                                     "planting_date": season_context.get("planting_date"),
+                                     "planting_intent": season_context.get("planting_intent"),
+                                     "planting_date_source": season_context.get("planting_date_source")})
     # --- required vs optional completeness semantics (never force partial) ---
     rule1_missing = soil_result.get("missing") or []
     missing_required = [f for f in _REQUIRED_CORE_FIELDS if f in rule1_missing]

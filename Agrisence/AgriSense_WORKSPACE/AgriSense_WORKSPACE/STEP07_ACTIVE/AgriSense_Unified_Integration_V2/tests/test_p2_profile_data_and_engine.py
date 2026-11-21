@@ -19,10 +19,10 @@ FRESH_TS = NOW.isoformat()
 
 DEFAULT_SOIL = {
     "readings": {
-        "ph": {"value": 6.2, "unit": "pH"},
-        "ec": {"value": 2100, "unit": "µS/cm"},
-        "soil_moisture": {"value": 42.0, "unit": "%VWC"},
-        "soil_temperature": {"value": 19.0, "unit": "°C"},
+        "ph": {"value": 6.2, "unit": "pH", "method": "soil_water_1:2"},
+        "ec": {"value": 2100, "unit": "µS/cm", "method": "saturated_paste"},
+        "soil_moisture": {"value": 42.0, "unit": "%VWC", "method": "gravimetric"},
+        "soil_temperature": {"value": 19.0, "unit": "°C", "method": "thermistor"},
     },
     "soil_context": {"growing_medium": "mineral_soil"},
     "completeness": "complete",
@@ -68,21 +68,22 @@ def test_ec_criterion_carries_yield_loss_onset_semantics():
 # ---------------------------------------------------------------------------
 
 def test_weather_criterion_score_is_piecewise_linear_between_anchors():
-    # Tomato open_field optimal=[20,28], stress_min=10, stress_max=35.
+    # Tomato open_field optimal=[18,25] (source-matched to Map My Crop; P1-A),
+    # stress_min=10, stress_max=35.
     # value 25 -> inside optimal band -> 1.0
     r = _evaluate(_fresh_weather(25.0))
     c = r["ranked_crops"][0]["criteria"]["weather_temperature"]
     assert c["status"] == "suitable_per_available"
     assert c["criterion_score"] == 1.0
     assert c["score_basis"] == "piecewise_linear_declared_band"
-    assert c["score_anchors"]["opt_lo"] == 20.0
-    assert c["score_anchors"]["opt_hi"] == 28.0
+    assert c["score_anchors"]["opt_lo"] == 18.0
+    assert c["score_anchors"]["opt_hi"] == 25.0
 
-    # value 15 -> below optimal, interpolated between stress_min (10) and opt_lo (20)
+    # value 15 -> below optimal, interpolated between stress_min (10) and opt_lo (18)
     r = _evaluate(_fresh_weather(15.0))
     c = r["ranked_crops"][0]["criteria"]["weather_temperature"]
     assert c["status"] == "needs_adjustment"
-    assert c["criterion_score"] == 0.5  # (15-10)/(20-10)
+    assert c["criterion_score"] == 0.625  # (15-10)/(18-10)
 
     # value 5 -> below stress_min -> 0.0
     r = _evaluate(_fresh_weather(5.0))
@@ -96,7 +97,7 @@ def test_weather_criterion_score_is_piecewise_linear_between_anchors():
 
 
 def test_weather_criterion_score_participates_in_weighted_index():
-    # 25°C (inside band) vs 15°C (interpolated 0.5) -> final_index clearly lower.
+    # 25°C (inside band) vs 15°C (interpolated 0.625) -> final_index clearly lower.
     good = _evaluate(_fresh_weather(25.0))["ranked_crops"][0]
     low = _evaluate(_fresh_weather(15.0))["ranked_crops"][0]
     assert low["final_index"] < good["final_index"]
@@ -153,7 +154,7 @@ def test_salinity_tds_redundant_when_ec_present():
     soil = {
         "readings": {
             "ph": {"value": 6.2, "unit": "pH"},
-            "ec": {"value": 2100, "unit": "µS/cm"},
+            "ec": {"value": 2100, "unit": "µS/cm", "method": "saturated_paste"},
             "salinity": {"value": 500, "unit": "sensor_unit"},
             "tds": {"value": 400, "unit": "sensor_unit"},
             "soil_moisture": {"value": 42.0, "unit": "%VWC"},

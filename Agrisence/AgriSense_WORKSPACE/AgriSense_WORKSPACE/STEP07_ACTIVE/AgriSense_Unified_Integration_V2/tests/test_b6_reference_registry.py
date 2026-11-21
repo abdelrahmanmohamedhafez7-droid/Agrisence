@@ -141,3 +141,29 @@ def test_reference_ids_used_by_profile_exist_in_registry():
         assert rid in reg, f"reference_ids entry {rid!r} missing from reference_registry"
     # The registry must not contain orphan entries that no profile uses.
     # (Orphans are allowed for greenhouse/archive, but this is a sanity check.)
+
+
+def test_profile_pH_band_never_exceeds_cited_source_range():
+    """P1-A: a profile may be more conservative than its cited source but must
+    never claim a pH band wider than the source it cites. Date palm and
+    watermelon were the two cases where the profile overstated the registry
+    (date_palm 8-11 -> 8-10; watermelon 6.0-6.8 -> 6.0-6.6)."""
+    import re
+    profile = json.loads(REG.read_text(encoding="utf-8"))
+    reg = profile["reference_registry"]
+    for cid, crop in profile["crops"].items():
+        env = (crop.get("environments") or {}).get("open_field") or {}
+        ph = (env.get("measurements") or {}).get("ph") or {}
+        pmin, pmax = ph.get("min"), ph.get("max")
+        if pmin is None or pmax is None:
+            continue
+        for rid in (ph.get("reference_ids") or []):
+            ref = reg.get(rid)
+            if not ref:
+                continue
+            desc = ref.get("description", "")
+            for lo_s, hi_s in re.findall(r"pH\s*([0-9.]+)\s*[-–]\s*([0-9.]+)", desc, re.I):
+                los, his = float(lo_s.rstrip(".")), float(hi_s.rstrip("."))
+                assert pmin >= los - 0.05 and pmax <= his + 0.05, (
+                    f"{cid} pH band {pmin}-{pmax} exceeds cited source {rid!r} "
+                    f"claimed range {los}-{his} (advisory, never overstated)")

@@ -738,6 +738,91 @@ def _unit_ok(unit: Any) -> bool:
     return unit.strip() in TEMPERATURE_UNITS
 
 
+def _optional_field_value(payload, *keys, validator=None):
+    """Return the first present, valid numeric optional field (from any key).
+
+    Unsupported/invalid values are honestly dropped (never relabeled).
+    """
+    for key in keys:
+        raw = payload.get(key)
+        number = _number(raw)
+        if number is None:
+            continue
+        if validator is not None and not validator(number):
+            continue
+        return number
+    return None
+
+
+def _optional_weather_fields(payload: dict) -> dict:
+    """Carry optional weather sub-fields through with honest validation.
+
+    - relative_humidity_pct: 0..100, unit must be % or absent-documented.
+    - precipitation_mm: 0..500 mm (single-unit-decimal documented as mm).
+    - wind_speed_kmh: any unit explicit in payload is validated/converted to km/h;
+      ambiguous/unsupported units are honestly omitted (never relabeled km/h).
+    - hourly_forecast: list of entries; each entry carries only documented,
+      unit-validated fields (temperature_2m as °C when unit declared °C or
+      absent, wind_speed_10m via _wind_speed_kmh, precipitation, RH); entries
+      with no usable fields are dropped.
+    All optional fields are simply absent when not present or unusable.
+    """
+    out: dict = {}
+    rh = _optional_field_value(payload, "relative_humidity_pct", "relative_humidity_2m",
+                              "humidity", validator=lambda n: 0.0 <= n <= 100.0)
+    if rh is not None:
+        out["relative_humidity_pct"] = round(rh, 1)
+    precip = _optional_field_value(payload, "precipitation_mm", "precipitation",
+                                    "precipitation_amount", validator=lambda n: 0.0 <= n <= 500.0)
+    if precip is not None:
+        out["precipitation_mm"] = round(precip, 2)
+    # Wind: explicit unit respected; ambiguous/unsupported units are dropped,
+    # never assumed km/h.
+    wind = payload.get("wind_speed_kmh") if isinstance(payload.get("wind_speed_kmh"), (int, float)) else None
+    if wind is not None:
+        out["wind_speed_kmh"] = round(float(wind), 1)
+    else:
+        wind_raw = payload.get("wind_speed") or payload.get("wind_speed_10m")
+        wind_unit = payload.get("wind_unit") or payload.get("wind_speed_unit")
+        number = _number(wind_raw)
+        if number is not None:
+            kmh, wind_source = _wind_speed_kmh(number, wind_unit)
+            if kmh is not None:
+                out["wind_speed_kmh"] = round(kmh, 1)
+                if wind_source == "converted_from_ms":
+                    out["wind_speed_note"] = "converted from m/s (x3.6)"
+    hourly = payload.get("hourly_forecast")
+    if isinstance(hourly, list) and hourly:
+        entries = []
+        for raw_entry in hourly:
+            if not isinstance(raw_entry, dict):
+                continue
+            entry: dict = {}
+            raw_time = raw_entry.get("time")
+            if isinstance(raw_time, (str, datetime)):
+                parsed = _parse_ts(raw_time) if isinstance(raw_time, str) else raw_time
+                if parsed is not None:
+                    entry["time"] = parsed.isoformat()
+            t_n = _number(raw_entry.get("temperature_2m"))
+            if t_n is not None and MIN_TEMPERATURE_C <= t_n <= MAX_TEMPERATURE_C:
+                entry["temperature_2m"] = round(t_n, 2)
+            rp_n = _number(raw_entry.get("precipitation_mm") or raw_entry.get("precipitation"))
+            if rp_n is not None and 0.0 <= rp_n <= 500.0:
+                entry["precipitation_mm"] = round(rp_n, 2)
+            rh_n = _number(raw_entry.get("relative_humidity_pct") or raw_entry.get("relative_humidity_2m"))
+            if rh_n is not None and 0.0 <= rh_n <= 100.0:
+                entry["relative_humidity_pct"] = round(rh_n, 1)
+            wind_n = _number(raw_entry.get("wind_speed_kmh"))
+            if wind_n is not None and 0.0 <= wind_n <= 200.0:
+                entry["wind_speed_kmh"] = round(wind_n, 2)
+            if entry:
+                entries.append(entry)
+        if entries:
+            out["hourly_forecast"] = entries
+            out["forecast_horizon_hours"] = len(entries)
+    return out
+
+
 def normalize_injected_weather(payload: dict, *, now: Any = None,
                               max_age_s: float = DEFAULT_FRESHNESS_SECONDS) -> dict:
     """Normalize an explicitly injected weather object.
@@ -746,6 +831,13 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
     client). Injected readings without a timestamp are NOT reported as fresh
     measurements — they are reported as unverified. Unparseable or future
     timestamps are never silently substituted with 'now'.
+
+    Optional sub-fields (relative humidity, precipitation, wind speed, hourly
+    forecast) are carried through with honest validation: a field absent from
+    the payload is simply absent — never fabricated. A field present but
+    unusable/invalid is honestly omitted (never relabeled) or reported as
+    invalid. Optional units declared in the payload are respected; an ambiguous
+    unit is honestly rejected rather than assumed.
     """
     now_dt = _aware_now(now)
     if not isinstance(payload, dict):
@@ -786,9 +878,11 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
     if raw_ts is not None and not isinstance(raw_ts, (str, datetime)):
         return {"status": "invalid", "reason": "timestamp must be an ISO-8601 string or datetime",
                 "unit_verified": unit_verified, "unit_source": unit_source}
+    optional_out = _optional_weather_fields(payload)
     unverified = {
         "unit_verified": unit_verified,
         "unit_source": unit_source,
+        **optional_out,
     }
     if raw_ts is None:
         # No provenance supplied: honestly "unverified" — never a scored fresh measurement.
@@ -848,6 +942,7 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
         "freshness_s": age,
         "content_in_request": True,
         "reason": None,
+        **optional_out,
         **unverified,
     }
 

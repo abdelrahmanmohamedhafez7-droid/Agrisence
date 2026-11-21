@@ -61,9 +61,10 @@ def test_greenhouse_provider_weather_is_advisory_never_scored():
     rule2 = result["results"]["rule2"]
     assert rule2.get("weather_scored") is False
     crop = rule2["ranked_crops"][0]
-    # Outdoor weather sub-fields are advisory, never scored.
-    assert crop["field_provenance"]["air_temperature_c"]["applicability"] == "contextual_modifier"
-    assert crop["field_provenance"]["weather"]["applicability"] in ("contextual_modifier", "optional_missing")
+    # Outdoor weather sub-fields are informational-only, never scored and never
+    # decision modifiers (greenhouse indoor readings remain authoritative).
+    assert crop["field_provenance"]["air_temperature_c"]["applicability"] == "informational_only"
+    assert crop["field_provenance"]["weather"]["applicability"] in ("informational_only", "optional_missing")
     # Greenhouse internal criteria still scored.
     assert any(v.get("status") == "suitable_per_available" for v in crop["criteria"].values())
 
@@ -133,7 +134,10 @@ def test_unsupported_region_excluded_from_recommendations():
     assert "garlic" not in recs
 
 
-def test_perennial_out_of_season_remains_feasible_with_advisory():
+def test_perennial_out_of_season_is_not_feasible_for_establishment():
+    """P0-C: a perennial must never be treated as suitable outside its planting
+    window just because it is botanically a perennial. In a plant/establishment
+    journey the declared window is a hard advisory gate for BOTH lifecycles."""
     result = evaluate_preplanting({
         "environment": "open_field",
         "soil": SOIL_PAYLOAD,
@@ -142,12 +146,57 @@ def test_perennial_out_of_season_remains_feasible_with_advisory():
         "growing_medium": "mineral_soil",
         "month": 6,
         "farm_region": "nile_delta",
-        "target_crop": "strawberry",  # perennial
+        "target_crop": "strawberry",  # perennial, preferred [1,2,10,11,12]
     })
     crop = result["results"]["rule2"]["ranked_crops"][0]
-    # Perennial out-of-season is feasible, with honest advisory, not excluded.
+    elig = crop["season_region_eligibility"]
+    assert elig["lifecycle"] == "perennial"
+    assert elig["action"] == "establishment"
+    assert elig["feasible"] is False
+    assert elig["recommendation_feasibility"] == "not_recommended_season"
+    recs = [r["crop_id"] for r in result["actual_crop_recommendations"]]
+    assert "strawberry" not in recs
+
+
+def test_perennial_future_establishment_window_respected():
+    """A future planting date in a perennial's preferred month is feasible;
+    outside it is not. The season check uses the planting month, not now."""
+    result = evaluate_preplanting({
+        "environment": "open_field",
+        "soil": SOIL_PAYLOAD,
+        "weather_source": "fixture",
+        "weather_region": "giza",
+        "growing_medium": "mineral_soil",
+        "planting_date": "2026-11-15",  # November: inside strawberry [1,2,10,11,12]
+        "planting_intent": "future_planting",
+        "farm_region": "nile_delta",
+        "target_crop": "strawberry",
+    })
+    crop = result["results"]["rule2"]["ranked_crops"][0]
     assert crop["season_region_eligibility"]["feasible"] is True
-    assert crop["season_region_eligibility"]["recommendation_feasibility"] == "feasible"
+    elig = crop["season_region_eligibility"]
+    assert elig["sources"]["planting_date"] == "2026-11-15"
+    assert elig["sources"]["planting_intent"] == "future_planting"
+    assert crop["season_region"]["season_month"] == 11
+
+
+def test_future_planting_date_drives_season_check():
+    """The planting month, not the current month, drives the season gate."""
+    result = evaluate_preplanting({
+        "environment": "open_field",
+        "soil": SOIL_PAYLOAD,
+        "weather_source": "fixture",
+        "weather_region": "giza",
+        "growing_medium": "mineral_soil",
+        "planting_date": "2026-11-20",  # November, garlic preferred [10,11,12]
+        "planting_intent": "future_planting",
+        "farm_region": "nile_delta",
+        "target_crop": "garlic",
+    })
+    rule2 = result["results"]["rule2"]
+    crop = rule2["ranked_crops"][0]
+    assert crop["season_region_eligibility"]["feasible"] is True
+    assert crop["season_region"]["season_month"] == 11
 
 
 def test_season_region_provenance_is_exposed():
@@ -166,3 +215,62 @@ def test_season_region_provenance_is_exposed():
     assert elig["sources"]["month_source"] == "caller_declared_unverified"
     assert elig["sources"]["farm_region_source"] == "caller_declared_unverified"
     assert elig["sources"]["farm_region_trusted"] is False
+
+
+# --- honest weather classification: informational_only vs contextual_modifier ---
+
+def _with_humidity(weather_extra):
+    payload = _fresh_weather_payload(25.0)
+    payload.update(weather_extra)
+    return payload
+
+
+def test_open_field_humidity_is_informational_only_never_a_decision_modifier():
+    """RH drives no downstream decision (no profile/exposure threshold uses it),
+    so it must be informational_only — never presented as a modifier."""
+    result = evaluate_preplanting({
+        "environment": "open_field",
+        "soil": SOIL_PAYLOAD,
+        "weather_source": "fixture",
+        "weather_region": "giza",
+        "growing_medium": "mineral_soil",
+        "target_crop": "tomato",
+        "weather": _with_humidity({"relative_humidity_pct": 81.0, "wind_speed_kmh": 20.0,
+                                    "precipitation_mm": 5.0}),
+    })
+    crop = result["results"]["rule2"]["ranked_crops"][0]
+    prov = crop["field_provenance"]
+    assert prov["relative_humidity_pct"]["applicability"] == "informational_only"
+    # Wind/precipitation feed the exposure screen -> contextual_modifier (open-field).
+    assert prov["wind_speed_kmh"]["applicability"] == "contextual_modifier"
+    assert prov["precipitation_mm"]["applicability"] == "contextual_modifier"
+    assert prov["weather_exposure"]["applicability"] == "contextual_modifier"
+
+
+def test_greenhouse_all_outdoor_weather_is_informational_only():
+    """Greenhouse outdoor weather cannot be quantitatively related to feasibility
+    without structural/ventilation/heating configuration (never available in this
+    prototype), so every outdoor field is informational_only."""
+    result = evaluate_preplanting({
+        "environment": "greenhouse",
+        "soil": SOIL_PAYLOAD,
+        "weather_source": "fixture",
+        "weather_region": "giza",
+        "growing_medium": "mineral_soil",
+        "greenhouse_observations": {"air_temperature": 27, "air_humidity": 70, "co2_ppm": 800,
+                                    "dli_mol": 18, "stage": "vegetative", "period": "day"},
+        "target_crop": "tomato",
+        "weather": _with_humidity({"relative_humidity_pct": 81.0, "wind_speed_kmh": 20.0,
+                                    "precipitation_mm": 5.0,
+                                    "hourly_forecast": [{"time": "2026-11-21T10:00:00+00:00",
+                                                          "temperature_2m": 26.0,
+                                                          "precipitation_mm": 1.0,
+                                                          "wind_speed_kmh": 15.0}]}),
+    })
+    crop = result["results"]["rule2"]["ranked_crops"][0]
+    prov = crop["field_provenance"]
+    for field in ("weather", "air_temperature_c", "relative_humidity_pct", "precipitation_mm",
+                  "wind_speed_kmh", "hourly_forecast", "forecast_exposure", "weather_exposure"):
+        assert prov[field]["applicability"] == "informational_only", field
+    # Indoor criteria remain authoritative and scored.
+    assert crop["criteria"]["air_temperature"]["status"] == "suitable_per_available"

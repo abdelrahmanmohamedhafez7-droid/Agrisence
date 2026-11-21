@@ -96,6 +96,82 @@ def _band_criterion_score(status, value, metric):
 # as a `critical` flag so the caller can cap the final index honestly instead
 # of presenting a severe deviation as a high-suitability score.
 
+# ---------------------------------------------------------------------------
+# P0-A — documented generic anchor policy
+# ---------------------------------------------------------------------------
+# Where a profile declares only a band, the engine may derive DEMONSTRABLE
+# engineering/assumption anchors from the declared band edges. Derivation rules
+# are documented here and nowhere else, and every result is labelled with
+# anchor_provenance="engineering_assumption" — these are NOT crop-specific
+# biological thresholds and are never presented as such. Where the profile
+# declares explicit anchors (e.g. literature-supported critical anchors), the
+# declared anchors win. No anchor is ever invented silently: the criterion
+# result carries the derived anchors and the derivation note.
+
+def _derive_generic_anchors(spec, key):
+    """Derive transparent engineering anchors for a spec that has none.
+
+    Returns (spec_copy, note). The copy is never mutated in place.
+    Derivation margins are documented generic rules, not biology:
+      range (pH, soil_moisture, soil_temperature): >= 0 margin band-edge = ±8 for temp.
+      greenhouse air (flat range spec): ±5 °C for air temp, ±15 for RH.
+      co2_ppm: min-100 / max+500 (engineering assumption).
+      dli_mol: min-5 / max+15 (engineering assumption).
+      maximum_threshold (EC): critical_max = max(4.0 FAO saline threshold, 2x declared max).
+      minimum_threshold: critical_min = min - max(4.0, 2x declared min)... see code.
+    """
+    if not isinstance(spec, dict):
+        return spec, None
+    out = dict(spec)
+    interp = out.get("interpretation", "range") or "range"
+    lo = out.get("min"); hi = out.get("max")
+    lo_f = float(lo) if isinstance(lo, (int, float)) else None
+    hi_f = float(hi) if isinstance(hi, (int, float)) else None
+    note_parts = []
+    if interp == "maximum_threshold":
+        if isinstance(hi_f, float) and not (isinstance(out.get("critical_max"), (int, float)) and float(out["critical_max"]) > hi_f):
+            crit = max(4.0, round(2.0 * hi_f, 2))
+            out["critical_max"] = crit
+            note_parts.append(f"critical_max={crit} (max(4.0 FAO saline threshold, 2x declared max {hi_f}); engineering assumption)")
+    elif interp == "minimum_threshold":
+        if isinstance(lo_f, float) and not (isinstance(out.get("critical_min"), (int, float)) and float(out["critical_min"]) < lo_f):
+            crit = max(0.0, round(lo_f - max(1.0, lo_f * 0.5), 2))
+            out["critical_min"] = crit
+            note_parts.append(f"critical_min={crit} (generic derivation; engineering assumption)")
+    else:
+        has = isinstance(out.get("stress_min"), (int, float)) and isinstance(out.get("stress_max"), (int, float))
+        if not has:
+            if key == "ph":
+                out["stress_min"] = round((lo_f if lo_f is not None else 0.0) - 1.0, 2)
+                out["stress_max"] = round((hi_f if hi_f is not None else 0.0) + 1.0, 2)
+                note_parts.append("stress anchors = band ±1.0 pH (engineering assumption; literature bands are declared in the profile)")
+            elif key == "soil_moisture":
+                out["stress_min"] = round((lo_f if lo_f is not None else 0.0) - 15.0, 1)
+                out["stress_max"] = round((hi_f if hi_f is not None else 0.0) + 15.0, 1)
+                note_parts.append("stress anchors = band ±15% VWC (engineering assumption)")
+            elif key in ("soil_temperature", "air_temperature"):
+                margin = 8.0 if key == "soil_temperature" else 5.0
+                out["stress_min"] = round((lo_f if lo_f is not None else 0.0) - margin, 1)
+                out["stress_max"] = round((hi_f if hi_f is not None else 0.0) + margin, 1)
+                note_parts.append(f"stress anchors = band ±{margin}°C (engineering assumption)")
+            elif key == "air_humidity":
+                out["stress_min"] = round((lo_f if lo_f is not None else 0.0) - 15.0, 1)
+                out["stress_max"] = round((hi_f if hi_f is not None else 0.0) + 15.0, 1)
+                note_parts.append("stress anchors = band ±15 RH points (engineering assumption)")
+            elif key == "co2_ppm":
+                out["stress_min"] = round((lo_f if lo_f is not None else 0.0) - 100.0, 1)
+                out["stress_max"] = round((hi_f if hi_f is not None else 0.0) + 500.0, 1)
+                note_parts.append("stress anchors = band -100/+500 ppm (engineering assumption)")
+            elif key == "dli_mol":
+                out["stress_min"] = round(max(0.0, (lo_f if lo_f is not None else 0.0) - 5.0), 1)
+                out["stress_max"] = round((hi_f if hi_f is not None else 0.0) + 15.0, 1)
+                note_parts.append("stress anchors = band -5/+15 mol/m² (engineering assumption)")
+    if note_parts:
+        out["_derived_anchor_note"] = "; ".join(note_parts)
+        out["anchor_provenance"] = "engineering_assumption_derived"
+    return out, (out.get("_derived_anchor_note"))
+
+
 def _dynamic_criterion_score(value, spec, key, *, status=None):
     """Compute the criterion score, score basis and flags for one criterion.
 
@@ -108,7 +184,15 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
     if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
         return None, None, {"limitation": "non-numeric value; not scored"}
     v = float(value)
+    spec, derived_note = _derive_generic_anchors(spec, key)
     interpretation = spec.get("interpretation", "range") or "range"
+    engineering_limitation = None
+    if spec.get("anchor_provenance") == "engineering_assumption_derived":
+        engineering_limitation = (
+            "Stress/critical anchors are generic engineering assumptions derived from the declared "
+            f"band ({derived_note}); not crop-specific biological thresholds. Sensitivity should be "
+            "checked against local field validation before any agronomic use."
+        )
 
     if interpretation == "maximum_threshold":
         hi = spec.get("max")
@@ -122,9 +206,11 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
             cm = float(critical_max)
             if v >= cm:
                 return 0.0, "critical_stress_anchor", {"critical": True,
-                                                      "score_anchors": {"max": float(hi), "critical_max": cm}}
+                                                      "score_anchors": {"max": float(hi), "critical_max": cm},
+                                                      "anchor_provenance": spec.get("anchor_provenance"),
+                                                      "limitation": engineering_limitation}
             score = max(0.0, 1.0 - (v - float(hi)) / (cm - float(hi)))
-            return round(score, 4), "threshold_piecewise_declared", {"score_anchors": {"max": float(hi), "critical_max": cm}}
+            return round(score, 4), "threshold_piecewise_declared", {"score_anchors": {"max": float(hi), "critical_max": cm}, "anchor_provenance": spec.get("anchor_provenance"), "limitation": engineering_limitation}
         return 0.5, "binary_band_map_no_critical_anchor", {
             "limitation": "Above declared threshold; no declared critical anchor — deviation scoring is NOT invented.",
             "score_anchors": {"max": float(hi)}}
@@ -140,9 +226,11 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
             cm = float(critical_min)
             if v <= cm:
                 return 0.0, "critical_stress_anchor", {"critical": True,
-                                                      "score_anchors": {"min": float(lo), "critical_min": cm}}
+                                                      "score_anchors": {"min": float(lo), "critical_min": cm},
+                                                      "anchor_provenance": spec.get("anchor_provenance"),
+                                                      "limitation": engineering_limitation}
             score = max(0.0, 1.0 - (float(lo) - v) / (float(lo) - cm))
-            return round(score, 4), "threshold_piecewise_declared", {"score_anchors": {"min": float(lo), "critical_min": cm}}
+            return round(score, 4), "threshold_piecewise_declared", {"score_anchors": {"min": float(lo), "critical_min": cm}, "anchor_provenance": spec.get("anchor_provenance"), "limitation": engineering_limitation}
         return 0.5, "binary_band_map_no_critical_anchor", {
             "limitation": "Below declared minimum; no declared critical anchor — deviation scoring is NOT invented.",
             "score_anchors": {"min": float(lo)}}
@@ -176,6 +264,12 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
         extra: dict = {}
         if good_anchors:
             extra["score_anchors"] = {"min": lo_f, "max": hi_f, "good_min": float(good_min), "good_max": float(good_max)}
+        elif spec.get("stress_min") is not None or spec.get("stress_max") is not None:
+            extra["score_anchors"] = {"min": lo_f, "max": hi_f,
+                                     "stress_min": spec.get("stress_min"), "stress_max": spec.get("stress_max")}
+        if spec.get("anchor_provenance") == "engineering_assumption_derived":
+            extra["anchor_provenance"] = "engineering_assumption_derived"
+            extra["limitation"] = engineering_limitation
         return 1.0, basis, extra
     # Outside the declared range. Continuous decay only toward declared anchors.
     if v < lo_f:
@@ -183,10 +277,14 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
             sm = float(stress_min)
             if v <= sm:
                 return 0.0, "below_stress_anchor_critical", {"critical": True,
-                                                          "score_anchors": {"min": lo_f, "stress_min": sm}}
+                                                          "score_anchors": {"min": lo_f, "stress_min": sm},
+                                                          "anchor_provenance": spec.get("anchor_provenance"),
+                                                          "limitation": engineering_limitation}
             if lo_f > sm:
                 score = round((v - sm) / (lo_f - sm), 4)
-                return score, "piecewise_linear_declared_band", {"score_anchors": {"min": lo_f, "stress_min": sm}}
+                return score, "piecewise_linear_declared_band", {"score_anchors": {"min": lo_f, "stress_min": sm},
+                                                                "anchor_provenance": spec.get("anchor_provenance"),
+                                                                "limitation": engineering_limitation}
         return 0.5, "binary_band_map_no_stress_anchors", {
             "limitation": "Below declared minimum; no declared stress anchor — deviation scoring is NOT invented.",
             "score_anchors": {"min": lo_f, "max": hi_f}}
@@ -195,10 +293,14 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
         sx = float(stress_max)
         if v >= sx:
             return 0.0, "above_stress_anchor_critical", {"critical": True,
-                                                       "score_anchors": {"min": lo_f, "max": hi_f, "stress_max": sx}}
+                                                       "score_anchors": {"min": lo_f, "max": hi_f, "stress_max": sx},
+                                                       "anchor_provenance": spec.get("anchor_provenance"),
+                                                       "limitation": engineering_limitation}
         if sx > hi_f:
             score = round((sx - v) / (sx - hi_f), 4)
-            return score, "piecewise_linear_declared_band", {"score_anchors": {"min": lo_f, "max": hi_f, "stress_max": sx}}
+            return score, "piecewise_linear_declared_band", {"score_anchors": {"min": lo_f, "max": hi_f, "stress_max": sx},
+                                                            "anchor_provenance": spec.get("anchor_provenance"),
+                                                            "limitation": engineering_limitation}
     return 0.5, "binary_band_map_no_stress_anchors", {
         "limitation": "Above declared maximum; no declared stress anchor — deviation scoring is NOT invented.",
         "score_anchors": {"min": lo_f, "max": hi_f}}
@@ -207,7 +309,13 @@ def _dynamic_criterion_score(value, spec, key, *, status=None):
 def _classify_field(field, *, presence, applicability, reason, provenance=None):
     """One classified field record. `applicability` is one of:
     scored | contextual_modifier | optional_missing | required_missing |
-    invalid_or_stale | redundant_correlated | not_applicable | research_unsupported
+    invalid_or_stale | redundant_correlated | not_applicable | research_unsupported |
+    informational_only
+
+    informational_only = the field is received and reported honestly, but it is
+    NOT connected to any downstream decision (e.g. greenhouse outdoor weather,
+    advisory-only forecast detail). It must never be presented as a decision
+    modifier.
     """
     return {
         "field": field,
@@ -298,6 +406,42 @@ def _soil_reading(reading: Any) -> tuple[float | None, str | None, str | None, s
     return _number(reading), None, None, None
 
 
+# P0-D — EC/nutrient method-compatibility contract.
+# EC values are only comparable to the profile's yield-loss-onset thresholds
+# (ECe-type) when measured with a verified-comparable method. Unknown,
+# device-reported or undocumented methods are never silently treated as
+# comparable ECe. Provisional non-comparable methods are reported honestly as
+# screening-only and are excluded from the authoritative evaluated subset.
+EC_METHOD_COMPATIBILITY = {
+    "saturated_paste": "verified_comparable",        # FAO saturated-paste ECe (comparable to profile ECe thresholds)
+    "soil_water_1:2": "provisional_non_comparable",  # dilution-extract EC, not ECe-comparable
+    "soil_water_1:1": "provisional_non_comparable",
+    "substrate_pour_through": "provisional_non_comparable",  # substrate leachate EC, not ECe-comparable
+}
+OTHER_METHOD_COMPATIBILITY = {
+    "thermistor": "verified_comparable",
+    "device_temp": "verified_comparable",
+    "capacitance_generic": "provisional_non_comparable",
+    "capacitance_calibrated": "verified_comparable",
+    "gravimetric": "verified_comparable",
+    "tensiometer": "provisional_non_comparable",
+    "soil_water_1:2": "verified_comparable",  # pH dilution method
+    "saturated_paste": "verified_comparable",  # pH saturated extract
+    "soil_water_1:1": "verified_comparable",
+    "substrate_pour_through": "provisional_non_comparable",  # substrate pH (not ECe)
+}
+
+
+def _method_compatibility(key, method):
+    """Classify a method for the criterion. Returns
+    verified_comparable | provisional_non_comparable | not_comparable | unknown."""
+    if method is None:
+        return "unknown"
+    if key == "ec":
+        return EC_METHOD_COMPATIBILITY.get(method, "not_comparable")
+    return OTHER_METHOD_COMPATIBILITY.get(method, "not_comparable")
+
+
 def _criterion_soil(key, spec, reading, declared_method, medium):
     if not isinstance(spec, dict):
         return None
@@ -351,11 +495,41 @@ def _criterion_soil(key, spec, reading, declared_method, medium):
     if spec.get("review_status"):
         result["review_status"] = spec.get("review_status")
     result.update(detail)
+    method_compatibility = _method_compatibility(key, method)
     if method_status == "unverified_method":
+        # P0-D: unknown-method values are never silently treated as comparable.
+        # They are screened as provisional non-comparable evidence only.
         result["provisional_method"] = True
-        result["limitations"] = ["Measurement method not declared; value is provisional, not a verified agronomic measurement."]
-    if method_status == "declared":
+        result["method_compatibility"] = "provisional_non_comparable"
+        result["limitations"] = ["Measurement method not declared; value is provisional non-comparable screening evidence, never a verified agronomic measurement."]
+    elif method_status == "declared":
         result["method"] = method
+        if key == "ec":
+            result["method_compatibility"] = method_compatibility
+            if method_compatibility != "verified_comparable":
+                # P0-D: provisional non-comparable EC (e.g. substrate pour-through
+                # leachate) is screened honestly but is NEVER comparable ECe and
+                # is excluded from the authoritative evaluated subset.
+                result["provisional_method"] = True
+                result["limitations"] = [
+                    "EC method is not a verified-comparable ECe measurement "
+                    f"({method}: {method_compatibility}); screening advisory only, "
+                    "never comparable to ECe-based thresholds."]
+        else:
+            result["method_compatibility"] = method_compatibility
+            if method_compatibility != "verified_comparable":
+                result["provisional_method"] = True
+                result["limitations"] = [
+                    f"Measurement method {method} is provisional non-comparable "
+                    f"({method_compatibility}); screening-only, never a verified agronomic measurement."]
+    if key == "ec" and method_status == "declared" and method_compatibility == "not_comparable":
+        # An accepted-but-unverifiable method is not comparable: refuse to score.
+        return {"status": "insufficient_data", "reason": "measurement_method_not_comparable",
+                "accepted_methods": accepted, "provided_method": method,
+                "profile_status": spec.get("status", "unspecified"),
+                "limitations": [
+                    f"EC method {method!r} is not a verified-comparable ECe measurement; "
+                    "the value is NOT counted as comparable evidence."]}
     return result
 
 
@@ -716,11 +890,17 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
             _v["criterion_score"] = None
             _v["score_basis"] = "advisory_excluded_from_authoritative_score"
             continue
+        if _v.get("provisional_method"):
+            # P0-D: provisional non-comparable screening — never an authoritative score.
+            _v["criterion_score"] = None
+            _v["score_basis"] = "provisional_non_comparable_screening"
+            continue
         _crit_value = _v.get("value")
         _crit_value_num = float(_crit_value) if isinstance(_crit_value, (int, float)) and not isinstance(_crit_value, bool) else None
         _crit_critical = False
         _crit_limitation = None
         _crit_anchors = None
+        _crit_anchor_provenance = None
         _crit_basis = None
         if _k == "weather_temperature" and _weather_anchors is not None:
             _crit_score = _weather_piecewise_score(
@@ -741,6 +921,7 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
             _crit_anchors = _dyn_extra.get("score_anchors")
             _crit_limitation = _dyn_extra.get("limitation")
             _crit_critical = bool(_dyn_extra.get("critical"))
+            _crit_anchor_provenance = _dyn_extra.get("anchor_provenance")
             if _dyn_score is None:
                 # Dynamic scoring unavailable (e.g. no spec/band): honest binary fallback
                 # and a visible limitation rather than an invented curve.
@@ -756,6 +937,8 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
             _v["score_basis"] = _crit_basis
         if _crit_anchors:
             _v["score_anchors"] = _crit_anchors
+        if _crit_anchor_provenance:
+            _v["anchor_provenance"] = _crit_anchor_provenance
         if _crit_limitation:
             _v["scoring_limitation"] = _crit_limitation
         if _crit_critical:
@@ -774,6 +957,9 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
         k: v for k, v in applicable.items()
         if v.get("status") in SCORE_BY_STATUS
         and not (k == "weather_temperature" and weather_criterion_provisional)
+        # P0-D: provisional non-comparable measurements (undeclared method,
+        # non-comparable EC method, etc.) are screenings, never authoritative.
+        and not bool(v.get("provisional_method"))
     }
     missing = [k for k in applicable if k not in evaluated]
 
@@ -781,13 +967,39 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
     weighted_evaluated = sum(weights.get(k, 0.0) * (v.get("criterion_score") if v.get("criterion_score") is not None else SCORE_BY_STATUS.get(v.get("status"), 0.0)) for k, v in evaluated.items())
     critical_criteria = [k for k, v in evaluated.items() if v.get("critical") is True]
     raw_final_index = round(100 * weighted_evaluated / total_weight, 1) if total_weight else None
-    # Critical-stress cap (B3): a criterion beyond its declared stress anchor is a
-    # severe, transparent deviation. The raw weighted index would show a mild-looking
-    # 80+ score (e.g. one 0.0-weighted-criterion deep dip) which is misleading. Cap
-    # the displayed final index honestly so it cannot present a critical stress as a
-    # high-suitability result. The raw weighted index is preserved for audit.
+    # P0-B — weather exposure risk. Derived from the fresh/eligible weather
+    # object only; stale/unverified/missing/failed weather is never screened.
+    weather_exposure = None
+    if isinstance(weather, dict) and environment == "open_field":
+        # Only fresh, unit-verified, provenance-identifiable weather may drive
+        # the exposure screen. Provisional legacy payloads are advisory-only and
+        # must never move the ranking/index — the exposure screen is derived from
+        # them nowhere.
+        _screen_fresh = (weather.get("status") == "fresh"
+                         and weather_criterion is not None
+                         and not bool(weather_criterion.get("provisional")))
+        if _screen_fresh:
+            weather_exposure = _weather_exposure_risk(weather)
+    elif isinstance(weather, dict) and environment == "greenhouse":
+        # Greenhouse: outdoor readings are external exposure/planning/ventilation
+        # constraints only. Advisory context, never a score, never an indoor
+        # substitute, never a capacity assumption.
+        _screen_fresh = weather.get("status") == "fresh"
+        if _screen_fresh:
+            weather_exposure = _weather_exposure_risk(weather)
+    # Greenhouse outdoor readings are advisory context only: they NEVER cap the
+    # index, never change the status and never act as an indoor substitute.
+    weather_exposure_critical = (
+        environment == "open_field"
+        and isinstance(weather_exposure, dict)
+        and weather_exposure.get("status") == "critical")
+    # Critical-stress cap (B3) + weather-exposure cap (P0-B): a criterion beyond its
+    # declared stress anchor or a critical weather-exposure proxy is a severe,
+    # transparent deviation. The raw weighted index would show a mild-looking 80+
+    # score which is misleading. Cap the displayed final index honestly; the raw
+    # weighted index is preserved for audit.
     final_index = raw_final_index
-    if critical_criteria and raw_final_index is not None:
+    if (critical_criteria or weather_exposure_critical) and raw_final_index is not None:
         final_index = round(min(raw_final_index, 50.0), 1)
     good = sum(1 for v in evaluated.values() if v.get("status") == "suitable_per_available")
     partial_score = round(100 * good / len(evaluated), 1) if evaluated else None
@@ -802,6 +1014,10 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
     elif critical_criteria:
         # Critical stress dominates: honest advisory, never a crop-failure claim.
         status = "critical_stress_advisory"
+    elif weather_exposure_critical:
+        # P0-B: critical weather exposure (frost/heat/wind/rain) is a severe,
+        # transparent advisory — never a planting clearance.
+        status = "weather_exposure_risk_advisory"
     elif missing_count:
         status = "partial_assessment"
     elif has_adjustment:
@@ -816,6 +1032,18 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
                 f"{k} outside target: {v.get('direction', 'unspecified')} ({v.get('value')} {v.get('unit')}, target {v.get('target')})")
     if critical_criteria:
         key_reasons.append(f"Critical stress constraint violated: {', '.join(critical_criteria)}; final index capped at 50 (advisory, not a planting clearance).")
+    if environment == "open_field" and weather_exposure_critical:
+        key_reasons.append(
+            "Critical weather exposure risk ("
+            + ", ".join(f"{k}={v}" for k, v in weather_exposure.get("flags", {}).items() if v == "critical")
+            + "): final index capped at 50 (advisory, not a planting clearance).")
+    elif environment == "open_field" and isinstance(weather_exposure, dict) and weather_exposure.get("status") == "moderate":
+        key_reasons.append(
+            "Moderate weather exposure risk (" + ", ".join(f"{k}={v}" for k, v in weather_exposure.get("flags", {}).items() if v != "none") + ") — advisory; not a planting clearance.")
+    elif environment == "greenhouse" and isinstance(weather_exposure, dict) and weather_exposure.get("status") in ("moderate", "critical"):
+        key_reasons.append(
+            "Outdoor advisory exposure screen (advisory only; NOT an indoor suitability input, not an actuation trigger): "
+            + ", ".join(f"{k}={v}" for k, v in weather_exposure.get("flags", {}).items() if v != "none"))
     if not evaluated:
         key_reasons.append("No usable criteria: all applicable criteria are missing or incompatible.")
     elif missing_count:
@@ -860,7 +1088,8 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
         profile=specs, meta=meta, season_region=season_region,
         environmental_observations=environmental_observations,
         stage=stage, period=period, context=context,
-        season_region_integration=season_region_integration, evaluated=evaluated)
+        season_region_integration=season_region_integration, evaluated=evaluated,
+        weather_exposure=weather_exposure)
 
     return {**base,
             "weather_provenance": weather_provenance,
@@ -880,6 +1109,8 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
             "coverage_pct": coverage,
             "coverage": {"applicable": len(applicable), "evaluated": len(evaluated), "missing": missing, "excluded": []},
             "criteria": criteria,
+            "weather_exposure": weather_exposure,
+            "weather_exposure_critical": weather_exposure_critical,
             "weather_scored": environment == "open_field" and weather_criterion is not None and not weather_criterion_provisional and weather_criterion.get("status") in SCORE_BY_STATUS,
             "weather_provisional": bool(weather_criterion_provisional) if environment == "open_field" else False,
             "limitations": limitations,
@@ -1041,11 +1272,30 @@ def _season_region_block(meta: dict, context: dict | None) -> dict:
         advisories.append(
             f"Region: farm region {farm_region!r} is not in the crop's declared supported regions "
             f"({regions}); the crop is not feasible for this farm (advisory, not a planting clearance).")
+    planting_date = context.get("planting_date")
+    planting_intent = context.get("planting_intent")
+    # Planting intent: the season check uses the planting month (the calendar
+    # month of the planting date), not the current month. The advisory wording
+    # is intent-aware — a past or current date is never labelled "Future".
+    if planting_date and isinstance(planting_date, str) and planting_date.strip():
+        intent_label = {
+            "future_planting": "Future planting date",
+            "past_planting": "Past planting date",
+            "current_planting": "Current planting date",
+            "perennial_establishment": "Perennial establishment date",
+            "monitoring": "Monitoring planting date",
+        }.get(str(planting_intent or "").strip().lower(), "Planting date")
+        advisories.append(
+            f"{intent_label} {planting_date.strip()} declared (intent={planting_intent or 'unspecified'}); "
+            "season feasibility is evaluated against the planting month, not the current month.")
     return {"season": season, "region": region, "advisories": advisories,
             "season_month": month, "farm_region": farm_region,
             "month_source": context.get("month_source"),
             "farm_region_source": context.get("farm_region_source"),
-            "farm_region_trusted": context.get("farm_region_trusted")}
+            "farm_region_trusted": context.get("farm_region_trusted"),
+            "planting_date": planting_date,
+            "planting_intent": planting_intent,
+            "planting_date_source": context.get("planting_date_source")}
 
 
 # ---------------------------------------------------------------------------
@@ -1094,22 +1344,25 @@ def _season_region_integration(season_region: dict, meta: dict) -> dict:
         reason = (f"Farm region {farm_region!r} is not in the crop's declared supported regions "
                   f"({sorted(regions)}); this crop is not feasible for this farm (advisory).")
         warning = None
-    elif is_annual and season_status == "out_of_preferred_season":
+    elif season_status == "out_of_preferred_season":
+        # P0-C: a perennial must never be treated as suitable outside its planting
+        # window just because it is botanically a perennial. Both annual planting and
+        # perennial establishment are blocked by the same declared window; the reason
+        # distinguishes the two honestly.
         recommendation_feasibility = "not_recommended_season"
         feasible = False
-        reason = (f"Month {month} is outside the declared preferred months for this annual crop "
-                  f"({preferred}); not recommended for planting this season (advisory).")
+        life_word = "perennial" if not is_annual else "annual"
+        action_word = "establishment" if not is_annual else "planting"
+        reason = (f"Month {month} is outside the declared preferred months for this {life_word} crop "
+                  f"({preferred}); establishment not recommended for this season (advisory).")
         warning = reason
     else:
         recommendation_feasibility = "feasible"
         feasible = True
         reason = None
         warning = None
-        if is_annual and season_status == "in_preferred_season":
-            warning = f"Season is within the declared preferred months for this annual crop ({preferred})."
-        elif not is_annual and season_status == "out_of_preferred_season":
-            warning = (f"Established perennial crop; month {month} is outside the declared preferred months "
-                       f"({preferred}). Established perennials are not re-planted per season; treat this as advisory.")
+        if season_status == "in_preferred_season":
+            warning = f"Season is within the declared preferred months for this {'annual' if is_annual else 'perennial'} crop ({preferred})."
         elif season_status == "not_declared":
             warning = "Month not declared; season suitability not assessed."
 
@@ -1125,6 +1378,7 @@ def _season_region_integration(season_region: dict, meta: dict) -> dict:
     }.get(region_status, "unknown region status")
     return {
         "lifecycle": "annual" if is_annual else ("perennial" if str((meta or {}).get("lifecycle") or "").lower() == "perennial" else "unspecified"),
+        "action": "planting" if is_annual else ("establishment" if str((meta or {}).get("lifecycle") or "").lower() == "perennial" else "unspecified"),
         "season_status": season_status,
         "region_status": region_status,
         "status_note": status_note,
@@ -1137,6 +1391,9 @@ def _season_region_integration(season_region: dict, meta: dict) -> dict:
             "month_source": (season_region or {}).get("month_source"),
             "farm_region_source": (season_region or {}).get("farm_region_source"),
             "farm_region_trusted": (season_region or {}).get("farm_region_trusted"),
+            "planting_date": (season_region or {}).get("planting_date"),
+            "planting_intent": (season_region or {}).get("planting_intent"),
+            "planting_date_source": (season_region or {}).get("planting_date_source"),
         },
     }
 
@@ -1199,17 +1456,22 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                                                                   "provider": weather.get("provider"),
                                                                   "status": status})
     else:
-        # Greenhouse: outdoor weather is advisory context only, never an indoor substitute.
-        crit = weather_criterion is not None and weather_criterion.get("status") in SCORE_BY_STATUS
+        # Greenhouse: outdoor weather is informational-only context. It cannot
+        # be quantitatively related to greenhouse feasibility without structural/
+        # ventilation/heating/cooling configuration, which is never configured in
+        # this prototype. Indoor sensor readings remain authoritative.
         if status == "fresh":
-            reason = "Outdoor advisory temperature; indoor sensor readings remain authoritative. Not scored or used as an indoor substitute."
-            applicability = "contextual_modifier"
+            reason = ("Outdoor air temperature is informational-only for this greenhouse prototype; it is never "
+                      "an indoor substitute, never scored, and never a decision modifier. Structural/ventilation "
+                      "configuration is required to quantify outdoor exposure feasibility (not available here). "
+                      "Indoor sensor readings remain authoritative.")
+            applicability = "informational_only"
         elif status == "provider_failure" or status in ("stale", "unverified", "future_dated", "invalid", "missing",
                                                          "invalid_location", "missing_location", "location_conflict"):
             reason = f"Outdoor advisory weather unusable (status={status}); not used for indoor scoring."
             applicability = "invalid_or_stale"
         else:
-            reason = "Outdoor weather present but not usable for scoring; not used as an indoor substitute."
+            reason = "Outdoor weather present but not usable; not an indoor substitute, not a decision modifier."
             applicability = "invalid_or_stale"
         prov["air_temperature_c"] = _classify_field("air_temperature_c", presence="present" if temp_val is not None else "absent",
                                                      applicability=applicability, reason=reason,
@@ -1218,29 +1480,52 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                                                                   "provider": weather.get("provider"),
                                                                   "status": status})
 
-    # Humidity / precipitation / wind: received but never currently scored.
+    # Humidity / precipitation / wind: received; honestly classified by what
+    # actually uses them. Relative humidity drives NO downstream decision in any
+    # profile or exposure screen -> informational_only. Precipitation and wind
+    # flow into the open-field exposure screen (rain/wind flags -> 50.0 index cap
+    # and weather_exposure_risk_advisory) -> contextual_modifier for open-field;
+    # for greenhouse they are informational_only (never an indoor decision
+    # input, never a feasibility input without structural/ventilation config).
     for fname, key, note in (
-        ("relative_humidity_pct", "relative_humidity_pct", "Relative humidity is atmospheric context; not used by any current profile criterion."),
-        ("precipitation_mm", "precipitation_mm", "Precipitation is atmospheric context; not used by any current profile criterion."),
-        ("wind_speed_kmh", "wind_speed_kmh", "Wind speed is atmospheric context; not used by any current profile criterion."),
+        ("relative_humidity_pct", "relative_humidity_pct", "Relative humidity drives no downstream decision in any profile or exposure screen."),
+        ("precipitation_mm", "precipitation_mm", "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly."),
+        ("wind_speed_kmh", "wind_speed_kmh", "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly."),
     ):
         value = weather.get(key)
         if value is None:
             prov[fname] = _classify_field(fname, presence="absent", applicability="not_applicable",
                                           reason=f"{note} Weather field not received/supported by provider.", provenance=None)
         else:
-            prov[fname] = _classify_field(fname, presence="present", applicability="contextual_modifier",
-                                          reason=note,
-                                          provenance={"value": value, "unit": weather.get("unit", "°C") if fname == "air_temperature_c" else None,
+            if fname == "relative_humidity_pct":
+                # Honest: informational everywhere.
+                applicability = "informational_only"
+                reason = note + "; reported honestly, never used as a decision modifier."
+            elif environment == "open_field":
+                applicability = "contextual_modifier"
+                reason = note + " (advisory exposure input; not a profile criterion)."
+            else:
+                applicability = "informational_only"
+                reason = note + (" For greenhouse it is informational-only context: not scored, not an indoor "
+                                 "substitute, and not quantifiable against greenhouse feasibility without "
+                                 "structural/ventilation/heating configuration.")
+            prov[fname] = _classify_field(fname, presence="present", applicability=applicability,
+                                          reason=reason,
+                                          provenance={"value": value, "unit": None,
                                                        "source": weather.get("source"), "provider": weather.get("provider")})
 
     # Hourly forecast — advisory only, where supported
     hourly = weather.get("hourly_forecast")
     if isinstance(hourly, list) and hourly:
         exposure = _forecast_exposure_features(hourly)
+        _forecast_applicability = "contextual_modifier" if environment == "open_field" else "informational_only"
+        _forecast_note = ("24h hourly forecast is advisory context only (feeds the open-field exposure screen; "
+                          "not a suitability score or seasonal forecast)." if environment == "open_field"
+                          else "24h hourly forecast is informational-only for greenhouse; not scored, not an indoor "
+                                  "substitute, not quantifiable without structural/ventilation configuration.")
         prov["hourly_forecast"] = _classify_field(
-            "hourly_forecast", presence="present", applicability="contextual_modifier",
-            reason="24h hourly forecast is advisory context only (not a suitability score or seasonal forecast).",
+            "hourly_forecast", presence="present", applicability=_forecast_applicability,
+            reason=_forecast_note,
             provenance={"hours_considered": exposure.get("hours_considered"),
                         "max_temp": exposure.get("max_temp"), "min_temp": exposure.get("min_temp"),
                         "mean_temp": exposure.get("mean_temp"),
@@ -1250,8 +1535,9 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                         "forecast_uncertainty": "hourly forecast is deterministic fixture/Open-Meteo style advisory data",
                         "note": "not a seasonal forecast; not a planting clearance"})
         prov["forecast_exposure"] = _classify_field(
-            "forecast_exposure", presence="present", applicability="contextual_modifier",
-            reason="Derived 24h forecast exposure features (advisory): " + "; ".join(
+            "forecast_exposure", presence="present", applicability=_forecast_applicability,
+            reason=("Derived 24h forecast exposure features (advisory): " if environment == "open_field"
+                    else "Derived 24h forecast exposure features (informational-only for greenhouse): ") + "; ".join(
                 f"{k}={exposure[k]}" for k in ("hours_considered", "max_temp", "min_temp", "frost_proxy_hours", "heat_proxy_hours", "precipitation_hours") if k in exposure),
             provenance=exposure)
     else:
@@ -1262,6 +1548,135 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
             "forecast_exposure", presence="absent", applicability="not_applicable",
             reason="No 24h hourly forecast available to derive exposure features; not applicable (never substituted).", provenance=None)
     return prov
+
+
+# ---------------------------------------------------------------------------
+# P0-B — weather exposure risk (current + 24h forecast), documented thresholds
+# ---------------------------------------------------------------------------
+# Derivation is transparent and crop-agnostic. Thresholds are engineering
+# assumptions (harvest/night-protection proxies), documented here and carried
+# with every exposure block; they are never presented as crop-specific
+# biology, never a planting clearance and never a substitute for the
+# crop-specific temperature band. The temperature band remains the
+# crop-specific scoring input; this block is an ADDITIONAL transparent
+# exposure screen.
+# _WEATHER_EXPOSURE_THRESHOLDS:
+#   frost:  ≤2 °C = moderate (near-freezing); ≤0 °C = critical (freezing)
+#   heat:   ≥35 °C = moderate; ≥40 °C = critical
+#   wind:   ≥40 km/h = moderate; ≥60 km/h = critical
+#   rain:   ≥10 mm total (forecast) or single-reading ≥10 mm = moderate;
+#            ≥25 mm total / single-reading ≥25 mm = critical
+_WEATHER_EXPOSURE_THRESHOLDS = {
+    "frost": {"moderate_c": 2.0, "critical_c": 0.0},
+    "heat": {"moderate_c": 35.0, "critical_c": 40.0},
+    "wind_speed_kmh": {"moderate_kmh": 40.0, "critical_kmh": 60.0},
+    "precipitation_mm": {"moderate_mm": 10.0, "critical_mm": 25.0},
+}
+
+
+def _exposure_risk_flag(value, moderate, critical, mode="le"):
+    """Return none/moderate/critical for a scalar value vs documented proxies.
+
+    mode 'le': lower value = worse (frost); mode 'ge': higher value = worse.
+    """
+    if value is None:
+        return "none"
+    if mode == "le":
+        if value <= critical:
+            return "critical"
+        if value <= moderate:
+            return "moderate"
+        return "none"
+    if value >= critical:
+        return "critical"
+    if value >= moderate:
+        return "moderate"
+    return "none"
+
+
+def _weather_exposure_risk(weather, *, forecast_entries=None):
+    """Derive a transparent exposure-risk block from a weather dict.
+
+    Returns {status, flags, current, forecast, thresholds, basis, advisory_only}.
+    Honest: returns {}-like block with status 'none' when nothing usable is
+    present; never fabricates thresholds; never scores the crop.
+    """
+    out = {
+        "status": "none",
+        "flags": {"frost": "none", "heat": "none", "wind": "none", "rain": "none"},
+        "current": {},
+        "forecast": {},
+        "thresholds": dict(_WEATHER_EXPOSURE_THRESHOLDS),
+        "basis": "documented generic engineering-assumption thresholds; advisory, not crop-specific biology",
+        "advisory_only": True,
+    }
+    if not isinstance(weather, dict):
+        return out
+
+    # --- current reading ---
+    temp = weather.get("air_temperature_c")
+    wind = weather.get("wind_speed_kmh")
+    precip = weather.get("precipitation_mm")
+    rh = weather.get("relative_humidity_pct")
+    temp_n = _number(temp)
+    wind_n = _number(wind)
+    precip_n = _number(precip)
+    rh_n = _number(rh)
+    for key, val in (("air_temperature_c", temp_n), ("wind_speed_kmh", wind_n),
+                     ("precipitation_mm", precip_n), ("relative_humidity_pct", rh_n)):
+        if val is not None:
+            out["current"][key] = round(val, 2)
+    if temp_n is not None:
+        out["flags"]["frost"] = _exposure_risk_flag(temp_n, 2.0, 0.0, "le")
+        out["flags"]["heat"] = _exposure_risk_flag(temp_n, 35.0, 40.0, "ge")
+    if wind_n is not None:
+        out["flags"]["wind"] = _exposure_risk_flag(wind_n, 40.0, 60.0, "ge")
+    if precip_n is not None:
+        out["flags"]["rain"] = _exposure_risk_flag(precip_n, 10.0, 25.0, "ge")
+
+    # --- forecast (24h hourly) derived exposure features ---
+    hourly = weather.get("hourly_forecast")
+    if isinstance(hourly, list) and hourly:
+        features = _forecast_exposure_features(hourly)
+        if features:
+            out["forecast"] = features
+            f_min = features.get("min_temp")
+            f_max = features.get("max_temp")
+            f_precip_total = features.get("total_precipitation_mm")
+            f_wind = features.get("max_wind_kmh")
+            f_frost_hours = features.get("frost_proxy_hours", 0)
+            f_heat_hours = features.get("heat_proxy_hours", 0)
+            f_rain_hours = features.get("precipitation_hours", 0)
+            if f_min is not None:
+                # Forecast frost/heat: min temp below the freeze proxies.
+                out["flags"]["frost"] = _exposure_risk_flag(
+                    min(f_min, temp_n if temp_n is not None else 99.0), 2.0, 0.0, "le") if f_min <= 2.0 else out["flags"]["frost"]
+                if f_min <= 2.0 and out["flags"]["frost"] not in ("critical",):
+                    out["flags"]["frost"] = "moderate" if f_min > 0.0 else "critical"
+            if f_max is not None and f_max >= 35.0:
+                fc = "critical" if f_max >= 40.0 else "moderate"
+                if out["flags"]["heat"] == "none" or out["flags"]["heat"] == "moderate":
+                    out["flags"]["heat"] = fc
+            if f_wind is not None and f_wind >= 40.0:
+                fc = "critical" if f_wind >= 60.0 else "moderate"
+                if out["flags"]["wind"] == "none" or out["flags"]["wind"] == "moderate":
+                    out["flags"]["wind"] = fc
+            if f_precip_total is not None and f_precip_total >= 10.0:
+                fc = "critical" if f_precip_total >= 25.0 else "moderate"
+                if out["flags"]["rain"] == "none" or out["flags"]["rain"] == "moderate":
+                    out["flags"]["rain"] = fc
+            out["forecast"]["frost_hours_proxy"] = f_frost_hours
+            out["forecast"]["heat_hours_proxy"] = f_heat_hours
+            out["forecast"]["precipitation_hours"] = f_rain_hours
+
+    # --- overall status: worst flag wins ---
+    _rank = {"none": 0, "moderate": 1, "critical": 2}
+    worst = max((_rank.get(f, 0) for f in out["flags"].values()), default=0)
+    if worst == 2:
+        out["status"] = "critical"
+    elif worst == 1:
+        out["status"] = "moderate"
+    return out
 
 
 def _forecast_exposure_features(hourly):
@@ -1295,12 +1710,13 @@ def _forecast_exposure_features(hourly):
 
 def _classify_fields(*, environment, soil_result, criteria, weather, weather_criterion,
                      profile, meta, season_region, environmental_observations, stage, period,
-                     context, season_region_integration=None, evaluated=None):
+                     context, season_region_integration=None, evaluated=None, weather_exposure=None):
     """Field-level provenance and classification for the pre-planting decision.
 
     Every received field is tagged with ONE applicability status:
     scored | contextual_modifier | optional_missing | required_missing |
-    invalid_or_stale | redundant_correlated | not_applicable | research_unsupported.
+    invalid_or_stale | redundant_correlated | not_applicable | research_unsupported |
+    informational_only.
 
     B1 honest semantics:
       * a field is labelled "scored" ONLY when its criterion was actually
@@ -1380,6 +1796,15 @@ def _classify_fields(*, environment, soil_result, criteria, weather, weather_cri
         crit = criteria.get(name) if isinstance(criteria, dict) else None
         crit_reason = crit.get("reason") if isinstance(crit, dict) else None
         crit_status = crit.get("status") if isinstance(crit, dict) else None
+        if isinstance(crit, dict) and crit.get("provisional_method"):
+            # P0-D: provisional non-comparable screening — never a verified
+            # comparable measurement; excluded from the authoritative subset.
+            return _classify_field(name, presence="present", applicability="research_unsupported",
+                                   reason="Provisional non-comparable screening (undeclared method or "
+                                          "non-comparable method); never a verified comparable measurement.",
+                                   provenance={"value": val, "unit": unit, "method": meth,
+                                               "method_compatibility": crit.get("method_compatibility"),
+                                               "confidence": conf})
         reason_text = str(crit_reason or "criterion_unscored")
         if crit_status == "insufficient_data":
             if reason_text.startswith("measurement_missing") or reason_text.startswith("environmental_observations_missing"):
@@ -1484,19 +1909,31 @@ def _classify_fields(*, environment, soil_result, criteria, weather, weather_cri
                                       reason="Optional field absent; never blocks scoring.")
 
     # --- nutrient field classification (B5): independent/lab NPK only ---
+    # NPK has NO profile-declared nutrient criterion in this prototype. Even an
+    # independent lab/sensor NPK reading therefore drives no downstream decision;
+    # it is reported honestly as informational_only, never presented as a
+    # decision modifier. Non-independent/unknown NPK is not_applicable with an
+    # explicit unsupported-method reason.
     for nutrient in ("nitrogen", "phosphorus", "potassium"):
         reading = reads.get(nutrient)
         if reading is not None:
             val, unit, meth, conf = _field_value(reading)
-            prov[nutrient] = _classify_field(
-                nutrient, presence="present",
-                applicability=("contextual_modifier" if npk_independent else "not_applicable"),
-                reason=("Independent NPK reading (lab/independent sensor); no profile-declared nutrient criterion for this crop/environment, so it is NOT scored. Indicative only; never fertilizer-dosing guidance."
-                        if npk_independent else
-                        "NPK is not independent evidence (EC-derived ZTS-3002 placeholder or unverified device register). Never scored; explicit unsupported-method reason."),
-                provenance={"value": val, "unit": unit, "method": meth or (npk_interpretation.get("mode") if isinstance(npk_interpretation, dict) else None),
-                             "confidence": conf,
-                             "independent": npk_independent})
+            if npk_independent:
+                prov[nutrient] = _classify_field(
+                    nutrient, presence="present",
+                    applicability="informational_only",
+                    reason="Independent NPK reading (lab/independent sensor); no profile-declared nutrient criterion for this crop/environment, so it is NOT scored and is never a decision modifier. Indicative only; never fertilizer-dosing guidance.",
+                    provenance={"value": val, "unit": unit, "method": meth or (npk_interpretation.get("mode") if isinstance(npk_interpretation, dict) else None),
+                                    "confidence": conf,
+                                    "independent": True})
+            else:
+                prov[nutrient] = _classify_field(
+                    nutrient, presence="present",
+                    applicability="not_applicable",
+                    reason="NPK is not independent evidence (EC-derived ZTS-3002 placeholder or unverified device register). Never scored; explicit unsupported-method reason.",
+                    provenance={"value": val, "unit": unit, "method": meth or (npk_interpretation.get("mode") if isinstance(npk_interpretation, dict) else None),
+                                    "confidence": conf,
+                                    "independent": False})
         else:
             prov[nutrient] = _classify_field(nutrient, presence="absent", applicability="not_applicable",
                                              reason="NPK is not used for suitability scoring; no profile binding.")
@@ -1508,6 +1945,33 @@ def _classify_fields(*, environment, soil_result, criteria, weather, weather_cri
         prov.update(_classify_weather_fields(weather, weather_criterion, _weather_fields, "open_field"))
     else:
         prov.update(_classify_weather_fields(weather, weather_criterion, _weather_fields, "greenhouse"))
+    # P0-B: the weather-exposure block is a derived, transparent advisory feature.
+    if weather_exposure is None:
+        prov["weather_exposure"] = _classify_field(
+            "weather_exposure", presence="absent", applicability="not_applicable",
+            reason=("No usable fresh weather; exposure risk not derived (never screened stale/unverified weather)."),
+            provenance=None)
+    else:
+        _exp = weather_exposure
+        _flags = _exp.get("flags", {}) if isinstance(_exp, dict) else {}
+        _non_none = {k: v for k, v in _flags.items() if v != "none"}
+        if environment == "open_field":
+            _exp_applicability = "contextual_modifier"
+            _exp_reason = ("Derived frost/heat/wind/rain exposure screen (advisory; open-field exposure feeds the "
+                          "50.0 cap and weather_exposure_risk_advisory): "
+                           + ("; ".join(f"{k}={v}" for k, v in _non_none.items()) if _non_none else "all proxies nominal"))
+        else:
+            _exp_applicability = "informational_only"
+            _exp_reason = ("Derived frost/heat/wind/rain exposure screen is informational-only for greenhouse; "
+                           "never an indoor suitability input, never an actuation trigger, never quantifiable "
+                           "against structure/ventilation configuration (not available here): "
+                           + ("; ".join(f"{k}={v}" for k, v in _non_none.items()) if _non_none else "all proxies nominal"))
+        prov["weather_exposure"] = _classify_field(
+            "weather_exposure", presence="present", applicability=_exp_applicability,
+            reason=_exp_reason,
+            provenance={"status": _exp.get("status"), "flags": _flags,
+                        "forecast": _exp.get("forecast")})
+
     # Top-level weather record kept for compatibility and summary counts.
     if environment == "open_field" and isinstance(weather, dict):
         _temp_crit = criteria.get("weather_temperature") if isinstance(criteria, dict) else None
@@ -1533,8 +1997,8 @@ def _classify_fields(*, environment, soil_result, criteria, weather, weather_cri
                                           reason="Open-field weather not supplied; weather criterion is unscored.", provenance=None)
     else:
         prov["weather"] = _classify_field("weather", presence="absent" if not isinstance(weather, dict) else "present",
-                                          applicability="contextual_modifier" if isinstance(weather, dict) else "optional_missing",
-                                          reason="Greenhouse: outdoor weather is advisory context; internal sensor readings remain authoritative. Not scored.", provenance=None)
+                                          applicability="informational_only" if isinstance(weather, dict) else "optional_missing",
+                                          reason="Greenhouse: outdoor weather is informational-only context (never an indoor substitute, never a decision modifier); internal sensor readings remain authoritative.", provenance=None)
 
     # Greenhouse observations
     if environment == "greenhouse":
@@ -1639,7 +2103,8 @@ def _classify_fields(*, environment, soil_result, criteria, weather, weather_cri
 
 def _field_provenance_summary(prov):
     counts = {"scored": 0, "contextual_modifier": 0, "optional_missing": 0, "required_missing": 0,
-              "invalid_or_stale": 0, "redundant_correlated": 0, "not_applicable": 0, "research_unsupported": 0}
+              "invalid_or_stale": 0, "redundant_correlated": 0, "not_applicable": 0, "research_unsupported": 0,
+              "informational_only": 0}
     for entry in prov.values():
         key = entry.get("applicability")
         if key in counts:

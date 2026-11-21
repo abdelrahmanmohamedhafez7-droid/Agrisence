@@ -577,7 +577,8 @@
               "source_ids": [
                 "cucumber.open_field.temp.OSU"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination soil >=18C (Oregon State)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         },
@@ -821,16 +822,18 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                20,
-                28
+                18,
+                25
               ],
               "stress_min": 10,
               "stress_max": 35,
               "unit": "\u00b0C",
               "source_ids": [
+                "tomato.open_field.ph.mapmycrop",
                 "tomato.open_field.temp.ontario"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to Map My Crop (18-25C cited optimum daily mean). Ontario ref is cited for the stress boundary only (>35C fruit set; <5C chilling). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         },
@@ -1070,7 +1073,8 @@
               "source_ids": [
                 "garlic.open_field.temp.aces"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination 10-35C (50-95F); no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         }
@@ -1181,7 +1185,8 @@
               "source_ids": [
                 "sweet_potato.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (soil temperature optimum 21-28C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         }
@@ -1281,7 +1286,7 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                15,
+                16,
                 22
               ],
               "stress_min": 8,
@@ -1290,7 +1295,8 @@
               "source_ids": [
                 "potato.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (16-22). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         }
@@ -1409,7 +1415,8 @@
               "source_ids": [
                 "pepper.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (fruit set reduced >35C (no optimal band in cited source)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         },
@@ -1631,7 +1638,8 @@
               "source_ids": [
                 "eggplant.open_field.temp.aces"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination optimum 24-32C (minimum 15C / maximum 35C)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         },
@@ -1834,8 +1842,8 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                15,
-                22
+                15.5,
+                18.3
               ],
               "stress_min": 5,
               "stress_max": 30,
@@ -1843,7 +1851,8 @@
               "source_ids": [
                 "lettuce.open_field.temp.ncsu"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (15.5-18.3). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         },
@@ -2054,7 +2063,8 @@
               "source_ids": [
                 "onion.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (no temperature band in cited source (pH-only source)). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         },
@@ -2258,8 +2268,8 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                15,
-                25
+                18,
+                24
               ],
               "stress_min": 5,
               "stress_max": 35,
@@ -2267,7 +2277,8 @@
               "source_ids": [
                 "faba_bean.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (18-24). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         }
@@ -2369,8 +2380,8 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                18,
-                25
+                20,
+                24
               ],
               "stress_min": 8,
               "stress_max": 30,
@@ -2378,7 +2389,8 @@
               "source_ids": [
                 "strawberry.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (20-24). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         },
@@ -2591,7 +2603,8 @@
               "source_ids": [
                 "melon.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (germination soil 24-29C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         },
@@ -2734,7 +2747,7 @@
           "measurements": {
             "ph": {
               "min": 6.0,
-              "max": 6.8,
+              "max": 6.6,
               "interpretation": "range",
               "methods": [
                 "soil_water_1:2",
@@ -2794,7 +2807,7 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                18,
+                18.3,
                 32
               ],
               "stress_min": 10,
@@ -2803,7 +2816,8 @@
               "source_ids": [
                 "watermelon.open_field.psu"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (18.3-32 within best-average 65-95F per cited psu ref). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         },
@@ -3015,7 +3029,8 @@
               "source_ids": [
                 "grapes.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (warm-dry climate, >=165-day frost-free season; no temperature band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         }
@@ -3116,8 +3131,8 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                18,
-                32
+                25,
+                30
               ],
               "stress_min": 10,
               "stress_max": 38,
@@ -3125,7 +3140,8 @@
               "source_ids": [
                 "citrus.open_field.seedfarm"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (25-30). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         }
@@ -3225,8 +3241,8 @@
           "weather": {
             "temperature_c": {
               "optimal": [
-                20,
-                30
+                24,
+                27
               ],
               "stress_min": 10,
               "stress_max": 37,
@@ -3234,7 +3250,8 @@
               "source_ids": [
                 "mango.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "Optimal band source-matched to cited reference (24-27). Advisory air-temperature screening only; not a verified growth optimum."
             }
           }
         }
@@ -3343,7 +3360,8 @@
               "source_ids": [
                 "guava.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (warm tropical, tolerant up to 46C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         }
@@ -3383,7 +3401,7 @@
           "measurements": {
             "ph": {
               "min": 8.0,
-              "max": 11.0,
+              "max": 10.0,
               "interpretation": "range",
               "methods": [
                 "soil_water_1:2",
@@ -3394,7 +3412,7 @@
                 "date_palm.open_field.agri"
               ],
               "review_status": "needs_local_lab_validation",
-              "review_note": "Broad alkaline range; verify with Egyptian land-survey lab."
+              "review_note": "Alkaline pH 8-10 (per the cited Wiley/Land Degradation & Development review; not 8-11); verify with Egyptian land-survey lab."
             },
             "ec": {
               "max": 5.0,
@@ -3455,7 +3473,8 @@
               "source_ids": [
                 "date_palm.open_field.agri"
               ],
-              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria."
+              "note": "Current air-temperature screening only. Seasonal forecasts require their own source-verified criteria.",
+              "review_note": "No source-verified air-optimal band in cited reference (growth stops below 7C; no air-optimal band). Optimal band is an engineering air-screening assumption, not a verified optimum. Advisory only; not a planting clearance."
             }
           }
         }
