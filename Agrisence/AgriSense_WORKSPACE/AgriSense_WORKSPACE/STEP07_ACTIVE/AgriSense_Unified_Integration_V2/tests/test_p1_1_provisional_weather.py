@@ -228,3 +228,155 @@ def test_api_workflow_unverified_payload_never_reaches_weather_screen():
     # The unverified reading is not scored as current suitability either.
     assert legacy["weather_scored"] is False
     assert legacy["weather_provisional"] is True
+
+
+# ---------------------------------------------------------------------------
+# P1-1 / M1 final: provisional weather never changes the primary score path
+# ---------------------------------------------------------------------------
+
+COUNTERFACTUAL_SOIL = {
+    "readings": {
+        "ph": {"value": 6.2, "unit": "pH", "method": "soil_water_1:2", "quality": "ok"},
+        "ec": {"value": 2.0, "unit": "mS/cm", "method": "saturated_paste", "quality": "ok"},
+        "soil_moisture": {"value": 40.0, "unit": "%VWC", "method": "capacitance_calibrated", "quality": "ok"},
+        "soil_temperature": {"value": 22.0, "unit": "°C", "method": "thermistor", "quality": "ok"},
+    },
+    "soil_context": {"growing_medium": "mineral_soil"},
+}
+
+
+def _counterfactual_result(raw_temp, crop="tomato"):
+    weather = {"air_temperature_c": raw_temp}  # raw, timestamp-less legacy payload
+    return evaluate_crops(
+        _profiles(), environment="open_field", soil_result=COUNTERFACTUAL_SOIL,
+        target_crop=crop, weather=weather,
+    )
+
+
+def test_provisional_weather_is_excluded_from_authoritative_scoring():
+    result = _counterfactual_result(23.0)
+    crop = result["ranked_crops"][0]
+    weather_criterion = crop["criteria"].get("weather_temperature")
+    # Still present as an explanation, honestly labeled provisional.
+    assert weather_criterion is not None
+    assert weather_criterion.get("provisional") is True
+    # But it is NOT part of the evaluated subset.
+    evaluated_keys = [k for k, v in crop["criteria"].items()
+                      if v.get("status") in ("suitable_per_available", "needs_adjustment")]
+    # Direct check on the coverage contract: weather is treated as missing.
+    assert "weather_temperature" in crop["coverage"]["missing"]
+    assert crop["coverage"]["evaluated"] == crop["coverage"]["applicable"] - 1
+    assert crop["coverage_pct"] == round(100.0 * crop["coverage"]["evaluated"] / crop["coverage"]["applicable"], 1)
+    # A complete score can never be claimed while provisional weather is missing.
+    assert crop["score"] is None
+    # Fresh/unverified means: not presented as a verified current measurement.
+    assert crop["weather_scored"] is False
+    assert crop["weather_provisional"] is True
+    assert result["weather_scored"] is False
+    assert result["weather_provisional"] is True
+
+
+def test_provisional_weather_values_cannot_move_final_index_or_ranking():
+    baseline = _counterfactual_result(20.0)
+    for raw_temp in (23.0, 28.0, 34.0, 40.0, 60.0):
+        current = _counterfactual_result(raw_temp)
+        baseline_crop = baseline["ranked_crops"][0]
+        current_crop = current["ranked_crops"][0]
+        # primary score path is invariant
+        assert current_crop["final_index"] == baseline_crop["final_index"]
+        assert current_crop["partial_score"] == baseline_crop["partial_score"]
+        assert current_crop["coverage_pct"] == baseline_crop["coverage_pct"]
+        assert current_crop["score"] == baseline_crop["score"]
+        assert current_crop["status"] == baseline_crop["status"]
+        # rank ordering preserved
+        assert [c["crop_id"] for c in current["ranked_crops"]] == [c["crop_id"] for c in baseline["ranked_crops"]]
+        assert [c["final_index"] for c in current["ranked_crops"]] == [c["final_index"] for c in baseline["ranked_crops"]]
+        # recommendation eligibility is invariant
+        assert [(a["crop_id"], a["rank"], a["score"]) for a in current["actual_crop_recommendations"]] == \
+               [(a["crop_id"], a["rank"], a["score"]) for a in baseline["actual_crop_recommendations"]]
+        assert current["status"] == baseline["status"]
+
+
+def test_fresh_verified_weather_scores_normally_over_provisional():
+    # Fresh, unit-verified, provenance-identified weather scores normally.
+    fresh_weather = {
+        "status": "fresh", "air_temperature_c": 25.0,
+        "unit_verified": True, "unit_source": "explicit_key_celsius",
+        "source": "request_payload", "provider": "request_payload",
+        "fetched_at": FRESH_TS,
+        "provenance": {"source": "request_payload", "provider": "request_payload", "fetched_at": FRESH_TS},
+    }
+    fresh = evaluate_crops(_profiles(), environment="open_field", soil_result=COUNTERFACTUAL_SOIL,
+                           target_crop="tomato", weather=fresh_weather)
+    fresh_crop = fresh["ranked_crops"][0]
+    assert fresh_crop["weather_scored"] is True
+    assert fresh_crop["weather_provisional"] is False
+    assert "weather_temperature" not in fresh_crop["coverage"]["missing"]
+    assert fresh_crop["coverage_pct"] > _counterfactual_result(23.0)["ranked_crops"][0]["coverage_pct"]
+    assert fresh["weather_scored"] is True
+    # Verified weather is included in the evaluated subset.
+    assert fresh_crop["coverage"]["evaluated"] == fresh_crop["coverage"]["applicable"]
+
+
+def _api_open_field_result(raw_temp, scenario="recommend_crop"):
+    client = _client()
+    NOW = datetime.now(timezone.utc)
+    payload = {
+        "environment": "open_field",
+        "scenario": scenario,
+        "soil": {"timestamp": (NOW - timedelta(seconds=5)).isoformat(),
+                 "measurements": {"ph": 6.2, "ec": 1200, "soil_moisture": 40.0, "soil_temperature": 22.0}},
+        "weather": {"air_temperature_c": raw_temp},
+    }
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    return res.json()
+
+
+def _api_invariant_fields(data):
+    return {
+        "status": data["status"],
+        "weather_scored": data["weather_scored"],
+        "weather_provisional": data["weather_provisional"],
+        "weather_suitability_scored": data["weather_suitability_scored"],
+        "no_final_crop_recommendation": data["no_final_crop_recommendation"],
+        "recommendation_contract": {
+            k: data["recommendation_contract"].get(k) for k in (
+                "weather_provisional", "weather_scored",
+                "weather_suitability_scored", "no_final_crop_recommendation")},
+        "pre_planting": {
+            k: data["pre_planting"].get(k) for k in (
+                "weather_scored", "weather_provisional",
+                "weather_usable_for_scoring")},
+        "actual_crop_recommendations": [
+            {"crop_id": a.get("crop_id"), "rank": a.get("rank"),
+             "score": a.get("score"), "final_index": a.get("final_index"),
+             "coverage_pct": a.get("coverage_pct"), "status": a.get("status")}
+            for a in (data.get("actual_crop_recommendations") or [])],
+        "combined_advisory_ranking": data.get("combined_advisory_ranking"),
+    }
+
+
+def test_api_workflow_provisional_weather_values_cannot_change_primary_ranking():
+    baseline = _api_open_field_result(20.0)
+    for raw_temp in (23.0, 28.0, 34.0, 60.0):
+        current = _api_open_field_result(raw_temp)
+        assert _api_invariant_fields(current) == _api_invariant_fields(baseline), (
+            f"provisional weather {raw_temp} changed the primary ranking/contract")
+
+
+def test_api_workflow_provisional_weather_never_looks_scored_or_complete():
+    data = _api_open_field_result(28.0)
+    # Provisional weather is never reported as a verified current measurement,
+    # never scoped as scored, and never produces a complete recommendation.
+    assert data["weather_scored"] is False
+    assert data["weather_provisional"] is True
+    assert data["weather_suitability_scored"] is False
+    assert data["recommendation_contract"]["weather_suitability_scored"] is False
+    assert data["recommendation_contract"]["no_final_crop_recommendation"] is True
+    assert data["pre_planting"]["weather_usable_for_scoring"] is False
+    assert data["pre_planting"]["weather_scored"] is False
+    assert data["no_final_crop_recommendation"] is True
+    for recommendation in data["actual_crop_recommendations"]:
+        assert recommendation["score"] is None
+        assert recommendation["status"] == "partial_assessment"

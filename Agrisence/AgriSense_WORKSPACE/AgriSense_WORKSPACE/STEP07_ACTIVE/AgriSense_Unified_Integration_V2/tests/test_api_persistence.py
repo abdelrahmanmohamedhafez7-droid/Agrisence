@@ -7,6 +7,9 @@ def test_irrigation_state_api_persists_confirmed_dose_and_rejects_duplicate(tmp_
     import api.app as api_module
     from services.persistence import GreenhouseStore
 
+    # Confirmed delivery is a trusted-adapter path: configure + present the token.
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "test-trust-token")
+    adapter = {"x-agrisence-trusted-adapter-token": "test-trust-token"}
     monkeypatch.setattr(api_module, "store", GreenhouseStore(tmp_path / "api.sqlite3"))
     client = TestClient(api_module.app)
     ts = datetime(2026, 11, 15, 7, tzinfo=timezone.utc)
@@ -15,9 +18,9 @@ def test_irrigation_state_api_persists_confirmed_dose_and_rejects_duplicate(tmp_
         "event_id": "confirmed-dose-001", "timestamp": ts.isoformat(),
         "delivered_ml": 150, "moisture_vwc_pct": 28,
     }
-    first = client.post("/api/v1/irrigation/confirmed-dose", json=payload)
+    first = client.post("/api/v1/irrigation/confirmed-dose", json=payload, headers=adapter)
     assert first.status_code == 200, first.text
-    second = client.post("/api/v1/irrigation/confirmed-dose", json=payload)
+    second = client.post("/api/v1/irrigation/confirmed-dose", json=payload, headers=adapter)
     assert second.status_code == 200, second.text
     state = client.get("/api/v1/irrigation/state", params={
         "crop": "tomato", "medium": "peat_perlite", "moisture_method": "capacitive_calibrated",

@@ -177,17 +177,20 @@ def test_cross_scope_light_history_is_isolated(monkeypatch, tmp_path):
 
 
 def test_scoped_irrigation_state_is_isolated(monkeypatch, tmp_path):
+    # Confirmed delivery is a trusted-adapter path: configure + present the token.
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "test-trust-token")
+    adapter = {"x-agrisence-trusted-adapter-token": "test-trust-token"}
     store = GreenhouseStore(tmp_path / "scope4.sqlite3")
     monkeypatch.setattr(api_module, "store", store)
     c = TestClient(api_module.app)
     ts = NOW - timedelta(hours=2)
-    r = c.post("/api/v1/irrigation/confirmed-dose", json={
+    r = c.post("/api/v1/irrigation/confirmed-dose", headers=adapter, json={
         "crop": "tomato", "medium": "peat_perlite", "moisture_method": "capacitance",
         "farm": "farm-a", "plot": "plot-1",
         "event_id": "evt-same-id-a", "timestamp": ts.isoformat(), "delivered_ml": 200,
     })
     # a DIFFERENT farm must be able to record the same event_id (it is distinct per scope)
-    r2 = c.post("/api/v1/irrigation/confirmed-dose", json={
+    r2 = c.post("/api/v1/irrigation/confirmed-dose", headers=adapter, json={
         "crop": "tomato", "medium": "peat_perlite", "moisture_method": "capacitance",
         "farm": "farm-b", "plot": "plot-1",
         "event_id": "evt-other", "timestamp": ts.isoformat(), "delivered_ml": 150,

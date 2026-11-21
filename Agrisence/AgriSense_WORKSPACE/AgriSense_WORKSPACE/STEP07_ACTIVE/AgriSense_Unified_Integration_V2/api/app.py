@@ -615,12 +615,18 @@ def put_irrigation_state(item: IrrigationStateIn, request: Request):
 
 
 @app.post("/api/v1/irrigation/confirmed-dose")
-def record_confirmed_irrigation(item: ConfirmedIrrigationIn):
+def record_confirmed_irrigation(item: ConfirmedIrrigationIn, request: Request):
     """Record measured delivered water; a recommendation alone is never recorded.
 
-    Farm/plot are an explicit persistence scope, not an authentication boundary.
+    This is deliberately a genuinely-trusted path: farm/plot is an explicit
+    persistence partition, NOT an authentication boundary. Normal untrusted
+    callers can never reach this endpoint — without the configured trusted
+    adapter token they get 403 and no authoritative delivery event is written.
     A simulation recommendation is never recorded here — only measured deliveries.
     """
+    trusted, reason = _trusted_adapter(request)
+    if not trusted:
+        raise HTTPException(status_code=403, detail=reason)
     try:
         farm_tz = _trusted_farm_timezone(item.farm)
         saved = store.record_confirmed_irrigation(

@@ -36,9 +36,14 @@ def _payload(farm=None, plot=None, event_id="evt-1", timestamp=None,
 
 
 def _patch_store(monkeypatch, tmp_path):
+    # Confirmed delivery is a trusted-adapter path: configure + present the token.
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "test-trust-token")
     store = GreenhouseStore(tmp_path / "integration.sqlite3")
     monkeypatch.setattr(api_module, "store", store)
     return store
+
+
+ADAPTER = {"x-agrisence-trusted-adapter-token": "test-trust-token"}
 
 
 @pytest.fixture()
@@ -51,8 +56,7 @@ def isolated(monkeypatch, tmp_path):
 
 def test_confirmed_dose_recorded_and_readable_for_same_scope(isolated):
     client, store = isolated
-    res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(farm="al_zahra", plot="A-7"))
+    res = client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="al_zahra", plot="A-7"), headers=ADAPTER)
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["actuation_enabled"] is False
@@ -73,8 +77,7 @@ def test_confirmed_dose_recorded_and_readable_for_same_scope(isolated):
 
 def test_confirmed_dose_does_not_leak_across_farms_and_plots(isolated):
     client, store = isolated
-    client.post("/api/v1/irrigation/confirmed-dose",
-                json=_payload(farm="al_zahra", plot="A-7", event_id="evt-farm-a"))
+    client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="al_zahra", plot="A-7", event_id="evt-farm-a"), headers=ADAPTER)
     res = client.get("/api/v1/irrigation/state", params={
         "crop": "tomato", "medium": "peat_perlite",
         "moisture_method": "capacitive_calibrated",
@@ -93,11 +96,9 @@ def test_confirmed_dose_does_not_leak_across_farms_and_plots(isolated):
 
 def test_duplicate_event_is_idempotent_within_same_scope(isolated):
     client, store = isolated
-    res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(farm="al_zahra", plot="A-7", event_id="dup-1"))
+    res = client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="al_zahra", plot="A-7", event_id="dup-1"), headers=ADAPTER)
     first = res.json()
-    res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(farm="al_zahra", plot="A-7", event_id="dup-1"))
+    res = client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="al_zahra", plot="A-7", event_id="dup-1"), headers=ADAPTER)
     second = res.json()
     assert first["state"]["duplicate"] is False
     assert second["state"]["duplicate"] is True
@@ -106,18 +107,15 @@ def test_duplicate_event_is_idempotent_within_same_scope(isolated):
 
 def test_duplicate_event_across_scopes_is_deterministic_not_silent_dup(isolated):
     client, store = isolated
-    client.post("/api/v1/irrigation/confirmed-dose",
-                json=_payload(farm="al_zahra", plot="A-7", event_id="shared-evt"))
-    res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(farm="other_farm", plot="B-2", event_id="shared-evt"))
+    client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="al_zahra", plot="A-7", event_id="shared-evt"), headers=ADAPTER)
+    res = client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="other_farm", plot="B-2", event_id="shared-evt"), headers=ADAPTER)
     assert res.status_code == 422
     assert "different" in res.json()["detail"] or "scope" in res.json()["detail"]
 
 
 def test_confirmed_dose_rejects_blank_farm_and_plot(isolated):
     client, store = isolated
-    res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(farm="   ", event_id="evt-blank"))
+    res = client.post("/api/v1/irrigation/confirmed-dose", json=_payload(farm="   ", event_id="evt-blank"), headers=ADAPTER)
     assert res.status_code == 422
     res = client.get("/api/v1/irrigation/state", params={
         "crop": "tomato", "farm": " ",
@@ -290,7 +288,7 @@ def test_confirmed_dose_flows_into_shared_scope_state(monkeypatch, tmp_path):
     moisture_time = NOW - timedelta(seconds=5)
     rec = client.post("/api/v1/irrigation/confirmed-dose", json=_payload(
         farm="al_zahra", plot="A-7", event_id="integration-evt",
-        timestamp=dose_time, delivered_ml=420.0, moisture_vwc_pct=30.0))
+        timestamp=dose_time, delivered_ml=420.0, moisture_vwc_pct=30.0), headers=ADAPTER)
     assert rec.status_code == 200, rec.text
 
     block = _base_block(

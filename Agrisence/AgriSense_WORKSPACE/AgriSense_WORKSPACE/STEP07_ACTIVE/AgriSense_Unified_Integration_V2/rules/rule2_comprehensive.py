@@ -11,9 +11,13 @@ artifact; this comprehensive engine serves all 18 catalog crops and integrates:
 Verified vs provisional weather evidence (P1-1):
   * A fresh, timestamp-checked, unit-verified, provenance-identifiable reading
     is scored and reported with weather_scored=true.
-  * A raw legacy numeric payload (no timestamp/status) is scored ONLY as a
-    provisional advisory evaluation, honestly labeled weather_provisional=true
-    and excluded from weather_scored.
+  * A raw legacy numeric payload (no timestamp/status) is evaluated ONLY as a
+    provisional advisory evaluation, honestly labeled weather_provisional=true.
+    It is EXCLUDED from the authoritative evaluated subset: it does not
+    contribute to the final_index numerator, partial_score, completeness,
+    coverage, status, ranking or recommendation eligibility. It remains visible
+    in criteria as an explanation and is treated as missing/unverified for
+    scoring.
   * Ambiguous-°C, stale, future-dated, invalid, missing and provider-failure
     weather is never scored; it is reported insufficient_data.
 
@@ -449,8 +453,18 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
     # --- scoring ---
     weights = OPEN_FIELD_WEIGHTS if environment == "open_field" else GREENHOUSE_WEIGHTS
     applicable = dict(criteria)
-    evaluated = {k: v for k, v in applicable.items() if v.get("status") in SCORE_BY_STATUS}
-    missing = [k for k, v in applicable.items() if v.get("status") == "insufficient_data"]
+    # Provisional weather (raw legacy payload) is explanation-only. It is
+    # excluded from the authoritative evaluated subset so it cannot move the
+    # final index, coverage, completeness or ranking. It is treated as
+    # unverified/missing for primary-score completeness and coverage, and is
+    # never silently treated as suitable.
+    weather_criterion_provisional = bool(isinstance(weather_criterion, dict) and weather_criterion.get("provisional"))
+    evaluated = {
+        k: v for k, v in applicable.items()
+        if v.get("status") in SCORE_BY_STATUS
+        and not (k == "weather_temperature" and weather_criterion_provisional)
+    }
+    missing = [k for k in applicable if k not in evaluated]
 
     total_weight = sum(weights.get(k, 0.0) for k in applicable)
     weighted_evaluated = sum(weights.get(k, 0.0) * SCORE_BY_STATUS.get(v.get("status"), 0.0) for k, v in evaluated.items())
@@ -493,7 +507,6 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
         limitations.append(f"profile data status: {meta.get('data_status')}")
     if any(v.get("provisional_method") for v in evaluated.values()):
         limitations.append("One or more measurements used undeclared methods; treat the crop score as provisional.")
-    weather_criterion_provisional = bool(isinstance(weather_criterion, dict) and weather_criterion.get("provisional"))
     if environment == "open_field" and weather_criterion is not None:
         limitations.append("Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment.")
     if weather_criterion_provisional:
@@ -611,7 +624,7 @@ def evaluate_crops(profile_data: dict, *, environment: str, soil_result: dict,
                     "score": "coverage-adjusted complete-score only when no applicable criterion is missing",
                     "final_index": "coverage-adjusted weighted mean over evaluated criteria (0..100); advisory",
                     "partial_score": "mean across evaluated criteria only; not a complete score"},
-                "excluded_reason_policy": "missing/stale/quality-failed/incompatible-method criteria are excluded from scoring but never silently treated as suitable",
+                "excluded_reason_policy": "missing/stale/quality-failed/incompatible-method criteria are excluded from scoring but never silently treated as suitable; provisional (raw legacy, timestamp-less) weather is excluded from the authoritative score entirely",
                 "advisory_only": True,
             },
             "decision_policy": "Only configured criteria are compared. A null complete score with partial_score indicates incomplete coverage; provisional profiles are not authoritative agronomic advice.",

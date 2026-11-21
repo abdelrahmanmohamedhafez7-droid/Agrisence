@@ -85,6 +85,11 @@ def _journey_client(tmp, index):
 
 
 def _capture_scenarios():
+    # The confirmed-dose path is a genuinely trusted adapter: configure the
+    # shared token for this offline capture and present it on trusted posts.
+    import os
+    os.environ.setdefault("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "offline-capture-token")
+    trusted_headers = {"x-agrisence-trusted-adapter-token": os.environ["AGRISENCE_TRUSTED_ADAPTER_TOKEN"]}
     tmp = Path(tempfile.mkdtemp(prefix="journey_capture_"))
     journeys = []
     counter = {"i": 0}
@@ -94,7 +99,8 @@ def _capture_scenarios():
         return _journey_client(tmp, counter["i"])
 
     def post(client, path, payload):
-        res = client.post(path, json=payload)
+        headers = trusted_headers if path == "/api/v1/irrigation/confirmed-dose" else None
+        res = client.post(path, json=payload, headers=headers)
         return res.status_code, res.json()
 
     # --- Journey 1: Open field — plant selected crop ---
