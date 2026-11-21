@@ -1,35 +1,54 @@
 {
   "schema_version": "1.0",
-  "captured_at": "2026-11-21T02:20:00+00:00",
+  "captured_at": "2026-11-21T11:57:50.282259+00:00",
   "environment": "linux_test_sandbox_offline",
   "matrix": [
     {
       "id": "M1-A",
       "title": "Timestamp freshness is separate from verified usability",
       "status": "verified",
-      "tests": ["tests/test_m1_weather_eligibility.py"],
-      "evidence_keys": ["m1a_freshness_separate_from_usability", "m1a_fresh_explicit_celsius"]
+      "tests": [
+        "tests/test_m1_weather_eligibility.py"
+      ],
+      "evidence_keys": [
+        "m1a_freshness_separate_from_usability",
+        "m1a_fresh_explicit_celsius"
+      ]
     },
     {
       "id": "M1-B",
       "title": "Confirmed-irrigation event ordering / idempotency",
       "status": "verified",
-      "tests": ["tests/test_m1_irrigation_ordering.py"],
-      "evidence_keys": ["m1b_first_event", "m1b_exact_duplicate", "m1b_conflict_rejected"]
+      "tests": [
+        "tests/test_m1_irrigation_ordering.py"
+      ],
+      "evidence_keys": [
+        "m1b_first_event",
+        "m1b_exact_duplicate",
+        "m1b_conflict_rejected"
+      ]
     },
     {
       "id": "M1-C",
       "title": "One canonical farm/plot scope per request",
       "status": "verified",
-      "tests": ["tests/test_m1_scope_contract.py"],
-      "evidence_keys": ["m1c_component_scope_conflict"]
+      "tests": [
+        "tests/test_m1_scope_contract.py"
+      ],
+      "evidence_keys": [
+        "m1c_component_scope_conflict"
+      ]
     },
     {
       "id": "M1-D",
       "title": "Six journeys share the same config/location contract",
       "status": "verified",
-      "tests": ["tests/test_m1_six_journey_config.py"],
-      "evidence_keys": ["m1d_trusted_config_beats_request_coords"]
+      "tests": [
+        "tests/test_m1_six_journey_config.py"
+      ],
+      "evidence_keys": [
+        "m1d_trusted_config_beats_request_coords"
+      ]
     },
     {
       "id": "M1-E",
@@ -40,10 +59,71 @@
     },
     {
       "id": "M1-F",
-      "title": "Regression coverage + full-suite verification (567 passed)",
+      "title": "Regression coverage + full-suite verification (610 passed)",
       "status": "verified",
-      "tests": ["tests/test_m1_weather_eligibility.py", "tests/test_m1_irrigation_ordering.py", "tests/test_m1_scope_contract.py", "tests/test_m1_six_journey_config.py"],
+      "tests": [
+        "tests/test_p0_rule2_explicit_missing_air_criteria.py"
+      ],
       "evidence_keys": []
+    },
+    {
+      "id": "P0-1",
+      "title": "Trusted per-farm timezone for all calendar-day boundaries",
+      "status": "verified",
+      "tests": [
+        "tests/test_p0_1_trusted_timezone.py"
+      ],
+      "evidence_keys": [
+        "p0_1_cairo_day_boundary",
+        "p1_1_effective_location_reported",
+        "p0_1_store_default_utc_contrast",
+        "p0_1_trusted_farm_conflict_reported"
+      ]
+    },
+    {
+      "id": "P0-2",
+      "title": "Invalid explicit location never silently falls back; config precedence honest",
+      "status": "verified",
+      "tests": [
+        "tests/test_p0_2_location_precedence.py"
+      ],
+      "evidence_keys": [
+        "p0_2_invalid_coordinates_never_fall_back"
+      ]
+    },
+    {
+      "id": "P1-1",
+      "title": "Fixtures/units validated; effective location reported in weather_location & provenance",
+      "status": "verified",
+      "tests": [
+        "tests/test_p1_1_weather.py"
+      ],
+      "evidence_keys": [
+        "p1_1_fixture_path_injected",
+        "p1_1_effective_location_reported",
+        "p1_1_wind_m_s_converted_to_kmh"
+      ]
+    },
+    {
+      "id": "P1-2",
+      "title": "Trusted comprehension path separate from the legacy builtin rule2",
+      "status": "verified",
+      "tests": [
+        "tests/test_p1_2_rule2_paths.py"
+      ],
+      "evidence_keys": [
+        "p1_2_rule2_separation"
+      ]
+    },
+    {
+      "id": "P1-3",
+      "title": "Evidence bundle refreshed at the current HEAD",
+      "status": "verified",
+      "tests": [],
+      "evidence_keys": [
+        "p1_2_rule2_separation"
+      ]
     }
-  ]
+  ],
+  "head_sha_pinned": "6d6fd883a75d924f55d0be40d28e5fac9a70deed"
 }

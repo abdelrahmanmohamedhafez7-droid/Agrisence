@@ -1,10 +1,11 @@
 {
-  "captured_at": "2026-11-21T02:20:00+00:00",
+  "captured_at": "2026-11-21T11:57:50.282259+00:00",
   "environment": "linux_test_sandbox_offline",
   "notes": [
-    "Real inputs/outputs captured through the actual API against the working M1 HEAD.",
+    "Real inputs/outputs captured through the actual API at the current HEAD.",
     "Weather is fixture/injected only; no live network calls.",
-    "SQLite is a tmp directory; no runtime state is committed."
+    "SQLite is a tmp directory; no runtime state is committed.",
+    "P0-1/P0-2/P1-1/P1-2 evidence added in the M1 remediation checkpoint."
   ],
   "m1a_freshness_separate_from_usability": {
     "request": "POST /api/v1/workflow/evaluate (open_field, tomato, fresh-timestamp ambiguous 'temperature' payload)",
@@ -63,6 +64,143 @@
       "provider_status": "location_conflict",
       "screen_status": "insufficient_data",
       "usable_for_scoring": false
+    }
+  },
+  "head_sha_pinned": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+  "p0_1_cairo_day_boundary": {
+    "captured_at": "2026-11-21T11:57:42.406883+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "POST /api/v1/irrigation/confirmed-dose (farm al_zahra, trusted Africa/Cairo); two events on the same Cairo day",
+    "status_code": 200,
+    "response_excerpt": {
+      "event_a": {
+        "timestamp": "2026-11-19T00:10:00+02:00",
+        "daily_date": "2026-11-19",
+        "daily_used_ml": 100.0
+      },
+      "event_b": {
+        "timestamp": "2026-11-18T22:20:00+00:00",
+        "daily_date": "2026-11-19",
+        "daily_used_ml": 250.0
+      },
+      "trusted_timezone": "Africa/Cairo",
+      "claim": "both events Cairo Nov 19 -> daily 250ml, not 150ml or rolled-back"
+    }
+  },
+  "p0_1_store_default_utc_contrast": {
+    "captured_at": "2026-11-21T11:57:42.412721+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "store with default UTC timezone (no trusted zone) — same instants, no trusted zone",
+    "status_code": 200,
+    "response_excerpt": {
+      "daily_date": "2026-11-18",
+      "daily_used_ml": 250.0,
+      "note": "with no trusted zone, the calendar day comes from UTC (the canonical default)"
+    }
+  },
+  "p0_2_invalid_coordinates_never_fall_back": {
+    "captured_at": "2026-11-21T11:57:42.424087+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "POST /api/v1/workflow/evaluate (open_field monitor, fixture, untrusted farm, request lat=95.0, region=giza)",
+    "status_code": 200,
+    "response_excerpt": {
+      "weather_provider_status": "invalid_location",
+      "weather_location": {
+        "latitude": null,
+        "longitude": null,
+        "region": null,
+        "farm": null,
+        "plot": null,
+        "location_source": null,
+        "request_latitude": 95.0,
+        "request_longitude": 31.0,
+        "request_region": "giza"
+      },
+      "note": "invalid explicit coordinates must be reported invalid, never silently replaced by the request region"
+    }
+  },
+  "p0_1_trusted_farm_conflict_reported": {
+    "captured_at": "2026-11-21T11:57:42.430059+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "POST /api/v1/workflow/evaluate (open_field monitor, fixture, trusted farm al_zahra, request lat=95.0)",
+    "status_code": 200,
+    "response_excerpt": {
+      "weather_provider_status": "location_conflict",
+      "weather_location": {
+        "latitude": 30.0,
+        "longitude": 31.0,
+        "region": "giza",
+        "farm": "al_zahra",
+        "plot": null,
+        "location_source": "trusted_farm_config",
+        "request_latitude": 95.0,
+        "request_longitude": 31.0,
+        "request_region": "giza"
+      },
+      "note": "trusted farm config wins over request coordinates; conflict reported honestly, never silently preferred"
+    }
+  },
+  "p1_1_fixture_path_injected": {
+    "captured_at": "2026-11-21T11:57:42.445845+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "POST /api/v1/workflow/evaluate (open_field recommend, fixture, injected AGRISENCE_WEATHER_FIXTURES)",
+    "status_code": 200,
+    "response_excerpt": {
+      "provider_status": "fresh",
+      "read": 27.42,
+      "usable_for_scoring": true,
+      "provider": "fixture:injected",
+      "note": "fixture value (27.42) comes from the injected fixtures file, not the shipped default"
+    }
+  },
+  "p1_1_effective_location_reported": {
+    "captured_at": "2026-11-21T11:57:42.451986+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "POST /api/v1/workflow/evaluate (greenhouse monitor, fixture + trusted al_zahra, request coords conflict)",
+    "status_code": 200,
+    "response_excerpt": {
+      "weather_location": {
+        "latitude": 30.0,
+        "longitude": 31.0,
+        "region": "giza",
+        "farm": "al_zahra",
+        "plot": null,
+        "location_source": "trusted_farm_config",
+        "request_latitude": 25.0,
+        "request_longitude": 25.0,
+        "request_region": "giza"
+      },
+      "provider_status": "location_conflict",
+      "note": "weather_location reports the trusted-config effective location, not the request-reported coords"
+    }
+  },
+  "p1_1_wind_m_s_converted_to_kmh": {
+    "captured_at": "2026-11-21T11:57:42.457499+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "HttpWeatherProvider.fetch('cairo', mocked network response) with wind_speed_10m declared in m/s",
+    "status_code": 200,
+    "response_excerpt": {
+      "wind_speed_kmh": 36.0,
+      "wind_speed_note": "converted from m/s (x3.6)",
+      "units_detail": {
+        "temperature_2m": "°C",
+        "relative_humidity_2m": "%",
+        "precipitation": "mm",
+        "wind_speed_10m": "m/s"
+      },
+      "note": "10.0 m/s converted to km/h (x3.6) with provenance — never silently relabeled as km/h"
+    }
+  },
+  "p1_2_rule2_separation": {
+    "captured_at": "2026-11-21T11:57:42.457802+00:00",
+    "head_sha": "6d6fd883a75d924f55d0be40d28e5fac9a70deed",
+    "request": "registry selected('rule2') + signature check of legacy builtin",
+    "status_code": 200,
+    "response_excerpt": {
+      "active_rule2": "rule2_comprehensive_v2",
+      "active_type": "reviewed_rule_plugin_v1",
+      "legacy_builtin_signature_has_weather_kwarg": false,
+      "note": "active registry path is the reviewed comprehensive plugin; the legacy builtin cannot be silently substituted (no weather kwarg)"
     }
   }
 }
