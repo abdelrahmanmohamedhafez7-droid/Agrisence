@@ -157,7 +157,8 @@ def _crop_is_supported(crop: str, environment: str):
 
 
 def _recommendation_contract(*, environment: str,
-                             weather_scored: bool) -> dict[str, AnyT]:
+                             weather_scored: bool,
+                             weather_provisional: bool = False) -> dict[str, AnyT]:
     """One explicit, honest recommendation contract for the pre-planting response.
 
     Everything is advisory. Nothing here authorizes planting, irrigation or any
@@ -175,14 +176,16 @@ def _recommendation_contract(*, environment: str,
             "actual_crop_recommendations": "Rule 2 advisory top-5 crop ranking for this environment (advisory context; never a permit)",
             "ranked_crops": "Rule 2 advisory ranking with per-criterion evidence (advisory; never a permit)",
             "combined_advisory_ranking": "qualitative combined soil+heat/cold view; not a certified score",
-            "weather_scored": "true only when a fresh weather reading was evaluated by Rule 2; never implies planting clearance",
+            "weather_scored": "true only when a fresh, timestamp-verified, unit-verified weather reading was evaluated by Rule 2; never implies planting clearance",
+            "weather_provisional": "true when only a provisional, timestamp-unverified legacy reading was evaluated; never a verified current suitability measurement; never implies planting clearance",
             "weather_suitability_scored": "always false: a single qualitative stress screen is never a numerical weather score",
             "no_final_crop_recommendation": "always true: the API never returns a final crop selection",
         },
-        "weather_scored": weather_scored,
+        "weather_scored": bool(weather_scored),
+        "weather_provisional": bool(weather_provisional),
         "weather_suitability_scored": False,
         "no_final_crop_recommendation": True,
-        "note": "Full multi-day weather suitability is NOT evaluated; any weather score is a single-reading advisory screen only",
+        "note": "Full multi-day weather suitability is NOT evaluated; any verified weather score is a single-reading advisory screen only; provisional evidence is not a verified current suitability measurement",
     }
 
 
@@ -575,6 +578,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         }
         result["status"] = output["results"]["rule2"]["status"]
         result["weather_scored"] = bool(output.get("weather_scored"))
+        result["weather_provisional"] = bool(output.get("weather_provisional"))
         result["actual_crop_recommendations"] = output.get("actual_crop_recommendations", [])
         result["recommendation_policy"] = "Advisory ranked selection, not a planting permit; profiles are provisional and unverified."
         # --- weather provenance + sourcing (honest) ---
@@ -608,6 +612,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["recommendation_contract"] = _recommendation_contract(
             environment=item.environment,
             weather_scored=result["weather_scored"],
+            weather_provisional=result["weather_provisional"],
         )
         result["weather_suitability_scored"] = False
         result["no_final_crop_recommendation"] = True

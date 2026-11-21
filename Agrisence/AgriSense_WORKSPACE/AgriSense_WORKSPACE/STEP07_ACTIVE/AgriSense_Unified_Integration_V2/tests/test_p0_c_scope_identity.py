@@ -110,13 +110,14 @@ def test_cycle_client_state_claim_is_never_trusted(tmp_path, monkeypatch):
 
     _post_six_readings(client)
 
-    # Persist an authoritative state for this scope via the legacy state PUT.
+    # Persist an authoritative state for this scope via the trusted-adapter PUT.
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "p0-c-trust-token")
     ts = _utc_now()
     real_state = {"daily_used_ml": 300.0, "cycle_used_ml": 300.0, "irrigating": False}
     put = client.put("/api/v1/irrigation/state", json={
         "crop": "tomato", "medium": "peat_perlite",
         "moisture_method": "capacitive_calibrated", "state": real_state,
-    })
+    }, headers={"x-agrisence-trusted-adapter-token": "p0-c-trust-token"})
     assert put.status_code == 200, put.text
 
     # Client claims absurdly low usage to bypass limits:

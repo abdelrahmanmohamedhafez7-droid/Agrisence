@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -422,11 +422,22 @@ class FixtureWeatherProvider:
     Reads a fixtures file that can be injected per-region for deterministic
     tests and offline development. Never talks to the network. The fixture is
     explicitly NOT live data.
+
+    Freshness anchor (honest and time-stable): each fixture entry may declare
+    an `age_seconds` (a known age relative to the effective `now` passed in by
+    the caller, defaulting to `default_age_seconds`). With `age_seconds`
+    present the fixture is anchored to the caller's effective now, so offline
+    fixture readings do not age past the freshness window as wall-clock time
+    passes. An explicit static `fetched_at` is still honored verbatim when
+    present. Fixtures never masquerade as live measurements; the reading
+    carries `provider="fixture"` and the same freshness contract as any other
+    provider.
     """
 
-    def __init__(self, fixtures_path: str | Path | None = None):
+    def __init__(self, fixtures_path: str | Path | None = None, default_age_seconds: float = 300.0):
         path = Path(fixtures_path) if fixtures_path else DEFAULT_FIXTURES
         self.fixtures_path = path
+        self.default_age_seconds = float(default_age_seconds)
         self._fixtures: dict[str, Any] | None = None
 
     def _load(self) -> dict[str, Any]:
@@ -452,9 +463,17 @@ class FixtureWeatherProvider:
             raise WeatherProviderError(f"fixture for region {requested!r} has no finite air_temperature_c")
         if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
             raise WeatherProviderError(f"fixture for region {requested!r} is out of plausible range")
-        fetched_at = _parse_ts(entry.get("fetched_at"))
-        if fetched_at is None:
-            raise WeatherProviderError(f"fixture for region {requested!r} has no parseable fetched_at timestamp")
+        age_seconds = _number(entry.get("age_seconds"))
+        if age_seconds is None and entry.get("age_seconds") is not None:
+            raise WeatherProviderError(f"fixture for region {requested!r} declares unsupported age_seconds")
+        if age_seconds is not None:
+            if not math.isfinite(age_seconds) or age_seconds < 0:
+                raise WeatherProviderError(f"fixture for region {requested!r} has unsupported age_seconds")
+            fetched_at = now_dt - timedelta(seconds=age_seconds)
+        else:
+            fetched_at = _parse_ts(entry.get("fetched_at"))
+            if fetched_at is None:
+                raise WeatherProviderError(f"fixture for region {requested!r} has no parseable fetched_at timestamp")
         source_name = entry.get("source", "fixture")
         explicit_unit = entry.get("unit")
         if explicit_unit is None:

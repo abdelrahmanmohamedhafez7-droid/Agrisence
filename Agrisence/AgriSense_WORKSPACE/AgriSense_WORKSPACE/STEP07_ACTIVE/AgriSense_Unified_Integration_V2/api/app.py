@@ -13,7 +13,8 @@ from typing import Any
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Body
+import hmac as _hmac
+from fastapi import FastAPI, HTTPException, Body, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -565,13 +566,42 @@ def reload_profiles():
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.put("/api/v1/irrigation/state")
-def put_irrigation_state(item: IrrigationStateIn):
-    """Persist a validated state snapshot supplied by the trusted control layer.
+def _trusted_adapter(request: Request) -> tuple[bool, str | None]:
+    """Check the genuinely trusted internal adapter boundary.
 
-    Farm/plot are an explicit persistence scope, not an authentication boundary.
-    Omitting both selects the legacy/unscoped key for backward compatibility.
+    Farm/plot scope is NOT authentication: it is an explicit partition key.
+    A genuinely trusted internal adapter is an application-configured shared
+    secret — the caller MUST present that exact token in the dedicated header.
+    When `AGRISENCE_TRUSTED_ADAPTER_TOKEN` is not configured on this deployment,
+    no external caller may use the state-replacement endpoint (fail closed).
     """
+    token = os.environ.get("AGRISENCE_TRUSTED_ADAPTER_TOKEN")
+    if not token:
+        return False, ("trusted adapter token not configured on this deployment; "
+                        "PUT /api/v1/irrigation/state is unavailable to external callers")
+    supplied = request.headers.get("x-agrisence-trusted-adapter-token")
+    if not supplied:
+        return False, "missing trusted adapter token"
+    if not _hmac.compare_digest(supplied, token):
+        return False, "invalid trusted adapter token"
+    return True, None
+
+
+@app.put("/api/v1/irrigation/state")
+def put_irrigation_state(item: IrrigationStateIn, request: Request):
+    """Persist a validated state snapshot supplied by the TRUSTED internal adapter.
+
+    This is deliberately a genuinely-trusted path: farm/plot scope is an
+    explicit persistence partition, NOT an authentication boundary. Normal
+    untrusted callers can never reach this endpoint — without the configured
+    trusted adapter token they get 403, and without the token they can never
+    lower daily/cycle counters, change cooldown history, or forge last-dose
+    information. Omitting farm/plot selects the legacy/unscoped key for
+    backward compatibility.
+    """
+    trusted, reason = _trusted_adapter(request)
+    if not trusted:
+        raise HTTPException(status_code=403, detail=reason)
     try:
         saved = store.save_irrigation_state(
             item.crop, item.medium, item.moisture_method, item.state,
@@ -611,17 +641,32 @@ def record_confirmed_irrigation(item: ConfirmedIrrigationIn):
 def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: str | None = None,
                          local_datetime: datetime | None = None,
                          farm: str | None = None, plot: str | None = None):
+    """Read the authoritative state for the requested farm/plot scope.
+
+    Read-only by contract: a read or future-dated query can never rewrite
+    authoritative irrigation history or reset usage. Rollover is derived from
+    the trusted clock and the event-derived authoritative record only; the
+    `local_datetime` query selector is a read-only hint and is never persisted.
+    Future-dated selector values are rejected (rollover uses the trusted clock).
+    """
     try:
         farm_tz = _trusted_farm_timezone(farm)
+        trusted_tz = farm_tz or store.trusted_tz
         if local_datetime is not None:
             if local_datetime.tzinfo is None or local_datetime.utcoffset() is None:
                 raise ValueError("local_datetime must include timezone information")
-            local_dt = local_datetime.astimezone(farm_tz or store.trusted_tz)
+            local_dt = local_datetime.astimezone(trusted_tz)
         else:
-            local_dt = datetime.now(farm_tz or store.trusted_tz)
+            local_dt = datetime.now(trusted_tz)
         for label, value in (("farm", farm), ("plot", plot)):
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{label} must be a non-empty string when provided")
+        today = datetime.now(trusted_tz).date().isoformat()
+        requested_day = local_dt.date().isoformat()
+        if requested_day > today:
+            raise ValueError(
+                "local_datetime cannot be in the future; rollover uses the trusted current day"
+            )
         state = store.get_irrigation_state(
             crop, medium, moisture_method, local_dt,
             farm=farm, plot=plot, timezone=farm_tz,
@@ -841,9 +886,13 @@ def run_cycle(context: CycleContext):
                     farm=context.farm, plot=context.plot,
                 )
                 if persisted_state is None:
-                    persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False, "daily_date": local_dt.date().isoformat()}
-                    store.save_irrigation_state(crop_id, context.medium, context.moisture_method, persisted_state,
-                                                farm=context.farm, plot=context.plot)
+                    # Uninitialized scope: honest empty baseline in memory only.
+                    # Deliberately NOT persisted — a read can never rewrite
+                    # authoritative irrigation history. Confirmation writes go
+                    # through the confirmed-dose path, which owns the record.
+                    persisted_state = {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False,
+                                        "daily_date": local_dt.date().isoformat(),
+                                        "state_basis": "empty_baseline_uninitialized"}
                 # A client-supplied state snapshot is never trusted to seed the
                 # authoritative store. It is reported as an ignored claim, never
                 # loaded into the authoritative path.
@@ -894,10 +943,15 @@ def run_cycle(context: CycleContext):
             if client_claim_note is not None:
                 decisions.setdefault("safety", {})["client_state_claim"] = client_claim_note
             if context.irrigation is not None:
-                decisions.setdefault("safety", {})["irrigation_state_persisted"] = True
+                # Only a genuinely-persisted read counts as persisted; the
+                # in-memory empty baseline is not persisted state.
+                decisions.setdefault("safety", {})["irrigation_state_persisted"] = not (
+                    persisted_state.get("state_basis") == "empty_baseline_uninitialized"
+                )
                 decisions["safety"]["note"] = (
-                    "Irrigation decision state is stored locally in SQLite. "
-                    "No hardware command is sent and actuator execution remains disabled."
+                    "Irrigation decision state is read from the local SQLite record only; "
+                    "no state is written by a read. No hardware command is sent and "
+                    "actuator execution remains disabled."
                 )
             results = decisions.get("results", {})
             irrigation = irrigation_controller.evaluate(results.get("rule4", {}))

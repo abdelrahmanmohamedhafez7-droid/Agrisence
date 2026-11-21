@@ -45,6 +45,11 @@ Confirmed-event ordering policy (M1-B, deterministic and safe):
         same daily bucket no matter which offset each arrived with.
       - Immutable event records are unaffected: timestamp_utc is still stored
         as the exact UTC instant the event represents.
+  * Read-only contract (P0-1, corrected): `get_irrigation_state` is a pure read.
+    No read, future-dated or past-dated query can rewrite authoritative irrigation
+    history or reset daily usage. Requests for newer days return a read-only
+    derived view (empty day) derived from the trusted clock and event-derived
+    authoritative state; the persisted record is never touched.
 
 The store never issues actuator commands or assumes that a recommended dose
 was delivered.
@@ -319,6 +324,28 @@ class GreenhouseStore:
     def get_irrigation_state(self, crop: str, medium: str | None, method: str | None, local_date,
                               farm: str | None = None, plot: str | None = None,
                               timezone=None) -> dict[str, Any] | None:
+        """Return the authoritative irrigation state for the requested day.
+
+        Pure read — this method NEVER mutates the store. A read or future-dated
+        query cannot rewrite authoritative irrigation history or reset usage
+        (M1-B + P0-1, corrected).
+
+        Read semantics:
+          * no persisted state      -> None (caller owns the honest empty baseline)
+          * requested day == saved  -> the persisted state, verbatim
+          * requested day older     -> the persisted state, flagged
+            `requested_date_before_authoritative` (never resets usage)
+          * requested day newer     -> a read-only DERIVED view (empty day,
+            `daily_used_ml=0.0`, `daily_date=<requested day>`) returned in memory;
+            the persisted authoritative record is untouched. Cycle totals and
+            last-dose history are preserved on the view. An empty-but-fresher
+            day is the legitimate rollover semantic; it is never written.
+
+        Rollover is derived only from the trusted trusted clock and event-derived
+        state; incoming timestamps/offsets/host-local time are never trusted.
+        Future-dated requested days are reported with `future_date_not_trusted`
+        and are never persisted either.
+        """
         tz = self._effective_tz(timezone)
         # A caller may pass a tz-aware datetime as `local_date`; it is converted
         # to the trusted zone (P0-1). A plain `date` is already a trusted-zone
@@ -337,18 +364,29 @@ class GreenhouseStore:
         state = self.validate_irrigation_state(json.loads(row["payload"]))
         saved_day = state.get("daily_date")
         requested_day = local_date.isoformat()
-        if saved_day != requested_day:
-            # Rollover only toward a *newer* local date. Querying an older date
-            # must never reset today's usage or move the authoritative state
-            # backward (M1-B). Return the authoritative state, flagged.
-            if saved_day and saved_day > requested_day:
-                state["requested_date_before_authoritative"] = True
-                state["requested_date"] = requested_day
-                return state
-            state["daily_used_ml"] = 0.0
-            state["daily_date"] = requested_day
-            self.save_irrigation_state(crop, medium, method, state, farm=farm, plot=plot)
-        return state
+        if saved_day == requested_day:
+            return state
+        if saved_day and saved_day > requested_day:
+            # Requested day is OLDER than the authoritative day: flag it, never
+            # reset usage, never move the state backward.
+            state["requested_date_before_authoritative"] = True
+            state["requested_date"] = requested_day
+            return state
+        # Requested day is NEWER than the authoritative day (or the saved date
+        # is missing/unparseable). The requested day was never recorded: return
+        # a read-only derived view, never persist it. Last-dose history and
+        # cycle totals are preserved verbatim on the view.
+        today_day = datetime.now(_UTC).astimezone(tz).date().isoformat()
+        view = dict(state)
+        view["daily_used_ml"] = 0.0
+        view["daily_date"] = requested_day
+        view["rollover_pending"] = True
+        view["state_basis"] = "read_only_derived"
+        view["authoritative_date"] = saved_day
+        view["requested_date"] = requested_day
+        if requested_day > today_day:
+            view["future_date_not_trusted"] = True
+        return view
 
     def save_irrigation_state(self, crop: str, medium: str | None, method: str | None, state: dict[str, Any],
                               farm: str | None = None, plot: str | None = None) -> dict[str, Any]:

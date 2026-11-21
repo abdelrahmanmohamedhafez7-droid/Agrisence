@@ -105,10 +105,26 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         farm=payload.get("farm") or payload.get("farm_name"),
         plot=payload.get("plot") or payload.get("plot_name"),
     )
-    # Open-field rule2 receives the resolved weather evidence. If it is
-    # unusable (missing/stale/invalid/failed), it is passed so the rule reports
-    # an honest insufficient-data criterion rather than a clean pass.
-    weather_payload_for_rule2 = weather_resolved if environment == "open_field" else None
+    # Open-field Rule 2 receives the evidence it can score honestly:
+    # - a request payload carrying provenance (timestamp/fetched_at or explicit
+    #   authoritative status) is normalized and passed as the fully-validated
+    #   resolved dict; stale/unverified/invalid/failed evidence is then reported
+    #   as an honest insufficient-data criterion, never as a verified score;
+    # - a raw legacy numeric payload carrying NO provenance is passed through
+    #   unchanged so Rule 2 applies the documented legacy provisional path
+    #   (explicitly labeled provisional, NEVER a verified current suitability
+    #   measurement).
+    if environment != "open_field":
+        weather_payload_for_rule2 = None
+    elif isinstance(weather_requested, dict):
+        has_provenance = (
+            weather_requested.get("fetched_at") is not None
+            or weather_requested.get("timestamp") is not None
+            or weather_requested.get("status") is not None
+        )
+        weather_payload_for_rule2 = weather_resolved if has_provenance else weather_requested
+    else:
+        weather_payload_for_rule2 = None
 
     observations = payload.get("greenhouse_observations")
     if environment == "greenhouse" and observations is not None:
@@ -147,9 +163,12 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                     "greenhouse_observations": payload.get("greenhouse_observations") if environment == "greenhouse" else None,
                     "observation_policy": "Only greenhouse observations with explicit crop profile requirements are scored. External weather temperature is scored against crop-specific optimal/stress bands (open field); greenhouse internal readings remain authoritative.",
                     "weather_assessment": {
-                        "status": ("scored" if rule2.get("weather_scored") else "not_scored") if environment == "open_field" else "advisory_greenhouse_not_internal",
+                        "status": ("scored" if rule2.get("weather_scored")
+                                   else ("provisional_unverified" if rule2.get("weather_provisional")
+                                          else "not_scored")) if environment == "open_field" else "advisory_greenhouse_not_internal",
                         "received": weather_resolved.get("status") != "missing",
                         "scored": bool(rule2.get("weather_scored")) if environment == "open_field" else False,
+                        "provisional": bool(rule2.get("weather_provisional")) if environment == "open_field" else False,
                         "source": weather_resolved.get("source"),
                         "provider": weather_resolved.get("provider"),
                         "read": weather_resolved.get("air_temperature_c"),
@@ -162,9 +181,12 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                         "reason": weather_resolved.get("reason") or (
                             "Open-field weather temperature was evaluated against crop-specific optimal/stress bands."
                             if environment == "open_field" and rule2.get("weather_scored") else
-                            ("Insufficient weather evidence; weather is unscored for this assessment."
-                             if environment == "open_field" else
-                             "External weather is advisory for greenhouse crops; internal readings remain authoritative.")),
+                            ("Weather was evaluated provisionally from a legacy, timestamp-unverified reading; "
+                             "it is not a verified current suitability measurement."
+                             if environment == "open_field" and rule2.get("weather_provisional") else
+                             ("Insufficient weather evidence; weather is unscored for this assessment."
+                              if environment == "open_field" else
+                              "External weather is advisory for greenhouse crops; internal readings remain authoritative."))),
                         "provenance": weather_resolved.get("provenance"),
                     },
                 },
@@ -174,6 +196,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         },
         "actual_crop_recommendations": actual_crop_recommendations,
         "weather_scored": bool(rule2.get("weather_scored")),
+        "weather_provisional": bool(rule2.get("weather_provisional")),
         "weather_usable_for_scoring": bool(weather_resolved.get("usable_for_scoring")),
         "weather_provenance": rule2.get("weather_provenance"),
         "weather_provider_status": weather_resolved.get("status"),

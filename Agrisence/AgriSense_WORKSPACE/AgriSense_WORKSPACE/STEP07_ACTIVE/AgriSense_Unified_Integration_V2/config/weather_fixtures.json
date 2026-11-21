@@ -1,27 +1,27 @@
 {
   "schema_version": "1.0",
-  "note": "Deterministic offline fixture weather for the fixture provider. Used only when no live provider and no request payload is supplied. Never treated as a live observation.",
+  "note": "Deterministic offline fixture weather for the fixture provider. Each entry declares age_seconds: the fixture anchors its fetched_at relative to the effective now, keeping fixture readings inside the freshness window as wall-clock time passes. Used only when no live provider and no request payload is supplied. Never treated as a live observation.",
   "approval_status": "deterministic_fixture_not_live_data",
   "regions": {
     "default": {
       "air_temperature_c": 28.0,
-      "fetched_at": "2026-11-20T12:00:00+00:00",
-      "source": "fixture"
+      "source": "fixture",
+      "age_seconds": 5
     },
     "giza": {
       "air_temperature_c": 26.5,
-      "fetched_at": "2026-11-20T12:00:00+00:00",
-      "source": "fixture"
+      "source": "fixture",
+      "age_seconds": 5
     },
     "cairo": {
       "air_temperature_c": 27.0,
-      "fetched_at": "2026-11-20T12:00:00+00:00",
-      "source": "fixture"
+      "source": "fixture",
+      "age_seconds": 5
     },
     "alexandria": {
       "air_temperature_c": 24.0,
-      "fetched_at": "2026-11-20T12:00:00+00:00",
-      "source": "fixture"
+      "source": "fixture",
+      "age_seconds": 5
     }
   }
 }

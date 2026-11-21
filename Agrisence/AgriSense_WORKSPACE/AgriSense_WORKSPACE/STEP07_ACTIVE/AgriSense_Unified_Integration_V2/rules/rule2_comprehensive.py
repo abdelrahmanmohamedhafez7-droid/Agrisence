@@ -8,6 +8,15 @@ artifact; this comprehensive engine serves all 18 catalog crops and integrates:
     selected: air temperature, RH, CO2, DLI (per stage/daypart when configured)
   - open-field external weather when supplied: crop-specific optimal/stress bands
 
+Verified vs provisional weather evidence (P1-1):
+  * A fresh, timestamp-checked, unit-verified, provenance-identifiable reading
+    is scored and reported with weather_scored=true.
+  * A raw legacy numeric payload (no timestamp/status) is scored ONLY as a
+    provisional advisory evaluation, honestly labeled weather_provisional=true
+    and excluded from weather_scored.
+  * Ambiguous-°C, stale, future-dated, invalid, missing and provider-failure
+    weather is never scored; it is reported insufficient_data.
+
 Kept honest:
   * missing/stale/quality-failed/method-incompatible readings are NEVER scored
   * unsupported crops/environments/media are excluded with a reason
@@ -224,6 +233,9 @@ def _weather_criterion(weather: dict | None, weather_spec: dict | None):
     if not -50 <= value <= 65:
         return {"status": "insufficient_data", "reason": "weather_temperature_invalid",
                 "profile_status": "unspecified"}
+    # Provisional is honest: a raw legacy payload (no timestamp/status) scores
+    # as a provisional advisory evaluation only. It is NEVER represented as a
+    # verified, current suitability measurement.
     eligibility_provisional = bool(eligibility.get("provisional"))
     optimal = temp_spec.get("optimal"); stress_min = temp_spec.get("stress_min"); stress_max = temp_spec.get("stress_max")
     opt_lo = float(optimal[0]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
@@ -481,8 +493,15 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
         limitations.append(f"profile data status: {meta.get('data_status')}")
     if any(v.get("provisional_method") for v in evaluated.values()):
         limitations.append("One or more measurements used undeclared methods; treat the crop score as provisional.")
+    weather_criterion_provisional = bool(isinstance(weather_criterion, dict) and weather_criterion.get("provisional"))
     if environment == "open_field" and weather_criterion is not None:
         limitations.append("Weather snapshot is advisory; it is not a forecast or a seasonal suitability assessment.")
+    if weather_criterion_provisional:
+        limitations.append(
+            "Weather evidence is provisional and unverified (no timestamp/provenance); "
+            "it is NOT a verified current suitability measurement and is NOT counted in "
+            "weather_scored."
+        )
     if environment == "greenhouse":
         limitations.append("External weather is advisory for greenhouse crops; internal sensor readings remain authoritative.")
 
@@ -498,7 +517,8 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
             "coverage_pct": coverage,
             "coverage": {"applicable": len(applicable), "evaluated": len(evaluated), "missing": missing, "excluded": []},
             "criteria": criteria,
-            "weather_scored": environment == "open_field" and weather_criterion is not None and weather_criterion.get("status") in SCORE_BY_STATUS,
+            "weather_scored": environment == "open_field" and weather_criterion is not None and not weather_criterion_provisional and weather_criterion.get("status") in SCORE_BY_STATUS,
+            "weather_provisional": bool(weather_criterion_provisional) if environment == "open_field" else False,
             "limitations": limitations,
             "key_reasons": key_reasons,
             "reason": key_reasons[0] if key_reasons else None,
@@ -573,12 +593,15 @@ def evaluate_crops(profile_data: dict, *, environment: str, soil_result: dict,
     mode = "target_crop_assessment" if target_crop else "crop_discovery"
     weather_scored = environment == "open_field" and weather is not None and any(
         a.get("weather_scored") for a in assessments)
+    weather_provisional = environment == "open_field" and weather is not None and any(
+        a.get("weather_provisional") for a in assessments)
     weather_provenance = (weather or {}).get("provenance") if isinstance(weather, dict) else None
     return {"rule": "rule2_crop_suitability", "mode": mode, "environment": environment,
             "target_crop": target_crop, "status": overall_status,
             "ranked_crops": assessments, "excluded": excluded,
             "actual_crop_recommendations": actual_recommendations,
             "weather_scored": weather_scored,
+            "weather_provisional": weather_provisional,
             "weather_provenance": weather_provenance,
             "scoring_policy": {
                 "basis": "coverage-adjusted weighted mean over applicable criteria (0..100); not a probability of success",
