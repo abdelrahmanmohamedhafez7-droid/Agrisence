@@ -258,9 +258,10 @@ def _with_humidity(weather_extra):
     return payload
 
 
-def test_open_field_humidity_is_informational_only_never_a_decision_modifier():
-    """RH drives no downstream decision (no profile/exposure threshold uses it),
-    so it must be informational_only — never presented as a modifier."""
+def test_open_field_humidity_is_contextual_modifier_via_exposure_screen():
+    """Open-field RH is a decision-participating input via the exposure screen
+    (humidity flag, recorded advisory; never a crop-specific profile criterion).
+    It is never consumed directly as a profile input."""
     result = evaluate_preplanting({
         "environment": "open_field",
         "soil": SOIL_PAYLOAD,
@@ -273,11 +274,15 @@ def test_open_field_humidity_is_informational_only_never_a_decision_modifier():
     })
     crop = result["results"]["rule2"]["ranked_crops"][0]
     prov = crop["field_provenance"]
-    assert prov["relative_humidity_pct"]["applicability"] == "informational_only"
-    # Wind/precipitation feed the exposure screen -> contextual_modifier (open-field).
+    # Wind/precipitation/RH feed the exposure screen -> contextual_modifier (open-field).
+    assert prov["relative_humidity_pct"]["applicability"] == "contextual_modifier"
     assert prov["wind_speed_kmh"]["applicability"] == "contextual_modifier"
     assert prov["precipitation_mm"]["applicability"] == "contextual_modifier"
     assert prov["weather_exposure"]["applicability"] == "contextual_modifier"
+    # RH=81.0% drives a moderate humidity flag on the exposure screen.
+    exposure = result["results"]["rule2"]["ranked_crops"][0]["weather_exposure"]
+    assert isinstance(exposure, dict)
+    assert exposure["flags"]["humidity"] == "moderate"
 
 
 def test_greenhouse_all_outdoor_weather_is_informational_only():

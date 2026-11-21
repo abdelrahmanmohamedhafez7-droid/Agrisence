@@ -27,7 +27,25 @@ from services.persistence import GreenhouseStore
 from services.greenhouse_structural_context import (
     validate_greenhouse_capability as _validate_gh_capability,
     greenhouse_structural_context_block as _gh_structural_block,
+    greenhouse_outdoor_heat_context as _greenhouse_outdoor_heat_block,
 )
+
+
+def _greenhouse_heat_block(item, weather_resolved):
+    """Advisory outdoor-heat context for a greenhouse (service parity).
+
+    Never a suitability score or a cooling-performance claim; indoor readings
+    remain authoritative.
+    """
+    if not isinstance(weather_resolved, dict) or weather_resolved.get("status") != "fresh":
+        temp = None
+    else:
+        temp = weather_resolved.get("air_temperature_c")
+    return _greenhouse_outdoor_heat_block(
+        temp,
+        capability=_validate_gh_capability(item.greenhouse_capability),
+        indoor_observation_present=(item.greenhouse_observations is not None),
+    )
 from services.rule4_simulation import (
     load_simulation_thresholds,
     simulation_irrigation_decision,
@@ -601,6 +619,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         # an equipment assumption, never a substitute for indoor sensors.
         if item.environment == "greenhouse":
             result["greenhouse_structural_context"] = (output.get("context", {}) or {}).get("greenhouse_structural_context")
+            result["greenhouse_heat_context"] = (output.get("context", {}) or {}).get("greenhouse_heat_context")
             if isinstance(item.greenhouse_observations, dict):
                 result["greenhouse_observations"] = {
                     "received": sorted(item.greenhouse_observations),
@@ -762,6 +781,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         capability = _validate_gh_capability(item.greenhouse_capability)
         advisory["greenhouse_structural_context"] = _gh_structural_block(capability)
         advisory["greenhouse_capability_received"] = len(capability) > 0
+        advisory["greenhouse_heat_context"] = _greenhouse_heat_block(item, weather_resolved)
     hourly = weather_resolved.get("hourly_forecast")
     if isinstance(hourly, list):
         advisory["hourly_forecast"] = hourly

@@ -149,3 +149,119 @@ def greenhouse_structural_context_block(capability: dict | None) -> dict:
         "indoor_authoritative": True,
         "items": items,
     }
+
+
+# ---------------------------------------------------------------------------
+# Module: outdoor heat context (outdoor weather × declared capability)
+# ---------------------------------------------------------------------------
+# The outdoor temperature is an ADVISORY signal of outdoor heat that the greenhouse
+# may have to absorb — NOT a verdict about indoor conditions and never a substitute
+# for indoor sensor readings. The block exists so the external heat signal is
+# honestly recorded instead of silently dropped (P1-B advisory evidence).
+#
+# Threshold policy — documented, crop-agnostic, engineering-assumption style:
+#   < 30.0 °C  -> nominal      (ASAE EP406.4: most common vegetables do not need
+#                                greenhouse temperatures above 30–32 °C on a typical day)
+#   30.0-31.9  -> elevated     (~86–90 °F warning band: common warning point for many
+#                                crops; ASAE EP406.4 upper-bound 30–32 °C general rule)
+#   >= 32.0 °C -> critical     (~90 °F+ advisory ceiling: ASAE EP406.4 general rule
+#                                "greenhouse temperatures should be limited to
+#                                less than 30 to 32 °C"; pollination of tomatoes and
+#                                peppers fails above 85–95 °F)
+# These thresholds are crop-agnostic screening proxies (engineering assumptions),
+# not crop-specific biology. No equipment performance is assumed or claimed:
+# ventilation/cooling capacity is NOT verified and is never fabricated.
+_HEAT_WARNING_C = 30.0
+_HEAT_CRITICAL_C = 32.0
+
+
+def greenhouse_outdoor_heat_context(outdoor_temperature_c, capability, *,
+                                    indoor_observation_present=None) -> dict:
+    """Build the advisory, validated outdoor-heat context block for a greenhouse.
+
+    Inputs (caller-declared, never fabricated):
+      outdoor_temperature_c: fresh, validated outdoor air temperature (°C) — or
+        None/unusable, in which case the block is honestly unavailable.
+      capability: validated greenhouse capability dict (ventilation_type,
+        heat_load_kw, wind_shield_installed, ...). Absent capability never
+        fabricates equipment.
+      indoor_observation_present: whether indoor observations were received —
+        used only for the honest note, never for a decision.
+
+    Returns a transparent advisory-only block:
+      status: "nominal" | "elevated" | "critical" | "unavailable"
+      flags: {"outdoor_heat": "none"|"moderate"|"critical"}
+      capability_declared_fields, capability_values: caller-declared facts
+      notes: honest reasons, including what is NOT verified (cooling/ventilation
+        capacity) and that indoor sensors remain authoritative.
+    Never: an equipment performance claim, a suitability score, an actuation
+    trigger, or a planting clearance.
+    """
+    capability = capability if isinstance(capability, dict) else {}
+    declared = sorted(capability)
+    temp = outdoor_temperature_c if isinstance(outdoor_temperature_c, (int, float)) and outdoor_temperature_c is not None else None
+    temp_present = temp is not None and not isinstance(temp, bool)
+    if temp_present:
+        if temp >= _HEAT_CRITICAL_C:
+            status, flag = "critical", "critical"
+        elif temp >= _HEAT_WARNING_C:
+            status, flag = "elevated", "moderate"
+        else:
+            status, flag = "nominal", "none"
+    else:
+        status, flag = "unavailable", "none"
+    flags = {"outdoor_heat": flag}
+    notes = []
+    if status == "unavailable":
+        notes.append(
+            "Outdoor temperature unavailable (missing, stale, or unusable for scoring); "
+            "heating context is honestly unavailable — no reading is fabricated.")
+    else:
+        notes.append(
+            f"Outdoor air temperature {round(temp, 1)} °C (documented screening proxy, ASAE EP406.4 general rule "
+            "30–32 °C ceiling; ~90 °F warning point for common crops).")
+        if flag == "none":
+            notes.append(
+                "Outdoor heat is within the documented nominal band; indoor thermal comfort is still verified "
+                "by indoor sensor readings, which remain authoritative.")
+        elif flag == "moderate":
+            notes.append(
+                "Outdoor heat is in the warning band (~30–32 °C): indoor heat risk is NOT verified — no "
+                "ventilation/cooling capacity is declared, so indoor temperature cannot be assumed safe. "
+                "Indoor sensor readings remain authoritative.")
+        else:
+            notes.append(
+                "Outdoor heat is above the documented ceiling (~32 °C): high indoor heat risk is likely — "
+                "no ventilation/cooling capacity is declared, so indoor temperature CANNOT be assumed safe. "
+                "Indoor sensor readings remain authoritative; consider cooling/ventilation before relying "
+                "on the greenhouse.")
+    if declared:
+        notes.append(
+            "Caller-declared capability (NOT equipment-verified): "
+            + ", ".join(f"{k}={capability[k]!r}" for k in declared)
+            + ". No equipment performance is assumed or verified here.")
+    else:
+        notes.append("No capability declared; nothing about cooling or ventilation capacity is assumed.")
+    if indoor_observation_present:
+        notes.append(
+            "Indoor greenhouse observations were received; they remain authoritative for suitability.")
+    else:
+        notes.append(
+            "Indoor greenhouse observations were NOT received; this block is the honest record of outdoor "
+            "heat only — no indoor thermal verdict is made.")
+    return {
+        "policy": (
+            "Outdoor heat context is ADVISORY-ONLY risk context built from the outdoor reading and the "
+            "caller-declared capability. It is never a suitability score, never a cooling-performance "
+            "claim, and never an actuation trigger. Indoor readings remain authoritative."),
+        "status": status,
+        "flags": flags,
+        "advisory_only": True,
+        "outdoor_temperature_c": round(float(temp), 1) if temp_present else None,
+        "indoor_observation_present": bool(indoor_observation_present) if indoor_observation_present is not None else None,
+        "capability_declared_fields": declared,
+        "capability_values": capability,
+        "thresholds": {"nominal_max_c": _HEAT_WARNING_C, "critical_c": _HEAT_CRITICAL_C},
+        "indoor_authoritative": True,
+        "notes": notes,
+    }

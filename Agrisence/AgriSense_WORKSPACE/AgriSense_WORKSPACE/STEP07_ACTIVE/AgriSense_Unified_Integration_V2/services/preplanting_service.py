@@ -7,6 +7,7 @@ from services.weather_provider import resolve_weather, WeatherProviderError, loa
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 from services.greenhouse_structural_context import (
     validate_greenhouse_capability, greenhouse_structural_context_block,
+    greenhouse_outdoor_heat_context,
 )
 
 def analyze_soil(*args, **kwargs):
@@ -281,7 +282,7 @@ def _resolve_season_context(payload: dict) -> dict:
 # Exposure-block per-field record: the fields that feed the derived exposure
 # screen. The record is honest even when the block is excluded by the engine.
 _EXPOSURE_FIELDS = ("weather_exposure", "hourly_forecast", "forecast_exposure",
-                    "precipitation_mm", "wind_speed_kmh")
+                    "precipitation_mm", "wind_speed_kmh", "relative_humidity_pct")
 
 
 def _exposure_block_record(rule2: dict, environment: str) -> dict:
@@ -541,6 +542,17 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         season_context)
 
     actual_crop_recommendations = rule2.get("actual_crop_recommendations", [])
+    # Outdoor-heat context for a greenhouse: honest advisory risk built from the
+    # outdoor reading + caller-declared capability. Never a suitability input.
+    greenhouse_heat_context = None
+    if environment == "greenhouse":
+        greenhouse_heat_context = greenhouse_outdoor_heat_context(
+            outdoor_temperature_c=(weather_resolved.get("air_temperature_c")
+                                  if weather_resolved.get("status") == "fresh" else None),
+            capability=greenhouse_capability,
+            indoor_observation_present=(payload.get("greenhouse_observations") is not None),
+        )
+
     # Rule 3/4 are intentionally observation-only/not invoked here. This prevents
     # accidental irrigation/actuator decisions in the pre-planting workflow.
     return {
@@ -563,6 +575,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                     "greenhouse_observations": payload.get("greenhouse_observations") if environment == "greenhouse" else None,
                     "greenhouse_structural_context": (greenhouse_structural_context_block(greenhouse_capability)
                                                       if environment == "greenhouse" else None),
+                    "greenhouse_heat_context": greenhouse_heat_context,
                     "observation_policy": "Only greenhouse observations with explicit crop profile requirements are scored. External weather temperature is scored against crop-specific optimal/stress bands (open field); greenhouse internal readings remain authoritative. Structural/capability context is optional and honest advisory only.",
                     "weather_assessment": {
                         "status": ("scored" if rule2.get("weather_scored")

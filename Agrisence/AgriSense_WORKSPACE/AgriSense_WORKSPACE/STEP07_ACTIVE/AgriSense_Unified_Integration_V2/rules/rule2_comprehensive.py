@@ -1202,7 +1202,7 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
         # Critical stress dominates: honest advisory, never a crop-failure claim.
         status = "critical_stress_advisory"
     elif weather_exposure_critical:
-        # P0-B: critical weather exposure (frost/heat/wind/rain) is a severe,
+        # P0-B: critical weather exposure (frost/heat/wind/rain/humidity) is a severe,
         # transparent advisory — never a planting clearance.
         status = "weather_exposure_risk_advisory"
     elif missing_count:
@@ -1677,9 +1677,12 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                                                                   "status": status})
 
     # Humidity / precipitation / wind: received; honestly classified by what
-    # actually uses them. Relative humidity drives NO downstream decision in any
-    # profile or exposure screen -> informational_only. Precipitation and wind
-    # flow into the open-field exposure screen (rain/wind flags -> 50.0 index cap
+    # actually uses them. Relative humidity drives the open-field exposure screen
+    # (humidity flag -> 50.0 index cap and weather_exposure_risk_advisory) ->
+    # contextual_modifier for open-field; for greenhouse it is informational_only
+    # (never an indoor decision input, never a feasibility input without
+    # structural/ventilation config, never scored). Precipitation and wind flow
+    # into the open-field exposure screen (rain/wind flags -> 50.0 index cap
     # and weather_exposure_risk_advisory) -> contextual_modifier for open-field;
     # for greenhouse they are informational_only (never an indoor decision
     # input, never a feasibility input without structural/ventilation config).
@@ -1699,7 +1702,7 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
     _base_reason = _temp_sub.get("reason") or "weather_not_eligible"
 
     for fname, key, note in (
-        ("relative_humidity_pct", "relative_humidity_pct", "Relative humidity drives no downstream decision in any profile or exposure screen."),
+        ("relative_humidity_pct", "relative_humidity_pct", "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion."),
         ("precipitation_mm", "precipitation_mm", "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly."),
         ("wind_speed_kmh", "wind_speed_kmh", "Wind speed feeds the exposure screen (wind flag); it does not drive any profile score directly."),
     ):
@@ -1723,10 +1726,18 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                                           provenance={"value": sub_value, "unit": None,
                                                       "source": weather.get("source"), "provider": weather.get("provider")})
         else:
-            if fname == "relative_humidity_pct":
-                # Honest: informational everywhere, but only when the reading is usable.
+            if fname == "relative_humidity_pct" and environment == "open_field":
+                # Honest: open-field relative humidity feeds the exposure screen
+                # (humidity flag); it does not drive any crop-specific criterion.
+                applicability = "contextual_modifier"
+                reason = note + " (advisory exposure input; not a profile criterion)."
+            elif fname == "relative_humidity_pct":
+                # Indoor/greenhouse: informational-only; per-profile indoor RH
+                # criteria (stage x period) are scored from greenhouse_observations,
+                # never from outdoor humidity.
                 applicability = "informational_only"
-                reason = note + "; reported honestly, never used as a decision modifier."
+                reason = note + (" For greenhouse it is informational-only context: not scored, not an indoor "
+                                 "substitute, and never a feasibility input without structural/ventilation config.")
             elif environment == "open_field":
                 applicability = "contextual_modifier"
                 reason = note + " (advisory exposure input; not a profile criterion)."
@@ -1851,6 +1862,12 @@ _WEATHER_EXPOSURE_THRESHOLDS = {
     "heat": {"moderate_c": 35.0, "critical_c": 40.0},
     "wind_speed_kmh": {"moderate_kmh": 40.0, "critical_kmh": 60.0},
     "precipitation_mm": {"moderate_mm": 10.0, "critical_mm": 25.0},
+    # Humidity: crop-agnostic engineering-assumption proxy for reduced plant
+    # transpirational cooling / disease-risk conditions, informed by published
+    # Extension guidance (KKY/UKY: daytime RH below 70% inhibits fungal disease;
+    # >=85% raises bacterial/oomycete disease risk). Advisory-only; never
+    # crop-specific biology.
+    "humidity_pct": {"moderate_pct": 70.0, "critical_pct": 85.0},
 }
 
 
@@ -1893,7 +1910,7 @@ def _weather_exposure_risk(weather, *, now=None, horizon_hours=24):
 
     out = {
         "status": "none",
-        "flags": {"frost": "none", "heat": "none", "wind": "none", "rain": "none"},
+        "flags": {"frost": "none", "heat": "none", "wind": "none", "rain": "none", "humidity": "none"},
         "current": {},
         "forecast": {},
         "thresholds": dict(_WEATHER_EXPOSURE_THRESHOLDS),
@@ -1929,6 +1946,8 @@ def _weather_exposure_risk(weather, *, now=None, horizon_hours=24):
         out["flags"]["wind"] = _exposure_risk_flag(wind, 40.0, 60.0, "ge")
     if precip is not None:
         out["flags"]["rain"] = _exposure_risk_flag(precip, 10.0, 25.0, "ge")
+    if rh is not None:
+        out["flags"]["humidity"] = _exposure_risk_flag(rh, 70.0, 85.0, "ge")
 
     # --- forecast (24h hourly) derived exposure features ---
     forecast_block = validated.get("hourly_forecast") or {}
@@ -2269,12 +2288,12 @@ def _classify_fields(*, environment, soil_result, criteria, weather, weather_cri
         _non_none = {k: v for k, v in _flags.items() if v != "none"}
         if environment == "open_field":
             _exp_applicability = "contextual_modifier"
-            _exp_reason = ("Derived frost/heat/wind/rain exposure screen (advisory; open-field exposure feeds the "
+            _exp_reason = ("Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the "
                           "50.0 cap and weather_exposure_risk_advisory): "
                            + ("; ".join(f"{k}={v}" for k, v in _non_none.items()) if _non_none else "all proxies nominal"))
         else:
             _exp_applicability = "informational_only"
-            _exp_reason = ("Derived frost/heat/wind/rain exposure screen is informational-only for greenhouse; "
+            _exp_reason = ("Derived frost/heat/wind/rain/humidity exposure screen is informational-only for greenhouse; "
                            "never an indoor suitability input, never an actuation trigger, never quantifiable "
                            "against structure/ventilation configuration (not available here): "
                            + ("; ".join(f"{k}={v}" for k, v in _non_none.items()) if _non_none else "all proxies nominal"))

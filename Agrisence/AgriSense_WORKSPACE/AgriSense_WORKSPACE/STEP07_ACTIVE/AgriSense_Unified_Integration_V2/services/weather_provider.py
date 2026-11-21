@@ -99,6 +99,133 @@ def _wind_speed_kmh(value, unit):
     return None, None
 
 
+# ---------------------------------------------------------------------------
+# Central wind-speed unit policy (fail-closed)
+# ---------------------------------------------------------------------------
+# Documented key conventions:
+#   wind_speed_kmh — documented km/h
+#   wind_speed_ms  — documented m/s
+# Generic keys (wind_speed, wind_speed_10m) document NOTHING — an explicit
+# declared unit is required, otherwise the measurement fails closed and is
+# never assumed to be km/h or m/s.
+#
+# A named documented key must NOT be re-interpreted by a conflicting explicit
+# declaration: the physical meaning of the value is whatever the key name
+# says. An explicit declaration that disagrees with the documented key is
+# contradictory and fails closed — the value is never silently re-interpreted
+# as the other unit. An explicit declaration that agrees is simply recorded.
+#
+# Every declared wind-unit key (wind_unit, wind_speed_unit, wind_speed_kmh_unit,
+# wind_speed_ms_unit, wind_speed_10m_unit) is inspected: all declarations must
+# be strings, must not be blank, must not be unsupported, and must agree on the
+# unit family (km/h or m/s). Disagreement, blank/non-string, or unsupported
+# declarations all fail closed.
+_WIND_VALUE_KEYS = ("wind_speed_kmh", "wind_speed_ms", "wind_speed", "wind_speed_10m")
+_WIND_DECLARATION_KEYS = ("wind_unit", "wind_speed_unit", "wind_speed_kmh_unit",
+                          "wind_speed_ms_unit", "wind_speed_10m_unit")
+
+
+def _wind_family_of(unit_raw):
+    """Return the unit family ('kmh' or 'ms') a unit declaration names, or
+    None when it is missing, blank, non-string, or unsupported."""
+    if not isinstance(unit_raw, str):
+        return None
+    key = unit_raw.strip().lower()
+    if not key:
+        return None
+    if key in _KMH_UNITS:
+        return "kmh"
+    if key in _MS_UNITS:
+        return "ms"
+    return None
+
+
+def _wind_field_resolution(payload):
+    """Resolve ONE wind-speed value from a single payload/entry dict.
+
+    Returns a 4-tuple:
+      (kmh, note, reason, present)
+      - (value, note, None, True)  — accepted; note is provenance text or None
+      - (None, None, reason, True) — wind present but unusable (fail closed)
+      - (None, None, None, False)  — no wind present in the payload
+
+    `reason` is a stable machine-readable reason:
+      wind_unit_missing        — no value or no explicit unit on a generic key
+      wind_unit_blank          — declaration present but blank/whitespace
+      wind_unit_unsupported    — declaration is non-string, unsupported, or blank-vs-family mismatch
+      wind_unit_contradictory  — declarations disagree on the unit family, or a
+                                 declaration conflicts with the documented key
+      wind_not_numeric         — value key present but not a number
+      wind_out_of_range        — |value| outside the documented 0..200 km/h window
+    """
+    if not isinstance(payload, dict):
+        return None, None, None, False
+
+    declarations = [payload.get(k) for k in _WIND_DECLARATION_KEYS
+                    if payload.get(k) is not None]
+    family = None
+    if declarations:
+        if any(not isinstance(d, str) for d in declarations):
+            return None, None, "wind_unit_unsupported", True
+        declared_keys = {d.strip().lower() for d in declarations}
+        if any(not k for k in declared_keys):
+            return None, None, "wind_unit_blank", True
+        families = set()
+        for k in declared_keys:
+            fam = _wind_family_of(k)
+            if fam is None:
+                return None, None, "wind_unit_unsupported", True
+            families.add(fam)
+        if len(families) > 1:
+            return None, None, "wind_unit_contradictory", True
+        family = next(iter(families))
+
+    # Which value key is present? Documented keys first (documented convention),
+    # then generic keys (require an explicit declared unit).
+    used_key = None
+    for key in _WIND_VALUE_KEYS:
+        if payload.get(key) is not None:
+            used_key = key
+            break
+    if used_key is None:
+        return None, None, None, False
+
+    raw_value = payload.get(used_key)
+    value = _number(raw_value)
+    if value is None:
+        return None, None, "wind_not_numeric", True
+
+    if used_key == "wind_speed_kmh":
+        # `wind_speed_kmh` documents km/h. A declaration that disagrees is
+        # contradictory; a declaration that agrees is recorded. An absent
+        # declaration is accepted via the key-name convention.
+        if family is not None and family != "kmh":
+            return None, None, "wind_unit_contradictory", True
+        kmh = float(value)
+        note = None
+    elif used_key == "wind_speed_ms":
+        # `wind_speed_ms` documents m/s. Same conflict rule.
+        if family is not None and family != "ms":
+            return None, None, "wind_unit_contradictory", True
+        kmh = float(value) * 3.6  # documented m/s convention (x3.6)
+        note = "converted from m/s (x3.6)"
+    else:
+        # Generic key: nothing about the value is documented by the name —
+        # an explicit declared unit is required, otherwise fail closed.
+        if family is None:
+            return None, None, "wind_unit_missing", True
+        if family == "kmh":
+            kmh = float(value)
+            note = None
+        else:
+            kmh = float(value) * 3.6
+            note = "converted from m/s (x3.6)"
+
+    if not (0.0 <= kmh <= 200.0):
+        return None, None, "wind_out_of_range", True
+    return kmh, note, None, True
+
+
 class WeatherProviderError(RuntimeError):
     """Raised when a provider cannot return a usable reading."""
     pass
@@ -898,48 +1025,19 @@ def _validate_hourly_forecast_entries(hourly, *, now=None,
                 dropped.append({"index": index, "reason": "humidity_out_of_range"})
                 continue
             entry["relative_humidity_pct"] = round(float(rh_n), 1)
-        # Wind: the explicitly named wind_speed_kmh key documents km/h and the
-        # explicitly named wind_speed_ms key documents m/s. A generic
-        # `wind_speed` key documents NOTHING, so without an explicit declared
-        # unit it must fail closed — never silently default to m/s. An explicit
-        # declared unit always wins over the key-name convention.
-        _wind_unit_raw = raw_entry.get("wind_speed_unit") or raw_entry.get("wind_unit") or raw_entry.get("wind_speed_10m_unit")
-        _wind_unit = _wind_unit_raw.strip() if isinstance(_wind_unit_raw, str) and _wind_unit_raw.strip() else None
-        _named_kmh = raw_entry.get("wind_speed_kmh")
-        _named_ms = raw_entry.get("wind_speed_ms")
-        _generic = raw_entry.get("wind_speed")
-        _wind_value_raw = None
-        if _named_kmh is not None:
-            _wind_value_raw = _named_kmh
-            _unit_for_value = _wind_unit or "km/h"
-        elif _named_ms is not None:
-            _wind_value_raw = _named_ms
-            _unit_for_value = _wind_unit or "m/s"
-        elif _generic is not None:
-            # Generic key documents nothing — only an explicit declared unit
-            # may pick a unit; otherwise fail closed.
-            _wind_value_raw = _generic
-            _unit_for_value = _wind_unit
-        else:
-            _wind_value_raw = None
-            _unit_for_value = None
-        if _wind_value_raw is not None:
-            _wind_value = _number(_wind_value_raw)
-            if _wind_value is None:
-                _wind_value = None
-            elif _unit_for_value is None:
-                # Ambiguous generic key without a unit: never default to m/s.
-                dropped.append({"index": index, "reason": "wind_unit_missing"})
+        # Wind: the named keys document km/h and m/s; generic keys document nothing.
+        # Any explicit declaration is checked for consistency and consistency with
+        # the documented key. A conflict (declaration disagreeing with the documented
+        # key, or declarations disagreeing with each other) fails closed — the entry
+        # is dropped, never re-interpreted under a contradictory unit.
+        _wind_kmh, _wind_note, _wind_reason, _wind_present = _wind_field_resolution(raw_entry)
+        if _wind_present:
+            if _wind_kmh is None:
+                dropped.append({"index": index, "reason": _wind_reason or "wind_unit_unsupported"})
                 continue
-            else:
-                kmh, wind_source = _wind_speed_kmh(_wind_value, _unit_for_value)
-                if kmh is None:
-                    dropped.append({"index": index, "reason": "wind_unit_unsupported"})
-                    continue
-                if not (0.0 <= kmh <= 200.0):
-                    dropped.append({"index": index, "reason": "wind_out_of_range"})
-                    continue
-                entry["wind_speed_kmh"] = round(float(kmh), 2)
+            entry["wind_speed_kmh"] = round(float(_wind_kmh), 2)
+            if _wind_note:
+                entry["wind_speed_note"] = _wind_note
         if len(entry) <= 1:
             dropped.append({"index": index, "reason": "no_usable_fields"})
             continue
@@ -1064,13 +1162,22 @@ def weather_subfields_validated(reading, *, now=None,
     else:
         out["precipitation_mm"] = {"value": round(float(precip), 2), "eligible": True,
                                   "reason": prov_note, "provisional": base_provisional}
-    wind_val = _number(reading.get("wind_speed_kmh"))
-    if wind_val is not None and 0.0 <= wind_val <= 200.0:
-        out["wind_speed_kmh"] = {"value": round(float(wind_val), 1), "eligible": True,
+    # Wind: the named keys document km/h and m/s; generic keys document nothing.
+    # Same central policy as normalization + hourly validation — an explicit
+    # declaration that contradicts the documented key, or declarations that
+    # disagree with each other, fails closed (sub-field ineligible).
+    wind, wind_note, wind_reason, wind_present = _wind_field_resolution(reading)
+    if wind is not None:
+        out["wind_speed_kmh"] = {"value": round(float(wind), 1), "eligible": True,
                                  "reason": prov_note, "provisional": base_provisional}
+    elif wind_present:
+        # Honest machine-readable reason: the sub-field is ineligible.
+        out["wind_speed_kmh"] = {"value": None, "eligible": False,
+                                 "reason": wind_reason or "wind_unit_unsupported",
+                                 "provisional": False}
     else:
         out["wind_speed_kmh"] = {"value": None, "eligible": False,
-                                 "reason": "wind_out_of_range_or_unit_unsupported",
+                                 "reason": "wind_absent",
                                  "provisional": False}
     hourly = reading.get("hourly_forecast")
     if isinstance(hourly, list) and hourly:
@@ -1121,26 +1228,16 @@ def _optional_weather_fields(payload: dict, *, now=None,
                                     "precipitation_amount", validator=lambda n: 0.0 <= n <= 500.0)
     if precip is not None and _declared_unit_ok(precip_unit, _PRECIP_MM_UNITS):
         out["precipitation_mm"] = round(precip, 2)
-    # Wind: explicit unit respected; ambiguous/unsupported units are dropped,
-    # never assumed km/h.
-    wind_unit = payload.get("wind_unit") or payload.get("wind_speed_unit")
-    wind = _number(payload.get("wind_speed_kmh"))
-    if wind is None:
-        wind_raw = payload.get("wind_speed") or payload.get("wind_speed_10m")
-        wind_raw = _number(wind_raw)
-        if wind_raw is not None:
-            if wind_unit is None:
-                # Ambiguous unit: the 10-minute name alone did not document km/h;
-                # never silently relabeled.
-                pass
-            else:
-                kmh, wind_source = _wind_speed_kmh(wind_raw, wind_unit)
-                if kmh is not None and wind_raw >= 0.0:
-                    wind = kmh
-                    if wind_source == "converted_from_ms":
-                        out["wind_speed_note"] = "converted from m/s (x3.6)"
-    if wind is not None:
-        out["wind_speed_kmh"] = round(float(wind), 1)
+    # Wind: the named keys document km/h and m/s; generic keys document nothing.
+    # Any explicit declaration is checked for consistency and consistency with
+    # the documented key — a conflict fails closed (the field is omitted),
+    # never silently re-interpreted or accepted under the contradictory unit.
+    wind, wind_note, wind_reason, wind_present = _wind_field_resolution(payload)
+    if wind_present:
+        if wind is not None:
+            out["wind_speed_kmh"] = round(float(wind), 1)
+            if wind_note:
+                out["wind_speed_note"] = wind_note
     hourly = payload.get("hourly_forecast")
     if isinstance(hourly, list) and hourly:
         validated = _validate_hourly_forecast_entries(hourly, now=now, horizon_hours=horizon_hours)

@@ -388,3 +388,115 @@ def test_api_valid_forecast_is_presented_as_advisory_context():
     assert fields.get("forecast_exposure", {}).get("applicability") == "contextual_modifier"
     assert fields.get("precipitation_mm", {}).get("applicability") == "contextual_modifier"
     assert fields.get("wind_speed_kmh", {}).get("applicability") == "contextual_modifier"
+
+
+# ---------------------------------------------------------------------------
+# Fix 1 — contradictory wind-speed unit declarations must never silently
+# override the physical meaning of the value (named km/h key + explicit unit)
+# ---------------------------------------------------------------------------
+
+def test_named_kmh_key_rejects_conflicting_unit_declarations():
+    # wind_speed_kmh documents km/h — a declaration of m/s or knots is
+    # contradictory and fails closed: the field is omitted, never relabeled.
+    for bad in ("m/s", "mph", "knots", "", "   ", 3, True):
+        for key in ("wind_unit", "wind_speed_unit"):
+            out = _optional_weather_fields({"wind_speed_kmh": 15.0, key: bad}, now=NOW)
+            assert "wind_speed_kmh" not in out, (bad, key)
+
+
+def test_named_kmh_key_agreement_is_accepted_without_conversion():
+    # A declaration that agrees (km/h family) is recorded, value untouched.
+    out = _optional_weather_fields({"wind_speed_kmh": 15.0, "wind_unit": "km/h"}, now=NOW)
+    assert out.get("wind_speed_kmh") == 15.0
+    # No explicit declaration at all — key-name convention documented.
+    out2 = _optional_weather_fields({"wind_speed_kmh": 15.0}, now=NOW)
+    assert out2.get("wind_speed_kmh") == 15.0
+
+
+def test_named_ms_key_conflicting_declaration_fails_closed():
+    # wind_speed_ms documents m/s — a declaration of km/h is contradictory.
+    out = _optional_weather_fields({"wind_speed_ms": 5.0, "wind_unit": "km/h"}, now=NOW)
+    assert "wind_speed_kmh" not in out
+    out = _optional_weather_fields({"wind_speed_ms": 5.0}, now=NOW)
+    assert out.get("wind_speed_kmh") == pytest.approx(18.0, abs=0.05)
+
+
+def test_conflicting_declarations_cannot_pick_a_unit():
+    # Two wind-unit declarations disagreeing with each other fail closed.
+    for decl1, decl2 in (("km/h", "m/s"), ("m/s", "km/h"), ("knots", "mph"), ("km/h", "knots")):
+        out = _optional_weather_fields({
+            "wind_speed_kmh": 15.0, "wind_unit": decl1, "wind_speed_unit": decl2}, now=NOW)
+        assert "wind_speed_kmh" not in out, (decl1, decl2)
+        out = _optional_weather_fields({
+            "wind_speed": 5.0, "wind_unit": decl1, "wind_speed_unit": decl2}, now=NOW)
+        assert "wind_speed_kmh" not in out, (decl1, decl2)
+
+
+def test_generic_key_requires_explicit_unit_and_supports_valid_conversion():
+    out = _optional_weather_fields({"wind_speed": 5.0, "wind_unit": "m/s"}, now=NOW)
+    assert out.get("wind_speed_kmh") == pytest.approx(18.0, abs=0.05)
+    out = _optional_weather_fields({"wind_speed": 5.0, "wind_unit": "km/h"}, now=NOW)
+    assert out.get("wind_speed_kmh") == pytest.approx(5.0, abs=0.05)
+    out = _optional_weather_fields({"wind_speed": 5.0, "wind_unit": "knots"}, now=NOW)
+    assert "wind_speed_kmh" not in out
+
+
+def test_named_key_contradictory_declaration_fails_closed_in_subfields_and_entries():
+    reading = _fresh_weather(wind_speed_kmh=15.0, wind_unit="m/s")
+    assert weather_subfields_validated(reading, now=NOW)["wind_speed_kmh"]["eligible"] is False
+    reading = _fresh_weather(wind_speed_kmh=65.0, wind_unit="knots")
+    assert weather_subfields_validated(reading, now=NOW)["wind_speed_kmh"]["eligible"] is False
+    # Named km/h key + conflicting explicit unit: entry must be dropped.
+    result = _validate_hourly_forecast_entries(
+        [_entry(1, temperature_2m=24.0, wind_speed_kmh=15.0, wind_unit="m/s")],
+        now=NOW, horizon_hours=24)
+    assert result["entries"] == []
+    reasons = {d.get("reason") for d in result["dropped"]}
+    assert "wind_unit_contradictory" in reasons
+
+
+def test_engine_contradictory_wind_declaration_cannot_change_outcomes():
+    baseline = _engine_result(_fresh_weather(wind_speed_kmh=15.0, wind_unit="km/h"))
+    counterfactual = _engine_result(_fresh_weather(wind_speed_kmh=15.0, wind_unit="m/s"))
+    # Baseline keeps a VALID (15 km/h, km/h-family) wind as a contextual modifier,
+    # while the contradictory declaration fails closed (field omitted).
+    # 1. Outcomes identical — the contradictory reading is as if wind were absent.
+    assert _result_signature(baseline) == _result_signature(counterfactual)
+    # 2. Provenance honestly reports the rejection.
+    top = (counterfactual.get("ranked_crops") or [None])[0]
+    prov = top.get("field_provenance") if isinstance(top, dict) else {}
+    wind_field = prov.get("wind_speed_kmh", {})
+    assert wind_field.get("applicability") == "invalid_or_stale"
+    exposure = top.get("weather_exposure") if isinstance(top, dict) else None
+    elig = exposure.get("subfield_eligibility") or {}
+    assert elig.get("wind_speed_kmh", {}).get("eligible") is False
+
+
+def test_api_contradictory_wind_declaration_cannot_change_outcomes():
+    c = _api_client()
+    payload_baseline = _baseline_payload(
+        weather=_fresh_weather(wind_speed_kmh=15.0, wind_unit="km/h"))
+    payload_counter = _baseline_payload(
+        weather=_fresh_weather(wind_speed_kmh=15.0, wind_unit="m/s", wind_speed_unit="knots"))
+    base = c.post("/api/v1/workflow/evaluate", json=payload_baseline)
+    bad = c.post("/api/v1/workflow/evaluate", json=payload_counter)
+    assert base.status_code == 200, base.text
+    assert bad.status_code == 200, bad.text
+    base_data = base.json()
+    bad_data = bad.json()
+    # Same overall status/score, recommendations, ranking, final indexes.
+    assert bad_data.get("status") == base_data.get("status")
+    assert (bad_data.get("weather_scored") is base_data.get("weather_scored")) is True
+    base_recs = base_data.get("actual_crop_recommendations") or []
+    bad_recs = bad_data.get("actual_crop_recommendations") or []
+    assert [(r.get("crop_id"), r.get("score"), r.get("final_index"), r.get("status")) for r in base_recs] == \
+           [(r.get("crop_id"), r.get("score"), r.get("final_index"), r.get("status")) for r in bad_recs]
+    base_ranked = base_data.get("pre_planting", {}).get("results", {}).get("rule2", {}).get("ranked_crops") or []
+    bad_ranked = bad_data.get("pre_planting", {}).get("results", {}).get("rule2", {}).get("ranked_crops") or []
+    assert [r.get("crop_id") for r in bad_ranked] == [r.get("crop_id") for r in base_ranked]
+    assert [r.get("final_index") for r in bad_ranked] == [r.get("final_index") for r in base_ranked]
+    # Weather exposure derived flags: identical.
+    base_exp = base_data.get("weather_exposure") if isinstance(base_data.get("weather_exposure"), dict) else {}
+    bad_exp = bad_data.get("weather_exposure") if isinstance(bad_data.get("weather_exposure"), dict) else {}
+    assert bad_exp.get("flags") == base_exp.get("flags")
+    assert bad_exp.get("status") == base_exp.get("status")
