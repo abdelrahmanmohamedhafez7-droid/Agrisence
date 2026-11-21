@@ -1,7 +1,7 @@
 {
   "artifact": "M2 source-integrity reconciliation",
-  "generated_at": "2026-11-21T18:14:03.671589+00:00",
-  "tested_implementation_sha": "9e4ca4f5e2ac57502ecd54c0f052ee9ae2f5c4bd",
+  "generated_at": "2026-11-21T18:17:20.561792+00:00",
+  "tested_implementation_sha": "51247481abc37719d0bb2b9b4f6c46141b2a4c39",
   "sha256sums_check": {
     "total_entries": 257,
     "failing_entries": 26,
@@ -36,7 +36,7 @@
       "tests/test_unified_workflow_v2.py"
     ],
     "unaccounted_failures": [],
-    "note": "SHA256SUMS.txt remains the only fingerprint manifest in-tree. verify_source_integrity.py cannot run: its SOURCE_INTEGRITY.json manifest is absent at this base. Failures split into (a) pre-existing at the branch base commit d80f903 (inherited; not introduced by this branch) and (b) intentional reviewed modifications on this branch (d80f903..9e4ca4f). All other entries (231 of 257) pass."
+    "note": "SHA256SUMS.txt remains the only fingerprint manifest in-tree. verify_source_integrity.py cannot run: its SOURCE_INTEGRITY.json manifest is absent at this base. Failures split into (a) pre-existing at the branch base commit d80f903 (inherited; not introduced by this branch) and (b) intentional reviewed modifications on this branch (d80f903..5124748). All other entries (231 of 257) pass."
   },
   "registry_integrity": {
     "registry_source": "config/profiles_dynamic_draft.json reference_registry",
@@ -53,12 +53,14 @@
     ],
     "unverified_posture": "all 31 entries are verified=False; no crop is agronomically verified"
   },
-  "new_in_9e4ca4f_not_fingerprint_tracked": [
+  "new_in_5124748_not_fingerprint_tracked": [
     "M2_verification/_common_farm_runner.py",
     "M2_verification/_scientific_decision_coverage_runner.py",
     "rules/rule2_comprehensive.py",
     "services/greenhouse_structural_context.py",
+    "services/weather_provider.py",
     "tests/test_m2_b2_b4.py",
-    "tests/test_m2_scientific_decision_coverage.py"
+    "tests/test_m2_scientific_decision_coverage.py",
+    "tests/test_m2_weather_units.py"
   ]
 }

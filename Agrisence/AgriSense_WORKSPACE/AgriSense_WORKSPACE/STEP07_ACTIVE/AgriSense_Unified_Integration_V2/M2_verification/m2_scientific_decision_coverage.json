@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-11-21T18:13:37.503012+00:00",
-  "implementation_sha": "9e4ca4f5e2ac57502ecd54c0f052ee9ae2f5c4bd",
-  "evidence_head_at_generation": "efa2d818007d10b4f5dd7adcf725f612ed33171e",
+  "generated_at": "2026-11-21T18:17:10.038532+00:00",
+  "implementation_sha": "51247481abc37719d0bb2b9b4f6c46141b2a4c39",
+  "evidence_head_at_generation": "51247481abc37719d0bb2b9b4f6c46141b2a4c39",
   "evidence_commit_note": "Evidence was generated at evidence_head_at_generation. The files in this directory were committed as the evidence commit immediately following generation; the evidence commit SHA is recorded in PR #1 and reported in the acceptance report.",
   "source": "M2 Fix 2 closeout runner \u2014 static evidence + behavior confirmation from current code/tests",
   "implementation_status": "implemented (open-field RH advisory risk flag in the exposure screen; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",

@@ -188,6 +188,7 @@ tests/test_m2_scientific_decision_coverage.py::test_greenhouse_structural_contex
 tests/test_m2_scientific_decision_coverage.py::test_greenhouse_outdoor_rh_is_informational_only_never_scored
 tests/test_m2_scientific_decision_coverage.py::test_greenhouse_structural_context_absent_capability_is_not_assumed
 tests/test_m2_scientific_decision_coverage.py::test_greenhouse_api_parity_surfaces_heat_context
+tests/test_m2_scientific_decision_coverage.py::test_open_field_humidity_advisory_surfaces_in_api_response
 tests/test_m2_scientific_decision_coverage.py::test_single_rh_change_is_advisory_not_a_crop_wide_cap
 tests/test_m2_weather_units.py::test_generic_wind_key_without_unit_fails_closed_not_defaulted_to_ms
 tests/test_m2_weather_units.py::test_generic_wind_key_with_unsupported_declared_unit_fails_closed
@@ -739,4 +740,4 @@ tests_disease/test_validation_tools.py::test_wilson_no_samples
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-734 tests collected in 0.85s
+735 tests collected in 0.95s

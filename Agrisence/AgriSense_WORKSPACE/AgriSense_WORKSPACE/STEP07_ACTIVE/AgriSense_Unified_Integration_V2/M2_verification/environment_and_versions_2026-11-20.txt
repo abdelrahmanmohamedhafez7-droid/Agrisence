@@ -1,7 +1,7 @@
 # Environment & dependency versions (Task 3 reproducible evidence)
 
-Generated at: 2026-11-21T18:13:46.937825+00:00
-Tested implementation SHA: 9e4ca4f5e2ac57502ecd54c0f052ee9ae2f5c4bd
+Generated at: 2026-11-21T18:17:09.575114+00:00
+Tested implementation SHA: 51247481abc37719d0bb2b9b4f6c46141b2a4c39
 Evidence commit: see PR #1 (evidence files are committed immediately after generation; evidence_head_at_generation recorded in M2_verification/m2_scientific_decision_coverage.json)
 
 ## Runtime

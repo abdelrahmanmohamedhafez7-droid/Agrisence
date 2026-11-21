@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-21T18:13:35.259251+00:00",
+  "generated_at": "2026-11-21T18:17:12.154351+00:00",
   "source": "/api/v1/workflow/evaluate recommend_crop journey (Unified API, TestClient) \u2014 full run",
   "common_inputs": {
     "open_field": {
       "soil": {
-        "timestamp": "2026-11-21T18:13:30.259251+00:00",
+        "timestamp": "2026-11-21T18:17:07.154351+00:00",
         "measurements": {
           "ph": 6.2,
           "ec": 1800,
@@ -19,23 +19,23 @@
         "unit_source": "explicit_key_celsius",
         "source": "request_payload",
         "provider": "request_payload",
-        "fetched_at": "2026-11-21T18:13:30.259251+00:00",
+        "fetched_at": "2026-11-21T18:17:07.154351+00:00",
         "provenance": {
           "source": "request_payload",
           "provider": "request_payload",
-          "fetched_at": "2026-11-21T18:13:30.259251+00:00"
+          "fetched_at": "2026-11-21T18:17:07.154351+00:00"
         },
         "wind_speed_kmh": 12.0
       },
       "weather_hourly_entries": [
         {
-          "time": "2026-11-21T19:13:35.259251+00:00",
+          "time": "2026-11-21T19:17:12.154351+00:00",
           "temperature_2m": 24.0,
           "precipitation_mm": 0.5,
           "wind_speed_kmh": 10.0
         },
         {
-          "time": "2026-11-21T23:13:35.259251+00:00",
+          "time": "2026-11-21T23:17:12.154351+00:00",
           "temperature_2m": 26.0,
           "precipitation_mm": 1.5,
           "wind_speed_kmh": 12.0
@@ -56,7 +56,7 @@
     },
     "greenhouse": {
       "soil": {
-        "timestamp": "2026-11-21T18:13:30.259251+00:00",
+        "timestamp": "2026-11-21T18:17:07.154351+00:00",
         "measurements": {
           "ph": 6.2,
           "ec": 1800,
@@ -71,11 +71,11 @@
         "unit_source": "explicit_key_celsius",
         "source": "request_payload",
         "provider": "request_payload",
-        "fetched_at": "2026-11-21T18:13:30.259251+00:00",
+        "fetched_at": "2026-11-21T18:17:07.154351+00:00",
         "provenance": {
           "source": "request_payload",
           "provider": "request_payload",
-          "fetched_at": "2026-11-21T18:13:30.259251+00:00"
+          "fetched_at": "2026-11-21T18:17:07.154351+00:00"
         },
         "wind_speed_kmh": 12.0
       },
@@ -659,8 +659,8 @@
             "deduplicated": 0,
             "dropped": 0,
             "horizon_hours": 24,
-            "first_valid_time": "2026-11-21T19:13:35.259251+00:00",
-            "last_valid_time": "2026-11-21T23:13:35.259251+00:00",
+            "first_valid_time": "2026-11-21T19:17:12.154351+00:00",
+            "last_valid_time": "2026-11-21T23:17:12.154351+00:00",
             "dropped_by_reason": {}
           }
         },
@@ -898,6 +898,7 @@
       },
       "applicability": "contextual_modifier",
       "reason": "Derived from validated fresh weather; advisory only, never a planting clearance.",
+      "humidity_advisory": null,
       "excluded_fields": [],
       "per_field": {
         "weather_exposure": {
@@ -1596,8 +1597,8 @@
       "weather_provenance": {
         "source": "request_payload",
         "provider": "request_payload",
-        "fetched_at": "2026-11-21T18:13:30.259251+00:00",
-        "freshness_seconds": 5.02124,
+        "fetched_at": "2026-11-21T18:17:07.154351+00:00",
+        "freshness_seconds": 5.028894,
         "units": "\u00b0C",
         "unit_verified": true,
         "unit_source": "explicit_key_celsius"
@@ -2307,8 +2308,8 @@
             "deduplicated": 0,
             "dropped": 0,
             "horizon_hours": 24,
-            "first_valid_time": "2026-11-21T19:13:35.259251+00:00",
-            "last_valid_time": "2026-11-21T23:13:35.259251+00:00",
+            "first_valid_time": "2026-11-21T19:17:12.154351+00:00",
+            "last_valid_time": "2026-11-21T23:17:12.154351+00:00",
             "dropped_by_reason": {}
           }
         },
@@ -2541,6 +2542,7 @@
       },
       "applicability": "informational_only",
       "reason": "Derived as advisory outdoor context for a greenhouse; never an indoor substitute, never a decision modifier.",
+      "humidity_advisory": null,
       "excluded_fields": [],
       "per_field": {
         "weather_exposure": {
@@ -3004,7 +3006,7 @@
       "expected_effect": "unchanged (RH is advisory risk context only; final_index/status/ranking/recommendations must not move; the humidity flag stays visible)",
       "observed_effect": "unchanged",
       "humidity_flag_visible": "critical",
-      "humidity_advisory_visible": false,
+      "humidity_advisory_visible": true,
       "recommendation_count": 5,
       "per_field": {
         "weather_exposure": {
