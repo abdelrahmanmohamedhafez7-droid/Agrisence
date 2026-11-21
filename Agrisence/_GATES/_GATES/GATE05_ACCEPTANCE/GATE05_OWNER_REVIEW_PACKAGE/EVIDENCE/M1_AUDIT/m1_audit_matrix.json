@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "captured_at": "2026-11-21T12:24:53.337739+00:00",
+  "captured_at": "2026-11-21T12:36:30.373213+00:00",
   "environment": "linux_test_sandbox_offline",
   "matrix": [
     {
@@ -59,10 +59,11 @@
     },
     {
       "id": "M1-F",
-      "title": "Regression coverage + full-suite verification (626 passed)",
+      "title": "Regression coverage + full-suite verification (640 passed)",
       "status": "verified",
       "tests": [
         "tests/test_p1_1_provisional_weather.py",
+        "tests/test_confirmed_dose_trusted_adapter.py",
         "tests/test_p0_2_trusted_adapter.py",
         "tests/test_m1_weather_eligibility.py"
       ],
@@ -93,6 +94,21 @@
       ],
       "evidence_keys": [
         "p0_2_invalid_coordinates_never_fall_back",
+        "p0_2_trusted_adapter_boundary",
+        "confirmed_dose_auth_boundary"
+      ]
+    },
+    {
+      "id": "P0-3",
+      "title": "Confirmed-dose delivery requires a trusted adapter (403 without the configured token; no SQLite mutation)",
+      "status": "verified",
+      "tests": [
+        "tests/test_confirmed_dose_trusted_adapter.py",
+        "tests/test_p0_cross_endpoint_integration.py",
+        "tests/test_m1_scope_contract.py"
+      ],
+      "evidence_keys": [
+        "confirmed_dose_auth_boundary",
         "p0_2_trusted_adapter_boundary"
       ]
     },
@@ -108,7 +124,8 @@
         "p1_1_fixture_path_injected",
         "p1_1_effective_location_reported",
         "p1_1_wind_m_s_converted_to_kmh",
-        "p1_1_provisional_vs_verified_split"
+        "p1_1_provisional_vs_verified_split",
+        "counterfactual_rule2_provisional_excluded"
       ]
     },
     {
@@ -132,5 +149,5 @@
       ]
     }
   ],
-  "head_sha_pinned": "d517ecb6efc2f1b3b4b94eb132433493fb23e648"
+  "head_sha_pinned": "d2f229f9b6b1fec99e7f05c811198e677f814fac"
 }

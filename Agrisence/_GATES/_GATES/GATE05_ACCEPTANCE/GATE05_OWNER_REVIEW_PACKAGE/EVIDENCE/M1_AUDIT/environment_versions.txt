@@ -1,6 +1,6 @@
 # Environment / dependency versions at final HEAD
-# Captured: 2026-11-21T12:24:41.221675+00:00
-# Head SHA: d517ecb6efc2f1b3b4b94eb132433493fb23e648
+# Captured: 2026-11-21T12:36:21.141725+00:00
+# Head SHA: d2f229f9b6b1fec99e7f05c811198e677f814fac
 
 python: 3.11.2
 platform: Linux-6.1.158+-x86_64-with-glibc2.36

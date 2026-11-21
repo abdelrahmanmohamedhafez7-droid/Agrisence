@@ -1,7 +1,7 @@
 # Test collection inventory (pytest --collect-only -q)
-# Captured: 2026-11-21T12:24:41.221537+00:00
-# Head SHA: d517ecb6efc2f1b3b4b94eb132433493fb23e648
-# Total collected: 626
+# Captured: 2026-11-21T12:36:21.141589+00:00
+# Head SHA: d2f229f9b6b1fec99e7f05c811198e677f814fac
+# Total collected: 640
 
 Per-file counts (most tests first):
     47  tests/test_p1_regression_weather_rule4_simulation.py
@@ -17,6 +17,7 @@ Per-file counts (most tests first):
     19  tests/test_m1_weather_eligibility.py
     17  tests/test_m1_irrigation_ordering.py
     15  tests/test_p0_1_trusted_timezone.py
+    15  tests/test_p1_1_provisional_weather.py
     15  tests/test_sensor_modularity.py
     14  tests/test_m1_scope_contract.py
     13  tests/test_p0_weather_provider.py
@@ -25,9 +26,9 @@ Per-file counts (most tests first):
     11  tests/test_unified_release_phase5.py
     10  tests/test_outdoor_weather_screening_unified.py
     10  tests/test_p0_2_location_precedence.py
-    10  tests/test_p1_1_provisional_weather.py
     10  tests/test_p1_1_weather.py
     10  tests_disease/test_model_lifecycle_v1_3.py
+     9  tests/test_confirmed_dose_trusted_adapter.py
      9  tests/test_legacy_rule_scenarios.py
      9  tests/test_m1_six_journey_config.py
      8  tests/test_api_smoke.py
