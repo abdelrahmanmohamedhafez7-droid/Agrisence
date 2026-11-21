@@ -122,10 +122,21 @@ class GreenhouseStore:
         return result
 
     @staticmethod
-    def irrigation_key(crop: str, medium: str | None, method: str | None) -> str:
+    def irrigation_key(crop: str, medium: str | None, method: str | None,
+                       farm: str | None = None, plot: str | None = None) -> str:
         if not crop or not isinstance(crop, str):
             raise ValueError("crop is required for irrigation state")
-        return "|".join((crop.strip().lower(), (medium or "").strip().lower(), (method or "").strip().lower()))
+        parts = [crop.strip().lower(), (medium or "").strip().lower(),
+                 (method or "").strip().lower()]
+        if farm:
+            if not isinstance(farm, str) or not farm.strip():
+                raise ValueError("farm must be a non-empty string when provided")
+            parts.append(f"farm={farm.strip().lower()}")
+        if plot:
+            if not isinstance(plot, str) or not plot.strip():
+                raise ValueError("plot must be a non-empty string when provided")
+            parts.append(f"plot={plot.strip().lower()}")
+        return "|".join(parts)
 
     @staticmethod
     def validate_irrigation_state(state: dict[str, Any]) -> dict[str, Any]:
@@ -147,10 +158,12 @@ class GreenhouseStore:
             clean["last_dose_time"] = ts.isoformat()
             clean["last_dose_ml"] = float(dose)
         clean.setdefault("irrigating", False)
+        clean["duplicate"] = False
         return clean
 
-    def get_irrigation_state(self, crop: str, medium: str | None, method: str | None, local_date) -> dict[str, Any] | None:
-        key = self.irrigation_key(crop, medium, method)
+    def get_irrigation_state(self, crop: str, medium: str | None, method: str | None, local_date,
+                              farm: str | None = None, plot: str | None = None) -> dict[str, Any] | None:
+        key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
         with self._lock, self._connect() as conn:
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
         if row is None:
@@ -160,11 +173,12 @@ class GreenhouseStore:
         if saved_day != local_date.isoformat():
             state["daily_used_ml"] = 0.0
             state["daily_date"] = local_date.isoformat()
-            self.save_irrigation_state(crop, medium, method, state)
+            self.save_irrigation_state(crop, medium, method, state, farm=farm, plot=plot)
         return state
 
-    def save_irrigation_state(self, crop: str, medium: str | None, method: str | None, state: dict[str, Any]) -> dict[str, Any]:
-        key = self.irrigation_key(crop, medium, method)
+    def save_irrigation_state(self, crop: str, medium: str | None, method: str | None, state: dict[str, Any],
+                              farm: str | None = None, plot: str | None = None) -> dict[str, Any]:
+        key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
         clean = self.validate_irrigation_state(state)
         clean.setdefault("daily_date", datetime.now(timezone.utc).date().isoformat())
         payload = json.dumps(clean, ensure_ascii=False, allow_nan=False)
@@ -178,7 +192,8 @@ class GreenhouseStore:
 
     def record_confirmed_irrigation(self, crop: str, medium: str | None, method: str | None,
                                     event_id: str, timestamp: Any, delivered_ml: float,
-                                    moisture_vwc_pct: float | None = None) -> dict[str, Any]:
+                                    moisture_vwc_pct: float | None = None,
+                                    farm: str | None = None, plot: str | None = None) -> dict[str, Any]:
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id is required for idempotent irrigation recording")
         ts = self._aware_timestamp(timestamp, "timestamp")
@@ -188,7 +203,7 @@ class GreenhouseStore:
             raise ValueError("delivered_ml must be finite and positive")
         if moisture_vwc_pct is not None and (isinstance(moisture_vwc_pct, bool) or not isinstance(moisture_vwc_pct, (int, float)) or not math.isfinite(float(moisture_vwc_pct)) or not 0 <= moisture_vwc_pct <= 100):
             raise ValueError("moisture_vwc_pct must be between 0 and 100")
-        key = self.irrigation_key(crop, medium, method)
+        key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
         local_day = ts.date().isoformat()
         with self._lock, self._connect() as conn:
             # Serialize read-modify-write so concurrent API workers cannot count
@@ -197,7 +212,9 @@ class GreenhouseStore:
             exists = conn.execute("SELECT 1 FROM irrigation_events WHERE event_id=?", (event_id,)).fetchone()
             if exists:
                 row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
-                return self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
+                state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
+                state["duplicate"] = True
+                return state
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
             state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}
             if state.get("daily_date") != local_day:

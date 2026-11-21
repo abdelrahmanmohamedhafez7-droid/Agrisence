@@ -198,6 +198,8 @@ def _weather_criterion(weather: dict | None, weather_spec: dict | None):
             "stale": "weather_timestamp_stale",
             "missing": "weather_temperature_missing",
             "invalid": "weather_temperature_invalid",
+            "unverified": "weather_timestamp_unverified",
+            "future_dated": "weather_timestamp_future",
         }.get(resolved_status, "weather_not_usable")
         return {"status": "insufficient_data", "reason": reason,
                 "weather_provenance": resolved.get("provenance"),

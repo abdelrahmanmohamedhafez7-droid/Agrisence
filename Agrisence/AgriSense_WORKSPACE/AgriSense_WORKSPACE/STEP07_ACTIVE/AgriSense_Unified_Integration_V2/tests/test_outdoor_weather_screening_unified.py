@@ -29,7 +29,7 @@ def test_unified_preplanting_marks_weather_advisory_and_keeps_rule2_original():
     c=TestClient(app)
     req={'environment':'open_field','scenario':'recommend_crop',
          'soil':{'timestamp':datetime.now(timezone.utc).isoformat(),'measurements':{'ph':6.2,'ec':1200}},
-         'weather':{'air_temperature_c':38}}
+         'weather':{'air_temperature_c':38,'timestamp':datetime.now(timezone.utc).isoformat()}}
     r=c.post('/api/v1/workflow/evaluate',json=req)
     assert r.status_code==200,r.text
     result=r.json()

@@ -5,12 +5,14 @@ Design goals
 * One source of truth: weather values presented to Rule 2, the outdoor stress
   screening and the combined advisory ranking are all derived from this module.
 * Deterministic by default: the shipped fixture provider returns fixed,
-  reproducible readings. No network access is required to run the tests.
-* Honest failure handling: provider errors, stale readings, missing data and
-  failed requests are reported as such — never silently substituted with a
-  fabricated value.
+  reproducible readings that are explicitly labeled as non-live fixtures.
+* Honest failure handling: provider errors, stale readings, missing data,
+  invalid payloads and future timestamps are reported as such — never silently
+  substituted with a fabricated value, never assigned "current time".
 * Provenance: every reading carries {source, provider, fetched_at, freshness_s,
   units} so downstream code can report exactly what it used.
+* Freshness is verified: timestamps are parsed and checked; there is no clamping
+  of future dates or invisible "now" substitution.
 
 The module intentionally does NOT authorize planting or certify any crop.
 """
@@ -29,12 +31,20 @@ DEFAULT_FIXTURES = Path(__file__).resolve().parents[1] / "config" / "weather_fix
 # passed to the scoring engine as current data.
 DEFAULT_FRESHNESS_SECONDS = 24 * 3600
 
+# A small grace window is allowed for clock skew between the sensor/client and
+# the server. Any timestamp beyond this horizon is reported as future-dated,
+# which is never treated as fresh evidence.
+FUTURE_GRACE_SECONDS = 60.0
+
 MAX_TEMPERATURE_C = 65.0
 MIN_TEMPERATURE_C = -50.0
 
+# Acceptable units for the temperature criterion. Anything else is invalid.
+TEMPERATURE_UNITS = {"°C", "C", "celsius", "CELSIUS", "c"}
+
 
 class WeatherProviderError(RuntimeError):
-    """Raised by the HTTP provider when a live fetch cannot be completed."""
+    """Raised when a provider cannot return a usable reading."""
     pass
 
 
@@ -54,11 +64,19 @@ def _aware_now(now: Any = None) -> datetime:
 
 
 def _parse_ts(value: Any) -> datetime | None:
+    """Parse an ISO-8601 timestamp to a timezone-aware UTC datetime.
+
+    Returns None for anything that is not an unambiguous, parseable,
+    timezone-aware timestamp. Never guesses the current time.
+    """
     if isinstance(value, datetime):
         dt = value
     elif isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
         try:
-            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
         except ValueError:
             return None
     else:
@@ -76,27 +94,33 @@ def _number(value: Any) -> float | None:
 
 
 def _reading_payload(temperature_c: float, *, source: str, provider: str,
-                     fetched_at: datetime, units: str | None = "°C") -> dict:
+                     fetched_at: datetime | None, units: str | None = "°C") -> dict:
     return {
         "air_temperature_c": round(float(temperature_c), 2),
         "unit": units,
         "source": source,
         "provider": provider,
-        "fetched_at": fetched_at.isoformat(),
+        "fetched_at": fetched_at.isoformat() if fetched_at is not None else None,
     }
 
 
 def _freshness_s(fetched_at: datetime | None, now: datetime) -> float | None:
+    """Age of a reading in seconds. Negative when the timestamp is future.
+
+    NEVER clamps future dates to zero: a future timestamp is explicitly a
+    future-dated reading, not a zero-age fresh one.
+    """
     if fetched_at is None:
         return None
-    return max(0.0, (now - fetched_at).total_seconds())
+    return (now - fetched_at).total_seconds()
 
 
 class FixtureWeatherProvider:
     """Deterministic, offline fixture provider.
 
     Reads a fixtures file that can be injected per-region for deterministic
-    tests and offline development. Never talks to the network.
+    tests and offline development. Never talks to the network. The fixture is
+    explicitly NOT live data.
     """
 
     def __init__(self, fixtures_path: str | Path | None = None):
@@ -117,22 +141,24 @@ class FixtureWeatherProvider:
     def fetch(self, region: str | None = None, *, now: Any = None, **_: Any) -> dict:
         now_dt = _aware_now(now)
         data = self._load()
-        key = (region or "default").strip() or "default"
         fixtures = data.get("regions") if isinstance(data.get("regions"), dict) else {}
-        entry = fixtures.get(key) or fixtures.get("default")
-        if not isinstance(entry, dict):
-            raise WeatherProviderError(f"no fixture configured for region {key!r}")
+        requested = (region or "default").strip().lower()
+        if requested not in fixtures:
+            raise WeatherProviderError(f"no fixture configured for region {requested!r}")
+        entry = fixtures.get(requested)
         value = _number(entry.get("air_temperature_c"))
         if value is None:
-            raise WeatherProviderError(f"fixture for region {key!r} has no finite air_temperature_c")
+            raise WeatherProviderError(f"fixture for region {requested!r} has no finite air_temperature_c")
         if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
-            raise WeatherProviderError(f"fixture for region {key!r} is out of plausible range")
-        fetched_at = _parse_ts(entry.get("fetched_at")) or now_dt
-        temperature_source = entry.get("source", "fixture")
+            raise WeatherProviderError(f"fixture for region {requested!r} is out of plausible range")
+        fetched_at = _parse_ts(entry.get("fetched_at"))
+        if fetched_at is None:
+            raise WeatherProviderError(f"fixture for region {requested!r} has no parseable fetched_at timestamp")
+        source_name = entry.get("source", "fixture")
         return _reading_payload(
             value,
-            source=f"fixture:{region or 'default'}",
-            provider=temperature_source,
+            source=f"fixture:{requested}",
+            provider=source_name,
             fetched_at=fetched_at,
         )
 
@@ -140,31 +166,99 @@ class FixtureWeatherProvider:
 class HttpWeatherProvider:
     """Live-HTTP provider (Open-Meteo, no API key required).
 
-    Implemented but NOT verified in this repository (network access is not
-    available in the test/development sandbox and is not assumed in production).
-    Every call failure raises WeatherProviderError; no fabricated values are
-    ever returned.
+    Implemented but NOT verified in this repository (no outbound network access
+    available in the test/development sandbox). Every call failure raises
+    WeatherProviderError; no fabricated values are ever returned.
+
+    Location resolution priority:
+      1. explicit coordinates (farm/plot location, from the request)
+      2. a named region (looked up in `region_lookup`)
+      3. nothing — fail honestly; this provider NEVER silently defaults to a
+         fixed city.
     """
 
     def __init__(self, base_url: str = "https://api.open-meteo.com/v1/forecast",
                  timeout_s: float = 10.0, region_lookup: dict | None = None):
         self.base_url = base_url
         self.timeout_s = timeout_s
+        # Explicit, readable lookup; no hidden dependency on a city being the default.
         self.region_lookup = region_lookup or {
             "giza": {"latitude": 29.9792, "longitude": 31.1342},
             "cairo": {"latitude": 30.0444, "longitude": 31.2357},
+            "alexandria": {"latitude": 31.2001, "longitude": 29.9187},
         }
 
-    def fetch(self, region: str | None = None, *, now: Any = None, **_: Any) -> dict:
-        key = (region or "giza").strip().lower()
-        coords = self.region_lookup.get(key)
-        if coords is None:
-            raise WeatherProviderError(f"no coordinates configured for region {key!r}")
+    def _location(self, region: str | None, latitude: Any, longitude: Any) -> tuple[float, float]:
+        if latitude is not None and longitude is not None:
+            lat = _number(latitude)
+            lon = _number(longitude)
+            if lat is None or lon is None:
+                raise WeatherProviderError("weather location coordinates must be finite numbers")
+            if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
+                raise WeatherProviderError(f"weather location out of range: lat={lat}, lon={lon}")
+            return lat, lon
+        if region is not None and str(region).strip():
+            key = str(region).strip().lower()
+            coords = self.region_lookup.get(key)
+            if coords is None:
+                raise WeatherProviderError(
+                    f"no coordinates configured for region {key!r}; "
+                    "supply explicit farm/plot latitude and longitude"
+                )
+            return float(coords["latitude"]), float(coords["longitude"])
+        raise WeatherProviderError(
+            "weather location is required (latitude/longitude or a named region); "
+            "refusing to resolve weather against a fixed default city"
+        )
+
+    def _parse_open_meteo(self, payload: Any, now: datetime) -> dict:
+        if not isinstance(payload, dict):
+            raise WeatherProviderError("provider returned no payload")
+        current = payload.get("current")
+        if not isinstance(current, dict):
+            raise WeatherProviderError("provider returned no current conditions")
+        # Open-Meteo returns LOCAL time when timezone=auto; parse it with the
+        # location timezone so freshness/age is computed in UTC.
+        timezone_name = payload.get("timezone")
+        if not isinstance(timezone_name, str) or not timezone_name.strip():
+            raise WeatherProviderError("provider returned no timezone; cannot verify the timestamp")
+        try:
+            from zoneinfo import ZoneInfo
+            tz = ZoneInfo(timezone_name)
+        except Exception as exc:
+            raise WeatherProviderError(f"provider timezone {timezone_name!r} is not resolvable: {exc}") from exc
+        raw_time = current.get("time")
+        if not isinstance(raw_time, str) or not raw_time.strip():
+            raise WeatherProviderError("provider returned no current-time time")
+        try:
+            local_dt = datetime.fromisoformat(raw_time.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise WeatherProviderError(f"provider time {raw_time!r} is not parseable: {exc}") from exc
+        if local_dt.tzinfo is None:
+            local_dt = local_dt.replace(tzinfo=tz)
+        if local_dt.tzinfo is not None:
+            local_dt = local_dt.astimezone(tz)
+        fetched_at = local_dt.astimezone(timezone.utc)
+        value = _number(current.get("temperature_2m"))
+        if value is None:
+            raise WeatherProviderError("provider returned no temperature_2m")
+        if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
+            raise WeatherProviderError(f"provider temperature {value}C is out of plausible range")
+        return _reading_payload(
+            value,
+            source="http:open-meteo",
+            provider="open-meteo",
+            fetched_at=fetched_at,
+        )
+
+    def fetch(self, region: str | None = None, *, now: Any = None,
+              latitude: Any = None, longitude: Any = None, **_: Any) -> dict:
+        now_dt = _aware_now(now)
+        lat, lon = self._location(region, latitude, longitude)
         try:
             import urllib.request
-            import urllib.error
             url = (
-                f"{self.base_url}?latitude={coords['latitude']}&longitude={coords['longitude']}"
+                f"{self.base_url}?latitude={lat}&longitude={lon}"
                 "&current=temperature_2m,relative_humidity_2m,windspeed_10m"
                 "&timezone=auto"
             )
@@ -172,15 +266,7 @@ class HttpWeatherProvider:
                 payload = json.loads(response.read().decode("utf-8"))
         except Exception as exc:
             raise WeatherProviderError(f"weather provider unavailable: {exc}") from exc
-        current = payload.get("current") if isinstance(payload, dict) else None
-        if not isinstance(current, dict):
-            raise WeatherProviderError("provider returned no current conditions")
-        value = _number(current.get("temperature_2m"))
-        if value is None:
-            raise WeatherProviderError("provider returned no temperature_2m")
-        fetched_at = _parse_ts(current.get("time")) or _aware_now(now)
-        return _reading_payload(value, source="http:open-meteo",
-                                provider="open-meteo", fetched_at=fetched_at)
+        return self._parse_open_meteo(payload, now_dt)
 
 
 PROVIDERS = {
@@ -189,59 +275,108 @@ PROVIDERS = {
 }
 
 
-def normalize_injected_weather(payload: dict, *, now: Any = None) -> dict:
+def _unit_ok(unit: Any) -> bool:
+    if unit is None:
+        return True  # no explicit unit declared; assume °C (documented default)
+    if not isinstance(unit, str):
+        return False
+    return unit.strip() in TEMPERATURE_UNITS
+
+
+def normalize_injected_weather(payload: dict, *, now: Any = None,
+                              max_age_s: float = DEFAULT_FRESHNESS_SECONDS) -> dict:
     """Normalize an explicitly injected weather object.
 
-    The request payload itself is a source (e.g. IoT adapters, sensor bridges,
-    or a trusted client test). Values are validated and stamped with provenance.
+    The request payload itself is a source (e.g. IoT adapters or a trusted
+    client). Injected readings without a timestamp are NOT reported as fresh
+    measurements — they are reported as unverified. Unparseable or future
+    timestamps are never silently substituted with 'now'.
     """
     now_dt = _aware_now(now)
     if not isinstance(payload, dict):
         return {"status": "invalid", "reason": "weather must be an object"}
+    value = None
+    unit = payload.get("unit")
+    temperature_key = None
     for key in ("air_temperature_c", "air_temperature", "temperature", "temperature_2m", "current"):
         raw = payload.get(key)
         if isinstance(raw, dict):
             raw = raw.get("air_temperature_c", raw.get("temperature_2m", raw.get("value")))
         value = _number(raw)
         if value is not None:
-            ts = _parse_ts(payload.get("fetched_at") or payload.get("timestamp"))
-            if ts is None and payload.get("fetched_at") is None and payload.get("timestamp") is None:
-                ts = None  # no provenance supplied; report as not timestamped
-            if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
-                return {"status": "invalid", "reason": "air_temperature_c is out of plausible range"}
-            if ts is None:
-                # Request payload supplied without a timestamp: treated as a
-                # point-in-time observation asserted by the caller. Provenance is
-                # honestly recorded as unverified-timestamp.
-                status = "fresh"
-                note = "request_payload_timestamp_unverified"
-                reason = "request-payload weather supplied without a timestamp; treated as asserted current"
-            elif _freshness_s(ts, now_dt) <= DEFAULT_FRESHNESS_SECONDS:
-                status = "fresh"
-                note = None
-                reason = None
-            else:
-                status = "stale"
-                note = "request_payload_timestamp_stale"
-                reason = "request-payload weather timestamp is stale"
-            return {
-                "status": status,
-                "air_temperature_c": round(value, 2),
-                "unit": "°C",
-                "source": "request_payload",
-                "provider": "request_payload",
-                "fetched_at": ts.isoformat() if ts else None,
-                "freshness_s": _freshness_s(ts, now_dt),
-                "content_in_request": True,
-                "provenance_note": note,
-                "reason": reason,
-            }
-    return {"status": "missing", "reason": "no usable air temperature in weather object"}
+            temperature_key = key
+            break
+    if value is None:
+        return {"status": "missing", "reason": "no usable air temperature in weather object"}
+    if not _unit_ok(unit):
+        return {"status": "invalid", "reason": f"unsupported temperature unit {unit!r}"}
+    if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
+        return {"status": "invalid", "reason": "air_temperature_c is out of plausible range"}
+    raw_ts = payload.get("fetched_at") or payload.get("timestamp")
+    if raw_ts is not None and not isinstance(raw_ts, (str, datetime)):
+        return {"status": "invalid", "reason": "timestamp must be an ISO-8601 string or datetime"}
+    if raw_ts is None:
+        # No provenance supplied: honestly "unverified" — never a scored fresh measurement.
+        return {
+            "status": "unverified",
+            "air_temperature_c": round(value, 2),
+            "unit": "°C",
+            "source": "request_payload",
+            "provider": "request_payload",
+            "fetched_at": None,
+            "freshness_s": None,
+            "content_in_request": True,
+            "provenance_note": "request_payload_timestamp_unverified",
+            "reason": "request-payload weather supplied without a timestamp; not verified as current",
+        }
+    ts = _parse_ts(raw_ts)
+    if ts is None:
+        return {"status": "invalid", "reason": "timestamp could not be parsed; not verified as current"}
+    age = _freshness_s(ts, now_dt)
+    if age < -FUTURE_GRACE_SECONDS:
+        return {
+            "status": "future_dated",
+            "air_temperature_c": round(value, 2),
+            "unit": "°C",
+            "source": "request_payload",
+            "provider": "request_payload",
+            "fetched_at": ts.isoformat(),
+            "freshness_s": age,
+            "content_in_request": True,
+            "provenance_note": "timestamp_in_future",
+            "reason": "request-payload weather timestamp is in the future",
+        }
+    if age > max_age_s:
+        return {
+            "status": "stale",
+            "air_temperature_c": round(value, 2),
+            "unit": "°C",
+            "source": "request_payload",
+            "provider": "request_payload",
+            "fetched_at": ts.isoformat(),
+            "freshness_s": age,
+            "content_in_request": True,
+            "provenance_note": "request_payload_timestamp_stale",
+            "reason": "request-payload weather timestamp is stale",
+        }
+    return {
+        "status": "fresh",
+        "air_temperature_c": round(value, 2),
+        "unit": "°C",
+        "source": "request_payload",
+        "provider": "request_payload",
+        "fetched_at": ts.isoformat(),
+        "freshness_s": age,
+        "content_in_request": True,
+        "reason": None,
+    }
 
 
 def resolve_weather(payload: dict | None, *, source: str | None = None,
                    region: str | None = None, now: Any = None,
-                   max_age_s: float = DEFAULT_FRESHNESS_SECONDS) -> dict:
+                   max_age_s: float = DEFAULT_FRESHNESS_SECONDS,
+                   latitude: Any = None, longitude: Any = None,
+                   farm: Any = None, plot: Any = None) -> dict:
     """Resolve the effective weather reading for one workflow step.
 
     Precedence: an explicitly injected weather object wins (with provenance).
@@ -251,18 +386,21 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
     """
     now_dt = _aware_now(now)
     if isinstance(payload, dict):
-        normalized = normalize_injected_weather(payload, now=now_dt)
+        normalized = normalize_injected_weather(payload, now=now_dt, max_age_s=max_age_s)
         normalized["source"] = "request_payload"
         normalized["provider"] = "request_payload"
-        normalized["provenance"] = {
+        prov = {
             "source": "request_payload",
             "provider": "request_payload",
             "fetched_at": normalized.get("fetched_at"),
             "freshness_seconds": normalized.get("freshness_s"),
             "units": normalized.get("unit", "°C"),
         }
-        if normalized.get("status") == "fresh" or normalized.get("status") == "stale":
-            return {**normalized, "provenance": normalized["provenance"]}
+        if farm:
+            prov["farm"] = farm
+        if plot:
+            prov["plot"] = plot
+        normalized["provenance"] = prov
         return normalized
     if source not in PROVIDERS:
         return {
@@ -283,7 +421,7 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
     provider_name = source
     try:
         provider = PROVIDERS[provider_name]()
-        reading = provider.fetch(region, now=now_dt)
+        reading = provider.fetch(region, now=now_dt, latitude=latitude, longitude=longitude)
     except WeatherProviderError as exc:
         return {
             "status": "provider_failure",
@@ -301,16 +439,83 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                 "error": str(exc),
             },
         }
-    freshness = _freshness_s(_parse_ts(reading.get("fetched_at")), now_dt)
-    return {
-        **reading,
-        "status": "fresh" if (freshness is not None and freshness <= max_age_s) else "stale",
-        "freshness_s": freshness,
-        "provenance": {
+    except Exception as exc:  # defensive; provider bug must never reach callers silently
+        return {
+            "status": "provider_failure",
+            "reason": f"weather provider raised: {exc}",
+            "source": "provider_unavailable",
+            "provider": provider_name,
+            "fetched_at": None,
+            "freshness_s": None,
+            "provenance": {
+                "source": "provider_unavailable",
+                "provider": provider_name,
+                "fetched_at": None,
+                "freshness_seconds": None,
+                "units": None,
+                "error": str(exc),
+            },
+        }
+    fetched_at = _parse_ts(reading.get("fetched_at"))
+    if fetched_at is None:
+        return {
+            "status": "invalid",
+            "reason": "provider returned no parseable fetched_at timestamp",
             "source": reading.get("source"),
             "provider": reading.get("provider"),
-            "fetched_at": reading.get("fetched_at"),
-            "freshness_seconds": freshness,
-            "units": reading.get("unit", "°C"),
-        },
+            "air_temperature_c": reading.get("air_temperature_c"),
+            "unit": reading.get("unit", "°C"),
+            "fetched_at": None,
+            "freshness_s": None,
+            "provenance": {
+                "source": reading.get("source"),
+                "provider": reading.get("provider"),
+                "fetched_at": None,
+                "freshness_seconds": None,
+                "units": reading.get("unit", "°C"),
+                "error": "provider fetched_at could not be parsed",
+            },
+        }
+    if not _unit_ok(reading.get("unit")):
+        return {
+            "status": "invalid",
+            "reason": f"provider returned unsupported temperature unit {reading.get('unit')!r}",
+            "source": reading.get("source"),
+            "provider": reading.get("provider"),
+            "fetched_at": fetched_at.isoformat(),
+            "freshness_s": None,
+            "provenance": {
+                "source": reading.get("source"),
+                "provider": reading.get("provider"),
+                "fetched_at": fetched_at.isoformat(),
+                "freshness_seconds": None,
+                "units": reading.get("unit"),
+                "error": "unsupported unit",
+            },
+        }
+    age = _freshness_s(fetched_at, now_dt)
+    if age < -FUTURE_GRACE_SECONDS:
+        status = "future_dated"
+        reason = "provider timestamp is in the future"
+    elif age > max_age_s:
+        status = "stale"
+        reason = "provider timestamp is stale"
+    else:
+        status = "fresh"
+        reason = None
+    reading["status"] = status
+    reading["freshness_s"] = age
+    reading["reason"] = reason
+    prov = {
+        "source": reading.get("source"),
+        "provider": reading.get("provider"),
+        "fetched_at": reading.get("fetched_at"),
+        "freshness_seconds": age,
+        "units": reading.get("unit", "°C"),
     }
+    if farm:
+        prov["farm"] = str(farm)
+    if plot:
+        prov["plot"] = str(plot)
+    reading["provenance"] = prov
+    return reading

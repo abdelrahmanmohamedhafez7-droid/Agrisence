@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "mode": "software_only_simulation",
+  "approval_status": "provisional_unverified_not_for_production",
+  "note": "Documentation of provisional simulation thresholds. These readings are research/software-simulation placeholders for development and acceptance testing ONLY. They are NOT agronomist-verified measurements and must NOT be used as production irrigation thresholds. Rule 4 requires an explicit simulation opt-in (irrigation.simulation=true) to select these profiles; production/hardware evaluation remains blocked until a verified, locally-calibrated threshold is recorded in profiles_dynamic_draft.json.",
+  "verified": false,
+  "threshold_profiles": {
+    "peat_perlite_capacitive_calibrated": {
+      "media": "peat_perlite",
+      "method": "capacitive_calibrated",
+      "unit": "%VWC",
+      "start": 35,
+      "target": 45,
+      "stop": 55,
+      "status": "provisional_unverified",
+      "verified": false,
+      "source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+      "_note": "Provisional simulation estimate for peat_perlite with a calibrated capacitance sensor. Never treat as verified."
+    },
+    "mineral_soil_capacitive_calibrated": {
+      "media": "mineral_soil",
+      "method": "capacitive_calibrated",
+      "unit": "%VWC",
+      "start": 30,
+      "target": 40,
+      "stop": 50,
+      "status": "provisional_unverified",
+      "verified": false,
+      "source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+      "_note": "Provisional simulation estimate for mineral soil with a calibrated capacitance sensor. Never treat as verified."
+    },
+    "coco_tensiometer": {
+      "media": "coco",
+      "method": "tensiometer",
+      "unit": "%VWC",
+      "start": 25,
+      "target": 35,
+      "stop": 45,
+      "status": "provisional_unverified",
+      "verified": false,
+      "source": "Research placeholder for software simulation; NOT agronomist-verified. Provisional, documented only.",
+      "_note": "Provisional simulation estimate for coco with tensiometer readings. Never treat as verified."
+    }
+  }
+}

@@ -100,6 +100,10 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         weather_requested if isinstance(weather_requested, dict) else None,
         source=weather_source,
         region=weather_region,
+        latitude=payload.get("weather_latitude"),
+        longitude=payload.get("weather_longitude"),
+        farm=payload.get("farm") or payload.get("farm_name"),
+        plot=payload.get("plot") or payload.get("plot_name"),
     )
     # Open-field rule2 receives the resolved weather evidence. If it is
     # unusable (missing/stale/invalid/failed), it is passed so the rule reports
@@ -153,6 +157,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                         "fetched_at": weather_resolved.get("fetched_at"),
                         "freshness_seconds": weather_resolved.get("freshness_s"),
                         "fresh": weather_resolved.get("status") == "fresh",
+                        "provider_status": weather_resolved.get("status"),
                         "reason": weather_resolved.get("reason") or (
                             "Open-field weather temperature was evaluated against crop-specific optimal/stress bands."
                             if environment == "open_field" and rule2.get("weather_scored") else
@@ -166,6 +171,13 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
         "weather_scored": bool(rule2.get("weather_scored")),
         "weather_provenance": rule2.get("weather_provenance"),
         "weather_provider_status": weather_resolved.get("status"),
+        "weather_location": {
+            "farm": payload.get("farm") or payload.get("farm_name"),
+            "plot": payload.get("plot") or payload.get("plot_name"),
+            "latitude": payload.get("weather_latitude"),
+            "longitude": payload.get("weather_longitude"),
+            "region": weather_region,
+        },
         "profile_validation": validation,
         "safety": {"ml_inference_performed": False, "pump_command_sent": False,
                    "actuator_execution_performed": False,

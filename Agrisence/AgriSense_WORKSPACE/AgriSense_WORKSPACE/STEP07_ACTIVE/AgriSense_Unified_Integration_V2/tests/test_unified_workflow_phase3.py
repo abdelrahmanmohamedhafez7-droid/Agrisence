@@ -1,6 +1,7 @@
 """Phase 3 acceptance: all shipped scenario fixtures and real Rule 1/2 routing."""
 import copy
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -23,6 +24,12 @@ def test_shipped_case_routing_and_safety(case,monkeypatch):
     monkeypatch.setattr(flow,'evaluate_preplanting',observe)
     monkeypatch.setattr(core,'run_cycle',lambda *_:pytest.fail('Unrequested climate cycle'))
     payload=copy.deepcopy(case['request'])
+    # Shipped examples carry illustrative (untimestamped) weather. A fresh
+    # timestamp must be supplied at request time for the reading to be scored;
+    # injecting the fresh timestamp keeps the shipped examples static while
+    # making the request honest.
+    if isinstance(payload.get('weather'), dict):
+        payload['weather']['timestamp'] = datetime.now(timezone.utc).isoformat()
     resp=client.post('/api/v1/workflow/evaluate',json=payload)
     assert resp.status_code==200,resp.text
     d=resp.json()
@@ -71,7 +78,7 @@ def test_greenhouse_observations_are_evaluated_in_team_rule2(crop):
 @pytest.mark.parametrize('crop',['tomato','cucumber'])
 def test_outdoor_weather_heat_screen_does_not_authorize_planting(crop):
     req=copy.deepcopy(next(x for x in CASES if x['id']==f'open_field:plant_selected_crop:{crop}')['request'])
-    req['weather']={'air_temperature_c':40}
+    req['weather']={'air_temperature_c':40,'timestamp':datetime.now(timezone.utc).isoformat()}
     req['measurement_methods']={'ph':'soil_water_1:2','ec':'saturated_paste'}
     res=client.post('/api/v1/workflow/evaluate',json=req)
     assert res.status_code==200,res.text

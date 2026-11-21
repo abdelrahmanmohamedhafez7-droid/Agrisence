@@ -19,6 +19,13 @@ def soil():
             "npk_mode":"device_reported_unverified"}
 
 
+def weather():
+    # Fresh, timestamped weather reading (mirrors a real 7-in-1/IoT adapter or
+    # an external weather feed): a timestamp-less payload cannot be scored.
+    return {"air_temperature":25,"air_humidity":62,
+            "timestamp":datetime.now(timezone.utc).isoformat()}
+
+
 @pytest.mark.parametrize("environment", ["open_field", "greenhouse"])
 @pytest.mark.parametrize("scenario,crop", [
     ("recommend_crop",None),
@@ -30,7 +37,7 @@ def soil():
 def test_each_of_ten_scenarios_runs_only_its_branches(environment,scenario,crop):
     request={"environment":environment,"scenario":scenario,"crop":crop,
              "soil":soil(),"soil_type":"sandy","growing_medium":"mineral_soil",
-             "weather":{"air_temperature":25,"air_humidity":62}}
+             "weather":weather()}
     res=client.post('/api/v1/workflow/evaluate',json=request)
     assert res.status_code==200,res.text
     data=res.json()
