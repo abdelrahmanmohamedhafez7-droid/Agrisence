@@ -159,18 +159,22 @@ def greenhouse_structural_context_block(capability: dict | None) -> dict:
 # for indoor sensor readings. The block exists so the external heat signal is
 # honestly recorded instead of silently dropped (P1-B advisory evidence).
 #
-# Threshold policy — documented, crop-agnostic, engineering-assumption style:
-#   < 30.0 °C  -> nominal      (ASAE EP406.4: most common vegetables do not need
-#                                greenhouse temperatures above 30–32 °C on a typical day)
-#   30.0-31.9  -> elevated     (~86–90 °F warning band: common warning point for many
-#                                crops; ASAE EP406.4 upper-bound 30–32 °C general rule)
-#   >= 32.0 °C -> critical     (~90 °F+ advisory ceiling: ASAE EP406.4 general rule
-#                                "greenhouse temperatures should be limited to
-#                                less than 30 to 32 °C"; pollination of tomatoes and
-#                                peppers fails above 85–95 °F)
-# These thresholds are crop-agnostic screening proxies (engineering assumptions),
-# not crop-specific biology. No equipment performance is assumed or claimed:
-# ventilation/cooling capacity is NOT verified and is never fabricated.
+# Threshold policy — ENGINEERING SCREENING HEURISTIC (NOT a verified critical
+# threshold, NOT a biologically verified crop limit). Adapted from the withdrawn
+# ASAE EP406.4 "Heating, Ventilating and Cooling Greenhouses" (JAN2003, R2008)
+# reference for general greenhouse temperature management (~30–32 °C ceiling for
+# common vegetables). ASAE EP406.4 is a historical/withdrawn standard, not an
+# active specification; the figure is a general greenhouse heating/ventilation/
+# cooling management reference — NOT a universally verified critical outside-air
+# threshold, NOT an indoor-stress proof, and NOT an equipment-performance claim.
+# Indoor sensor evidence remains authoritative; indoor conditions can never be
+# asserted from the outdoor reading alone.
+#   < 30.0 °C  -> nominal
+#   30.0-31.9  -> elevated
+#   >= 32.0 °C -> critical
+# These thresholds are crop-agnostic, conservative screening proxies for risk
+# awareness only — never a crop-specific biology claim and never an equipment
+# adequacy assessment.
 _HEAT_WARNING_C = 30.0
 _HEAT_CRITICAL_C = 32.0
 
@@ -195,7 +199,8 @@ def greenhouse_outdoor_heat_context(outdoor_temperature_c, capability, *,
       notes: honest reasons, including what is NOT verified (cooling/ventilation
         capacity) and that indoor sensors remain authoritative.
     Never: an equipment performance claim, a suitability score, an actuation
-    trigger, or a planting clearance.
+    trigger, a planting clearance, or an assertion of indoor heat stress/
+    equipment inadequacy from the outdoor reading alone.
     """
     capability = capability if isinstance(capability, dict) else {}
     declared = sorted(capability)
@@ -218,23 +223,21 @@ def greenhouse_outdoor_heat_context(outdoor_temperature_c, capability, *,
             "heating context is honestly unavailable — no reading is fabricated.")
     else:
         notes.append(
-            f"Outdoor air temperature {round(temp, 1)} °C (documented screening proxy, ASAE EP406.4 general rule "
-            "30–32 °C ceiling; ~90 °F warning point for common crops).")
+            f"Outdoor air temperature {round(temp, 1)} °C (engineering screening heuristic; the ~30–32 °C ceiling "
+            "is a withdrawn-standard reference, NOT a verified critical outside-air threshold).")
         if flag == "none":
             notes.append(
                 "Outdoor heat is within the documented nominal band; indoor thermal comfort is still verified "
                 "by indoor sensor readings, which remain authoritative.")
         elif flag == "moderate":
             notes.append(
-                "Outdoor heat is in the warning band (~30–32 °C): indoor heat risk is NOT verified — no "
-                "ventilation/cooling capacity is declared, so indoor temperature cannot be assumed safe. "
-                "Indoor sensor readings remain authoritative.")
+                "Outdoor heat is in the elevated band (~30–32 °C): elevated risk-context only — this is NOT an "
+                "assertion of indoor heat stress. Indoor sensor readings remain authoritative.")
         else:
             notes.append(
-                "Outdoor heat is above the documented ceiling (~32 °C): high indoor heat risk is likely — "
-                "no ventilation/cooling capacity is declared, so indoor temperature CANNOT be assumed safe. "
-                "Indoor sensor readings remain authoritative; consider cooling/ventilation before relying "
-                "on the greenhouse.")
+                "Outdoor heat is above the reference band (>= 32 °C): elevated risk-context only — this is NOT "
+                "an assertion of indoor heat stress or equipment inadequacy. Indoor sensor readings remain "
+                "authoritative; consider cooling/ventilation before relying on the greenhouse.")
     if declared:
         notes.append(
             "Caller-declared capability (NOT equipment-verified): "
@@ -252,16 +255,20 @@ def greenhouse_outdoor_heat_context(outdoor_temperature_c, capability, *,
     return {
         "policy": (
             "Outdoor heat context is ADVISORY-ONLY risk context built from the outdoor reading and the "
-            "caller-declared capability. It is never a suitability score, never a cooling-performance "
-            "claim, and never an actuation trigger. Indoor readings remain authoritative."),
+            "caller-declared capability. It is an engineering screening heuristic, never a verified critical "
+            "threshold and never a crop-suitability claim — never a cooling-performance claim, never a "
+            "planting clearance, and never an assertion of indoor heat stress or equipment inadequacy from "
+            "the outdoor reading alone. Indoor sensor evidence remains authoritative."),
         "status": status,
         "flags": flags,
         "advisory_only": True,
+        "thresholds_kind": "engineering_screening_heuristic",
         "outdoor_temperature_c": round(float(temp), 1) if temp_present else None,
         "indoor_observation_present": bool(indoor_observation_present) if indoor_observation_present is not None else None,
         "capability_declared_fields": declared,
         "capability_values": capability,
         "thresholds": {"nominal_max_c": _HEAT_WARNING_C, "critical_c": _HEAT_CRITICAL_C},
+        "thresholds_basis": "engineering_screening_heuristic (withdrawn-standard reference, ~30–32 °C general greenhouse management band)",
         "indoor_authoritative": True,
         "notes": notes,
     }

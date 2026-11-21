@@ -82,7 +82,7 @@ def _base_green(temp=24.0, humidity=None, capability=None):
 
 # ---- (1) Open-field external relative humidity ---------------------------
 
-def test_open_field_humidity_below_threshold_is_unchanged():
+def test_open_field_humidity_below_advisory_threshold_is_unchanged():
     base = _base_open(humidity=None)
     low = _base_open(humidity=60.0)
     assert base["results"]["rule2"]["ranked_crops"][0]["final_index"] == low["results"]["rule2"]["ranked_crops"][0]["final_index"]
@@ -90,28 +90,44 @@ def test_open_field_humidity_below_threshold_is_unchanged():
     assert (low.get("context", {}).get("weather_assessment", {}).get("weather_exposure") or {}).get("flags", {}).get("humidity") == "none"
 
 
-def test_open_field_humidity_out_of_band_is_a_decision_input():
+def test_open_field_humidity_out_of_band_is_advisory_only_never_a_cap():
+    """RH >= 85% is visible as a transparent high-humidity risk flag but must not
+    produce a universal final-index cap or a recommendation-status change."""
     result = _base_open(humidity=90.0)
+    baseline = _base_open(humidity=None)
     top = result["results"]["rule2"]["ranked_crops"][0]
+    baseline_top = baseline["results"]["rule2"]["ranked_crops"][0]
+    # Flag is visible and transparent:
     assert top["weather_exposure"]["flags"]["humidity"] == "critical"
-    assert top["weather_exposure_critical"] is True
-    assert top["final_index"] <= 50.0  # critical exposure cap
-    assert top["status"] == "weather_exposure_risk_advisory"
+    assert top["weather_exposure"].get("humidity_advisory")
+    # But the outcome must not move: no cap, no advisory status driven by humidity.
+    assert top["final_index"] == baseline_top["final_index"]
+    assert top["status"] == baseline_top["status"]
+    assert top["weather_exposure_critical"] is False
+    assert top["weather_exposure"].get("status") != "critical"
+    # Visible to the caller as advisory risk context in key reasons:
+    assert any("High humidity advisory" in (r or "") for r in top.get("key_reasons") or [])
 
 
 def test_open_field_humidity_moderate_flag_no_cap_but_advisory():
     result = _base_open(humidity=75.0)
+    baseline = _base_open(humidity=None)
     top = result["results"]["rule2"]["ranked_crops"][0]
+    baseline_top = baseline["results"]["rule2"]["ranked_crops"][0]
     assert top["weather_exposure"]["flags"]["humidity"] == "moderate"
     assert top["weather_exposure_critical"] is False
+    assert top["final_index"] == baseline_top["final_index"]
+    assert top["status"] == baseline_top["status"]
 
 
-def test_open_field_humidity_provenance_is_contextual_modifier():
+def test_open_field_humidity_provenance_is_informational_only():
     result = _base_open(humidity=81.0)
     top = result["results"]["rule2"]["ranked_crops"][0]
     prov = top["field_provenance"]["relative_humidity_pct"]
-    assert prov["applicability"] == "contextual_modifier"
+    assert prov["applicability"] == "informational_only"
     assert prov["presence"] == "present"
+    assert "advisory" in prov["reason"].lower()
+    assert "never a numerical suitability criterion" in prov["reason"].lower()
 
 
 # ---- (2) Independently measured N/P/K ------------------------------------
@@ -241,3 +257,20 @@ def test_greenhouse_api_parity_surfaces_heat_context():
     structural = data["greenhouse_structural_context"]
     ventilations = [i for i in structural["items"] if i["item"] == "ventilation"]
     assert ventilations and ventilations[0]["required_evidence_dependency"]
+
+
+def test_single_rh_change_is_advisory_not_a_crop_wide_cap():
+    """REGRESSION (Issue 1): a single RH change — from absent to >= 85% or from
+    ~80% to ~90% — must not move final_index, recommendation status, or
+    weather_exposure_critical for any crop on the ranking list."""
+    for humidity in (90.0, 75.0):
+        base = _base_open(humidity=None)
+        exp = _base_open(humidity=humidity)
+        for i, (rb, re_) in enumerate(zip(base["results"]["rule2"]["ranked_crops"],
+                                           exp["results"]["rule2"]["ranked_crops"])):
+            assert re_["final_index"] == rb["final_index"], f"crop #{i}: RH change must not cap/move the index"
+            assert re_["status"] == rb["status"], f"crop #{i}: RH change must not force an advisory status"
+            assert re_["weather_exposure_critical"] is False
+            assert re_["weather_exposure"]["status"] != "critical"
+            # humidity flag visible and honest:
+            assert re_["weather_exposure"]["flags"]["humidity"] in ("moderate", "critical")

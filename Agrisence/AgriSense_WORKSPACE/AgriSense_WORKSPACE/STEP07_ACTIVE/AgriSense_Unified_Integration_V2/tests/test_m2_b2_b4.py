@@ -274,8 +274,8 @@ def test_open_field_humidity_is_contextual_modifier_via_exposure_screen():
     })
     crop = result["results"]["rule2"]["ranked_crops"][0]
     prov = crop["field_provenance"]
-    # Wind/precipitation/RH feed the exposure screen -> contextual_modifier (open-field).
-    assert prov["relative_humidity_pct"]["applicability"] == "contextual_modifier"
+    # RH is informational_only (advisory risk context); wind/precipitation remain contextual_modifier.
+    assert prov["relative_humidity_pct"]["applicability"] == "informational_only"
     assert prov["wind_speed_kmh"]["applicability"] == "contextual_modifier"
     assert prov["precipitation_mm"]["applicability"] == "contextual_modifier"
     assert prov["weather_exposure"]["applicability"] == "contextual_modifier"
@@ -283,6 +283,10 @@ def test_open_field_humidity_is_contextual_modifier_via_exposure_screen():
     exposure = result["results"]["rule2"]["ranked_crops"][0]["weather_exposure"]
     assert isinstance(exposure, dict)
     assert exposure["flags"]["humidity"] == "moderate"
+    # Humidity is recorded as an advisory flag — never a cap or a status change.
+    assert isinstance(exposure.get("humidity_advisory"), str) and exposure["humidity_advisory"]
+    assert crop["weather_exposure_critical"] is False
+    assert crop["status"] != "weather_exposure_risk_advisory"
 
 
 def test_greenhouse_all_outdoor_weather_is_informational_only():

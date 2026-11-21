@@ -10,6 +10,7 @@ This is evidence; it never fabricates thresholds or equipment performance.
 """
 from __future__ import annotations
 import json
+import os
 from pathlib import Path
 from datetime import datetime, timezone
 import subprocess
@@ -18,34 +19,58 @@ ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime.now(timezone.utc)
 
 # Record the exact implementation commit the evidence was captured against.
-# The build/runner executes in the evidence commit: HEAD~1 is the implementation
-# commit (a single parent). When no parent exists, the SHA is reported honestly
-# as "unknown" rather than raised to a bogus value.
+# The implementation SHA is NEVER inferred from HEAD~1: it must be provided
+# EXPLICITLY (--implementation-sha <sha> or M2_IMPLEMENTATION_SHA env var) and
+# validated against the repository. The evidence HEAD is recorded separately.
+import argparse
+
+_parser = argparse.ArgumentParser(description="M2 scientific-decision coverage runner")
+_parser.add_argument("--implementation-sha", default=None,
+                     help="Exact commit SHA the evidence must be captured against (required). "
+                          "Alternatively set M2_IMPLEMENTATION_SHA.")
+_parser.add_argument("--evidence-sha", default=None,
+                     help="Optional explicit evidence commit SHA; defaults to the current HEAD.")
+_args = _parser.parse_args()
+
+_explicit_impl = _args.implementation_sha or os.environ.get("M2_IMPLEMENTATION_SHA", "").strip()
+if not _explicit_impl:
+    raise SystemExit(
+        "M2 evidence runner: refusing to infer the implementation SHA. "
+        "Pass --implementation-sha <sha> or set M2_IMPLEMENTATION_SHA to the exact "
+        "implementation commit (e.g. the SHA of the implementation+tests commit).")
+
+try:
+    IMPLEMENTATION_SHA = subprocess.check_output(
+        ["git", "rev-parse", "--verify", f"{_explicit_impl}^{{commit}}"],
+        cwd=ROOT, text=True).strip()
+except subprocess.CalledProcessError as e:
+    raise SystemExit(f"M2 evidence runner: invalid implementation SHA {_explicit_impl!r} — {e}")
+
+EVIDENCE_SHA = _args.evidence_sha or subprocess.check_output(
+    ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
 try:
     EVIDENCE_SHA = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    IMPLEMENTATION_SHA = subprocess.check_output(
-        ["git", "rev-parse", "HEAD~1"], cwd=ROOT, text=True).strip()
-except Exception:
-    IMPLEMENTATION_SHA = "unknown"
-    EVIDENCE_SHA = "unknown"
+        ["git", "rev-parse", "--verify", f"{EVIDENCE_SHA}^{{commit}}"],
+        cwd=ROOT, text=True).strip()
+except subprocess.CalledProcessError as e:
+    raise SystemExit(f"M2 evidence runner: invalid evidence SHA {EVIDENCE_SHA!r} — {e}")
 
 EVIDENCE = {
     "generated_at": NOW.isoformat(),
     "implementation_sha": IMPLEMENTATION_SHA,
     "evidence_commit": EVIDENCE_SHA,
     "source": "M2 Fix 2 closeout runner — static evidence + behavior confirmation from current code/tests",
-    "implementation_status": "implemented (open-field RH exposure flag; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",
+    "implementation_status": "implemented (open-field RH advisory risk flag in the exposure screen; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",
     "groups": [
         {
             "id": "external_open_field_relative_humidity",
-            "bucket": "risk/feasibility-relevant but advisory-only in the current contract",
-            "affects": ["open-field weather exposure screen (humidity flag)", "final_index cap (50.0) on critical humidity", "weather_exposure_risk_advisory status"],
+            "bucket": "advisory risk context only (never a decision input, never an index cap in the current contract)",
+            "affects": ["open-field weather exposure screen (humidity flag, advisory)"],
             "criterion": (
-                "Crop-agnostic documented screening proxy (NOT crop-specific biology): >=70% moderate, >=85% critical. "
-                "Anchored to Extension guidance (KKY/UKY and related outlooks): daytime RH 25–70% inhibits fungal disease; "
-                ">=85% raises bacterial/oomycete disease risk; >90% severe/long-period. The 70/85 bands are crop-agnostic "
-                "proxies for reduced transpirational cooling / disease-risk conditions, not a crop-specific profile."
+                "Crop-agnostic engineering screening bands (NOT crop-specific biology): >=70% moderate, >=85% critical. "
+                "Anchored to published extension guidance (UKY PPFS-GH-1: disease-favoring environments include high RH ~90%+ / free moisture / warm temperature — a multi-factor scenario, not a single RH threshold; "
+                "UMN tomato leaf mold: RH > 85% favors severe epidemics but disease can occur below 85%; UMN tree/shrub leaf spots: infection needs ~12–24 h of prolonged very-high humidity or free moisture). "
+                "The 70/85 bands are crop-agnostic proxies for reduced transpirational cooling / elevated disease risk — a single RH snapshot is NOT a disease/infection probability and is NOT a crop/stage-specific criterion."
             ),
             "required_measurement": "Fresh outdoor air relative humidity in %; unit-verified; provenance-identifiable.",
             "required_unit": "%RH (percent relative humidity)",
@@ -54,13 +79,13 @@ EVIDENCE = {
                 "(weather_scoring_eligible; source = request_payload/fixture/HTTP)."
             ),
             "project_supplies_data": True,
-            "decision_participation": "contextual_modifier (open-field exposure screen; advisory); informational-only (greenhouse)",
-            "implementation": "implemented in services/weather_provider.py (validated sub-field) + rules/rule2_comprehensive.py (humidity flag in exposure screen, capped at 50.0, weather_exposure_risk_advisory status).",
+            "decision_participation": "advisory risk context only (humidity flag visible in the exposure block; never an index cap, never a status change, never a numerical suitability criterion); informational-only (greenhouse)",
+            "implementation": "implemented in services/weather_provider.py (validated %RH sub-field) + rules/rule2_comprehensive.py (humidity flag in the exposure screen — advisory only; visibility in key_reasons and the exposure block's humidity_advisory note; NEVER an index cap, NEVER a weather_exposure_risk_advisory status). Provenance classified informational_only.",
             "counterfactuals": [
                 {"id": "external_rh_below_threshold_added", "observed_effect": "unchanged"},
-                {"id": "external_rh_out_of_band", "observed_effect": "CHANGED"},
+                {"id": "external_rh_out_of_band", "observed_effect": "unchanged (advisory flag visible only; final_index/status/ranking/recommendations do not move)"},
             ],
-            "notes": "No crop-specific humidity profile criterion is declared; the open-field RH flag is a documented crop-agnostic proxy, never a crop/stage claim. In greenhouse, indoor humidity is the scored profile criterion (stage × period); outdoor RH is never an indoor substitute.",
+            "notes": "No crop-specific humidity profile criterion is declared; no disease-severity prediction is fabricated. The open-field RH flag is a documented crop-agnostic proxy with advisory-only visibility; duration/leaf-wetness/disease-presence evidence is not available in this prototype. In greenhouse, indoor humidity is the scored profile criterion (stage × period); outdoor RH is never an indoor substitute.",
         },
         {
             "id": "independent_measured_npk",
@@ -91,10 +116,9 @@ EVIDENCE = {
             "bucket": "risk + advisory-only structural context (never a suitability input)",
             "affects": ["greenhouse advisory outdoor-heat risk context (not a suitability input)", "greenhouse structural/capability advisory context"],
             "criterion": (
-                "Outdoor heat risk proxy (NOT equipment-validated): <30 °C nominal, 30–32 °C elevated (~30–32 °C ceiling per "
-                "ASAE EP406.4 general rule; ~90 °F warning point for common crops; cucumber fruit-set fails above 85–95 °F), "
-                ">=32 °C critical. Crop-agnostic, documented risk proxies; equipment performance NOT assumed; indoor readings "
-                "remain authoritative."
+                "Outdoor heat context is an ENGINEERING SCREENING HEURISTIC (NOT a verified critical outside-air threshold, NOT a biologically verified crop limit): <30 °C nominal, 30–32 °C elevated, >=32 °C critical. "
+                "The 30–32 °C ceiling is a general greenhouse temperature-management reference from ASAE EP406.4 (Heating, Ventilating and Cooling Greenhouses, JAN2003 R2008 — WITHDRAWN, not an active standard), "
+                "used only as a conservative outdoor-risk screening band. It is never an assertion of indoor heat stress or equipment inadequacy; indoor sensor evidence remains authoritative."
             ),
             "required_measurement": (
                 "Fresh outdoor air temperature (explicit unit, %RH for humidity advisory) + caller-declared structural/capability evidence "
@@ -106,11 +130,11 @@ EVIDENCE = {
             "decision_participation": "advisory-only (never scored, never an equipment-performance claim); indoor/indoor observations carry the decision",
             "implementation": (
                 "greenhouse_structural_context_block (advisory; items VENTILATION/HEAT_LOAD/WIND/RAINFALL; required_evidence_dependency) "
-                "+ greenhouse_outdoor_heat_context (documented risk proxy; status nominal/elevated/critical/unavailable; capability declared fields; no equipment-performance claim) wired in services/preplanting_service.py + api/unified_workflow.py (result['greenhouse_heat_context'] + advisory surface)."
+                "+ greenhouse_outdoor_heat_context (engineering screening heuristic; status nominal/elevated/critical/unavailable; capability declared fields; no equipment-performance claim; withdrawn-standard reference disclosed) wired in services/preplanting_service.py + api/unified_workflow.py (result['greenhouse_heat_context'] + advisory surface)."
             ),
             "counterfactuals": [
                 {"id": "structural_context_removed_greenhouse", "observed_effect": "unchanged"},
-                {"id": "greenhouse_outdoor_heat_out_of_band", "observed_effect": "CHANGED"},
+                {"id": "greenhouse_outdoor_heat_out_of_band", "observed_effect": "CHANGED (advisory block status shifts; suitability unchanged)"},
             ],
             "notes": (
                 "Greenhouse suitability is scored from indoor observations only; outdoor advisory context is never an indoor substitute. "

@@ -301,7 +301,7 @@ def run_scenarios():
 
     counterfactuals = []
 
-    # Counterfactual 1a: external RH BELOW any proxy threshold (advisory-only boundary;
+    # Counterfactual 1a: external RH BELOW every proxy threshold (advisory-only boundary;
     # the exposure screen is unchanged -> outcome fingerprint identical).
     rh_low_payload = build_payload("open_field", weather={**common_weather(), "relative_humidity_pct": 60.0})
     rh_low_data = evaluate(rh_low_payload)
@@ -316,17 +316,22 @@ def run_scenarios():
         "per_field": (rh_low_data.get("weather_exposure") or {}).get("per_field"),
     })
 
-    # Counterfactual 1b: external RH pushed OUT of band (decision-participating input;
-    # humidity flag critical -> cap 50 + weather_exposure_risk_advisory).
+    # Counterfactual 1b: external RH pushed OUT of the moderate/critical bands.
+    # Humidity is advisory risk context only — the humidity flag becomes critical
+    # and must be VISIBLE, but it must never move final_index, status, ranking
+    # or recommendations.
     rh_payload = build_payload("open_field", weather={**common_weather(), "relative_humidity_pct": 90.0})
     rh_data = evaluate(rh_payload)
     rh_sig = outcome_fingerprint(rh_data)
+    rh_flags = (rh_data.get("weather_exposure") or {}).get("flags") or {}
     counterfactuals.append({
         "id": "external_rh_out_of_band",
         "environment": "open_field",
         "changed": "weather.relative_humidity_pct  -> 90% (above the moderate/critical proxies)",
-        "expected_effect": "changed (relative humidity is a decision-participating input for open-field: the exposure screen records critical humidity, final index capped at 50 and the advisory status set)",
+        "expected_effect": "unchanged (RH is advisory risk context only; final_index/status/ranking/recommendations must not move; the humidity flag stays visible)",
         "observed_effect": "unchanged" if _same_fingerprint(rh_sig, open_base_sig) else "CHANGED",
+        "humidity_flag_visible": rh_flags.get("humidity"),
+        "humidity_advisory_visible": bool((rh_data.get("weather_exposure") or {}).get("humidity_advisory")),
         "recommendation_count": len(rh_data.get("actual_crop_recommendations") or []),
         "per_field": (rh_data.get("weather_exposure") or {}).get("per_field"),
         "final_index_top": (rh_data.get("pre_planting", {}).get("results", {}).get("rule2", {})
@@ -460,7 +465,13 @@ def run_scenarios():
 
 
 def _same_fingerprint(a, b):
-    """Two fingerprints are the same when the outcomes that must not move are identical."""
+    """Two fingerprints are the same when the outcomes that must not move are
+    identical. Humidity is advisory risk context only — its flag difference is
+    ignored here; every other flag/status/outcome remains strict."""
+    def _flags_without_humidity(v):
+        if not isinstance(v, dict):
+            return v
+        return {k: val for k, val in v.items() if k != "humidity"}
     return (a.get("status") == b.get("status")
             and a.get("weather_scored") == b.get("weather_scored")
             and a.get("weather_provisional") == b.get("weather_provisional")
@@ -470,7 +481,7 @@ def _same_fingerprint(a, b):
             and a.get("excluded_reasons") == b.get("excluded_reasons")
             and a.get("exposure_status") == b.get("exposure_status")
             and a.get("exposure_derived") == b.get("exposure_derived")
-            and a.get("exposure_flags") == b.get("exposure_flags"))
+            and _flags_without_humidity(a.get("exposure_flags")) == _flags_without_humidity(b.get("exposure_flags")))
 
 
 def serialize(data):
@@ -532,17 +543,17 @@ def main():
         },
         "counterfactuals": counterfactuals,
         "counterfactual_gaps_note": (
-            "informational-only inputs (RH below threshold, incompatible-unit precip, generic wind without unit, "
-            "independent NPK, greenhouse structural context removed) must show observed_effect='unchanged'; "
-            "decision inputs (soil moisture band, indoor RH band, open-field external RH out-of-band, greenhouse "
-            "outdoor heat out-of-band) must show observed_effect='CHANGED'."
+            "informational-only/advisory inputs (RH below threshold, external RH out-of-band [advisory flag visible only; outcomes unchanged], "
+            "incompatible-unit precip, generic wind without unit, independent NPK, greenhouse structural context removed) must show observed_effect='unchanged'; "
+            "decision inputs (soil moisture band, indoor RH band, greenhouse outdoor heat out-of-band) must show observed_effect='CHANGED'."
         ),
         "unsupported_and_informational_only": {
             "external_relative_humidity_pct": {
-                "status": "contextual_modifier (open-field exposure screen); informational-only (greenhouse)",
+                "status": "advisory risk context only (visible humidity flag); never a decision input; informational-only (greenhouse)",
                 "implemented": True,
-                "reason": ("Open-field external RH feeds the outdoor exposure screen (humidity flag: >=70% moderate, "
-                           ">=85% critical per ASAE-adjacent crop-agnostic thresholds; not a profile criterion). "
+                "reason": ("Open-field external RH feeds the outdoor exposure screen's humidity flag (>=70% moderate, >=85% critical — "
+                           "crop-agnostic engineering screening proxies informed by UKY PPFS-GH-1 / UMN tomato-leaf-mold and tree/shrub leaf-spot guidance; "
+                           "NOT a crop/stage-specific criterion, not a disease/infection probability, never a final-index cap). "
                            "In greenhouse it is advisory-only outdoor context; the indoor RH criterion is scored from "
                            "greenhouse_observations (stage x period profile bands), never from outdoor RH."),
             },
@@ -565,10 +576,10 @@ def main():
             "greenhouse_outdoor_heat_context": {
                 "status": "advisory_informational_only (implemented; risk context only)",
                 "implemented": True,
-                "reason": ("Outdoor heat context block (documented crop-agnostic risk proxy: <30 °C nominal, 30-32 °C "
-                           "elevated, >=32 °C critical — ASAE EP406.4 + ~90 °F crop-warning literature; NOT an equipment "
-                           "performance claim) is recorded alongside the structural context. It never feeds suitability; "
-                           "indoor observations remain authoritative."),
+                "reason": ("Outdoor heat context block is an engineering screening heuristic (<30 °C nominal, 30-32 °C elevated, "
+                           ">=32 °C critical) built from the withdrawn ASAE EP406.4 greenhouse temperature-management reference; "
+                           "the reference is not a verified outdoor-air critical threshold. It never asserts indoor heat stress or "
+                           "equipment inadequacy and never feeds suitability; indoor observations remain authoritative."),
             },
             "indoor_air_humidity_greenhouse": {
                 "status": "scored (decision input)",
@@ -598,7 +609,7 @@ def main():
             "weather_exposure_block": {
                 "status": "active contextual modifier (open_field), informational-only (greenhouse)",
                 "implemented": True,
-                "reason": "Frost/heat/wind/rain/humidity advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Never an indoor substitute.",
+                "reason": "Frost/heat/wind/rain advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Humidity is recorded as advisory risk context only (never a cap, never an indoor substitution).",
             },
             "outdoor_weather_risk_screen": {
                 "status": "advisory (qualitative, uncalibrated)",
@@ -614,11 +625,11 @@ def main():
         "decision_participating_inputs": {
             "soil": ["ph", "ec", "soil_moisture", "soil_temperature"],
             "open_field_weather_temperature": ["scored criterion"],
-            "open_field_weather_humidity": ["exposure screen flag (humidity)"],
             "greenhouse_indoor_observations": ["air_temperature", "air_humidity", "co2_ppm", "dli_mol"],
             "soil_context": ["growing medium (validated vs crops)"],
         },
-        "informational_only_inputs": ["independent NPK", "greenhouse structural context (advisory-only)",
+        "informational_only_inputs": ["independent NPK", "open-field external RH (advisory risk context; never a decision input)",
+                                      "greenhouse structural context (advisory-only)",
                                       "greenhouse outdoor-heat context (advisory-only risk context; not a suitability input)",
                                       "outdoor weather for greenhouse (advisory context)"],
     }
