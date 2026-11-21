@@ -301,18 +301,38 @@ def run_scenarios():
 
     counterfactuals = []
 
-    # Counterfactual 1: external RH only (informational-only; must not move anything)
-    rh_payload = build_payload("open_field", weather={**common_weather(), "relative_humidity_pct": 70.0})
+    # Counterfactual 1a: external RH BELOW any proxy threshold (advisory-only boundary;
+    # the exposure screen is unchanged -> outcome fingerprint identical).
+    rh_low_payload = build_payload("open_field", weather={**common_weather(), "relative_humidity_pct": 60.0})
+    rh_low_data = evaluate(rh_low_payload)
+    rh_low_sig = outcome_fingerprint(rh_low_data)
+    counterfactuals.append({
+        "id": "external_rh_below_threshold_added",
+        "environment": "open_field",
+        "changed": "weather.relative_humidity_pct  -> 60% (below every exposure-screen proxy)",
+        "expected_effect": "none (RH below the moderate proxy is advisory-only; outcomes must not move)",
+        "observed_effect": "unchanged" if _same_fingerprint(rh_low_sig, open_base_sig) else "CHANGED",
+        "recommendation_count": len(rh_low_data.get("actual_crop_recommendations") or []),
+        "per_field": (rh_low_data.get("weather_exposure") or {}).get("per_field"),
+    })
+
+    # Counterfactual 1b: external RH pushed OUT of band (decision-participating input;
+    # humidity flag critical -> cap 50 + weather_exposure_risk_advisory).
+    rh_payload = build_payload("open_field", weather={**common_weather(), "relative_humidity_pct": 90.0})
     rh_data = evaluate(rh_payload)
     rh_sig = outcome_fingerprint(rh_data)
     counterfactuals.append({
-        "id": "external_rh_added",
+        "id": "external_rh_out_of_band",
         "environment": "open_field",
-        "changed": "weather.relative_humidity_pct  -> 70%",
-        "expected_effect": "none (RH is informational-only for decision; never a decision modifier)",
+        "changed": "weather.relative_humidity_pct  -> 90% (above the moderate/critical proxies)",
+        "expected_effect": "changed (relative humidity is a decision-participating input for open-field: the exposure screen records critical humidity, final index capped at 50 and the advisory status set)",
         "observed_effect": "unchanged" if _same_fingerprint(rh_sig, open_base_sig) else "CHANGED",
         "recommendation_count": len(rh_data.get("actual_crop_recommendations") or []),
         "per_field": (rh_data.get("weather_exposure") or {}).get("per_field"),
+        "final_index_top": (rh_data.get("pre_planting", {}).get("results", {}).get("rule2", {})
+                               .get("ranked_crops", [{}])[0] or {}).get("final_index"),
+        "status_top": (rh_data.get("pre_planting", {}).get("results", {}).get("rule2", {})
+                             .get("ranked_crops", [{}])[0] or {}).get("status"),
     })
 
     # Counterfactual 2: precipitation with an incompatible declared unit (must drop)
@@ -385,7 +405,7 @@ def run_scenarios():
         "observed_effect": "unchanged" if _same_fingerprint(soil_sig, open_base_sig) else "CHANGED",
     })
 
-    # Counterfactual 6: greenhouse structural context REMOVED from the baseline
+    # Counterfactual 7a (renamed): greenhouse structural context REMOVED from the baseline
     # (advisory-only; must not move outcomes). The baseline carries it.
     gh_ctx_payload = build_payload("greenhouse", greenhouse_capability=None)
     gh_ctx_data = evaluate(gh_ctx_payload)
@@ -397,6 +417,30 @@ def run_scenarios():
         "expected_effect": "none (structural context is advisory-only; never an equipment assumption or indoor proxy)",
         "observed_effect": "unchanged" if _same_fingerprint(gh_ctx_sig, green_base_sig) else "CHANGED",
         "structural_context_block_baseline_only": True,
+    })
+
+    # Counterfactual 8: greenhouse outdoor heat pushed OUT of the documented ceiling band.
+    # The advisory outdoor-heat context block must shift (nominal -> critical) while the
+    # greenhouse suitability is intentionally unchanged (indoor readings authoritative).
+    gh_heat_payload = build_payload("greenhouse",
+                                    weather={**common_weather(), "air_temperature_c": 38.0})
+    gh_heat_data = evaluate(gh_heat_payload)
+    gh_heat_sig = outcome_fingerprint(gh_heat_data)
+    heat_context = (gh_heat_data.get("greenhouse_heat_context") or {})
+    base_heat_context = (base_green.get("greenhouse_heat_context") or {})
+    counterfactuals.append({
+        "id": "greenhouse_outdoor_heat_out_of_band",
+        "environment": "greenhouse",
+        "changed": "outdoor.air_temperature_c 24 -> 38 °C (above the documented 30–32 °C ceiling), capability unchanged (ridge_vent, no cooling capacity declared)",
+        "expected_effect": "changed (advisory exposure status + greenhouse heat-context block shift; suitability/recommendations intentionally unchanged)",
+        "observed_effect": "unchanged" if _same_fingerprint(gh_heat_sig, green_base_sig) else "CHANGED",
+        "heat_context_status_baseline": base_heat_context.get("status"),
+        "heat_context_status_counterfactual": heat_context.get("status"),
+        "heat_context_flags_counterfactual": heat_context.get("flags"),
+        "final_index_top": (gh_heat_data.get("pre_planting", {}).get("results", {}).get("rule2", {})
+                               .get("ranked_crops", [{}])[0] or {}).get("final_index"),
+        "status_top": (gh_heat_data.get("pre_planting", {}).get("results", {}).get("rule2", {})
+                                .get("ranked_crops", [{}])[0] or {}).get("status"),
     })
 
     # Counterfactual 7: greenhouse indoor humidity changed OUT of all vegetative/day bands (must change)
@@ -481,31 +525,50 @@ def main():
             "field_provenance_top_crop": field_provenance_view(base_green),
             "weather_exposure": serialize(base_green.get("weather_exposure") or {}),
             "greenhouse_structural_context": serialize(base_green.get("greenhouse_structural_context") or {}),
+            "greenhouse_heat_context": serialize(base_green.get("greenhouse_heat_context") or {}),
             "greenhouse_observations": serialize(base_green.get("greenhouse_observations") or {}),
             "season_region": serialize(base_green.get("season_region") or {}),
             "effective_region": serialize(base_green.get("effective_region") or {}),
         },
         "counterfactuals": counterfactuals,
         "counterfactual_gaps_note": (
-            "informational-only inputs (external RH, incompatible-unit precip, generic wind without unit, "
-            "independent NPK, greenhouse structural context) must show observed_effect='unchanged'; "
-            "decision inputs (soil moisture band, indoor RH band) must show observed_effect='CHANGED'."
+            "informational-only inputs (RH below threshold, incompatible-unit precip, generic wind without unit, "
+            "independent NPK, greenhouse structural context removed) must show observed_effect='unchanged'; "
+            "decision inputs (soil moisture band, indoor RH band, open-field external RH out-of-band, greenhouse "
+            "outdoor heat out-of-band) must show observed_effect='CHANGED'."
         ),
         "unsupported_and_informational_only": {
             "external_relative_humidity_pct": {
-                "status": "informational_only",
-                "implemented": False,
-                "reason": "The current/forecast exposure screen uses frost/heat/wind/rain proxies only; RH is never a profile criterion and never feeds any final_index, status, ranking, or recommendation.",
+                "status": "contextual_modifier (open-field exposure screen); informational-only (greenhouse)",
+                "implemented": True,
+                "reason": ("Open-field external RH feeds the outdoor exposure screen (humidity flag: >=70% moderate, "
+                           ">=85% critical per ASAE-adjacent crop-agnostic thresholds; not a profile criterion). "
+                           "In greenhouse it is advisory-only outdoor context; the indoor RH criterion is scored from "
+                           "greenhouse_observations (stage x period profile bands), never from outdoor RH."),
             },
             "independent_npk": {
                 "status": "informational_only",
                 "implemented": False,
-                "reason": "No profile-declared nutrient criterion exists in this prototype; NPK is never scored, never a decision modifier, never fertilizer-dosing guidance.",
+                "reason": ("Published extension literature (OSU, Nebraska, Michigan, Cornell/Ohio, Oklahoma State) "
+                           "shows N/P/K sufficiency criteria are crop-, stage-, and soil-test-method-specific "
+                           "(Mehlich-3, Bray-1, Olsen) and are used for fertilizer recommendation, NOT for crop-suitability "
+                           "screening. The project declares no profile nutrient-sufficiency band and no soil-test-method "
+                           "contract; independent NPK is never scored, never a dosing prescription, and never a "
+                           "decision modifier.; missing: crop/stage-specific nutrient sufficiency bands plus a validated "
+                           "soil-test-method contract before any decision participation."),
             },
             "greenhouse_structural_context": {
                 "status": "advisory_informational_only",
                 "implemented": False,
-                "reason": "Structural/ventilation/heat configuration is never an indoor suitability input here; no model quantifies it, so it is carried as advisory-only context.",
+                "reason": "Structural/ventilation/heat configuration is never an indoor suitability input here; it is carried as advisory-only context. No equipment is assumed.",
+            },
+            "greenhouse_outdoor_heat_context": {
+                "status": "advisory_informational_only (implemented; risk context only)",
+                "implemented": True,
+                "reason": ("Outdoor heat context block (documented crop-agnostic risk proxy: <30 °C nominal, 30-32 °C "
+                           "elevated, >=32 °C critical — ASAE EP406.4 + ~90 °F crop-warning literature; NOT an equipment "
+                           "performance claim) is recorded alongside the structural context. It never feeds suitability; "
+                           "indoor observations remain authoritative."),
             },
             "indoor_air_humidity_greenhouse": {
                 "status": "scored (decision input)",
@@ -535,7 +598,7 @@ def main():
             "weather_exposure_block": {
                 "status": "active contextual modifier (open_field), informational-only (greenhouse)",
                 "implemented": True,
-                "reason": "Hollow/frost/heat/wind/rain advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Never an indoor substitute.",
+                "reason": "Frost/heat/wind/rain/humidity advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Never an indoor substitute.",
             },
             "outdoor_weather_risk_screen": {
                 "status": "advisory (qualitative, uncalibrated)",
@@ -551,10 +614,12 @@ def main():
         "decision_participating_inputs": {
             "soil": ["ph", "ec", "soil_moisture", "soil_temperature"],
             "open_field_weather_temperature": ["scored criterion"],
+            "open_field_weather_humidity": ["exposure screen flag (humidity)"],
             "greenhouse_indoor_observations": ["air_temperature", "air_humidity", "co2_ppm", "dli_mol"],
             "soil_context": ["growing medium (validated vs crops)"],
         },
-        "informational_only_inputs": ["external air humidity", "independent NPK", "greenhouse structural context",
+        "informational_only_inputs": ["independent NPK", "greenhouse structural context (advisory-only)",
+                                      "greenhouse outdoor-heat context (advisory-only risk context; not a suitability input)",
                                       "outdoor weather for greenhouse (advisory context)"],
     }
 

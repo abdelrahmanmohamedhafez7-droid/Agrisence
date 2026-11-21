@@ -1,7 +1,7 @@
 # M2 Remediation Evidence — Rule 2 B1–B7
 
 **Date:** 2026-11-20 | **Branch:** `arena/38ada4cb-agrisence` | **Target:** PR #1
-**Verified against:** code-commit `ff174f9` (“M2 residual weather-unit/provenance edge cases: fail-closed units + per-field eligibility”; 712 tests passing from the committed source, raw log in `M2_verification/`)
+**Verified against (closeout):** implementation-commit `851eb25` (“M2 narrow closeout: Fix 1 wind-unit conflict + Fix 2 scientific decision coverage”; 733 tests passing, raw log in `M2_verification/`). Pre-closeout pin: `ff174f9` (712 tests).
 **Status:** Remediation applied to the M2 line — not a new feature branch; advisory-only throughout.
 
 This file documents the **honest gaps remaining** in the M2 remediation of the
@@ -338,6 +338,52 @@ weather-unit/provenance edge cases + per-field eligibility), fully committed.
 previously said "Future planting date" for every declared planting date; it is
 now intent-aware (future/past/current/perennial-establishment/monitoring), so
 a past date is never labelled "Future".
+
+## M2 Narrow Closeout (Fix 1 wind-unit conflict + Fix 2 decision-coverage)
+
+**Status:** IMPLEMENTED and verified at implementation-commit `851eb25823439a7898d1de2e89f1a9b65c03bf72` — 733 tests passing from committed source (raw log: `M2_verification/full_test_output_2026-11-20.txt`). This section is the focused closeout delta on the two remaining acceptance gaps; all prior B1–B7/P0/P1 evidence stands.
+
+### Fix 1 — wind-unit conflict (fail-closed)
+
+**Defect (reproduced at `ff174f9`):** the dispatcher accepted `wind_speed_kmh=15` with `wind_speed_unit=m/s` + `wind_unit=knots` (named key wins, contradictory declaration silently ignored); `wind_speed_kmh=65` with `wind_unit=knots` passed through as 65 km/h; the direct engine path validated the raw km/h sub-field regardless of declaration; and hourly-forecast entries were recorded with `wind_unit_unsupported` drops anyway.
+
+**Fix (`services/weather_provider.py::_wind_field_resolution`):** one central policy, used by all three wind sites —
+- Documented named keys (`wind_speed_kmh`, `wind_speed_ms`) document their unit; a declaration that disagrees is contradictory and fails closed. A declaration that agrees is accepted (value unchanged); an absent declaration stays valid via the key-name convention.
+- Generic keys (`wind_speed`, `wind_speed_10m`) document nothing — an explicit declared unit is required.
+- ALL declaration keys (`wind_unit`, `wind_speed_unit`, `wind_speed_kmh_unit`, `wind_speed_ms_unit`, `wind_speed_10m_unit`) are inspected: all must be strings, non-blank, supported (km/h or m/s families), and agree on family.
+- Fail-closed machine-readable reasons (`wind_unit_missing`, `wind_unit_blank`, `wind_unit_unsupported`, `wind_unit_contradictory`, `wind_not_numeric`, `wind_out_of_range`).
+- Preserved: valid named km/h, m/s conversion (×3.6), generic keys with explicit unit (converted), named-key + agreeing declaration acceptance.
+
+**Regression:** `tests/test_m2_weather_units.py` (25 tests; 8 new fail-closed regression tests: named-km/h with contradictory m/s/knots declarations; named-m/s with km/h declaration; conflicting declaration pairs; blank/non-string declarations; generic-key unit-requirement; engine/API outcome-invariance vs contradictory declaration). Verified numerically: `wind_speed_kmh=65 + wind_unit=knots` is now rejected (`wind_unit_unsupported`); engine and Unified API outcomes (final index/recommendation index/status) are invariant under a contradictory declaration.
+
+### Fix 2 — Scientific decision coverage for three informational-only groups
+
+**(1) External open-field relative humidity — implemented (contextual_modifier for open-field).**
+- Criterion (documented, crop-agnostic proxy, NOT crop-specific biology): >=70% moderate, >=85% critical. Anchored to Extension guidance (KKY/UKY/related outlooks: daytime RH 25–70% inhibits fungal disease; >=85% raises bacterial/oomycete disease risk; >90% severe).
+- Required method/unit/provenance: fresh outdoor %RH, unit-verified, provenance-identifiable reading, validated via the central trust contract.
+- Implementation: `weather_subfields_validated` sub-field (`relative_humidity_pct`) + `_weather_exposure_risk` humidity flag + `_classify_weather_fields` classify open-field RH as `contextual_modifier` (advisory exposure input; never a crop-specific profile criterion). Feeds the 50.0 final-index cap + `weather_exposure_risk_advisory` status.
+- Greenhouse: outdoor RH remains informational-only (never an indoor substitute; indoor RH is the scored stage x period profile criterion).
+- Counterfactuals: `external_rh_below_threshold_added` (60%) — outcome unchanged; `external_rh_out_of_band` (90%) — CHANGED (humidity critical; index capped at 50.0; advisory status `weather_exposure_risk_advisory`).
+
+**(2) Independently measured N/P/K — LEFT informational-only (not implemented).**
+- Criterion: none exists — no profile-declared nutrient-sufficiency band, no soil-test-method contract (Mehlich-3/Bray-1/Olsen) in this prototype. Published extension literature (OSU, Nebraska EC155, Michigan, Cornell/Ohio, Oklahoma State) shows N/P/K sufficiency is crop/stage/method-specific and is used for fertilizer recommendation, not crop-suitability screening.
+- Required method/unit/provenance: independent soil-test NPK + explicit soil-test-method contract + a crop/stage band.
+- Implementation: `_classify_fields` — independent reads → `informational_only` with the explicit reason above; never scored, never fertilizer-dosing guidance.
+- Missing evidence: crop/stage-specific sufficiency bands + a validated soil-test-method contract. Until those are declared, no defensible threshold can be added without fabrication.
+- Counterfactual: `independent_npk_added` — outcome unchanged; classification `informational_only` with provenance `independent=true`.
+
+**(3) Outdoor weather + declared greenhouse structural/capability context — implemented (advisory-only risk context).**
+- Decision bucket: risk + advisory-only structural context; never a suitability input.
+- Criterion (documented risk proxy, NOT equipment-performance-validated): <30 °C nominal; 30–32 °C elevated (~90 °F warning point for common crops; ASAE EP406.4 general rule 30–32 °C ceiling); >=32 °C critical. (Cucumber fruit-set fails above 85–95 °F; cool-season/seedling crops more sensitive.)
+- Required method/unit/provenance: fresh outdoor air temperature (°C) + caller-declared structural/capability evidence (ventilation type, heat load, wind shield, roof coverage, insulation, controls). Indoor/outdoor differential NOT available in this prototype (structural context requires indoor sensors for insulation/vent feasibility — NOT assumed).
+- Implementation: `services/greenhouse_structural_context.greenhouse_outdoor_heat_context` (`status: nominal|elevated|critical|unavailable`, flags, declared capability fields, notes carrying the honest non-claim about equipment performance) + the preserved `greenhouse_structural_context_block` (advisory, items ventilation/heat_load/wind/rainfall, `required_evidence_dependency` strings).
+- Wiring: `services/preplanting_service.py` (`context.greenhouse_heat_context`; `context.greenhouse_structural_context` unchanged) + `api/unified_workflow.py` (recommend-crop journey top-level `greenhouse_heat_context`; monitoring advisory surface `weather_advisory.greenhouse_heat_context`).
+- Suitability outcome: intentionally unchanged by outdoor heat (indoor observations remain authoritative); the advisory block shifts honestly with the outdoor reading.
+- Counterfactuals: `structural_context_removed_greenhouse` — suitability unchanged; `greenhouse_outdoor_heat_out_of_band` (38 °C) — heat block critical; final_index/status/recommendations unchanged (indoor-authoritative).
+
+**Evidence files:** `M2_verification/m2_scientific_decision_coverage.json` (table for the three groups), `M2_verification/common_farm_evidence.json` (regenerated at this SHA — counterfactuals `external_rh_below_threshold_added`, `external_rh_out_of_band`, `independent_npk_added`, `structural_context_removed_greenhouse`, `greenhouse_outdoor_heat_out_of_band`), `M2_verification/full_test_output_2026-11-20.txt` (733 passed at `851eb25`), `M2_verification/source_integrity_reconciliation_2026-11-20.json` (unmodified — the 8 intentional changes from the earlier commit are unchanged since).
+
+**Not implemented / not claimed:** crop-specific humidity (it is a crop-agnostic proxy, by design); NPK decision participation (no defensible criterion absent declared bands/method contract); structural/equipment performance (no validated equipment ratings; never assumed); humidity/rain/heat forecast-based exposure features beyond the existing frost/heat/wind/rain flags.
 
 ## Rollback
 
