@@ -10,9 +10,21 @@
 2. Rule 4 مستقل عن النموذج المناخي و Rule 3 — ملف `services/workflow_graph.py` و`api/unified_workflow.py` (مع إمكانية اختيار irrigation مستقلة).
 3. عقود توصيات موحدة (`recommendation_contract`) — `api/unified_workflow.py`.
 4. دليل قبل/بعد API: `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/BEFORE_AFTER_API_EVIDENCE.json`.
-5. 396 اختبارًا تم تمريرها (Linux) — انظر `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/raw_pytest_linux_396_passed.txt`.
+5. 484 اختبارًا تم تمريرها (Linux) — انظر `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/raw_pytest_linux_484_after_correction.txt`.
 6. الخطوات غير المتحققة: `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/OWNER_STEPS_NOT_VERIFIED.md` (Windows + نموذج حقيقي).
 7. ملخص التنفيذ: `EVIDENCE/TECHNICAL_REVIEW_FIXES_2026-11-20/README.md`.
+
+## تحديث جولة تصحيح المراجعة المستقلة (2026-11-21)
+
+تم تطبيق تصحيحات P0/P1 للتغطية:
+1. استمرارية Farm/Plot — `services/persistence.py` و`api/app.py` و`api/unified_workflow.py` (scope-aware event_id + scope echo + validation + trust-boundary doc).
+2. Opt-in صارم — `api/unified_workflow.py`: `simulation` و`simulation_confirmed` يجب أن يكونا boolean حرفيًا.
+3. تعطيل ملف coco/tensiometer — `config/irrigation_simulation_thresholds.json` (وحدة kPa/مناسبة فقط للاستقبال الصحيح؛ tensiometer غير متاح).
+4. Provenance للوحدات — `services/weather_provider.py` (`unit_verified` + `unit_source` صريح).
+5. محافظتهما — `scripts/capture_six_journey_evidence.py` تُنتج `REAL_REQUEST_RESPONSE_JSON.json` (6 رحلات كاملاً).
+6. اختبارات موجهة 41 جديدة (`tests/test_p0_cross_endpoint_integration.py` + `tests/test_six_journey_contracts.py`).
+
+**ملاحظة:** هذا التحديث لا يغلق GATE05؛ المالك لا يزال هو من يقرر الموافقة.
 
 **ملاحظة:** هذا التحديث لا يغلق GATE05؛ المالك لا يزال هو من يقرر الموافقة.
 

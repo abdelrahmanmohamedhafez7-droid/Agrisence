@@ -1,256 +1,134 @@
 {
-  "description": "Before/after capture for the technical-review correction set. 'before' = branch head 80420f6 (pre-fix); 'after' = current tree (working-tree changes, uncommitted). 'status_code' and 'signals' only \u2014 no raw payloads beyond the selected signals.",
+  "description": "Before/after capture for the independent-review correction round (scope-aware persistence, strict simulation opt-in, tensiometer profile disable, weather unit provenance). 'before' = pre-change tree (df02548); 'after' = current working-tree code. Signals only — not a raw regression suite.",
   "captured_at": "2026-11-21 (Linux test environment, TestClient, offline)",
-  "graph_validation": {
-    "before_sequence": [
-      "rule1",
-      "climate_model",
-      "rule3",
-      "rule4",
-      "disease_model",
-      "rule5"
-    ],
-    "after_sequence": [
-      "rule1",
-      "climate_model",
-      "rule3",
-      "rule4",
-      "disease_model",
-      "rule5"
-    ],
-    "before_valid": true,
-    "after_valid": true
-  },
-  "cases": [
-    {
-      "case": "A_open_field_preplant_no_weather_no_source",
-      "before": {
-        "status_code": 200,
-        "signals": {
-          "weather_scored": false,
-          "weather_assessment.status": "evaluated_open_field",
-          "data_sources.weather": "missing",
-          "outdoor_weather_risk_screen.status": "insufficient_data",
-          "rule2.status": "partial_assessment",
-          "executed_components_rule4": []
-        }
+  "capture_mode": "offline_testclient_fixture",
+  "before": {
+    "captured_at": "2026-11-21 (Linux test environment, TestClient, offline)",
+    "capture_mode": "offline_testclient_fixture",
+    "pre_change_head": "df02548ec42e9c0f11c24a75b6b3096fa4a986cb",
+    "cases": {
+      "1_cross_scope_event_id": {
+        "farm_a_recorded": {
+          "status_code": 200,
+          "duplicate": false,
+          "daily_used_ml": 120.0,
+          "scope": null
+        },
+        "farm_b_same_event_id": {
+          "status_code": 200,
+          "duplicate": true,
+          "daily_used_ml": 120.0
+        },
+        "farm_b_readback": {
+          "persisted": true,
+          "daily_used_ml": 120.0
+        },
+        "meaning": "Same event_id reused for Farm B/Plot 2 was silently reported as a duplicate of Farm A/Plot 1; Farm B never got its own recorded delivery."
       },
-      "after": {
+      "2_string_simulation_confirmed": {
         "status_code": 200,
-        "signals": {
-          "weather_scored": false,
-          "weather_assessment.status": "not_scored",
-          "data_sources.weather": "provider:none",
-          "outdoor_weather_risk_screen.status": "insufficient_data",
-          "rule2.status": "partial_assessment",
-          "executed_components_rule4": []
-        }
-      }
-    },
-    {
-      "case": "B_open_field_preplant_injected_weather",
-      "before": {
-        "status_code": 200,
-        "signals": {
-          "weather_scored": true,
-          "weather_assessment.status": "evaluated_open_field",
-          "data_sources.weather": "provided_unscored",
-          "outdoor_weather_risk_screen.status": "qualitative_literature_screening_only",
-          "rule2.status": "partial_assessment",
-          "executed_components_rule4": []
-        }
+        "rule4_simulated": true,
+        "meaning": "simulation_confirmed: 'yes' (string) was accepted and simulation mode was enabled."
       },
-      "after": {
+      "3_confirmed_without_simulation": {
         "status_code": 200,
-        "signals": {
-          "weather_scored": true,
-          "weather_assessment.status": "scored",
-          "data_sources.weather": "request_payload",
-          "outdoor_weather_risk_screen.status": "qualitative_literature_screening_only",
-          "rule2.status": "partial_assessment",
-          "executed_components_rule4": []
-        }
-      }
-    },
-    {
-      "case": "C_open_field_preplant_fixture_source",
-      "before": {
-        "status_code": 422,
-        "signals": {
-          "weather_scored": null,
-          "weather_assessment.status": null,
-          "data_sources.weather": null,
-          "outdoor_weather_risk_screen.status": null,
-          "rule2.status": null,
-          "executed_components_rule4": []
-        }
+        "rule4_simulated": false,
+        "meaning": "simulation_confirmed: true with no simulation flag was accepted silently; the flag was ignored even though software-only simulation requires an explicit double opt-in."
       },
-      "after": {
+      "4_whitespace_farm": {
         "status_code": 200,
-        "signals": {
-          "weather_scored": true,
-          "weather_assessment.status": "scored",
-          "data_sources.weather": "provider:fixture",
-          "outdoor_weather_risk_screen.status": "qualitative_literature_screening_only",
-          "rule2.status": "partial_assessment",
-          "executed_components_rule4": []
-        }
-      }
-    },
-    {
-      "case": "D_greenhouse_monitor_no_irrigation",
-      "before": {
-        "status_code": 200,
-        "signals": {
-          "rule4_independent.evaluated": null,
-          "rule4_independent.status": null,
-          "weather_advisory.status": null,
-          "weather_advisory.provider": null,
-          "data_sources.weather": "missing",
-          "environment_monitoring.status": "climate_cycle_not_requested",
-          "executed_components_rule4": []
-        }
+        "scope": null,
+        "meaning": "Whitespace-only farm tag was accepted; scope was stored as None (unscoped) instead of rejecting the ambiguous value."
       },
-      "after": {
-        "status_code": 200,
-        "signals": {
-          "rule4_independent.evaluated": false,
-          "rule4_independent.status": "not_requested",
-          "weather_advisory.status": "missing",
-          "weather_advisory.provider": "none",
-          "data_sources.weather": "provider:none",
-          "environment_monitoring.status": "climate_cycle_not_requested",
-          "executed_components_rule4": []
-        }
-      }
-    },
-    {
-      "case": "E_greenhouse_monitor_independent_irrigation",
-      "before": {
-        "status_code": 422,
-        "signals": {
-          "rule4_independent.evaluated": null,
-          "rule4_independent.status": null,
-          "rule4_independent.decision": null,
-          "rule4_independent.independent_of_climate_model": null,
-          "environment_monitoring.status": null,
-          "executed_components_rule4": []
-        }
+      "5_coco_tensiometer_profile": {
+        "enabled_profiles": [
+          "coco_tensiometer",
+          "mineral_soil_capacitive_calibrated",
+          "peat_perlite_capacitive_calibrated"
+        ],
+        "coco_profile_selected": "coco_tensiometer",
+        "coco_profile_unit": "%VWC",
+        "meaning": "coco/tensiometer was loaded and usable as a %VWC profile for a tension sensor: a fabricated scientific relationship."
       },
-      "after": {
+      "6_ambiguous_unit": {
         "status_code": 200,
-        "signals": {
-          "rule4_independent.evaluated": true,
-          "rule4_independent.status": "insufficient_data",
-          "rule4_independent.decision": "blocked_unverified_threshold",
-          "rule4_independent.independent_of_climate_model": true,
-          "environment_monitoring.status": "climate_cycle_not_requested",
-          "executed_components_rule4": [
-            "rule4_team_irrigation"
-          ]
-        }
-      }
-    },
-    {
-      "case": "F_greenhouse_monitor_http_source_failure",
-      "before": {
-        "status_code": 422,
-        "signals": {
-          "weather_advisory.status": null,
-          "weather_advisory.provider": null,
-          "data_sources.weather": null,
-          "weather_advisory.reason": null,
-          "executed_components_rule4": []
-        }
+        "unit_verified": null,
+        "unit_source": null,
+        "meaning": "A weather reading in an ambiguous unit was reported without explicit verification labeling."
       },
-      "after": {
+      "7_explicit_celsius": {
         "status_code": 200,
-        "signals": {
-          "weather_advisory.status": "provider_failure",
-          "weather_advisory.provider": "http",
-          "data_sources.weather": "provider:http",
-          "weather_advisory.reason": "weather provider unavailable: <urlopen error TLS/SSL connection has been closed (EOF) (_ssl.c:992)>",
-          "executed_components_rule4": []
-        }
-      }
-    },
-    {
-      "case": "G_preplant_with_irrigation_block",
-      "before": {
-        "status_code": 422,
-        "signals": {
-          "detail": [
-            {
-              "type": "extra_forbidden",
-              "loc": [
-                "body",
-                "irrigation"
-              ],
-              "msg": "Extra inputs are not permitted",
-              "input": {
-                "medium": "peat_perlite"
-              }
-            }
-          ],
-          "executed_components_rule4": []
-        }
-      },
-      "after": {
-        "status_code": 422,
-        "signals": {
-          "detail": [
-            {
-              "type": "value_error",
-              "loc": [
-                "body"
-              ],
-              "msg": "Value error, Independent irrigation evaluation is available during greenhouse monitoring only",
-              "input": {
-                "environment": "greenhouse",
-                "scenario": "plant_selected_crop",
-                "crop": "tomato",
-                "soil": {
-                  "measurements": {
-                    "ph": 6.0
-                  }
-                },
-                "irrigation": {
-                  "medium": "peat_perlite"
-                }
-              },
-              "ctx": {
-                "error": {}
-              }
-            }
-          ],
-          "executed_components_rule4": []
-        }
-      }
-    },
-    {
-      "case": "H_open_field_preplant_stale_weather",
-      "before": {
-        "status_code": 200,
-        "signals": {
-          "weather_scored": true,
-          "weather_assessment.status": "evaluated_open_field",
-          "weather_provider_state": null,
-          "weather_provider_reason": null,
-          "data_sources.weather": "provided_unscored",
-          "executed_components_rule4": []
-        }
-      },
-      "after": {
-        "status_code": 200,
-        "signals": {
-          "weather_scored": false,
-          "weather_assessment.status": "not_scored",
-          "weather_provider_state": "not_scored",
-          "weather_provider_reason": "request-payload weather timestamp is stale",
-          "data_sources.weather": "request_payload",
-          "executed_components_rule4": []
-        }
+        "unit_verified": null,
+        "unit_source": null,
+        "meaning": "An explicit °C unit was not labeled as verified."
       }
     }
-  ]
+  },
+  "after": {
+    "captured_at": "2026-11-21 (Linux test environment, TestClient, offline)",
+    "capture_mode": "offline_testclient_fixture",
+    "post_change_head": "working tree (committed on arena/38ada4cb-agrisence)",
+    "cases": {
+      "1_cross_scope_event_id": {
+        "farm_a_recorded": {
+          "status_code": 200,
+          "duplicate": false,
+          "daily_used_ml": 120.0,
+          "scope": {
+            "farm": "al_zahra",
+            "plot": "A-7"
+          }
+        },
+        "farm_b_same_event_id": {
+          "status_code": 422,
+          "detail": "event_id 'cross-scope-evt' is already recorded for a different farm/plot scope; use a distinct event_id for this scope"
+        },
+        "farm_b_readback": {
+          "persisted": false,
+          "daily_used_ml": null
+        },
+        "meaning": "Farm B's event_id is rejected deterministically; Farm B state is not silently polluted by Farm A's event."
+      },
+      "2_string_simulation_confirmed": {
+        "status_code": 422,
+        "rule4_simulated": null,
+        "detail": "irrigation.simulation_confirmed must be a literal boolean (true or false); string/integer/null values are not accepted",
+        "meaning": "Only literal boolean simulation_confirmed is accepted; a string 'yes' never enables software-only simulation."
+      },
+      "3_confirmed_without_simulation": {
+        "status_code": 422,
+        "rule4_simulated": null,
+        "detail": "irrigation.simulation_confirmed=true without irrigation.simulation=true is not a valid opt-in",
+        "meaning": "simulation_confirmed without simulation=true is rejected; the double opt-in is enforced."
+      },
+      "4_whitespace_farm": {
+        "status_code": 422,
+        "detail": "farm and plot must be non-empty strings when provided",
+        "meaning": "Whitespace-only farm tags are rejected; no unscoped silent fallback."
+      },
+      "5_coco_tensiometer_profile": {
+        "enabled_profiles": [
+          "mineral_soil_capacitive_calibrated",
+          "peat_perlite_capacitive_calibrated"
+        ],
+        "coco_profile_selected": null,
+        "coco_profile_unit": null,
+        "meaning": "The tensiometer/%VWC incompatible profile is disabled and excluded from the simulation loader; only calibrated capacitive (%VWC) profiles remain usable."
+      },
+      "6_ambiguous_unit": {
+        "status_code": 200,
+        "unit_verified": false,
+        "unit_source": "assumed_provisional",
+        "units": "°C",
+        "meaning": "Ambiguous unit labeled explicitly as provisional, never presented as a verified Celsius measurement."
+      },
+      "7_explicit_celsius": {
+        "status_code": 200,
+        "unit_verified": true,
+        "unit_source": "explicit",
+        "meaning": "Explicit unit labeled as verified."
+      }
+    }
+  },
+  "evidence_file": "REAL_REQUEST_RESPONSE_JSON.json (six-journey captures)"
 }

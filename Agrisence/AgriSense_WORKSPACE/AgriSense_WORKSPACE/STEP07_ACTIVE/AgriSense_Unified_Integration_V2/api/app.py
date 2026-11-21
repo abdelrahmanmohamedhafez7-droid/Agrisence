@@ -117,17 +117,39 @@ class IrrigationStateIn(BaseModel):
     crop: str
     medium: str | None = None
     moisture_method: str | None = None
+    farm: str | None = None
+    plot: str | None = None
     state: dict[str, Any]
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope_field(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
 
 
 class ConfirmedIrrigationIn(BaseModel):
     crop: str
     medium: str | None = None
     moisture_method: str | None = None
+    farm: str | None = None
+    plot: str | None = None
     event_id: str
     timestamp: datetime
     delivered_ml: float = Field(gt=0)
     moisture_vwc_pct: float | None = Field(default=None, ge=0, le=100)
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope_field(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
 
 
 sensors = SensorsManager()
@@ -432,35 +454,60 @@ def reload_profiles():
 
 @app.put("/api/v1/irrigation/state")
 def put_irrigation_state(item: IrrigationStateIn):
-    """Persist a validated state snapshot supplied by the trusted control layer."""
+    """Persist a validated state snapshot supplied by the trusted control layer.
+
+    Farm/plot are an explicit persistence scope, not an authentication boundary.
+    Omitting both selects the legacy/unscoped key for backward compatibility.
+    """
     try:
-        saved = store.save_irrigation_state(item.crop, item.medium, item.moisture_method, item.state)
-        return {"status": "saved", "state": saved, "actuation_enabled": False}
+        saved = store.save_irrigation_state(
+            item.crop, item.medium, item.moisture_method, item.state,
+            farm=item.farm, plot=item.plot,
+        )
+        return {"status": "saved", "state": saved,
+                "scope": {"farm": item.farm, "plot": item.plot},
+                "actuation_enabled": False}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/v1/irrigation/confirmed-dose")
 def record_confirmed_irrigation(item: ConfirmedIrrigationIn):
-    """Record measured delivered water; a recommendation alone is never recorded."""
+    """Record measured delivered water; a recommendation alone is never recorded.
+
+    Farm/plot are an explicit persistence scope, not an authentication boundary.
+    A simulation recommendation is never recorded here — only measured deliveries.
+    """
     try:
         saved = store.record_confirmed_irrigation(
             item.crop, item.medium, item.moisture_method, item.event_id,
             item.timestamp, item.delivered_ml, item.moisture_vwc_pct,
+            farm=item.farm, plot=item.plot,
         )
-        return {"status": "recorded", "state": saved, "actuation_enabled": False}
+        return {"status": "recorded", "state": saved,
+                "scope": {"farm": item.farm, "plot": item.plot},
+                "actuation_enabled": False}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.get("/api/v1/irrigation/state")
-def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: str | None = None, local_datetime: datetime | None = None):
+def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: str | None = None,
+                         local_datetime: datetime | None = None,
+                         farm: str | None = None, plot: str | None = None):
     try:
         local_dt = local_datetime or datetime.now().astimezone()
         if local_dt.tzinfo is None or local_dt.utcoffset() is None:
             raise ValueError("local_datetime must include timezone information")
-        state = store.get_irrigation_state(crop, medium, moisture_method, local_dt.date())
-        return {"state": state, "persisted": state is not None}
+        for label, value in (("farm", farm), ("plot", plot)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{label} must be a non-empty string when provided")
+        state = store.get_irrigation_state(
+            crop, medium, moisture_method, local_dt.date(),
+            farm=farm, plot=plot,
+        )
+        return {"state": state, "persisted": state is not None,
+                "scope": {"farm": farm, "plot": plot}}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

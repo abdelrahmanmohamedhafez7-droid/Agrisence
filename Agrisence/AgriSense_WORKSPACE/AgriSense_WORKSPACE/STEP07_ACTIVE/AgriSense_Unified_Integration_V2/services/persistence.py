@@ -2,6 +2,14 @@
 
 This module stores measurements and confirmed decision state only. It never
 issues actuator commands or assumes that a recommended dose was delivered.
+
+Scope model: irrigation state and confirmed-delivery events are keyed by an
+explicit scope `(crop, medium, method) + optional farm + optional plot`.
+Omitting farm/plot selects the legacy/unscoped key, which keeps existing
+integrations working. Callers are expected to use a trusted adapter/control
+layer: a farm/plot scope is *not* an authentication boundary. Callers that
+need multi-tenant isolation must deploy these endpoints behind an adapter or
+reverse-proxy layer that authenticates and pins the scope for the caller.
 """
 from __future__ import annotations
 
@@ -209,12 +217,20 @@ class GreenhouseStore:
             # Serialize read-modify-write so concurrent API workers cannot count
             # the same confirmed delivery twice.
             conn.execute("BEGIN IMMEDIATE")
-            exists = conn.execute("SELECT 1 FROM irrigation_events WHERE event_id=?", (event_id,)).fetchone()
-            if exists:
-                row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
-                state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
-                state["duplicate"] = True
-                return state
+            event_row = conn.execute("SELECT state_key FROM irrigation_events WHERE event_id=?", (event_id,)).fetchone()
+            if event_row is not None:
+                # Duplicate event ID: only a duplicate when it belongs to the same scope.
+                # A different scope's event must never be silently reported as a
+                # successful duplicate for *this* scope -- it is a different delivery.
+                if event_row["state_key"] == key:
+                    row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
+                    state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
+                    state["duplicate"] = True
+                    return state
+                raise PersistenceError(
+                    "event_id %r is already recorded for a different farm/plot scope; "
+                    "use a distinct event_id for this scope" % event_id
+                )
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
             state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}
             if state.get("daily_date") != local_day:

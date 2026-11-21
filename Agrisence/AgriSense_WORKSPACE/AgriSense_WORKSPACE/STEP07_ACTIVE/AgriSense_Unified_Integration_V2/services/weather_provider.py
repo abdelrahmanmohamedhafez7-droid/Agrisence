@@ -94,13 +94,17 @@ def _number(value: Any) -> float | None:
 
 
 def _reading_payload(temperature_c: float, *, source: str, provider: str,
-                     fetched_at: datetime | None, units: str | None = "°C") -> dict:
+                     fetched_at: datetime | None, units: str | None = "°C",
+                     unit_verified: bool = True,
+                     unit_source: str = "explicit") -> dict:
     return {
         "air_temperature_c": round(float(temperature_c), 2),
         "unit": units,
         "source": source,
         "provider": provider,
         "fetched_at": fetched_at.isoformat() if fetched_at is not None else None,
+        "unit_verified": bool(unit_verified),
+        "unit_source": unit_source,
     }
 
 
@@ -155,11 +159,25 @@ class FixtureWeatherProvider:
         if fetched_at is None:
             raise WeatherProviderError(f"fixture for region {requested!r} has no parseable fetched_at timestamp")
         source_name = entry.get("source", "fixture")
+        explicit_unit = entry.get("unit")
+        if explicit_unit is None:
+            # The fixture explicitly declares temperature in degrees Celsius
+            # through its air_temperature_c key name.
+            unit_verified, unit_source = True, "explicit_key_celsius"
+            units = "°C"
+        elif _unit_ok(explicit_unit):
+            unit_verified, unit_source = True, "explicit"
+            units = "°C"
+        else:
+            raise WeatherProviderError(f"fixture for region {requested!r} declares unsupported unit {explicit_unit!r}")
         return _reading_payload(
             value,
             source=f"fixture:{requested}",
             provider=source_name,
             fetched_at=fetched_at,
+            units=units,
+            unit_verified=unit_verified,
+            unit_source=unit_source,
         )
 
 
@@ -249,6 +267,9 @@ class HttpWeatherProvider:
             source="http:open-meteo",
             provider="open-meteo",
             fetched_at=fetched_at,
+            units="°C",
+            unit_verified=True,
+            unit_source="provider_contract_celsius",
         )
 
     def fetch(self, region: str | None = None, *, now: Any = None,
@@ -307,14 +328,34 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
             temperature_key = key
             break
     if value is None:
-        return {"status": "missing", "reason": "no usable air temperature in weather object"}
+        return {"status": "missing", "reason": "no usable air temperature in weather object",
+                "unit_verified": False, "unit_source": "unknown"}
     if not _unit_ok(unit):
-        return {"status": "invalid", "reason": f"unsupported temperature unit {unit!r}"}
+        return {"status": "invalid", "reason": f"unsupported temperature unit {unit!r}",
+                "unit_verified": False, "unit_source": "unknown"}
+    # Unit provenance: explicit unit > unit-name key convention > assumed/provisional.
+    if unit is not None:
+        unit_verified = True
+        unit_source = "explicit"
+    elif temperature_key in ("air_temperature_c", "temperature_2m"):
+        unit_verified = True
+        unit_source = "explicit_key_celsius"
+    else:
+        # Ambiguous without an explicit unit: label it provisional and never
+        # present it as a verified Celsius measurement.
+        unit_verified = False
+        unit_source = "assumed_provisional"
     if not MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C:
-        return {"status": "invalid", "reason": "air_temperature_c is out of plausible range"}
+        return {"status": "invalid", "reason": "air_temperature_c is out of plausible range",
+                "unit_verified": unit_verified, "unit_source": unit_source}
     raw_ts = payload.get("fetched_at") or payload.get("timestamp")
     if raw_ts is not None and not isinstance(raw_ts, (str, datetime)):
-        return {"status": "invalid", "reason": "timestamp must be an ISO-8601 string or datetime"}
+        return {"status": "invalid", "reason": "timestamp must be an ISO-8601 string or datetime",
+                "unit_verified": unit_verified, "unit_source": unit_source}
+    unverified = {
+        "unit_verified": unit_verified,
+        "unit_source": unit_source,
+    }
     if raw_ts is None:
         # No provenance supplied: honestly "unverified" — never a scored fresh measurement.
         return {
@@ -328,10 +369,12 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
             "content_in_request": True,
             "provenance_note": "request_payload_timestamp_unverified",
             "reason": "request-payload weather supplied without a timestamp; not verified as current",
+            **unverified,
         }
     ts = _parse_ts(raw_ts)
     if ts is None:
-        return {"status": "invalid", "reason": "timestamp could not be parsed; not verified as current"}
+        return {"status": "invalid", "reason": "timestamp could not be parsed; not verified as current",
+                "unit_verified": unit_verified, "unit_source": unit_source}
     age = _freshness_s(ts, now_dt)
     if age < -FUTURE_GRACE_SECONDS:
         return {
@@ -345,6 +388,7 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
             "content_in_request": True,
             "provenance_note": "timestamp_in_future",
             "reason": "request-payload weather timestamp is in the future",
+            **unverified,
         }
     if age > max_age_s:
         return {
@@ -358,6 +402,7 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
             "content_in_request": True,
             "provenance_note": "request_payload_timestamp_stale",
             "reason": "request-payload weather timestamp is stale",
+            **unverified,
         }
     return {
         "status": "fresh",
@@ -369,6 +414,7 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
         "freshness_s": age,
         "content_in_request": True,
         "reason": None,
+        **unverified,
     }
 
 
@@ -395,6 +441,8 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "fetched_at": normalized.get("fetched_at"),
             "freshness_seconds": normalized.get("freshness_s"),
             "units": normalized.get("unit", "°C"),
+            "unit_verified": normalized.get("unit_verified"),
+            "unit_source": normalized.get("unit_source"),
         }
         if farm:
             prov["farm"] = farm
@@ -512,6 +560,8 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
         "fetched_at": reading.get("fetched_at"),
         "freshness_seconds": age,
         "units": reading.get("unit", "°C"),
+        "unit_verified": reading.get("unit_verified", True),
+        "unit_source": reading.get("unit_source", "explicit"),
     }
     if farm:
         prov["farm"] = str(farm)

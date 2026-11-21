@@ -18,6 +18,14 @@ actuatable by construction:
   strict — a threshold profile must be verified before any production
   irrigation decision is produced.
 
+Measurement contracts (see config/irrigation_simulation_thresholds.json):
+``capacitive_calibrated`` reports %VWC and is compared directly against %VWC
+thresholds. ``tensiometer`` reports soil-water tension (typically kPa/centibar)
+and is NOT a supported simulation method; the coco/tensiometer profile is
+disabled in the configuration until a substrate-specific tension adapter is
+implemented and documented. Comparing a tension measurement against a %VWC
+threshold would fabricate a scientific relationship that does not exist.
+
 Decisions are software-only advisory outputs. They must not be used to
 authorize planting, irrigation delivery, or any physical action.
 """
@@ -73,7 +81,18 @@ def load_simulation_thresholds(path: str | Path | None = None) -> dict[str, Any]
     for key, item in profiles.items():
         if not isinstance(item, dict):
             raise Rule4SimulationError(f"simulation threshold profile {key!r} must be an object")
+        if item.get("enabled") is False:
+            # Disabled profiles are documented metadata only — never used for
+            # decisions. A disabled entry must honestly state why it is disabled.
+            reason = item.get("disabled_reason")
+            if not isinstance(reason, str) or not reason.strip():
+                raise Rule4SimulationError(
+                    f"simulation threshold profile {key!r} is disabled but carries no disabled_reason"
+                )
+            continue
         out[str(key)] = _validate_profile(key, item)
+    if not out:
+        raise Rule4SimulationError("simulation threshold configuration has no enabled threshold profiles")
     return out
 
 

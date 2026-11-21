@@ -187,8 +187,7 @@ def test_http_provider_full_fetch_path_with_mocked_network():
 def test_simulation_config_loads_and_is_provisional_only():
     profiles = load_simulation_thresholds()
     assert set(profiles) == {"peat_perlite_capacitive_calibrated",
-                             "mineral_soil_capacitive_calibrated",
-                             "coco_tensiometer"}
+                             "mineral_soil_capacitive_calibrated"}
     for key, item in profiles.items():
         assert item["status"] == "provisional_unverified"
         assert item["verified"] is False
@@ -325,12 +324,27 @@ def test_simulation_flow_fault_detected():
     assert res.details["decision"] == "flow_fault"
 
 
-def test_simulation_mineral_soil_and_coco_profiles_exist():
-    for medium, method in (("mineral_soil", "capacitive_calibrated"),
-                           ("coco", "tensiometer")):
-        key, profile = simulation_profile_for(PROF, medium, method)
-        assert key is not None
-        assert profile["unit"] == "%VWC"
+def test_simulation_mineral_soil_profile_exists():
+    key, profile = simulation_profile_for(PROF, "mineral_soil", "capacitive_calibrated")
+    assert key is not None
+    assert profile["unit"] == "%VWC"
+
+
+def test_simulation_coco_tensiometer_profile_is_disabled():
+    # A tensiometer reports kPa/centibar tension, not %VWC; the coco profile is
+    # deliberately disabled rather than mis-compared against a %VWC threshold.
+    key, profile = simulation_profile_for(PROF, "coco", "tensiometer")
+    assert key is None and profile is None
+
+    res = simulation_irrigation_decision(
+        "tomato", "vegetative", "coco",
+        Reading(value=30.0, unit="kPa", timestamp=NOW, method="tensiometer"),
+        Reading(value=80.0, unit="%", timestamp=NOW),
+        DOSE, {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False},
+        method="tensiometer", now=NOW, tank_unit="%", simulation_profiles=PROF)
+    assert res.status == "insufficient_data"
+    assert res.details["decision"] == "insufficient_data"
+    assert "simulation_threshold" in (res.missing or [])
 
 
 def test_production_rule4_still_blocks_on_unverified_threshold():

@@ -97,13 +97,31 @@ class WorkflowRequest(BaseModel):
             if not isinstance(self.irrigation, dict):
                 raise ValueError("irrigation must be an object")
             for key in ("farm", "plot"):
-                if self.irrigation.get(key) is not None and not isinstance(self.irrigation.get(key), str):
-                    raise ValueError(f"irrigation.{key} must be a string when provided")
+                if self.irrigation.get(key) is not None:
+                    if not isinstance(self.irrigation.get(key), str) or not self.irrigation.get(key).strip():
+                        raise ValueError(f"irrigation.{key} must be a non-empty string when provided")
+            # Simulation opt-in is strict: only literal booleans are accepted.
+            # Strings ("yes", "true", "false"), integers, null and similar
+            # ambiguous values are always rejected, even when simulation is
+            # not being requested.
             sim = self.irrigation.get("simulation")
-            if sim is not None and not isinstance(sim, bool):
-                raise ValueError("irrigation.simulation must be a boolean when provided")
-            if sim is True and not self.irrigation.get("simulation_confirmed"):
-                raise ValueError("irrigation.simulation=true also requires irrigation.simulation_confirmed=true (explicit simulation opt-in)")
+            sim_confirm = self.irrigation.get("simulation_confirmed")
+            for label, value in (("simulation", sim), ("simulation_confirmed", sim_confirm)):
+                if value is not None and not isinstance(value, bool):
+                    raise ValueError(
+                        f"irrigation.{label} must be a literal boolean (true or false); "
+                        "string/integer/null values are not accepted"
+                    )
+            if sim is True:
+                if sim_confirm is not True:
+                    raise ValueError(
+                        "irrigation.simulation=true also requires irrigation.simulation_confirmed=true "
+                        "(explicit double opt-in for software-only simulation)"
+                    )
+            if sim_confirm is True and sim is not True:
+                raise ValueError(
+                    "irrigation.simulation_confirmed=true without irrigation.simulation=true is not a valid opt-in"
+                )
         if self.climate_context is not None and self.climate_context.get("irrigation") is not None and self.irrigation is not None:
             raise ValueError("Cannot supply both climate_context.irrigation and an independent irrigation block; supply one")
         return self
@@ -465,6 +483,13 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         weather_assessment = output.get("context", {}).get("weather_assessment", {})
         result["weather_provenance"] = weather_assessment.get("provenance")
         result["weather_provider_status"] = weather_assessment.get("provider_status") or weather_assessment.get("status")
+        result["weather_location"] = {
+            "latitude": item.weather_latitude,
+            "longitude": item.weather_longitude,
+            "region": item.weather_region,
+            "farm": (item.irrigation or {}).get("farm") if isinstance(item.irrigation, dict) else None,
+            "plot": (item.irrigation or {}).get("plot") if isinstance(item.irrigation, dict) else None,
+        }
         result["weather_provider_state"] = weather_assessment.get("status")
         result["weather_provider_reason"] = weather_assessment.get("reason")
         result["data_sources"]["weather"] = (
@@ -515,6 +540,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "provider": weather_resolved.get("provider"),
         "fetched_at": weather_resolved.get("fetched_at"),
         "freshness_seconds": weather_resolved.get("freshness_s"),
+        "unit_verified": weather_resolved.get("unit_verified"),
+        "unit_source": weather_resolved.get("unit_source"),
         "provenance": weather_resolved.get("provenance"),
         "role": "advisory_external_not_planting_clearance",
         "reason": weather_resolved.get("reason"),
