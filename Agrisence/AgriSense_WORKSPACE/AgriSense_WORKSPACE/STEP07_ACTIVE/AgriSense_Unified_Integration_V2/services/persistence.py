@@ -10,6 +10,30 @@ integrations working. Callers are expected to use a trusted adapter/control
 layer: a farm/plot scope is *not* an authentication boundary. Callers that
 need multi-tenant isolation must deploy these endpoints behind an adapter or
 reverse-proxy layer that authenticates and pins the scope for the caller.
+
+Confirmed-event ordering policy (M1-B, deterministic and safe):
+  * Events are immutable and keyed by a global event_id (primary key).
+  * Same event_id + same scope + identical payload is an idempotent duplicate
+    (zero or more recorded state unchanged, duplicate=True).
+  * Same event_id + same scope + different timestamp/dose/moisture is a
+    conflict (PersistenceError; nothing is mutated).
+  * Same event_id + different scope is a conflict (PersistenceError).
+  * A distinct event is applied in chronological order against the current
+    authoritative state:
+      - If the scope has no persisted state, the event initializes it.
+      - If the event is newer than the persisted last_dose_time (compared in
+        UTC), it is applied normally (daily rollover resets the daily counter,
+        cycle counters grow, last_dose_time/ml advance).
+      - If the event is older or equal (out-of-order), it is recorded in the
+        immutable event log but does NOT roll back or reduce the authoritative
+        state: daily_date/daily_used_ml are only grown for the same local day;
+        last_dose_time/last_dose_ml and cooldown state are never replaced with
+        an older delivery. cycle_used_ml always accumulates confirmed delivered
+        water so dose limits remain conservative.
+  * Local-day semantics: the local irrigation date is the event's own local
+    date at the event timestamp's own timezone offset. Trusted farm timezone
+    is not currently configured; callers must not use raw caller-supplied dates
+    as trusted truth (they are routing hints only).
 """
 from __future__ import annotations
 
@@ -153,6 +177,12 @@ class GreenhouseStore:
                 # A duplicate timestamp is idempotent. Do not silently replace an earlier measurement.
         return inserted
 
+    def event_is_missing(self, event_id: str) -> bool:
+        """Test/verification helper: True if the immutable event log does NOT contain event_id."""
+        with self._lock, self._connect() as conn:
+            row = conn.execute("SELECT 1 FROM irrigation_events WHERE event_id=?", (event_id,)).fetchone()
+        return row is None
+
     def get_light_samples(self, kind: str, local_date, tzinfo, *, since=None, until=None,
                            farm: str | None = None, plot: str | None = None) -> list[dict[str, Any]]:
         if kind not in {"ppfd", "lux"}:
@@ -228,9 +258,17 @@ class GreenhouseStore:
             return None
         state = self.validate_irrigation_state(json.loads(row["payload"]))
         saved_day = state.get("daily_date")
-        if saved_day != local_date.isoformat():
+        requested_day = local_date.isoformat()
+        if saved_day != requested_day:
+            # Rollover only toward a *newer* local date. Querying an older date
+            # must never reset today's usage or move the authoritative state
+            # backward (M1-B). Return the authoritative state, flagged.
+            if saved_day and saved_day > requested_day:
+                state["requested_date_before_authoritative"] = True
+                state["requested_date"] = requested_day
+                return state
             state["daily_used_ml"] = 0.0
-            state["daily_date"] = local_date.isoformat()
+            state["daily_date"] = requested_day
             self.save_irrigation_state(crop, medium, method, state, farm=farm, plot=plot)
         return state
 
@@ -252,6 +290,13 @@ class GreenhouseStore:
                                     event_id: str, timestamp: Any, delivered_ml: float,
                                     moisture_vwc_pct: float | None = None,
                                     farm: str | None = None, plot: str | None = None) -> dict[str, Any]:
+        """Record a confirmed physical delivery.
+
+        M1-B policy (see module docstring): immutable events, deterministic
+        ordering, no rollback of authoritative state. Returns the authoritative
+        state with non-stored marker keys (``event_recorded``/``duplicate``)
+        added; the stored payload never holds markers.
+        """
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id is required for idempotent irrigation recording")
         ts = self._aware_timestamp(timestamp, "timestamp")
@@ -263,41 +308,96 @@ class GreenhouseStore:
             raise ValueError("moisture_vwc_pct must be between 0 and 100")
         key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
         local_day = ts.date().isoformat()
+        event_utc_iso = ts.astimezone(timezone.utc).isoformat()
+        moisture = None if moisture_vwc_pct is None else float(moisture_vwc_pct)
         with self._lock, self._connect() as conn:
             # Serialize read-modify-write so concurrent API workers cannot count
             # the same confirmed delivery twice.
             conn.execute("BEGIN IMMEDIATE")
-            event_row = conn.execute("SELECT state_key FROM irrigation_events WHERE event_id=?", (event_id,)).fetchone()
+            event_row = conn.execute(
+                "SELECT state_key, timestamp_utc, payload FROM irrigation_events WHERE event_id=?",
+                (event_id,),
+            ).fetchone()
             if event_row is not None:
                 # Duplicate event ID: only a duplicate when it belongs to the same scope.
-                # A different scope's event must never be silently reported as a
-                # successful duplicate for *this* scope -- it is a different delivery.
-                if event_row["state_key"] == key:
-                    row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
-                    state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
-                    state["duplicate"] = True
-                    return state
+                if event_row["state_key"] != key:
+                    raise PersistenceError(
+                        "event_id %r is already recorded for a different farm/plot scope; "
+                        "use a distinct event_id for this scope" % event_id
+                    )
+                stored_payload = json.loads(event_row["payload"] or "{}")
+                stored_ts = self._aware_timestamp(event_row["timestamp_utc"], "stored event timestamp").astimezone(timezone.utc)
+                incoming_ts = ts.astimezone(timezone.utc)
+                identical = (
+                    stored_ts == incoming_ts
+                    and float(stored_payload.get("delivered_ml", 0)) == float(delivered_ml)
+                    and (float(stored_payload["moisture_vwc_pct"]) if stored_payload.get("moisture_vwc_pct") is not None else None) == moisture
+                )
+                row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
+                state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
+                if identical:
+                    return {**state, "duplicate": True,
+                            "event_recorded": {"duplicate": True, "out_of_order": False, "note": None}}
                 raise PersistenceError(
-                    "event_id %r is already recorded for a different farm/plot scope; "
-                    "use a distinct event_id for this scope" % event_id
+                    "event_id %r is already recorded with a different payload; "
+                    "refusing to overwrite inconsistent delivery data" % event_id
                 )
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
-            state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}
-            if state.get("daily_date") != local_day:
-                state["daily_used_ml"] = 0.0
-            state["daily_date"] = local_day
-            state["daily_used_ml"] = float(state.get("daily_used_ml", 0)) + float(delivered_ml)
-            state["cycle_used_ml"] = float(state.get("cycle_used_ml", 0)) + float(delivered_ml)
-            state["last_dose_time"] = ts.isoformat()
-            state["last_dose_ml"] = float(delivered_ml)
-            state["irrigating"] = False
-            if moisture_vwc_pct is not None:
-                state["prev_moisture_vwc_pct"] = float(moisture_vwc_pct)
+            state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {
+                "daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False,
+                "daily_date": local_day,
+            }
+            state_last_dose_iso = state.get("last_dose_time")
+            state_last_dose = None
+            if state_last_dose_iso is not None:
+                try:
+                    state_last_dose = self._aware_timestamp(state_last_dose_iso, "state.last_dose_time")
+                    state_last_dose = state_last_dose.astimezone(timezone.utc)
+                except ValueError:
+                    state_last_dose = None
+            incoming_ts = ts.astimezone(timezone.utc)
+            out_of_order = state_last_dose is not None and incoming_ts <= state_last_dose
+            newer_than_current = state_last_dose is None or incoming_ts > state_last_dose
+
+            if newer_than_current:
+                # Normal, chronological application.
+                if state.get("daily_date") != local_day:
+                    state["daily_used_ml"] = 0.0
+                state["daily_date"] = local_day
+                state["daily_used_ml"] = float(state.get("daily_used_ml", 0.0)) + float(delivered_ml)
+                state["cycle_used_ml"] = float(state.get("cycle_used_ml", 0.0)) + float(delivered_ml)
+                state["last_dose_time"] = ts.isoformat()
+                state["last_dose_ml"] = float(delivered_ml)
+                state["irrigating"] = False
+                if moisture is not None:
+                    state["prev_moisture_vwc_pct"] = moisture
+                note = None
+            else:
+                # Out-of-order delivery: recorded immutably, but never rolls back
+                # current usage, last-dose time or cooldown semantics.
+                if state.get("daily_date") == local_day:
+                    # Same local day: accumulate the actual same-day consumption
+                    # without reducing (or double counting) the authoritative figure.
+                    state["daily_used_ml"] = float(state.get("daily_used_ml", 0.0)) + float(delivered_ml)
+                state["cycle_used_ml"] = float(state.get("cycle_used_ml", 0.0)) + float(delivered_ml)
+                if moisture is not None and state.get("prev_moisture_vwc_pct") is None:
+                    state["prev_moisture_vwc_pct"] = moisture
+                note = (
+                    "out-of-order confirmed delivery recorded; authoritative daily/last-dose state preserved"
+                )
             clean = self.validate_irrigation_state(state)
             payload = json.dumps(clean, ensure_ascii=False, allow_nan=False)
             conn.execute("""INSERT INTO irrigation_states(state_key,crop,medium,method,payload,updated_at)
                 VALUES(?,?,?,?,?,?) ON CONFLICT(state_key) DO UPDATE SET payload=excluded.payload, updated_at=excluded.updated_at""",
                 (key, crop, medium or "", method or "", payload, datetime.now(timezone.utc).isoformat()))
-            conn.execute("INSERT INTO irrigation_events(event_id,state_key,timestamp_utc,payload) VALUES(?,?,?,?)",
-                         (event_id, key, ts.astimezone(timezone.utc).isoformat(), json.dumps({"delivered_ml": delivered_ml})))
-        return clean
+            event_payload = {"delivered_ml": float(delivered_ml)}
+            if moisture is not None:
+                event_payload["moisture_vwc_pct"] = moisture
+            conn.execute("""INSERT INTO irrigation_events(event_id,state_key,timestamp_utc,payload)
+                VALUES(?,?,?,?) ON CONFLICT(event_id) DO NOTHING""",
+                         (event_id, key, event_utc_iso, json.dumps(event_payload, ensure_ascii=False, allow_nan=False)))
+        return {**clean, "event_recorded": {
+            "duplicate": False,
+            "out_of_order": out_of_order,
+            "note": note,
+        }}

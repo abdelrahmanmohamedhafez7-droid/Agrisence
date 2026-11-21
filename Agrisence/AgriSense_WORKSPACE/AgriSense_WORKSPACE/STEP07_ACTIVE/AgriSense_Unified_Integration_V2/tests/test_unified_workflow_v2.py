@@ -20,9 +20,9 @@ def soil():
 
 
 def weather():
-    # Fresh, timestamped weather reading (mirrors a real 7-in-1/IoT adapter or
-    # an external weather feed): a timestamp-less payload cannot be scored.
-    return {"air_temperature":25,"air_humidity":62,
+    # Fresh, explicit-Celsius weather reading (mirrors a real 7-in-1/IoT adapter or
+    # an external weather feed): an ambiguous-key payload cannot be scored.
+    return {"air_temperature_c":25,"air_humidity":62,
             "timestamp":datetime.now(timezone.utc).isoformat()}
 
 

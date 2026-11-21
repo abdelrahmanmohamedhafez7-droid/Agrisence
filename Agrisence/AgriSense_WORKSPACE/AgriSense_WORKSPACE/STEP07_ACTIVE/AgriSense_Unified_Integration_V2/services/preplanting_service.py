@@ -157,6 +157,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                         "fetched_at": weather_resolved.get("fetched_at"),
                         "freshness_seconds": weather_resolved.get("freshness_s"),
                         "fresh": weather_resolved.get("status") == "fresh",
+                        "usable_for_scoring": bool(weather_resolved.get("usable_for_scoring")),
                         "provider_status": weather_resolved.get("status"),
                         "reason": weather_resolved.get("reason") or (
                             "Open-field weather temperature was evaluated against crop-specific optimal/stress bands."
@@ -167,8 +168,13 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                         "provenance": weather_resolved.get("provenance"),
                     },
                 },
+        "scope": {
+            "farm": payload.get("farm") or payload.get("farm_name"),
+            "plot": payload.get("plot") or payload.get("plot_name"),
+        },
         "actual_crop_recommendations": actual_crop_recommendations,
         "weather_scored": bool(rule2.get("weather_scored")),
+        "weather_usable_for_scoring": bool(weather_resolved.get("usable_for_scoring")),
         "weather_provenance": rule2.get("weather_provenance"),
         "weather_provider_status": weather_resolved.get("status"),
         "weather_location": {
@@ -177,6 +183,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
             "latitude": payload.get("weather_latitude"),
             "longitude": payload.get("weather_longitude"),
             "region": weather_region,
+            "location_source": (weather_resolved.get("provenance") or {}).get("location_source"),
         },
         "profile_validation": validation,
         "safety": {"ml_inference_performed": False, "pump_command_sent": False,

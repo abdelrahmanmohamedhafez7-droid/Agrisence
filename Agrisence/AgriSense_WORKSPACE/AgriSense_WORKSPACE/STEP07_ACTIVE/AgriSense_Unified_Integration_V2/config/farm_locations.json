@@ -1,0 +1,5 @@
+{
+  "schema_version": "1.0",
+  "note": "Trusted, application-configured farm locations. Empty by default: a farm is never given coordinates from its name alone. Add {\"farms\": {\"farm_name\": {\"latitude\": 29.97, \"longitude\": 31.13, \"region\": \"giza\", \"pinned\": true}}} per trusted farm. Locations are used for weather resolution; pinning rejects scope overrides.",
+  "farms": {}
+}

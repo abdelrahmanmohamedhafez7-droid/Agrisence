@@ -59,6 +59,12 @@ class WorkflowRequest(BaseModel):
     # HTTP provider directly; never a fixed-city fallback.
     weather_latitude: float | None = None
     weather_longitude: float | None = None
+    # Optional farm/plot identity for the whole request. This is the
+    # canonical scope for the unified workflow: climate buffer, light history,
+    # irrigation state, weather provenance and the effective response identity
+    # all derive from it. It is NOT an authentication boundary.
+    farm: str | None = None
+    plot: str | None = None
     # Optional independent Rule 4 (irrigation) block for greenhouse monitoring.
     # Rule 4 does NOT require the climate model or Rule 3; it runs independently
     # when its own inputs are supplied. Never actuates. The block may carry
@@ -66,6 +72,14 @@ class WorkflowRequest(BaseModel):
     # and an optional `state` claim: the server-persisted state is authoritative
     # and a client state is never trusted to lower daily/cycle usage.
     irrigation: dict[str, AnyT] | None = None
+
+    @model_validator(mode="after")
+    def validate_scope_fields(self):
+        for label in ("farm", "plot"):
+            value = getattr(self, label)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{label} must be a non-empty string when provided")
+        return self
 
     @model_validator(mode="after")
     def validate_scenario(self):
@@ -206,8 +220,14 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     - A `simulation: true` opt-in is explicit (`simulation_confirmed: true`
       must also be present) and is software-only research/evaluation; the
       result is marked `simulated` and never counts toward production decisions.
+    - The effective farm/plot scope is the request-level scope. A block
+      supplied with a different scope fails earlier in _resolve_effective_scope.
     """
-    block = item.irrigation or {}
+    effective_scope = _resolve_effective_scope(item)
+    effective_farm, effective_plot = effective_scope
+    block = dict(item.irrigation or {})
+    block.setdefault("farm", effective_farm)
+    block.setdefault("plot", effective_plot)
     now = datetime.now(timezone.utc)
     missing = []
     medium = block.get("medium")
@@ -409,9 +429,68 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     return output
 
 
+def _canonical_pair(source_label: str, pair: dict) -> tuple:
+    """Return a canonical (farm, plot) tuple for one supplied source."""
+    if not isinstance(pair, dict):
+        return None
+    farm = pair.get("farm")
+    plot = pair.get("plot")
+    if farm is None and plot is None:
+        return None
+    if farm is not None and (not isinstance(farm, str) or not farm.strip()):
+        raise ValueError(f"{source_label}.farm must be a non-empty string when provided")
+    if plot is not None and (not isinstance(plot, str) or not plot.strip()):
+        raise ValueError(f"{source_label}.plot must be a non-empty string when provided")
+    return ((farm.strip() if isinstance(farm, str) else None) or None,
+            (plot.strip() if isinstance(plot, str) else None) or None)
+
+
+def _resolve_effective_scope(item: WorkflowRequest) -> tuple:
+    """Resolve ONE canonical (farm, plot) scope for the whole workflow request.
+
+    Priority (documented):
+      1. Top-level farm/plot on the request — the canonical identity.
+      2. The single farm/plot supplied by any component (climate_context,
+         irrigation block).
+      3. Unscoped (None, None) — legacy compatibility.
+
+    Any supplied scope that disagrees with the effective scope is an explicit
+    conflict and is rejected (never silently mixed).
+    """
+    def _norm(pair):
+        return (pair[0].strip().lower() if pair and pair[0] else None,
+                pair[1].strip().lower() if pair and pair[1] else None)
+
+    top_pair = _canonical_pair("request", {"farm": item.farm, "plot": item.plot})
+    cli_pair = _canonical_pair("climate_context", item.climate_context or {}) if item.climate_context else None
+    irr_pair = _canonical_pair("irrigation", item.irrigation or {}) if item.irrigation else None
+    supplied = [("climate_context", cli_pair), ("irrigation", irr_pair)]
+    supplied = [(label, pair) for label, pair in supplied if pair is not None]
+    if top_pair is not None:
+        effective = top_pair
+        norm_top = _norm(top_pair)
+        for label, pair in supplied:
+            if _norm(pair) != norm_top:
+                raise ValueError(
+                    f"{label} scope (farm={pair[0]!r}, plot={pair[1]!r}) conflicts with the "
+                    f"request-level scope (farm={effective[0]!r}, plot={effective[1]!r})"
+                )
+        return effective
+    if supplied:
+        distinct = {_norm(pair) for _, pair in supplied}
+        if len(distinct) > 1:
+            descr = ", ".join(f"{label}: farm={pair[0]!r} plot={pair[1]!r}" for label, pair in supplied)
+            raise ValueError(f"Conflicting farm/plot scopes supplied across components ({descr})")
+        return supplied[0][1]
+    return (None, None)
+
+
 def _result(item: WorkflowRequest) -> dict[str, Any]:
     if item.crop is not None:
         _crop_is_supported(item.crop, item.environment)
+    effective_scope = _resolve_effective_scope(item)
+    effective_farm, effective_plot = effective_scope
+
     scenario = item.scenario
     declared_plan = plan_for(item.environment, scenario)
     result: dict[str, Any] = {
@@ -441,8 +520,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                    "weather_region":item.weather_region,
                    "weather_latitude":item.weather_latitude,
                    "weather_longitude":item.weather_longitude,
-                   "farm":(item.irrigation or {}).get("farm") if isinstance(item.irrigation, dict) else None,
-                   "plot":(item.irrigation or {}).get("plot") if isinstance(item.irrigation, dict) else None}
+                   "farm": effective_farm,
+                   "plot": effective_plot}
         observations_stage = item.greenhouse_observations.get("stage") if isinstance(item.greenhouse_observations, dict) else None
         observations_period = item.greenhouse_observations.get("period") if isinstance(item.greenhouse_observations, dict) else None
         payload["stage"] = observations_stage
@@ -458,7 +537,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             # Only a fresh, verified reading reaches the qualitative stress screen.
             # Stale, unverified, missing or failed weather is never screened as if current.
             screen_payload = None
-            if weather_reading.get("fresh") is True and weather_reading.get("read") is not None:
+            if (weather_reading.get("fresh") is True and weather_reading.get("usable_for_scoring") is True
+                    and weather_reading.get("read") is not None):
                 screen_payload = {"air_temperature_c": weather_reading.get("read")}
             weather_screen_output = screen_outdoor_weather(screen_payload, candidate_crops)
             if screen_payload is None and weather_reading.get("provider_status") not in (None, "missing"):
@@ -491,14 +571,17 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         weather_assessment = output.get("context", {}).get("weather_assessment", {})
         result["weather_provenance"] = weather_assessment.get("provenance")
         result["weather_provider_status"] = weather_assessment.get("provider_status") or weather_assessment.get("status")
+        result["scope"] = {"farm": effective_farm, "plot": effective_plot}
         result["weather_location"] = {
             "latitude": item.weather_latitude,
             "longitude": item.weather_longitude,
             "region": item.weather_region,
-            "farm": (item.irrigation or {}).get("farm") if isinstance(item.irrigation, dict) else None,
-            "plot": (item.irrigation or {}).get("plot") if isinstance(item.irrigation, dict) else None,
+            "farm": effective_farm,
+            "plot": effective_plot,
         }
-        result["weather_provider_state"] = weather_assessment.get("status")
+        # Honest provider status (not the score/not_scored flag used for the
+        # ranking contract). Both signals are kept, clearly labeled.
+        result["weather_provider_state"] = weather_assessment.get("provider_status") or weather_assessment.get("status")
         result["weather_provider_reason"] = weather_assessment.get("reason")
         result["data_sources"]["weather"] = (
             "request_payload" if item.weather is not None
@@ -529,8 +612,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
 
     # External weather: advisory-only provenance for both environments. It is
     # NEVER treated as indoor/greenhouse observation or as planting clearance.
-    _irrigation_farm = (item.irrigation or {}).get("farm") if isinstance(item.irrigation, dict) else None
-    _irrigation_plot = (item.irrigation or {}).get("plot") if isinstance(item.irrigation, dict) else None
+    _irrigation_farm = effective_farm
+    _irrigation_plot = effective_plot
     weather_resolved = resolve_weather(
         item.weather if isinstance(item.weather, dict) else None,
         source=item.weather_source,
@@ -549,6 +632,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "fetched_at": weather_resolved.get("fetched_at"),
         "freshness_seconds": weather_resolved.get("freshness_s"),
         "unit_verified": weather_resolved.get("unit_verified"),
+        "usable_for_scoring": bool(weather_resolved.get("usable_for_scoring")),
         "unit_source": weather_resolved.get("unit_source"),
         "provenance": weather_resolved.get("provenance"),
         "role": "advisory_external_not_planting_clearance",
@@ -581,6 +665,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     )
     result["weather_provider_status"] = weather_resolved.get("status")
     result["weather_provenance"] = weather_resolved.get("provenance")
+    result["scope"] = {"farm": _irrigation_farm, "plot": _irrigation_plot}
     result["weather_location"] = {
         "latitude": item.weather_latitude,
         "longitude": item.weather_longitude,
@@ -599,8 +684,11 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     elif item.run_climate_cycle:
         from api import app as api_module
         from api.app import CycleContext
-        context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse"}
+        context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse",
+                   "farm": effective_farm, "plot": effective_plot}
         context.update(item.climate_context or {})
+        context["farm"] = effective_farm
+        context["plot"] = effective_plot
         if context.get("crop") != item.crop or context.get("environment") != "greenhouse":
             raise ValueError("climate_context cannot override selected crop/environment")
         climate_scope_farm = context.get("farm")

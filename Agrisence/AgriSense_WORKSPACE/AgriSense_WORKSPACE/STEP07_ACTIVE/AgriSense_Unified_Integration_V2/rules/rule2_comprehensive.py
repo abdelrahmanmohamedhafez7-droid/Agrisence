@@ -181,10 +181,15 @@ def _extract_weather_temperature(weather: dict | None) -> tuple[float | None, st
 def _weather_criterion(weather: dict | None, weather_spec: dict | None):
     """Evaluate a crop-specific weather-temperature band.
 
-    A weather dict is only evaluated when it is a *fresh* resolved reading
-    (i.e. it carries status='fresh') or a legacy numeric payload. Stale,
-    invalid, missing and provider-failure weather is never scored.
+    A weather dict is only evaluated when it is usable for scoring:
+    fresh, unit-verified, provenance-identifiable, finite and in-range.
+    Timestamp freshness alone is NEVER sufficient (M1-A). Ambiguous-°C,
+    stale, future-dated, invalid, missing and provider-failure weather is
+    never scored. A legacy raw numeric payload is accepted only for
+    explicitly-Celsius-named keys and is labeled provisional.
     """
+    from services.weather_provider import weather_scoring_eligible
+
     if not isinstance(weather_spec, dict):
         return None
     temp_spec = weather_spec.get("temperature_c")
@@ -200,9 +205,18 @@ def _weather_criterion(weather: dict | None, weather_spec: dict | None):
             "invalid": "weather_temperature_invalid",
             "unverified": "weather_timestamp_unverified",
             "future_dated": "weather_timestamp_future",
+            "location_conflict": "weather_location_conflict",
+            "invalid_location": "weather_location_invalid",
+            "missing_location": "weather_location_missing",
         }.get(resolved_status, "weather_not_usable")
         return {"status": "insufficient_data", "reason": reason,
                 "weather_provenance": resolved.get("provenance"),
+                "profile_status": "unspecified"}
+    eligibility = weather_scoring_eligible(resolved)
+    if not eligibility.get("eligible"):
+        return {"status": "insufficient_data",
+                "reason": eligibility.get("reason") or "weather_not_usable",
+                "weather_provenance": resolved.get("provenance") if isinstance(resolved, dict) else None,
                 "profile_status": "unspecified"}
     value, source_key = _extract_weather_temperature(resolved)
     if value is None:
@@ -210,24 +224,26 @@ def _weather_criterion(weather: dict | None, weather_spec: dict | None):
     if not -50 <= value <= 65:
         return {"status": "insufficient_data", "reason": "weather_temperature_invalid",
                 "profile_status": "unspecified"}
+    eligibility_provisional = bool(eligibility.get("provisional"))
     optimal = temp_spec.get("optimal"); stress_min = temp_spec.get("stress_min"); stress_max = temp_spec.get("stress_max")
     opt_lo = float(optimal[0]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
     opt_hi = float(optimal[1]) if isinstance(optimal, (list, tuple)) and len(optimal) == 2 else None
     limitations = ["Single-reading weather screen (advisory). It is not a forecast, not a seasonal suitability score, and never a planting clearance."]
+    provisional = {"provisional": True} if eligibility_provisional else {}
     if opt_lo is not None and opt_hi is not None and opt_lo <= value <= opt_hi:
         return {"status": "suitable_per_available", "value": round(value, 2), "unit": "°C",
                 "target": [opt_lo, opt_hi], "source_key": source_key, "advisory": True,
-                "profile_status": "unspecified", "limitations": limitations}
+                "profile_status": "unspecified", "limitations": limitations, **provisional}
     if opt_lo is not None and (stress_min is None or value < opt_lo):
         return {"status": "needs_adjustment", "direction": "below", "value": round(value, 2), "unit": "°C",
                 "target": [opt_lo, opt_hi] if opt_hi is not None else opt_lo, "source_key": source_key,
-                "advisory": True, "profile_status": "unspecified", "limitations": limitations}
+                "advisory": True, "profile_status": "unspecified", "limitations": limitations, **provisional}
     if opt_hi is not None and (stress_max is None or value > opt_hi):
         return {"status": "needs_adjustment", "direction": "above", "value": round(value, 2), "unit": "°C",
                 "target": [opt_lo, opt_hi] if opt_lo is not None else opt_hi, "source_key": source_key,
-                "advisory": True, "profile_status": "unspecified", "limitations": limitations}
+                "advisory": True, "profile_status": "unspecified", "limitations": limitations, **provisional}
     return {"status": "needs_adjustment", "direction": "above" if (opt_hi is not None and value > opt_hi) else "below",
-            "value": round(value, 2), "unit": "°C",
+            "value": round(value, 2), "unit": "°C", **provisional,
             "target": [opt_lo, opt_hi] if opt_lo is not None else None,
             "source_key": source_key, "advisory": True, "profile_status": "unspecified", "limitations": limitations}
 

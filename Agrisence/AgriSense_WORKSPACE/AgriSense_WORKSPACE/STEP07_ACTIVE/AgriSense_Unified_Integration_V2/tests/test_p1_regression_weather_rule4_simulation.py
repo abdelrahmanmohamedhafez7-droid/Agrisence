@@ -128,7 +128,7 @@ def test_http_provider_requires_a_farm_plot_location_never_a_default_city():
     res = resolve_weather(None, source="http", region="atlantis")
     assert res["status"] == "provider_failure"
     res = resolve_weather(None, source="http")  # no region, no coordinates
-    assert res["status"] == "provider_failure"
+    assert res["status"] == "missing_location"
 
 
 def test_http_provider_parses_open_meteo_local_time_with_its_timezone():

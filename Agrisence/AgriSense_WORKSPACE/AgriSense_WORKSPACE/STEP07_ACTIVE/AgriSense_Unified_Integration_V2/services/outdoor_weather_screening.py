@@ -21,13 +21,38 @@ def _number(value: Any) -> float | None:
 
 
 def screen_outdoor_weather(weather: dict | None, crops: list[str]) -> dict:
-    """Safely summarize known stress risks without pretending full weather scoring."""
+    """Safely summarize known stress risks without pretending full weather scoring.
+
+    Freshness/usability contract (M1-D): a payload that carries any eligibility
+    marker (`fresh`, `status`, `usable_for_scoring`, `fetched_at` or `provenance`)
+    is a resolved weather object, not a raw number. Such a payload must be fresh
+    and marked usable before it is screened; anything else returns an honest
+    insufficient_data. A plain `{"air_temperature_c": ...}` payload without any
+    marker is screened as a qualitative qualitative-stress flag only.
+    """
     if weather is None:
         return {'status': 'insufficient_data', 'received': False,
                 'reason': 'Outdoor weather data was not supplied',
                 'planting_clearance_authorized': False}
     if not isinstance(weather, dict):
         raise ValueError('weather must be an object')
+    marker_fields = ('fresh', 'status', 'usable_for_scoring', 'fetched_at', 'provenance')
+    has_marker = any(f in weather for f in marker_fields)
+    if has_marker:
+        fresh = weather.get('fresh')
+        if fresh is None and weather.get('status') is not None:
+            # resolved status field present; derive freshness honestly
+            fresh = weather.get('status') == 'fresh'
+        usable = weather.get('usable_for_scoring')
+        if usable is None:
+            usable = fresh is True
+        if fresh is not True or usable is not True:
+            return {'status': 'insufficient_data', 'received': True,
+                    'reason': (f"Refusing to screen: weather status={weather.get('status') or 'unknown'}; "
+                               "not fresh/usable for scoring"),
+                    'weather_status': weather.get('status'),
+                    'weather_usable_for_scoring': usable,
+                    'planting_clearance_authorized': False}
     # Explicit units. Legacy team's weather context is not modified.
     temp = weather.get('air_temperature_c', weather.get('air_temperature'))
     if temp is None:

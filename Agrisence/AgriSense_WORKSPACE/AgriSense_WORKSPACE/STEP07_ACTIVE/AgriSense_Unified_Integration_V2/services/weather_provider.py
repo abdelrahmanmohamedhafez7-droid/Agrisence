@@ -119,6 +119,269 @@ def _freshness_s(fetched_at: datetime | None, now: datetime) -> float | None:
     return (now - fetched_at).total_seconds()
 
 
+# ---------------------------------------------------------------------------
+# Central eligibility contract (M1-A)
+# ---------------------------------------------------------------------------
+
+_TRUSTED_UNIT_SOURCES = {"explicit", "explicit_key_celsius", "provider_contract_celsius"}
+
+
+def weather_scoring_eligible(reading, *, now: Any = None,
+                             max_age_s: float = DEFAULT_FRESHNESS_SECONDS) -> dict:
+    """Decide whether a weather reading is eligible for scoring.
+
+    Central, explicit contract shared by Rule 2, the outdoor stress screen and
+    advisory ordering. Timestamp freshness is NOT sufficient: a reading must
+    also be measurements-valid (finite, plausible temperature; explicitly
+    supported unit; identifiable provenance; not future-dated; within window).
+
+    Returns {eligible, provisional, reason, source_key, checks}. A raw legacy
+    payload is treated as eligible ONLY for explicitly-Celsius-named keys, and
+    is reported provisional (not verified). Anything else is not eligible.
+    """
+    if not isinstance(reading, dict):
+        return {"eligible": False, "provisional": False,
+                "reason": "weather must be an object", "source_key": None,
+                "checks": {"dict": False}}
+    status = reading.get("status")
+    value, key = None, None
+    for k in ("air_temperature_c", "air_temperature", "temperature_2m",
+              "temperature", "current"):
+        raw = reading.get(k)
+        if isinstance(raw, dict):
+            raw = raw.get("air_temperature_c", raw.get("temperature_2m", raw.get("value")))
+        numeric = _number(raw)
+        if numeric is not None:
+            value, key = numeric, k
+            break
+    if value is None:
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_temperature_missing", "source_key": None,
+                "checks": {"temperature": False}}
+    if not (MIN_TEMPERATURE_C <= value <= MAX_TEMPERATURE_C):
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_temperature_out_of_range",
+                "source_key": key,
+                "checks": {"temperature": False, "range": False}}
+    checks = {"temperature": True, "range": True}
+    if status is None:
+        # Raw legacy numeric payload, not a resolved reading. Explicitly-Celsius
+        # keys are the documented compatibility path: score them, but honestly
+        # label them provisional (unverified provenance). Anything else is not
+        # eligible -- it must not masquerade as verified scoring evidence.
+        if key in ("air_temperature_c", "temperature_2m"):
+            return {"eligible": True, "provisional": True,
+                    "reason": "legacy_explicit_celsius_unverified",
+                    "source_key": key, "checks": checks}
+        return {"eligible": False, "provisional": False,
+                "reason": "legacy_ambiguous_key_unverified",
+                "source_key": key, "checks": checks}
+    if status != "fresh":
+        return {"eligible": False, "provisional": False,
+                "reason": {
+                    "stale": "weather_timestamp_stale",
+                    "future_dated": "weather_timestamp_future",
+                    "unverified": "weather_timestamp_unverified",
+                    "missing": "weather_temperature_missing",
+                    "invalid": "weather_temperature_invalid",
+                    "provider_failure": "weather_provider_unavailable",
+                }.get(status, "weather_not_usable"),
+                "source_key": key, "checks": checks}
+    # status == "fresh": full measurement validity required.
+    if not reading.get("unit_verified"):
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_unit_unverified", "source_key": key,
+                "checks": {**checks, "unit_verified": False}}
+    unit_source = reading.get("unit_source")
+    if unit_source is not None and unit_source not in _TRUSTED_UNIT_SOURCES:
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_unit_source_untrusted",
+                "source_key": key, "checks": {**checks, "unit_source": False}}
+    provenance = reading.get("provenance") if isinstance(reading.get("provenance"), dict) else {}
+    source = reading.get("source") or provenance.get("source")
+    provider = reading.get("provider") or provenance.get("provider")
+    if not source or not provider:
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_provenance_missing", "source_key": key,
+                "checks": {**checks, "provenance": False}}
+    fetched_raw = reading.get("fetched_at")
+    if fetched_raw is None:
+        fetched_raw = provenance.get("fetched_at")
+    fetched_at = _parse_ts(fetched_raw) if fetched_raw is not None else None
+    if fetched_at is None:
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_timestamp_unparseable",
+                "source_key": key, "checks": {**checks, "timestamp": False}}
+    now_dt = _aware_now(now) if now is not None else datetime.now(timezone.utc)
+    age = _freshness_s(fetched_at, now_dt)
+    if age is None or age < -FUTURE_GRACE_SECONDS or age > max_age_s:
+        return {"eligible": False, "provisional": False,
+                "reason": "weather_outside_freshness_window",
+                "source_key": key, "checks": {**checks, "freshness": False}}
+    return {"eligible": True, "provisional": False, "reason": None,
+            "source_key": key,
+            "checks": {**checks, "unit_verified": True, "provenance": True,
+                       "freshness": True}}
+
+
+def _unit_config_error(exc) -> None:
+    raise WeatherProviderError(str(exc))
+
+
+# ---------------------------------------------------------------------------
+# Trusted farm location configuration (M1-C.3)
+# ---------------------------------------------------------------------------
+
+DEFAULT_FARM_LOCATIONS = Path(__file__).resolve().parents[1] / "config" / "farm_locations.json"
+
+# Requests whose explicit coordinates disagree with the trusted configured
+# location beyond this threshold are reported as a location conflict, never
+# silently preferred.
+LOCATION_CONFLICT_THRESHOLD_DEG = 0.5
+
+_FARM_LOCATIONS_CACHE: dict | None = None
+
+
+def load_farm_locations(path: str | Path | None = None) -> dict[str, dict]:
+    """Load the trusted, application-configured farm location map.
+
+    Schema: {"farms": {farm_name: {"latitude": float, "longitude": float,
+        "region": optional str, "pinned": optional bool}}}. Missing or
+    unreadable file is honest empty configuration (never fabricated).
+    Farm names are normalized to stripped lowercase.
+    """
+    global _FARM_LOCATIONS_CACHE
+    from pathlib import Path as _Path
+    src = _Path(path) if path else DEFAULT_FARM_LOCATIONS
+    try:
+        data = json.loads(src.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    farms = data.get("farms") if isinstance(data.get("farms"), dict) else {}
+    out: dict[str, dict] = {}
+    for name, entry in farms.items():
+        if not isinstance(name, str) or not name.strip():
+            continue
+        if not isinstance(entry, dict):
+            continue
+        key = name.strip().lower()
+        clean: dict = {}
+        lat = _number(entry.get("latitude"))
+        lon = _number(entry.get("longitude"))
+        if lat is not None and lon is not None:
+            clean["latitude"] = lat
+            clean["longitude"] = lon
+        region = entry.get("region")
+        if isinstance(region, str) and region.strip():
+            clean["region"] = region.strip().lower()
+        if entry.get("pinned") is True:
+            clean["pinned"] = True
+        if clean:
+            out[key] = clean
+    return out
+
+
+def reset_farm_locations_cache() -> None:
+    global _FARM_LOCATIONS_CACHE
+    _FARM_LOCATIONS_CACHE = None
+
+
+def resolve_farm_location(farm: Any, *, request_latitude: Any = None,
+                           request_longitude: Any = None,
+                           configured_locations: dict | None = None) -> dict:
+    """Resolve the effective location for the effective farm scope.
+
+    Priority: trusted configured location for the farm > request-explicit
+    coordinates > explicit request region > app-configured default location.
+    Never invents coordinates from a farm name (G-C3).
+    """
+    farm_key = str(farm).strip().lower() if isinstance(farm, str) else None
+    trusted = None
+    if farm_key:
+        locations = configured_locations if configured_locations is not None else load_farm_locations()
+        trusted = locations.get(farm_key)
+    request_lat = _number(request_latitude)
+    request_lon = _number(request_longitude)
+    if trusted:
+        tlat = trusted.get("latitude")
+        tlon = trusted.get("longitude")
+        located = tlat is not None and tlon is not None
+        if located and request_lat is not None and request_lon is not None:
+            if abs(request_lat - tlat) > LOCATION_CONFLICT_THRESHOLD_DEG or abs(request_lon - tlon) > LOCATION_CONFLICT_THRESHOLD_DEG:
+                return {
+                    "status": "location_conflict",
+                    "reason": (
+                        f"request-explicit coordinates ({request_lat},{request_lon}) conflict with "
+                        f"the trusted configured location ({tlat},{tlon}) for farm {farm_key!r}"
+                    ),
+                    "latitude": tlat, "longitude": tlon,
+                    "source": "trusted_farm_config",
+                }
+        if located:
+            return {"status": "ok", "latitude": tlat, "longitude": tlon,
+                    "source": "trusted_farm_config", "region": trusted.get("region"),
+                    "pinned": trusted.get("pinned") is True}
+        # Trusted entry with only a region: trusted region resolution.
+        return {"status": "ok", "latitude": None, "longitude": None,
+                "source": "trusted_farm_config", "region": trusted.get("region"),
+                "pinned": trusted.get("pinned") is True}
+    if request_lat is not None and request_lon is not None:
+        if not (-90 <= request_lat <= 90) or not (-180 <= request_lon <= 180):
+            return {"status": "invalid_location",
+                    "reason": f"request coordinates out of range: lat={request_lat}, lon={request_lon}"}
+        return {"status": "ok", "latitude": request_lat, "longitude": request_lon,
+                "source": "request_explicit", "region": None, "pinned": None}
+    if request_lat is not None or request_lon is not None:
+        return {"status": "invalid_location",
+                "reason": "request coordinates must include both latitude and longitude"}
+    return {"status": "no_location", "reason": "no coordinates or trusted region configured for the farm",
+            "latitude": None, "longitude": None, "source": None, "region": None, "pinned": None}
+
+
+def location_for(farm: Any, *, request_latitude=None, request_longitude=None,
+                 request_region: str | None = None, config_latitude=None,
+                 config_longitude=None, config_region: str | None = None,
+                 configured_locations: dict | None = None) -> dict:
+    """Resolve the effective weather location across the full policy chain.
+
+    Priority: trusted farm config > request explicit coordinates > request
+    region > config coordinates > config region. Never invents coordinates.
+    """
+    loc = resolve_farm_location(farm, request_latitude=request_latitude,
+                                request_longitude=request_longitude,
+                                configured_locations=configured_locations)
+    if loc.get("status") == "location_conflict":
+        return loc
+    if loc.get("status") == "ok":
+        if loc.get("latitude") is not None:
+            return loc
+        # trusted region-only entry: resolve region in the provider
+        return loc
+    # No trusted farm entry: explicit request lat/lon, else region, else config
+    if loc.get("status") == "ok":
+        return loc
+    # explicit request region beats config coordinates (documented policy)
+    if request_region:
+        return {"status": "ok", "latitude": None, "longitude": None,
+                "source": "request_region", "region": request_region}
+    if config_region:
+        return {"status": "ok", "latitude": None, "longitude": None,
+                "source": "config_region", "region": config_region}
+    lat = _number(config_latitude)
+    lon = _number(config_longitude)
+    if lat is not None and lon is not None:
+        if not (-90 <= lat <= 90) or not (-180 <= lon <= 180):
+            return {"status": "invalid_location",
+                    "reason": f"configured coordinates out of range: lat={lat}, lon={lon}"}
+        return {"status": "ok", "latitude": lat, "longitude": lon,
+                "source": "config_explicit", "region": None}
+    return {"status": "missing_location",
+            "reason": "no farm location, no explicit coordinates, no region configured",
+            "latitude": None, "longitude": None, "source": None, "region": None}
+
+
 class FixtureWeatherProvider:
     """Deterministic, offline fixture provider.
 
@@ -507,14 +770,24 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                    region: str | None = None, now: Any = None,
                    max_age_s: float = DEFAULT_FRESHNESS_SECONDS,
                    latitude: Any = None, longitude: Any = None,
-                   farm: Any = None, plot: Any = None) -> dict:
+                   farm: Any = None, plot: Any = None,
+                   config: Any = None) -> dict:
     """Resolve the effective weather reading for one workflow step.
 
-    Precedence: an explicitly injected weather object wins (with provenance).
-    Otherwise the configured provider supplies the reading. Provider failure
-    is reported; never fabricated. With no payload and no explicit source, the
-    answer is honestly "missing" — nothing is silently substituted.
+    Precedence (documented):
+      1. Explicit injected `weather` object — always wins, with provenance.
+      2. Explicit `source` in the request — wins over application config.
+      3. Application-level configuration (`config` or environment variables,
+         see services/weather_config.py).
+      4. No configuration — honest `missing`; nothing is silently substituted.
+
+    Location resolution (M1-C.3): the effective farm's trusted configured
+    location wins over request coordinates; a request coordinate that
+    conflicts with a trusted location is reported as a location conflict,
+    never silently preferred. Never invents coordinates from a farm name.
     """
+    from services.weather_config import WeatherProviderConfig, from_env, WeatherConfigError
+
     now_dt = _aware_now(now)
     if isinstance(payload, dict):
         normalized = normalize_injected_weather(payload, now=now_dt, max_age_s=max_age_s)
@@ -534,8 +807,38 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
         if plot:
             prov["plot"] = plot
         normalized["provenance"] = prov
+        normalized["usable_for_scoring"] = weather_scoring_eligible(normalized, now=now_dt, max_age_s=max_age_s)["eligible"]
         return normalized
-    if source not in PROVIDERS:
+
+    effective_config = None
+    effective_source = source
+    if config is not None:
+        effective_config = config
+        effective_source = effective_source or (config.provider if config.provider != "none" else None)
+    else:
+        try:
+            effective_config = from_env()
+        except WeatherConfigError as exc:
+            return {
+                "status": "provider_failure",
+                "reason": f"invalid weather configuration: {exc}",
+                "source": "provider_unavailable",
+                "provider": "none",
+                "fetched_at": None,
+                "freshness_s": None,
+                "usable_for_scoring": False,
+                "provenance": {
+                    "source": "provider_unavailable",
+                    "provider": "none",
+                    "fetched_at": None,
+                    "freshness_seconds": None,
+                    "units": None,
+                    "error": str(exc),
+                },
+            }
+        if effective_source is None:
+            effective_source = effective_config.provider if effective_config.provider != "none" else None
+    if effective_source not in PROVIDERS:
         return {
             "status": "missing",
             "reason": "no weather supplied and no weather_source configured",
@@ -543,6 +846,7 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "provider": "none",
             "fetched_at": None,
             "freshness_s": None,
+            "usable_for_scoring": False,
             "provenance": {
                 "source": "missing",
                 "provider": "none",
@@ -551,16 +855,130 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                 "units": None,
             },
         }
-    provider_name = source
+
+    provider_name = effective_source
+
+    # ---- location resolution (trusted farm config first) ----
+    farm_key = str(farm).strip().lower() if isinstance(farm, str) else None
+    configured_locations = load_farm_locations(effective_config.farm_locations_path if effective_config else None)
+    loc = location_for(
+        farm_key,
+        request_latitude=latitude,
+        request_longitude=longitude,
+        request_region=region,
+        config_latitude=effective_config.latitude if effective_config else None,
+        config_longitude=effective_config.longitude if effective_config else None,
+        config_region=effective_config.region if effective_config else None,
+        configured_locations=configured_locations,
+    )
+    location_source = loc.get("source")
+    if loc.get("status") == "location_conflict":
+        return {
+            "status": "location_conflict",
+            "reason": loc.get("reason"),
+            "source": "location_conflict",
+            "provider": provider_name,
+            "fetched_at": None,
+            "freshness_s": None,
+            "usable_for_scoring": False,
+            "provenance": {
+                "source": "location_conflict",
+                "provider": provider_name,
+                "fetched_at": None,
+                "freshness_seconds": None,
+                "units": None,
+                "farm": str(farm) if farm else None,
+                "plot": plot,
+                "location_source": location_source,
+                "error": loc.get("reason"),
+            },
+        }
+    if loc.get("status") == "invalid_location":
+        return {
+            "status": "invalid_location",
+            "reason": loc.get("reason"),
+            "source": "location_invalid",
+            "provider": provider_name,
+            "fetched_at": None,
+            "freshness_s": None,
+            "usable_for_scoring": False,
+            "provenance": {
+                "source": "location_invalid",
+                "provider": provider_name,
+                "fetched_at": None,
+                "freshness_seconds": None,
+                "units": None,
+                "farm": str(farm) if farm else None,
+                "plot": plot,
+                "location_source": location_source,
+                "error": loc.get("reason"),
+            },
+        }
+    if loc.get("status") == "missing_location":
+        return {
+            "status": "missing_location",
+            "reason": loc.get("reason"),
+            "source": "missing_location",
+            "provider": provider_name,
+            "fetched_at": None,
+            "freshness_s": None,
+            "usable_for_scoring": False,
+            "provenance": {
+                "source": "missing_location",
+                "provider": provider_name,
+                "fetched_at": None,
+                "freshness_seconds": None,
+                "units": None,
+                "farm": str(farm) if farm else None,
+                "plot": plot,
+                "location_source": None,
+                "error": loc.get("reason"),
+            },
+        }
+
+    effective_region = loc.get("region")
+    effective_latitude = loc.get("latitude")
+    effective_longitude = loc.get("longitude")
+    if provider_name == "fixture" and effective_region is None:
+        # Fixture provider requires a region key; coordinates are not a
+        # fixture selector.
+        return {
+            "status": "missing_location",
+            "reason": "fixture provider requires a region key; no region configured for the effective farm",
+            "source": "missing_location",
+            "provider": "fixture",
+            "fetched_at": None,
+            "freshness_s": None,
+            "usable_for_scoring": False,
+            "provenance": {
+                "source": "missing_location",
+                "provider": "fixture",
+                "fetched_at": None,
+                "freshness_seconds": None,
+                "units": None,
+                "farm": farm_key,
+                "plot": plot,
+                "error": "fixture provider requires a region",
+            },
+        }
     try:
-        provider = PROVIDERS[provider_name]()
-        reading = provider.fetch(region, now=now_dt, latitude=latitude, longitude=longitude)
+        if provider_name == "fixture":
+            provider = PROVIDERS["fixture"]()
+            reading = provider.fetch(
+                effective_region, now=now_dt,
+                latitude=effective_latitude, longitude=effective_longitude)
+        else:
+            provider = PROVIDERS["http"](timeout_s=(effective_config.timeout_s if effective_config else 10.0))
+            reading = provider.fetch(
+                effective_region, now=now_dt,
+                latitude=effective_latitude, longitude=effective_longitude)
     except WeatherProviderError as exc:
         return {
             "status": "provider_failure",
             "reason": str(exc),
             "source": "provider_unavailable",
             "provider": provider_name,
+            "usable_for_scoring": False,
             "fetched_at": None,
             "freshness_s": None,
             "provenance": {
@@ -569,6 +987,9 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                 "fetched_at": None,
                 "freshness_seconds": None,
                 "units": None,
+                "farm": str(farm) if farm else None,
+                "plot": plot,
+                "location_source": location_source,
                 "error": str(exc),
             },
         }
@@ -578,6 +999,7 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "reason": f"weather provider raised: {exc}",
             "source": "provider_unavailable",
             "provider": provider_name,
+            "usable_for_scoring": False,
             "fetched_at": None,
             "freshness_s": None,
             "provenance": {
@@ -586,6 +1008,9 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
                 "fetched_at": None,
                 "freshness_seconds": None,
                 "units": None,
+                "farm": str(farm) if farm else None,
+                "plot": plot,
+                "location_source": location_source,
                 "error": str(exc),
             },
         }
@@ -600,12 +1025,16 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "unit": reading.get("unit", "°C"),
             "fetched_at": None,
             "freshness_s": None,
+            "usable_for_scoring": False,
             "provenance": {
                 "source": reading.get("source"),
                 "provider": reading.get("provider"),
                 "fetched_at": None,
                 "freshness_seconds": None,
                 "units": reading.get("unit", "°C"),
+                "farm": farm_key,
+                "plot": plot,
+                "location_source": location_source,
                 "error": "provider fetched_at could not be parsed",
             },
         }
@@ -617,12 +1046,16 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
             "provider": reading.get("provider"),
             "fetched_at": fetched_at.isoformat(),
             "freshness_s": None,
+            "usable_for_scoring": False,
             "provenance": {
                 "source": reading.get("source"),
                 "provider": reading.get("provider"),
                 "fetched_at": fetched_at.isoformat(),
                 "freshness_seconds": None,
                 "units": reading.get("unit"),
+                "farm": farm_key,
+                "plot": plot,
+                "location_source": location_source,
                 "error": "unsupported unit",
             },
         }
@@ -647,10 +1080,12 @@ def resolve_weather(payload: dict | None, *, source: str | None = None,
         "units": reading.get("unit", "°C"),
         "unit_verified": reading.get("unit_verified", True),
         "unit_source": reading.get("unit_source", "explicit"),
+        "location_source": location_source,
     }
     if farm:
         prov["farm"] = str(farm)
     if plot:
         prov["plot"] = str(plot)
     reading["provenance"] = prov
+    reading["usable_for_scoring"] = weather_scoring_eligible(reading, now=now_dt, max_age_s=max_age_s)["eligible"]
     return reading

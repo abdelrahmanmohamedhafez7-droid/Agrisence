@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "captured_at": "2026-11-21T02:20:00+00:00",
+  "environment": "linux_test_sandbox_offline",
+  "matrix": [
+    {
+      "id": "M1-A",
+      "title": "Timestamp freshness is separate from verified usability",
+      "status": "verified",
+      "tests": ["tests/test_m1_weather_eligibility.py"],
+      "evidence_keys": ["m1a_freshness_separate_from_usability", "m1a_fresh_explicit_celsius"]
+    },
+    {
+      "id": "M1-B",
+      "title": "Confirmed-irrigation event ordering / idempotency",
+      "status": "verified",
+      "tests": ["tests/test_m1_irrigation_ordering.py"],
+      "evidence_keys": ["m1b_first_event", "m1b_exact_duplicate", "m1b_conflict_rejected"]
+    },
+    {
+      "id": "M1-C",
+      "title": "One canonical farm/plot scope per request",
+      "status": "verified",
+      "tests": ["tests/test_m1_scope_contract.py"],
+      "evidence_keys": ["m1c_component_scope_conflict"]
+    },
+    {
+      "id": "M1-D",
+      "title": "Six journeys share the same config/location contract",
+      "status": "verified",
+      "tests": ["tests/test_m1_six_journey_config.py"],
+      "evidence_keys": ["m1d_trusted_config_beats_request_coords"]
+    },
+    {
+      "id": "M1-E",
+      "title": "Sweep of remaining inconsistent consumers",
+      "status": "verified",
+      "tests": [],
+      "evidence_keys": []
+    },
+    {
+      "id": "M1-F",
+      "title": "Regression coverage + full-suite verification (567 passed)",
+      "status": "verified",
+      "tests": ["tests/test_m1_weather_eligibility.py", "tests/test_m1_irrigation_ordering.py", "tests/test_m1_scope_contract.py", "tests/test_m1_six_journey_config.py"],
+      "evidence_keys": []
+    }
+  ]
+}

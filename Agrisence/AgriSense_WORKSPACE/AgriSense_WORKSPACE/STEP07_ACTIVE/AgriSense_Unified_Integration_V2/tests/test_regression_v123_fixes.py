@@ -89,7 +89,7 @@ def test_rule1_reports_partial_completeness_when_fields_are_missing():
 
 def test_preplanting_weather_is_scored_for_open_field_with_crop_specific_criteria():
     result = evaluate_preplanting({"environment": "open_field", "growing_medium": "mineral_soil",
-                                  "weather": {"temperature": 38, "rainfall": 0, "timestamp": datetime.now(timezone.utc).isoformat()},
+                                  "weather": {"air_temperature_c": 38, "rainfall": 0, "timestamp": datetime.now(timezone.utc).isoformat()},
                                   "soil": {"measurements": {"ph": 6.0}}})
     weather = result["context"]["weather_assessment"]
     assert weather["status"] == "scored"

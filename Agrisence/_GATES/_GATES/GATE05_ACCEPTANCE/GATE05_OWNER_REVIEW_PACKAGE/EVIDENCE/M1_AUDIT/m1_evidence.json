@@ -1,0 +1,68 @@
+{
+  "captured_at": "2026-11-21T02:20:00+00:00",
+  "environment": "linux_test_sandbox_offline",
+  "notes": [
+    "Real inputs/outputs captured through the actual API against the working M1 HEAD.",
+    "Weather is fixture/injected only; no live network calls.",
+    "SQLite is a tmp directory; no runtime state is committed."
+  ],
+  "m1a_freshness_separate_from_usability": {
+    "request": "POST /api/v1/workflow/evaluate (open_field, tomato, fresh-timestamp ambiguous 'temperature' payload)",
+    "status_code": 200,
+    "response_excerpt": {
+      "weather_scored": false,
+      "provider_status": "fresh",
+      "usable_for_scoring": false,
+      "screen_status": "insufficient_data"
+    }
+  },
+  "m1a_fresh_explicit_celsius": {
+    "request": "POST /api/v1/workflow/evaluate (open_field, tomato, fresh air_temperature_c payload)",
+    "status_code": 200,
+    "response_excerpt": {
+      "weather_scored": true,
+      "provider_status": "fresh",
+      "usable_for_scoring": true,
+      "screen_status": "qualitative_literature_screening_only"
+    }
+  },
+  "m1b_first_event": {
+    "request": "POST /api/v1/irrigation/confirmed-dose ( farm-a, evt-dup)",
+    "status_code": 200,
+    "response_excerpt": {
+      "daily_used_ml": 150.0,
+      "duplicate": false
+    }
+  },
+  "m1b_exact_duplicate": {
+    "request": "same request repeated (evt-dup) — zero mutation, marked duplicate",
+    "status_code": 200,
+    "response_excerpt": {
+      "daily_used_ml": 150.0,
+      "duplicate": true
+    }
+  },
+  "m1b_conflict_rejected": {
+    "request": "same event_id, different dose (evt-dup)",
+    "status_code": 422,
+    "response_excerpt": {
+      "detail": "event_id 'evt-dup' is already recorded with a different payload; refusing to overwrite inconsistent delivery data"
+    }
+  },
+  "m1c_component_scope_conflict": {
+    "request": "POST /api/v1/workflow/evaluate (irrigation farm-a vs climate farm-b)",
+    "status_code": 422,
+    "response_excerpt": {
+      "detail": "Conflicting farm/plot scopes supplied across components (climate_context: farm='farm-b' plot='plot-2', irrigation: farm='farm-a' plot='plot-1')"
+    }
+  },
+  "m1d_trusted_config_beats_request_coords": {
+    "request": "POST /api/v1/workflow/evaluate (fixture + trusted_farm, request coords conflict)",
+    "status_code": 200,
+    "response_excerpt": {
+      "provider_status": "location_conflict",
+      "screen_status": "insufficient_data",
+      "usable_for_scoring": false
+    }
+  }
+}
