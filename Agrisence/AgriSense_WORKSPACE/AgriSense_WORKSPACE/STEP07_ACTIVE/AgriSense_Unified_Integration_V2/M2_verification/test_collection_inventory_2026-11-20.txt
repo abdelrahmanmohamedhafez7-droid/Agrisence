@@ -158,6 +158,40 @@ tests/test_m2_b2_b4.py::test_future_planting_date_drives_season_check
 tests/test_m2_b2_b4.py::test_season_region_provenance_is_exposed
 tests/test_m2_b2_b4.py::test_open_field_humidity_is_informational_only_never_a_decision_modifier
 tests/test_m2_b2_b4.py::test_greenhouse_all_outdoor_weather_is_informational_only
+tests/test_m2_final_corrections.py::test_profile_soil_moisture_methods_are_method_honest
+tests/test_m2_final_corrections.py::test_tensiometer_against_vwc_profile_refuses_honestly
+tests/test_m2_final_corrections.py::test_capacitance_calibrated_is_verified_comparable
+tests/test_m2_final_corrections.py::test_capacitance_generic_is_screening_only_never_verified
+tests/test_m2_final_corrections.py::test_gravimetric_with_full_evidence_is_verified_with_conversion_record
+tests/test_m2_final_corrections.py::test_gravimetric_without_evidence_is_refused
+tests/test_m2_final_corrections.py::test_structural_context_validates_known_fields
+tests/test_m2_final_corrections.py::test_structural_context_rejects_unknown_fields
+tests/test_m2_final_corrections.py::test_structural_context_rejects_string_boolean
+tests/test_m2_final_corrections.py::test_structural_context_rejects_unknown_field_for_open_field_service
+tests/test_m2_final_corrections.py::test_structural_context_block_is_honest_advisory
+tests/test_m2_final_corrections.py::test_greenhouse_service_returns_structural_context_as_advisory
+tests/test_m2_final_corrections.py::test_season_context_uses_configured_farm_locations_file
+tests/test_m2_final_corrections.py::test_season_context_unreadable_config_is_honest_unverified
+tests/test_m2_final_corrections.py::test_caller_side_exposure_block_record_is_honest
+tests/test_m2_final_corrections.py::test_caller_side_exposure_block_derived_when_fresh
+tests/test_m2_final_corrections.py::test_ineligible_weather_hourly_forecast_is_never_contextual_modifier
+tests/test_m2_weather_units.py::test_generic_wind_key_without_unit_fails_closed_not_defaulted_to_ms
+tests/test_m2_weather_units.py::test_generic_wind_key_with_unsupported_declared_unit_fails_closed
+tests/test_m2_weather_units.py::test_named_ms_key_uses_documented_ms_convention_not_generic_default
+tests/test_m2_weather_units.py::test_generic_wind_key_with_explicit_declared_unit_is_respected
+tests/test_m2_weather_units.py::test_precip_declared_incompatible_unit_is_never_treated_as_mm
+tests/test_m2_weather_units.py::test_rh_declared_incompatible_unit_is_rejected_consistently
+tests/test_m2_weather_units.py::test_valid_declared_units_are_accepted_in_forecast_entries
+tests/test_m2_weather_units.py::test_optional_weather_fields_omits_incompatible_declared_units
+tests/test_m2_weather_units.py::test_blank_and_non_string_declared_units_fail_closed
+tests/test_m2_weather_units.py::test_current_reading_subfield_validation_rejects_incompatible_units
+tests/test_m2_weather_units.py::test_current_reading_subfields_accept_valid_units
+tests/test_m2_weather_units.py::test_engine_invalid_units_cannot_change_final_index_status_ranking_recommendations
+tests/test_m2_weather_units.py::test_engine_valid_forecast_is_used_and_recorded
+tests/test_m2_weather_units.py::test_engine_all_forecast_entries_rejected_labels_forecast_excluded
+tests/test_m2_weather_units.py::test_engine_provisional_legacy_payload_never_yields_scoreable_forecast
+tests/test_m2_weather_units.py::test_api_invalid_units_cannot_change_outcomes
+tests/test_m2_weather_units.py::test_api_valid_forecast_is_presented_as_advisory_context
 tests/test_model_adapter_registry.py::test_model_adapter_registry_supports_new_backend_type
 tests/test_model_adapter_registry.py::test_model_adapter_registry_rejects_duplicate_without_override
 tests/test_model_adapter_registry.py::test_model_adapter_registry_rejects_unknown_type
@@ -677,4 +711,10 @@ tests_disease/test_validation_tools.py::test_evaluator_detects_sha_change
 tests_disease/test_validation_tools.py::test_empty_evaluation_rejected
 tests_disease/test_validation_tools.py::test_wilson_no_samples
 
-678 tests collected in 0.81s
+=============================== warnings summary ===============================
+../../../../../../venv-agrisence/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /home/user/venv-agrisence/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+712 tests collected in 0.87s

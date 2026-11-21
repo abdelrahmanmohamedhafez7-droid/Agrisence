@@ -1,7 +1,7 @@
 # M2 Remediation Evidence — Rule 2 B1–B7
 
 **Date:** 2026-11-20 | **Branch:** `arena/38ada4cb-agrisence` | **Target:** PR #1
-**Verified against:** code-commit `275eb5e` (“M2 P0/P1 band corrections + engine/service hardening”; 678 tests passing from the committed source, raw log in `M2_verification/`)
+**Verified against:** code-commit `ff174f9` (“M2 residual weather-unit/provenance edge cases: fail-closed units + per-field eligibility”; 712 tests passing from the committed source, raw log in `M2_verification/`)
 **Status:** Remediation applied to the M2 line — not a new feature branch; advisory-only throughout.
 
 This file documents the **honest gaps remaining** in the M2 remediation of the
@@ -162,15 +162,29 @@ planting clearance is authorized; no actuation is executed.
 - Refreshed test report below; PR #1 body re-written with the honest gaps.
 - **Explicit limitations remaining** (bounded, no compensating claims):
 
-  1. **18-crop × environment matrix — RUN** (`M2_verification/coverage_matrix.json`).
-     All 18 crops across each supported environment at current bands
-     (nominal fresh evidence; see §Final test state). Eggplant and date_palm
-     (open-field) and eggplant (greenhouse) show `needs_adjustment` because the
-     nominal soil temperature (19°C) sits below their declared soil_temperature
-     band (eggplant 24–32°C; date_palm 20–35°C) — not a coverage or
-     availability defect. Greenhouse obs coverage: 100% for the 9
+  1. **18-crop × environment matrix — RUN** (`M2_verification/coverage_matrix.json`,
+     regenerated at `ff174f9`). All 18 crops across each supported environment
+     at current bands (nominal fresh evidence; see §Final test state). Eggplant
+     and date_palm (open-field) and eggplant (greenhouse) show `needs_adjustment`
+     because the nominal soil temperature (19°C) sits below their declared
+     soil_temperature band (eggplant 24–32°C; date_palm 20–35°C) — not a coverage
+     or availability defect. Greenhouse obs coverage: 100% for the 9
      greenhouse-supported crops; 9 open-field-only crops report
      `unsupported_environment` honestly (excluded, never silently escaped).
+     Additionally, the **common-farm recommendation evidence**
+     (`M2_verification/common_farm_evidence.json`, produced by
+     `M2_verification/_common_farm_runner.py` at `ff174f9`) exercises the real
+     `/api/v1/workflow/evaluate` journey with one common honest input set across
+     every crop: open-field top-5 = cucumber, faba_bean, grapes, onion, pepper
+     (all 100.0); greenhouse top-5 = cucumber, pepper, tomato (100.0), eggplant
+     (98.8, needs_adjustment), strawberry (91.2, needs_adjustment); wheat/maize
+     excluded as `crop_disabled`. Seven counterfactuals — five informational-only
+     (external RH, incompatible-unit precip, unitless generic wind, independent
+     NPK, greenhouse structural context) all verified **unchanged**; two
+     decision-input (soil moisture out of band, greenhouse RH out of band) all
+     verified **CHANGED** — pass the hard acceptance check (SystemExit on
+     failure). Excludes the same 9 greenhouse-unsupported crops
+     (`unsupported_environment`) honestly.
   2. **Live HTTP provider** — untested. Credentialed live-weather endpoints
      are not exercised in this sandbox. The `http` provider path is exercised
      only with a controlled failure (returns honest failure, never a
@@ -217,31 +231,32 @@ planting clearance is authorized; no actuation is executed.
   `tests/test_regression_v123_fixes.py`,
   `tests/test_unified_workflow_phase3.py`,
   `tests/test_unified_workflow_v2.py`.
-- Current working-tree edits additionally touch (on top of the above):
-  `rules/rule2_comprehensive.py`, `services/weather_provider.py`,
-  `tests/test_b6_reference_registry.py`, `tests/test_m2_b2_b4.py`,
-  `tests/test_p2_profile_data_and_engine.py`, `tests/test_six_journey_contracts.py`,
-  and `M2_REMEDIATION_EVIDENCE.md` — none of these appear in SHA256SUMS failures
-  because they were never fingerprint-tracked or were already tracked as
-  intentional changes (e.g. `config/profiles_dynamic_draft.json`,
-  `services/preplanting_service.py`, `api/unified_workflow.py`).
+- The committed head `ff174f9` additionally edits `rules/rule2_comprehensive.py`,
+  `services/weather_provider.py`, `services/preplanting_service.py`,
+  `tests/test_m2_weather_units.py` (new), and `M2_verification/` (new runner +
+  refreshed evidence) — none of these are fingerprint-tracked by SHA256SUMS
+  (verified by grep), so they add zero integrity failures. `services/preplanting_service.py`
+  remains in the intentional-change failure list above (it is fingerprint-tracked
+  and modified by this branch).
 
 `verify_source_integrity.py` cannot run here: its `SOURCE_INTEGRITY.json`
 manifest is absent at this base (it was never committed on this branch).
 SHA256SUMS remains the only verifiable fingerprint manifest in-tree; the 26
 failures above are upstream/intentional-change accounting, not suspected tampering.
 
-## Final test state (refreshed at HEAD, 2026-11-20; 678 tests)
+## Final test state (refreshed at HEAD `ff174f9`, 2026-11-20; 712 tests)
 
-- `/home/user/Agrisence/.venv/bin/python -m pytest tests tests_disease` →
-  **678 passed** (12.67s; 678 collected; raw log
+- `/home/user/venv-agrisence/bin/python -m pytest tests tests_disease -q` →
+  **712 passed** (14.14s; 712 collected; raw log
   `M2_verification/full_test_output_2026-11-20.txt`). Collection inventory in
-  `M2_verification/test_collection_inventory_2026-11-20.txt` (61 files — 55
-  in `tests/` + 6 in `tests_disease/`; 678 collected).
-  Environment/dependency block in
-  `M2_verification/environment_and_versions_2026-11-20.txt`
-  (Python 3.11.2, pytest 9.2.0, fastapi 0.165.0, pydantic 2.14.4, numpy 2.4.6,
-  pandas 3.1.1, scipy 1.17.1, httpx2 2.16.2).
+  `M2_verification/test_collection_inventory_2026-11-20.txt` (63 files — 57
+  in `tests/` + 6 in `tests_disease/`; 712 collected).
+  Environment/dependency block (Python 3.11.2, pytest 9.2.0, fastapi 0.165.0,
+  pydantic 2.14.4, numpy 2.4.6, pandas 3.1.1, scipy 1.17.1, httpx 0.28.1,
+  torch 2.15.0, lightgbm 4.7.0, xgboost 3.2.0, catboost 1.2.10) in
+  `M2_verification/environment_and_versions_2026-11-20.txt`.
+- M2 residual-weather-unit tests: `tests/test_m2_weather_units.py` (17 tests;
+  fail-closed units, per-field eligibility, API-level counterfactuals).
 - M2-B6 tests: `tests/test_b6_reference_registry.py` (14 tests; includes the
   profile-vs-registry pH consistency guard added in P1-A).
 - M2-B2/B4 tests: `tests/test_m2_b2_b4.py` (7 tests).
@@ -310,12 +325,14 @@ An accepted-but-unverifiable method: `insufficient_data`
   bands are never presented as biological yield-loss thresholds; they gate an
   advisory screen only.
 - Full 18-crop matrix (open_field + greenhouse) at corrected bands is saved at
-  `M2_verification/coverage_matrix.json`; the 4 honest counterfactuals at
-  `M2_verification/counterfactuals.json`; both are generable via
-  `M2_verification/_matrix_runner.py` (needs `PYTHONPATH=.`).
+  `M2_verification/coverage_matrix.json` (regenerated at `ff174f9`); the 4
+  honest counterfactuals at `M2_verification/counterfactuals.json` (regenerated
+  at `ff174f9`); both are generable via
+  `M2_verification/_matrix_runner.py` and
+  `M2_verification/_counterfactuals_runner.py` (needs `PYTHONPATH=.`).
 
-**P1-B — This evidence refresh**, pinned to HEAD e24b4e9 plus the working-tree
-deltas above.
+**P1-B — This evidence refresh**, pinned to HEAD `ff174f9` (M2 residual
+weather-unit/provenance edge cases + per-field eligibility), fully committed.
 
 **Advisory-wording wart (fixed).** The season/region planting-date advisory
 previously said "Future planting date" for every declared planting date; it is

@@ -3,7 +3,7 @@
     "case": "open_field_no_weather",
     "crop": "lettuce",
     "status": "partial_assessment",
-    "final_index": 80.0,
+    "final_index": 77.3,
     "coverage_pct": 80.0,
     "weather_scored": false,
     "missing": [
@@ -19,8 +19,8 @@
         "basis": "threshold_within_limit"
       },
       "soil_moisture": {
-        "status": "suitable_per_available",
-        "basis": "within_range"
+        "status": "needs_adjustment",
+        "basis": "piecewise_linear_declared_band"
       },
       "soil_temperature": {
         "status": "suitable_per_available",
@@ -36,7 +36,7 @@
     "case": "open_field_no_ph",
     "crop": "lettuce",
     "status": "partial_assessment",
-    "final_index": 70.0,
+    "final_index": 67.0,
     "coverage_pct": 80.0,
     "missing": [
       "ph"
@@ -52,15 +52,15 @@
         "basis": "threshold_within_limit"
       },
       "soil_moisture": {
-        "status": "suitable_per_available",
-        "basis": "within_range"
+        "status": "needs_adjustment",
+        "basis": "piecewise_linear_declared_band"
       },
       "soil_temperature": {
         "status": "suitable_per_available",
         "basis": "within_range"
       },
       "weather_temperature": {
-        "status": "suitable_per_available",
+        "status": "needs_adjustment",
         "basis": "piecewise_linear_declared_band"
       }
     }
@@ -116,7 +116,7 @@
   {
     "case": "garlic_greenhouse_unsupported",
     "crop": "garlic",
-    "status": "insufficient_data",
+    "status": "unsupported_environment",
     "eligible": null,
     "ranked_crops": [],
     "excluded": [

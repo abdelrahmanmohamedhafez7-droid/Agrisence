@@ -1,0 +1,62 @@
+{
+  "artifact": "M2 source-integrity reconciliation",
+  "generated_at": "2026-11-21T16:49:14.892736+00:00",
+  "tested_implementation_sha": "ff174f9f2d01aac48715b1a3e6e21d3796e420e5",
+  "sha256sums_check": {
+    "total_entries": 257,
+    "failing_entries": 26,
+    "base_commit_inherited_failures": [
+      "data_collection/api_manager.py",
+      "docs_disease/RULE5_EVIDENCE_MATRIX_V1_4.csv",
+      "models/tomato/v1/class_names.json",
+      "models/tomato/v1/original_streamlit_app.py",
+      "rules/common.py",
+      "rules/rule4_dynamic.py",
+      "tests/test_api_controller_routing.py",
+      "tests/test_common.py"
+    ],
+    "intentional_branch_change_failures": [
+      "api/app.py",
+      "api/unified_workflow.py",
+      "config/core_component_registry.json",
+      "config/outdoor_weather_screening.json",
+      "config/profiles_dynamic_draft.json",
+      "config/workflow_graph.json",
+      "rules/profile_validator.py",
+      "services/outdoor_weather_screening.py",
+      "services/persistence.py",
+      "services/preplanting_service.py",
+      "services/workflow_graph.py",
+      "tests/test_api_persistence.py",
+      "tests/test_core_lifecycle_unified.py",
+      "tests/test_dynamic_profile_reload.py",
+      "tests/test_outdoor_weather_screening_unified.py",
+      "tests/test_regression_v123_fixes.py",
+      "tests/test_unified_workflow_phase3.py",
+      "tests/test_unified_workflow_v2.py"
+    ],
+    "unaccounted_failures": [],
+    "note": "SHA256SUMS.txt remains the only fingerprint manifest in-tree. verify_source_integrity.py cannot run: its SOURCE_INTEGRITY.json manifest is absent at this base. 8 failures are inherited from the branch base commit d80f903 (pre-existing, not introduced by this branch); 18 are intentional reviewed modifications on this branch. All other entries pass."
+  },
+  "registry_integrity": {
+    "registry_source": "config/profiles_dynamic_draft.json reference_registry",
+    "total_entries": 31,
+    "verified_true_entries": [],
+    "entries_missing_required_fields": [],
+    "used_reference_ids_total": 27,
+    "used_reference_ids_missing_from_registry": [],
+    "unused_registry_entries": [
+      "cereal.archived.maize",
+      "cereal.archived.wheat",
+      "onion.open_field.temp.aces",
+      "tomato.open_field.temp.ontario"
+    ],
+    "unverified_posture": "all 31 entries are verified=False; no crop is agronomically verified"
+  },
+  "new_in_ff174f9_not_fingerprint_tracked": [
+    "rules/rule2_comprehensive.py",
+    "services/weather_provider.py",
+    "tests/test_m2_weather_units.py",
+    "M2_verification/_common_farm_runner.py"
+  ]
+}
