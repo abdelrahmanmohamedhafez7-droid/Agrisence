@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-11-21T17:12:07.612991+00:00",
+  "generated_at": "2026-11-21T18:13:35.259251+00:00",
   "source": "/api/v1/workflow/evaluate recommend_crop journey (Unified API, TestClient) \u2014 full run",
   "common_inputs": {
     "open_field": {
       "soil": {
-        "timestamp": "2026-11-21T17:12:02.612991+00:00",
+        "timestamp": "2026-11-21T18:13:30.259251+00:00",
         "measurements": {
           "ph": 6.2,
           "ec": 1800,
@@ -19,23 +19,23 @@
         "unit_source": "explicit_key_celsius",
         "source": "request_payload",
         "provider": "request_payload",
-        "fetched_at": "2026-11-21T17:12:02.612991+00:00",
+        "fetched_at": "2026-11-21T18:13:30.259251+00:00",
         "provenance": {
           "source": "request_payload",
           "provider": "request_payload",
-          "fetched_at": "2026-11-21T17:12:02.612991+00:00"
+          "fetched_at": "2026-11-21T18:13:30.259251+00:00"
         },
         "wind_speed_kmh": 12.0
       },
       "weather_hourly_entries": [
         {
-          "time": "2026-11-21T18:12:07.612991+00:00",
+          "time": "2026-11-21T19:13:35.259251+00:00",
           "temperature_2m": 24.0,
           "precipitation_mm": 0.5,
           "wind_speed_kmh": 10.0
         },
         {
-          "time": "2026-11-21T22:12:07.612991+00:00",
+          "time": "2026-11-21T23:13:35.259251+00:00",
           "temperature_2m": 26.0,
           "precipitation_mm": 1.5,
           "wind_speed_kmh": 12.0
@@ -56,7 +56,7 @@
     },
     "greenhouse": {
       "soil": {
-        "timestamp": "2026-11-21T17:12:02.612991+00:00",
+        "timestamp": "2026-11-21T18:13:30.259251+00:00",
         "measurements": {
           "ph": 6.2,
           "ec": 1800,
@@ -71,11 +71,11 @@
         "unit_source": "explicit_key_celsius",
         "source": "request_payload",
         "provider": "request_payload",
-        "fetched_at": "2026-11-21T17:12:02.612991+00:00",
+        "fetched_at": "2026-11-21T18:13:30.259251+00:00",
         "provenance": {
           "source": "request_payload",
           "provider": "request_payload",
-          "fetched_at": "2026-11-21T17:12:02.612991+00:00"
+          "fetched_at": "2026-11-21T18:13:30.259251+00:00"
         },
         "wind_speed_kmh": 12.0
       },
@@ -659,8 +659,8 @@
             "deduplicated": 0,
             "dropped": 0,
             "horizon_hours": 24,
-            "first_valid_time": "2026-11-21T18:12:07.612991+00:00",
-            "last_valid_time": "2026-11-21T22:12:07.612991+00:00",
+            "first_valid_time": "2026-11-21T19:13:35.259251+00:00",
+            "last_valid_time": "2026-11-21T23:13:35.259251+00:00",
             "dropped_by_reason": {}
           }
         },
@@ -744,7 +744,7 @@
       "relative_humidity_pct": {
         "presence": "absent",
         "applicability": "not_applicable",
-        "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider."
+        "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider."
       },
       "precipitation_mm": {
         "presence": "absent",
@@ -769,7 +769,7 @@
       "weather_exposure": {
         "presence": "present",
         "applicability": "contextual_modifier",
-        "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal"
+        "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion)."
       },
       "weather": {
         "presence": "present",
@@ -843,7 +843,7 @@
           "weather_exposure": {
             "presence": "present",
             "applicability": "contextual_modifier",
-            "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal",
+            "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
             "engine_eligible": null,
             "engine_reason": null
           },
@@ -878,7 +878,7 @@
           "relative_humidity_pct": {
             "presence": "absent",
             "applicability": "not_applicable",
-            "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider.",
+            "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
             "engine_eligible": false,
             "engine_reason": "humidity_out_of_range_or_unit_unsupported"
           }
@@ -903,7 +903,7 @@
         "weather_exposure": {
           "presence": "present",
           "applicability": "contextual_modifier",
-          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
           "engine_eligible": null,
           "engine_reason": null
         },
@@ -938,7 +938,7 @@
         "relative_humidity_pct": {
           "presence": "absent",
           "applicability": "not_applicable",
-          "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider.",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
           "engine_eligible": false,
           "engine_reason": "humidity_out_of_range_or_unit_unsupported"
         }
@@ -1596,8 +1596,8 @@
       "weather_provenance": {
         "source": "request_payload",
         "provider": "request_payload",
-        "fetched_at": "2026-11-21T17:12:02.612991+00:00",
-        "freshness_seconds": 5.045002,
+        "fetched_at": "2026-11-21T18:13:30.259251+00:00",
+        "freshness_seconds": 5.02124,
         "units": "\u00b0C",
         "unit_verified": true,
         "unit_source": "explicit_key_celsius"
@@ -2307,8 +2307,8 @@
             "deduplicated": 0,
             "dropped": 0,
             "horizon_hours": 24,
-            "first_valid_time": "2026-11-21T18:12:07.612991+00:00",
-            "last_valid_time": "2026-11-21T22:12:07.612991+00:00",
+            "first_valid_time": "2026-11-21T19:13:35.259251+00:00",
+            "last_valid_time": "2026-11-21T23:13:35.259251+00:00",
             "dropped_by_reason": {}
           }
         },
@@ -2387,7 +2387,7 @@
       "relative_humidity_pct": {
         "presence": "absent",
         "applicability": "not_applicable",
-        "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider."
+        "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider."
       },
       "precipitation_mm": {
         "presence": "absent",
@@ -2521,7 +2521,7 @@
           "relative_humidity_pct": {
             "presence": "absent",
             "applicability": "not_applicable",
-            "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider.",
+            "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
             "engine_eligible": false,
             "engine_reason": "humidity_out_of_range_or_unit_unsupported"
           }
@@ -2581,7 +2581,7 @@
         "relative_humidity_pct": {
           "presence": "absent",
           "applicability": "not_applicable",
-          "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider.",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
           "engine_eligible": false,
           "engine_reason": "humidity_out_of_range_or_unit_unsupported"
         }
@@ -2631,12 +2631,13 @@
       ]
     },
     "greenhouse_heat_context": {
-      "policy": "Outdoor heat context is ADVISORY-ONLY risk context built from the outdoor reading and the caller-declared capability. It is never a suitability score, never a cooling-performance claim, and never an actuation trigger. Indoor readings remain authoritative.",
+      "policy": "Outdoor heat context is ADVISORY-ONLY risk context built from the outdoor reading and the caller-declared capability. It is an engineering screening heuristic, never a verified critical threshold and never a crop-suitability claim \u2014 never a cooling-performance claim, never a planting clearance, and never an assertion of indoor heat stress or equipment inadequacy from the outdoor reading alone. Indoor sensor evidence remains authoritative.",
       "status": "nominal",
       "flags": {
         "outdoor_heat": "none"
       },
       "advisory_only": true,
+      "thresholds_kind": "engineering_screening_heuristic",
       "outdoor_temperature_c": 24.0,
       "indoor_observation_present": true,
       "capability_declared_fields": [
@@ -2653,9 +2654,10 @@
         "nominal_max_c": 30.0,
         "critical_c": 32.0
       },
+      "thresholds_basis": "engineering_screening_heuristic (withdrawn-standard reference, ~30\u201332 \u00b0C general greenhouse management band)",
       "indoor_authoritative": true,
       "notes": [
-        "Outdoor air temperature 24.0 \u00b0C (documented screening proxy, ASAE EP406.4 general rule 30\u201332 \u00b0C ceiling; ~90 \u00b0F warning point for common crops).",
+        "Outdoor air temperature 24.0 \u00b0C (engineering screening heuristic; the ~30\u201332 \u00b0C ceiling is a withdrawn-standard reference, NOT a verified critical outside-air threshold).",
         "Outdoor heat is within the documented nominal band; indoor thermal comfort is still verified by indoor sensor readings, which remain authoritative.",
         "Caller-declared capability (NOT equipment-verified): heat_load_kw=12.5, ventilation_type='ridge_vent', wind_shield_installed=True. No equipment performance is assumed or verified here.",
         "Indoor greenhouse observations were received; they remain authoritative for suitability."
@@ -2943,6 +2945,7 @@
   "counterfactuals": [
     {
       "id": "external_rh_below_threshold_added",
+      "expected_outcome": "unchanged",
       "environment": "open_field",
       "changed": "weather.relative_humidity_pct  -> 60% (below every exposure-screen proxy)",
       "expected_effect": "none (RH below the moderate proxy is advisory-only; outcomes must not move)",
@@ -2952,7 +2955,7 @@
         "weather_exposure": {
           "presence": "present",
           "applicability": "contextual_modifier",
-          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
           "engine_eligible": null,
           "engine_reason": null
         },
@@ -2986,8 +2989,8 @@
         },
         "relative_humidity_pct": {
           "presence": "present",
-          "applicability": "contextual_modifier",
-          "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. (advisory exposure input; not a profile criterion).",
+          "applicability": "informational_only",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. (validated risk-context input; the humidity flag is visible in the exposure block; duration/leaf-wetness evidence is not available in this prototype).",
           "engine_eligible": true,
           "engine_reason": null
         }
@@ -2995,16 +2998,19 @@
     },
     {
       "id": "external_rh_out_of_band",
+      "expected_outcome": "unchanged",
       "environment": "open_field",
       "changed": "weather.relative_humidity_pct  -> 90% (above the moderate/critical proxies)",
-      "expected_effect": "changed (relative humidity is a decision-participating input for open-field: the exposure screen records critical humidity, final index capped at 50 and the advisory status set)",
-      "observed_effect": "CHANGED",
-      "recommendation_count": 1,
+      "expected_effect": "unchanged (RH is advisory risk context only; final_index/status/ranking/recommendations must not move; the humidity flag stays visible)",
+      "observed_effect": "unchanged",
+      "humidity_flag_visible": "critical",
+      "humidity_advisory_visible": false,
+      "recommendation_count": 5,
       "per_field": {
         "weather_exposure": {
           "presence": "present",
           "applicability": "contextual_modifier",
-          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): humidity=critical",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): humidity=critical \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
           "engine_eligible": null,
           "engine_reason": null
         },
@@ -3038,17 +3044,18 @@
         },
         "relative_humidity_pct": {
           "presence": "present",
-          "applicability": "contextual_modifier",
-          "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. (advisory exposure input; not a profile criterion).",
+          "applicability": "informational_only",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. (validated risk-context input; the humidity flag is visible in the exposure block; duration/leaf-wetness evidence is not available in this prototype).",
           "engine_eligible": true,
           "engine_reason": null
         }
       },
-      "final_index_top": 50.0,
-      "status_top": "weather_exposure_risk_advisory"
+      "final_index_top": 100.0,
+      "status_top": "suitable_per_available"
     },
     {
       "id": "incompatible_precip_unit_dropped",
+      "expected_outcome": "unchanged",
       "environment": "open_field",
       "changed": "weather.precipitation_mm=4.0 + precipitation_unit='inch' (incompatible declared unit)",
       "expected_effect": "none (incompatible declared unit fails closed; field never relabeled mm)",
@@ -3057,7 +3064,7 @@
         "weather_exposure": {
           "presence": "present",
           "applicability": "contextual_modifier",
-          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
           "engine_eligible": null,
           "engine_reason": null
         },
@@ -3092,7 +3099,7 @@
         "relative_humidity_pct": {
           "presence": "absent",
           "applicability": "not_applicable",
-          "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider.",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
           "engine_eligible": false,
           "engine_reason": "humidity_out_of_range_or_unit_unsupported"
         }
@@ -3100,6 +3107,7 @@
     },
     {
       "id": "generic_wind_unitless_or_unsupported_dropped",
+      "expected_outcome": "unchanged",
       "environment": "open_field",
       "changed": "weather.wind_speed=5.0 + wind_unit='knots' (ambiguous generic key)",
       "expected_effect": "none (ambiguous generic keys fail closed; never defaulted to m/s)",
@@ -3108,7 +3116,7 @@
         "weather_exposure": {
           "presence": "present",
           "applicability": "contextual_modifier",
-          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field exposure feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal",
+          "reason": "Derived frost/heat/wind/rain/humidity exposure screen (advisory; open-field frost/heat/wind/rain feeds the 50.0 cap and weather_exposure_risk_advisory): all proxies nominal \u2014 humidity is recorded as advisory risk context only (never a cap or criterion).",
           "engine_eligible": null,
           "engine_reason": null
         },
@@ -3143,7 +3151,7 @@
         "relative_humidity_pct": {
           "presence": "absent",
           "applicability": "not_applicable",
-          "reason": "Relative humidity drives the open-field exposure screen (humidity flag); it does not drive any crop-specific profile criterion. Weather field not received/supported by provider.",
+          "reason": "Relative humidity is advisory risk context only (humidity flag in the exposure screen); it is NEVER a numerical suitability criterion, never a final-index cap or recommendation-status change, and never a crop-specific profile criterion. Weather field not received/supported by provider.",
           "engine_eligible": false,
           "engine_reason": "humidity_out_of_range_or_unit_unsupported"
         }
@@ -3151,6 +3159,7 @@
     },
     {
       "id": "independent_npk_added",
+      "expected_outcome": "unchanged",
       "environment": "open_field",
       "changed": "soil measurements nitrogen/phosphorus/potassium + npk_mode='lab_tested' (independent)",
       "expected_effect": "none (independent NPK has no profile-declared criterion; informational-only)",
@@ -3176,6 +3185,7 @@
     },
     {
       "id": "soil_moisture_out_of_band",
+      "expected_outcome": "changed",
       "environment": "open_field",
       "changed": "soil.measurements.soil_moisture 38 -> 48 (%VWC); exceeds every top-ranked crop band (30-45)",
       "expected_effect": "changed (soil moisture is a decision input; status/final_index and the top-five recommendations must move)",
@@ -3183,6 +3193,7 @@
     },
     {
       "id": "structural_context_removed_greenhouse",
+      "expected_outcome": "unchanged",
       "environment": "greenhouse",
       "changed": "greenhouse_capability removed entirely (baseline carries it)",
       "expected_effect": "none (structural context is advisory-only; never an equipment assumption or indoor proxy)",
@@ -3191,6 +3202,7 @@
     },
     {
       "id": "greenhouse_outdoor_heat_out_of_band",
+      "expected_outcome": "changed",
       "environment": "greenhouse",
       "changed": "outdoor.air_temperature_c 24 -> 38 \u00b0C (above the documented 30\u201332 \u00b0C ceiling), capability unchanged (ridge_vent, no cooling capacity declared)",
       "expected_effect": "changed (advisory exposure status + greenhouse heat-context block shift; suitability/recommendations intentionally unchanged)",
@@ -3205,18 +3217,19 @@
     },
     {
       "id": "greenhouse_rh_out_of_band",
+      "expected_outcome": "changed",
       "environment": "greenhouse",
       "changed": "greenhouse_observations.air_humidity 70 -> 95% (outside every vegetative/day band 60-80%)",
       "expected_effect": "changed (indoor air humidity is a scored criterion in greenhouse profiles)",
       "observed_effect": "CHANGED"
     }
   ],
-  "counterfactual_gaps_note": "informational-only inputs (RH below threshold, incompatible-unit precip, generic wind without unit, independent NPK, greenhouse structural context removed) must show observed_effect='unchanged'; decision inputs (soil moisture band, indoor RH band, open-field external RH out-of-band, greenhouse outdoor heat out-of-band) must show observed_effect='CHANGED'.",
+  "counterfactual_gaps_note": "informational-only/advisory inputs (RH below threshold, external RH out-of-band [advisory flag visible only; outcomes unchanged], incompatible-unit precip, generic wind without unit, independent NPK, greenhouse structural context removed) must show observed_effect='unchanged'; decision inputs (soil moisture band, indoor RH band, greenhouse outdoor heat out-of-band) must show observed_effect='CHANGED'.",
   "unsupported_and_informational_only": {
     "external_relative_humidity_pct": {
-      "status": "contextual_modifier (open-field exposure screen); informational-only (greenhouse)",
+      "status": "advisory risk context only (visible humidity flag); never a decision input; informational-only (greenhouse)",
       "implemented": true,
-      "reason": "Open-field external RH feeds the outdoor exposure screen (humidity flag: >=70% moderate, >=85% critical per ASAE-adjacent crop-agnostic thresholds; not a profile criterion). In greenhouse it is advisory-only outdoor context; the indoor RH criterion is scored from greenhouse_observations (stage x period profile bands), never from outdoor RH."
+      "reason": "Open-field external RH feeds the outdoor exposure screen's humidity flag (>=70% moderate, >=85% critical \u2014 crop-agnostic engineering screening proxies informed by UKY PPFS-GH-1 / UMN tomato-leaf-mold and tree/shrub leaf-spot guidance; NOT a crop/stage-specific criterion, not a disease/infection probability, never a final-index cap). In greenhouse it is advisory-only outdoor context; the indoor RH criterion is scored from greenhouse_observations (stage x period profile bands), never from outdoor RH."
     },
     "independent_npk": {
       "status": "informational_only",
@@ -3231,7 +3244,7 @@
     "greenhouse_outdoor_heat_context": {
       "status": "advisory_informational_only (implemented; risk context only)",
       "implemented": true,
-      "reason": "Outdoor heat context block (documented crop-agnostic risk proxy: <30 \u00b0C nominal, 30-32 \u00b0C elevated, >=32 \u00b0C critical \u2014 ASAE EP406.4 + ~90 \u00b0F crop-warning literature; NOT an equipment performance claim) is recorded alongside the structural context. It never feeds suitability; indoor observations remain authoritative."
+      "reason": "Outdoor heat context block is an engineering screening heuristic (<30 \u00b0C nominal, 30-32 \u00b0C elevated, >=32 \u00b0C critical) built from the withdrawn ASAE EP406.4 greenhouse temperature-management reference; the reference is not a verified outdoor-air critical threshold. It never asserts indoor heat stress or equipment inadequacy and never feeds suitability; indoor observations remain authoritative."
     },
     "indoor_air_humidity_greenhouse": {
       "status": "scored (decision input)",
@@ -3261,7 +3274,7 @@
     "weather_exposure_block": {
       "status": "active contextual modifier (open_field), informational-only (greenhouse)",
       "implemented": true,
-      "reason": "Frost/heat/wind/rain/humidity advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Never an indoor substitute."
+      "reason": "Frost/heat/wind/rain advisory screen: caps the final index at 50 on critical exposure and sets the weather_exposure_risk_advisory status in open_field. Humidity is recorded as advisory risk context only (never a cap, never an indoor substitution)."
     },
     "outdoor_weather_risk_screen": {
       "status": "advisory (qualitative, uncalibrated)",
@@ -3284,9 +3297,6 @@
     "open_field_weather_temperature": [
       "scored criterion"
     ],
-    "open_field_weather_humidity": [
-      "exposure screen flag (humidity)"
-    ],
     "greenhouse_indoor_observations": [
       "air_temperature",
       "air_humidity",
@@ -3299,6 +3309,7 @@
   },
   "informational_only_inputs": [
     "independent NPK",
+    "open-field external RH (advisory risk context; never a decision input)",
     "greenhouse structural context (advisory-only)",
     "greenhouse outdoor-heat context (advisory-only risk context; not a suitability input)",
     "outdoor weather for greenhouse (advisory context)"

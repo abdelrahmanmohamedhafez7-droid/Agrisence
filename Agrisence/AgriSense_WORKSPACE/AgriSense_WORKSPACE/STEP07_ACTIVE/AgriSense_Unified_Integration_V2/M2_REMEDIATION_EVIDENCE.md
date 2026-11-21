@@ -1,7 +1,7 @@
 # M2 Remediation Evidence — Rule 2 B1–B7
 
 **Date:** 2026-11-20 | **Branch:** `arena/38ada4cb-agrisence` | **Target:** PR #1
-**Verified against (closeout):** implementation-commit `851eb25` (“M2 narrow closeout: Fix 1 wind-unit conflict + Fix 2 scientific decision coverage”; 733 tests passing, raw log in `M2_verification/`). Pre-closeout pin: `ff174f9` (712 tests).
+**Verified against (closeout):** implementation-commit `9e4ca4f` (“M2 final integrity: RH advisory-only (no universal 50.0 cap) + heat heuristic relabel”; 734 tests passing, raw log in `M2_verification/`). Pre-closeout pin: `851eb25` (733 tests). Runner tooling commit: `efa2d81` (evidence honesty fields; engine untouched).
 **Status:** Remediation applied to the M2 line — not a new feature branch; advisory-only throughout.
 
 This file documents the **honest gaps remaining** in the M2 remediation of the
@@ -163,7 +163,7 @@ planting clearance is authorized; no actuation is executed.
 - **Explicit limitations remaining** (bounded, no compensating claims):
 
   1. **18-crop × environment matrix — RUN** (`M2_verification/coverage_matrix.json`,
-     regenerated at `ff174f9`). All 18 crops across each supported environment
+     regenerated at `9e4ca4f`). All 18 crops across each supported environment
      at current bands (nominal fresh evidence; see §Final test state). Eggplant
      and date_palm (open-field) and eggplant (greenhouse) show `needs_adjustment`
      because the nominal soil temperature (19°C) sits below their declared
@@ -173,7 +173,7 @@ planting clearance is authorized; no actuation is executed.
      `unsupported_environment` honestly (excluded, never silently escaped).
      Additionally, the **common-farm recommendation evidence**
      (`M2_verification/common_farm_evidence.json`, produced by
-     `M2_verification/_common_farm_runner.py` at `ff174f9`) exercises the real
+     `M2_verification/_common_farm_runner.py` at `9e4ca4f`) exercises the real
      `/api/v1/workflow/evaluate` journey with one common honest input set across
      every crop: open-field top-5 = cucumber, faba_bean, grapes, onion, pepper
      (all 100.0); greenhouse top-5 = cucumber, pepper, tomato (100.0), eggplant
@@ -231,11 +231,13 @@ planting clearance is authorized; no actuation is executed.
   `tests/test_regression_v123_fixes.py`,
   `tests/test_unified_workflow_phase3.py`,
   `tests/test_unified_workflow_v2.py`.
-- The committed head `ff174f9` additionally edits `rules/rule2_comprehensive.py`,
-  `services/weather_provider.py`, `services/preplanting_service.py`,
-  `tests/test_m2_weather_units.py` (new), and `M2_verification/` (new runner +
-  refreshed evidence) — none of these are fingerprint-tracked by SHA256SUMS
-  (verified by grep), so they add zero integrity failures. `services/preplanting_service.py`
+- The committed final implementation head `9e4ca4f` additionally edits `rules/rule2_comprehensive.py`,
+  `services/greenhouse_structural_context.py`, `services/weather_provider.py`,
+  `services/preplanting_service.py`, `tests/test_m2_b2_b4.py`,
+  `tests/test_m2_scientific_decision_coverage.py`, `tests/test_m2_weather_units.py`,
+  and `M2_verification/` (runner + refreshed evidence) — none of these are
+  fingerprint-tracked by SHA256SUMS (verified by grep; runners and engine-changes are
+  not in-manifest), so they add zero integrity failures. `services/preplanting_service.py`
   remains in the intentional-change failure list above (it is fingerprint-tracked
   and modified by this branch).
 
@@ -244,22 +246,22 @@ manifest is absent at this base (it was never committed on this branch).
 SHA256SUMS remains the only verifiable fingerprint manifest in-tree; the 26
 failures above are upstream/intentional-change accounting, not suspected tampering.
 
-## Final test state (refreshed at HEAD `ff174f9`, 2026-11-20; 712 tests)
+## Final test state (refreshed at HEAD `9e4ca4f`, 2026-11-20; 734 tests)
 
 - `/home/user/venv-agrisence/bin/python -m pytest tests tests_disease -q` →
-  **712 passed** (14.14s; 712 collected; raw log
+  **734 passed** (~13.7s; 734 collected; raw log
   `M2_verification/full_test_output_2026-11-20.txt`). Collection inventory in
-  `M2_verification/test_collection_inventory_2026-11-20.txt` (63 files — 57
-  in `tests/` + 6 in `tests_disease/`; 712 collected).
+  `M2_verification/test_collection_inventory_2026-11-20.txt` (734 collected).
   Environment/dependency block (Python 3.11.2, pytest 9.2.0, fastapi 0.165.0,
   pydantic 2.14.4, numpy 2.4.6, pandas 3.1.1, scipy 1.17.1, httpx 0.28.1,
   torch 2.15.0, lightgbm 4.7.0, xgboost 3.2.0, catboost 1.2.10) in
-  `M2_verification/environment_and_versions_2026-11-20.txt`.
-- M2 residual-weather-unit tests: `tests/test_m2_weather_units.py` (17 tests;
+  `M2_verification/environment_and_versions_2026-11-20.txt` (pinned to `9e4ca4f`).
+- M2 residual-weather-unit tests: `tests/test_m2_weather_units.py` (25 tests;
   fail-closed units, per-field eligibility, API-level counterfactuals).
 - M2-B6 tests: `tests/test_b6_reference_registry.py` (14 tests; includes the
   profile-vs-registry pH consistency guard added in P1-A).
-- M2-B2/B4 tests: `tests/test_m2_b2_b4.py` (7 tests).
+- M2-B2/B4 tests: `tests/test_m2_b2_b4.py` (11 tests).
+- M2 scientific-decision-coverage tests: `tests/test_m2_scientific_decision_coverage.py` (14).
 - P2 engine tests: `tests/test_p2_profile_data_and_engine.py` (13 tests, including
   structured EC/method fixtures).
 - P1-1 provisional-weather tests: `tests/test_p1_1_provisional_weather.py` (15).
@@ -325,13 +327,13 @@ An accepted-but-unverifiable method: `insufficient_data`
   bands are never presented as biological yield-loss thresholds; they gate an
   advisory screen only.
 - Full 18-crop matrix (open_field + greenhouse) at corrected bands is saved at
-  `M2_verification/coverage_matrix.json` (regenerated at `ff174f9`); the 4
+  `M2_verification/coverage_matrix.json` (regenerated at `9e4ca4f`); the 4
   honest counterfactuals at `M2_verification/counterfactuals.json` (regenerated
-  at `ff174f9`); both are generable via
+  at `9e4ca4f`); both are generable via
   `M2_verification/_matrix_runner.py` and
   `M2_verification/_counterfactuals_runner.py` (needs `PYTHONPATH=.`).
 
-**P1-B — This evidence refresh**, pinned to HEAD `ff174f9` (M2 residual
+**P1-B — This evidence refresh**, pinned to HEAD `9e4ca4f` (M2 final integrity
 weather-unit/provenance edge cases + per-field eligibility), fully committed.
 
 **Advisory-wording wart (fixed).** The season/region planting-date advisory
@@ -341,7 +343,7 @@ a past date is never labelled "Future".
 
 ## M2 Narrow Closeout (Fix 1 wind-unit conflict + Fix 2 decision-coverage)
 
-**Status:** IMPLEMENTED and verified at implementation-commit `851eb25823439a7898d1de2e89f1a9b65c03bf72` — 733 tests passing from committed source (raw log: `M2_verification/full_test_output_2026-11-20.txt`). This section is the focused closeout delta on the two remaining acceptance gaps; all prior B1–B7/P0/P1 evidence stands.
+**Status:** IMPLEMENTED and verified at implementation-commit `851eb25823439a7898d1de2e89f1a9b65c03bf72` — 733 tests passing from committed source (raw log: `M2_verification/full_test_output_2026-11-20.txt`). This section is the focused closeout delta on the two remaining acceptance gaps; all prior B1–B7/P0/P1 evidence stands. (Superseded by the **M2 Final Scientific Integrity and Evidence Reconciliation** section below: RH universal cap removed; heat relabelled; evidence re-generated at `9e4ca4f`.)
 
 ### Fix 1 — wind-unit conflict (fail-closed)
 
@@ -358,12 +360,13 @@ a past date is never labelled "Future".
 
 ### Fix 2 — Scientific decision coverage for three informational-only groups
 
-**(1) External open-field relative humidity — implemented (contextual_modifier for open-field).**
-- Criterion (documented, crop-agnostic proxy, NOT crop-specific biology): >=70% moderate, >=85% critical. Anchored to Extension guidance (KKY/UKY/related outlooks: daytime RH 25–70% inhibits fungal disease; >=85% raises bacterial/oomycete disease risk; >90% severe).
+**(1) External open-field relative humidity — implemented as ADVISORY risk context only (never a decision input).**
+- Criterion (documented, crop-agnostic proxy, NOT crop-specific biology): >=70% moderate, >=85% critical. Anchored to published extension guidance (UKY PPFS-GH-1: disease-favoring environments include high RH ~90%+ / free moisture / warm temperature — a multi-factor scenario, not a single RH threshold; UMN tomato leaf mold: RH > 85% favors severe epidemics but disease can occur below 85%; UMN tree/shrub leaf spots: infection needs ~12–24 h of prolonged very-high humidity or free moisture).
 - Required method/unit/provenance: fresh outdoor %RH, unit-verified, provenance-identifiable reading, validated via the central trust contract.
-- Implementation: `weather_subfields_validated` sub-field (`relative_humidity_pct`) + `_weather_exposure_risk` humidity flag + `_classify_weather_fields` classify open-field RH as `contextual_modifier` (advisory exposure input; never a crop-specific profile criterion). Feeds the 50.0 final-index cap + `weather_exposure_risk_advisory` status.
+- Implementation: `weather_subfields_validated` sub-field (`relative_humidity_pct`) + `_weather_exposure_risk` humidity flag (advisory only — NEVER aggregated into the status computation, NEVER a 50.0 cap, NEVER a `weather_exposure_risk_advisory` status) + a humidity advisory note visible in `weather_exposure["humidity_advisory"]` + `key_reasons`. Classified `informational_only` in every environment (visible to the caller, never a numerical suitability criterion).
+- No fabricated leaf-wetness duration, disease presence, infection probability, or crop/stage-specific thresholds; duration/leaf-wetness evidence is not available in this prototype.
 - Greenhouse: outdoor RH remains informational-only (never an indoor substitute; indoor RH is the scored stage x period profile criterion).
-- Counterfactuals: `external_rh_below_threshold_added` (60%) — outcome unchanged; `external_rh_out_of_band` (90%) — CHANGED (humidity critical; index capped at 50.0; advisory status `weather_exposure_risk_advisory`).
+- Counterfactuals: `external_rh_below_threshold_added` (60%) — outcome unchanged; `external_rh_out_of_band` (90%) — outcome unchanged (humidity flag becomes critical, visible only; final_index/status/ranking/recommendations do not move).
 
 **(2) Independently measured N/P/K — LEFT informational-only (not implemented).**
 - Criterion: none exists — no profile-declared nutrient-sufficiency band, no soil-test-method contract (Mehlich-3/Bray-1/Olsen) in this prototype. Published extension literature (OSU, Nebraska EC155, Michigan, Cornell/Ohio, Oklahoma State) shows N/P/K sufficiency is crop/stage/method-specific and is used for fertilizer recommendation, not crop-suitability screening.
@@ -374,16 +377,66 @@ a past date is never labelled "Future".
 
 **(3) Outdoor weather + declared greenhouse structural/capability context — implemented (advisory-only risk context).**
 - Decision bucket: risk + advisory-only structural context; never a suitability input.
-- Criterion (documented risk proxy, NOT equipment-performance-validated): <30 °C nominal; 30–32 °C elevated (~90 °F warning point for common crops; ASAE EP406.4 general rule 30–32 °C ceiling); >=32 °C critical. (Cucumber fruit-set fails above 85–95 °F; cool-season/seedling crops more sensitive.)
+- Criterion (ENGINEERING SCREENING HEURISTIC — NOT a verified critical outside-air threshold, NOT a crop limit): <30 °C nominal; 30–32 °C elevated; >=32 °C critical. The 30–32 °C figure is the general greenhouse temperature-management reference from ASAE EP406.4 (Heating, Ventilating and Cooling Greenhouses, JAN2003 R2008 — WITHDRAWN, not an active standard); it is never an assertion of indoor heat stress or equipment inadequacy. Indoor observations remain authoritative.
 - Required method/unit/provenance: fresh outdoor air temperature (°C) + caller-declared structural/capability evidence (ventilation type, heat load, wind shield, roof coverage, insulation, controls). Indoor/outdoor differential NOT available in this prototype (structural context requires indoor sensors for insulation/vent feasibility — NOT assumed).
 - Implementation: `services/greenhouse_structural_context.greenhouse_outdoor_heat_context` (`status: nominal|elevated|critical|unavailable`, flags, declared capability fields, notes carrying the honest non-claim about equipment performance) + the preserved `greenhouse_structural_context_block` (advisory, items ventilation/heat_load/wind/rainfall, `required_evidence_dependency` strings).
 - Wiring: `services/preplanting_service.py` (`context.greenhouse_heat_context`; `context.greenhouse_structural_context` unchanged) + `api/unified_workflow.py` (recommend-crop journey top-level `greenhouse_heat_context`; monitoring advisory surface `weather_advisory.greenhouse_heat_context`).
 - Suitability outcome: intentionally unchanged by outdoor heat (indoor observations remain authoritative); the advisory block shifts honestly with the outdoor reading.
 - Counterfactuals: `structural_context_removed_greenhouse` — suitability unchanged; `greenhouse_outdoor_heat_out_of_band` (38 °C) — heat block critical; final_index/status/recommendations unchanged (indoor-authoritative).
 
-**Evidence files:** `M2_verification/m2_scientific_decision_coverage.json` (table for the three groups), `M2_verification/common_farm_evidence.json` (regenerated at this SHA — counterfactuals `external_rh_below_threshold_added`, `external_rh_out_of_band`, `independent_npk_added`, `structural_context_removed_greenhouse`, `greenhouse_outdoor_heat_out_of_band`), `M2_verification/full_test_output_2026-11-20.txt` (733 passed at `851eb25`), `M2_verification/source_integrity_reconciliation_2026-11-20.json` (unmodified — the 8 intentional changes from the earlier commit are unchanged since).
+**Evidence files:** `M2_verification/m2_scientific_decision_coverage.json` (table for the three groups; implementation SHA explicit-validated; evidence head at generation recorded separately), `M2_verification/common_farm_evidence.json` (regenerated at `9e4ca4f` — counterfactuals `external_rh_below_threshold_added`, `external_rh_out_of_band`, `independent_npk_added`, `structural_context_removed_greenhouse`, `greenhouse_outdoor_heat_out_of_band`, `greenhouse_rh_out_of_band`, `soil_moisture_out_of_band`, `incompatible_precip_unit_dropped`, `generic_wind_unitless_or_unsupported_dropped`), `M2_verification/full_test_output_2026-11-20.txt` (734 passed at `9e4ca4f`), `M2_verification/source_integrity_reconciliation_2026-11-20.json` (refreshed at `9e4ca4f`: same 26 failing entries — 8 inherited base failures, 18 intentional branch changes; 18 untracked final-range files).
 
 **Not implemented / not claimed:** crop-specific humidity (it is a crop-agnostic proxy, by design); NPK decision participation (no defensible criterion absent declared bands/method contract); structural/equipment performance (no validated equipment ratings; never assumed); humidity/rain/heat forecast-based exposure features beyond the existing frost/heat/wind/rain flags.
+
+## M2 Final Scientific Integrity and Evidence Reconciliation (9e4ca4f)
+
+**Status:** IMPLEMENTED and verified at implementation-commit `9e4ca4f` (“M2 final integrity: RH advisory-only (no universal 50.0 cap) + heat heuristic relabel”; 734 tests passing, raw log in `M2_verification/`). Evidence tooling commit: `efa2d81` (no engine changes). PR #1 remains open/unmerged.
+
+This section records the narrow final acceptance corrections for the three issues.
+
+### Issue 1 — Open-field RH: advisory risk context only (no universal 50.0 cap)
+
+**Defect (reproduced at `851eb25`):** a single outdoor RH ≥85% produced a crop-wide
+`final_index` cap at 50.0 with `weather_exposure_risk_advisory` status for every crop.
+
+**Fix (`rules/rule2_comprehensive.py`):**
+- The humidity flag remains visible in the exposure block (`flags.humidity`), but it is **NOT** aggregated into the exposure status computation (frost/heat/wind/rain/forecast flags only), and it is **NOT** a trigger for the 50.0 cap or the `weather_exposure_risk_advisory` status.
+- A dedicated `humidity_advisory` note is emitted in the exposure block (`advisory risk context only`, never a numerical suitability criterion / disease probability / crop-specific threshold; duration/leaf-wetness evidence not available).
+- RH provenance now classified `informational_only` in **every** environment (visible key reason for the caller; never a numeric criterion; never a recommendation-status change). Provenance reason text discloses the advisory-only nature; notes never fabricate duration/disease/infection probabilities or crop/stage-specific thresholds.
+- Greenhouse outdoor RH remains informational-only (unchanged).
+- Regression tests: `test_open_field_humidity_out_of_band_is_advisory_only_never_a_cap`, `test_single_rh_change_is_advisory_not_a_crop_wide_cap` (all ranked crops, index/status/order unchanged).
+- Coverage test (`test_open_field_humidity_out_of_band_is_a_decision_input` → `_advisory_only_never_a_cap`) and B2/B4 test updated to `informational_only` classification and absence of cap/advisory status.
+- Reconciliation artifact: CF `external_rh_out_of_band` (90% RH) — observed `unchanged` outcomes with the humidity flag visible (`humidity_flag_visible: critical`, `humidity_advisory_visible: true`).
+
+**No Rule5 disease-diagnosis changes; no disease-severity prediction fabricated.**
+
+### Issue 2 — Greenhouse outdoor heat: honest engineering-screening heuristic
+
+**Defect (reproduced at `851eb25`):** the ~30–32 °C advisory band was labeled as if it were a universally verified critical threshold for outside air, and used ASAE EP406.4 without disclosing that the standard is withdrawn.
+
+**Fix (`services/greenhouse_structural_context.py` + `m2_scientific_decision_coverage.json`):**
+- Thresholds labelled an **engineering screening heuristic** — ASAE EP406.4 (JAN2003, R2008) is **WITHDRAWN**, a general greenhouse temperature-management reference, NOT a verified critical outside-air threshold, NOT a crop-specific biology claim, NOT an equipment-performance claim.
+- The block never asserts indoor heat stress or equipment inadequacy from the outdoor reading; indoor sensor evidence remains authoritative.
+- `thresholds_kind` and `thresholds_basis` fields added to the block; note text discloses the withdrawn-standard reference.
+- Consistent relabels across: block policy/notes, `m2_scientific_decision_coverage.json` (criterion + implementation text), `common_farm_evidence.json` (heat block reason), `M2_REMEDIATION_EVIDENCE.md`.
+
+### Issue 3 — Evidence reconciliation at the final tested SHA
+
+- `_scientific_decision_coverage_runner.py`: implementation SHA is **explicit and validated** (`--implementation-sha` / `M2_IMPLEMENTATION_SHA`, validated via `git rev-parse --verify`); the runner **refuses to run without it** and never infers the SHA from `HEAD~1`. Evidence HEAD is recorded separately as `evidence_head_at_generation` (HEAD at generation time); the evidence commit itself is never self-asserted (it does not exist before it is committed) — its SHA is recorded in PR #1 and the acceptance report.
+- `_common_farm_runner.py`: acceptance logic now uses an explicit `expected_outcome` field per counterfactual (no fragile string matching); humidity flag is excluded from the outcome-equality check (advisory only) while every other flag remains strict.
+- Evidence files refreshed at `9e4ca4f`: `full_test_output_2026-11-20.txt` (734 passed), `test_collection_inventory_2026-11-20.txt` (734 collected), `environment_and_versions_2026-11-20.txt` (Python 3.11.2, pytest 9.2.0, fastapi 0.165.0; pinned to `9e4ca4f`), `m2_scientific_decision_coverage.json` (implementation SHA explicit/validated), `common_farm_evidence.json` (all counterfactuals recorded at `9e4ca4f`), `source_integrity_reconciliation_2026-11-20.json` (26 failing entries — 8 inherited base + 18 intentional; `new_in_9e4ca4f_not_fingerprint_tracked` recomputed).
+- `coverage_matrix.json` and `counterfactuals.json` regenerated at `9e4ca4f`.
+
+### Issue 1/2/3 acceptance gates (engine-independent checks)
+
+- Full suite: **734 passed** at `9e4ca4f` (`pytest tests tests_disease -q`).
+- Wind-unit fail-closed: unchanged — `tests/test_m2_weather_units.py` (25 tests) pass.
+- Invalid weather cannot change authoritative suitability: fail-closed sub-field eligibility is unchanged (humidity excluded from status/cap; frost/heat/wind/rain behaviour unchanged).
+- RH advisories visible: `weather_exposure["humidity_advisory"]` + key reason + flag, without a crop-wide cap.
+- Greenhouse outdoor heat independent of indoor suitability: `greenhouse_outdoor_heat_out_of_band` counterfactual — advisory block CHANGED (status nominal→critical), suitability unchanged.
+- Independent NPK informational-only: `independent_npk_added` — unchanged; classified `informational_only`.
+- All 18 crops available for supported environments; full six-journey workflow unaffected.
+- **No Rule5 disease-diagnosis or disease-severity changes. No agronomic certification claims. No actuation. PR #1 remains open/unmerged.**
 
 ## Rollback
 

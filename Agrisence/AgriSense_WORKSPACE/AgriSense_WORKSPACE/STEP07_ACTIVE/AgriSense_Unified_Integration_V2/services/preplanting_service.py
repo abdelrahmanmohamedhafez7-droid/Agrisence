@@ -338,12 +338,16 @@ def _exposure_block_record(rule2: dict, environment: str) -> dict:
         engine_entry = (engine_sub or {}).get(field) if isinstance(engine_sub, dict) else None
         entry["engine_eligible"] = bool(engine_entry.get("eligible")) if isinstance(engine_entry, dict) else None
         entry["engine_reason"] = engine_entry.get("reason") if isinstance(engine_entry, dict) else None
+    humidity_advisory = None
+    if isinstance(exposure, dict) and isinstance(exposure.get("humidity_advisory"), str):
+        humidity_advisory = exposure.get("humidity_advisory")
     return {
         "derived": derived,
         "status": status,
         "flags": flags,
         "applicability": "contextual_modifier" if (derived and environment == "open_field") else ("informational_only" if derived else "not_applicable"),
         "reason": reason,
+        "humidity_advisory": humidity_advisory,
         "excluded_fields": [f for f, v in per_field.items() if v and v.get("applicability") == "invalid_or_stale"],
         "per_field": per_field,
     }

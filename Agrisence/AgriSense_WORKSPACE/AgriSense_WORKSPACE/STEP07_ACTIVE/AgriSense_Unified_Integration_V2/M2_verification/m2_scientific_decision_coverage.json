@@ -1,25 +1,24 @@
 {
-  "generated_at": "2026-11-21T17:13:09.370271+00:00",
-  "implementation_sha": "851eb25823439a7898d1de2e89f1a9b65c03bf72",
-  "evidence_commit": "1ba2c47ae57c80593847bfa809d1ced7a83ee96b",
+  "generated_at": "2026-11-21T18:13:37.503012+00:00",
+  "implementation_sha": "9e4ca4f5e2ac57502ecd54c0f052ee9ae2f5c4bd",
+  "evidence_head_at_generation": "efa2d818007d10b4f5dd7adcf725f612ed33171e",
+  "evidence_commit_note": "Evidence was generated at evidence_head_at_generation. The files in this directory were committed as the evidence commit immediately following generation; the evidence commit SHA is recorded in PR #1 and reported in the acceptance report.",
   "source": "M2 Fix 2 closeout runner \u2014 static evidence + behavior confirmation from current code/tests",
-  "implementation_status": "implemented (open-field RH exposure flag; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",
+  "implementation_status": "implemented (open-field RH advisory risk flag in the exposure screen; greenhouse advisory outdoor-heat context block); independent NPK left informational-only with source-backed reason",
   "groups": [
     {
       "id": "external_open_field_relative_humidity",
-      "bucket": "risk/feasibility-relevant but advisory-only in the current contract",
+      "bucket": "advisory risk context only (never a decision input, never an index cap in the current contract)",
       "affects": [
-        "open-field weather exposure screen (humidity flag)",
-        "final_index cap (50.0) on critical humidity",
-        "weather_exposure_risk_advisory status"
+        "open-field weather exposure screen (humidity flag, advisory)"
       ],
-      "criterion": "Crop-agnostic documented screening proxy (NOT crop-specific biology): >=70% moderate, >=85% critical. Anchored to Extension guidance (KKY/UKY and related outlooks): daytime RH 25\u201370% inhibits fungal disease; >=85% raises bacterial/oomycete disease risk; >90% severe/long-period. The 70/85 bands are crop-agnostic proxies for reduced transpirational cooling / disease-risk conditions, not a crop-specific profile.",
+      "criterion": "Crop-agnostic engineering screening bands (NOT crop-specific biology): >=70% moderate, >=85% critical. Anchored to published extension guidance (UKY PPFS-GH-1: disease-favoring environments include high RH ~90%+ / free moisture / warm temperature \u2014 a multi-factor scenario, not a single RH threshold; UMN tomato leaf mold: RH > 85% favors severe epidemics but disease can occur below 85%; UMN tree/shrub leaf spots: infection needs ~12\u201324 h of prolonged very-high humidity or free moisture). The 70/85 bands are crop-agnostic proxies for reduced transpirational cooling / elevated disease risk \u2014 a single RH snapshot is NOT a disease/infection probability and is NOT a crop/stage-specific criterion.",
       "required_measurement": "Fresh outdoor air relative humidity in %; unit-verified; provenance-identifiable.",
       "required_unit": "%RH (percent relative humidity)",
       "required_provenance": "Fresh/unit-verified/provenance-identifiable reading via the central trust contract (weather_scoring_eligible; source = request_payload/fixture/HTTP).",
       "project_supplies_data": true,
-      "decision_participation": "contextual_modifier (open-field exposure screen; advisory); informational-only (greenhouse)",
-      "implementation": "implemented in services/weather_provider.py (validated sub-field) + rules/rule2_comprehensive.py (humidity flag in exposure screen, capped at 50.0, weather_exposure_risk_advisory status).",
+      "decision_participation": "advisory risk context only (humidity flag visible in the exposure block; never an index cap, never a status change, never a numerical suitability criterion); informational-only (greenhouse)",
+      "implementation": "implemented in services/weather_provider.py (validated %RH sub-field) + rules/rule2_comprehensive.py (humidity flag in the exposure screen \u2014 advisory only; visibility in key_reasons and the exposure block's humidity_advisory note; NEVER an index cap, NEVER a weather_exposure_risk_advisory status). Provenance classified informational_only.",
       "counterfactuals": [
         {
           "id": "external_rh_below_threshold_added",
@@ -27,10 +26,10 @@
         },
         {
           "id": "external_rh_out_of_band",
-          "observed_effect": "CHANGED"
+          "observed_effect": "unchanged (advisory flag visible only; final_index/status/ranking/recommendations do not move)"
         }
       ],
-      "notes": "No crop-specific humidity profile criterion is declared; the open-field RH flag is a documented crop-agnostic proxy, never a crop/stage claim. In greenhouse, indoor humidity is the scored profile criterion (stage \u00d7 period); outdoor RH is never an indoor substitute."
+      "notes": "No crop-specific humidity profile criterion is declared; no disease-severity prediction is fabricated. The open-field RH flag is a documented crop-agnostic proxy with advisory-only visibility; duration/leaf-wetness/disease-presence evidence is not available in this prototype. In greenhouse, indoor humidity is the scored profile criterion (stage \u00d7 period); outdoor RH is never an indoor substitute."
     },
     {
       "id": "independent_measured_npk",
@@ -60,13 +59,13 @@
         "greenhouse advisory outdoor-heat risk context (not a suitability input)",
         "greenhouse structural/capability advisory context"
       ],
-      "criterion": "Outdoor heat risk proxy (NOT equipment-validated): <30 \u00b0C nominal, 30\u201332 \u00b0C elevated (~30\u201332 \u00b0C ceiling per ASAE EP406.4 general rule; ~90 \u00b0F warning point for common crops; cucumber fruit-set fails above 85\u201395 \u00b0F), >=32 \u00b0C critical. Crop-agnostic, documented risk proxies; equipment performance NOT assumed; indoor readings remain authoritative.",
+      "criterion": "Outdoor heat context is an ENGINEERING SCREENING HEURISTIC (NOT a verified critical outside-air threshold, NOT a biologically verified crop limit): <30 \u00b0C nominal, 30\u201332 \u00b0C elevated, >=32 \u00b0C critical. The 30\u201332 \u00b0C ceiling is a general greenhouse temperature-management reference from ASAE EP406.4 (Heating, Ventilating and Cooling Greenhouses, JAN2003 R2008 \u2014 WITHDRAWN, not an active standard), used only as a conservative outdoor-risk screening band. It is never an assertion of indoor heat stress or equipment inadequacy; indoor sensor evidence remains authoritative.",
       "required_measurement": "Fresh outdoor air temperature (explicit unit, %RH for humidity advisory) + caller-declared structural/capability evidence (ventilation type, heat load, wind shield, roof coverage, insulation, ventilation controls). Structural context requires indoor/outdoor temperature differential from sensors \u2014 NOT available in this prototype.",
       "required_unit": "\u00b0C (outdoor air temperature; \u00b0F in the published warning bands is converted for reference)",
       "required_provenance": "validated source (request_payload/fixture/HTTP) + explicit indoor-observation provenance + structural capability evidence (never assumed)",
       "project_supplies_data": true,
       "decision_participation": "advisory-only (never scored, never an equipment-performance claim); indoor/indoor observations carry the decision",
-      "implementation": "greenhouse_structural_context_block (advisory; items VENTILATION/HEAT_LOAD/WIND/RAINFALL; required_evidence_dependency) + greenhouse_outdoor_heat_context (documented risk proxy; status nominal/elevated/critical/unavailable; capability declared fields; no equipment-performance claim) wired in services/preplanting_service.py + api/unified_workflow.py (result['greenhouse_heat_context'] + advisory surface).",
+      "implementation": "greenhouse_structural_context_block (advisory; items VENTILATION/HEAT_LOAD/WIND/RAINFALL; required_evidence_dependency) + greenhouse_outdoor_heat_context (engineering screening heuristic; status nominal/elevated/critical/unavailable; capability declared fields; no equipment-performance claim; withdrawn-standard reference disclosed) wired in services/preplanting_service.py + api/unified_workflow.py (result['greenhouse_heat_context'] + advisory surface).",
       "counterfactuals": [
         {
           "id": "structural_context_removed_greenhouse",
@@ -74,7 +73,7 @@
         },
         {
           "id": "greenhouse_outdoor_heat_out_of_band",
-          "observed_effect": "CHANGED"
+          "observed_effect": "CHANGED (advisory block status shifts; suitability unchanged)"
         }
       ],
       "notes": "Greenhouse suitability is scored from indoor observations only; outdoor advisory context is never an indoor substitute. Indoor observations (stage \u00d7 period) remain the scored indoor criterion. Outdoor heat context is recorded for risk awareness only."

@@ -259,6 +259,45 @@ def test_greenhouse_api_parity_surfaces_heat_context():
     assert ventilations and ventilations[0]["required_evidence_dependency"]
 
 
+def test_open_field_humidity_advisory_surfaces_in_api_response():
+    """The final API response (recommend_crop journey) must carry the humidity
+    risk guidance even when RH cannot support numerical suitability scoring."""
+    import api.app as api_module
+    from fastapi.testclient import TestClient
+    client = TestClient(api_module.app)
+    response = client.post("/api/v1/workflow/evaluate", json={
+        "environment": "open_field",
+        "scenario": "recommend_crop",
+        "soil": {
+            "timestamp": FRESH,
+            "measurements": {"ph": 6.2, "ec": 1800, "soil_moisture": 38, "soil_temperature": 22},
+        },
+        "measurement_methods": {
+            "soil_moisture": "capacitance_calibrated",
+            "ec": "saturated_paste",
+            "ph": "soil_water_1:2",
+            "soil_temperature": "device_temp",
+        },
+        "weather": _weather(temp=24.0, humidity=90.0),
+        "growing_medium": "mineral_soil",
+        "month": 11,
+        "farm_region": "nile_delta",
+    })
+    assert response.status_code == 200, response.text
+    data = response.json()
+    exposure = data.get("weather_exposure") or {}
+    # humidity flag visible and advisory guidance visible at the API surface:
+    assert (exposure.get("flags") or {}).get("humidity") == "critical"
+    assert isinstance(exposure.get("humidity_advisory"), str) and exposure["humidity_advisory"]
+    assert "NEVER a final-index cap" in exposure["humidity_advisory"]
+    assert exposure.get("status") != "critical"
+    # the per-crop humidity flag is advisory, never critical-capped:
+    top = data["pre_planting"]["results"]["rule2"]["ranked_crops"][0]
+    assert top["weather_exposure"]["flags"]["humidity"] == "critical"
+    assert top["weather_exposure_critical"] is False
+    assert top["status"] != "weather_exposure_risk_advisory"
+
+
 def test_single_rh_change_is_advisory_not_a_crop_wide_cap():
     """REGRESSION (Issue 1): a single RH change — from absent to >= 85% or from
     ~80% to ~90% — must not move final_index, recommendation status, or

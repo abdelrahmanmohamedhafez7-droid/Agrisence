@@ -308,6 +308,7 @@ def run_scenarios():
     rh_low_sig = outcome_fingerprint(rh_low_data)
     counterfactuals.append({
         "id": "external_rh_below_threshold_added",
+        "expected_outcome": "unchanged",
         "environment": "open_field",
         "changed": "weather.relative_humidity_pct  -> 60% (below every exposure-screen proxy)",
         "expected_effect": "none (RH below the moderate proxy is advisory-only; outcomes must not move)",
@@ -326,6 +327,7 @@ def run_scenarios():
     rh_flags = (rh_data.get("weather_exposure") or {}).get("flags") or {}
     counterfactuals.append({
         "id": "external_rh_out_of_band",
+        "expected_outcome": "unchanged",
         "environment": "open_field",
         "changed": "weather.relative_humidity_pct  -> 90% (above the moderate/critical proxies)",
         "expected_effect": "unchanged (RH is advisory risk context only; final_index/status/ranking/recommendations must not move; the humidity flag stays visible)",
@@ -347,6 +349,7 @@ def run_scenarios():
     precip_sig = outcome_fingerprint(precip_data)
     counterfactuals.append({
         "id": "incompatible_precip_unit_dropped",
+        "expected_outcome": "unchanged",
         "environment": "open_field",
         "changed": "weather.precipitation_mm=4.0 + precipitation_unit='inch' (incompatible declared unit)",
         "expected_effect": "none (incompatible declared unit fails closed; field never relabeled mm)",
@@ -361,6 +364,7 @@ def run_scenarios():
     wind_sig = outcome_fingerprint(wind_data)
     counterfactuals.append({
         "id": "generic_wind_unitless_or_unsupported_dropped",
+        "expected_outcome": "unchanged",
         "environment": "open_field",
         "changed": "weather.wind_speed=5.0 + wind_unit='knots' (ambiguous generic key)",
         "expected_effect": "none (ambiguous generic keys fail closed; never defaulted to m/s)",
@@ -381,6 +385,7 @@ def run_scenarios():
                         .get("ranked_crops", [{}])[0] or {}).get("field_provenance") or {}
     counterfactuals.append({
         "id": "independent_npk_added",
+        "expected_outcome": "unchanged",
         "environment": "open_field",
         "changed": "soil measurements nitrogen/phosphorus/potassium + npk_mode='lab_tested' (independent)",
         "expected_effect": "none (independent NPK has no profile-declared criterion; informational-only)",
@@ -404,6 +409,7 @@ def run_scenarios():
     soil_sig = outcome_fingerprint(soil_data)
     counterfactuals.append({
         "id": "soil_moisture_out_of_band",
+        "expected_outcome": "changed",
         "environment": "open_field",
         "changed": "soil.measurements.soil_moisture 38 -> 48 (%VWC); exceeds every top-ranked crop band (30-45)",
         "expected_effect": "changed (soil moisture is a decision input; status/final_index and the top-five recommendations must move)",
@@ -417,6 +423,7 @@ def run_scenarios():
     gh_ctx_sig = outcome_fingerprint(gh_ctx_data)
     counterfactuals.append({
         "id": "structural_context_removed_greenhouse",
+        "expected_outcome": "unchanged",
         "environment": "greenhouse",
         "changed": "greenhouse_capability removed entirely (baseline carries it)",
         "expected_effect": "none (structural context is advisory-only; never an equipment assumption or indoor proxy)",
@@ -435,6 +442,7 @@ def run_scenarios():
     base_heat_context = (base_green.get("greenhouse_heat_context") or {})
     counterfactuals.append({
         "id": "greenhouse_outdoor_heat_out_of_band",
+        "expected_outcome": "changed",
         "environment": "greenhouse",
         "changed": "outdoor.air_temperature_c 24 -> 38 °C (above the documented 30–32 °C ceiling), capability unchanged (ridge_vent, no cooling capacity declared)",
         "expected_effect": "changed (advisory exposure status + greenhouse heat-context block shift; suitability/recommendations intentionally unchanged)",
@@ -455,6 +463,7 @@ def run_scenarios():
     gh_obs_sig = outcome_fingerprint(gh_obs_data)
     counterfactuals.append({
         "id": "greenhouse_rh_out_of_band",
+        "expected_outcome": "changed",
         "environment": "greenhouse",
         "changed": "greenhouse_observations.air_humidity 70 -> 95% (outside every vegetative/day band 60-80%)",
         "expected_effect": "changed (indoor air humidity is a scored criterion in greenhouse profiles)",
@@ -638,9 +647,9 @@ def main():
     # and every decision-input counterfactual must change the outcome. ----
     failures = []
     for cf in counterfactuals:
-        expected = "none" if "none" in (cf.get("expected_effect") or "") else "changed"
+        expected = cf.get("expected_outcome") or ("unchanged" if "none" in (cf.get("expected_effect") or "") else "changed")
         observed = cf.get("observed_effect")
-        if expected == "none" and observed != "unchanged":
+        if expected == "unchanged" and observed != "unchanged":
             failures.append(cf["id"] + f": expected unchanged, got {observed}")
         elif expected == "changed" and observed != "CHANGED":
             failures.append(cf["id"] + f": expected CHANGED, got {observed}")

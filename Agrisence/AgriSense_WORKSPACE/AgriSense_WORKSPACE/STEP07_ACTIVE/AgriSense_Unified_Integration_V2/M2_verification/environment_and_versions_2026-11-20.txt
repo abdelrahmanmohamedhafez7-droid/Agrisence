@@ -1,10 +1,11 @@
 # Environment & dependency versions (Task 3 reproducible evidence)
 
-Generated at: 2026-11-21T16:48:06.399856+00:00
-Tested implementation SHA: ff174f9f2d01aac48715b1a3e6e21d3796e420e5
+Generated at: 2026-11-21T18:13:46.937825+00:00
+Tested implementation SHA: 9e4ca4f5e2ac57502ecd54c0f052ee9ae2f5c4bd
+Evidence commit: see PR #1 (evidence files are committed immediately after generation; evidence_head_at_generation recorded in M2_verification/m2_scientific_decision_coverage.json)
 
 ## Runtime
-- python: 3.11.2 (main, Apr 8 2026, 01:58:00) [GCC 12.2.0]
+- python: Python 3.11.2
 - executable: /home/user/venv-agrisence/bin/python
 
 ## Installed packages (pip freeze)
@@ -79,8 +80,3 @@ typing_extensions==4.16.0
 tzdata==2026.6
 uvicorn==0.54.0
 xgboost==3.2.0
-
-## Checkout (git log -3)
-ff174f9 M2 residual weather-unit/provenance edge cases: fail-closed units + per-field eligibility
-c7e635f M2 final acceptance corrections: honest P0-3 profile methods, structural context, effective farm config, honest caller-side exposure record
-4f3fbac M2 evidence refresh at tested code-commit 275eb5e
