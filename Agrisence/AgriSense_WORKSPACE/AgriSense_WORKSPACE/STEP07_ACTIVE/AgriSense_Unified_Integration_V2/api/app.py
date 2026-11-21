@@ -266,7 +266,9 @@ def _trusted_farm_timezone(farm: str | None):
         return None
     try:
         from services.weather_provider import load_farm_locations
-        entry = load_farm_locations().get(farm.strip().lower())
+        # Same trusted farm-location configuration the weather resolver uses.
+        loc_path = os.getenv("AGRISENCE_FARM_LOCATIONS") or None
+        entry = load_farm_locations(loc_path).get(farm.strip().lower())
     except Exception:
         return None
     if not isinstance(entry, dict):
