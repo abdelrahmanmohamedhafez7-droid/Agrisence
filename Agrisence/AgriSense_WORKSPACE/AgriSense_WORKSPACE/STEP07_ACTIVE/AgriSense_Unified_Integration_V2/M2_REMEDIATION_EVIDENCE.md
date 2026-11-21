@@ -1,6 +1,7 @@
 # M2 Remediation Evidence — Rule 2 B1–B7
 
 **Date:** 2026-11-20 | **Branch:** `arena/38ada4cb-agrisence` | **Target:** PR #1
+**Verified against:** code-commit `275eb5e` (“M2 P0/P1 band corrections + engine/service hardening”; 678 tests passing from the committed source, raw log in `M2_verification/`)
 **Status:** Remediation applied to the M2 line — not a new feature branch; advisory-only throughout.
 
 This file documents the **honest gaps remaining** in the M2 remediation of the
@@ -137,6 +138,9 @@ planting clearance is authorized; no actuation is executed.
     blog.
   - Date palm now cites a **Wiley/Land Degradation & Development review** and
     the pH is stated as 8–10 (not 8–11).
+  - Date palm profile pH band corrected 8.0–11.0 -> 8.0–10.0 and watermelon
+    corrected 6.0–6.8 -> 6.0–6.6 so that no profile pH band exceeds the range
+    its cited source claims (P1-A; `test_profile_pH_band_never_exceeds_cited_source_range`).
   - Sweet potato now cites **Hawai'i Extension** — formerly a blog.
   - Faba bean now cites the **NRCS Fava Bean Plant Guide** (germination
     60–65°F, growth 65–85°F) with a broader pH note.
@@ -158,9 +162,15 @@ planting clearance is authorized; no actuation is executed.
 - Refreshed test report below; PR #1 body re-written with the honest gaps.
 - **Explicit limitations remaining** (bounded, no compensating claims):
 
-  1. **18-crop × lifecycle matrix** — not run. Only individual crops
-     (garlic, cucumber, tomato, strawberry) are exercised by the M2 tests.
-     A full 18-crop × stage × medium × environment matrix is not produced.
+  1. **18-crop × environment matrix — RUN** (`M2_verification/coverage_matrix.json`).
+     All 18 crops across each supported environment at current bands
+     (nominal fresh evidence; see §Final test state). Eggplant and date_palm
+     (open-field) and eggplant (greenhouse) show `needs_adjustment` because the
+     nominal soil temperature (19°C) sits below their declared soil_temperature
+     band (eggplant 24–32°C; date_palm 20–35°C) — not a coverage or
+     availability defect. Greenhouse obs coverage: 100% for the 9
+     greenhouse-supported crops; 9 open-field-only crops report
+     `unsupported_environment` honestly (excluded, never silently escaped).
   2. **Live HTTP provider** — untested. Credentialed live-weather endpoints
      are not exercised in this sandbox. The `http` provider path is exercised
      only with a controlled failure (returns honest failure, never a
@@ -184,11 +194,133 @@ planting clearance is authorized; no actuation is executed.
 
 ---
 
-## Final test state
+### Source integrity (M1/M2 lineage, honest accounting)
 
-- `python3 -m pytest tests tests_disease -q` → **673 passed** (13.25s).
-- New M2-B6 tests: `tests/test_b6_reference_registry.py` (13 tests).
-- New M2-B2/B4 tests: `tests/test_m2_b2_b4.py` (7 tests).
+`sha256sum -c SHA256SUMS.txt` on this working tree yields 26 failures out of
+~200 entries; all 26 are accounted for and NOT defects of this working tree:
+- 8 entries fail on the branch base commit `d80f903` itself (pre-existing
+  mismatch against the original ZIP manifest — not introduced by this branch):
+  `data_collection/api_manager.py`, `docs_disease/RULE5_EVIDENCE_MATRIX_V1_4.csv`,
+  `models/tomato/v1/class_names.json`, `models/tomato/v1/original_streamlit_app.py`,
+  `rules/common.py`, `rules/rule4_dynamic.py`, `tests/test_api_controller_routing.py`,
+  `tests/test_common.py`.
+- 18 entries fail because of intentional, reviewed modifications on this branch
+  (M2 remediation commits `e24b4e9` and earlier M1/P0 commits, plus the current
+  working-tree P0/P1 deltas): `api/app.py`, `api/unified_workflow.py`,
+  `config/core_component_registry.json`, `config/outdoor_weather_screening.json`,
+  `config/profiles_dynamic_draft.json`, `config/workflow_graph.json`,
+  `rules/profile_validator.py`, `services/outdoor_weather_screening.py`,
+  `services/persistence.py`, `services/preplanting_service.py`,
+  `services/workflow_graph.py`, `tests/test_api_persistence.py`,
+  `tests/test_core_lifecycle_unified.py`, `tests/test_dynamic_profile_reload.py`,
+  `tests/test_outdoor_weather_screening_unified.py`,
+  `tests/test_regression_v123_fixes.py`,
+  `tests/test_unified_workflow_phase3.py`,
+  `tests/test_unified_workflow_v2.py`.
+- Current working-tree edits additionally touch (on top of the above):
+  `rules/rule2_comprehensive.py`, `services/weather_provider.py`,
+  `tests/test_b6_reference_registry.py`, `tests/test_m2_b2_b4.py`,
+  `tests/test_p2_profile_data_and_engine.py`, `tests/test_six_journey_contracts.py`,
+  and `M2_REMEDIATION_EVIDENCE.md` — none of these appear in SHA256SUMS failures
+  because they were never fingerprint-tracked or were already tracked as
+  intentional changes (e.g. `config/profiles_dynamic_draft.json`,
+  `services/preplanting_service.py`, `api/unified_workflow.py`).
+
+`verify_source_integrity.py` cannot run here: its `SOURCE_INTEGRITY.json`
+manifest is absent at this base (it was never committed on this branch).
+SHA256SUMS remains the only verifiable fingerprint manifest in-tree; the 26
+failures above are upstream/intentional-change accounting, not suspected tampering.
+
+## Final test state (refreshed at HEAD, 2026-11-20; 678 tests)
+
+- `/home/user/Agrisence/.venv/bin/python -m pytest tests tests_disease` →
+  **678 passed** (12.67s; 678 collected; raw log
+  `M2_verification/full_test_output_2026-11-20.txt`). Collection inventory in
+  `M2_verification/test_collection_inventory_2026-11-20.txt` (61 files — 55
+  in `tests/` + 6 in `tests_disease/`; 678 collected).
+  Environment/dependency block in
+  `M2_verification/environment_and_versions_2026-11-20.txt`
+  (Python 3.11.2, pytest 9.2.0, fastapi 0.165.0, pydantic 2.14.4, numpy 2.4.6,
+  pandas 3.1.1, scipy 1.17.1, httpx2 2.16.2).
+- M2-B6 tests: `tests/test_b6_reference_registry.py` (14 tests; includes the
+  profile-vs-registry pH consistency guard added in P1-A).
+- M2-B2/B4 tests: `tests/test_m2_b2_b4.py` (7 tests).
+- P2 engine tests: `tests/test_p2_profile_data_and_engine.py` (13 tests, including
+  structured EC/method fixtures).
+- P1-1 provisional-weather tests: `tests/test_p1_1_provisional_weather.py` (15).
+- Six-journey contract tests: `tests/test_six_journey_contracts.py` (8).
+
+### P0/P1 engine hardening (post-B7, this working tree)
+
+**P0-A — Engine-level verification (EC / pH / greenhouse air temp).**
+Fresh, unit-verified, provenance-identifiable weather is scored; stale
+timestamps are never scored. pH/EC/greenhouse air criteria verified against
+the profile bands with documented anchors.
+
+**P0-B — Outdoor weather exposure screen.** `weather_exposure` derived from
+the fresh, unit-verified weather object only (never from provisional legacy
+payloads). Thresholds documented: frost <=2C moderate / <=0C critical; heat
+>=35C / >=40C; wind >=40 / >=60 km/h; rain >=10 mm / >=25 mm; forecast derived
+via `_forecast_exposure_features`; worst flag wins; `advisory_only=True`;
+cap 50.0 on critical exposure; never a planting clearance. Open-field
+critical exposure caps the final index and sets
+`status=weather_exposure_risk_advisory`; greenhouse outdoor exposure is
+**advisory-only context** (no status change, no cap, no `weather_scored`
+claim). Provisional legacy payloads are never screened.
+
+**P0-C — Service/engine/API wiring.** Provider-resolved weather forwarded
+from service to engine; API payloads validated per environment
+(`measurement_methods` honoured; greenhouse observations isolated to
+greenhouse).
+
+**P0-D — EC method-compatibility contract.** VERIFIED comparable:
+saturated_paste (ECe), pH soil_water_1:2/1:1/saturated_paste, thermistor,
+device_temp, capacitance_calibrated, gravimetric. PROVISIONAL
+non-comparable: soil_water_1:2/1:1 EC dilution, substrate_pour_through,
+capacitance_generic, tensiometer (screened honestly, never comparable to ECe
+thresholds, excluded from the authoritative evaluated subset). Undeclared
+method: provisional screening only, never silently treated as comparable.
+An accepted-but-unverifiable method: `insufficient_data`
+(`measurement_method_not_comparable`).
+
+**P1-A — Profile/registry consistency (band corrections, this working tree).**
+- Date palm profile pH 8.0–11.0 -> 8.0–10.0 (Wiley/Land Degradation & Development
+  review cites 8–10) and watermelon pH 6.0–6.8 -> 6.0–6.6 (cited NCSU/psu source
+  claims 5.8–6.6). `test_profile_pH_band_never_exceeds_cited_source_range` guards
+  this.
+- **Open-field temperature-band corrections (optimal bands narrowed to the
+  cited source's band; engineering air-screening bands are explicitly labeled):**
+    - lettuce: 15–22 -> 15.5–18.3 (NCSU vegetative optimal 60–65°F)
+    - mango: 20–30 -> 24–27 (agri optimum 24–27°C)
+    - citrus: 18–32 -> 25–30 (UF/UF IFAS ideal 25–30°C)
+    - strawberry: 18–25 -> 20–24 (day 20–24°C)
+    - potato: 15–22 -> 16–22 (tuberization 16–22°C)
+    - faba_bean: 15–25 -> 18–24 (NRCS best growth 65–85°F)
+    - tomato: 20–28 -> 18–25 (Map My Crop optimum daily mean 18–25°C; Ontario ref
+      kept for the >35°C stress boundary only)
+    - watermelon: lower bound 18.0 -> 18.3 (best-average 65–95°F; within the cited
+      psu source's range)
+- All 18 open-field `temperature_c` blocks now carry a `review_note` stating
+  explicitly whether the optimal band is source-matched (lettuce, mango, citrus,
+  strawberry, potato, faba_bean, tomato, watermelon — 8 crops) or an engineering
+  screening-only assumption (cucumber, pepper, eggplant, melon, grapes, guava,
+  onion, sweet_potato, garlic, date_palm — 10 crops, whose cited source provides
+  no optimal air band; these blocks additionally carry a
+  source_ids-only confirmation of what the cited source actually says). These
+  bands are never presented as biological yield-loss thresholds; they gate an
+  advisory screen only.
+- Full 18-crop matrix (open_field + greenhouse) at corrected bands is saved at
+  `M2_verification/coverage_matrix.json`; the 4 honest counterfactuals at
+  `M2_verification/counterfactuals.json`; both are generable via
+  `M2_verification/_matrix_runner.py` (needs `PYTHONPATH=.`).
+
+**P1-B — This evidence refresh**, pinned to HEAD e24b4e9 plus the working-tree
+deltas above.
+
+**Advisory-wording wart (fixed).** The season/region planting-date advisory
+previously said "Future planting date" for every declared planting date; it is
+now intent-aware (future/past/current/perennial-establishment/monitoring), so
+a past date is never labelled "Future".
 
 ## Rollback
 

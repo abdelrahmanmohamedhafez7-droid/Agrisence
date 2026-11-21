@@ -1,0 +1,1955 @@
+[
+  {
+    "crop": "cucumber",
+    "display_name": "Cucumber",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 24.0,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 25.0,
+          "air_rh": 62.5,
+          "co2": 775.0,
+          "dli": 20.0,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "tomato",
+    "display_name": "Tomato",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 21.5,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 26.5,
+          "air_rh": 70.0,
+          "co2": 925.0,
+          "dli": 20.0,
+          "ph": 6.0
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "garlic",
+    "display_name": "Garlic",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 19.5,
+          "ph": 6.5
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "sweet_potato",
+    "display_name": "Sweet Potato",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 25.0,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "potato",
+    "display_name": "Potato",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 19.0,
+          "ph": 6.0
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "pepper",
+    "display_name": "Pepper",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 23.0,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 26.5,
+          "air_rh": 60.0,
+          "co2": 925.0,
+          "dli": 20.0,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "eggplant",
+    "display_name": "Eggplant",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "needs_adjustment",
+        "eligible": true,
+        "final_index": 95.0,
+        "final_index_raw": 95.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 25.0,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "needs_adjustment",
+            "score": 0.375,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "needs_adjustment",
+        "eligible": true,
+        "final_index": 96.9,
+        "final_index_raw": 96.9,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 25.0,
+          "air_rh": 60.0,
+          "co2": 925.0,
+          "dli": 20.0,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "needs_adjustment",
+            "score": 0.375,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "lettuce",
+    "display_name": "Lettuce",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 16.9,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 19.5,
+          "air_rh": 60.0,
+          "co2": 675.0,
+          "dli": 17.5,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "onion",
+    "display_name": "Onion",
+    "lifecycle": "annual",
+    "category": "vegetable",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 20.0,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 21.0,
+          "air_rh": 60.0,
+          "co2": 775.0,
+          "dli": 17.5,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "faba_bean",
+    "display_name": "Faba Bean",
+    "lifecycle": "annual",
+    "category": "legume",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 21.0,
+          "ph": 6.25
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "strawberry",
+    "display_name": "Strawberry",
+    "lifecycle": "perennial",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 22.0,
+          "ph": 6.0
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 22.5,
+          "air_rh": 60.0,
+          "co2": 675.0,
+          "dli": 17.5,
+          "ph": 6.0
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "melon",
+    "display_name": "Melon",
+    "lifecycle": "annual",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 25.0,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 27.0,
+          "air_rh": 60.0,
+          "co2": 875.0,
+          "dli": 20.0,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "watermelon",
+    "display_name": "Watermelon",
+    "lifecycle": "annual",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field",
+      "greenhouse"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 25.15,
+          "ph": 6.3
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 8,
+        "applicable": 8,
+        "missing": [],
+        "weather_scored": false,
+        "weather_provisional": false,
+        "weather_exposure_status": null,
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "air_t": 28.0,
+          "air_rh": 60.0,
+          "co2": 875.0,
+          "dli": 20.0,
+          "ph": 6.4
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "air_humidity": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "co2_ppm": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "dli_mol": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          }
+        }
+      }
+    }
+  },
+  {
+    "crop": "grapes",
+    "display_name": "Grapes",
+    "lifecycle": "perennial",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 24.0,
+          "ph": 6.5
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "citrus",
+    "display_name": "Citrus",
+    "lifecycle": "perennial",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 27.5,
+          "ph": 6.75
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "mango",
+    "display_name": "Mango",
+    "lifecycle": "perennial",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 25.5,
+          "ph": 6.5
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "guava",
+    "display_name": "Guava",
+    "lifecycle": "perennial",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "suitable_per_available",
+        "eligible": true,
+        "final_index": 100.0,
+        "final_index_raw": 100.0,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 27.5,
+          "ph": 7.35
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  },
+  {
+    "crop": "date_palm",
+    "display_name": "Date Palm",
+    "lifecycle": "perennial",
+    "category": "fruit",
+    "supported_environments": [
+      "open_field"
+    ],
+    "environments": {
+      "open_field": {
+        "supported": true,
+        "status": "needs_adjustment",
+        "eligible": true,
+        "final_index": 96.3,
+        "final_index_raw": 96.3,
+        "coverage_pct": 100.0,
+        "evaluated": 5,
+        "applicable": 5,
+        "missing": [],
+        "weather_scored": true,
+        "weather_provisional": false,
+        "weather_exposure_status": "none",
+        "season_region_feasible": true,
+        "season_region_intent": "feasible",
+        "nominal_inputs": {
+          "weather_temp": 30.5,
+          "ph": 9.0
+        },
+        "criteria": {
+          "ph": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "within_range",
+            "critical": null
+          },
+          "ec": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "threshold_within_limit",
+            "critical": null
+          },
+          "soil_moisture": {
+            "status": "needs_adjustment",
+            "score": 0.8667,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          },
+          "soil_temperature": {
+            "status": "needs_adjustment",
+            "score": 0.875,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          },
+          "weather_temperature": {
+            "status": "suitable_per_available",
+            "score": 1.0,
+            "basis": "piecewise_linear_declared_band",
+            "critical": null
+          }
+        }
+      },
+      "greenhouse": {
+        "supported": false,
+        "status": "unsupported_environment",
+        "eligible": false,
+        "final_index": null,
+        "final_index_raw": null,
+        "coverage_pct": null,
+        "evaluated": null,
+        "applicable": null,
+        "missing": [],
+        "weather_scored": null,
+        "weather_provisional": null,
+        "weather_exposure_status": null,
+        "season_region_feasible": null,
+        "season_region_intent": null,
+        "criteria": {}
+      }
+    }
+  }
+]

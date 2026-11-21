@@ -1,0 +1,152 @@
+[
+  {
+    "case": "open_field_no_weather",
+    "crop": "lettuce",
+    "status": "partial_assessment",
+    "final_index": 80.0,
+    "coverage_pct": 80.0,
+    "weather_scored": false,
+    "missing": [
+      "weather_temperature"
+    ],
+    "criteria": {
+      "ph": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "ec": {
+        "status": "suitable_per_available",
+        "basis": "threshold_within_limit"
+      },
+      "soil_moisture": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "soil_temperature": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "weather_temperature": {
+        "status": "insufficient_data",
+        "basis": null
+      }
+    }
+  },
+  {
+    "case": "open_field_no_ph",
+    "crop": "lettuce",
+    "status": "partial_assessment",
+    "final_index": 70.0,
+    "coverage_pct": 80.0,
+    "missing": [
+      "ph"
+    ],
+    "weather_scored": true,
+    "criteria": {
+      "ph": {
+        "status": "insufficient_data",
+        "basis": null
+      },
+      "ec": {
+        "status": "suitable_per_available",
+        "basis": "threshold_within_limit"
+      },
+      "soil_moisture": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "soil_temperature": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "weather_temperature": {
+        "status": "suitable_per_available",
+        "basis": "piecewise_linear_declared_band"
+      }
+    }
+  },
+  {
+    "case": "greenhouse_no_observations",
+    "crop": "cucumber",
+    "status": "partial_assessment",
+    "final_index": 58.8,
+    "coverage_pct": 50.0,
+    "weather_scored": false,
+    "missing": [
+      "air_temperature",
+      "air_humidity",
+      "co2_ppm",
+      "dli_mol"
+    ],
+    "criteria": {
+      "ph": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "ec": {
+        "status": "suitable_per_available",
+        "basis": "threshold_within_limit"
+      },
+      "soil_moisture": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "soil_temperature": {
+        "status": "suitable_per_available",
+        "basis": "within_range"
+      },
+      "air_temperature": {
+        "status": "insufficient_data",
+        "basis": null
+      },
+      "air_humidity": {
+        "status": "insufficient_data",
+        "basis": null
+      },
+      "co2_ppm": {
+        "status": "insufficient_data",
+        "basis": null
+      },
+      "dli_mol": {
+        "status": "insufficient_data",
+        "basis": null
+      }
+    }
+  },
+  {
+    "case": "garlic_greenhouse_unsupported",
+    "crop": "garlic",
+    "status": "insufficient_data",
+    "eligible": null,
+    "ranked_crops": [],
+    "excluded": [
+      {
+        "crop_id": "garlic",
+        "display_name": "Garlic",
+        "scientific_name": "Allium sativum",
+        "category": "vegetable",
+        "lifecycle": "annual",
+        "planting_season": "winter (Oct–Dec, Egypt)",
+        "environment": "greenhouse",
+        "profile_data_status": "research_supported_unverified",
+        "status": "unsupported_environment",
+        "eligible": false,
+        "score": null,
+        "partial_score": null,
+        "final_index": null,
+        "coverage_pct": 0.0,
+        "coverage": {
+          "applicable": 0,
+          "evaluated": 0,
+          "missing": [],
+          "excluded": []
+        },
+        "criteria": {},
+        "limitations": [],
+        "key_reasons": [],
+        "rank": null,
+        "excluded_reason": "unsupported_environment"
+      }
+    ]
+  }
+]
