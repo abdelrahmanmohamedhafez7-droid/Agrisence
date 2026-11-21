@@ -421,15 +421,128 @@ EC_METHOD_COMPATIBILITY = {
 OTHER_METHOD_COMPATIBILITY = {
     "thermistor": "verified_comparable",
     "device_temp": "verified_comparable",
-    "capacitance_generic": "provisional_non_comparable",
-    "capacitance_calibrated": "verified_comparable",
-    "gravimetric": "verified_comparable",
-    "tensiometer": "provisional_non_comparable",
     "soil_water_1:2": "verified_comparable",  # pH dilution method
     "saturated_paste": "verified_comparable",  # pH saturated extract
     "soil_water_1:1": "verified_comparable",
     "substrate_pour_through": "provisional_non_comparable",  # substrate pH (not ECe)
+    # NOTE: gravimetric/tensiometer/capacitance_* are NOT in this map. They are
+    # moisture-specific and handled by the P0-3 moisture contract in
+    # _criterion_soil (see _moisture_method_compatibility), never by this map.
 }
+
+# --- P0-3: soil moisture comparability (unit- and method-specific) ---
+# Reference: NRCS SSIR 45 (Soil Survey Laboratory Information Manual v2.0):
+#   theta_v = (theta_m x rho_b) / rho_w   (volumetric water content from
+#   gravimetric water content needs the bulk density of the soil).
+# Reference: Oregon State Extension EM-9868: tensiometers report soil water
+#   tension/matric potential (kPa/centibar), NOT soil water content; capacitance
+#   sensors are "accurate if site calibrated (2-3%)" and need soil-specific
+#   calibration. Gravimetric moisture is weight-based and cannot be compared to
+#   a %VWC profile without a documented conversion + bulk-density evidence.
+_MATRIC_POTENTIAL_UNITS = {"kPa", "kpa", "centibar", "cbar", "centibar",
+                           "cmh2o", "cmh2O", "cm water", "m water", "mb", "mbar",
+                           "millibar", "hPa", "hp", "bar", "psi"}
+_GRAVIMETRIC_FRACTION_UNITS = {"g/g", "kg/kg", "fraction", "dimensionless", "v/w", "w/w"}
+_GRAVIMETRIC_PERCENT_UNITS = {"%", "percent", "pct", "%mass", "%gm", "g/g_pct"}
+_GRAVIMETRIC_VOLUMETRIC_UNITS = {"%vwc", "m3/m3", "m³/m³", "cm3/cm3", "cm³/cm³"}
+_WATER_DENSITY_KG_M3 = 1000.0  # NRCS SSIR45 convention (water at standard temp)
+
+
+def _bulk_density_kg_m3(reading):
+    """Extract bulk-density evidence from a moisture reading (or None).
+
+    Only explicitly documented units are accepted, never guessed:
+      - bulk_density_kg_m3 / bulk_density_kg/m3  (numeric, 0..5000 kg/m3)
+      - bulk_density_g_cm3 / bulk_density_g/cm3  (numeric, 0..5 g/cm3)
+    A bare numeric `bulk_density` without a unit is unusable evidence.
+    """
+    if not isinstance(reading, dict):
+        return None
+    for key in ("bulk_density_kg_m3", "bulk_density_kg/m3", "bulk_density_kg_per_m3"):
+        val = reading.get(key)
+        number = _number(val)
+        if number is not None and 0.0 < number <= 5000.0:
+            return float(number)
+    for key in ("bulk_density_g_cm3", "bulk_density_g/cm3", "bulk_density_g_per_cm3"):
+        val = reading.get(key)
+        number = _number(val)
+        if number is not None and 0.0 < number <= 5.0:
+            return float(number) * 1000.0
+    return None
+
+
+def _conversion_documented(reading):
+    """Acknowledge the conversion is documented (NRCS/em-9868 basis)."""
+    if not isinstance(reading, dict):
+        return False
+    if reading.get("conversion_documented") is True:
+        return True
+    basis = reading.get("conversion_basis")
+    return isinstance(basis, str) and bool(basis.strip())
+
+
+def _gravimetric_to_volumetric(value, unit, bulk_density_kg_m3):
+    """Convert a gravimetric water content to a volumetric water content fraction.
+
+    NRCS SSIR45: theta_v = (theta_m x rho_b) / rho_w.
+    `unit` must already be a documented gravimetric unit.
+    Returns a fraction (0..1) or None.
+    """
+    if not isinstance(unit, str):
+        return None
+    key = unit.strip().lower()
+    if key in _GRAVIMETRIC_FRACTION_UNITS:
+        gravimetric_fraction = float(value)
+        if not (0.0 <= gravimetric_fraction <= 1.0):
+            return None
+    elif key in _GRAVIMETRIC_PERCENT_UNITS:
+        if not (0.0 <= float(value) <= 100.0):
+            return None
+        gravimetric_fraction = float(value) / 100.0
+    else:
+        return None
+    return gravimetric_fraction * float(bulk_density_kg_m3) / _WATER_DENSITY_KG_M3
+
+
+def _moisture_method_compatibility(method, spec, reading):
+    """P0-3: unit- and method-specific soil moisture comparability.
+
+    Returns (status, reason_or_None) where status is one of:
+      verified_comparable | provisional_non_comparable | not_comparable | unknown
+    (a)  calibrated genuine VWC (capacitance_calibrated) -> verified_comparable
+        ONLY when the profile unit is %VWC-compatible.
+    (b)  gravimetric -> verified_comparable ONLY with a documented conversion
+        and explicit bulk-density evidence and a documented gravimetric unit.
+        Without the evidence the value is provisional screening, never verified VWC.
+    (c)  tensiometer -> verified_comparable ONLY for a matric-potential
+        criterion (spec unit is a matric-potential unit); otherwise
+        provisional_non_comparable.
+    (d)  capacitance_generic -> provisional_non_comparable, never independently
+        verified VWC.
+    """
+    if method is None:
+        return "unknown", "method_not_declared"
+    spec_unit = str((spec or {}).get("unit") or "").strip().lower()
+    is_matric_potential_spec = spec_unit in _MATRIC_POTENTIAL_UNITS
+    is_vwc_spec = spec_unit in _GRAVIMETRIC_VOLUMETRIC_UNITS or spec_unit in ("fraction", "v/v", "dimensionless")
+    if method == "capacitance_calibrated":
+        if is_vwc_spec:
+            return "verified_comparable", None
+        return "provisional_non_comparable", "calibrated_capacitance_not_comparable_to_spec_unit"
+    if method == "capacitance_generic":
+        return "provisional_non_comparable", "generic_capacitance_not_calibrated"
+    if method == "gravimetric":
+        bd = _bulk_density_kg_m3(reading)
+        appropriate = isinstance(reading, dict) and str(reading.get("unit") or "").strip().lower() in (
+            _GRAVIMETRIC_FRACTION_UNITS | _GRAVIMETRIC_PERCENT_UNITS)
+        if bd is not None and appropriate and _conversion_documented(reading):
+            return "verified_comparable_gravimetric", None
+        return "provisional_non_comparable", "gravimetric_without_documented_conversion_or_bulk_density"
+    if method == "tensiometer":
+        if is_matric_potential_spec:
+            return "verified_comparable", None
+        return "provisional_non_comparable", "tensiometer_not_a_water_content_method"
+    return "not_comparable", "method_not_in_profile_methods"
 
 
 def _method_compatibility(key, method):
@@ -456,15 +569,62 @@ def _criterion_soil(key, spec, reading, declared_method, medium):
     if value is None:
         return {"status": "insufficient_data", "reason": "measurement_missing",
                 "profile_status": spec.get("status", "unspecified"), "unit": unit}
+    moisture_conversion = None  # P0-3 documented gravimetric conversion
     if key == "ec":
         value, unit_error = _normalize_ec(value, source_unit, unit)
     elif key == "soil_moisture":
-        value, unit_error = _normalize_moisture_unit(value, source_unit, unit)
+        spec_unit = str(unit or "").strip().lower()
+        is_gravimetric_method = (reading_method or declared_method) == "gravimetric"
+        if is_gravimetric_method:
+            # P0-3 (b): gravimetric requires a documented conversion + bulk-density
+            # evidence + a documented gravimetric unit before comparison with a
+            # %VWC profile. Verification gates the conversion, not the other way around.
+            bd = _bulk_density_kg_m3(reading)
+            appropriate = isinstance(reading, dict) and str(reading.get("unit") or "").strip().lower() in (
+                _GRAVIMETRIC_FRACTION_UNITS | _GRAVIMETRIC_PERCENT_UNITS)
+            if bd is not None and appropriate and _conversion_documented(reading):
+                # Preserve the raw value through the conversion; only a
+                # failure assigns a unit_error.
+                volumetric_fraction = _gravimetric_to_volumetric(value, source_unit, bd)
+                unit_error = None
+                if volumetric_fraction is None:
+                    value, unit_error = None, "gravimetric_conversion_failed"
+                else:
+                    if spec_unit in ("%vwc", "%", "percent", "pct"):
+                        value = volumetric_fraction * 100.0
+                    elif spec_unit in ("fraction", "dimensionless", "v/v"):
+                        value = volumetric_fraction
+                    elif spec_unit in ("m3/m3", "m³/m³", "cm3/cm3", "cm³/cm³"):
+                        value = volumetric_fraction  # m3/m3 and cm3/cm3 are dimensionless
+                    else:
+                        value, unit_error = None, f"gravimetric_conversion_target_not_supported:{spec_unit}"
+                    if unit_error is None:
+                        moisture_conversion = {
+                            "basis": "NRCS SSIR45: theta_v = (theta_m x rho_b)/rho_w (rho_w = 1000 kg/m3)",
+                            "bulk_density_kg_m3": round(bd, 1),
+                            "source_unit": source_unit,
+                        }
+            else:
+                # Not verifiable as VWC without the evidence: do not compare.
+                value, unit_error = None, (
+                    "gravimetric_requires_documented_conversion_and_bulk_density_evidence")
+        else:
+            value, unit_error = _normalize_moisture_unit(value, source_unit, unit)
+            # Deliberate hardening: generic capacitance is NOT a verified VWC
+            # method. It is still normalized for display but never reaches the
+            # verified-comparable path (see _moisture_method_compatibility below).
     else:
         value, unit_error = value, None
     if unit_error:
-        return {"status": "insufficient_data", "reason": "measurement_unit_mismatch",
-                "detail": unit_error, "profile_status": spec.get("status", "unspecified")}
+        reason = "measurement_unit_mismatch"
+        if unit_error == "gravimetric_requires_documented_conversion_and_bulk_density_evidence":
+            reason = "measurement_method_not_comparable"
+        return {"status": "insufficient_data", "reason": reason,
+                "detail": unit_error, "profile_status": spec.get("status", "unspecified"),
+                **({"limitations": [
+                    "Gravimetric moisture is a weight-based measurement, not volumetric. "
+                    "It is never treated as verified VWC without a documented conversion and bulk-density evidence."]}
+                   if unit_error == "gravimetric_requires_documented_conversion_and_bulk_density_evidence" else {})}
     method = reading_method or declared_method
     accepted = spec.get("methods")
     if isinstance(accepted, list) and accepted:
@@ -495,6 +655,35 @@ def _criterion_soil(key, spec, reading, declared_method, medium):
     if spec.get("review_status"):
         result["review_status"] = spec.get("review_status")
     result.update(detail)
+    if key == "soil_moisture":
+        # P0-3 — unit- and method-specific moisture comparability.
+        moisture_compatibility, moisture_reason = _moisture_method_compatibility(method, spec, reading)
+        if moisture_compatibility == "verified_comparable_gravimetric":
+            # Documented gravimetric conversion applied above.
+            result["method"] = method
+            result["method_compatibility"] = "verified_comparable"
+            if moisture_conversion:
+                result["verified_gravimetric_conversion"] = moisture_conversion
+        elif moisture_compatibility == "verified_comparable":
+            result["method"] = method
+            result["method_compatibility"] = "verified_comparable"
+        elif moisture_compatibility == "not_comparable":
+            # An accepted-but-unverifiable method is not comparable: refuse.
+            return {"status": "insufficient_data", "reason": "measurement_method_not_comparable",
+                    "accepted_methods": accepted, "provided_method": method,
+                    "profile_status": spec.get("status", "unspecified"),
+                    "limitations": [
+                        f"Soil moisture method {method!r} is not comparable to this profile "
+                        f"criterion ({moisture_reason}); the value is NOT counted as comparable evidence."]}
+        else:
+            # provisional_non_comparable, unknown — screening-only, never verified VWC.
+            result["method"] = method
+            result["provisional_method"] = True
+            result["method_compatibility"] = "provisional_non_comparable"
+            result["limitations"] = [
+                f"Measurement method {method} is provisional non-comparable "
+                f"({moisture_reason}); screening-only, never a verified agronomic measurement."]
+        return result
     method_compatibility = _method_compatibility(key, method)
     if method_status == "unverified_method":
         # P0-D: unknown-method values are never silently treated as comparable.
@@ -970,23 +1159,21 @@ def assess_crop(crop_id: str, crop: dict, *, environment: str, soil_result: dict
     # P0-B — weather exposure risk. Derived from the fresh/eligible weather
     # object only; stale/unverified/missing/failed weather is never screened.
     weather_exposure = None
-    if isinstance(weather, dict) and environment == "open_field":
-        # Only fresh, unit-verified, provenance-identifiable weather may drive
-        # the exposure screen. Provisional legacy payloads are advisory-only and
-        # must never move the ranking/index — the exposure screen is derived from
-        # them nowhere.
-        _screen_fresh = (weather.get("status") == "fresh"
-                         and weather_criterion is not None
-                         and not bool(weather_criterion.get("provisional")))
-        if _screen_fresh:
+    if isinstance(weather, dict):
+        from services.weather_provider import weather_scoring_eligible as _eligible
+        # P0-1: the whole exposure block is gated on the central trust contract —
+        # fresh + unit-verified + provenance-identifiable + in-window + not
+        # future-dated. A raw "fresh" status alone never drives the screen.
+        _eligibility = _eligible(weather)
+        _screen_ok = bool(_eligibility.get("eligible")) and not bool(_eligibility.get("provisional"))
+        if environment == "open_field":
+            # A provisional legacy payload must never move the ranking/index.
+            _screen_ok = _screen_ok and weather_criterion is not None and not bool(weather_criterion.get("provisional"))
+        if _screen_ok:
             weather_exposure = _weather_exposure_risk(weather)
-    elif isinstance(weather, dict) and environment == "greenhouse":
-        # Greenhouse: outdoor readings are external exposure/planning/ventilation
-        # constraints only. Advisory context, never a score, never an indoor
-        # substitute, never a capacity assumption.
-        _screen_fresh = weather.get("status") == "fresh"
-        if _screen_fresh:
-            weather_exposure = _weather_exposure_risk(weather)
+        # The exposure block is never derived from a stale/unverified/future-dated/
+        # out-of-range or unprovenanced reading; the caller records the honest
+        # reason per-field via field_provenance (weather_exposure absent here).
     # Greenhouse outdoor readings are advisory context only: they NEVER cap the
     # index, never change the status and never act as an indoor substitute.
     weather_exposure_critical = (
@@ -1274,6 +1461,7 @@ def _season_region_block(meta: dict, context: dict | None) -> dict:
             f"({regions}); the crop is not feasible for this farm (advisory, not a planting clearance).")
     planting_date = context.get("planting_date")
     planting_intent = context.get("planting_intent")
+    intent_validation = context.get("planting_intent_validation") if isinstance(context.get("planting_intent_validation"), dict) else None
     # Planting intent: the season check uses the planting month (the calendar
     # month of the planting date), not the current month. The advisory wording
     # is intent-aware — a past or current date is never labelled "Future".
@@ -1288,6 +1476,13 @@ def _season_region_block(meta: dict, context: dict | None) -> dict:
         advisories.append(
             f"{intent_label} {planting_date.strip()} declared (intent={planting_intent or 'unspecified'}); "
             "season feasibility is evaluated against the planting month, not the current month.")
+    # P1-3: record the intent-validation result honestly. A past date labeled
+    # future_planting (or any caller/calendar mismatch) is NEVER silently
+    # reported as a genuine future establishment.
+    if intent_validation and intent_validation.get("mismatch_reason"):
+        advisories.append(
+            f"Planting intent mismatch (never silently reported as genuine {intent_validation.get('caller_intent')}): "
+            f"{intent_validation.get('mismatch_reason')}")
     return {"season": season, "region": region, "advisories": advisories,
             "season_month": month, "farm_region": farm_region,
             "month_source": context.get("month_source"),
@@ -1295,7 +1490,8 @@ def _season_region_block(meta: dict, context: dict | None) -> dict:
             "farm_region_trusted": context.get("farm_region_trusted"),
             "planting_date": planting_date,
             "planting_intent": planting_intent,
-            "planting_date_source": context.get("planting_date_source")}
+            "planting_date_source": context.get("planting_date_source"),
+            "planting_intent_validation": intent_validation}
 
 
 # ---------------------------------------------------------------------------
@@ -1487,6 +1683,15 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
     # and weather_exposure_risk_advisory) -> contextual_modifier for open-field;
     # for greenhouse they are informational_only (never an indoor decision
     # input, never a feasibility input without structural/ventilation config).
+    # Eligibility gate (P0-1/P1-1): the same central trust contract used by the
+    # exposure screen decides whether these sub-fields may be presented as usable
+    # evidence. A stale/unverified/missing/future-dated/invalid reading makes
+    # every sub-field honestly ineligible, never relabeled as contextual_modifier.
+    from services.weather_provider import weather_scoring_eligible as _classify_gate
+    _sub_gate = _classify_gate(weather)
+    _sub_gate_ok = bool(_sub_gate.get("eligible")) and not bool(_sub_gate.get("provisional"))
+    _sub_gate_reason = _sub_gate.get("reason") or "weather_not_eligible"
+
     for fname, key, note in (
         ("relative_humidity_pct", "relative_humidity_pct", "Relative humidity drives no downstream decision in any profile or exposure screen."),
         ("precipitation_mm", "precipitation_mm", "Precipitation feeds the exposure screen (rain flag); it does not drive any profile score directly."),
@@ -1496,9 +1701,15 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
         if value is None:
             prov[fname] = _classify_field(fname, presence="absent", applicability="not_applicable",
                                           reason=f"{note} Weather field not received/supported by provider.", provenance=None)
+        elif not _sub_gate_ok:
+            prov[fname] = _classify_field(fname, presence="present", applicability="invalid_or_stale",
+                                          reason=(f"{note} Reading not usable for scoring ({_sub_gate_reason}); "
+                                                   "never presented as usable evidence or a decision modifier."),
+                                          provenance={"value": value, "unit": None,
+                                                      "source": weather.get("source"), "provider": weather.get("provider")})
         else:
             if fname == "relative_humidity_pct":
-                # Honest: informational everywhere.
+                # Honest: informational everywhere, but only when the reading is usable.
                 applicability = "informational_only"
                 reason = note + "; reported honestly, never used as a decision modifier."
             elif environment == "open_field":
@@ -1514,9 +1725,27 @@ def _classify_weather_fields(weather, weather_criterion, fname_list, environment
                                           provenance={"value": value, "unit": None,
                                                        "source": weather.get("source"), "provider": weather.get("provider")})
 
-    # Hourly forecast — advisory only, where supported
+    # Hourly forecast — advisory only, where supported AND eligible.
+    # Same central eligibility contract as the exposure screen: a stale/
+    # unverified/future-dated reading never drives derived forecast exposure
+    # features. The legacy call site (_forecast_exposure_features without
+    # now=/horizon_hours=) is never presented as usable evidence in that case.
     hourly = weather.get("hourly_forecast")
     if isinstance(hourly, list) and hourly:
+        if not _sub_gate_ok:
+            prov["hourly_forecast"] = _classify_field(
+                "hourly_forecast", presence="present", applicability="invalid_or_stale",
+                reason=(f"24h hourly forecast not usable for scoring ({_sub_gate_reason}); exposure block excluded. "
+                        "never presented as advisory usable evidence or a decision modifier."),
+                provenance={"entries_provided": len(hourly),
+                            "note": "entries not derived or presented; reading not usable for scoring"})
+            prov["forecast_exposure"] = _classify_field(
+                "forecast_exposure", presence="present", applicability="invalid_or_stale",
+                reason=(f"Derived 24h forecast exposure features excluded: reading not usable for scoring "
+                        f"({_sub_gate_reason})."),
+                provenance={"entries_provided": len(hourly),
+                            "note": "features not derived; reading not usable for scoring"})
+            return prov
         exposure = _forecast_exposure_features(hourly)
         _forecast_applicability = "contextual_modifier" if environment == "open_field" else "informational_only"
         _forecast_note = ("24h hourly forecast is advisory context only (feeds the open-field exposure screen; "
@@ -1594,13 +1823,23 @@ def _exposure_risk_flag(value, moderate, critical, mode="le"):
     return "none"
 
 
-def _weather_exposure_risk(weather, *, forecast_entries=None):
+def _weather_exposure_risk(weather, *, now=None, horizon_hours=24):
     """Derive a transparent exposure-risk block from a weather dict.
+
+    P0-1/P0-2 honesty contract:
+      - the block is never derived from a reading that is not eligible under
+        the central trust contract (fresh, unit-verified, provenance-identifiable,
+        in-window, not future-dated, temperature in range) — the caller must not
+        call this with a non-eligible reading;
+      - every sub-field (RH, precipitation, wind, hourly forecast) is validated
+        individually before it can move a flag, the status or a recommendation.
 
     Returns {status, flags, current, forecast, thresholds, basis, advisory_only}.
     Honest: returns {}-like block with status 'none' when nothing usable is
     present; never fabricates thresholds; never scores the crop.
     """
+    from services.weather_provider import weather_subfields_validated
+
     out = {
         "status": "none",
         "flags": {"frost": "none", "heat": "none", "wind": "none", "rain": "none"},
@@ -1609,37 +1848,45 @@ def _weather_exposure_risk(weather, *, forecast_entries=None):
         "thresholds": dict(_WEATHER_EXPOSURE_THRESHOLDS),
         "basis": "documented generic engineering-assumption thresholds; advisory, not crop-specific biology",
         "advisory_only": True,
+        "subfield_eligibility": {},
     }
     if not isinstance(weather, dict):
         return out
 
-    # --- current reading ---
-    temp = weather.get("air_temperature_c")
-    wind = weather.get("wind_speed_kmh")
-    precip = weather.get("precipitation_mm")
-    rh = weather.get("relative_humidity_pct")
-    temp_n = _number(temp)
-    wind_n = _number(wind)
-    precip_n = _number(precip)
-    rh_n = _number(rh)
-    for key, val in (("air_temperature_c", temp_n), ("wind_speed_kmh", wind_n),
-                     ("precipitation_mm", precip_n), ("relative_humidity_pct", rh_n)):
+    # P0-1: validate every weather sub-field individually against the central
+    # contract; invalid/unverified/stale/future-dated sub-fields never move the
+    # flags or the status.
+    validated = weather_subfields_validated(weather, now=now, horizon_hours=horizon_hours)
+    out["subfield_eligibility"] = {
+        name: {"eligible": bool(v.get("eligible")), "reason": v.get("reason")}
+        for name, v in validated.items()
+        if isinstance(v, dict)
+    }
+
+    temp = (validated.get("air_temperature_c") or {}).get("value")
+    wind = (validated.get("wind_speed_kmh") or {}).get("value")
+    precip = (validated.get("precipitation_mm") or {}).get("value")
+    rh = (validated.get("relative_humidity_pct") or {}).get("value")
+    for key, val in (("air_temperature_c", temp), ("wind_speed_kmh", wind),
+                     ("precipitation_mm", precip), ("relative_humidity_pct", rh)):
         if val is not None:
             out["current"][key] = round(val, 2)
-    if temp_n is not None:
-        out["flags"]["frost"] = _exposure_risk_flag(temp_n, 2.0, 0.0, "le")
-        out["flags"]["heat"] = _exposure_risk_flag(temp_n, 35.0, 40.0, "ge")
-    if wind_n is not None:
-        out["flags"]["wind"] = _exposure_risk_flag(wind_n, 40.0, 60.0, "ge")
-    if precip_n is not None:
-        out["flags"]["rain"] = _exposure_risk_flag(precip_n, 10.0, 25.0, "ge")
+    if temp is not None:
+        out["flags"]["frost"] = _exposure_risk_flag(temp, 2.0, 0.0, "le")
+        out["flags"]["heat"] = _exposure_risk_flag(temp, 35.0, 40.0, "ge")
+    if wind is not None:
+        out["flags"]["wind"] = _exposure_risk_flag(wind, 40.0, 60.0, "ge")
+    if precip is not None:
+        out["flags"]["rain"] = _exposure_risk_flag(precip, 10.0, 25.0, "ge")
 
     # --- forecast (24h hourly) derived exposure features ---
-    hourly = weather.get("hourly_forecast")
+    forecast_block = validated.get("hourly_forecast") or {}
+    hourly = forecast_block.get("value")
     if isinstance(hourly, list) and hourly:
-        features = _forecast_exposure_features(hourly)
+        features = _forecast_exposure_features(hourly, now=now, horizon_hours=horizon_hours)
         if features:
             out["forecast"] = features
+            out["forecast"]["completeness"] = forecast_block.get("completeness")
             f_min = features.get("min_temp")
             f_max = features.get("max_temp")
             f_precip_total = features.get("total_precipitation_mm")
@@ -1650,7 +1897,7 @@ def _weather_exposure_risk(weather, *, forecast_entries=None):
             if f_min is not None:
                 # Forecast frost/heat: min temp below the freeze proxies.
                 out["flags"]["frost"] = _exposure_risk_flag(
-                    min(f_min, temp_n if temp_n is not None else 99.0), 2.0, 0.0, "le") if f_min <= 2.0 else out["flags"]["frost"]
+                    min(f_min, temp if temp is not None else 99.0), 2.0, 0.0, "le") if f_min <= 2.0 else out["flags"]["frost"]
                 if f_min <= 2.0 and out["flags"]["frost"] not in ("critical",):
                     out["flags"]["frost"] = "moderate" if f_min > 0.0 else "critical"
             if f_max is not None and f_max >= 35.0:
@@ -1679,19 +1926,33 @@ def _weather_exposure_risk(weather, *, forecast_entries=None):
     return out
 
 
-def _forecast_exposure_features(hourly):
+def _forecast_exposure_features(hourly, *, now=None, horizon_hours=24):
     """Derived (transparent) 24h forecast exposure features from hourly entries.
 
+    P0-2: every entry is re-validated here before it may be used — timestamp
+    parsing, timezone normalization, chronological ordering, deduplication and
+    24-hour-horizon filtering, plus per-variable unit validation. Entries that
+    fail any of these tests never influence the exposure status, score, ranking
+    or recommendations. Completeness is reported honestly.
+
     Only uses profile-independent, documented thresholds (frost/heat proxies) and
-    arithmetic over the declared forecast entries. Returns honest, advisory values.
+    arithmetic over the validated forecast entries. Returns honest, advisory values.
     """
-    entries = hourly if isinstance(hourly, list) else []
+    from services.weather_provider import _validate_hourly_forecast_entries
+
+    if not isinstance(hourly, list) or not hourly:
+        return {"hours_considered": 0}
+    validated = _validate_hourly_forecast_entries(hourly, now=now, horizon_hours=horizon_hours)
+    entries = validated["entries"]
     temps = [e.get("temperature_2m") for e in entries if isinstance(e, dict) and isinstance(e.get("temperature_2m"), (int, float))]
     precip = [e.get("precipitation_mm") for e in entries if isinstance(e, dict) and isinstance(e.get("precipitation_mm"), (int, float))]
     wind = [e.get("wind_speed_kmh") for e in entries if isinstance(e, dict) and isinstance(e.get("wind_speed_kmh"), (int, float))]
+    out = {
+        "hours_considered": len(entries),
+        "completeness": validated.get("completeness"),
+    }
     if not temps and not precip and not wind:
-        return {"hours_considered": 0}
-    out = {"hours_considered": len(entries)}
+        return out
     if temps:
         out["max_temp"] = round(max(temps), 2)
         out["min_temp"] = round(min(temps), 2)

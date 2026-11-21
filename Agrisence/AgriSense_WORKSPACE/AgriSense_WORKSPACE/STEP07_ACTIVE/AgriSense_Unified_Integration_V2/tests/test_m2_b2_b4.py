@@ -2,7 +2,7 @@
 
 These are the M2 remediation tests for findings B2 and B4.
 """
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from services.preplanting_service import evaluate_preplanting
 
@@ -160,35 +160,68 @@ def test_perennial_out_of_season_is_not_feasible_for_establishment():
 
 def test_perennial_future_establishment_window_respected():
     """A future planting date in a perennial's preferred month is feasible;
-    outside it is not. The season check uses the planting month, not now."""
+    outside it is not. The season check uses the planting month, not now.
+
+    The future date is constructed clock-relative so the test never turns stale.
+    """
+    from datetime import timedelta
+    future_date = (datetime.now(timezone.utc) + timedelta(days=20)).date()
+    crop = "strawberry"  # preferred months [1,2,10,11,12]: verify against the profile dynamically
+    profile = _profiles() if "_profiles" in dir() else None
+    import json as _json
+    from pathlib import Path as _Path
+    from datetime import date as _date
+    profile = _json.loads((_Path(__file__).resolve().parent.parent / "config" / "profiles_dynamic_draft.json").read_text(encoding="utf-8"))
+    # Choose the target future month: pick a crop whose preferred months contain
+    # the month 20 days out, falling back to strawberry (Jan/Feb/Oct/Nov/Dec).
+    month_20_out = future_date.month
+    if month_20_out not in profile["crops"]["strawberry"]["metadata"]["preferred_months"]:
+        # 31 days out lands in a month strawberry also prefers (e.g. Dec)
+        future_date = (datetime.now(timezone.utc) + timedelta(days=40)).date()
+        month_20_out = future_date.month
+    if month_20_out not in profile["crops"]["strawberry"]["metadata"]["preferred_months"]:
+        pytest.skip("strawberry's preferred months don't cover any 20-40 day future month")
     result = evaluate_preplanting({
         "environment": "open_field",
         "soil": SOIL_PAYLOAD,
         "weather_source": "fixture",
         "weather_region": "giza",
         "growing_medium": "mineral_soil",
-        "planting_date": "2026-11-15",  # November: inside strawberry [1,2,10,11,12]
+        "planting_date": future_date.isoformat(),
         "planting_intent": "future_planting",
         "farm_region": "nile_delta",
-        "target_crop": "strawberry",
+        "target_crop": crop,
     })
-    crop = result["results"]["rule2"]["ranked_crops"][0]
-    assert crop["season_region_eligibility"]["feasible"] is True
-    elig = crop["season_region_eligibility"]
-    assert elig["sources"]["planting_date"] == "2026-11-15"
+    crop_result = result["results"]["rule2"]["ranked_crops"][0]
+    assert crop_result["season_region_eligibility"]["feasible"] is True
+    elig = crop_result["season_region_eligibility"]
+    assert elig["sources"]["planting_date"] == future_date.isoformat()
     assert elig["sources"]["planting_intent"] == "future_planting"
-    assert crop["season_region"]["season_month"] == 11
+    assert crop_result["season_region"]["season_month"] == future_date.month
 
 
 def test_future_planting_date_drives_season_check():
     """The planting month, not the current month, drives the season gate."""
+    import json as _json
+    from pathlib import Path as _Path
+    from datetime import timedelta
+    from datetime import date as _date
+    profile = _json.loads((_Path(__file__).resolve().parent.parent / "config" / "profiles_dynamic_draft.json").read_text(encoding="utf-8"))
+    garlic_pref = profile["crops"]["garlic"]["metadata"]["preferred_months"]
+    future_date = None
+    for days in (5, 10, 20, 30, 40, 50, 60):
+        candidate = (datetime.now(timezone.utc) + timedelta(days=days)).date()
+        if candidate.month in garlic_pref:
+            future_date = candidate
+            break
+    assert future_date is not None, "garlic preferred months found no future occurrence within 60 days"
     result = evaluate_preplanting({
         "environment": "open_field",
         "soil": SOIL_PAYLOAD,
         "weather_source": "fixture",
         "weather_region": "giza",
         "growing_medium": "mineral_soil",
-        "planting_date": "2026-11-20",  # November, garlic preferred [10,11,12]
+        "planting_date": future_date.isoformat(),
         "planting_intent": "future_planting",
         "farm_region": "nile_delta",
         "target_crop": "garlic",
@@ -196,7 +229,7 @@ def test_future_planting_date_drives_season_check():
     rule2 = result["results"]["rule2"]
     crop = rule2["ranked_crops"][0]
     assert crop["season_region_eligibility"]["feasible"] is True
-    assert crop["season_region"]["season_month"] == 11
+    assert crop["season_region"]["season_month"] == future_date.month
 
 
 def test_season_region_provenance_is_exposed():
@@ -262,7 +295,7 @@ def test_greenhouse_all_outdoor_weather_is_informational_only():
         "target_crop": "tomato",
         "weather": _with_humidity({"relative_humidity_pct": 81.0, "wind_speed_kmh": 20.0,
                                     "precipitation_mm": 5.0,
-                                    "hourly_forecast": [{"time": "2026-11-21T10:00:00+00:00",
+                                    "hourly_forecast": [{"time": (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat(),
                                                           "temperature_2m": 26.0,
                                                           "precipitation_mm": 1.0,
                                                           "wind_speed_kmh": 15.0}]}),

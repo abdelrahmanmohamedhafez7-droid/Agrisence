@@ -595,7 +595,7 @@ class HttpWeatherProvider:
         if declared_temp_unit is not None and not _unit_ok(declared_temp_unit):
             return None
         declared_wind_unit = units.get("wind_speed_10m")
-        entries: list[dict] = []
+        raw_entries: list[dict] = []
         for index, raw_time in enumerate(times[: self.FORECAST_HOURS]):
             entry: dict = {}
             try:
@@ -608,10 +608,6 @@ class HttpWeatherProvider:
                 number = _number(raw)
                 if number is None:
                     continue
-                if key == "temperature_2m" and declared_temp_unit is None:
-                    # Key name is the documented °C contract (no unit declared).
-                    entry["temperature_2m"] = round(float(number), 2)
-                    continue
                 if key == "wind_speed_10m":
                     kmh, wind_source = _wind_speed_kmh(number, declared_wind_unit)
                     if kmh is None:
@@ -622,19 +618,23 @@ class HttpWeatherProvider:
                     "temperature_2m": "temperature_2m",
                     "relative_humidity_2m": "relative_humidity_pct",
                     "precipitation": "precipitation_mm",
-                    "wind_speed_10m": "wind_speed_kmh",
                 }[key]
                 entry[normalized] = round(float(number), 2)
-            if entry.get("temperature_2m") is None and not any(k != "time" for k in entry):
-                continue
-            entries.append(entry)
+            raw_entries.append(entry)
+        # P0-2: re-validate the parsed entries — timestamp parsing, timezone
+        # normalization, chronological ordering, dedup, 24h horizon filter and
+        # per-variable unit validation — before they may drive any exposure
+        # feature. Completeness is reported explicitly.
+        validated = _validate_hourly_forecast_entries(raw_entries, now=now,
+                                                      horizon_hours=self.FORECAST_HOURS)
+        entries = validated["entries"]
         hourly_units = {
             "temperature_2m": units.get("temperature_2m"),
             "relative_humidity_2m": units.get("relative_humidity_2m"),
             "precipitation": units.get("precipitation"),
             "wind_speed_10m": units.get("wind_speed_10m"),
         }
-        return (entries, hourly_units)
+        return (entries, hourly_units, validated["completeness"])
 
     def _parse_open_meteo(self, payload: Any, now: datetime) -> dict:
         if not isinstance(payload, dict):
@@ -698,10 +698,12 @@ class HttpWeatherProvider:
         payload_out["units_detail"] = {k: v for k, v in payload_out["units_detail"].items() if v}
         parsed_hourly = self._parse_hourly(payload, tz, now)
         if parsed_hourly is not None:
-            entries, hourly_units = parsed_hourly
-            payload_out["hourly_forecast"] = entries
-            payload_out["hourly_units"] = {k: v for k, v in hourly_units.items() if v}
-            payload_out["forecast_horizon_hours"] = self.FORECAST_HOURS
+            entries, hourly_units, completeness = parsed_hourly
+            if entries:
+                payload_out["hourly_forecast"] = entries
+                payload_out["hourly_units"] = {k: v for k, v in hourly_units.items() if v}
+                payload_out["forecast_horizon_hours"] = self.FORECAST_HOURS
+                payload_out["forecast_completeness"] = completeness
         return payload_out
 
     def fetch(self, region: str | None = None, *, now: Any = None,
@@ -754,23 +756,260 @@ def _optional_field_value(payload, *keys, validator=None):
     return None
 
 
-def _optional_weather_fields(payload: dict) -> dict:
+# ---------------------------------------------------------------------------
+# P0-2 — hourly forecast entry validation (timestamps, horizon, ordering, dedup)
+# ---------------------------------------------------------------------------
+# Hourly entries in the 24h forecast are never trusted to be usable just because
+# the current observation is fresh. Every entry is re-parsed here: time parsing,
+# timezone normalization (UTC), chronological ordering, deduplication, and
+# 24-hour-horizon filtering are applied before any feature derived from the
+# forecast may be used to influence the exposure status, score, ranking or
+# recommendations. Completeness is reported explicitly.
+FORECAST_HORIZON_HOURS = 24
+_FORECAST_PAST_GRACE_SECONDS = 15 * 60  # clock-skew grace only; no clamping
+
+
+def _validate_hourly_forecast_entries(hourly, *, now=None,
+                                     horizon_hours: int = FORECAST_HORIZON_HOURS) -> dict:
+    """Validate + normalize hourly forecast entries for advisory use.
+
+    Returns {entries, completeness, dropped} where:
+      - entries: chronologically ordered, deduplicated, horizon-bounded list of
+        entries with only documented, unit-validated fields.
+      - completeness: {total_provided, valid, deduped, horizon_hours,
+        first_valid_time, last_valid_time, stagger_hours}
+      - dropped: ordered list of {index, reason} for every entry dropped.
+    """
+    now_dt = _aware_now(now)
+    horizon_end = now_dt + timedelta(hours=int(horizon_hours))
+    provided = hourly if isinstance(hourly, list) else []
+    valid = []
+    dropped = []
+    for index, raw_entry in enumerate(provided):
+        if not isinstance(raw_entry, dict):
+            dropped.append({"index": index, "reason": "entry_not_an_object"})
+            continue
+        raw_time = raw_entry.get("time") or raw_entry.get("timestamp")
+        parsed = _parse_ts(raw_time) if isinstance(raw_time, (str, datetime)) else None
+        if parsed is None:
+            dropped.append({"index": index, "reason": "malformed_time"})
+            continue
+        if parsed > horizon_end:
+            dropped.append({"index": index, "reason": "beyond_horizon"})
+            continue
+        if parsed < now_dt - timedelta(seconds=_FORECAST_PAST_GRACE_SECONDS):
+            dropped.append({"index": index, "reason": "stale_entry"})
+            continue
+        entry: dict = {"time": parsed.isoformat()}
+        # Temperature: key name is the documented °C contract when no unit is
+        # declared; an explicit declared unit must be a supported Celsius unit.
+        raw_unit = raw_entry.get("temperature_2m_unit") if raw_entry.get("temperature_2m_unit") is not None else raw_entry.get("temperature_unit")
+        _t_raw = raw_entry.get("temperature_2m") if raw_entry.get("temperature_2m") is not None else raw_entry.get("temperature")
+        t_n = _number(_t_raw)
+        if t_n is not None:
+            if raw_unit is not None and not _unit_ok(raw_unit):
+                dropped.append({"index": index, "reason": "temperature_unit_unsupported"})
+                continue
+            if not (MIN_TEMPERATURE_C <= t_n <= MAX_TEMPERATURE_C):
+                dropped.append({"index": index, "reason": "temperature_out_of_range"})
+                continue
+            entry["temperature_2m"] = round(float(t_n), 2)
+        # Precipitation: mm only (documented); unit must be mm or absent-documented.
+        _p_raw = raw_entry.get("precipitation_mm") if raw_entry.get("precipitation_mm") is not None else raw_entry.get("precipitation")
+        p_n = _number(_p_raw)
+        if p_n is not None:
+            if not (0.0 <= p_n <= 500.0):
+                dropped.append({"index": index, "reason": "precipitation_out_of_range"})
+                continue
+            entry["precipitation_mm"] = round(float(p_n), 2)
+        # Relative humidity: 0..100% ; unit must be % or absent-documented.
+        _rh_raw = raw_entry.get("relative_humidity_pct") if raw_entry.get("relative_humidity_pct") is not None else (raw_entry.get("relative_humidity_2m") if raw_entry.get("relative_humidity_2m") is not None else raw_entry.get("humidity"))
+        rh_n = _number(_rh_raw)
+        if rh_n is not None:
+            if not (0.0 <= rh_n <= 100.0):
+                dropped.append({"index": index, "reason": "humidity_out_of_range"})
+                continue
+            entry["relative_humidity_pct"] = round(float(rh_n), 1)
+        # Wind: explicit unit respected/converted; ambiguous units dropped.
+        wind_kmh = _number(raw_entry.get("wind_speed_kmh"))
+        _ws_raw = raw_entry.get("wind_speed_ms") if raw_entry.get("wind_speed_ms") is not None else raw_entry.get("wind_speed")
+        wind_ms = _number(_ws_raw)
+        wind_unit = raw_entry.get("wind_speed_unit") or raw_entry.get("wind_unit") or raw_entry.get("wind_speed_10m_unit")
+        if wind_kmh is not None:
+            if not (0.0 <= wind_kmh <= 200.0):
+                dropped.append({"index": index, "reason": "wind_out_of_range"})
+                continue
+            entry["wind_speed_kmh"] = round(float(wind_kmh), 2)
+        elif wind_ms is not None:
+            if wind_unit is not None and not _wind_speed_kmh(wind_ms, wind_unit)[1]:
+                dropped.append({"index": index, "reason": "wind_unit_unsupported"})
+                continue
+            kmh, wind_source = _wind_speed_kmh(wind_ms, wind_unit or "m/s")
+            if kmh is None:
+                dropped.append({"index": index, "reason": "wind_unit_unsupported"})
+                continue
+            if not (0.0 <= kmh <= 200.0):
+                dropped.append({"index": index, "reason": "wind_out_of_range"})
+                continue
+            entry["wind_speed_kmh"] = round(float(kmh), 2)
+        if len(entry) <= 1:
+            dropped.append({"index": index, "reason": "no_usable_fields"})
+            continue
+        valid.append(entry)
+    # Chronological ordering (by time, UTC-normalized).
+    valid.sort(key=lambda e: e.get("time") or "")
+    # Deduplication by timestamp: keep the earliest entry, record duplicates.
+    seen_times: set = set()
+    deduped = []
+    duplicates = 0
+    for entry in valid:
+        t = entry.get("time")
+        if t in seen_times:
+            duplicates += 1
+            continue
+        seen_times.add(t)
+        deduped.append(entry)
+    completeness = {
+        "total_provided": len(provided),
+        "valid": len(deduped),
+        "deduplicated": duplicates,
+        "dropped": len(dropped),
+        "horizon_hours": int(horizon_hours),
+        "first_valid_time": deduped[0].get("time") if deduped else None,
+        "last_valid_time": deduped[-1].get("time") if deduped else None,
+        "dropped_by_reason": {},
+    }
+    for d in dropped:
+        completeness["dropped_by_reason"][d["reason"]] = completeness["dropped_by_reason"].get(d["reason"], 0) + 1
+    return {"entries": deduped, "completeness": completeness, "dropped": dropped}
+
+
+# ---------------------------------------------------------------------------
+# P0-1 — per-sub-field eligibility contract
+# ---------------------------------------------------------------------------
+# Every weather sub-field that can alter the final decision is validated here
+# against the reading's own provenance/freshness contract, not only the
+# temperature criterion. A sub-field carried inside an unverified/stale/future
+# reading is never eligible either: the whole reading is the unit of evidence.
+
+def weather_subfields_validated(reading, *, now=None,
+                               max_age_s: float = DEFAULT_FRESHNESS_SECONDS,
+                               horizon_hours: int = FORECAST_HORIZON_HOURS) -> dict:
+    """Validate every weather sub-field against the central eligibility contract.
+
+    Returns {air_temperature_c, relative_humidity_pct, precipitation_mm,
+    wind_speed_kmh, hourly_forecast}; each carries {value, eligible, reason,
+    provisional} or {value, eligible, reason, completeness, provisional}.
+    Sub-fields are never presented as eligible evidence when the reading as a
+    whole is not eligible (unverified/stale/future/out-of-range/missing
+    provenance), regardless of whether the temperature criterion passes.
+    """
+    out: dict = {}
+    base = weather_scoring_eligible(reading, now=now, max_age_s=max_age_s)
+    base_reason = base.get("reason")
+    base_provisional = bool(base.get("provisional"))
+    value = base.get("source_key") and reading.get(base.get("source_key"))
+    # Temperature sub-field
+    temp_val = _number(value) if base.get("source_key") else None
+    if base.get("eligible"):
+        out["air_temperature_c"] = {"value": round(float(temp_val), 2) if temp_val is not None else None,
+                                    "eligible": True, "reason": None, "provisional": base_provisional}
+    else:
+        out["air_temperature_c"] = {"value": None, "eligible": False,
+                                    "reason": base_reason or "weather_not_eligible",
+                                    "provisional": False}
+    if not base.get("eligible"):
+        # Reading not eligible overall: every sub-field is honestly ineligible.
+        out["relative_humidity_pct"] = {"value": None, "eligible": False,
+                                        "reason": base_reason or "weather_not_eligible",
+                                        "provisional": False}
+        out["precipitation_mm"] = {"value": None, "eligible": False,
+                                  "reason": base_reason or "weather_not_eligible",
+                                  "provisional": False}
+        out["wind_speed_kmh"] = {"value": None, "eligible": False,
+                                  "reason": base_reason or "weather_not_eligible",
+                                  "provisional": False}
+        out["hourly_forecast"] = {"value": None, "eligible": False,
+                                 "reason": base_reason or "weather_not_eligible",
+                                 "provisional": False}
+        return out
+    # Verified/provisional reading: each sub-field validated on its own.
+    prov_note = None if not base_provisional else "provisional_legacy_unverified"
+    rh = _number(reading.get("relative_humidity_pct") or reading.get("relative_humidity_2m"))
+    rh_unit = reading.get("humidity_unit") or reading.get("relative_humidity_unit")
+    if rh is not None and rh_unit is None and (reading.get("relative_humidity_pct") is not None):
+        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
+                                        "reason": prov_note, "provisional": base_provisional}
+    elif rh is not None and (rh_unit is not None and not isinstance(rh_unit, str)):
+        out["relative_humidity_pct"] = {"value": None, "eligible": False,
+                                        "reason": "humidity_unit_unsupported",
+                                        "provisional": False}
+    elif rh is not None and rh_unit is not None and rh_unit.strip().lower() in ("%", "percent", "pct"):
+        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
+                                        "reason": prov_note, "provisional": base_provisional}
+    elif rh is not None and 0.0 <= rh <= 100.0:
+        out["relative_humidity_pct"] = {"value": round(float(rh), 1), "eligible": True,
+                                        "reason": prov_note, "provisional": base_provisional}
+    else:
+        out["relative_humidity_pct"] = {"value": None, "eligible": False,
+                                        "reason": "humidity_out_of_range_or_unit_unsupported",
+                                        "provisional": False}
+    precip = _number(reading.get("precipitation_mm") or reading.get("precipitation"))
+    if precip is not None and 0.0 <= precip <= 500.0:
+        out["precipitation_mm"] = {"value": round(float(precip), 2), "eligible": True,
+                                   "reason": prov_note, "provisional": base_provisional}
+    else:
+        out["precipitation_mm"] = {"value": None, "eligible": False,
+                                  "reason": "precipitation_out_of_range",
+                                  "provisional": False}
+    wind_val = _number(reading.get("wind_speed_kmh"))
+    if wind_val is not None and 0.0 <= wind_val <= 200.0:
+        out["wind_speed_kmh"] = {"value": round(float(wind_val), 1), "eligible": True,
+                                 "reason": prov_note, "provisional": base_provisional}
+    else:
+        out["wind_speed_kmh"] = {"value": None, "eligible": False,
+                                 "reason": "wind_out_of_range_or_unit_unsupported",
+                                 "provisional": False}
+    hourly = reading.get("hourly_forecast")
+    if isinstance(hourly, list) and hourly:
+        validated = _validate_hourly_forecast_entries(hourly, now=now, horizon_hours=horizon_hours)
+        value_payload = validated.get("entries") or None
+        if value_payload:
+            out["hourly_forecast"] = {"value": value_payload, "eligible": True,
+                                      "reason": prov_note, "provisional": base_provisional,
+                                      "completeness": validated.get("completeness")}
+        else:
+            out["hourly_forecast"] = {"value": None, "eligible": False,
+                                      "reason": "hourly_forecast_no_valid_entries",
+                                      "provisional": base_provisional,
+                                      "completeness": validated.get("completeness")}
+    else:
+        out["hourly_forecast"] = {"value": None, "eligible": False,
+                                  "reason": "hourly_forecast_absent",
+                                  "provisional": base_provisional}
+    return out
+
+
+def _optional_weather_fields(payload: dict, *, now=None,
+                             horizon_hours: int = FORECAST_HORIZON_HOURS) -> dict:
     """Carry optional weather sub-fields through with honest validation.
 
     - relative_humidity_pct: 0..100, unit must be % or absent-documented.
     - precipitation_mm: 0..500 mm (single-unit-decimal documented as mm).
     - wind_speed_kmh: any unit explicit in payload is validated/converted to km/h;
       ambiguous/unsupported units are honestly omitted (never relabeled km/h).
-    - hourly_forecast: list of entries; each entry carries only documented,
-      unit-validated fields (temperature_2m as °C when unit declared °C or
-      absent, wind_speed_10m via _wind_speed_kmh, precipitation, RH); entries
-      with no usable fields are dropped.
+    - hourly_forecast: list of entries; EVERY entry is re-parsed (timestamp
+      parse/timezone normalization/chronological ordering/dedup/24h horizon
+      filtering) before it may be used, with per-variable unit validation and
+      explicit completeness reporting (see _validate_hourly_forecast_entries).
     All optional fields are simply absent when not present or unusable.
     """
     out: dict = {}
+    rh_unit = payload.get("humidity_unit") or payload.get("relative_humidity_unit")
     rh = _optional_field_value(payload, "relative_humidity_pct", "relative_humidity_2m",
                               "humidity", validator=lambda n: 0.0 <= n <= 100.0)
-    if rh is not None:
+    if rh is not None and (rh_unit is None or (isinstance(rh_unit, str)
+                                              and rh_unit.strip().lower() in ("%", "percent", "pct"))):
         out["relative_humidity_pct"] = round(rh, 1)
     precip = _optional_field_value(payload, "precipitation_mm", "precipitation",
                                     "precipitation_amount", validator=lambda n: 0.0 <= n <= 500.0)
@@ -778,48 +1017,31 @@ def _optional_weather_fields(payload: dict) -> dict:
         out["precipitation_mm"] = round(precip, 2)
     # Wind: explicit unit respected; ambiguous/unsupported units are dropped,
     # never assumed km/h.
-    wind = payload.get("wind_speed_kmh") if isinstance(payload.get("wind_speed_kmh"), (int, float)) else None
+    wind_unit = payload.get("wind_unit") or payload.get("wind_speed_unit")
+    wind = _number(payload.get("wind_speed_kmh"))
+    if wind is None:
+        wind_raw = payload.get("wind_speed") or payload.get("wind_speed_10m")
+        wind_raw = _number(wind_raw)
+        if wind_raw is not None:
+            if wind_unit is None:
+                # Ambiguous unit: the 10-minute name alone did not document km/h;
+                # never silently relabeled.
+                pass
+            else:
+                kmh, wind_source = _wind_speed_kmh(wind_raw, wind_unit)
+                if kmh is not None and wind_raw >= 0.0:
+                    wind = kmh
+                    if wind_source == "converted_from_ms":
+                        out["wind_speed_note"] = "converted from m/s (x3.6)"
     if wind is not None:
         out["wind_speed_kmh"] = round(float(wind), 1)
-    else:
-        wind_raw = payload.get("wind_speed") or payload.get("wind_speed_10m")
-        wind_unit = payload.get("wind_unit") or payload.get("wind_speed_unit")
-        number = _number(wind_raw)
-        if number is not None:
-            kmh, wind_source = _wind_speed_kmh(number, wind_unit)
-            if kmh is not None:
-                out["wind_speed_kmh"] = round(kmh, 1)
-                if wind_source == "converted_from_ms":
-                    out["wind_speed_note"] = "converted from m/s (x3.6)"
     hourly = payload.get("hourly_forecast")
     if isinstance(hourly, list) and hourly:
-        entries = []
-        for raw_entry in hourly:
-            if not isinstance(raw_entry, dict):
-                continue
-            entry: dict = {}
-            raw_time = raw_entry.get("time")
-            if isinstance(raw_time, (str, datetime)):
-                parsed = _parse_ts(raw_time) if isinstance(raw_time, str) else raw_time
-                if parsed is not None:
-                    entry["time"] = parsed.isoformat()
-            t_n = _number(raw_entry.get("temperature_2m"))
-            if t_n is not None and MIN_TEMPERATURE_C <= t_n <= MAX_TEMPERATURE_C:
-                entry["temperature_2m"] = round(t_n, 2)
-            rp_n = _number(raw_entry.get("precipitation_mm") or raw_entry.get("precipitation"))
-            if rp_n is not None and 0.0 <= rp_n <= 500.0:
-                entry["precipitation_mm"] = round(rp_n, 2)
-            rh_n = _number(raw_entry.get("relative_humidity_pct") or raw_entry.get("relative_humidity_2m"))
-            if rh_n is not None and 0.0 <= rh_n <= 100.0:
-                entry["relative_humidity_pct"] = round(rh_n, 1)
-            wind_n = _number(raw_entry.get("wind_speed_kmh"))
-            if wind_n is not None and 0.0 <= wind_n <= 200.0:
-                entry["wind_speed_kmh"] = round(wind_n, 2)
-            if entry:
-                entries.append(entry)
-        if entries:
-            out["hourly_forecast"] = entries
-            out["forecast_horizon_hours"] = len(entries)
+        validated = _validate_hourly_forecast_entries(hourly, now=now, horizon_hours=horizon_hours)
+        if validated["entries"]:
+            out["hourly_forecast"] = validated["entries"]
+            out["forecast_horizon_hours"] = horizon_hours
+            out["forecast_completeness"] = validated["completeness"]
     return out
 
 
@@ -878,7 +1100,7 @@ def normalize_injected_weather(payload: dict, *, now: Any = None,
     if raw_ts is not None and not isinstance(raw_ts, (str, datetime)):
         return {"status": "invalid", "reason": "timestamp must be an ISO-8601 string or datetime",
                 "unit_verified": unit_verified, "unit_source": unit_source}
-    optional_out = _optional_weather_fields(payload)
+    optional_out = _optional_weather_fields(payload, now=now_dt)
     unverified = {
         "unit_verified": unit_verified,
         "unit_source": unit_source,

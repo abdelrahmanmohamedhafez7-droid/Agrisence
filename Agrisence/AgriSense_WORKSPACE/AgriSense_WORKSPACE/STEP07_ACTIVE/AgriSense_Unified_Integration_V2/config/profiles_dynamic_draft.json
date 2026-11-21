@@ -22,14 +22,14 @@
   },
   "reference_registry": {
     "cucumber.open_field.ph.ClemsonHGIC": {
-      "description": "pH target 6.0\u20136.5 (crop tolerates 5.5\u20136.8); not a crop-failure boundary.",
+      "description": "pH target 6.0–6.5 (crop tolerates 5.5–6.8); not a crop-failure boundary.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Cucumber",
       "publisher": "Clemson University Extension (HGIC 2018)",
       "url": "https://hgic.clemson.edu/factsheet/cucumber/",
       "year": "2018",
-      "section": "Soil \u2014 pH 6.0\u20136.5",
+      "section": "Soil — pH 6.0–6.5",
       "method": "Mineral-soil pH, saturated extract or 1:2 soil-to-water ratio",
       "verified_by": null,
       "verified_at": null,
@@ -50,28 +50,28 @@
       "review_note": "Threshold is where yield loss begins, NOT an unsuitable boundary."
     },
     "cucumber.open_field.temp.OSU": {
-      "description": "Cucumbers germinate at soil temps >= 65\u00b0F (~18\u00b0C); frost sensitivity noted.",
+      "description": "Cucumbers germinate at soil temps >= 65°F (~18°C); frost sensitivity noted.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Grow Your Own Cucumbers",
       "publisher": "Oregon State University Extension",
       "url": "https://extension.oregonstate.edu/gardening/vegetables/grow-your-own-cucumbers",
       "year": "2025",
-      "section": "Soil temperature \u2014 65\u00b0F for germination; frost-free conditions",
+      "section": "Soil temperature — 65°F for germination; frost-free conditions",
       "method": "Soil temperature for germination/planting",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Germination-optimal range, not a growth-stage optimal band."
     },
     "tomato.open_field.ph.mapmycrop": {
-      "description": "Optimum daily mean 18\u201325\u00b0C; soil pH 5\u20137.",
+      "description": "Optimum daily mean 18–25°C; soil pH 5–7.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Tomato Crop Guide",
       "publisher": "Map My Crop (FAO-based)",
       "url": "https://mapmycrop.com/tomato-crop-guide/",
       "year": "2026",
-      "section": "Soil \u2014 pH 5\u20137; optimum mean daily for growth 18\u201325\u00b0C",
+      "section": "Soil — pH 5–7; optimum mean daily for growth 18–25°C",
       "method": "Mineral-soil pH; mean daily temperature",
       "verified_by": null,
       "verified_at": null,
@@ -85,77 +85,77 @@
       "publisher": "FAO Irrigation & Drainage Paper 56",
       "url": "https://www.fao.org/4/t0234e/t0234e03.htm",
       "year": "1986",
-      "section": "2.4.3 crop tolerance \u2014 tomato ECe threshold 2.5 dS/m",
+      "section": "2.4.3 crop tolerance — tomato ECe threshold 2.5 dS/m",
       "method": "ECe (saturated extract, root-zone)",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Threshold = onset of expected yield reduction."
     },
     "tomato.open_field.temp.ontario": {
-      "description": ">35\u00b0C reduces fruit set; 0\u20135\u00b0C can cause chilling injury.",
+      "description": ">35°C reduces fruit set; 0–5°C can cause chilling injury.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Extreme temperature effects on tomato and pepper crops",
       "publisher": "Ontario Ministry of Agriculture, Food and Rural Affairs",
       "url": "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops",
       "year": "2023",
-      "section": "Crop sensitivity \u2014 fruit set reduced >35\u00b0C; chilling <5\u00b0C",
+      "section": "Crop sensitivity — fruit set reduced >35°C; chilling <5°C",
       "method": "Air temperature effect on fruit set",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Screening triggers, not planting cutoffs."
     },
     "tomato.greenhouse.air.FAO": {
-      "description": "Warm-season greenhouse crops: 17\u201327\u00b0C avg; tomato sub/supra-optimal 15\u201330\u00b0C.",
+      "description": "Warm-season greenhouse crops: 17–27°C avg; tomato sub/supra-optimal 15–30°C.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Good Agricultural Practices for Greenhouse Vegetable Crops",
       "publisher": "FAO",
       "url": "https://www.fao.org/4/i3284e/i3284e.pdf",
       "year": "1998",
-      "section": "Greenhouse climate \u2014 warm-season crops 17\u201327\u00b0C avg, limits 10\u201335\u00b0C; tomato 15\u201330\u00b0C",
+      "section": "Greenhouse climate — warm-season crops 17–27°C avg, limits 10–35°C; tomato 15–30°C",
       "method": "Average daily temperature (greenhouse)",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Averages, not stage/period-specific targets."
     },
     "potato.open_field.agri": {
-      "description": "pH 5.5\u20136.5; vegetative 24\u00b0C, tuberization 16\u201322\u00b0C; >30\u00b0C inhibits.",
+      "description": "pH 5.5–6.5; vegetative 24°C, tuberization 16–22°C; >30°C inhibits.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Potato \u2014 Physiological characteristics",
+      "title": "Potato — Physiological characteristics",
       "publisher": "AgriSC Fertilizers",
       "url": "https://agrisc.gr/en/programmata-threpsis/potato",
       "year": "2025",
-      "section": "Soil \u2014 pH 5.5\u20136.5; vegetative 24\u00b0C, tuberization 16\u201322\u00b0C; >30\u00b0C inhibits",
+      "section": "Soil — pH 5.5–6.5; vegetative 24°C, tuberization 16–22°C; >30°C inhibits",
       "method": "Mineral-soil pH and soil temperature",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Not locally verified."
     },
     "garlic.open_field.agri": {
-      "description": "pH 6.0\u20137.0; sensitive to highly acidic/alkaline soils.",
+      "description": "pH 6.0–7.0; sensitive to highly acidic/alkaline soils.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Garlic Cultivation",
       "publisher": "Horticulture Guruji",
       "url": "https://www.horticultureguruji.in/garlic-cultivation/",
       "year": "2026",
-      "section": "Soil \u2014 pH 6.0\u20137.0, sandy clay loam",
+      "section": "Soil — pH 6.0–7.0, sandy clay loam",
       "method": "Soil pH (mineral soil)",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "garlic.open_field.temp.aces": {
-      "description": "Onion/garlic germination 50\u201395\u00b0F (10\u201335\u00b0C).",
+      "description": "Onion/garlic germination 50–95°F (10–35°C).",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
       "publisher": "Alabama Cooperative Extension System",
       "url": "https://www.aces.edu/blog/topics/lawn-garden/soil-temperature-conditions-vegetable-seed-germination/",
       "year": "2025",
-      "section": "Table 1 \u2014 onion/garlic germination 50\u201395\u00b0F (10\u201335\u00b0C)",
+      "section": "Table 1 — onion/garlic germination 50–95°F (10–35°C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
@@ -176,56 +176,56 @@
       "review_note": "Verified 2026-11-20 against Hawai'i Extension sweetpotato production guide. Values match the cited source (pH 5.5-6.8; soil temp 70-80F)."
     },
     "pepper.open_field.agri": {
-      "description": "Pepper chilling/heat sensitivity (fruit set reducible >35\u00b0C).",
+      "description": "Pepper chilling/heat sensitivity (fruit set reducible >35°C).",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Extreme temperature effects on tomato and pepper crops",
       "publisher": "Ontario Ministry of Agriculture",
       "url": "https://www.ontario.ca/page/extreme-temperature-effects-tomato-and-pepper-crops",
       "year": "2023",
-      "section": "Crop sensitivity \u2014 heat/chilling on pepper",
+      "section": "Crop sensitivity — heat/chilling on pepper",
       "method": "Air temperature screening",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "pepper.open_field.temp.aces": {
-      "description": "Pepper germination optimum 65-95\u00b0F (18-35\u00b0C); minimum 60\u00b0F; maximum 95\u00b0F.",
+      "description": "Pepper germination optimum 65-95°F (18-35°C); minimum 60°F; maximum 95°F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
       "publisher": "Oregon State University Extension",
       "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
       "year": 2024,
-      "section": "Table 1 - pepper germination 65-95\u00b0F (18-35\u00b0C)",
+      "section": "Table 1 - pepper germination 65-95°F (18-35°C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     },
     "eggplant.open_field.temp.aces": {
-      "description": "Eggplant germination optimum 75-90\u00b0F (24-32\u00b0C); minimum 60\u00b0F; maximum 95\u00b0F.",
+      "description": "Eggplant germination optimum 75-90°F (24-32°C); minimum 60°F; maximum 95°F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
       "publisher": "Oregon State University Extension",
       "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
       "year": 2024,
-      "section": "Table 1 - eggplant germination 75-90\u00b0F (24-32\u00b0C)",
+      "section": "Table 1 - eggplant germination 75-90°F (24-32°C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
       "review_note": "Verified 2026-11-20; cited source corrected to OSU Extension (the table the claim is drawn from)."
     },
     "lettuce.open_field.agri": {
-      "description": "Lettuce pH 6.0\u20136.8.",
+      "description": "Lettuce pH 6.0–6.8.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Growing lettuce, endive and radicchio in home gardens",
       "publisher": "University of Minnesota Extension",
       "url": "https://extension.umn.edu/vegetables/growing-lettuce-endive-and-radicchio",
       "year": "2026",
-      "section": "Soil \u2014 pH 6.0\u20136.8",
+      "section": "Soil — pH 6.0–6.8",
       "method": "Soil pH (mineral soil)",
       "verified_by": null,
       "verified_at": null,
@@ -288,7 +288,7 @@
       "review_note": "Verified 2026-11-20: values match the cited NRCS guide (germination 60-65F; growth 65-85F; >90F restricts)."
     },
     "strawberry.open_field.agri": {
-      "description": "Strawberry pH 5.5-7.0 (acidic); day 20-24\u00b0C, night 10-12\u00b0C; humidity 60-75%.",
+      "description": "Strawberry pH 5.5-7.0 (acidic); day 20-24°C, night 10-12°C; humidity 60-75%.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Growing Strawberries in Greenhouse",
@@ -302,28 +302,28 @@
       "review_note": "Verified 2026-11-20: values match the cited source, but this is a greenhouse-focused educational page, NOT an agronomic certification. Open-field strawberry recommendations are NOT directly supported by this source; treat as advisory."
     },
     "melon.open_field.agri": {
-      "description": "Melon pH 6.0\u20136.8; germination soil 75\u201385\u00b0F (24\u201329\u00b0C).",
+      "description": "Melon pH 6.0–6.8; germination soil 75–85°F (24–29°C).",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Growing Watermelon & Muskmelon in US Zones 7-10: Heat Mgmt",
       "publisher": "AgriPure",
       "url": "https://agripure.org/articles/grow-watermelon-muskmelon-us-heat",
       "year": "2026",
-      "section": "Soil \u2014 pH 6.0\u20136.8; germination soil temp 75\u201385\u00b0F",
+      "section": "Soil — pH 6.0–6.8; germination soil temp 75–85°F",
       "method": "Mineral-soil pH and soil temperature",
       "verified_by": null,
       "verified_at": null,
       "review_note": null
     },
     "watermelon.open_field.psu": {
-      "description": "Watermelon pH 5.8\u20136.6; best average 65\u201395\u00b0F; germination soil 75\u201390\u00b0F.",
+      "description": "Watermelon pH 5.8–6.6; best average 65–95°F; germination soil 75–90°F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Watermelon Production",
       "publisher": "Penn State Extension",
       "url": "https://extension.psu.edu/watermelon-production",
       "year": "2005",
-      "section": "Soil \u2014 pH 5.8\u20136.6; best avg temp 65\u201395\u00b0F; germination soil 75\u201390\u00b0F",
+      "section": "Soil — pH 5.8–6.6; best avg temp 65–95°F; germination soil 75–90°F",
       "method": "Mineral-soil pH and air/soil temperature",
       "verified_by": null,
       "verified_at": null,
@@ -417,7 +417,7 @@
       "description": "Wheat was removed from the active catalog in M2 diversification; retained as a legacy archive identifier.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Archive note \u2014 Wheat",
+      "title": "Archive note — Wheat",
       "publisher": "AgriSense M1 legacy archive",
       "url": "https://www.fao.org/faostat/en/",
       "year": "n.d.",
@@ -431,7 +431,7 @@
       "description": "Maize was removed from the active catalog in M2 diversification; retained as a legacy archive identifier.",
       "source_type": "literature_reference",
       "verified": false,
-      "title": "Archive note \u2014 Maize",
+      "title": "Archive note — Maize",
       "publisher": "AgriSense M1 legacy archive",
       "url": "https://www.fao.org/faostat/en/",
       "year": "n.d.",
@@ -442,14 +442,14 @@
       "review_note": null
     },
     "onion.open_field.temp.aces": {
-      "description": "Onion germination optimum 50-95\u00b0F (10-35\u00b0C); minimum 35\u00b0F; maximum 95\u00b0F.",
+      "description": "Onion germination optimum 50-95°F (10-35°C); minimum 35°F; maximum 95°F.",
       "source_type": "literature_reference",
       "verified": false,
       "title": "Soil Temperature Conditions for Vegetable Seed Germination",
       "publisher": "Oregon State University Extension",
       "url": "https://extension.oregonstate.edu/gardening/soil-compost/soil-temperature-conditions-vegetable-seed-germination",
       "year": 2024,
-      "section": "Table 1 - onion germination 50-95\u00b0F (10-35\u00b0C)",
+      "section": "Table 1 - onion germination 50-95°F (10-35°C)",
       "method": "Soil temperature for germination",
       "verified_by": null,
       "verified_at": null,
@@ -541,20 +541,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "cucumber.open_field.ph.ClemsonHGIC"
               ],
-              "note": "Research estimate; verify against local field capacity."
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here.",
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion."
             },
             "soil_temperature": {
               "min": 18,
               "max": 28,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -573,7 +579,7 @@
               ],
               "stress_min": 10,
               "stress_max": 36,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "cucumber.open_field.temp.OSU"
               ],
@@ -629,19 +635,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "shared.moisture.estimate"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 28,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -795,20 +808,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "tomato.open_field.ph.mapmycrop"
               ],
-              "note": "Research estimate; verify against local field capacity."
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here.",
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion."
             },
             "soil_temperature": {
               "min": 18,
               "max": 26,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -827,7 +846,7 @@
               ],
               "stress_min": 10,
               "stress_max": 35,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "tomato.open_field.ph.mapmycrop",
                 "tomato.open_field.temp.ontario"
@@ -884,19 +903,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "shared.moisture.estimate"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 26,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -977,7 +1003,7 @@
         "enabled": true,
         "category": "vegetable",
         "lifecycle": "annual",
-        "planting_season": "winter (Oct\u2013Dec, Egypt)",
+        "planting_season": "winter (Oct–Dec, Egypt)",
         "preferred_months": [
           10,
           11,
@@ -1037,20 +1063,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "garlic.open_field.agri"
               ],
-              "note": "Moisture at bulb formation; research estimate."
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here.",
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion."
             },
             "soil_temperature": {
               "min": 10,
               "max": 25,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1069,7 +1101,7 @@
               ],
               "stress_min": 5,
               "stress_max": 32,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "garlic.open_field.temp.aces"
               ],
@@ -1088,7 +1120,7 @@
         "enabled": true,
         "category": "vegetable",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr\u2013Aug, Egypt)",
+        "planting_season": "summer (Apr–Aug, Egypt)",
         "preferred_months": [
           4,
           5,
@@ -1150,19 +1182,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "sweet_potato.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 27,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1181,7 +1220,7 @@
               ],
               "stress_min": 12,
               "stress_max": 38,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "sweet_potato.open_field.agri"
               ],
@@ -1200,7 +1239,7 @@
         "enabled": true,
         "category": "vegetable",
         "lifecycle": "annual",
-        "planting_season": "winter (Oct\u2013Dec, Egypt)",
+        "planting_season": "winter (Oct–Dec, Egypt)",
         "preferred_months": [
           10,
           11,
@@ -1260,19 +1299,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "potato.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 16,
               "max": 22,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1291,7 +1337,7 @@
               ],
               "stress_min": 8,
               "stress_max": 30,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "potato.open_field.agri"
               ],
@@ -1380,19 +1426,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "pepper.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1411,7 +1464,7 @@
               ],
               "stress_min": 10,
               "stress_max": 35,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "pepper.open_field.agri"
               ],
@@ -1465,19 +1518,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "pepper.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1603,19 +1663,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "eggplant.open_field.temp.aces"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 24,
               "max": 32,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1634,7 +1701,7 @@
               ],
               "stress_min": 10,
               "stress_max": 37,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "eggplant.open_field.temp.aces"
               ],
@@ -1687,19 +1754,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "shared.moisture.estimate"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 24,
               "max": 32,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1816,19 +1890,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "lettuce.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 4,
               "max": 26,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -1847,7 +1928,7 @@
               ],
               "stress_min": 5,
               "stress_max": 30,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "lettuce.open_field.temp.ncsu"
               ],
@@ -1901,19 +1982,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "lettuce.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 4,
               "max": 26,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2028,19 +2116,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "onion.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 10,
               "max": 30,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2059,7 +2154,7 @@
               ],
               "stress_min": 5,
               "stress_max": 35,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "onion.open_field.agri"
               ],
@@ -2113,19 +2208,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "onion.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 10,
               "max": 30,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2181,7 +2283,7 @@
         "enabled": true,
         "category": "legume",
         "lifecycle": "annual",
-        "planting_season": "winter (Nov\u2013Apr, Egypt)",
+        "planting_season": "winter (Nov–Apr, Egypt)",
         "preferred_months": [
           10,
           11,
@@ -2242,19 +2344,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "faba_bean.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 12,
               "max": 22,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2273,7 +2382,7 @@
               ],
               "stress_min": 5,
               "stress_max": 35,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "faba_bean.open_field.agri"
               ],
@@ -2288,7 +2397,7 @@
       "metadata": {
         "id": "strawberry",
         "display_name": "Strawberry",
-        "scientific_name": "Fragaria \u00d7 ananassa",
+        "scientific_name": "Fragaria × ananassa",
         "enabled": true,
         "category": "fruit",
         "lifecycle": "perennial",
@@ -2354,19 +2463,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "strawberry.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 15,
               "max": 24,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2385,7 +2501,7 @@
               ],
               "stress_min": 8,
               "stress_max": 30,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "strawberry.open_field.agri"
               ],
@@ -2439,19 +2555,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "strawberry.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 15,
               "max": 24,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2507,7 +2630,7 @@
         "enabled": true,
         "category": "fruit",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr\u2013Aug, Egypt)",
+        "planting_season": "summer (Apr–Aug, Egypt)",
         "preferred_months": [
           4,
           5,
@@ -2568,19 +2691,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "melon.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2599,7 +2729,7 @@
               ],
               "stress_min": 10,
               "stress_max": 38,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "melon.open_field.agri"
               ],
@@ -2652,19 +2782,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "melon.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 30,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2720,7 +2857,7 @@
         "enabled": true,
         "category": "fruit",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr\u2013Aug, Egypt)",
+        "planting_season": "summer (Apr–Aug, Egypt)",
         "preferred_months": [
           4,
           5,
@@ -2781,19 +2918,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "watermelon.open_field.psu"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 32,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2812,7 +2956,7 @@
               ],
               "stress_min": 10,
               "stress_max": 38,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "watermelon.open_field.psu"
               ],
@@ -2865,19 +3009,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "watermelon.open_field.psu"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 32,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -2994,19 +3145,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "grapes.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 15,
               "max": 28,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3025,7 +3183,7 @@
               ],
               "stress_min": 5,
               "stress_max": 38,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "grapes.open_field.agri"
               ],
@@ -3105,19 +3263,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "citrus.open_field.seedfarm"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 12,
               "max": 25,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3136,7 +3301,7 @@
               ],
               "stress_min": 10,
               "stress_max": 38,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "citrus.open_field.seedfarm"
               ],
@@ -3215,19 +3380,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "mango.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 27,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3246,7 +3418,7 @@
               ],
               "stress_min": 10,
               "stress_max": 37,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "mango.open_field.agri"
               ],
@@ -3325,19 +3497,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "guava.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 18,
               "max": 32,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3356,7 +3535,7 @@
               ],
               "stress_min": 10,
               "stress_max": 46,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "guava.open_field.agri"
               ],
@@ -3438,19 +3617,26 @@
               "methods": [
                 "capacitance_generic",
                 "capacitance_calibrated",
-                "gravimetric",
-                "tensiometer"
+                "gravimetric"
               ],
               "status": "provisional_unverified",
               "reference_ids": [
                 "date_palm.open_field.agri"
-              ]
+              ],
+              "calibration_requirement": "capacitance_calibrated requires site calibration; capacitance_generic is screening-only (not a verified VWC); gravimetric requires documented conversion + bulk-density evidence; tensiometer is a matric-potential method (0-85 cbar / kPa) and is not accepted for this %VWC criterion",
+              "methods_matric_potential": [
+                "tensiometer"
+              ],
+              "methods_gravimetric_evidence_required": "documented conversion (bulk density + source unit) before gravimetric may be treated as volumetric water content",
+              "methods_capacitance_calibration_required": "site-calibrated capacitance required for verified VWC; generic capacitance is screening-only",
+              "honesty": "Soil moisture comparability is method-specific and never assumed: capacitance (capacitance_generic/capacitance_calibrated) is site-calibrated VWC only; generic capacitance is screening-only, never a verified VWC; gravimetric requires a documented conversion (bulk density + source-unit evidence) before it may be treated as volumetric water content; tensiometer is a matric-potential method (0-85 cbar / kPa), never a %VWC method, and is not accepted by this volumetric criterion.",
+              "note": "Research estimate; verify against local field capacity. Methods are not interchangeable: capacitance requires site calibration; gravimetric requires documented conversion + bulk-density evidence; tensiometer reports matric potential, not %VWC, and is not accepted here."
             },
             "soil_temperature": {
               "min": 20,
               "max": 35,
               "interpretation": "range",
-              "unit": "\u00b0C",
+              "unit": "°C",
               "methods": [
                 "thermistor",
                 "device_temp"
@@ -3469,7 +3655,7 @@
               ],
               "stress_min": 7,
               "stress_max": 45,
-              "unit": "\u00b0C",
+              "unit": "°C",
               "source_ids": [
                 "date_palm.open_field.agri"
               ],
@@ -3488,7 +3674,7 @@
         "enabled": false,
         "category": "grain",
         "lifecycle": "annual",
-        "planting_season": "winter (Nov\u2013Apr, Egypt)",
+        "planting_season": "winter (Nov–Apr, Egypt)",
         "preferred_months": [],
         "supported_regions": [
           "nile_delta",
@@ -3522,7 +3708,7 @@
         "enabled": false,
         "category": "grain",
         "lifecycle": "annual",
-        "planting_season": "summer (Apr\u2013Jul, Egypt)",
+        "planting_season": "summer (Apr–Jul, Egypt)",
         "preferred_months": [],
         "supported_regions": [
           "nile_delta",

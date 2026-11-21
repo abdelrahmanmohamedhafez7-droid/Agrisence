@@ -39,7 +39,7 @@ def _req(environment, scenario, crop=None, weather=None):
         "soil_type": "sandy",
         "growing_medium": "mineral_soil",
         "measurement_methods": {"ph": "soil_water_1:2", "ec": "saturated_paste",
-                                "soil_moisture": "gravimetric", "soil_temperature": "thermistor"},
+                                "soil_moisture": "capacitance_calibrated", "soil_temperature": "thermistor"},
         "weather": weather if weather is not None else {
             "air_temperature_c": 25.0, "timestamp": FRESH},
     }

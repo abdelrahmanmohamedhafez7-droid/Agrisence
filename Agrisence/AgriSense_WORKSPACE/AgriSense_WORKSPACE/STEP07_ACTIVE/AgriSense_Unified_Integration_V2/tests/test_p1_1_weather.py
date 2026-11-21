@@ -116,9 +116,12 @@ def test_wind_unit_missing_omitted_not_relabeled():
 
 
 def test_hourly_wind_m_per_s_is_converted():
+    # Forecast entries must be valid (timezone-aware, within the 24h horizon)
+    # to be usable; construct the timestamp relative to the test clock.
     payload = _payload("m/s")
+    future_local = (datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")
     payload["hourly"] = {
-        "time": ["2026-11-20T12:00"],
+        "time": [future_local],
         "temperature_2m": [27.5],
         "wind_speed_10m": [5.0],
     }
@@ -130,7 +133,7 @@ def test_hourly_wind_m_per_s_is_converted():
 def test_hourly_temperature_unsupported_unit_omits_forecast():
     payload = _payload("km/h")
     payload["hourly"] = {
-        "time": ["2026-11-20T12:00"],
+        "time": [(datetime.now(timezone.utc) + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")],
         "temperature_2m": [27.5],
         "wind_speed_10m": [10.0],
     }

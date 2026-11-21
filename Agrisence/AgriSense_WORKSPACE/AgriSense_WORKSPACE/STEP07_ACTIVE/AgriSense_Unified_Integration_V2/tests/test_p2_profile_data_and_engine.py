@@ -21,7 +21,7 @@ DEFAULT_SOIL = {
     "readings": {
         "ph": {"value": 6.2, "unit": "pH", "method": "soil_water_1:2"},
         "ec": {"value": 2100, "unit": "µS/cm", "method": "saturated_paste"},
-        "soil_moisture": {"value": 42.0, "unit": "%VWC", "method": "gravimetric"},
+        "soil_moisture": {"value": 42.0, "unit": "%VWC", "method": "capacitance_calibrated"},
         "soil_temperature": {"value": 19.0, "unit": "°C", "method": "thermistor"},
     },
     "soil_context": {"growing_medium": "mineral_soil"},

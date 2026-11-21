@@ -24,6 +24,10 @@ from services.profile_service import ProfileService
 from services.workflow_graph import plan_for, WorkflowGraphError
 from services.outdoor_weather_screening import screen_outdoor_weather, provisional_combined_ranking
 from services.persistence import GreenhouseStore
+from services.greenhouse_structural_context import (
+    validate_greenhouse_capability as _validate_gh_capability,
+    greenhouse_structural_context_block as _gh_structural_block,
+)
 from services.rule4_simulation import (
     load_simulation_thresholds,
     simulation_irrigation_decision,
@@ -76,6 +80,9 @@ class WorkflowRequest(BaseModel):
     farm_region: str | None = None
     planting_date: str | None = None
     planting_intent: str | None = None
+    # Optional, validated greenhouse-capability/structural context — never an
+    # assumed capability, never a substitute for indoor sensors.
+    greenhouse_capability: dict[str, Any] | None = None
     # Optional independent Rule 4 (irrigation) block for greenhouse monitoring.
     # Rule 4 does NOT require the climate model or Rule 3; it runs independently
     # when its own inputs are supplied. Never actuates. The block may carry
@@ -102,6 +109,11 @@ class WorkflowRequest(BaseModel):
                 _date.fromisoformat(self.planting_date.strip())
             except ValueError as exc:
                 raise ValueError("planting_date must be an ISO-8601 date (YYYY-MM-DD)") from exc
+        if self.greenhouse_capability is not None:
+            if not isinstance(self.greenhouse_capability, dict):
+                raise ValueError("greenhouse_capability must be an object when provided")
+            if self.environment != "greenhouse":
+                raise ValueError("greenhouse_capability is valid for greenhouse environments only")
         if self.planting_intent is not None:
             if not isinstance(self.planting_intent, str) or not self.planting_intent.strip():
                 raise ValueError("planting_intent must be a non-empty string when provided")
@@ -571,7 +583,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                    "month":item.month,
                    "farm_region":item.farm_region,
                    "planting_date":item.planting_date,
-                   "planting_intent":item.planting_intent}
+                   "planting_intent":item.planting_intent,
+                   "greenhouse_capability":item.greenhouse_capability}
         observations_stage = item.greenhouse_observations.get("stage") if isinstance(item.greenhouse_observations, dict) else None
         observations_period = item.greenhouse_observations.get("period") if isinstance(item.greenhouse_observations, dict) else None
         payload["stage"] = observations_stage
@@ -581,6 +594,21 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["executed_components"] = ["rule1_team_soil_analysis", "rule2_team_crop_suitability"]
         result["skipped_components"] = ["rule3_control", "rule4_irrigation", "disease_model", "rule5_disease"]
         result["weather_assessment"] = output["context"]["weather_assessment"]
+        # Caller-side honest record for the exposure block: never presented as
+        # usable evidence when the block is excluded by the engine gate.
+        result["weather_exposure"] = (output.get("context", {}).get("weather_assessment", {}) or {}).get("weather_exposure")
+        # Optional validated greenhouse structural context — advisory only, never
+        # an equipment assumption, never a substitute for indoor sensors.
+        if item.environment == "greenhouse":
+            result["greenhouse_structural_context"] = (output.get("context", {}) or {}).get("greenhouse_structural_context")
+            if isinstance(item.greenhouse_observations, dict):
+                result["greenhouse_observations"] = {
+                    "received": sorted(item.greenhouse_observations),
+                    "status": "advisory_inputs_for_suitability_not_monitoring",
+                    "reason": "Greenhouse observations are evaluated as Rule 2 suitability criteria (pre-planting); "
+                              "they are never monitoring decisions and never actuation inputs.",
+                    "excluded_from_monitoring": True,
+                }
         if item.environment == "open_field":
             candidate_crops = [item.crop] if item.crop else [r['crop_id'] for r in output['results']['rule2']['ranked_crops']]
             weather_reading = output.get("context", {}).get("weather_assessment", {})
@@ -629,6 +657,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                 "planting_date": season_block.get("planting_date"),
                 "planting_intent": season_block.get("planting_intent"),
                 "planting_date_source": season_block.get("planting_date_source"),
+                "planting_intent_validation": season_block.get("planting_intent_validation"),
             }
             result["effective_region"] = {
                 "farm_region": season_block.get("farm_region"),
@@ -723,9 +752,16 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "wind_speed_kmh",
         "units_detail",
         "forecast_horizon_hours",
+        "forecast_completeness",
     ):
         if weather_resolved.get(optional_key) is not None:
             advisory[optional_key] = weather_resolved.get(optional_key)
+    # Optional validated greenhouse-capability/structural context — advisory
+    # only, never an equipment assumption, never a substitute for indoor sensors.
+    if item.environment == "greenhouse":
+        capability = _validate_gh_capability(item.greenhouse_capability)
+        advisory["greenhouse_structural_context"] = _gh_structural_block(capability)
+        advisory["greenhouse_capability_received"] = len(capability) > 0
     hourly = weather_resolved.get("hourly_forecast")
     if isinstance(hourly, list):
         advisory["hourly_forecast"] = hourly
@@ -835,6 +871,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             "status": "received_not_used_for_monitoring_decisions",
             "fields_received": sorted(item.greenhouse_observations),
             "reason": "Submit six 5-minute readings through /api/v1/readings for the greenhouse climate model. The greenhouse_observations field is for pre-planting Rule 2 suitability, not Rule 3/4 monitoring.",
+            "structural_context": "Outdoor weather and greenhouse-capability context are advisory only; indoor sensor readings remain authoritative and no equipment is assumed to exist.",
         }
     result["disease_monitoring"] = {
         "status": "awaiting_leaf_image",

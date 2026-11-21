@@ -11,12 +11,19 @@ from services.weather_provider import HttpWeatherProvider, WeatherProviderError
 
 
 def _payload(**overrides):
+    # Forecast entry times are constructed clock-relative (local Cairo time) so
+    # they fall inside the 24h horizon window under the P0-2 horizon filter.
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    local_now = datetime.now(ZoneInfo("Africa/Cairo"))
+    def future_local(hours):
+        return (local_now + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M")
     payload = {
         "latitude": 30.0,
         "longitude": 31.2,
         "timezone": "Africa/Cairo",
         "current": {
-            "time": "2026-11-20T12:00",
+            "time": future_local(0),
             "temperature_2m": 27.5,
             "relative_humidity_2m": 69.0,
             "precipitation": 0.0,
@@ -29,7 +36,7 @@ def _payload(**overrides):
             "wind_speed_10m": "km/h",
         },
         "hourly": {
-            "time": ["2026-11-20T12:00", "2026-11-20T13:00", "2026-11-20T14:00"],
+            "time": [future_local(1), future_local(2), future_local(3)],
             "temperature_2m": [27.5, 28.0, 27.9],
             "relative_humidity_2m": [69.0, 68.0, 67.5],
             "precipitation": [0.0, 0.0, 0.3],
@@ -121,9 +128,12 @@ def test_missing_hourly_window_reports_nothing_fabricated():
 
 
 def test_hourly_window_is_capped_at_24_entries():
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
     payload = _payload()
+    local_now = datetime.now(ZoneInfo("Africa/Cairo"))
     payload["hourly"] = {
-        "time": [f"2026-11-20T{h:02d}:00" for h in range(28)],
+        "time": [(local_now + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(28)],
         "temperature_2m": [25.0 + (h % 5) for h in range(28)],
         "relative_humidity_2m": [60.0] * 28,
         "precipitation": [0.0] * 28,
