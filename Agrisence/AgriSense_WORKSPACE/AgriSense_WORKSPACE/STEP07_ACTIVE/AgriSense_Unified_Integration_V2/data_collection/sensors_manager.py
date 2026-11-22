@@ -275,9 +275,21 @@ class SensorsManager:
             candidates = []
             # The generic `features` object is a canonical-feature adapter and
             # may supply any model feature regardless of its physical source.
+            # Its expected unit must come from the canonical source mapping
+            # (`sources[].unit`), never from a top-level `unit` field that the
+            # mapping does not declare. Features with no documented canonical
+            # unit (VentLee, Ventwind, Windsp, Rain) are NOT assigned an
+            # invented unit — their structured envelopes are validated only for
+            # quality, finiteness and timestamp alignment.
             if feature in features:
+                expected_unit = None
+                for source in feature_config.get("sources", []) or []:
+                    candidate_unit = source.get("unit")
+                    if isinstance(candidate_unit, str) and candidate_unit.strip():
+                        expected_unit = candidate_unit
+                        break
                 candidates.append(("features", self._extract_source_value(
-                    features[feature], feature, {"unit": feature_config.get("unit")},
+                    features[feature], feature, {"unit": expected_unit},
                     timestamp,
                 )))
             for source in feature_config.get("sources", []):
