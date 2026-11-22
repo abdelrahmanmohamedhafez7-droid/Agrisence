@@ -1,0 +1,29 @@
+M3-B Closure Task — Metadata
+====================================
+Task: M3-B Final Evidence & Software Closure Gate (narrow final closure; no M3-C)
+Branch: arena/m3-b-ai-integration
+Base branch: arena/m3-a-audit
+Base commit (M3-A baseline): 22df2cddf82983da3f7cce19b9931f2ebc56031b
+Starting HEAD for this closure task: cf1a21f97e2e2832fe57a2c1dc20a09d04d4ade4
+Source commit tested by this closure task: cf1a21f97e2e2832fe57a2c1dc20a09d04d4ade4
+Timestamp: 2026-11-22 (UTC)
+Verification venv: /tmp/venv-isolated (Python 3.11.2, fresh isolated virtualenv)
+Full command set:
+  Focused:  PYTHONPATH=. /tmp/venv-isolated/bin/python -m pytest tests/test_m3_b_real_models.py tests/test_m3_b_rule3_end_to_end.py tests/test_m3_b_multipart_rule5.py tests/test_m3_b_startup.py tests/test_m3_b_feature_unit_validation.py tests/test_m3_b_hardware_limited_inputs.py -q
+  Full:     PYTHONPATH=. /tmp/venv-isolated/bin/python -m pytest tests tests_disease -q
+  Runtime:  /tmp/venv-isolated/bin/python --version
+            /tmp/venv-isolated/bin/python -m pip freeze --all
+            /tmp/venv-isolated/bin/python -m pip check
+  Artifacts: sha256sum on the 15 active artifact paths (recorded in 04_artifact_hashes.txt)
+Test results (closure task, both):
+  Focused (74): 74 passed, 1 warning in 78.02s (74 = 18+12+16+3+12+13)
+  Full (all): 808 passed, 1 skipped, 1 warning in 90.87s
+Artifact hash verification: 15/15 artifacts present and sha256 match registry expectations (see 04_artifact_hashes.txt); 0 mismatches; 0 missing; phantom-path rows REMOVED (see M3_B_EVIDENCE_MANIFEST.json artifact_verification block)
+Runtime verification:
+  Python: 3.11.2
+  pip freeze: 111 lines (see 02_pip_freeze.txt)
+  pip check: EXIT 1 — ultralytics 8.4.192 requires opencv-python, which is not installed (see 03_pip_check.txt)
+  OpenCV headless: cv2 5.1.0 imports fine; torch/cv2/TF/keras inference all proceed; CUDA NOT available on this machine (recorded as CPU-only run)
+  CUDA: torch=2.15.0+cu132; torch.cuda.is_available() = False
+Startup verification: see 08_startup_probes.txt
+Raw artifacts under docs/M3/evidence/closure-2026-11-22/: 01_python_version.txt, 02_pip_freeze.txt, 03_pip_check.txt, 04_artifact_hashes.txt, 05_focused_tests_verbose.txt, 06_full_suite.txt, 07_focused_suite.txt, 08_startup_probes.txt, 09_closure_task_metadata.txt

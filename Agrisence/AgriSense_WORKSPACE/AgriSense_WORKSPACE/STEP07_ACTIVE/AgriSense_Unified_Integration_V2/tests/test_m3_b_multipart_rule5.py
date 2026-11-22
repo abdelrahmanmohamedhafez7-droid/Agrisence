@@ -110,16 +110,46 @@ def test_multipart_monitor_real_inference_and_schema(client, crop):
     # safety fields, never a raw pass-through.
     r5 = body["disease_monitoring"]["rule_5"]
     assert r5["status"] in ("insufficient_data", "guidance_only_no_actuation")
+
     # Safety contract: every field is False/True — none claims actuation.
     assert r5["details"]["automatic_treatment"] is False
     assert r5["details"]["agronomist_approved"] is False
     assert r5["details"]["diagnosis_confirmed"] is False
     assert r5["details"]["guidance_only_no_actuation"] is True
     assert r5["details"]["guidance_registry_key"] == "integrated_v1_6"
-    assert r5["details"]["guidance_status"] in ("inconclusive", "advisory_only")
     assert r5["details"]["model_registry_key"] in ("v1",)
     assert isinstance(body["disease_monitoring"]["limitations"], list)
     assert len(body["disease_monitoring"]["limitations"]) >= 1
+
+    # ---------- Threshold-bound outcome (not a shape-agnostic check) ----------
+    # Binding the real endpoint prediction confidence to the Rule 5 outcome.
+    # If confidence < 0.60 (active threshold), Rule 5 must be inconclusive and
+    # must emit NO disease-specific actionable guidance.
+    conf = pred["confidence"]
+    details = r5.get("details") or {}
+    if conf < 0.60:
+        assert r5["status"] == "insufficient_data", r5
+        assert details.get("result_type") == "inconclusive", details
+        assert details.get("guidance_status") == "inconclusive", details
+        # No actionable disease guidance: no actions, no management plan, and
+        # no guidance-kind content.
+        assert not details.get("actions"), details.get("actions")
+        assert not details.get("management_plan"), details.get("management_plan")
+        assert details.get("guidance_reviewed") is not True
+        # The inconclusive reason explicitly reports NO disease-specific
+        # actionable treatment — assert the honest contract, not just emptiness.
+        reasons = " ".join(str(r) for r in (r5.get("reasons") or [])).lower()
+        assert "no specific treatment" in reasons or "inconclusive" in reasons
+        # No silent claim of a treatment plan or specialist-approved guidance.
+        assert details.get("guidance_status") == "inconclusive"
+        assert not (details.get("actions") or details.get("management_plan"))
+        assert details.get("result_type") == "inconclusive"
+    else:
+        # High-confidence path: status must NOT be inconclusive and must not
+        # be insufficient_data-with-inconclusive-result_type.
+        assert r5["status"] != "insufficient_data", r5
+        assert details.get("result_type") != "inconclusive", details
+        assert details.get("guidance_status") != "inconclusive", details
 
     # Release status preserved (not upgraded, not hidden)
     assert pred["model_release_status"] == expected["release_status"]
@@ -183,8 +213,9 @@ def test_rule5_catches_unmapped_class_and_below_threshold(crop):
 # Missing image — honest partial-monitoring response
 # ---------------------------------------------------------------------------
 
-def test_multipart_missing_image_is_honest_partial(client):
-    r = client.post("/api/v1/workflow/monitor", data={"request_json": _monitor_payload("tomato")})
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_multipart_missing_image_is_honest_partial(client, crop):
+    r = client.post("/api/v1/workflow/monitor", data={"request_json": _monitor_payload(crop)})
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["status"] == "monitoring_partial_without_image"

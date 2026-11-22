@@ -195,3 +195,65 @@ def test_persistence_fallback_policy_preserved(tmp_path, monkeypatch):
     body = r.json()
     assert body["prediction"]["temperature_forecast_method"] == "persistence_fallback"
     assert body["prediction"]["Predicted_Tair"] == pytest.approx(body["prediction"]["Current_Tair"], abs=1e-9)
+
+
+# ---------------------------------------------------------------------------
+# Rule 4 independence with mandatory climate measurements unavailable —
+# structured execution and safety fields (not JSON string searches)
+# ---------------------------------------------------------------------------
+
+def test_rule4_independent_of_missing_climate_with_structured_safety_fields(tmp_path, monkeypatch):
+    """Rule 4 must still evaluate with explicit simulation + safety fields even
+    when climate measurements are entirely unavailable in the request context."""
+    client = _client(tmp_path, monkeypatch)
+    req = {
+        "environment": "greenhouse",
+        "scenario": "monitor_existing_crop",
+        "crop": "tomato",
+        "stage": "vegetative",
+        "farm": "hw-lim-rule4-struct",
+        "plot": "plot-struct",
+        "run_climate_cycle": True,  # climate cycle requested but buffer never ready
+        "irrigation": {
+            "medium": "coco",
+            "moisture_method": "vwc_pct",
+            "simulation": True,
+            "simulation_confirmed": True,
+            "moisture": {"value": 30.0, "unit": "vwc_pct", "timestamp": "2026-06-01T10:00:00+00:00"},
+            "water_level": {"value": 60.0, "unit": "%", "timestamp": "2026-06-01T10:00:00+00:00"},
+            "dose": {"ml": 50.0, "max_run_s": 30},
+            "tank_unit": "%",
+            "low_tank_pct": 5.0,
+        },
+    }
+    r = client.post("/api/v1/workflow/evaluate", json=req)
+    assert r.status_code == 200, r.text
+    body = r.json()
+
+    # Climate path honestly skipped (no buffer).
+    assert "climate_model_missing_history" in body.get("skipped_components", [])
+
+    # Rule 4 still evaluates independently.
+    rule4 = body.get("rule4_independent") or {}
+    assert rule4.get("evaluated") is True, rule4
+    assert rule4.get("independent_of_climate_model") is True
+
+    # Structured safety/execution fields — exact, not string search.
+    assert rule4.get("pump_command_sent") is False
+    assert rule4.get("simulated") is True
+    assert rule4.get("simulation_requested") is True
+    assert rule4.get("evaluated") is True
+    assert rule4.get("farm") == "hw-lim-rule4-struct"
+    assert rule4.get("plot") == "plot-struct"
+    # Nested simulation contract: honest, declarative, never actuation.
+    details = rule4.get("details") or {}
+    assert details.get("requires_external_safety_interlocks") is True
+    assert details.get("pump_on") is False
+    assert details.get("simulated") is True
+    assert details.get("simulation") == "software_only_simulation"
+    assert details.get("approval_status") == "provisional_unverified_not_for_production"
+    assert "production" in details.get("approval_note", "").lower() or "never" in details.get("approval_note", "").lower()
+
+    # Safety-block-level: no actuator execution claimed anywhere.
+    assert body.get("safety", {}).get("actuator_execution_performed") is False
+    assert body.get("safety", {}).get("pump_command_sent") is False

@@ -1,7 +1,9 @@
 # M3-B — Acceptance Report
 
 **Branch:** `arena/m3-b-ai-integration` (stacked on `arena/m3-a-audit` @ `22df2cd`)
-**Date:** 2026-11-22 (UTC)
+**Starting HEAD (closure task):** `cf1a21f97e2e2832fe57a2c1dc20a09d04d4ade4`
+**Source commit tested (closure task):** `cf1a21f97e2e2832fe57a2c1dc20a09d04d4ade4`
+**Date:** 2026-11-22 (UTC) — closure task re-measured
 **Scope:** Real AI model integration — tomato/cucumber disease, tomato/cucumber climate, Rule 5 / Rule 3 / Rule 4 integration. Strictly no M3-C/D/E/F/G.
 **Baseline equivalence:** M3-A branch and PR #1/PR #2 unchanged; M2 evidence untouched (1,042-file byte-identity verified in M3-A audit).
 
@@ -94,11 +96,15 @@ persistence_fallback
 
 | Scope | Result |
 |---|---|
-| `tests/test_m3_b_real_models.py` (original M3-B, real models, no mocks) | **18 passed**, 1 warning — 16.24 s |
-| `tests/test_m3_b_rule3_end_to_end.py` (strict Rule 3, real models) | **8 passed**, 1 warning — 14.64 s |
-| `tests/test_m3_b_multipart_rule5.py` (strict multipart disease→Rule 5) | **6 passed**, 1 warning — 6.58 s |
-| `tests/test_m3_b_startup.py` (subprocess import-order / startup regression) | **3 passed** — 30.90 s |
-| `pytest tests tests_disease -q` (full suite, post-correction) | **769 passed, 1 skipped**, 1 warning — 71.31 s |
+| `tests/test_m3_b_real_models.py` (original M3-B, real models, no mocks) | **18 passed** — 16.08 s |
+| `tests/test_m3_b_rule3_end_to_end.py` (strict Rule 3, real models) | **12 passed** — 66.69 s (focused combined) |
+| `tests/test_m3_b_multipart_rule5.py` (strict multipart disease→Rule 5) | **16 passed** — 9.38 s |
+| `tests/test_m3_b_startup.py` (subprocess import-order / startup regression) | **3 passed** — 41.62 s |
+| `tests/test_m3_b_feature_unit_validation.py` (canonical unit validation) | **12 passed** — 66.69 s (focused combined) |
+| `tests/test_m3_b_hardware_limited_inputs.py` (owner-inventory-limited inputs) | **13 passed** — 16.53 s |
+| **Focused suite (74 tests, 6 files)** | **74 passed** — 78.02 s (combined run) |
+| `pytest tests tests_disease -q` (full suite, post-correction, current) | **808 passed, 1 skipped, 1 warning** — 90.87 s |
+| ~~Historical: full suite at 769 passed~~ | **769 passed, 1 skipped, 1 warning** (historical; pre-closure, see M3_B_EVIDENCE_MANIFEST.json chronology) |
 
 **15 required scenarios — all verified:**
 
@@ -118,7 +124,7 @@ persistence_fallback
 | 12 | Farm/plot isolation | ✅ |
 | 13 | Rule 4 independence | ✅ |
 | 14 | No actuator execution | ✅ |
-| 15 | M2 backward compat | ✅ (PR #1 + PR #2 unchanged; full suite 769 passed, 1 skipped — 35 focused real-model tests now in-tree) |
+| 15 | M2 backward compat | ✅ (PR #1 + PR #2 unchanged; full suite 808 passed, 1 skipped, 1 warning — 74 focused real-model tests in-tree) |
 
 ---
 
@@ -143,7 +149,7 @@ persistence_fallback
 ## 10. No-actuation + M2-preservation confirmations
 
 - **No actuation:** Rule 3 commands non-executable (`device_commands_are_proposals_only`); Rule 4 `pump_command_sent == False`; Disease → Rule 5 is advisory-only.
-- **M2 preservation:** M2 evidence untouched (PR #1 unchanged); M3-A audit unchanged (PR #2 unchanged); M3-A baseline suite re-run (769 passed, 1 skipped — 35 focused real-model tests now in-tree; delta vs the 752 baseline is the 17 new focused tests).
+- **M2 preservation:** M2 evidence untouched (PR #1 unchanged); M3-A audit unchanged (PR #2 unchanged); M3-A baseline suite re-run (808 passed, 1 skipped, 1 warning — 74 focused real-model tests in-tree; delta vs the 752 M3-A baseline is the 56 new focused tests).
 - **No merge:** stops at checkpoint. No PR merge, no M3-C.
 
 
@@ -179,7 +185,7 @@ persistence_fallback
 
 ### 13.0 Independent-review evidence correction (this session)
 
-The pre-existing `docs/M3/M3_B_EVIDENCE_MANIFEST.json` (evidence captured at 1ac58e6) is **not relabelled as freshly captured**. The chronology is corrected in-file: M3-A baseline 22df2cd → 298ecee (import-order fix) → 1ac58e6 (strict tests/docs) → this-session corrections da1cacb..HEAD. All evidence sections above are anchored to 1ac58e6. This session's focused tests, full suite and subprocess exit codes are recorded in the manifest's `fresh_verification` block and in this report.
+The pre-existing `docs/M3/M3_B_EVIDENCE_MANIFEST.json` (evidence captured at 298ecee with the final-head marker at 1ac58e6) is **not relabelled as freshly captured**. The closure task re-ran the focused suite (74/74) and the full suite (808/808, 1 skipped) on the same HEAD; raw logs are preserved under `docs/M3/evidence/closure-2026-11-22/`. The chronology is corrected in-file (11 keys, recorded verbatim): M3-A baseline 22df2cd → 298ecee (original real-model tests/evidence/docs) → 1ac58e6 (manifest final-head marker) → e252f09 (import-order fix) → d61d8d7 (strict Rule 3 + multipart Rule 5 tests) → ba0b14d (hardware/runtime/evidence docs) → da1cacb (canonical unit-validation corrections) → c24b7bd (hardware-limited inputs + strengthened integration tests + evidence corrections) → d2b7676 (fresh-verification counts) → cf1a21f (acceptance report finalization — starting HEAD for this closure task) → THIS_CLOSURE_TASK. All evidence sections above are anchored to 298ecee / 1ac58e6. Source commit tested by this closure task is recorded in the evidence manifest (`source_commit_tested_closure_task = cf1a21f97e2e2832fe57a2c1dc20a09d04d4ade4`).
 
 ### 13.4 Runtime reproducibility manifest
 `docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md` — pinned versions, artifact SHA-256s at HEAD, import-order fix details, isolated venv commands, and the isolated-runtime verification commands.
@@ -188,7 +194,7 @@ The pre-existing `docs/M3/M3_B_EVIDENCE_MANIFEST.json` (evidence captured at 1ac
 `docs/M3/M3_B_HARDWARE_INPUT_COMPATIBILITY.md` — every hardware surface the repository models (indoor Tair/Rhair/CO2air/VentLee/Ventwind, outdoor Tout/Rhout/Windsp/Rain/Iglob, ZTS-3002 soil, PPFD, tank level, flow meter, ESP32 boundary, vent/fan actuator, pump actuator) — with units, data paths, validation hazards, and explicit UNVERIFIED/CODE_ONLY_NO_HARDWARE status. **No hardware is connected; no actuator has been energized.** The exact owner-supplied 13-item list is machine-readable in the repository at `docs/M3/OWNER_HARDWARE_INVENTORY_V1.json` (13 components, stable IDs, intended roles, measurement capabilities, limitations, verification status, relevant future milestone); this document now maps every component to the repository's logical surfaces by explicit non-1:1 mapping and records the compatibility boundaries — BME280 non-simultaneous indoor/outdoor; BH1750 lux≠PPFD/DLI/Iglob; soil sensor NPK not independent nutrient measurements; float switch discrete ≠ continuous %; YF-S401 needs calibrated pulse→volume; R385 + relay need electrical verification + interlocks; SG90 commanded angle ≠ window position (one servo cannot fabricate both VentLee/Ventwind); RS485/ESP32/PSU/buck need future electrical/communication verification; external weather features (Tout/Rhout/Windsp/Rain/Iglob) remain unavailable/unverified; no dedicated CO2 sensor, no dedicated PPFD/PAR sensor, no independent window-position feedback — all future options.
 
 ### 13.6 Test count delta
-`tests/test_m3_b_real_models.py` (18) + `tests/test_m3_b_rule3_end_to_end.py` (12) + `tests/test_m3_b_multipart_rule5.py` (15) + `tests/test_m3_b_startup.py` (3) + `tests/test_m3_b_feature_unit_validation.py` (12) + `tests/test_m3_b_hardware_limited_inputs.py` (12) = 72 focused real-model/integration tests in the isolated venv. Final gate: **806 passed, 1 skipped, 1 warning in 75.93s** (769 baseline + 37 new M3-B tests in one run).
+`tests/test_m3_b_real_models.py` (18) + `tests/test_m3_b_rule3_end_to_end.py` (12) + `tests/test_m3_b_multipart_rule5.py` (16) + `tests/test_m3_b_startup.py` (3) + `tests/test_m3_b_feature_unit_validation.py` (12) + `tests/test_m3_b_hardware_limited_inputs.py` (13) = 74 focused real-model/integration tests in the isolated venv. **Closure task fresh measurements (current): focused 74 passed, 1 warning in 78.02 s; full suite 808 passed, 1 skipped, 1 warning in 90.87 s.** Pre-closure recording (806 passed, 1 skipped, 1 warning, 75.93 s) is retained in the evidence manifest `fresh_verification` history as superseded.
 
 ---
 
@@ -196,7 +202,35 @@ The pre-existing `docs/M3/M3_B_EVIDENCE_MANIFEST.json` (evidence captured at 1ac
 
 This is the independent-review checkpoint. **No merge.** All four scoped components are VERIFIED_REAL_INFERENCE / VERIFIED_WITH_LIMITATIONS; no component is blocked.
 
-**Final status: PASS (M3-B complete, with documented limitations)** — see M3_B_DEPENDENCIES_AND_LIMITATIONS.md §5.
+**Final status: PASS — M3-B software integration (with documented limitations, per §11.5) — see M3_B_DEPENDENCIES_AND_LIMITATIONS.md §5.**
+
+**Independent-review gate — recorded status (not a substitute for human review):**
+- Software integration (real models, Rule 3/4/5 wiring, farm/plot isolation, no actuation): **PASS** (all focused suite 74/74; full suite 808/808 passed, 1 skipped, 1 warning).
+- Evidence manifest chronology correction: **PASS** (11 keys; capture context honest; source commit tested = cf1a21f).
+- Artifact integrity: **PASS** (15/15 actual-file SHA-256s match; 0 missing; 0 mismatches; phantom rows removed).
+- Hardware inventory accuracy: **PASS** (13 components retained; ids/names preserved; manufacturers `not_specified`; no depth/phantom-physical claims; no physical hardware integration claimed).
+- Runtime reproducibility: **PARTIAL — isolated verification runtime recorded; NOT clean-shell reproducible** (pip check exit 1: ultralytics requires `opencv-python`; `opencv-python-headless` used instead; no portable-deployment claim made).
+- External validation / field accuracy / real leaf photos: **NOT PERFORMED — NOT M3-B SCOPE**.
+- Physical hardware commissioning / physical sensor wiring / actuator energization: **NOT PERFORMED — NOT M3-B SCOPE** (deferred to M3-D/E/M4 as recorded).
+- Fresh-environment clean-base installation: **NOT PERFORMED — blocked locally; requested owner exception** (see §5).
+
+**Do NOT claim "unconditional PASS".** See M3_B_ACCEPTANCE_REPORT §12 for the full classification.
+
+---
+
+## 11.5 Runtime reproducibility — recorded limitations and owner exception request
+
+**Observed isolated verification environment** (`/tmp/venv-isolated`; Python 3.11.2, 108 packages, Linux x86_64, Python 3.11.2 GCC 12.2.0, host kernel 6.1.158+):
+
+- `python --version` → `Python 3.11.2` (recorded in `docs/M3/evidence/closure-2026-11-22/01_python_version.txt`).
+- `python -m pip freeze --all` → 111 lines (recorded in `02_pip_freeze.txt`).
+- `python -m pip check` → **exits 1** with: `ultralytics 8.4.192 requires opencv-python, which is not installed.` (recorded in `03_pip_check.txt`).
+- **The headless variant is in use** (`opencv-python-headless 5.1.0.95`; `import cv2` works, cv2 reports `5.1.0`, no `libGL.so.1` error). The non-headless `opencv-python` variant fails to import in this container with `ImportError: libGL.so.1: cannot open shared object file` — this is the same platform-level limitation documented in M3-A, reaffirmed in this closure task.
+- **CUDA:** `torch 2.15.0+cu132` installed with `torch.cuda.is_available() == False` — no GPU is present on this machine. No CUDA-acceleration claim is made. The metadata report of `+cu132` is recorded as-is, without claiming a specific index source.
+- **No fresh-environment / clean-shell reproducible installation was performed** in this closure task. The verification environment is **preserved as-is** (`/tmp/venv-isolated`); no packages were re-pinned, no requirements file was edited, and no fresh-install claim is made.
+- **Owner exception requested (not granted in this milestone):** the isolated verification runtime is **NOT a clean-shell reproducible deployment**. M3-B is therefore **not an "unconditional PASS"** on the runtime-reproducibility axis. A reproducible clean-shell installation (requirements hash, lock file, verifiable index URL) is a **mandatory deployment gate before physical commissioning** (any physical actuator/sensor rollout). This gate is recorded as a non-M3-B requirement.
+
+All tests in the focused suite and the full suite pass on the recorded isolated runtime. The gap is isolated to deployment portability.
 
 ---
 
