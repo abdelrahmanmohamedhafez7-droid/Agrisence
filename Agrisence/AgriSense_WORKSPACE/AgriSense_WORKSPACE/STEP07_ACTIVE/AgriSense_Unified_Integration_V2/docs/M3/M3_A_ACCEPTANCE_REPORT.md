@@ -20,7 +20,7 @@
 | Byte-identity vs accepted M2 evidence | **1042 files, 0 mismatches, 0 extras, 0 missing** |
 | Test run A (baseline `a7393fb`, pre-install) | `735 passed, 1 warning in 16.21s` — 735 collected |
 | Test run B (after installing ultralytics 8.4.192 + opencv-python-headless 5.1.0.95) | `734 passed, 1 skipped, 1 warning in 13.02s` — one test now skips deliberately because ultralytics IS installed |
-| Test run C (final, at branch HEAD) | `734 passed, 1 skipped, 1 warning in 18.01s` (logged to `/tmp/m3_final_test_run.log`) |
+| Test run C (final, at audit branch HEAD `7a506f3`) | `734 passed, 1 skipped, 1 warning in 18.01s` (logged to `/tmp/m3_final_test_run.log`) — docs-only corrections committed afterwards; no code changed, and no test re-run is claimed here |
 | All runs: 6 journey captures | `6/6 journeys HTTP 200` (offline TestClient) |
 | Disease model load | Tomato: **verified** (real inference). Cucumber: **verified** after installing `ultralytics==8.4.192` + `opencv-python-headless` (audit-local only) |
 | Climate AI load | Tomato: CatBoost **verified** (120 features). GRU/Keras: **cannot load** (no TensorFlow, no Keras). Cucumber: **verified** (lightgbm/xgboost/native ExtraTrees, predicted 20.13°C / 82.53%RH on fixture readings) |
@@ -202,7 +202,8 @@ Log: `734 passed, 1 skipped, 1 warning in 13.02s`
 Skip detail: `tests_disease/test_integration_contracts.py:181` (`test_missing_ultralytics_never_silent_classifier_fallback`) — skipped by design when ultralytics is present; the suite verifies the missing-ultralytics failure mode only when the dependency is ABSENT.
 Note: 1 warning = same StarletteDeprecationWarning.
 
-### 11.3 Run C — final, at branch HEAD (identical docs-only content; verifying the committed doc set)
+### 11.3 Run C — final at the audit branch HEAD (`7a506f3`, pre-correction)
+Docs-only review corrections were committed after this run; no code was changed, so no re-run is claimed (stated honestly, not implied).
 Command: `pytest tests tests_disease -q`
 Log: `734 passed, 1 skipped, 1 warning in 18.01s` (captured to `/tmp/m3_final_test_run.log`)
 Skip detail: same as Run B.
