@@ -1,6 +1,6 @@
 # M3-A — Acceptance Report
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see section 11 for test-run-by-run results)
 **Date:** 2026-11-22 (UTC)
 **Branch:** `arena/m3-a-audit` (docs/evidence only; no production code changed)
 **Scope:** M3-A audit (Owner-approved): full repo audit, AI/rules/journeys/state/embedded/plan, 7 docs + evidence manifest.
@@ -18,9 +18,10 @@
 | Code SHA at this baseline | `51247481abc37719d0bb2b9b4f6c46141b2a4c39` |
 | PR #1 | **OPEN unmerged** (head `a7393fb`, base `d80f903`) |
 | Byte-identity vs accepted M2 evidence | **1042 files, 0 mismatches, 0 extras, 0 missing** |
-| Test suite (735 collected) | `735 passed, 1 warning in 16.21s` (first run) |
-| After ultralytics+opencv-headless install | `734 passed, 1 skipped, 1 warning in 13.02s` (one test now skips deliberately because ultralytics IS installed) |
-| Six-journey capture | `6/6 journeys HTTP 200` (offline TestClient) |
+| Test run A (baseline `a7393fb`, pre-install) | `735 passed, 1 warning in 16.21s` — 735 collected |
+| Test run B (after installing ultralytics 8.4.192 + opencv-python-headless 5.1.0.95) | `734 passed, 1 skipped, 1 warning in 13.02s` — one test now skips deliberately because ultralytics IS installed |
+| Test run C (final, at branch HEAD) | `734 passed, 1 skipped, 1 warning in 18.01s` (logged to `/tmp/m3_final_test_run.log`) |
+| All runs: 6 journey captures | `6/6 journeys HTTP 200` (offline TestClient) |
 | Disease model load | Tomato: **verified** (real inference). Cucumber: **verified** after installing `ultralytics==8.4.192` + `opencv-python-headless` (audit-local only) |
 | Climate AI load | Tomato: CatBoost **verified** (120 features). GRU/Keras: **cannot load** (no TensorFlow, no Keras). Cucumber: **verified** (lightgbm/xgboost/native ExtraTrees, predicted 20.13°C / 82.53%RH on fixture readings) |
 | Repo state | No production code modified. Only docs/M3/ added. |
@@ -169,17 +170,32 @@
 
 ---
 
-## 11. Tests run
+## 11. Tests run (reported run-by-run, original logs)
 
-| Command | Result |
-|---|---|
-| `pytest tests tests_disease -q` (baseline) | **735 passed, 1 warning in 16.21s** |
-| Same after installing ultralytics+opencv-headless | **734 passed, 1 skipped, 1 warning in 13.02s** (test_missing_ultralytics_never_silent_classifier_fallback now skips by design) |
-| Tomato disease end-to-end (real inference) | ✅ `Septoria_leaf_spot`, confidence 0.346 |
-| Cucumber disease end-to-end (real inference) | ✅ `Bacterial_Wilt`, confidence 0.3942 |
-| Cucumber climate end-to-end (real prediction) | ✅ `Predicted_Tair=20.13`, `Predicted_Rhair=82.53` (fixture readings) |
-| Tomato climate CatBoost load | ✅ 120 features |
-| Six-journey capture | ✅ 6/6 HTTP 200 |
+### 11.1 Run A — baseline `a7393fb` (before any ultralytics install)
+Command: `pytest tests tests_disease -q`
+Log: `735 passed, 1 warning in 16.21s` (735 collected)
+Note: 1 warning = `StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead.`
+
+### 11.2 Run B — after installing `ultralytics==8.4.192` + `opencv-python-headless==5.1.0.95` (audit-local venv)
+Command: `pytest tests tests_disease -q`
+Log: `734 passed, 1 skipped, 1 warning in 13.02s`
+Skip detail: `tests_disease/test_integration_contracts.py:181` (`test_missing_ultralytics_never_silent_classifier_fallback`) — skipped by design when ultralytics is present; the suite verifies the missing-ultralytics failure mode only when the dependency is ABSENT.
+Note: 1 warning = same StarletteDeprecationWarning.
+
+### 11.3 Run C — final, at branch HEAD (identical docs-only content; verifying the committed doc set)
+Command: `pytest tests tests_disease -q`
+Log: `734 passed, 1 skipped, 1 warning in 18.01s` (captured to `/tmp/m3_final_test_run.log`)
+Skip detail: same as Run B.
+
+### 11.4 AI model / journey verification (post-install environment)
+- Tomato disease end-to-end (real inference): ✅ `Septoria_leaf_spot`, confidence 0.346
+- Cucumber disease end-to-end (real inference): ✅ `Bacterial_Wilt`, confidence 0.3942
+- Cucumber climate end-to-end (real prediction): ✅ `Predicted_Tair=20.13`, `Predicted_Rhair=82.53` (fixture readings)
+- Tomato climate CatBoost load: ✅ 120 features
+- Six-journey capture: ✅ 6/6 HTTP 200 (`scripts/capture_six_journey_evidence.py`; summary in `m3_a_journey_capture_summary.json`)
+
+**Honesty note:** Runs A/B/C reflect different environments (ultralytics present in B and C), not a code difference — the audit branch adds only docs/M3/ files on top of `a7393fb` (verified below in section 15). The skip in Run B/C is by-design, not a regression.
 
 ---
 
@@ -239,18 +255,21 @@ M3-B (disease/climate/rules + light integration)
 
 ## 15. Evidence manifest
 
-**Documentation commit:** `0735d3d` (doc set); `abcf426` (SHA-manifest amendment)
-**Source SHA (baseline):** `a7393fbbf0e1d61daf8b308d69836b8fe2d71b92` (M2 evidence commit)
+**Documentation commits (branch `arena/m3-a-audit`):** `0735d3d` (doc set), `abcf426`, `0e3f86a` (manifest SHA amendments). See PR #2 (draft) for the exact head SHA at review time — the final commit contains this report, so an in-document hash cannot be pre-baked honestly.
+**Source SHA (baseline):** `a7393fbbf0e1d61daf8b308d69836b8fe2d71b92` (M2 evidence commit; identical to PR #1 head)
 **Code SHA at baseline:** `51247481abc37719d0bb2b9b4f6c46141b2a4c39` (M2 final)
-**Audit branch:** `arena/m3-a-audit` (docs/evidence only; no production code modified)
-**Tests run:**
-- `pytest tests tests_disease -q` → 735 passed (pre-install) / 734 passed + 1 skipped (post-install).
-- `python scripts/capture_six_journey_evidence.py /tmp/m3_journeys.json` → 6/6 journeys HTTP 200
+**Audit branch:** `arena/m3-a-audit` (docs/evidence only; no production code modified; verified below)
+**Diff vs baseline:** ONLY `docs/M3/` files — `M3_A_COMPONENT_INVENTORY.md`, `M3_A_SIX_JOURNEY_MATRIX.md`, `M3_A_AI_AND_RULE_DEPENDENCIES.md`, `M3_A_EMBEDDED_CONTROL_ARCHITECTURE.md`, `M3_A_DATA_AND_STATE_CONTINUITY.md`, `M3_A_EXECUTION_PLAN.md`, `M3_A_ACCEPTANCE_REPORT.md`, `m3_a_journey_capture_summary.json`. Production code / models / configs / tests / M1/M2 files: **zero modifications** (`git diff a7393fb..HEAD --name-only` = only docs/M3/ files).
+**Tests run (see section 11 for run-by-run logs):**
+- Run A (baseline, pre-install): `735 passed, 1 warning in 16.21s`
+- Run B (post-install): `734 passed, 1 skipped, 1 warning in 13.02s`
+- Run C (final at branch HEAD): `734 passed, 1 skipped, 1 warning in 18.01s`
+- Six-journey capture: `6/6 journeys HTTP 200`
 **AI model verification:**
 - Tomato climate CatBoost: loaded (120 features)
 - Cucumber climate ensemble: loaded, predicting (122 features)
 - Tomato disease: loaded, predicting
 - Cucumber disease: loaded, predicting (post-install, caveat documented)
 **Journey capture summary:** `docs/M3/m3_a_journey_capture_summary.json` (sha256 `10a6a0b9c6d2d1e2a36c5ae28841d5729a13b6968ac93d5a1ca13718c2cf63bd`)
-**Verification environment:** Python 3.11.2; fastapi 0.165.0; torch 2.15.0+cu132; lightgbm 4.7.0; xgboost 3.2.0; catboost 1.2.10; numpy 2.4.6; pandas 3.1.1; ultralytics 8.4.192; opencv-headless 5.1.0.95
-**Note:** the journey capture was executed locally on `2026-11-22T01:39:28.857826+00:00`; the capture summary references the same UTC time.
+**Verification environment:** Python 3.11.2; fastapi 0.165.0; torch 2.15.0+cu132; lightgbm 4.7.0; xgboost 3.2.0; catboost 1.2.10; numpy 2.4.6; pandas 3.1.1; ultralytics 8.4.192; opencv-python-headless 5.1.0.95
+**Note:** the journey capture was executed locally on `2026-11-22T01:39:28.857826+00:00`; the capture summary references the same UTC time. The M2 verification artifacts (`M2_verification/`) are unchanged on this branch.

@@ -1,6 +1,6 @@
 # M3-A — Six-Journey Execution Matrix
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see acceptance report section 11 for run-by-run test logs)
 **Date:** 2026-11-22 (UTC)
 **Note on chronology:** The matrix is **not chronological** — the six journeys
 are directional acceptance groups (2 environments × 3 scenarios), not a

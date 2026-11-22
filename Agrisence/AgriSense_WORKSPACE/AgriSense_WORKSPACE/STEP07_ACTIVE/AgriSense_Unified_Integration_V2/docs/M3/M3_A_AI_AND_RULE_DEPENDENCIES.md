@@ -1,6 +1,6 @@
 # M3-A — AI & Rule Dependencies Audit
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see acceptance report section 11 for run-by-run test logs)
 **Date:** 2026-11-22 (UTC)
 **Severity detection is OUT OF SCOPE** (explicit owner constraint). All
 findings below are for the disease/climate/rules models as they are wired.
@@ -126,7 +126,7 @@ findings below are for the disease/climate/rules models as they are wired.
 - **Applicability:** both environments; only crops with enabled profiles and matching environment; disabled crops skipped; unsupported environment → `unsupported_environment`.
 - **Code paths:** `assess_crop` / `evaluate_crops` → `services/preplanting_service.evaluate_preplanting` (Rule 2); `rules/backend_adapter.py` bridge for unified workflow.
 - **Decision vs advisory:** advisory only. `no_final_crop_recommendation=true`; `planting_clearance.authorized=false` (never authorized by this repository).
-- **Tests:** 735-test suite (Rule 2 contracts, B1–B7 in M2, journey contracts).
+- **Tests:** 735-test suite collected at baseline (Rule 2 contracts, B1–B7 in M2, journey contracts).
 - **Limitations:**
   - Thresholds are provisional/unverified for most crops — `schema_status: research_supported_draft`.
   - Weather screening is single-reading qualitative; not a multi-day score.

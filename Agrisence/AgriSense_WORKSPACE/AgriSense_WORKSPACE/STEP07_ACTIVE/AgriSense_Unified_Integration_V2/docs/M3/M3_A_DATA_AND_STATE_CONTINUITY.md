@@ -1,6 +1,6 @@
 # M3-A — Data & State Continuity Audit
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see acceptance report section 11 for run-by-run test logs)
 **Date:** 2026-11-22 (UTC)
 
 ## 1. What persists today

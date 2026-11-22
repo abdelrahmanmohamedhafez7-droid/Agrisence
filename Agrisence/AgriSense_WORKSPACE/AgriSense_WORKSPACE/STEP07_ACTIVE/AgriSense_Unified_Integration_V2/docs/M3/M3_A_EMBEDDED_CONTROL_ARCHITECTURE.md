@@ -1,6 +1,6 @@
 # M3-A — Embedded Control Architecture Assessment
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see acceptance report section 11 for run-by-run test logs)
 **Date:** 2026-11-22 (UTC)
 **Status:** Audit only. No hardware is connected. No simulation-as-production
 claim. No actuation.

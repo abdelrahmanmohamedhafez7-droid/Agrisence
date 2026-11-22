@@ -1,6 +1,6 @@
 # M3-A — Component Inventory & Verification Status
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see acceptance report section 11 for run-by-run test logs)
 **Branch:** `arena/m3-a-audit` (docs/evidence only; no production-code changes)
 **Date:** 2026-11-22 (UTC)
 **Scope:** Full repository audit. No hardware is connected. No agronomic
@@ -25,13 +25,13 @@ every claim is honest about what is and is not proven.
 
 | Component | Evidence | Status |
 |---|---|---|
-| Top-level FastAPI app | `api/app.py` (~1,077 lines) — single `/docs`, V1.2.4 team canonical + disease + unified workflow routes | `IMPLEMENTED_AND_TESTED` (735 tests) |
-| Unified workflow routing | `api/unified_workflow.py` (~966 lines) — 3 scenarios × 2 environments = 6 plan groups (10 concrete cases) | `IMPLEMENTED_AND_TESTED` (735 tests; journey contracts in `tests/test_six_journey_contracts.py`) |
+| Top-level FastAPI app | `api/app.py` (~1,077 lines) — single `/docs`, V1.2.4 team canonical + disease + unified workflow routes | `IMPLEMENTED_AND_TESTED` (735 tests collected at baseline) |
+| Unified workflow routing | `api/unified_workflow.py` (~966 lines) — 3 scenarios × 2 environments = 6 plan groups (10 concrete cases) | `IMPLEMENTED_AND_TESTED` (735 tests collected at baseline; journey contracts in `tests/test_six_journey_contracts.py`) |
 | Workflow graph gate | `config/workflow_graph.json` + `services/workflow_graph.py` | `IMPLEMENTED_AND_TESTED` |
 | Pre-planting service | `services/preplanting_service.py` | `IMPLEMENTED_AND_TESTED` |
 | Outdoor weather screening | `services/outdoor_weather_screening.py` | `IMPLEMENTED_AND_TESTED` |
 | Greenhouse structural context | `services/greenhouse_structural_context.py` | `IMPLEMENTED_AND_TESTED` |
-| Persistence (SQLite) | `services/persistence.py` (`GreenhouseStore`) | `IMPLEMENTED_AND_TESTED` (735 tests incl. M1 scope/confirmed-dose contracts) |
+| Persistence (SQLite) | `services/persistence.py` (`GreenhouseStore`) | `IMPLEMENTED_AND_TESTED` (735 tests collected at baseline incl. M1 scope/confirmed-dose contracts) |
 | Rule 4 simulation | `services/rule4_simulation.py` (software-only, never actuates) | `IMPLEMENTED_AND_TESTED` |
 | Weather provider | `services/weather_provider.py` (fixture + Open-Meteo HTTP) | `IMPLEMENTED_AND_TESTED` (offline fixture path; live HTTP not exercised) |
 | Integration dependency gate | `services/integration_dependency_gate.py` | `IMPLEMENTED_AND_TESTED` |
@@ -57,7 +57,7 @@ every claim is honest about what is and is not proven.
 |---|---|---|---|
 | Tomato climate: CatBoost Tair | `artifacts/catboost_tair.cbm` (120 features) | `IMPLEMENTED_AND_TESTED` | Loads in this environment (torch/numpy present); **deployment policy = `persistence_fallback`** — CatBoost output is diagnostics-only, not used for production forecast |
 | Tomato climate: Keras/GRU Rhair | `artifacts/gru_model.keras` (3.13.2; 6×10 input) | `EXTERNAL_DEPENDENCY_MISSING` | Cannot load here: no TensorFlow and no Keras in the venv; tests exercise the artifact contract (zip structure) and the pipeline logic with mocks |
-| Cucumber climate: LightGBM+XGBoost+ExtraTrees | `artifacts/cucumber_ensemble_manifest.json` + `artifacts/cucumber_models/*` (122 features, Tair/Rhair) | `IMPLEMENTED_AND_TESTED` | Loads and predicts in this environment (`lightgbm 4.7.0`, `xgboost 3.2.0`, native portable ExtraTrees NPZ); 735 tests |
+| Cucumber climate: LightGBM+XGBoost+ExtraTrees | `artifacts/cucumber_ensemble_manifest.json` + `artifacts/cucumber_models/*` (122 features, Tair/Rhair) | `IMPLEMENTED_AND_TESTED` | Loads and predicts in this environment (`lightgbm 4.7.0`, `xgboost 3.2.0`, native portable ExtraTrees NPZ); 735 tests collected |
 | Crop-model router | `models/crop_model_router.py` | `IMPLEMENTED_AND_TESTED` | Lazy load; registry contract enforced; unknown/missing crops rejected |
 | Native portable ExtraTrees | `models/portable_estimators.py` | `IMPLEMENTED_AND_TESTED` | Non-pickle NPZ decision-tree inference; unit-tested |
 | XGBoost lifecycle guard | `models/xgboost_lifecycle.py` | `IMPLEMENTED_AND_TESTED` | atexit release of booster handles |

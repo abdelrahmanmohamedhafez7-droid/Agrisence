@@ -1,6 +1,6 @@
 # M3-A — M3-B → M3-G Execution Plan (Dependency-ordered)
 
-**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`, 735 tests passing)
+**Baseline:** `a7393fb` (M2 evidence commit; code `5124748`; see acceptance report section 11 for run-by-run test logs)
 **Date:** 2026-11-22 (UTC)
 **Status:** PLANNED — NOT STARTED. M3-A is audit/docs only; no production
 code will be changed in this milestone. This plan exists so M3-B through G are
@@ -69,7 +69,7 @@ behind explicit gates; keep Rule 1/2 M2 behavior unchanged.
 **Tests:**
 - `tests/test_cucumber_prediction_pipeline.py` (already covering real load)
 - New: tomato climate pipeline load test with Keras/torch backend (skipped when unavailable)
-- Full suite (735 tests) — must stay green
+- Full suite (735 tests collected at baseline; re-counted each milestone) — must stay green
 
 **Examples:**
 - Tomato climate `predict()` end-to-end (with mocked or real Keras/torch).
@@ -334,7 +334,7 @@ acceptance report.
 
 **Tests:**
 - Six-journey capture (all 200s) + journey contracts tests
-- Full suite (735 + new) — must stay green
+- Full suite (735 collected at baseline + new) — must stay green
 
 **Examples:**
 - Six journey capture output
