@@ -3,7 +3,7 @@
 **Status:** independent-review checkpoint — pre-merge, no actuation, no production
 thresholds, Draft PR stacked on M3-C
 **Date:** 2026-11-22 (UTC)
-**Tested source commit:** `249913360cba06c552955cd10464c2c47c7d9b05`
+**Tested source commit:** `64791bcb3c38e7ec286171ff6f78dac41acd1d27` (this working tree)
 **Branch:** `arena/m3-d-irrigation-simulation` (stacked on `arena/m3-c-soil-nutrition`)
 **Scope-out:** M3-E/M3-F/M3-G/M4 and physical deployment remain out of scope
 
@@ -13,8 +13,8 @@ thresholds, Draft PR stacked on M3-C
 
 | Check | Command | Result |
 |---|---|---|
-| Full regression | `pytest tests tests_disease -q` | **1044 passed / 1 skipped / 1 warning (45.70s)** |
-| Focused M3-D tests | `pytest tests/test_m3_d_water_source.py tests/test_m3_d_pump_simulation.py tests/test_m3_d_api_integration.py -q` | **75 passed** |
+| Full regression | `pytest tests tests_disease -q` | **1088 passed / 1 skipped / 1 warning (49.08s)** |
+| Focused M3-D tests | `pytest tests/test_m3_d_water_source.py tests/test_m3_d_pump_simulation.py tests/test_m3_d_api_integration.py tests/test_m3_d_e2e.py -q` | **119 passed** (water_source + pump_simulation + api_integration + e2e) |
 | Inherited M3-C tests | `pytest tests/test_m3_c_workflow.py tests/test_m3_c_api_integration.py tests/test_m3_c_nutrition_texture.py tests/test_m3_c_reference_and_criteria.py -q` | **157 passed** (unchanged) |
 | Inherited M3-B tests | `pytest tests/test_m3_b_*.py -q` | **74 passed** (unchanged) |
 | Frozen Rule 1 / Rule 2 / Rule 4 artifacts | sha256sum | **unchanged** |
@@ -42,6 +42,33 @@ thresholds, Draft PR stacked on M3-C
 - **No new production thresholds:** `irrigation_simulation_thresholds.json` remains
   `provisional_unverified`.
 - **Pre-planting:** never actuates; irrigation block is rejected (422) during pre-planting.
+
+## 2b. Contract corrections (2026-11-22, tested at `64791bc`)
+
+- **Stop-time deadline parity:** the stop-time runtime-exceed check in
+  `transition()` now uses the op-specific `authorized_runtime_s` (the same
+  deadline the lazy reconciliation enforces) instead of the raw policy
+  `max_run_s`; stop-time and lazy timeouts now cite the same enforced value.
+- **Canonical-intent replay identity:** replay identity (create and transition)
+  is computed on canonical intent — transient reading timestamps and quality
+  qualifiers are stripped; values, types, configs, modes and the scoped resource
+  stay semantic. Timestamp-advance is evidence, not intent.
+- **P0-3 (evaluate-only lifecycle contract):** the workflow monitor path never
+  fabricates lifecycle creation. The evaluate-only response carries a
+  machine-readable `lifecycle_authorization` block (endpoint, method, required
+  double opt-in flags, recommendation, cooldown, replay note) and the simulation
+  top-level `replay_note` no longer points at the production confirmed-dose
+  endpoint; lifecycle recordings happen explicitly through
+  `/api/v1/pump-simulation/operations` with the double opt-in.
+- **Structural check before evidence validation:** `ALLOWED_TRANSITIONS` is
+  validated before the per-event-type evidence validation.
+- **Honest contract tests:** the inherited tests that asserted the pre-P0-9
+  `empty_baseline` / production-ledger contract now assert the post-P0-9
+  simulation-ledger authority (`state_source=simulation_ledger`, production
+  delivery never leaks into the simulation decision, client claim never
+  resets the ledger). No invariant was weakened: the client-claim test still
+  records a REAL simulation dose through the lifecycle and still asserts the
+  decision never follows the claim.
 
 ## 3. Representative request/response examples
 
