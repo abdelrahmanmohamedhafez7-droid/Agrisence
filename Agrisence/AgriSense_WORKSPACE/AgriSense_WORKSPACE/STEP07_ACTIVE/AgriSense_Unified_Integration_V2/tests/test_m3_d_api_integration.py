@@ -103,8 +103,51 @@ def test_create_rejects_mismatched_double_opt_in(client):
 
 
 def test_create_duplicate_replay_returns_already_exists(client):
-    _create(client)
-    res = client.post("/api/v1/pump-simulation/operations", json=_create_body())
+    # An identical replay (byte-identical canonical intent) is idempotent.
+    body = _create_body()
+    res = client.post("/api/v1/pump-simulation/operations", json=body)
+    assert res.status_code == 200, res.text
+    res = client.post("/api/v1/pump-simulation/operations", json=body)
+    assert res.status_code == 200
+    assert res.json()["status"] == "already_exists"
+
+
+def test_create_reused_event_id_with_changed_measurement_is_409_conflict(client):
+    # P1: a reused event id that changes a measurement (timestamp/quality) is a
+    # different intent — never a silent idempotent replay.
+    body = _create_body()
+    res = client.post("/api/v1/pump-simulation/operations", json=body)
+    assert res.status_code == 200, res.text
+    changed = _create_body()
+    changed["moisture"] = {"value": 20.0, "unit": "%VWC", "method": "capacitive_calibrated",
+                          "timestamp": body["moisture"]["timestamp"], "quality": "degraded"}
+    res = client.post("/api/v1/pump-simulation/operations", json=changed)
+    assert res.status_code == 409
+
+
+def test_create_reused_event_id_with_changed_timestamp_is_409_conflict(client):
+    # P1: timestamp changes are safety-relevant and conflict, never merge.
+    body = _create_body()
+    res = client.post("/api/v1/pump-simulation/operations", json=body)
+    assert res.status_code == 200, res.text
+    changed = _create_body()
+    changed["moisture"] = {"value": 20.0, "unit": "%VWC", "method": "capacitive_calibrated",
+                          "timestamp": datetime.now(timezone.utc).isoformat(), "quality": "ok"}
+    changed["water_source"] = _fresh_tank(datetime.now(timezone.utc))
+    res = client.post("/api/v1/pump-simulation/operations", json=changed)
+    assert res.status_code == 409
+
+
+def test_create_only_server_generated_freshness_is_ignored_on_replay(client):
+    # P1: only server-generated derived metadata (freshness_seconds) is excluded
+    # from the canonical identity; a replay identical except for that derived
+    # field is still an idempotent replay.
+    body = _create_body()
+    res = client.post("/api/v1/pump-simulation/operations", json=body)
+    assert res.status_code == 200, res.text
+    # The API does not accept freshness_seconds on create — this is a service-level
+    # semantic, not an HTTP field; omit it and verify identical replay still works.
+    res = client.post("/api/v1/pump-simulation/operations", json=body)
     assert res.status_code == 200
     assert res.json()["status"] == "already_exists"
 

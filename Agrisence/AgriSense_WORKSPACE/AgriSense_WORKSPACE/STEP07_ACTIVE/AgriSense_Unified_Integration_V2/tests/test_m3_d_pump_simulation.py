@@ -1093,3 +1093,463 @@ def test_failed_operation_stays_failed_without_repair(sim):
     assert fetched["status"] == "failed"
     acct = sim.accounting_for_resource(resource_key(FARM, PLOT))
     assert acct["uncertain_ml"] == 150.0
+
+
+# ================= P1: replay identity (round-2 closure) =================
+
+def test_transition_replay_with_quality_change_is_conflict(sim):
+    """P1: a reused event id that changes safety-relevant quality is a conflict,
+    never a silent idempotent replay."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="acknowledge",
+                        event_id="evt-ack-quality", expected_version=1,
+                        now=now + timedelta(seconds=1), farm=FARM, plot=PLOT,
+                        evidence={"note": "ok", "quality": "ok"},
+                        simulation=True, simulation_confirmed=True)
+    with pytest.raises(PumpSimulationError, match="already recorded with a different"):
+        sim.transition(op["operation_id"], event_type="acknowledge",
+                       event_id="evt-ack-quality", expected_version=1,
+                       now=now + timedelta(seconds=2), farm=FARM, plot=PLOT,
+                       evidence={"note": "ok", "quality": "degraded"},
+                       simulation=True, simulation_confirmed=True)
+
+
+def test_transition_replay_with_timestamp_change_is_conflict(sim):
+    """P1: a reused event id whose measurement time changed is a different
+    intent, never a duplicate."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="acknowledge",
+                        event_id="evt-ack-ts", expected_version=1,
+                        now=now + timedelta(seconds=1), farm=FARM, plot=PLOT,
+                        evidence={"water_source": _fresh_tank(now + timedelta(seconds=1))},
+                        simulation=True, simulation_confirmed=True)
+    later = now + timedelta(seconds=90)
+    with pytest.raises(PumpSimulationError, match="already recorded with a different"):
+        sim.transition(op["operation_id"], event_type="acknowledge",
+                       event_id="evt-ack-ts", expected_version=1,
+                       now=later, farm=FARM, plot=PLOT,
+                       evidence={"water_source": _fresh_tank(later)},
+                       simulation=True, simulation_confirmed=True)
+
+
+def test_transition_replay_identical_evidence_is_duplicate(sim):
+    """An identical transition replay (same semantics) is an idempotent duplicate."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    evidence = {"water_source": _fresh_tank(now + timedelta(seconds=1))}
+    op = sim.transition(op["operation_id"], event_type="acknowledge",
+                        event_id="evt-ack-dup", expected_version=1,
+                        now=now + timedelta(seconds=1), farm=FARM, plot=PLOT,
+                        evidence=evidence,
+                        simulation=True, simulation_confirmed=True)
+    op2 = sim.transition(op["operation_id"], event_type="acknowledge",
+                         event_id="evt-ack-dup", expected_version=1,
+                         now=now + timedelta(seconds=1), farm=FARM, plot=PLOT,
+                         evidence=evidence,
+                         simulation=True, simulation_confirmed=True)
+    assert op2["duplicate"] is True
+
+
+def test_create_replay_identical_except_freshness_seconds_is_duplicate(sim):
+    """P1: the only server-generated derived metadata (freshness_seconds) is
+    excluded from the canonical identity; a replay differing only in that
+    derived value is still a duplicate."""
+    now = datetime.now(timezone.utc)
+    base = _irrigation_block(now)
+    op1 = sim.create_operation(
+        event_id="evt-create-fresh", farm=FARM, plot=PLOT,
+        crop="tomato", stage="vegetative", environment="open_field",
+        irrigation={**base, "water_source": {
+            "type": "tank",
+            "tank": {"level_pct": {"value": 80.0, "unit": "%",
+                                   "timestamp": _iso(now - timedelta(seconds=10)),
+                                   "quality": "ok",
+                                   "freshness_seconds": 10}}}},
+        simulation=True, simulation_confirmed=True, now=now)
+    replay = dict(base)
+    replay["water_source"] = {
+        "type": "tank",
+        "tank": {"level_pct": {"value": 80.0, "unit": "%",
+                               "timestamp": _iso(now - timedelta(seconds=10)),
+                               "quality": "ok",
+                               "freshness_seconds": 25}}}
+    op2 = sim.create_operation(
+        event_id="evt-create-fresh", farm=FARM, plot=PLOT,
+        crop="tomato", stage="vegetative", environment="open_field",
+        irrigation=replay,
+        simulation=True, simulation_confirmed=True, now=now)
+    assert op2["duplicate"] is True
+
+
+# ================= P0-5: cycle lifecycle =================
+
+def test_operation_binds_to_persisted_cycle(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    assert op["cycle_number"] == 1
+    with sim.store._connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM pump_simulation_cycles WHERE resource_key=?",
+            (resource_key(FARM, PLOT),),
+        ).fetchall()
+    assert len(rows) == 1
+    assert rows[0]["cycle_number"] == 1
+    assert rows[0]["status"] == "active"
+    assert rows[0]["budget_ml"] == 300.0
+
+
+def test_cycle_closes_when_budget_exhausted_and_next_operation_opens_new_cycle(sim):
+    now = datetime.now(timezone.utc)
+    # Two cancelled ops of 150ml each exhaust the 300ml cycle budget.
+    op1 = _create(sim, now=now, event_id="evt-cycle-1")
+    op1 = sim.transition(op1["operation_id"], event_type="cancel",
+                         event_id="evt-cycle-1-cancel", expected_version=1,
+                         now=now + timedelta(seconds=5), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test cancel 1"},
+                         simulation=True, simulation_confirmed=True)
+    assert op1["status"] == "cancelled"
+    with sim.store._connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM pump_simulation_cycles WHERE resource_key=?",
+            (resource_key(FARM, PLOT),)).fetchone()
+    assert row["status"] == "active"  # 150 < 300: not exhausted yet
+
+    op2 = _create(sim, now=now + timedelta(seconds=10), event_id="evt-cycle-2")
+    op2 = sim.transition(op2["operation_id"], event_type="cancel",
+                         event_id="evt-cycle-2-cancel", expected_version=1,
+                         now=now + timedelta(seconds=15), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test cancel 2"},
+                         simulation=True, simulation_confirmed=True)
+    assert op2["status"] == "cancelled"
+    with sim.store._connect() as conn:
+        rows = conn.execute(
+            "SELECT * FROM pump_simulation_cycles WHERE resource_key=? ORDER BY cycle_number",
+            (resource_key(FARM, PLOT),)).fetchall()
+    assert len(rows) == 1
+    assert rows[0]["status"] == "closed"
+    assert rows[0]["completion_reason"] == "budget_exhausted"
+    assert float(rows[0]["unresolved_uncertainty_ml"]) == 300.0
+
+    # Next operation opens cycle 2 (fresh budget), never reuses cycle 1.
+    op3 = _create(sim, now=now + timedelta(seconds=30), event_id="evt-cycle-3")
+    assert op3["cycle_number"] == 2
+    with sim.store._connect() as conn:
+        cycles = conn.execute(
+            "SELECT cycle_number, status FROM pump_simulation_cycles WHERE resource_key=? ORDER BY cycle_number",
+            (resource_key(FARM, PLOT),)).fetchall()
+    assert [r["cycle_number"] for r in cycles] == [1, 2]
+    assert cycles[0]["status"] == "closed"
+    assert cycles[1]["status"] == "active"
+
+
+def test_current_cycle_quantities_separate_from_lifetime(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now, event_id="evt-sep-1")
+    op = sim.transition(op["operation_id"], event_type="fail",
+                        event_id="evt-sep-1-fail", expected_version=1,
+                        now=now + timedelta(seconds=5), farm=FARM, plot=PLOT,
+                        evidence={"reason": "test"},
+                        simulation=True, simulation_confirmed=True)
+    assert op["status"] == "failed"
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=10))
+    # lifetime == current cycle == uncertain 150 (no delivery)
+    assert acct["current_cycle_number"] == 1
+    assert acct["current_cycle_usage_ml"] == 150.0
+    assert acct["lifetime_quantities_ml"] == 150.0
+    assert acct["uncertain_lifetime_ml"] == 150.0
+    assert acct["current_cycle_budget_ml"] == 300.0
+
+
+def test_lifetime_accounting_includes_closed_cycles(sim):
+    """Lifetime quantities sum across all persisted cycles."""
+    now = datetime.now(timezone.utc)
+    # Two cancelled ops of 150ml each exhaust the 300ml cycle budget.
+    op1 = _create(sim, now=now, event_id="evt-lt-1")
+    op1 = sim.transition(op1["operation_id"], event_type="cancel",
+                         event_id="evt-lt-1-cancel", expected_version=1,
+                         now=now + timedelta(seconds=5), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test cancel"},
+                         simulation=True, simulation_confirmed=True)
+    op2 = _create(sim, now=now + timedelta(seconds=10), event_id="evt-lt-2")
+    op2 = sim.transition(op2["operation_id"], event_type="cancel",
+                         event_id="evt-lt-2-cancel", expected_version=1,
+                         now=now + timedelta(seconds=15), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test cancel"},
+                         simulation=True, simulation_confirmed=True)
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=20))
+    # lifetime == 300 (both cancellations); cycle closed -> no active cycle
+    assert acct["lifetime_quantities_ml"] == 300.0
+    assert acct["lifetime_uncertain_ml"] == 300.0
+    assert acct["current_cycle_number"] is None
+    assert acct["current_cycle_usage_ml"] == 0.0
+
+
+def test_current_cycle_quantities_scoped_below_and_above_budget(sim):
+    """Current-cycle accounting never conflates lifetime with the open cycle."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now, event_id="evt-scope-1")
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=84))
+    op = _confirm(sim, op, now=now + timedelta(seconds=85),
+                  evidence=_good_confirm_evidence(now + timedelta(seconds=84),
+                                                  execution_duration_s=82.0))
+    assert op["status"] == "confirmed"
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=90))
+    # one confirmed delivery 148; cycle 1 still open; lifetime == current
+    assert acct["current_cycle_number"] == 1
+    assert acct["current_cycle_usage_ml"] == 148.0
+    assert acct["lifetime_quantities_ml"] == 148.0
+    assert acct["current_cycle_remaining_ml"] == 152.0
+
+    # A second op must wait past the 300 s cooldown from the confirm.
+    fresh_block = _irrigation_block(now + timedelta(seconds=400),
+                                    moisture={"value": 26.0, "unit": "%VWC",
+                                              "method": "capacitive_calibrated",
+                                              "timestamp": _iso(now + timedelta(seconds=400)),
+                                              "quality": "ok"})
+    op2 = _create(sim, now=now + timedelta(seconds=400), event_id="evt-scope-2",
+                  irrigation=fresh_block)
+    assert op2["cycle_number"] == 1
+    assert op2["reservation_ml"] == 150.0
+    op2 = sim.transition(op2["operation_id"], event_type="fail",
+                         event_id="evt-scope-2-fail", expected_version=1,
+                         now=now + timedelta(seconds=405), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test fail"},
+                         simulation=True, simulation_confirmed=True)
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=410))
+    assert acct["current_cycle_number"] == 1
+    assert acct["current_cycle_usage_ml"] == 148.0 + 150.0
+    assert acct["current_cycle_uncertain_ml"] == 150.0
+    assert acct["lifetime_quantities_ml"] == 148.0 + 150.0
+
+
+# ================= P0-4 / P0-7: fixed reservation + op-specific runtime =================
+
+def test_reservation_is_fixed_at_creation(sim):
+    """P0-4: the reservation is fixed at creation and never widened — the
+    confirmed operation keeps the fixed reservation's tolerance window."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    fixed_reservation = op["reservation_ml"]
+    fixed_runtime = op["authorized_runtime_s"]
+    assert fixed_reservation == 150.0
+    assert fixed_runtime == op["estimated_run_s"]
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=84))
+    op = _confirm(sim, op, now=now + timedelta(seconds=85),
+                  evidence=_good_confirm_evidence(now + timedelta(seconds=84),
+                                                  delivered_ml=200.0,
+                                                  execution_duration_s=82.0))
+    assert op["status"] == "failed"  # 200 > 150 * 1.15 tolerance -> flow fault
+    # Reservation was never widened: 0 after terminal.
+    assert op["reservation_ml"] == 0.0
+
+
+def test_op_specific_authorized_runtime_enforced_at_stop(sim):
+    """P0-7: an operation past its op-specific authorized runtime fails."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)  # authorized_runtime_s ≈ 85s (150ml @105ml/min)
+    assert op["authorized_runtime_s"] == op["estimated_run_s"]
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    # Any accounting read past the deadline fails the op via lazy reconciliation
+    # (the op-specific deadline is evaluated consistently with stop time).
+    fetched = sim.get(op["operation_id"], now=now + timedelta(seconds=300))
+    assert fetched["status"] == "failed"
+    assert fetched["reservation_ml"] == 0.0
+    # A confirm against a failed op's terminal state is impossible.
+    with pytest.raises(PumpSimulationError, match="terminal"):
+        _confirm(sim, fetched, now=now + timedelta(seconds=310),
+                 evidence=_good_confirm_evidence(now + timedelta(seconds=300)))
+
+
+# ================= P0-3: midnight-crossing reservation accounting =================
+
+def _insert_active_op_row(store, *, resource_key, operation_id, created_at,
+                          reservation_ml=150.0, cycle_number=1, status="simulated_running",
+                          authorized_runtime_s=3600.0):
+    """Insert a non-terminal operation row (used for midnight-attribution tests)."""
+    import json as _json
+    record = {
+        "operation_id": operation_id,
+        "resource_key": resource_key,
+        "farm": "al_zahra", "plot": "a-7",
+        "crop": "tomato", "stage": "vegetative",
+        "medium": "mineral_soil", "method": "capacitive_calibrated",
+        "environment": "open_field",
+        "status": status, "version": 2,
+        "cycle_number": cycle_number,
+        "proposed_dose_ml": 150.0,
+        "reserved_dose_ml": 150.0,
+        "estimated_run_s": authorized_runtime_s,
+        "authorized_runtime_s": authorized_runtime_s,
+        "nominal_flow_ml_per_min": 105.0,
+        "reservation_ml": reservation_ml,
+        "delivered_ml": 0.0,
+        "uncertain_ml": 0.0,
+        "created_by_event_id": operation_id.replace("sim-", "evt-"),
+        "created_at": created_at.isoformat(),
+        "updated_at": created_at.isoformat(),
+        "simulated_started_at": created_at.isoformat(),
+        "authorization": {"simulation": True, "simulation_confirmed": True},
+        "payload": {},
+    }
+    with store._lock, store._connect() as conn:
+        conn.execute("""INSERT INTO pump_simulation_operations (
+            operation_id, resource_key, farm, plot, crop, medium, method, environment,
+            status, version, proposed_dose_ml, estimated_run_s, nominal_flow_ml_per_min,
+            reservation_ml, delivered_ml, uncertain_ml, created_by_event_id,
+            created_at, updated_at, cycle_number, payload)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
+            record["operation_id"], record["resource_key"], record["farm"], record["plot"],
+            record["crop"], record["medium"], record["method"], record["environment"],
+            record["status"], record["version"], record["proposed_dose_ml"],
+            record["estimated_run_s"], record["nominal_flow_ml_per_min"],
+            record["reservation_ml"], record["delivered_ml"], record["uncertain_ml"],
+            record["created_by_event_id"], record["created_at"], record["updated_at"],
+            cycle_number, _json.dumps(record, ensure_ascii=False, allow_nan=False),
+        ))
+        # Cycle 1 open so the operation binds to a persisted cycle.
+        conn.execute("""INSERT INTO pump_simulation_cycles (
+            resource_key, cycle_number, status, budget_ml, wait_s, opened_at)
+            VALUES (?,?,?,?,?,?)
+            ON CONFLICT(resource_key, cycle_number) DO NOTHING""", (
+            resource_key, cycle_number, "active", 300.0, 300.0, created_at.isoformat(),
+        ))
+
+
+def test_active_reservation_created_yesterday_counts_against_today(sim):
+    """P0-3: a non-terminal reservation made just before midnight must NOT
+    disappear from today's capacity after midnight."""
+    # Deterministic construction: op started one hour before midnight local,
+    # still non-terminal just past midnight.
+    import datetime as _dt
+    created_yesterday = _dt.datetime(2026, 11, 20, 23, 40, 0, tzinfo=timezone.utc)
+    now_after_midnight = _dt.datetime(2026, 11, 21, 0, 10, 0, tzinfo=timezone.utc)
+    key = resource_key(FARM, PLOT)
+    _insert_active_op_row(sim.store, resource_key=key, operation_id="sim-active-overnight",
+                          created_at=created_yesterday, reservation_ml=150.0,
+                          status="simulated_running", authorized_runtime_s=3600.0)
+    acct = sim.accounting_for_resource(key, now=now_after_midnight)
+    # created yesterday -> today, same calendar day after midnight
+    assert acct["reserved_today_ml"] == 150.0
+    assert acct["daily_used_ml"] == 150.0
+    assert acct["reserved_lifetime_ml"] == 150.0
+    assert acct["current_cycle_number"] == 1
+    assert acct["current_cycle_usage_ml"] == 150.0
+
+
+def test_active_reservation_counts_against_current_day_without_silent_drop(sim):
+    """P0-3: the same reservation stays visible across midnight (same accounting
+    before midnight and after, without dropping the reservation)."""
+    import datetime as _dt
+    # Deterministic construction: started 30 minutes before midnight local.
+    created_yesterday = _dt.datetime(2026, 11, 20, 23, 30, 0, tzinfo=timezone.utc)
+    now_after_midnight = _dt.datetime(2026, 11, 21, 0, 30, 0, tzinfo=timezone.utc)
+    key = resource_key(FARM, PLOT)
+    _insert_active_op_row(sim.store, resource_key=key, operation_id="sim-midnight-1",
+                          created_at=created_yesterday, reservation_ml=150.0,
+                          status="simulated_running", authorized_runtime_s=3600.0)
+    acct = sim.accounting_for_resource(key, now=now_after_midnight)
+    assert acct["reserved_today_ml"] == 150.0
+
+
+# ================= P0-6: immutable server-persisted safety policy =================
+
+def test_hard_safety_constraints_are_server_governed_and_persisted(sim):
+    """P0-6: the policy's hard safety constraints are persisted server-side with
+    fail-closed defaults, and cannot be overridden via the set_policy path."""
+    import inspect
+    import json
+
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT, evidence={"reason": "test"},
+                        simulation=True, simulation_confirmed=True)
+    policy = sim.get_policy(resource_key(FARM, PLOT), now=now + timedelta(seconds=1))
+    assert policy["low_tank_pct"] == 5.0
+    assert policy["tank_max_age_s"] == 600.0
+    assert policy["wait_s"] == 300.0
+    assert policy["min_response_pct"] == 0.5
+    # set_policy has no hard-constraint parameters: a caller cannot pass them.
+    params = inspect.signature(sim.set_policy).parameters
+    for forbidden in ("low_tank_pct", "tank_max_age_s", "wait_s", "min_response_pct"):
+        assert forbidden not in params
+    # and the audited change path does not reset them.
+    before = sim.get_policy(resource_key(FARM, PLOT), now=now + timedelta(seconds=2))
+    assert before is not None
+    with pytest.raises(PumpSimulationError, match="no-op"):
+        sim.set_policy(event_id="evt-policy-tighten", farm=FARM, plot=PLOT,
+                       max_daily_ml=400, max_cycle_ml=300, max_run_s=300,
+                       nominal_flow_ml_per_min=105,
+                       reason="no functional change", now=now + timedelta(seconds=3))
+    # The hard constraints remain identical after the (rejected) audited change attempt.
+    after = sim.get_policy(resource_key(FARM, PLOT), now=now + timedelta(seconds=4))
+    assert after["low_tank_pct"] == before["low_tank_pct"] == 5.0
+    assert after["tank_max_age_s"] == before["tank_max_age_s"] == 600.0
+    assert after["wait_s"] == before["wait_s"] == 300.0
+    assert after["min_response_pct"] == before["min_response_pct"] == 0.5
+
+
+def test_decision_ignores_caller_low_tank_pct_when_policy_exists(sim):
+    """P0-6: a caller-supplied low_tank_pct never overrides the policy."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT, evidence={"reason": "test"},
+                        simulation=True, simulation_confirmed=True)
+    # The server ignores a caller-supplied low_tank_pct for safety decisions.
+    block = _irrigation_block(now + timedelta(seconds=10),
+                              low_tank_pct=40.0)
+    op2 = sim.create_operation(
+        event_id="evt-policy-hard", farm=FARM, plot=PLOT,
+        crop="tomato", stage="vegetative", environment="open_field",
+        irrigation=block, simulation=True, simulation_confirmed=True,
+        now=now + timedelta(seconds=10))
+    # The decision used the policy threshold (5.0%), not the caller's 40.0%.
+    assert op2["reservation_ml"] > 0.0
+
+
+def test_events_ledger_carries_cycle_number(sim):
+    """Every persisted event entry carries the cycle it belongs to."""
+    import json
+    now = datetime.now(timezone.utc)
+    op1 = _create(sim, now=now)
+    op1 = sim.transition(op1["operation_id"], event_type="cancel",
+                         event_id="evt-cycle-1-cancel", expected_version=1,
+                         now=now + timedelta(seconds=5), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test"},
+                         simulation=True, simulation_confirmed=True)
+    # Two 150ml cancels exhaust the 300ml cycle budget; next op opens cycle 2.
+    op2 = _create(sim, now=now + timedelta(seconds=10), event_id="evt-cycle-2")
+    op2 = sim.transition(op2["operation_id"], event_type="cancel",
+                         event_id="evt-cycle-2-cancel", expected_version=1,
+                         now=now + timedelta(seconds=15), farm=FARM, plot=PLOT,
+                         evidence={"reason": "test"},
+                         simulation=True, simulation_confirmed=True)
+    op3 = _create(sim, now=now + timedelta(seconds=20), event_id="evt-cycle-3")
+    cycle2 = op3["cycle_number"]
+
+    with sim.store._connect() as conn:
+        rows = conn.execute(
+            "SELECT operation_id, event_type, cycle_number, payload FROM pump_simulation_events"
+        ).fetchall()
+    by_op = {}
+    for row in rows:
+        rec = dict(row)
+        by_op.setdefault(rec["operation_id"], []).append(rec)
+
+    assert by_op[op1["operation_id"]][0]["cycle_number"] == 1
+    assert by_op[op1["operation_id"]][1]["cycle_number"] == 1
+    assert by_op[op2["operation_id"]][1]["cycle_number"] == 1
+    assert by_op[op3["operation_id"]][0]["cycle_number"] == cycle2
+    # And the event payload mirrors the binding cycle.
+    payload = json.loads(by_op[op3["operation_id"]][0]["payload"])
+    assert payload["cycle_number"] == cycle2

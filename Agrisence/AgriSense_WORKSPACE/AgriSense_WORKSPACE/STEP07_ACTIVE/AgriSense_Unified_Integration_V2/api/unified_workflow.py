@@ -53,7 +53,7 @@ from services.rule4_simulation import (
     simulation_irrigation_decision,
     Rule4SimulationError,
 )
-from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
+from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key, DEFAULT_LOW_TANK_PCT
 
 router = APIRouter(prefix="/api/v1/workflow", tags=["Unified Workflow"])
 
@@ -342,7 +342,13 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     farm = block.get("farm") or None
     plot = block.get("plot") or None
     tank_unit = block.get("tank_unit", "%")
-    low_tank_pct = block.get("low_tank_pct", 5.0)
+    # Hard safety constraints are server-governed, never caller-overridable:
+    # the low-tank threshold used for the decision comes from the
+    # server-persisted policy (or the server default), never from the
+    # caller's block. A caller-supplied different value is reported as an
+    # ignored claim and ignored.
+    caller_low_tank_pct = block.get("low_tank_pct")
+    low_tank_pct = DEFAULT_LOW_TANK_PCT
     actual_flow_ml = block.get("actual_flow_ml")
     require_flow_feedback = block.get("require_flow_feedback", False)
 
@@ -483,13 +489,32 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         effective_state = {
             "daily_used_ml": float(sim_projection["daily_used_ml"]),
             "cycle_used_ml": float(sim_projection["cycle_used_ml"]),
-            "irrigating": bool(sim_projection.get("active_operation_id")),
+            "irrigating": bool(sim_projection.get("irrigating")),
             "daily_date": sim_projection.get("irrigation_day"),
             "last_dose_time": last_dose_ts,
             "last_dose_ml": sim_projection.get("last_dose_ml"),
             "prev_moisture_vwc_pct": sim_projection.get("prev_moisture_vwc_pct"),
         }
         state_source = "simulation_ledger"
+        # Resolve the hard safety constraint server-side from the persisted
+        # policy (fail closed to the server default). Never read the caller's
+        # value for the safety threshold.
+        try:
+            _pol = PumpSimulation(store).get_policy(
+                resource_key(
+                    (farm or "").strip().lower() or None,
+                    (plot or "").strip().lower() or None,
+                ),
+                now=now,
+            )
+            if _pol is not None:
+                low_tank_pct = float(_pol["low_tank_pct"])
+        except Exception:
+            pass
+        if caller_low_tank_pct is not None and abs(float(caller_low_tank_pct) - float(low_tank_pct)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied low_tank_pct={caller_low_tank_pct} is server-governed ({low_tank_pct}); ignored"
+            )
     else:
         try:
             persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
@@ -591,11 +616,16 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 water_source=water_source_in,
             )
         else:
+            # Production path: the production rule's caller-supplied threshold
+            # is unchanged (production contract, not the M3-D simulation gate).
+            prod_low_tank_pct = (float(caller_low_tank_pct)
+                                 if caller_low_tank_pct is not None
+                                 else DEFAULT_LOW_TANK_PCT)
             result = invoke(
                 "rule4", item.crop, item.stage, medium, moisture_reading, water_level_reading,
                 dose, effective_state,
                 method=moisture_method, now=now, tank_unit=tank_unit,
-                low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
+                low_tank_pct=prod_low_tank_pct, actual_flow_ml=actual_flow_ml,
                 require_flow_feedback=bool(require_flow_feedback),
             )
     except Rule4SimulationError as exc:

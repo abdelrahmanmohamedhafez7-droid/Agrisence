@@ -225,3 +225,153 @@ def test_full_chain_second_scope_is_isolated(client):
     r_acct_a = client.get("/api/v1/pump-simulation/accounting",
                           params={"farm": FARM, "plot": PLOT})
     assert r_acct_a.json()["accounting"]["reserved_today_ml"] == 0.0
+
+
+def _greenhouse_irrigation_block(now, **overrides):
+    block = {
+        "medium": "peat_perlite",
+        "moisture_method": "capacitive_calibrated",
+        "simulation": True, "simulation_confirmed": True,
+        "moisture": {"value": 30.0, "unit": "%VWC", "method": "capacitive_calibrated",
+                     "timestamp": _iso(now - timedelta(seconds=2)), "quality": "ok"},
+        "water_source": _tank(now),
+        "dose": {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+                 "max_daily_ml": 300, "max_run_s": 600, "flow_ml_per_min": 105},
+    }
+    block.update(overrides)
+    return block
+
+
+def _greenhouse_monitor_payload(now, **overrides):
+    return {
+        "environment": "greenhouse",
+        "scenario": "monitor_existing_crop",
+        "crop": "tomato", "stage": "vegetative",
+        "farm": FARM, "plot": PLOT,
+        "irrigation": _greenhouse_irrigation_block(now, **overrides),
+    }
+
+
+def test_full_chain_greenhouse_lifecycle_and_back(client):
+    """Greenhouse environment: the full HTTP chain (evaluate -> create ->
+    lifecycle -> read state) works through the genuine HTTP endpoints."""
+    # 1. Evaluate (greenhouse, peat_perlite).
+    resp = client.post("/api/v1/workflow/evaluate",
+                        json=_greenhouse_monitor_payload(datetime.now(timezone.utc)))
+    assert resp.status_code == 200, resp.text
+    rule4 = resp.json()["rule4_independent"]
+    assert rule4["evaluated"] is True
+    assert rule4["details"]["decision"] == "irrigate_recommended"
+    assert rule4["environment"] == "greenhouse"
+    assert rule4["simulation_projection"]["active_operation_id"] is None
+
+    # 2. Create the operation (greenhouse).
+    now = datetime.now(timezone.utc)
+    res = client.post("/api/v1/pump-simulation/operations",
+                      json={
+                          "event_id": "evt-gh-create",
+                          "farm": FARM, "plot": PLOT,
+                          "crop": "tomato", "stage": "vegetative",
+                          "medium": "peat_perlite",
+                          "moisture_method": "capacitive_calibrated",
+                          "environment": "greenhouse",
+                          "simulation": True, "simulation_confirmed": True,
+                          "moisture": {"value": 30.0, "unit": "%VWC",
+                                       "method": "capacitive_calibrated",
+                                       "timestamp": _iso(now), "quality": "ok"},
+                          "water_source": _tank(now),
+                          "dose": {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+                                   "max_daily_ml": 300, "max_run_s": 600,
+                                   "flow_ml_per_min": 105},
+                      })
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["status"] == "created"
+    op_id = body["operation"]["operation_id"]
+    assert body["operation"]["environment"] == "greenhouse"
+    assert body["operation"]["cycle_number"] == 1
+
+    # 3. Ack -> start (fresh safety evidence).
+    r_ack = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
+                        json={"event_id": "evt-gh-ack", "event_type": "acknowledge",
+                              "simulation": True, "simulation_confirmed": True,
+                              "expected_version": 1, "farm": FARM, "plot": PLOT})
+    assert r_ack.status_code == 200, r_ack.text
+    r_start = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
+                          json={"event_id": "evt-gh-start", "event_type": "start",
+                                "simulation": True, "simulation_confirmed": True,
+                                "expected_version": 2, "farm": FARM, "plot": PLOT,
+                                "evidence": {"water_source": _tank(datetime.now(timezone.utc))}})
+    assert r_start.status_code == 200, r_start.text
+    assert r_start.json()["operation"]["simulated_pump_running"] is True
+
+    # 4. Stop -> confirm (recorded simulated feedback).
+    now = datetime.now(timezone.utc)
+    r_stop = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
+                         json={"event_id": "evt-gh-stop", "event_type": "stop",
+                               "simulation": True, "simulation_confirmed": True,
+                               "expected_version": 3, "farm": FARM, "plot": PLOT,
+                               "evidence": {"water_source": _tank(now)}})
+    assert r_stop.status_code == 200, r_stop.text
+    r_confirm = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
+                            json={"event_id": "evt-gh-confirm", "event_type": "confirm",
+                                  "simulation": True, "simulation_confirmed": True,
+                                  "expected_version": 4, "farm": FARM, "plot": PLOT,
+                                  "evidence": {"delivered_ml": 148.0,
+                                               "flow_ml_per_min": 105.0,
+                                               "timestamp": _iso(datetime.now(timezone.utc)),
+                                               "quality": "ok",
+                                               "calibration_provenance": "synthetic_fixture",
+                                               "synthetic": True}})
+    assert r_confirm.status_code == 200, r_confirm.text
+    assert r_confirm.json()["operation"]["status"] == "confirmed"
+
+    # 5. Read state: accounting reflects the greenhouse delivery.
+    r_acct = client.get("/api/v1/pump-simulation/accounting",
+                        params={"farm": FARM, "plot": PLOT})
+    accounting = r_acct.json()["accounting"]
+    assert accounting["delivered_today_ml"] == 148.0
+    assert accounting["current_cycle_number"] == 1
+    assert accounting["current_cycle_usage_ml"] == 148.0
+
+    # 6. Next decision: waits for the cooldown window.
+    now2 = datetime.now(timezone.utc)
+    fresh = _greenhouse_monitor_payload(now2)
+    fresh["irrigation"]["moisture"]["timestamp"] = _iso(now2)
+    resp2 = client.post("/api/v1/workflow/evaluate",
+                        json=fresh)
+    assert resp2.status_code == 200, resp2.text
+    rule4b = resp2.json()["rule4_independent"]
+    assert rule4b["details"]["decision"] == "waiting"
+    assert rule4b["simulation_projection"]["last_dose_ml"] == 148.0
+
+
+def test_greenhouse_and_open_field_share_the_common_architecture(client):
+    """Both environments flow through the same common decision architecture
+    (evaluation -> creation -> lifecycle) with identical semantics."""
+    # Create an open_field op and a greenhouse op on DIFFERENT scopes.
+    now = datetime.now(timezone.utc)
+    for env, medium, event_id in (("open_field", "mineral_soil", "evt-common-of"),
+                                  ("greenhouse", "peat_perlite", "evt-common-gh")):
+        res = client.post("/api/v1/pump-simulation/operations",
+                          json={
+                              "event_id": event_id,
+                              "farm": "green_farm" if env == "greenhouse" else "field_farm",
+                              "plot": "B-1",
+                              "crop": "tomato", "stage": "vegetative",
+                              "medium": medium,
+                              "moisture_method": "capacitive_calibrated",
+                              "environment": env,
+                              "simulation": True, "simulation_confirmed": True,
+                              "moisture": {"value": 20.0 if env == "open_field" else 30.0,
+                                           "unit": "%VWC",
+                                           "method": "capacitive_calibrated",
+                                           "timestamp": _iso(now), "quality": "ok"},
+                              "water_source": _tank(now),
+                              "dose": {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+                                       "max_daily_ml": 400, "max_run_s": 300,
+                                       "flow_ml_per_min": 105},
+                          })
+        assert res.status_code == 200, res.text
+        assert res.json()["operation"]["environment"] == env
+        assert res.json()["operation"]["cycle_number"] == 1

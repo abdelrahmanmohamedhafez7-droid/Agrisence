@@ -95,9 +95,17 @@ TIMEOUTS = {
 }
 
 DEFAULT_FLOW_TOLERANCE_PCT = 15.0
+DEFAULT_LOW_TANK_PCT = 5.0
+DEFAULT_TANK_MAX_AGE_S = 600.0
+DEFAULT_WAIT_S = 300.0
+DEFAULT_MIN_RESPONSE_PCT = 0.5
 AUTHORIZATION_FRESHNESS_S = 900  # 15 minutes; operations start after expiry are rejected
 CONFIRM_FUTURE_GRACE_S = 60
 TIMING_SLEEP_SLACK_S = 1
+# Declared temporal-resolution floor (seconds) below which a simulated
+# duration/rate/volume comparison is not a meaningful measurement.
+# Below the floor the confirm path reports insufficient evidence.
+MIN_OBSERVABLE_DURATION_S = 5.0
 
 
 class PumpSimulationError(ValueError):
@@ -182,17 +190,21 @@ def _fingerprint(payload):
 
 
 def _canonical_evidence(raw):
-    """Strip transient/time-in-moment-of-replay fields from evidence payloads.
+    """Canonicalize an evidence payload for replay identity.
 
-    Timestamps and quality qualifiers on readings are moment-in-time facts: a
-    replay of an identical logical event carries different freshness values even
-    though it is the same event. These are documented as non-semantic for
-    canonical event identity (values, types, configs, modes ARE semantic).
+    Only server-generated, non-semantic derived metadata is excluded:
+    ``freshness_seconds`` (a server-computed value recomputed at read time).
+    Measurement facts are NEVER dropped: values, units, types, modes, quality,
+    and timestamps are safety-relevant observations. A replay that carries a
+    different measurement time, degraded quality, or different values is a
+    safety-relevant NEW observation and must not compare equal to the recorded
+    event (it needs a fresh event identity). A replay with identical
+    measurements is the idempotent duplicate.
     """
     if isinstance(raw, dict):
         out = {}
         for k, v in raw.items():
-            if k in ("timestamp", "timestamp_utc", "quality", "freshness_seconds"):
+            if k == "freshness_seconds":
                 continue
             out[k] = _canonical_evidence(v)
         return out
@@ -227,21 +239,33 @@ def _trusted_farm_timezone(farm):
         return None
 
 
-def _source_is_ok(evidence, now):
-    """Resolve a structured water-source evidence object without raising."""
+def _source_is_ok(evidence, now, policy=None):
+    """Resolve a structured water-source evidence object without raising.
+
+    Hard safety constraints (tank max age, low-tank threshold) come from the
+    server-persisted policy when supplied — never from the caller.
+    """
     if not isinstance(evidence, dict):
         return False
     try:
-        return bool(resolve_water_source(evidence, now=now).get("ok"))
+        return bool(resolve_water_source(
+            evidence, now=now,
+            tank_max_age_s=float((policy or {}).get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S)),
+            low_tank_pct=float((policy or {}).get("low_tank_pct", DEFAULT_LOW_TANK_PCT)),
+        ).get("ok"))
     except Exception:
         return False
 
 
-def _source_reason(evidence, now):
+def _source_reason(evidence, now, policy=None):
     if not isinstance(evidence, dict):
         return "source evidence unreadable"
     try:
-        ws = resolve_water_source(evidence, now=now)
+        ws = resolve_water_source(
+            evidence, now=now,
+            tank_max_age_s=float((policy or {}).get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S)),
+            low_tank_pct=float((policy or {}).get("low_tank_pct", DEFAULT_LOW_TANK_PCT)),
+        )
         return str(ws.get("reason") or ws.get("status") or "unknown")
     except Exception:
         return "source evidence unreadable"
@@ -388,6 +412,10 @@ class PumpSimulation:
             "max_run_s": float(row["max_run_s"]),
             "nominal_flow_ml_per_min": float(row["nominal_flow_ml_per_min"]),
             "tolerance_pct": float(row["tolerance_pct"]),
+            "low_tank_pct": float(row["low_tank_pct"] if row["low_tank_pct"] is not None else DEFAULT_LOW_TANK_PCT),
+            "tank_max_age_s": float(row["tank_max_age_s"] if row["tank_max_age_s"] is not None else DEFAULT_TANK_MAX_AGE_S),
+            "wait_s": float(row["wait_s"] if row["wait_s"] is not None else DEFAULT_WAIT_S),
+            "min_response_pct": float(row["min_response_pct"] if row["min_response_pct"] is not None else DEFAULT_MIN_RESPONSE_PCT),
             "configured_by_event_id": row["configured_by_event_id"],
             "configured_at": row["configured_at"],
             "changes_audit": audit,
@@ -397,19 +425,28 @@ class PumpSimulation:
         conn.execute("""INSERT INTO pump_simulation_policies (
             resource_key, max_daily_ml, max_cycle_ml, max_run_s,
             nominal_flow_ml_per_min, tolerance_pct,
+            low_tank_pct, tank_max_age_s, wait_s, min_response_pct,
             configured_by_event_id, configured_at, changes_audit)
-            VALUES (?,?,?,?,?,?,?,?,?)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
             ON CONFLICT(resource_key) DO UPDATE SET
                 max_daily_ml=excluded.max_daily_ml,
                 max_cycle_ml=excluded.max_cycle_ml,
                 max_run_s=excluded.max_run_s,
                 nominal_flow_ml_per_min=excluded.nominal_flow_ml_per_min,
                 tolerance_pct=excluded.tolerance_pct,
+                low_tank_pct=excluded.low_tank_pct,
+                tank_max_age_s=excluded.tank_max_age_s,
+                wait_s=excluded.wait_s,
+                min_response_pct=excluded.min_response_pct,
                 configured_by_event_id=excluded.configured_by_event_id,
                 configured_at=excluded.configured_at,
                 changes_audit=excluded.changes_audit""", (
             policy["resource_key"], policy["max_daily_ml"], policy["max_cycle_ml"],
             policy["max_run_s"], policy["nominal_flow_ml_per_min"], policy["tolerance_pct"],
+            float(policy.get("low_tank_pct", DEFAULT_LOW_TANK_PCT)),
+            float(policy.get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S)),
+            float(policy.get("wait_s", DEFAULT_WAIT_S)),
+            float(policy.get("min_response_pct", DEFAULT_MIN_RESPONSE_PCT)),
             policy["configured_by_event_id"], policy["configured_at"],
             json.dumps(policy.get("changes_audit") or [], ensure_ascii=False, allow_nan=False),
         ))
@@ -422,6 +459,19 @@ class PumpSimulation:
         tol = policy.get("tolerance_pct")
         if isinstance(tol, bool) or not isinstance(tol, (int, float)) or not math.isfinite(float(tol)) or not 0 <= float(tol) <= 100:
             raise PumpSimulationError("policy tolerance_pct must be between 0 and 100")
+        # Hard safety constraints (server-governed, never caller-widenable):
+        low_tank_pct = policy.get("low_tank_pct")
+        if isinstance(low_tank_pct, bool) or not isinstance(low_tank_pct, (int, float)) or not math.isfinite(float(low_tank_pct)) or not 0 <= float(low_tank_pct) <= 100:
+            raise PumpSimulationError("policy low_tank_pct must be between 0 and 100")
+        tank_max_age_s = policy.get("tank_max_age_s")
+        if isinstance(tank_max_age_s, bool) or not isinstance(tank_max_age_s, (int, float)) or not math.isfinite(float(tank_max_age_s)) or float(tank_max_age_s) <= 0:
+            raise PumpSimulationError("policy tank_max_age_s must be a finite positive number")
+        wait_s = policy.get("wait_s")
+        if isinstance(wait_s, bool) or not isinstance(wait_s, (int, float)) or not math.isfinite(float(wait_s)) or float(wait_s) < 0:
+            raise PumpSimulationError("policy wait_s must be a finite non-negative number")
+        min_response_pct = policy.get("min_response_pct")
+        if isinstance(min_response_pct, bool) or not isinstance(min_response_pct, (int, float)) or not math.isfinite(float(min_response_pct)) or not 0 <= float(min_response_pct) <= 100:
+            raise PumpSimulationError("policy min_response_pct must be between 0 and 100")
         return True
 
     # ---- lazy reconciliation -------------------------------------------
@@ -488,10 +538,11 @@ class PumpSimulation:
         self._persist(conn, new)
         conn.execute("""INSERT INTO pump_simulation_events (
             event_id, operation_id, resource_key, event_type, expected_version,
-            timestamp_utc, outcome, payload)
-            VALUES (?,?,?,?,?,?,?,?)""", (
+            timestamp_utc, outcome, cycle_number, payload)
+            VALUES (?,?,?,?,?,?,?,?,?)""", (
             timeout_event_id, new["operation_id"], new["resource_key"], "fail",
             int(new["version"]) - 1, _utc_iso(now), "timeout",
+            int(new.get("cycle_number", 1) or 1),
             json.dumps({
                 "event_type": "fail",
                 "expected_version": int(new["version"]) - 1,
@@ -499,6 +550,7 @@ class PumpSimulation:
                 "to_state": "failed",
                 "reason": reason,
                 "evidence": {},
+                "cycle_number": int(new.get("cycle_number", 1) or 1),
                 "note": "lazy reconciliation on advance, query or create",
             }, ensure_ascii=False, allow_nan=False),
         ))
@@ -509,35 +561,141 @@ class PumpSimulation:
             if record["status"] in TERMINAL_STATES:
                 continue
             self._reconcile_one(conn, record, now)
+        self._complete_cycle_if_exhausted(conn, resource_key, now)
 
     def _persist(self, conn, record):
         conn.execute("""UPDATE pump_simulation_operations SET
             status=?, version=?, reservation_ml=?, delivered_ml=?, uncertain_ml=?,
-            estimated_run_s=?, updated_at=?, payload=?
+            estimated_run_s=?, updated_at=?, cycle_number=?, payload=?
             WHERE operation_id=?""", (
             record["status"], record["version"], record["reservation_ml"],
             record["delivered_ml"], record["uncertain_ml"], record["estimated_run_s"],
-            record["updated_at"],
+            record["updated_at"], int(record.get("cycle_number", 1) or 1),
             json.dumps(record, ensure_ascii=False, allow_nan=False),
             record["operation_id"],
         ))
 
     def _persist_event(self, conn, event_id, operation_id, resource_key, event_type,
-                       expected_version, timestamp_utc, outcome, payload):
+                       expected_version, timestamp_utc, outcome, payload,
+                       cycle_number=None):
+        cycle_number = int(cycle_number) if cycle_number is not None else int(
+            (payload or {}).get("cycle_number", 1) or 1
+        )
         conn.execute("""INSERT INTO pump_simulation_events (
             event_id, operation_id, resource_key, event_type, expected_version,
-            timestamp_utc, outcome, payload)
-            VALUES (?,?,?,?,?,?,?,?)""", (
+            timestamp_utc, outcome, cycle_number, payload)
+            VALUES (?,?,?,?,?,?,?,?,?)""", (
             event_id, operation_id, resource_key, event_type, expected_version,
-            timestamp_utc, outcome,
+            timestamp_utc, outcome, cycle_number,
             json.dumps(payload, ensure_ascii=False, allow_nan=False),
         ))
+
+    # ---- cycle lifecycle (P0-5) --------------------------------------
+    def _current_cycle(self, conn, resource_key):
+        """Return the resource's active cycle record (or None)."""
+        row = conn.execute(
+            "SELECT * FROM pump_simulation_cycles WHERE resource_key=? AND status='active'",
+            (resource_key,),
+        ).fetchone()
+        return dict(row) if row is not None else None
+
+    def _open_next_cycle(self, conn, resource_key, now, budget_ml, wait_s=None, notes=None):
+        """Persist and return the next cycle after the resource's last cycle."""
+        budget = float(budget_ml)
+        if not isinstance(budget_ml, bool) and (not isinstance(budget, float) or not math.isfinite(budget) or budget <= 0):
+            raise PumpSimulationError("cycle budget must be a finite positive number")
+        last = conn.execute(
+            "SELECT MAX(cycle_number) AS m FROM pump_simulation_cycles WHERE resource_key=?",
+            (resource_key,),
+        ).fetchone()["m"]
+        next_number = int(last) + 1 if last is not None else 1
+        wait = float(wait_s) if wait_s is not None else DEFAULT_WAIT_S
+        ts = _utc_iso(now)
+        conn.execute(
+            """INSERT INTO pump_simulation_cycles (
+                resource_key, cycle_number, status, budget_ml, wait_s,
+                opened_at, notes)
+                VALUES (?,?,?,?,?,?,?)""",
+            (resource_key, next_number, "active", budget, wait, ts, notes),
+        )
+        return {
+            "resource_key": resource_key, "cycle_number": next_number,
+            "status": "active", "budget_ml": budget, "wait_s": wait,
+            "opened_at": ts, "closed_at": None, "completion_reason": None,
+            "unresolved_uncertainty_ml": 0.0, "notes": notes,
+        }
+
+    def _ensure_current_cycle(self, conn, resource_key, now, *, budget_ml=None, wait_s=None, notes=None):
+        """Return the resource's active cycle, opening one if none exists.
+
+        Budget/wait come from the caller (the server-derived policy) when
+        opening; existing active cycles are never mutated here.
+        """
+        row = self._current_cycle(conn, resource_key)
+        if row is not None:
+            return row
+        return self._open_next_cycle(conn, resource_key, now, budget_ml, wait_s=wait_s, notes=notes)
+
+    def _cycle_usage(self, conn, resource_key, cycle_number, now, tz):
+        """Quantities scoped to ONE persisted cycle.
+
+        Never conflated with lifetime or today quantities: reserved/delivered/
+        uncertain are all scoped to the cycle record.
+        """
+        rows = [r for r in self._row_for_resource(conn, resource_key)
+                if int(r.get("cycle_number", 1) or 1) == int(cycle_number)]
+        events_by_op = self._events_by_op(conn, [r["operation_id"] for r in rows])
+        reserved = 0.0
+        delivered = 0.0
+        uncertain = 0.0
+        for r in rows:
+            res = float(r.get("reservation_ml") or 0.0)
+            dlv = float(r.get("delivered_ml") or 0.0)
+            unc = float(r.get("uncertain_ml") or 0.0)
+            status = r["status"]
+            if status in NON_TERMINAL_STATES:
+                reserved += res
+            elif status == "confirmed":
+                delivered += dlv
+            else:
+                uncertain += unc
+        return {
+            "reserved_ml": reserved,
+            "delivered_ml": delivered,
+            "uncertain_ml": uncertain,
+            "total_ml": reserved + delivered + uncertain,
+        }
+
+    def _complete_cycle_if_exhausted(self, conn, resource_key, now, *, reason="budget_exhausted"):
+        """Close the resource's active cycle if its usage >= the budget.
+
+        Event-driven (after mutations) and lazy (before reads). Fail-closed:
+        a budget that cannot be evaluated aborts the call. Unresolved
+        uncertainty recorded in the cycle at completion time is carried on the
+        cycle record — never silently absorbed.
+        """
+        current = self._current_cycle(conn, resource_key)
+        if current is None:
+            return None
+        tz = self._timezone(_resource_farm(resource_key))
+        usage = self._cycle_usage(conn, resource_key, int(current["cycle_number"]), now, tz)
+        budget = float(current["budget_ml"])
+        if usage["total_ml"] < budget - 1e-9:
+            return None
+        conn.execute(
+            """UPDATE pump_simulation_cycles SET
+                status='closed', closed_at=?, completion_reason=?,
+                unresolved_uncertainty_ml=?
+                WHERE resource_key=? AND cycle_number=?""",
+            (_utc_iso(now), reason, usage["uncertain_ml"], resource_key, int(current["cycle_number"])),
+        )
+        return self._current_cycle(conn, resource_key)
 
     def _events_by_op(self, conn, op_ids):
         if not op_ids:
             return {}
         placeholders = ",".join("?" for _ in op_ids)
-        rows = conn.execute(f"""SELECT operation_id, event_type, timestamp_utc
+        rows = conn.execute(f"""SELECT operation_id, event_type, timestamp_utc, outcome
                               FROM pump_simulation_events WHERE operation_id IN ({placeholders})
                               ORDER BY timestamp_utc ASC, rowid ASC""", tuple(op_ids)).fetchall()
         out = {}
@@ -546,13 +704,27 @@ class PumpSimulation:
         return out
 
     def _op_day_evidence(self, record, events, tz):
-        """(confirmed_day, failed_day) for an operation row, from its events."""
+        """(confirmation_day, fault_day) for an operation row, from its events.
+
+        The confirmation day is the day of the confirm event ONLY when the
+        operation actually reached the confirmed outcome (outcome ==
+        "confirmed"); a confirm event that failed the operation is a fault
+        day, not a confirmation day. Faults are attributed to the fault day:
+        the fail/cancel event day, or — for a failed confirmation — the day
+        of the confirm event (never silently the creation day).
+        """
         confirmed_day = None
         failed_day = None
         for ev in events or []:
             ts = _parse_time(ev["timestamp_utc"], "timestamp_utc")
             if ev["event_type"] == "confirm":
-                confirmed_day = self._local_day(ts, tz)
+                outcome = (ev.get("outcome") or "").strip().lower()
+                if outcome == "confirmed":
+                    confirmed_day = self._local_day(ts, tz)
+                else:
+                    # Failed confirmation: attribute the uncertainty to the
+                    # fault (confirmation) day, never the creation day.
+                    failed_day = self._local_day(ts, tz)
             elif ev["event_type"] in ("fail", "cancel"):
                 failed_day = self._local_day(ts, tz)
         return confirmed_day, failed_day
@@ -577,8 +749,10 @@ class PumpSimulation:
             unc = float(r.get("uncertain_ml") or 0.0)
             status = r["status"]
             if status in NON_TERMINAL_STATES:
-                if created_day == today:
-                    reserved_today += res
+                # An active reservation counts against the CURRENT calendar day
+                # regardless of the day it was created — an operation that
+                # crosses midnight never disappears from today's capacity.
+                reserved_today += res
                 reserved_lifetime += res
             elif status == "confirmed":
                 if confirmed_day == today:
@@ -589,6 +763,13 @@ class PumpSimulation:
                 if day == today:
                     uncertain_today += unc
                 uncertain_lifetime += unc
+        current = self._current_cycle(conn, resource_key)
+        current_cycle_number = int(current["cycle_number"]) if current is not None else None
+        current_cycle_usage = None
+        if current is not None:
+            usage = self._cycle_usage(conn, resource_key, current_cycle_number, now, tz)
+            current_cycle_usage = usage
+        lifetime_used = reserved_lifetime + delivered_lifetime + uncertain_lifetime
         return {
             "today": today,
             "reserved_today_ml": reserved_today,
@@ -598,7 +779,20 @@ class PumpSimulation:
             "delivered_lifetime_ml": delivered_lifetime,
             "uncertain_lifetime_ml": uncertain_lifetime,
             "daily_used_ml": reserved_today + delivered_today + uncertain_today,
-            "cycle_used_ml": reserved_lifetime + delivered_lifetime + uncertain_lifetime,
+            # Current-cycle quantities — never conflated with lifetime.
+            "current_cycle_number": current_cycle_number,
+            "current_cycle_status": current["status"] if current is not None else None,
+            "current_cycle_budget_ml": float(current["budget_ml"]) if current is not None else None,
+            "current_cycle_usage_ml": (current_cycle_usage["total_ml"] if current_cycle_usage is not None else 0.0),
+            "current_cycle_reserved_ml": (current_cycle_usage["reserved_ml"] if current_cycle_usage is not None else 0.0),
+            "current_cycle_delivered_ml": (current_cycle_usage["delivered_ml"] if current_cycle_usage is not None else 0.0),
+            "current_cycle_uncertain_ml": (current_cycle_usage["uncertain_ml"] if current_cycle_usage is not None else 0.0),
+            # Kept for compatibility: the CURRENT cycle usage (not lifetime).
+            "cycle_used_ml": (current_cycle_usage["total_ml"] if current_cycle_usage is not None else 0.0),
+            "lifetime_used_ml": lifetime_used,
+            "lifetime_reserved_ml": reserved_lifetime,
+            "lifetime_delivered_ml": delivered_lifetime,
+            "lifetime_uncertain_ml": uncertain_lifetime,
         }
 
     # ---- ledger state projection (UNIFORM, used by decisions & tests) ----
@@ -647,11 +841,16 @@ class PumpSimulation:
                 "irrigation_day": today,
                 "timezone_name": getattr(tz, "key", str(tz)),
                 "active_operation_id": active_op["operation_id"] if active_op else None,
+                "active_operation_status": active_op["status"] if active_op else None,
+                # Only a running simulated pump means "irrigating" — an
+                # acknowledged/awaiting-confirmation op is not irrigating.
+                "irrigating": bool(active_op and active_op["status"] == "simulated_running"),
                 "active_operation": ({
                     "operation_id": active_op["operation_id"],
                     "status": active_op["status"],
                     "version": int(active_op["version"]),
                     "reservation_ml": float(active_op["reservation_ml"]),
+                    "estimated_run_s": float(active_op.get("estimated_run_s") or 0.0),
                     "authorized_runtime_s": float(active_op.get("authorized_runtime_s") or 0.0),
                     "created_at": active_op.get("created_at"),
                 } if active_op else None),
@@ -664,7 +863,22 @@ class PumpSimulation:
                 "delivered_lifetime_ml": usage["delivered_lifetime_ml"],
                 "uncertain_lifetime_ml": usage["uncertain_lifetime_ml"],
                 "daily_used_ml": usage["daily_used_ml"],
+                "current_cycle_number": usage["current_cycle_number"],
+                "current_cycle_status": usage["current_cycle_status"],
+                "current_cycle_budget_ml": usage["current_cycle_budget_ml"],
+                "current_cycle_usage_ml": usage["current_cycle_usage_ml"],
+                "current_cycle_remaining_ml": (
+                    max(0.0, float(usage["current_cycle_budget_ml"]) - float(usage["current_cycle_usage_ml"]))
+                    if usage["current_cycle_budget_ml"] is not None else None
+                ),
+                "current_cycle_reserved_ml": usage["current_cycle_reserved_ml"],
+                "current_cycle_delivered_ml": usage["current_cycle_delivered_ml"],
+                "current_cycle_uncertain_ml": usage["current_cycle_uncertain_ml"],
                 "cycle_used_ml": usage["cycle_used_ml"],
+                "lifetime_used_ml": usage["lifetime_used_ml"],
+                "lifetime_reserved_ml": usage["lifetime_reserved_ml"],
+                "lifetime_delivered_ml": usage["lifetime_delivered_ml"],
+                "lifetime_uncertain_ml": usage["lifetime_uncertain_ml"],
                 "last_dose_time": _utc_iso(last_dose_ts) if last_dose_ts else None,
                 "last_dose_ml": float(last_dose_ml) if last_dose_ml else None,
                 "prev_moisture_vwc_pct": prev_moisture_vwc_pct,
@@ -715,7 +929,6 @@ class PumpSimulation:
         water_source_in = irrigation.get("water_source")
         dose = irrigation.get("dose")
         tank_unit = irrigation.get("tank_unit", "%")
-        low_tank_pct = irrigation.get("low_tank_pct", 5.0)
         actual_flow_ml = irrigation.get("actual_flow_ml")
         require_flow_feedback = bool(irrigation.get("require_flow_feedback", False))
 
@@ -737,6 +950,26 @@ class PumpSimulation:
             # intentionally ignored — the authoritative projection is used instead.
             pass
 
+        # Authoritative server-persisted policy (created by the server via the
+        # decision path, never caller-supplied): the hard safety constraints
+        # below come from it — caller-supplied values are ignored, never
+        # trusted, never used to widen or shorten. When no policy exists yet
+        # (first operation for this resource) the server default applies;
+        # the policy is established from the validated dose below.
+        farm_n, plot_n = _norm_scope(farm, plot)
+        policy = self._load_policy(conn, resource_key(farm_n, plot_n))
+        low_tank_pct = (float(policy["low_tank_pct"]) if policy is not None
+                        else DEFAULT_LOW_TANK_PCT)
+        tank_max_age_s = (float(policy["tank_max_age_s"]) if policy is not None
+                          else DEFAULT_TANK_MAX_AGE_S)
+        # Server-governed cooldown and post-dose hysteresis: the safety
+        # constraints come from the persisted policy (or the server default
+        # for the very first operation), never from the caller. This keeps the
+        # decision and the policy it establishes in agreement.
+        dose = dict(dose)
+        dose["wait_s"] = float(policy["wait_s"]) if policy is not None else DEFAULT_WAIT_S
+        dose["min_response_pct"] = float(policy["min_response_pct"]) if policy is not None else DEFAULT_MIN_RESPONSE_PCT
+
         # Authoritative simulated-history projection (pure read; no mutation).
         # Runs against the caller's transaction so any lazy reconciliation in
         # this transaction is visible.
@@ -753,7 +986,7 @@ class PumpSimulation:
         effective_state = {
             "daily_used_ml": float(projection["daily_used_ml"]),
             "cycle_used_ml": float(projection["cycle_used_ml"]),
-            "irrigating": False,
+            "irrigating": bool(projection.get("irrigating")),
             "daily_date": projection["irrigation_day"],
             "last_dose_time": last_dose_time,
             "last_dose_ml": last_dose_ml,
@@ -778,6 +1011,7 @@ class PumpSimulation:
                 dose, effective_state,
                 method=moisture_method.strip(), now=now,
                 tank_unit=tank_unit, low_tank_pct=low_tank_pct,
+                tank_max_age_s=tank_max_age_s,
                 actual_flow_ml=actual_flow_ml,
                 require_flow_feedback=require_flow_feedback,
                 simulation_profiles=simulation_profiles,
@@ -803,6 +1037,10 @@ class PumpSimulation:
             "max_run_s": float(dose["max_run_s"]),
             "nominal_flow_ml_per_min": float(dose["flow_ml_per_min"]),
             "tolerance_pct": DEFAULT_FLOW_TOLERANCE_PCT,
+            "low_tank_pct": DEFAULT_LOW_TANK_PCT,
+            "tank_max_age_s": DEFAULT_TANK_MAX_AGE_S,
+            "wait_s": DEFAULT_WAIT_S,
+            "min_response_pct": DEFAULT_MIN_RESPONSE_PCT,
             "configured_by_event_id": event_id,
             "configured_at": _utc_iso(now),
             "changes_audit": [{
@@ -952,11 +1190,26 @@ class PumpSimulation:
                 policy = self._establish_policy(conn, key, event_id, decision, irrigation, now, tz)
             self._validated_limits(policy)
 
+            # Persisted cycle lifecycle (P0-5): the active cycle is opened on
+            # first use and reused for all operations of this resource until it
+            # is exhausted. The budget snapshot is taken against the ACTIVE
+            # cycle — never against a lifetime total that conflates closed and
+            # open cycles.
+            current_cycle = self._ensure_current_cycle(
+                conn, key, now,
+                budget_ml=float(policy["max_cycle_ml"]),
+                wait_s=float(policy.get("wait_s", DEFAULT_WAIT_S)),
+            )
+            cycle_number = int(current_cycle["cycle_number"])
+
             # Single consistent budget snapshot (fail-closed).
             usage = self._usage_today_and_lifetime(conn, key, now, tz)
 
             remaining_daily = max(0.0, float(policy["max_daily_ml"]) - usage["daily_used_ml"])
-            remaining_cycle = max(0.0, float(policy["max_cycle_ml"]) - usage["cycle_used_ml"])
+            remaining_cycle = max(
+                0.0,
+                float(current_cycle["budget_ml"]) - float(usage["current_cycle_usage_ml"]),
+            )
 
             # The server-derived decision binds the dose; caller-proposed amounts
             # are never used for authorization.
@@ -984,6 +1237,11 @@ class PumpSimulation:
                 raise PumpSimulationError(
                     "no permitted irrigation volume remains for this resource after runtime bounding"
                 )
+
+            # P0-4: authorized volume is FIXED at creation. The reservation is
+            # never widened beyond tolerance — only consumed (zeroed) or
+            # re-bound by completion/uncertainty.
+            authorized_runtime_s = run_final
 
             operation_id = f"sim-{event_id}"
             ts = _utc_iso(now)
@@ -1023,6 +1281,10 @@ class PumpSimulation:
                     "max_run_s": float(policy["max_run_s"]),
                     "nominal_flow_ml_per_min": float(policy["nominal_flow_ml_per_min"]),
                     "tolerance_pct": float(policy["tolerance_pct"]),
+                    "low_tank_pct": float(policy.get("low_tank_pct", DEFAULT_LOW_TANK_PCT)),
+                    "tank_max_age_s": float(policy.get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S)),
+                    "wait_s": float(policy.get("wait_s", DEFAULT_WAIT_S)),
+                    "min_response_pct": float(policy.get("min_response_pct", DEFAULT_MIN_RESPONSE_PCT)),
                 },
                 "decision_snapshot": {
                     "decision": decision_details.get("decision"),
@@ -1053,10 +1315,11 @@ class PumpSimulation:
                 "environment": environment,
                 "status": "command_created",
                 "version": 1,
+                "cycle_number": int(cycle_number),
                 "proposed_dose_ml": float(server_dose),
                 "reserved_dose_ml": float(dose),
                 "estimated_run_s": float(run_final),
-                "authorized_runtime_s": float(run_final),
+                "authorized_runtime_s": float(authorized_runtime_s),
                 "nominal_flow_ml_per_min": float(policy["nominal_flow_ml_per_min"]),
                 "reservation_ml": float(dose),
                 "delivered_ml": 0.0,
@@ -1079,14 +1342,15 @@ class PumpSimulation:
                 operation_id, resource_key, farm, plot, crop, medium, method, environment,
                 status, version, proposed_dose_ml, estimated_run_s, nominal_flow_ml_per_min,
                 reservation_ml, delivered_ml, uncertain_ml, created_by_event_id,
-                created_at, updated_at, payload)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
+                created_at, updated_at, cycle_number, payload)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
                 record["operation_id"], record["resource_key"], record["farm"], record["plot"],
                 record["crop"], record["medium"], record["method"], record["environment"],
                 record["status"], record["version"], record["proposed_dose_ml"],
                 record["estimated_run_s"], record["nominal_flow_ml_per_min"],
                 record["reservation_ml"], record["delivered_ml"], record["uncertain_ml"],
                 record["created_by_event_id"], record["created_at"], record["updated_at"],
+                int(record.get("cycle_number", 1) or 1),
                 json.dumps(record, ensure_ascii=False, allow_nan=False),
             ))
 
@@ -1108,9 +1372,12 @@ class PumpSimulation:
                 "max_run_s": float(policy["max_run_s"]),
                 "tolerance_pct": float(policy["tolerance_pct"]),
                 "authorized_dose_ml": float(dose),
+                "cycle_number": int(cycle_number),
+                "authorized_runtime_s": float(authorized_runtime_s),
                 "note": "created from a server-recomputed Rule 4 decision; free-form payload is excluded from identity",
             }
-            self._persist_event(conn, event_id, operation_id, key, "create", 0, ts, "created", event_payload)
+            self._persist_event(conn, event_id, operation_id, key, "create", 0, ts, "created",
+                                event_payload, cycle_number=int(record.get("cycle_number", 1) or 1))
 
         return {**self._dict(record), "duplicate": False}
 
@@ -1125,6 +1392,12 @@ class PumpSimulation:
     def set_policy(self, *, event_id, farm=None, plot=None, max_daily_ml, max_cycle_ml,
                     max_run_s, nominal_flow_ml_per_min, tolerance_pct=None,
                     reason=None, now=None):
+        # IMPORTANT: hard safety constraints (low_tank_pct, tank_max_age_s,
+        # wait_s, min_response_pct) are NOT parameters here — they are
+        # server-governed and immutable through this path. Only the operational
+        # limits are changeable, and exclusively via this audited, reasoned,
+        # active-operation-guarded path (P0-6). Never let a caller-supplied
+        # dict pass through here.
         """Explicit, validated, audited policy change (no active operation).
 
         Never erases existing usage or reservations: future operations bind to
@@ -1140,6 +1413,10 @@ class PumpSimulation:
         if not reason:
             raise PumpSimulationError("an explicit reason is required for a policy change")
 
+        # Callers never overwrite or shorten the hard safety constraints.
+        # Those are server-governed (low_tank_pct, tank_max_age_s, wait_s,
+        # min_response_pct); only the operational limits may be changed,
+        # and only in the audited path below.
         for label, value in (("max_daily_ml", max_daily_ml),
                              ("max_cycle_ml", max_cycle_ml),
                              ("max_run_s", max_run_s),
@@ -1327,10 +1604,13 @@ class PumpSimulation:
             source_fault_reason = None
             runtime_exceeded_stop = False
 
+            # Server-persisted policy for this resource (hard safety constraints).
+            policy_for_resource = self._load_policy(conn, record.get("resource_key"))
+
             if event_type == "acknowledge":
                 pass
             elif event_type == "start":
-                self._authorize_start(record, evidence, now)
+                self._authorize_start(record, evidence, now, policy_for_resource)
             elif event_type == "stop":
                 # Enforce the authorized runtime deadline at stop time — the
                 # same op-specific deadline the lazy reconciliation enforces.
@@ -1345,27 +1625,26 @@ class PumpSimulation:
                 # Adverse source evidence while running fails the operation.
                 ws_evidence = evidence.get("water_source") if isinstance(evidence, dict) else None
                 legacy_evidence = evidence.get("water_level") if isinstance(evidence, dict) else None
-                if isinstance(ws_evidence, dict) and not _source_is_ok(ws_evidence, now):
+                if isinstance(ws_evidence, dict) and not _source_is_ok(ws_evidence, now, policy_for_resource):
                     if not runtime_exceeded_stop:
-                        source_fault_reason = f"source_fault_while_running: {_source_reason(ws_evidence, now)}"
+                        source_fault_reason = f"source_fault_while_running: {_source_reason(ws_evidence, now, policy_for_resource)}"
                 elif isinstance(legacy_evidence, dict) and not _legacy_level_ok(legacy_evidence, now):
                     if not runtime_exceeded_stop:
                         source_fault_reason = "source_fault_while_running: legacy water_level is not available"
             elif event_type == "confirm":
-                policy = self._load_policy(conn, record.get("resource_key"))
-                if policy is None:
+                if policy_for_resource is None:
                     raise PumpSimulationError(
                         "no policy exists for this resource; cannot confirm"
                     )
                 confirm_deliverable, confirm_outcome = self._validate_confirm_evidence(
-                    record, evidence, now, conn, policy)
+                    record, evidence, now, conn, policy_for_resource)
             elif event_type == "fail":
                 if not isinstance(evidence, dict) or not isinstance(evidence.get("reason"), str) or not evidence["reason"].strip():
                     raise PumpSimulationError("fail requires an evidence object with a non-empty reason")
                 fail_reason = evidence["reason"].strip()
                 ws_evidence = evidence.get("water_source")
-                if isinstance(ws_evidence, dict) and not _source_is_ok(ws_evidence, now):
-                    fail_reason = f"source_fault_recorded: {fail_reason} ({_source_reason(ws_evidence, now)})"
+                if isinstance(ws_evidence, dict) and not _source_is_ok(ws_evidence, now, policy_for_resource):
+                    fail_reason = f"source_fault_recorded: {fail_reason} ({_source_reason(ws_evidence, now, policy_for_resource)})"
             elif event_type == "cancel":
                 cancel_reason = (evidence.get("reason").strip()
                                  if isinstance(evidence, dict) and isinstance(evidence.get("reason"), str) and evidence.get("reason").strip()
@@ -1445,6 +1724,13 @@ class PumpSimulation:
                 record["simulated_started_at"] = _utc_iso(now)
             self._persist(conn, record)
 
+            # Event-driven cycle completion (same transaction): if the
+            # operation's terminal accounting exhausts the active cycle's
+            # budget, close it now. Never silently roll unfinished work into
+            # the next cycle.
+            if record["status"] in TERMINAL_STATES:
+                self._complete_cycle_if_exhausted(conn, record["resource_key"], now)
+
             event_payload = {
                 "event_type": event_type,
                 "expected_version": int(record["version"]) - 1,
@@ -1460,10 +1746,11 @@ class PumpSimulation:
                 "method": record.get("method"),
                 "environment": record.get("environment"),
                 "stage": record.get("stage"),
+                "cycle_number": int(record.get("cycle_number", 1) or 1),
             }
             self._persist_event(conn, event_id, record["operation_id"], record["resource_key"],
                                 event_type, int(record["version"]) - 1, _utc_iso(now), outcome,
-                                event_payload)
+                                event_payload, cycle_number=int(record.get("cycle_number", 1) or 1))
 
             return {**self._dict(record),
                     "event_recorded": {"duplicate": False, "outcome": outcome, "event_id": event_id}}
@@ -1488,7 +1775,7 @@ class PumpSimulation:
                 "mutations are refused"
             )
 
-    def _authorize_start(self, record, evidence, now):
+    def _authorize_start(self, record, evidence, now, policy=None):
         """Re-validate the persisted authorization and fresh water-source evidence."""
         auth = record.get("authorization") or {}
         self._verify_persisted_authorization(record)
@@ -1526,7 +1813,11 @@ class PumpSimulation:
             raise PumpSimulationError(
                 f"water source evidence type {ws_evidence.get('type')!r} does not match the authorized source type {source_type!r}"
             )
-        ws = resolve_water_source(ws_evidence, now=now, tank_max_age_s=600, low_tank_pct=5.0)
+        ws = resolve_water_source(
+            ws_evidence, now=now,
+            tank_max_age_s=float((policy or {}).get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S)),
+            low_tank_pct=float((policy or {}).get("low_tank_pct", DEFAULT_LOW_TANK_PCT)),
+        )
         if not ws.get("ok"):
             raise PumpSimulationError(f"start is blocked: water source is not available: {ws.get('reason')}")
 
@@ -1597,19 +1888,38 @@ class PumpSimulation:
         if reported_duration is not None:
             if isinstance(reported_duration, bool) or not isinstance(reported_duration, (int, float)) or not math.isfinite(float(reported_duration)) or float(reported_duration) < 0:
                 raise PumpSimulationError("execution_duration_s must be a finite non-negative number when provided")
-            if abs(float(reported_duration) - computed_duration) > max(5.0, computed_duration * 0.10):
+            if abs(float(reported_duration) - computed_duration) > max(MIN_OBSERVABLE_DURATION_S, computed_duration * 0.10):
                 raise PumpSimulationError(
                     f"reported execution_duration_s={float(reported_duration):.1f}s is inconsistent with the recorded "
                     f"operation duration ({computed_duration:.1f}s)"
                 )
+        # Op-specific authorized runtime (fixed at creation, never widened):
+        # a confirm-reported duration beyond it is a consistency fault. The
+        # recorded runtime is bounded by the same deadline as the stop/lazy
+        # reconciliation paths.
+        authorized_runtime = float(record.get("authorized_runtime_s") or 0.0)
+        if authorized_runtime > 0 and computed_duration > authorized_runtime + MIN_OBSERVABLE_DURATION_S:
+            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                f"flow_fault: recorded execution duration {computed_duration:.1f}s exceeds the "
+                f"operation-specific authorized runtime {authorized_runtime:.1f}s"
+            )
 
-        # Hard caps: delivery must not exceed remaining daily/cycle limits.
+        # Hard caps: delivery must not exceed remaining daily/cycle limits
+        # (current-cycle budget — never a lifetime total that conflates
+        # closed and open cycles).
         tz = self._timezone(record.get("farm"))
-        usage = self._usage_today_and_lifetime(conn, record.get("resource_key"), now, tz)
+        key = record.get("resource_key")
+        usage = self._usage_today_and_lifetime(conn, key, now, tz)
         this_op_reserved_today = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
         others_daily = usage["daily_used_ml"] - this_op_reserved_today
-        this_op_reserved_lifetime = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
-        others_lifetime = usage["cycle_used_ml"] - this_op_reserved_lifetime
+        this_op_reserved_current_cycle = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
+        others_current_cycle = float(usage["current_cycle_usage_ml"]) - this_op_reserved_current_cycle
+        current_cycle = self._current_cycle(conn, key)
+        current_cycle_budget = (
+            float(current_cycle["budget_ml"])
+            if current_cycle is not None
+            else float(policy["max_cycle_ml"])
+        )
 
         reservation = float(record.get("reservation_ml") or 0.0)
         if reservation <= 0:
@@ -1625,7 +1935,7 @@ class PumpSimulation:
             )
 
         remaining_daily_after = float(policy["max_daily_ml"]) - others_daily
-        remaining_cycle_after = float(policy["max_cycle_ml"]) - others_lifetime
+        remaining_cycle_after = current_cycle_budget - others_current_cycle
         if delivered > remaining_daily_after + 1e-9 or delivered > remaining_cycle_after + 1e-9:
             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
                 "hard_cap_fault: delivered_ml="
@@ -1634,12 +1944,12 @@ class PumpSimulation:
             )
 
         # Consistency of the reported simulated rate with the recorded duration.
-        # Below the observable-duration floor (5s) a wall-clock duration cannot
-        # meaningfully compare a reported rate against an implied volume — the
-        # comparison would be measurement-resolution noise, not a fault.
-        # The hard checks above (tolerance, hard cap, recorded duration, future/
-        # ordering) still apply.
-        if computed_duration >= 5.0:
+        # Below the declared temporal-resolution floor (MIN_OBSERVABLE_DURATION_S)
+        # a wall-clock duration cannot meaningfully compare a reported rate
+        # against an implied volume — the comparison would be
+        # measurement-resolution noise, not a fault. The hard checks above
+        # (tolerance, hard cap, recorded duration, future/ordering) still apply.
+        if computed_duration >= MIN_OBSERVABLE_DURATION_S:
             expected_volume = flow * computed_duration / 60.0
             consistency_gap = abs(delivered - expected_volume) / max(expected_volume, 1e-9)
             if consistency_gap > tolerance / 100 + 0.05:
@@ -1705,6 +2015,7 @@ class PumpSimulation:
             self._reconcile_resource(conn, resource_key, now)
             usage = self._usage_today_and_lifetime(conn, resource_key, now, tz)
             counts = self._row_for_resource(conn, resource_key)
+            current = self._current_cycle(conn, resource_key)
             return {
                 "resource_key": resource_key,
                 "resource_scope": _resource_scope(resource_key),
@@ -1719,10 +2030,40 @@ class PumpSimulation:
                 "delivered_ml": usage["delivered_lifetime_ml"],
                 "uncertain_ml": usage["uncertain_lifetime_ml"],
                 "daily_used_ml": usage["daily_used_ml"],
-                "cycle_quantities_ml": usage["cycle_used_ml"],
-                "lifetime_quantities_ml": usage["cycle_used_ml"],
-                "current_cycle_quantities_ml": usage["cycle_used_ml"],
-                "cycle_note": "M3-D has no explicit cycle-close boundary; cycle numbers are lifetime, not a completed cycle",
+                "current_cycle_number": usage["current_cycle_number"],
+                "current_cycle_status": usage["current_cycle_status"],
+                "current_cycle_budget_ml": usage["current_cycle_budget_ml"],
+                "current_cycle_usage_ml": usage["current_cycle_usage_ml"],
+                "current_cycle_remaining_ml": (
+                    max(0.0, float(usage["current_cycle_budget_ml"]) - float(usage["current_cycle_usage_ml"]))
+                    if usage["current_cycle_budget_ml"] is not None else None
+                ),
+                "current_cycle_reserved_ml": usage["current_cycle_reserved_ml"],
+                "current_cycle_delivered_ml": usage["current_cycle_delivered_ml"],
+                "current_cycle_uncertain_ml": usage["current_cycle_uncertain_ml"],
+                "current_cycle": ({
+                    "cycle_number": int(current["cycle_number"]),
+                    "status": current["status"],
+                    "budget_ml": float(current["budget_ml"]),
+                    "wait_s": float(current.get("wait_s", 0.0)),
+                    "opened_at": current.get("opened_at"),
+                    "closed_at": current.get("closed_at"),
+                    "completion_reason": current.get("completion_reason"),
+                    "unresolved_uncertainty_ml": float(current.get("unresolved_uncertainty_ml") or 0.0),
+                    "notes": current.get("notes"),
+                } if current is not None else None),
+                "current_cycle_quantities_ml": usage["current_cycle_usage_ml"],
+                "lifetime_quantities_ml": usage["lifetime_used_ml"],
+                "lifetime_reserved_ml": usage["lifetime_reserved_ml"],
+                "lifetime_delivered_ml": usage["lifetime_delivered_ml"],
+                "lifetime_uncertain_ml": usage["lifetime_uncertain_ml"],
+                "cycle_quantities_ml": usage["current_cycle_usage_ml"],
+                "lifetime_total_ml": usage["lifetime_used_ml"],
+                "cycle_note": (
+                    "Current-cycle quantities are scoped to the active persisted cycle; "
+                    "lifetime quantities sum all cycles. Neither is conflated with "
+                    "uncertainty (fail/fail-confirm/timeout) amounts."
+                ),
                 "non_terminal_operations": sum(1 for r in counts if r["status"] in NON_TERMINAL_STATES),
                 "terminal_operations": sum(1 for r in counts if r["status"] in TERMINAL_STATES),
                 "timezone_name": getattr(tz, "key", str(tz)),
