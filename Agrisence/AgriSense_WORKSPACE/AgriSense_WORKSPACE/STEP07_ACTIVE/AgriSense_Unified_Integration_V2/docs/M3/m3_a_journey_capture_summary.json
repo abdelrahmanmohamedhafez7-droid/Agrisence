@@ -1,0 +1,190 @@
+{
+  "generated_at_utc": "2026-11-22T01:39:28.857826+00:00",
+  "capture_mode": "offline_testclient_fixture",
+  "capture_mode_note": "All captures are offline, synthetic, fixture-backed TestClient responses. They are NOT live HTTP calls and NOT real-model inference. Transport semantics and response contracts are verified; model/provider behaviour is NOT verified.",
+  "journeys": [
+    {
+      "id": "open_field.plant_selected_crop",
+      "name": "Open Field — plant selected crop",
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "status_code": 200,
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "status": "partial_assessment",
+      "weather_scored": true,
+      "weather_provider_status": "fresh",
+      "safety": {
+        "actuator_execution_performed": false,
+        "pump_command_sent": false,
+        "automatic_treatment": false,
+        "hardware_connected": false
+      }
+    },
+    {
+      "id": "open_field.recommend_crop",
+      "name": "Open Field — recommend crop",
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "status_code": 200,
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "status": "partial_assessment",
+      "weather_scored": true,
+      "weather_provider_status": "fresh",
+      "safety": {
+        "actuator_execution_performed": false,
+        "pump_command_sent": false,
+        "automatic_treatment": false,
+        "hardware_connected": false
+      }
+    },
+    {
+      "id": "open_field.monitor_existing_crop",
+      "name": "Open Field — monitor existing crop",
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "status_code": 200,
+      "executed_components": [
+        "rule1_team_soil_analysis"
+      ],
+      "skipped_components": [
+        "greenhouse_climate_model",
+        "rule3_greenhouse",
+        "rule4_irrigation",
+        "disease_model_no_image",
+        "rule5_no_prediction"
+      ],
+      "status": "monitoring_partial_without_image",
+      "weather_scored": null,
+      "weather_provider_status": "fresh",
+      "safety": {
+        "actuator_execution_performed": false,
+        "pump_command_sent": false,
+        "automatic_treatment": false,
+        "hardware_connected": false
+      },
+      "independent_irrigation_note": "Open-field monitoring in this workflow has no independent irrigation evaluation path (independent irrigation is greenhouse-only); the confirmed dose and persisted state above demonstrate the farm/plot-scoped store end-to-end instead.",
+      "integration_step_a": {
+        "description": "confirmed-dose registration (trusted layer)",
+        "status_code": 200,
+        "response_note": "confirmed-dose persisted"
+      },
+      "integration_step_b": {
+        "description": "persisted-state read-back for the exact farm/plot scope",
+        "status_code": 200
+      }
+    },
+    {
+      "id": "greenhouse.plant_selected_crop",
+      "name": "Greenhouse — plant selected crop",
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "status_code": 200,
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "status": "partial_assessment",
+      "weather_scored": false,
+      "weather_provider_status": "fresh",
+      "safety": {
+        "actuator_execution_performed": false,
+        "pump_command_sent": false,
+        "automatic_treatment": false,
+        "hardware_connected": false
+      }
+    },
+    {
+      "id": "greenhouse.recommend_crop",
+      "name": "Greenhouse — recommend crop",
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "status_code": 200,
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule2_team_crop_suitability"
+      ],
+      "skipped_components": [
+        "rule3_control",
+        "rule4_irrigation",
+        "disease_model",
+        "rule5_disease"
+      ],
+      "status": "partial_assessment",
+      "weather_scored": false,
+      "weather_provider_status": "fresh",
+      "safety": {
+        "actuator_execution_performed": false,
+        "pump_command_sent": false,
+        "automatic_treatment": false,
+        "hardware_connected": false
+      }
+    },
+    {
+      "id": "greenhouse.monitor_existing_crop",
+      "name": "Greenhouse — monitor existing crop",
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "status_code": 200,
+      "executed_components": [
+        "rule1_team_soil_analysis",
+        "rule4_team_irrigation"
+      ],
+      "skipped_components": [
+        "climate_model",
+        "rule3",
+        "disease_model_no_image",
+        "rule5_no_prediction"
+      ],
+      "status": "monitoring_partial_without_image",
+      "weather_scored": null,
+      "weather_provider_status": "fresh",
+      "safety": {
+        "actuator_execution_performed": false,
+        "pump_command_sent": false,
+        "automatic_treatment": false,
+        "hardware_connected": false
+      },
+      "integration_step_a": {
+        "description": "confirmed-dose registration (trusted layer)",
+        "status_code": 200,
+        "response_note": "confirmed-dose persisted"
+      },
+      "rule4_independent": {
+        "evaluated": true,
+        "status": "needs_adjustment",
+        "pump_command_sent": false,
+        "simulated": true,
+        "simulation_requested": true,
+        "threshold_status": "provisional_simulation",
+        "decision": "irrigate_recommended",
+        "dose_ml": 80.0,
+        "pump_on": false,
+        "requires_external_safety_interlocks": true
+      }
+    }
+  ]
+}
