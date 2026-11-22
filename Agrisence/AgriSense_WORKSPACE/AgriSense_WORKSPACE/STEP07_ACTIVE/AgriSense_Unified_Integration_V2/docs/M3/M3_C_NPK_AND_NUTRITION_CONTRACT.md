@@ -14,16 +14,41 @@ M3-C. It does NOT modify the active Rule 1/Rule 2 registered artifacts.
 
 | Contract | Version | Status |
 | --- | --- | --- |
-| `rules/nutrition_assessment.py` (structured provenance + eligibility + bounded assessment) | **v2 — corrected after independent review** | NEW; no prior accepted version existed |
+| `rules/nutrition_assessment.py` (structured provenance + eligibility + bounded assessment) | **v3 — corrected after closure review** | NEW; supersedes v2 |
 | `rules/soil_texture.py` (USDA classification + medium separation) | **v2 — corrected after independent review** | NEW; no prior accepted version existed |
 | Rule 1 `team_v1_2_4` | (unchanged) | Frozen; hash-validated artifact |
 | Rule 2 `rule2_comprehensive_v3` | (unchanged) | Frozen; hash-validated artifact |
 
-The original M3-C draft (pre-review) had no released version and is superseded
-by the corrected v2 contracts. Corrections applied: USDA boundary rules,
-nutrient-specific method recognition, unit conversion before range check,
-supporting-evidence requirement, laboratory-vs-live freshness split, structured
-vs bare conflict detection, and the evidence-backed bounded criterion mechanism.
+The original M3-C draft (pre-review) had no released version. Corrections
+applied in v2: USDA boundary rules, nutrient-specific method recognition, unit
+conversion before range check, supporting-evidence requirement, laboratory-vs-live
+freshness split, structured vs bare conflict detection, and the evidence-backed
+bounded criterion mechanism.
+
+Corrections applied in v3 (closure review):
+- **§4 Sensor/lab separation** — the ZTS hardware register (0..2999 mg/kg) range
+  now applies ONLY to hardware-register paths (`ec_derived_placeholder`,
+  `device_reported_unverified`, and bare/no-structured readings in these modes).
+  Laboratory results are never rejected solely for exceeding the ZTS hardware
+  range; they are still required to be finite and non-negative.
+- **§5 Unit semantics** — only mass/mass soil-concentration units are accepted
+  (mg/kg, ppm, g/kg); mg/L and solution ppm are rejected (never silently
+  equated with soil mass). ppm is documented as the identical dimension to
+  mg/kg (1 mg/kg = 1 ppm). Nitrate-family methods require an explicit
+  `reported_as` declaration (`nitrate_n` or `nitrate`); `nitrate` (NO3 ion) is
+  reported honestly and rejected as elemental nitrogen evidence — no chemical
+  conversion is invented. OverflowError on numeric input is guarded.
+- **§6 Criterion-unit comparison** — thresholds are normalized to the canonical
+  mg/kg basis before comparison; original declared threshold + unit preserved.
+  Criterion unit vs declared band unit vs measurement basis vs nutrient identity
+  vs semantics are all validated; inconsistent/malformed bands fail closed.
+- **§7 Criterion authority boundary** — the trusted production criterion
+  collection is EMPTY (no production criteria introduced during this milestone).
+  An in-call criterion declaring `approval_status: production_approved` does NOT
+  become production-usable by string alone. Applicability checks include
+  environment, crop+stage, medium, nutrient identity+method, required sample
+  context, and criterion provenance; environment is propagated through the
+  service and workflow.
 
 ---
 
@@ -35,10 +60,11 @@ replacing). Each entry is an object with optional keys:
 
 | Key | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `value` | number (>= 0) | **required** | Must be finite, non-negative, inside Rule 1 sensor ranges (0..2999 mg/kg). |
-| `unit` | string | **required for valid_eligible** | `"mg/kg"`, `"ppm"` or `"g/kg"` (converted to mg/kg basis for range checks and comparisons). Other units are unsupported. |
-| `method` | string | **required** | Nutrient-specific method identifier. See §3. |
-| `verification_status` | string | **required** | `verified`, `lab_verified`, `calibrated` (eligible); `pending`/`unverified`/`unknown`/`not_provided`/`uncalibrated`/`incomplete`/`declared` (ineligible). |
+| `value` | number (>= 0) | **required** | Must be finite and non-negative. For hardware-register paths (ZTS-3002, `ec_derived_placeholder`, `device_reported_unverified`) it must also be inside 0..2999 mg/kg. Laboratory results are NOT range-checked against hardware registers. |
+| `unit` | string | **required for valid_eligible** | `"mg/kg"`, `"ppm"` or `"g/kg"` — mass/mass soil-concentration units only. Converted to mg/kg basis BEFORE any comparison. Solution units (`mg/L`, solution ppm) are unsupported and rejected. |
+| `reported_as` | string | **required for nitrate-family nitrogen methods** | `nitrate_n` (nitrate-N, elemental nitrogen) or `nitrate` (NO3 ion concentration — rejected as elemental-N evidence). Never inferred from the method label. |
+| `method` | string | **required** | Nutrient-specific method identifier. See §5. |
+| `verification_status` | string | **required** | `verified`, `lab_verified`, `calibrated` (eligible); `pending`/`unverified`/`unknown`/`not_provided`/`uncalibrated`/`incomplete`/`declared` (ineligible). A caller-declared `verified` is NOT independent system verification — at least one supporting evidence reference is required. |
 | `timestamp` | string (ISO-8601, tz-aware) | **required for valid_eligible** | Not-future, valid tz-aware ISO-8601. No implicit freshness window for laboratory samples (see §5); live sensors are freshness-gated. |
 | `sample_reference` | string | **supporting evidence — required for valid_eligible** | Caller-declared lab reference; never fabricated. |
 | `sample_depth` | string | optional | Documented sample-depth context where supplied. |
@@ -98,12 +124,24 @@ extraction/identity method:
 
 Any method/nutrient pairing outside this table is `unsupported_unit_method`.
 
-## 6. Unit handling and range check (defect D)
+## 6. Unit handling and range check (v3 — sensor/lab separation)
 
-- Supported units: `"mg/kg"`, `"ppm"`, `"g/kg"`.
-- Values are converted to mg/kg basis BEFORE the Rule 1 sensor-range check.
-- `5 g/kg` is NOT `5 mg/kg`; it is 5000 mg/kg and OUT OF RANGE.
-- ppm is documented as 1.0 mg/kg-equivalent (documented approximation).
+- Supported units (mass/mass soil-concentration): `"mg/kg"` (1.0), `"ppm"` (1.0,
+  identical dimensionally), `"g/kg"` (1000.0).
+- Values are converted to mg/kg basis BEFORE any comparison or range check.
+- `5 g/kg` is NOT `5 mg/kg`; it is 5000 mg/kg.
+- **Sensor/lab separation (defect D, v3):** the Rule 1 sensor-range check
+  (0..2999 mg/kg) is applied ONLY to hardware-register paths
+  (`ec_derived_placeholder`, `device_reported_unverified`, and bare readings
+  in those modes). Laboratory results are never rejected solely for exceeding
+  the ZTS hardware range — they are required to be finite and non-negative,
+  and are reported at their true value with the canonical basis recorded.
+- `mg/L` and solution ppm are NOT accepted (never silently equated with soil
+  mass concentrations). Callers reporting solution concentrations must report
+  them as such.
+- OverflowError, ValueError, TypeError and MemoryError on numeric input are
+  guarded and recorded as `invalid` (or `unsupported_unit_method` where the
+  input is malformed) — never surfaced as unhandled exceptions.
 
 ## 7. Freshness policy (defect E)
 
@@ -146,39 +184,69 @@ Any method/nutrient pairing outside this table is `unsupported_unit_method`.
 - Plant-available lab values may be compared against plant-available criteria only. Total-nutrient values are reported but never used for plant-available interpretation.
 - Device-reported register values and EC-derived placeholders are never promoted.
 
-## 9.5 The bounded criterion mechanism (synthetic, test-only)
+## 9.5 The bounded criterion mechanism (synthetic, test-only) — v3
 
-`rules/nutrition_assessment.py::evaluate_criteria` / `assess_nutrition(..., criteria=[...])`
-support an explicit, evidence-backed criterion mechanism. A criterion is a dict:
+`rules/nutrition_assessment.py::evaluate_criterion` / `criterion_interpretation`
+support an explicit, evidence-backed criterion mechanism. A synthetic/test-only
+criterion is a dict:
 
 ```python
 {
-    "name": "example_criterion",
-    "crops": ["cucumber"],
-    "stage": "vegetative",
-    "medium": "mineral_soil",
-    "nutrient": "nitrogen",
-    "method": "nitrate_extraction",
-    "unit": "mg/kg",
-    "source_reference": "caller-declared (NOT system-verified)",
-    "test_only": True,
-    "operational_unit": "plant_available_mg_per_kg",
-    "bounded_interpretation": "text, never a diagnosis",
-    "min": 0, "max": 100,
+    "criterion_id": "synthetic-nitrogen-band-v1",
+    "approval_status": "test_only",                       # or "production_approved" (never self-trusted)
+    "source_reference": "caller-declared (NOT system-verified)",  # criterion provenance — REQUIRED
+    "nutrient": "nitrogen",                               # identity — REQUIRED
+    "semantics": "plant_available",                       # quantity semantics — REQUIRED
+    "unit": "mg/kg",                                      # mass/mass — REQUIRED
+    "method": "nitrate_extraction",                       # optional but checked when present
+    "reported_as": "nitrate_n",                          # optional; when the criterion is nitrogen-specific
+    "environment": "open_field",                          # optional; propagated through service/workflow
+    "crop": "tomato", "stage": "vegetative",             # optional; checked when declared
+    "medium": "mineral_soil",                             # optional; checked when declared
+    "sample_context": "mineral_soil",                     # optional; checked when declared
+    "verification_required": True,                        # criterion expects a verified record
+    "provenance_required": True,                          # criterion expects supporting evidence
+    "declared_band": {"operator": ">=", "threshold": 150.0, "unit": "mg/kg"},
 }
 ```
 
-Compatibility requirements that defeat compatibility: different crop, stage,
-medium, nutrient, method, or unit (with the documented ppm/mg/kg equivalence),
-different bounded interpretation, or caller-declared vs system-reported provenance.
-A criterion is compatible only with caller-verified eligible evidence.
+**§6 — Criterion-unit comparison (v3).** All numeric comparisons are performed on
+ONE canonical basis (mg/kg). The declared threshold is normalized to mg/kg
+(`g/kg` ×1000; `ppm` ×1.0) before comparison. The original declared threshold
+and unit are preserved alongside the normalized comparison values for evidence.
+Consistency validation rejects: solution-unit bands (`mg/L`), non-finite/absent
+thresholds, unsupported operators, and missing/malformed bands (fail closed).
+The criterion unit, the declared band unit and the record unit must all be
+supported mass/mass units; criterion unit vs declared band unit are the same
+basis (both mass/mass; ppm is dimensionally mg/kg). Example: a record of 200 mg/kg
+vs `>=` threshold 0.5 g/kg is evaluated as `200 >= 500` → **False** (not
+`200 >= 0.5`).
 
-**The production default criterion collection is EMPTY.** Synthetic criteria are
-exclusively test-only and labelled `test_only: True`; they NEVER prove a production
-criterion and NEVER justify a production recommendation. Tests assert the
-mechanism (bounded interpretation, different values → different interpretation,
-incompatibility by different basis, absent-criterion → research gap,
-never-production_approved) but do NOT claim scientific certification.
+**§7 — Criterion authority boundary (v3).** Compatibility is necessary but NOT
+sufficient for production use. Production use requires:
+- `approval_status == "production_approved"` AND
+- membership in the trusted production collection (`TRUSTED_PRODUCTION_CRITERIA`),
+  which is **EMPTY in this milestone**, so NO in-call criterion can independently
+  establish production authority — never by changing the `approval_status` string
+  alone.
+
+Applicability checks that defeat compatibility: different nutrient, semantics,
+quantity basis (`nitrate_n` vs `nitrate`), unit basis (solution vs mass/mass),
+method (when declared), environment (when declared), crop+stage (when declared),
+medium (when declared), sample context (when declared), missing criterion
+provenance (`source_reference` when `provenance_required`), failed verification
+(when `verification_required`), missing supporting evidence (when
+`provenance_required`), and missing/malformed bands.
+
+Environment is propagated through `services/preplanting_service.py` and
+`api/unified_workflow.py` (service and monitoring paths) into the criterion
+context. Caller-declared `sample_reference` / `source` /
+`verification_status` are honestly represented as caller-declared — they are
+NOT independent system verification.
+
+**Explicitly NOT done:** no production thresholds are published; synthetic
+test-only criteria NEVER justify production recommendations; production default
+collection is EMPTY.
 
 ## 11. The research gap, stated honestly
 
@@ -203,3 +271,6 @@ baseline behavior preserved exactly.
 - No Modbus communication implemented in M3-C.
 - Device capabilities remain unverified; no unsupported assumption (e.g., volumetric moisture = VWC, probe EC = ECe) is made. Raw registers are preserved for auditability.
 - NPK independence does not exist in the device spec; no fabricated independence is claimed.
+- Hardware-register range (0..2999 mg/kg) applies to `ec_derived_placeholder` /
+  `device_reported_unverified` paths only — laboratory results are never
+  rejected solely for exceeding it.

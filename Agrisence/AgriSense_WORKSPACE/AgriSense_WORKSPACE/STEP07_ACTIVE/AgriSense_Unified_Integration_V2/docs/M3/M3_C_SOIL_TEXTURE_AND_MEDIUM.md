@@ -4,8 +4,10 @@
 **Branch:** `arena/m3-c-soil-nutrition`
 **Status:** M3-C implementation (corrected after independent review); no accepted M3-B evidence modified.
 
-**Software contract version:** `rules/soil_texture.py` — **v2 (corrected)**.
-The original M3-C draft had no released version and is superseded by the corrected v2 contract.
+**Software contract version:** `rules/soil_texture.py` — **v3 (corrected after closure review)**.
+The original M3-C draft had no released version. v3 supersedes v2: it tightens the
+particle-size policy (per-value bounds, narrow total-tolerance policy, absent
+vs malformed vs invalid vs valid separation) and preserves all prior v2 behavior.
 
 ---
 
@@ -27,8 +29,22 @@ particle-size analysis (`particle_size`) is a classification.
 When the payload carries `particle_size: { sand_pct, silt_pct, clay_pct }`,
 the analysis classifies using the published USDA/NRCS soil-triangle boundary
 rules (Soil Survey Manual, NRCS Handbook No. 18, 2017, ch. 3, pp. 122–125).
-Percentages must be finite non-negative numbers and total approximately 100%
-(tolerance ±3 pp, ±0.3 pp documentation tolerance: ±3 parts of 100).
+
+**Documented validation policy (v3):**
+- Each of `sand_pct`, `silt_pct`, `clay_pct` must be finite and in [0, 100].
+  A value outside that interval is rejected — never normalized, never rescaled.
+- The total must be within **±0.5 percentage points of 100.0%** (inclusive).
+  This is a narrow, documented computational tolerance, NOT the arbitrary ±3 pp
+  window used by the earlier draft. Totals outside ±0.5 pp are rejected.
+- Original values are always preserved verbatim in the classification record;
+  no value is dropped, clamped or normalized to force a classification.
+- Exactly one USDA predicate must match a valid composition; conflicting or
+  unmatched compositions are not recognized.
+- `particle_size_status` distinguishes: `absent` (no particle_size payload),
+  `malformed` (present but not an object, missing keys, non-numeric values,
+  non-finite values), `invalid` (recognized shape but values out of bounds or
+  total out of tolerance), and `valid` (fully accepted). A malformed payload is
+  NEVER reported as absent.
 
 The twelve USDA classes are evaluated as exclusive boundary conditions:
 
@@ -80,12 +96,18 @@ NOT from implementation output. Each 12-class boundary has a fixture:
 | Silty clay | (15, 45, 40) |
 | Clay | (30, 30, 40) |
 
-Normalization note: every fixture normalizes to exactly 100%
-(±3 pp tolerance documented in §2). Boundary and transition cases are asserted
+Normalization note: every fixture totals exactly 100.0%. Boundary and transition cases are asserted
 explicitly in `tests/test_m3_c_reference_and_criteria.py::TestUSDAReferences`
 (including the sand/loamy-sand boundary at sand=85, the loam/sandy-loam boundary at
 sand=52, the clay-loam boundary at sand=45, and the silty-clay-loam boundary at
 sand=20).
+
+**Exhaustive coverage (v3):** the full space of 5,151 valid integer compositions
+(sand+silt+clay == 100, each in [0, 100]) is verified — every composition
+yields exactly one matching USDA predicate and agrees with the classifier's
+12-class assignment. Per-class counts: clay 1540, clay_loam 325, loam 349,
+loamy_sand 155, sand 85, sandy_clay 210, sandy_clay_loam 392, sandy_loam 565,
+silt 186, silt_loam 840, silty_clay 231, silty_clay_loam 273 (sum 5151).
 
 ## 3. Texture advisory (qualitative only, never a score)
 

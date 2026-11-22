@@ -34,7 +34,7 @@ class TestNutrientValidation:
         assert out["eligibility"] == "invalid"
 
     def test_zero_value_is_valid_non_negative(self):
-        out = validate_nutrient("nitrogen", {"value": 0.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 0.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso(),
                                               "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
@@ -47,23 +47,31 @@ class TestNutrientValidation:
         assert out["eligibility"] == "invalid"
 
     def test_out_of_range_invalid(self):
-        out = validate_nutrient("nitrogen", {"value": 5000.0, "unit": "mg/kg", "method": "nitrate_extraction"},
-                                npk_mode="lab_tested", now=NOW)
-        assert out["eligibility"] == "invalid"
+        # §4: hardware-register range (0..2999 mg/kg) applies to the device path.
+        out_device = validate_nutrient("nitrogen", {"value": 5000.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n"},
+                                       npk_mode="device_reported_unverified", now=NOW)
+        assert out_device["eligibility"] == "invalid"
+        # ...but NOT to the laboratory path — a lab reading of 5000 mg/kg is a
+        # legitimate soil value, not a hardware register out-of-range.
+        out_lab = validate_nutrient("nitrogen", {"value": 5000.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                                  "reported_as": "nitrate_n", "verification_status": "verified",
+                                                  "timestamp": now_iso(), "sample_reference": "LAB-001"},
+                                    npk_mode="lab_tested", now=NOW)
+        assert out_lab["eligibility"] == "valid_eligible"
 
     def test_nan_inf_rejected(self):
         for bad in (float("nan"), float("inf")):
-            out = validate_nutrient("nitrogen", {"value": bad, "unit": "mg/kg", "method": "nitrate_extraction"},
+            out = validate_nutrient("nitrogen", {"value": bad, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n"},
                                     npk_mode="lab_tested", now=NOW)
             assert out["eligibility"] == "invalid"
 
     def test_boolean_rejected(self):
-        out = validate_nutrient("nitrogen", {"value": True, "unit": "mg/kg", "method": "nitrate_extraction"},
+        out = validate_nutrient("nitrogen", {"value": True, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n"},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "invalid"
 
     def test_unsupported_unit_rejected(self):
-        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/L", "method": "nitrate_extraction"},
+        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/L", "method": "nitrate_extraction", "reported_as": "nitrate_n"},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "unsupported_unit_method"
 
@@ -74,7 +82,7 @@ class TestNutrientValidation:
 
     def test_stale_timestamp_rejected(self):
         stale = (NOW - timedelta(hours=2)).isoformat()
-        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": stale,
                                               "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW, max_age_seconds=60)
@@ -82,21 +90,21 @@ class TestNutrientValidation:
 
     def test_future_timestamp_rejected(self):
         future = (NOW + timedelta(hours=1)).isoformat()
-        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": future,
                                               "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "invalid"
 
     def test_non_timezone_aware_timestamp_rejected(self):
-        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": "2026-11-20T10:00:00",
                                               "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "invalid"
 
     def test_ec_derived_placeholder_never_promoted(self):
-        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso()},
                                 npk_mode="ec_derived_placeholder", now=NOW)
         assert out["eligibility"] == "ec_derived_placeholder"
@@ -111,7 +119,7 @@ class TestNutrientValidation:
         assert out["provenance"]["independent"] is False
 
     def test_lab_tested_incomplete_verification_not_eligible(self):
-        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "pending", "timestamp": now_iso()},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "declared_independent_with_incomplete_verification"
@@ -125,14 +133,14 @@ class TestNutrientValidation:
 
     def test_conflicting_mode_and_verification_never_promoted(self):
         # Independent-lab declaration, but verification never made it criterion-valid.
-        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "unsupported_value_xyz",
                                               "timestamp": now_iso()},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "declared_independent_with_incomplete_verification"
 
     def test_valid_plant_available_lab_nutrient_eligible(self):
-        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso(),
                                               "sample_reference": "LAB-001", "sample_depth": "0-20cm"},
                                 npk_mode="lab_tested", now=NOW)
@@ -171,7 +179,7 @@ class TestNutritionAssessment:
     def test_ec_derived_never_eligible(self):
         r = self._rule1(timestamp=now_iso(), npk_mode="ec_derived_placeholder",
                         measurements={"nitrogen": 120.0})
-        out = assess_nutrition(r, structured_nutrients={"nitrogen": {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction"}})
+        out = assess_nutrition(r, structured_nutrients={"nitrogen": {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n"}})
         ns = out["nutrition_assessment"]
         assert ns["status"] == "assessment_unavailable_ineligible"
         assert ns["eligible"] == []
@@ -186,7 +194,7 @@ class TestNutritionAssessment:
 
     def test_valid_independent_eligible_and_research_gap_explicit(self):
         r = self._rule1(timestamp=now_iso(), npk_mode="lab_tested", measurements={"nitrogen": 120.0})
-        out = assess_nutrition(r, structured_nutrients={"nitrogen": {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = assess_nutrition(r, structured_nutrients={"nitrogen": {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                                                     "verification_status": "verified", "timestamp": now_iso(),
                                                                     "sample_reference": "LAB-001"}},
                                crop="tomato", stage="vegetative", medium="mineral_soil")
@@ -198,7 +206,7 @@ class TestNutritionAssessment:
 
     def test_never_emits_fertilizer_dose(self):
         r = self._rule1(timestamp=now_iso(), npk_mode="lab_tested", measurements={"nitrogen": 120.0})
-        out = assess_nutrition(r, structured_nutrients={"nitrogen": {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+        out = assess_nutrition(r, structured_nutrients={"nitrogen": {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                                                     "verification_status": "verified", "timestamp": now_iso(),
                                                                     "sample_reference": "LAB-001"}})
         ns = out["nutrition_assessment"]
@@ -357,7 +365,7 @@ class TestCounterfactuals:
         structured = {"timestamp": now_iso(),
                       "npk_mode": "lab_tested",
                       "measurements": {"ph": 6.2, "ec": 1200, "soil_moisture": 40, "soil_temperature": 23, "nitrogen": 240.0},
-                      "nutrients": {"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                      "nutrients": {"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                                   "verification_status": "verified", "timestamp": now_iso(),
                                                   "sample_reference": "LAB-001"}}}
         out = evaluate_preplanting({"environment": "open_field", "soil": structured,
@@ -387,7 +395,7 @@ class TestCounterfactuals:
         structured_good = {"timestamp": now_iso(),
                            "npk_mode": "lab_tested",
                            "measurements": {"ph": 6.2, "ec": 1200, "soil_moisture": 40, "soil_temperature": 23, "nitrogen": 240.0},
-                           "nutrients": {"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                           "nutrients": {"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                                       "verification_status": "verified", "timestamp": now_iso(),
                                                       "sample_reference": "LAB-001"}}}
         out_good = evaluate_preplanting({"environment": "open_field", "soil": structured_good,
@@ -403,7 +411,7 @@ class TestCounterfactuals:
         struct = {"timestamp": now_iso(),
                   "npk_mode": "lab_tested",
                   "measurements": {"ph": 6.2, "ec": 1200, "soil_moisture": 40, "soil_temperature": 23, "nitrogen": 240.0},
-                  "nutrients": {"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                  "nutrients": {"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso(),
                                               "sample_reference": "LAB-001"}}}
         out = evaluate_preplanting({"environment": "open_field", "soil": struct,
@@ -418,10 +426,11 @@ class TestCounterfactuals:
         criterion = {
             "criterion_id": "test-only-synthetic-nitrogen-band",
             "approval_status": "test_only",
+            "source_reference": "synthetic-criterion-source-v1",
             "nutrient": "nitrogen",
             "semantics": "plant_available",
             "unit": "mg/kg",
-            "method": "nitrate_extraction",
+            "method": "nitrate_extraction", "reported_as": "nitrate_n",
             "verification_required": True,
             "provenance_required": True,
             "declared_band": {"operator": ">=", "threshold": 150.0, "unit": "mg/kg"},
@@ -433,12 +442,12 @@ class TestCounterfactuals:
                              "measurements": {"ph": 6.2, "ec": 1200, "soil_moisture": 40,
                                               "soil_temperature": 23, "nitrogen": 200.0}})
         out_low = assess_nutrition(low,
-                                   structured_nutrients={"nitrogen": {"value": 100.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                   structured_nutrients={"nitrogen": {"value": 100.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                                                        "verification_status": "verified", "timestamp": now_iso(),
                                                                        "sample_reference": "LAB-001"}},
                                    criteria=[criterion])
         out_high = assess_nutrition(high,
-                                    structured_nutrients={"nitrogen": {"value": 200.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                    structured_nutrients={"nitrogen": {"value": 200.0, "unit": "mg/kg", "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                                                        "verification_status": "verified", "timestamp": now_iso(),
                                                                        "sample_reference": "LAB-001"}},
                                     criteria=[criterion])

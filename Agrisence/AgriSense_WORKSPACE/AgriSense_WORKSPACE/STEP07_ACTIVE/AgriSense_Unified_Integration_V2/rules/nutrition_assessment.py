@@ -48,15 +48,35 @@ NUTRIENT_RANGES = {n: _RULE1_RANGES.get(n) for n in ("nitrogen", "phosphorus", "
 
 NUTRIENT_IDS = ("nitrogen", "phosphorus", "potassium")
 
-# Canonical basis for all range checks and all comparisons: mg/kg (ppm-equivalent).
+# Unit basis policy (documented): all of the supported units below are
+# mass/mass soil-concentration units — they are equivalent on a soil basis.
+# Accepted units and their documented semantics:
+#   mg/kg  — mass concentration (mass of nutrient per mass of soil)
+#   ppm    — mass/mass ratio, identical dimensionally to mg/kg (1 mg/kg = 1 ppm)
+#   g/kg   — mass/mass ratio (1000 mg/kg per g/kg)
+# NOT accepted: solution concentrations (e.g. mg/L, or solution-ppm) and
+# volume-based units. A solution ppm or mg/L is NOT a soil mass concentration;
+# it is rejected rather than silently equated with soil mass. Callers that
+# report solution concentrations must report them as such.
 UNIT_TO_MG_KG = {
     "mg/kg": 1.0,
     "ppm": 1.0,
     "g/kg": 1000.0,
 }
+UNIT_BASIS = {
+    "mg/kg": "mass_mass",
+    "ppm": "mass_mass",
+    "g/kg": "mass_mass",
+}
 
 # Nutrient-specific method semantics. A method is recognized ONLY for the
 # nutrient(s) for which it is a documented extraction/identity method.
+#
+# Nitrogen has a documented quantity ambiguity: nitrate-family methods can be
+# reported as N (elemental nitrogen: nitrate-N) or as NO3 ion concentration
+# (nitrate). The reported quantity is NEVER inferred from the method label
+# alone — an entry claiming nitrate-family semantics must declare
+# `reported_as: "nitrate_n"` or `reported_as: "nitrate"` explicitly.
 METHOD_SEMANTICS_BY_NUTRIENT: dict[str, dict[str, str]] = {
     "nitrogen": {
         "kjeldahl": "total",
@@ -80,6 +100,17 @@ METHOD_SEMANTICS_BY_NUTRIENT: dict[str, dict[str, str]] = {
         "soln_extract_ammonium_acetate": "plant_available",
     },
 }
+
+# Methods used for (nitrate)-ion extraction on nitrogen. These are ambiguous
+# about the reported quantity: nitrate-N (elemental N) vs nitrate (NO3 ion).
+# Callers must explicitly declare the quantity basis.
+NITRATE_FAMILY_METHODS = {
+    "anion_exchange_resin",
+    "nitrate_extraction",
+    "nitrate_anion_exchange",
+}
+# Accepted nitrogen quantity declarations for nitrate-family methods.
+NITROGEN_REPORTED_AS = {"nitrate_n", "nitrate"}
 
 # Backward-compatibility alias (kept for external imports). NOT consulted for
 # classification anymore: validation is per-nutrient via the map above.
@@ -125,11 +156,22 @@ SUPPORTING_EVIDENCE_FIELDS = ("sample_reference", "source", "lab_extraction_meth
 CRITERION_OPERATORS = {">=", "<=", ">", "<", "=="}
 SUPPORTED_CRITERION_APPROVAL = {"test_only", "production_approved"}
 
+# TRUSTED production criterion collection (empty by design in this milestone).
+# An in-call criterion declaring approval_status="production_approved" does NOT
+# become production-authoritative by string alone; production use requires
+# membership in this trusted collection. NO such production-approved criteria
+# are ever introduced during this milestone, so this collection is always EMPTY
+# and no in-call criterion may independently establish production authority.
+TRUSTED_PRODUCTION_CRITERIA: frozenset[str] = frozenset()
+
 
 def _number(v: Any) -> float | None:
     if isinstance(v, bool) or not isinstance(v, (int, float)):
         return None
-    out = float(v)
+    try:
+        out = float(v)
+    except (OverflowError, ValueError, TypeError, MemoryError):
+        return None
     if not math.isfinite(out):
         return None
     return out
@@ -274,8 +316,14 @@ def validate_nutrient(
 
     out["value"] = value
 
-    # ---- Sensor range (checked on the converted mg/kg basis; defect D) ----
-    if out["unit"] == "mg/kg":
+    # ---- Sensor range (hardware-register path only; defect D) ----
+    # The ZTS Rule 1 hardware-sensor range is a DEVICE limit, not a universal
+    # scientific validity limit. It is applied ONLY to hardware-register paths
+    # (ec_derived_placeholder, device_reported_unverified). Laboratory results
+    # and independent (non-ZTS) sensor readings are NOT range-checked against
+    # this device limit — no universal ZTS cap is invented for them.
+    _register_paths = ("ec_derived_placeholder", "device_reported_unverified", None)
+    if out["unit"] == "mg/kg" and npk_mode in _register_paths:
         _range = NUTRIENT_RANGES.get(nutrient_id)
         if isinstance(_range, tuple) and len(_range) == 3:
             _lo, _hi, _unit = _range
@@ -287,7 +335,7 @@ def validate_nutrient(
                 out["errors"].append(f"outside supported sensor range {_lo}..{_hi}")
                 out["eligibility"] = "invalid"
                 return out
-    else:
+    elif out["unit"] != "mg/kg":
         # No proven unit basis: do not invent a range for the value.
         out["errors"].append("unit missing or unsupported; sensor-range check deferred")
 
@@ -370,6 +418,56 @@ def validate_nutrient(
                              "method": method,
                              "semantics": "unknown", "independent": True}
         return out
+
+    # --- §5: nitrogen quantity semantics for ambiguous nitrate-family methods ---
+    # Do NOT infer an elemental quantity from an ambiguous extraction-method
+    # label. The reported quantity (nitrate-N vs nitrate ion) must be declared.
+    if nutrient_id == "nitrogen" and method in NITRATE_FAMILY_METHODS:
+        reported_as_raw = entry.get("reported_as")
+        reported_as = _norm_metadata(entry, "reported_as")
+        if reported_as is None:
+            out["eligibility"] = "declared_independent_with_incomplete_verification"
+            out["errors"].append(
+                "nitrogen quantity is ambiguous for this extraction method: declare reported_as as 'nitrate_n' (nitrate-N/elemental nitrogen) or 'nitrate' (NO3 ion concentration); never inferred from the method label alone"
+            )
+            out["method"] = method
+            out["semantic_class"] = "unknown"
+            out["provenance"] = {"value": out["value"], "unit": out["unit"],
+                                 "original_value": out["original_value"],
+                                 "original_unit": out["original_unit"],
+                                 "method": method,
+                                 "semantics": "unknown", "independent": True,
+                                 "quantity_ambiguity": "nitrate_family_method"}
+            return out
+        if reported_as not in NITROGEN_REPORTED_AS:
+            out["eligibility"] = "unsupported_unit_method"
+            out["errors"].append(f"unsupported nitrogen quantity declaration {reported_as!r} (expected one of {sorted(NITROGEN_REPORTED_AS)})")
+            out["method"] = method
+            out["semantic_class"] = "unknown"
+            out["provenance"] = {"value": out["value"], "unit": out["unit"],
+                                 "original_value": out["original_value"],
+                                 "original_unit": out["original_unit"],
+                                 "method": method,
+                                 "semantics": "unknown", "independent": True}
+            return out
+        if reported_as == "nitrate":
+            # Ion concentration is NOT elemental nitrogen. Never convert
+            # without an explicitly declared chemical basis.
+            out["eligibility"] = "declared_independent_with_incomplete_verification"
+            out["errors"].append(
+                "nitrate ion concentration is not elemental nitrogen; cannot serve as plant-available nitrogen evidence (no chemistry conversion invented)"
+            )
+            out["method"] = method
+            out["semantic_class"] = "nitrate_ion"
+            out["provenance"] = {"value": out["value"], "unit": out["unit"],
+                                 "original_value": out["original_value"],
+                                 "original_unit": out["original_unit"],
+                                 "method": method,
+                                 "semantics": "nitrate_ion", "independent": True,
+                                 "reported_as": "nitrate"}
+            return out
+        # reported_as == "nitrate_n": elemental nitrogen (N basis).
+
     out["method"] = method
     out["semantic_class"] = semantic
 
@@ -509,6 +607,8 @@ def validate_nutrient(
 
     # All checks passed: plant-available, verified, supported unit/method.
     out["eligibility"] = "valid_eligible"
+    reported_as_raw = entry.get("reported_as")
+    reported_as = _norm_metadata(entry, "reported_as")
     out["provenance"] = {
         "value": out["value"],
         "unit": out["unit"],
@@ -516,6 +616,7 @@ def validate_nutrient(
         "original_unit": out["original_unit"],
         "method": method,
         "semantics": semantic,
+        "reported_as": reported_as,
         "independent": True,
         "verification_status": verification,
         "timestamp": parsed.isoformat(),
@@ -542,18 +643,24 @@ def evaluate_criterion(
 
     Compatibility requires:
       - criterion identity match (nutrient)
-      - semantics match (total vs plant_available)
-      - unit match (canonical mg/kg)
+      - quantity semantics match (plant-available vs ion / total / device)
+      - unit basis match (mass/mass canonical mg/kg; solution units rejected)
       - method match (when the criterion declares a method)
+      - environment match (when the criterion declares one)
       - crop match (when the criterion declares a crop)
       - stage match (when the criterion declares a stage)
       - medium match (when the criterion declares a medium)
+      - sample context match (when the criterion declares one)
+      - criterion source_reference present (criterion provenance)
+      - declared band well-formed: supported operator, finite threshold,
+        unit consistent with the criterion unit
       - verification present (record must be eligible / verified)
       - provenance present (record must carry supporting evidence)
       - approval status recorded honestly (test_only vs production_approved)
 
-    A criterion is NEVER production-usable unless its approval status is
-    "production_approved" AND it is part of a production-approved collection.
+    A criterion is NEVER production-usable unless its approval_status is
+    "production_approved" AND it is a member of the trusted production
+    collection (which is EMPTY in this milestone).
     """
     context = context if isinstance(context, dict) else {}
     outcome = {
@@ -588,7 +695,7 @@ def evaluate_criterion(
     reasons = []
 
     def _declared(value):
-        return isinstance(value, str) and value.strip()
+        return isinstance(value, str) and bool(value.strip())
 
     # Nutrient identity
     c_nutrient = criterion.get("nutrient")
@@ -597,29 +704,52 @@ def evaluate_criterion(
     elif str(c_nutrient).strip().lower() != record.get("nutrient"):
         reasons.append(f"nutrient mismatch: criterion {c_nutrient!r} vs record {record.get('nutrient')!r}")
 
-    # Semantics
+    # Semantics (elemental vs total vs ion vs device)
     c_semantics = criterion.get("semantics")
     if not _declared(c_semantics):
         reasons.append("criterion must declare a semantics class")
     elif str(c_semantics).strip().lower() != str(record.get("semantics") or "").strip().lower():
         reasons.append(f"semantics mismatch: criterion {c_semantics!r} vs record {record.get('semantics')!r}")
 
-    # Unit
+    # Nitrogen quantity basis: nitrate-N vs nitrate ion. A criterion declaring
+    # a nitrogen quantity basis must match the record's declared basis.
+    if c_nutrient == "nitrogen":
+        c_reported = criterion.get("reported_as")
+        rec_reported = record.get("quantity_basis")
+        if _declared(c_reported):
+            if str(c_reported).strip().lower() != str(rec_reported or "").strip().lower():
+                reasons.append(f"quantity basis mismatch: criterion {c_reported!r} vs record {rec_reported!r}")
+
+    # Unit (mass/mass basis; solution units rejected)
     c_unit = criterion.get("unit")
     if not _declared(c_unit):
         reasons.append("criterion must declare a unit")
     else:
         c_unit_norm = str(c_unit).strip().lower()
         if c_unit_norm not in UNIT_TO_MG_KG:
-            reasons.append(f"criterion unit {c_unit!r} is not a supported unit")
-        elif str(record.get("unit") or "").strip().lower() != "mg/kg":
-            reasons.append(f"unit mismatch: criterion {c_unit_norm!r} vs record unit {record.get('unit')!r}")
+            # mg/L and solution-ppm are rejected: they are volume-based
+            # concentrations, not mass/mass soil-concentration units.
+            reasons.append(
+                f"criterion unit {c_unit!r} is not a supported mass/mass unit (supported: {', '.join(sorted(UNIT_TO_MG_KG))})"
+            )
+    # The record is normalized to canonical mg/kg by validate_nutrient; any
+    # supported mass/mass unit on the criterion is a compatible basis.
+    record_unit = record.get("unit")
+    if isinstance(record_unit, str) and record_unit.strip().lower() not in UNIT_TO_MG_KG:
+        reasons.append(f"record unit {record_unit!r} is not a supported mass/mass unit")
 
     # Method (optional)
     c_method = criterion.get("method")
     if _declared(c_method):
         if str(record.get("method") or "").strip().lower() != str(c_method).strip().lower():
             reasons.append(f"method mismatch: criterion {c_method!r} vs record {record.get('method')!r}")
+
+    # Environment (when declared)
+    c_environment = criterion.get("environment")
+    if _declared(c_environment):
+        rec_environment = context.get("environment")
+        if not _declared(rec_environment) or str(rec_environment).strip().lower() != str(c_environment).strip().lower():
+            reasons.append(f"environment mismatch: criterion {c_environment!r} vs context {rec_environment!r}")
 
     # Crop (optional)
     c_crop = criterion.get("crop")
@@ -642,29 +772,71 @@ def evaluate_criterion(
         if not _declared(rec_medium) or str(rec_medium).strip().lower() != str(c_medium).strip().lower():
             reasons.append(f"medium mismatch: criterion {c_medium!r} vs context {rec_medium!r}")
 
+    # Sample context (optional, declared on criterion; supplied in context)
+    c_sample_context = criterion.get("sample_context")
+    if _declared(c_sample_context):
+        rec_sample_context = context.get("sample_context")
+        if not _declared(rec_sample_context) or str(rec_sample_context).strip().lower() != str(c_sample_context).strip().lower():
+            reasons.append(f"sample_context mismatch: criterion {c_sample_context!r} vs context {rec_sample_context!r}")
+
+    # Criterion provenance (criterion must carry its own honest reference)
+    if bool(criterion.get("provenance_required", True)):
+        if not _declared(criterion.get("source_reference")):
+            reasons.append("criterion source_reference is required (criterion provenance must be declared)")
+
     # Verification requirement (criterion expects verified record)
     if bool(criterion.get("verification_required", True)):
         if record.get("verification_status") not in VERIFIED_STATUSES:
             reasons.append("verification not satisfied (record is not verified-eligible)")
 
-    # Provenance requirement
+    # Provenance requirement (record must carry supporting evidence)
     if bool(criterion.get("provenance_required", True)):
         if not record.get("supporting_evidence"):
             reasons.append("supporting provenance reference absent")
 
+    # Declared band well-formedness (§6): supported operator, finite threshold,
+    # unit consistent with the criterion unit.
+    band = criterion.get("declared_band")
+    if band is not None:
+        if not isinstance(band, dict):
+            reasons.append("declared_band must be an object")
+        else:
+            operator = band.get("operator")
+            if not isinstance(operator, str) or operator not in CRITERION_OPERATORS:
+                reasons.append("declared_band.operator is not a supported operator")
+            threshold = _number(band.get("threshold"))
+            if threshold is None:
+                reasons.append("declared_band.threshold is not a finite number")
+            elif band.get("unit") is not None and not isinstance(band.get("unit"), str):
+                reasons.append("declared_band.unit must be a string when supplied")
+            elif band.get("unit") is not None:
+                band_unit = str(band["unit"]).strip().lower()
+                if band_unit not in UNIT_TO_MG_KG:
+                    # mg/L and solution ppm are not supported mass/mass units.
+                    reasons.append(f"declared_band.unit {band.get('unit')!r} is not a supported mass/mass unit")
+
     outcome["reasons"] = reasons
     outcome["compatible"] = not reasons
 
-    # use_allowed: never for test-only criteria in a production context.
-    outcome["use_allowed"] = (
+    # Authority boundary (§7): production use requires membership in the
+    # trusted production collection. The trusted collection is EMPTY in this
+    # milestone, so no in-call criterion may become production-usable by
+    # changing its approval_status string.
+    trusted_membership = criterion_id in TRUSTED_PRODUCTION_CRITERIA
+    outcome["use_allowed"] = bool(
         outcome["compatible"]
         and approval_status == "production_approved"
+        and trusted_membership
     )
 
-    if approval_status != "production_approved":
+    if outcome["use_allowed"]:
+        outcome["outcome"] = "production_compatible"
+    elif approval_status == "test_only":
         outcome["outcome"] = "test_only" if outcome["compatible"] else "not_compatible"
     elif outcome["compatible"]:
-        outcome["outcome"] = "production_compatible"
+        # Compatible shape but NOT production-effective: never silently
+        # promote an in-call criterion to production authority.
+        outcome["outcome"] = "not_production_usable"
     else:
         outcome["outcome"] = "not_compatible"
     return outcome
@@ -672,46 +844,91 @@ def evaluate_criterion(
 
 def criterion_interpretation(criterion: dict, record: dict) -> dict:
     """Bounded interpretation against a compatible criterion's declared
-    (test-only or production) band. The criterion declares the band; this
-    function never invents one."""
-    band = criterion.get("declared_band")
-    result = {"within": None, "declared_band": None, "statement": None}
+    band. The criterion declares the band; this function never invents one.
+
+    Numeric comparison uses ONE compatible canonical basis (mg/kg) for every
+    operand: both the record value and the declared threshold are normalized
+    before the comparison. The original declared threshold and unit are
+    preserved for evidence, alongside the normalized comparison values.
+    """
+    result = {"within": None, "declared_band": None, "normalized_band": None,
+              "statement": None, "status": "not_evaluated"}
+    band = criterion.get("declared_band") if isinstance(criterion, dict) else None
     if not isinstance(band, dict):
         result["statement"] = "criterion declares no band; no bounded interpretation asserted"
+        result["status"] = "no_band"
         return result
     operator = band.get("operator")
-    threshold = band.get("threshold")
     if not isinstance(operator, str) or operator not in CRITERION_OPERATORS:
         result["statement"] = "criterion band operator is not supported"
+        result["status"] = "malformed_band"
         return result
-    threshold_num = _number(threshold)
+    threshold_raw = band.get("threshold")
+    threshold_num = _number(threshold_raw)
     if threshold_num is None:
         result["statement"] = "criterion band threshold is not a finite number"
+        result["status"] = "malformed_band"
+        return result
+    band_unit_raw = band.get("unit")
+    band_unit = str(band_unit_raw).strip().lower() if isinstance(band_unit_raw, str) and band_unit_raw.strip() else None
+    if band_unit is None:
+        # Default to the criterion unit, if any; otherwise canonical mg/kg.
+        criterion_unit = criterion.get("unit") if isinstance(criterion, dict) else None
+        band_unit = str(criterion_unit).strip().lower() if isinstance(criterion_unit, str) and criterion_unit.strip() else "mg/kg"
+    if band_unit not in UNIT_TO_MG_KG:
+        result["statement"] = f"criterion band unit {band_unit!r} is not a supported mass/mass unit"
+        result["status"] = "malformed_band"
         return result
 
-    value = record.get("value")
+    # Consistency: the criterion unit (when declared) must be a supported
+    # mass/mass unit; the band unit is normalized to mg/kg alongside the
+    # record value. ppm == mg/kg numerically; g/kg is ×1000 — all mass/mass.
+    criterion_unit_raw = criterion.get("unit") if isinstance(criterion, dict) else None
+    if isinstance(criterion_unit_raw, str) and criterion_unit_raw.strip():
+        if str(criterion_unit_raw).strip().lower() not in UNIT_TO_MG_KG:
+            result["statement"] = "criterion unit is not a supported mass/mass unit"
+            result["status"] = "malformed_band"
+            return result
+
+    value = record.get("value") if isinstance(record, dict) else None
     if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
         result["statement"] = "record value is not a finite number"
+        result["status"] = "invalid_record"
         return result
     value = float(value)
+
+    # Normalize threshold to the canonical mg/kg basis for the comparison.
+    try:
+        normalized_threshold = threshold_num * UNIT_TO_MG_KG[band_unit]
+    except (OverflowError, ValueError):
+        result["statement"] = "criterion band threshold cannot be normalized to mg/kg"
+        result["status"] = "malformed_band"
+        return result
+    if not math.isfinite(normalized_threshold):
+        result["statement"] = "criterion band threshold cannot be normalized to mg/kg"
+        result["status"] = "malformed_band"
+        return result
+
     within = (
-        value >= threshold_num if operator == ">=" else
-        value <= threshold_num if operator == "<=" else
-        value > threshold_num if operator == ">" else
-        value < threshold_num if operator == "<" else
-        abs(value - threshold_num) <= 1e-12 if operator == "==" else
+        value >= normalized_threshold if operator == ">=" else
+        value <= normalized_threshold if operator == "<=" else
+        value > normalized_threshold if operator == ">" else
+        value < normalized_threshold if operator == "<" else
+        abs(value - normalized_threshold) <= 1e-12 if operator == "==" else
         None
     )
-    band_unit = band.get("unit", "mg/kg")
     result["declared_band"] = {"operator": operator, "threshold": threshold_num, "unit": band_unit}
+    result["normalized_band"] = {"operator": operator, "threshold_mg_kg": normalized_threshold, "unit": "mg/kg"}
     if within is None:
         result["statement"] = "criterion operator not recognised"
+        result["status"] = "malformed_band"
         return result
     if within:
-        result["statement"] = f"value {value:.2f} mg/kg is within the criterion band ({operator} {threshold_num:.2f} {band_unit})"
+        result["statement"] = f"value {value:.2f} mg/kg is within the criterion band ({operator} {normalized_threshold:.2f} mg/kg, declared {threshold_num:.2f} {band_unit})"
     else:
-        result["statement"] = f"value {value:.2f} mg/kg is OUTSIDE the criterion band ({operator} {threshold_num:.2f} {band_unit})"
+        result["statement"] = f"value {value:.2f} mg/kg is OUTSIDE the criterion band ({operator} {normalized_threshold:.2f} mg/kg, declared {threshold_num:.2f} {band_unit})"
     result["within"] = within
+    result["status"] = "evaluated"
     return result
 
 
@@ -722,6 +939,8 @@ def assess_nutrition(
     crop: str | None = None,
     stage: str | None = None,
     medium: str | None = None,
+    environment: str | None = None,
+    sample_context: str | None = None,
     now: datetime | None = None,
     max_age_seconds: float | None = None,
     criteria: list | None = None,
@@ -769,8 +988,11 @@ def assess_nutrition(
         context_notes.append(f"stage={stage!r}")
     if medium:
         context_notes.append(f"medium={medium!r}")
+    if environment:
+        context_notes.append(f"environment={environment!r}")
 
-    context_for_criteria = {"crop": crop, "stage": stage, "medium": medium}
+    context_for_criteria = {"crop": crop, "stage": stage, "medium": medium,
+                            "environment": environment, "sample_context": sample_context or medium}
 
     for nid in NUTRIENT_IDS:
         structured_entry = structured_nutrients.get(nid)
@@ -837,6 +1059,7 @@ def assess_nutrition(
                     "original_unit": validated["provenance"].get("original_unit"),
                     "method": validated["provenance"].get("method"),
                     "semantics": validated["provenance"].get("semantics"),
+                    "quantity_basis": validated["provenance"].get("reported_as"),
                     "independent": True,
                     "verification_status": validated["provenance"].get("verification_status"),
                     "timestamp": validated["provenance"].get("timestamp"),
@@ -922,24 +1145,38 @@ def assess_nutrition(
             matched = True
             if outcome["compatible"]:
                 compatible_count += 1
-                band_result = criterion_interpretation(criterion, rec)
-                statement = band_result.get("statement")
-                interp = {
-                    "criterion_id": outcome.get("criterion_id"),
-                    "approval_status": outcome.get("approval_status"),
-                    "nutrient": rec.get("nutrient"),
-                    "value": rec.get("value"),
-                    "within_band": band_result.get("within"),
-                    "statement": statement,
-                }
-                bound_interpretation_statements.append(interp)
+                # A bounded band statement is asserted only for honestly usable
+                # test-only criteria (or trusted production criteria, which are
+                # absent in this milestone). An in-call "production_approved"
+                # criterion that was not trusted is NOT interpreted as a
+                # production band — it is reported as not_production_usable.
+                honestly_usable = (
+                    outcome.get("approval_status") == "test_only"
+                    or outcome.get("outcome") == "production_compatible"
+                )
+                if honestly_usable:
+                    band_result = criterion_interpretation(criterion, rec)
+                    statement = band_result.get("statement")
+                    interp = {
+                        "criterion_id": outcome.get("criterion_id"),
+                        "approval_status": outcome.get("approval_status"),
+                        "nutrient": rec.get("nutrient"),
+                        "value": rec.get("value"),
+                        "within_band": band_result.get("within"),
+                        "statement": statement,
+                    }
+                    bound_interpretation_statements.append(interp)
         if not matched:
             # No eligible record matches the nutrient declared by the criterion.
             outcome = evaluate_criterion(criterion, None, context_for_criteria)
             criteria_evaluation.append(outcome)
 
-    production_approved_count = sum(1 for e in criteria_evaluation if e.get("approval_status") == "production_approved" and e.get("compatible"))
-    test_only_compatible_count = sum(1 for e in criteria_evaluation if e.get("approval_status") == "test_only" and e.get("compatible"))
+    production_approved_count = sum(1 for e in criteria_evaluation
+                                    if e.get("approval_status") == "production_approved"
+                                    and e.get("compatible")
+                                    and e.get("outcome") == "production_compatible")
+    test_only_compatible_count = sum(1 for e in criteria_evaluation
+                                     if e.get("approval_status") == "test_only" and e.get("compatible"))
 
     # ---- Honest eligibility accounting + status ----
     status_notes: list[str] = []

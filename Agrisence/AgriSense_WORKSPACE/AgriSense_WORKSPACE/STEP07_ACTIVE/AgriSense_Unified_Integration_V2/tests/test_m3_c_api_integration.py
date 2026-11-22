@@ -38,6 +38,7 @@ def _structured_soil():
         npk_mode="lab_tested",
         measurements=dict(ph=6.2, ec=1200, soil_moisture=40, soil_temperature=23, nitrogen=240.0),
         nutrients={"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                "reported_as": "nitrate_n",
                                 "verification_status": "verified", "timestamp": FRESH,
                                 "sample_reference": "LAB-001", "sample_depth": "0-20cm"}},
         particle_size={"sand_pct": 40, "silt_pct": 40, "clay_pct": 20},
@@ -111,6 +112,7 @@ class TestOptionalDataHTTP:
     def test_invalid_optional_nutrient_never_promoted(self):
         soil = _structured_soil()
         soil["nutrients"] = {"nitrogen": {"value": 240.0, "unit": "mg/L", "method": "nitrate_extraction",
+                                          "reported_as": "nitrate_n",
                                           "verification_status": "verified", "timestamp": FRESH,
                                           "sample_reference": "LAB-001"}}
         r = _evaluate({"environment": "open_field", "scenario": "plant_selected_crop",
@@ -126,7 +128,7 @@ class TestOptionalDataHTTP:
         soil = _structured_soil()
         soil["measurements"] = dict(soil["measurements"], nitrogen=240.0)
         soil["nutrients"] = {"nitrogen": {"value": 100.0, "unit": "mg/kg",
-                                          "method": "nitrate_extraction",
+                                          "method": "nitrate_extraction", "reported_as": "nitrate_n",
                                           "verification_status": "verified", "timestamp": FRESH,
                                           "sample_reference": "LAB-001"}}
         r = _evaluate({"environment": "open_field", "scenario": "plant_selected_crop",

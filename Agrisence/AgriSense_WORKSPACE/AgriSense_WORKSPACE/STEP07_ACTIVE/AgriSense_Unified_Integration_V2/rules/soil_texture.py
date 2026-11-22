@@ -112,83 +112,117 @@ def normalize_soil_type_alias(value: Any) -> dict:
     return {"original": value, "normalized": norm, "recognized": True, "reason": "recognized USDA/NRCS texture class or alias"}
 
 
+# Narrow, documented computational tolerance for the particle-size total.
+# Particle-size fractions are reported in percentages; laboratory reports and
+# digital entry round fractions to one decimal place, so the computed total can
+# differ from 100 by a floating-point rounding amount. We accept a total within
+# +/- 0.5 percentage points of 100.0. This is a NARROW, honest computational
+# tolerance — not an agronomic boundary. Anything outside is rejected as invalid.
+TOTAL_TOLERANCE_PP = 0.5
+
+# Particle percentages must each be within the physical range [0, 100].
+MAX_FRACTION_PCT = 100.0
+
+# USDA/NRCS per-class boundary predicates (SSM ch. 3, 2017, pp. 122-125).
+# Each class is an exclusive condition. A valid composition must satisfy
+# EXACTLY ONE predicate; the classifier reports "unrecognized" otherwise.
+# Exported so callers and the exhaustive coverage test assert exactly-one-match.
+USDA_PREDICATES: list[tuple[str, "callable"]] = [
+    # Coarse classes (evaluated first).
+    ("sand",              lambda s, si, c: s > 85 and si + 1.5 * c < 15),
+    ("loamy_sand",        lambda s, si, c: 70 <= s <= 90 and si + 1.5 * c >= 15 and si + 2 * c < 30),
+    ("sandy_loam",        lambda s, si, c: (7 <= c < 20 and s > 52 and si + 2 * c >= 30) or (c < 7 and si < 50 and si + 2 * c >= 30)),
+    ("silt",              lambda s, si, c: si >= 80 and c < 12),
+    ("silt_loam",         lambda s, si, c: (si >= 50 and 12 <= c < 27) or (50 <= si < 80 and c < 12)),
+    ("loam",              lambda s, si, c: 7 <= c < 27 and 28 <= si < 50 and s <= 52),
+    # Moderately fine classes.
+    ("sandy_clay_loam",   lambda s, si, c: 20 <= c < 35 and si < 28 and s > 45),
+    ("silty_clay_loam",   lambda s, si, c: 27 <= c < 40 and s <= 20),
+    ("clay_loam",         lambda s, si, c: 27 <= c < 40 and 20 < s <= 45),
+    # Fine classes.
+    ("sandy_clay",        lambda s, si, c: c >= 35 and s > 45),
+    ("silty_clay",        lambda s, si, c: c >= 40 and si >= 40),
+    ("clay",              lambda s, si, c: c >= 40 and s <= 45 and si < 40),
+]
+
+
 def classify_texture_from_particles(sand_pct: Any, silt_pct: Any, clay_pct: Any) -> dict:
     """Classify using the published USDA/NRCS soil triangle rules.
 
     Boundaries are the 12 USDA texture classes from Chapter 3 of the
     USDA/NRCS Soil Survey Manual (NRCS Handbook No. 18, 2017), pp. 122-125.
-    Every class is evaluated as an exclusive condition so each valid point
-    inside the triangle resolves to exactly one class.
 
-    Returns recognized=True only when the particle percentages are finite
-    non-negative, total 100+/-TOLERANCE, and match one USDA boundary class.
+    Particle validation policy (narrow, documented):
+      - Each fraction must be a finite number in [0, 100] (inclusive).
+      - The sum must be within +/- 0.5 percentage points of 100.0.
+      - Individual fractions are never normalized or silently rescaled; the
+        original supplied values are preserved in the output. Anything
+        outside this policy is reported as invalid, never classified.
+
+    Explicit logic for boundary classes (exclusive predicates):
+      Each class is evaluated as an exclusive predicate. A valid composition
+      must satisfy exactly one predicate. If it matches zero predicates the
+      input is reported as unrecognized; if it matches more than one the
+      input is ALSO reported as unrecognized and the conflict is noted.
+
+    Returns recognized=True only when the percentages validate and exactly one
+    predicate matches.
+
+    Output contract:
+      recognized: bool
+      class: str|None
+      reason: str
+      status: "valid" | "invalid" | "malformed"
+      total_pct: float|None
+      sand_pct, silt_pct, clay_pct: original supplied values (preserved, unnormalized)
     """
     def _num(v):
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             return None
-        out = float(v)
-        return out if math.isfinite(out) and out >= 0 else None
+        try:
+            out = float(v)
+        except (OverflowError, ValueError):
+            return None
+        return out if math.isfinite(out) else None
 
     s = _num(sand_pct)
     si = _num(silt_pct)
     c = _num(clay_pct)
     if s is None or si is None or c is None:
-        return {"recognized": False, "class": None,
-                "reason": "particle-size percentages must be finite non-negative numbers"}
+        return {"recognized": False, "class": None, "status": "malformed",
+                "reason": "particle-size percentages must be finite numbers",
+                "sand_pct": None, "silt_pct": None, "clay_pct": None,
+                "total_pct": None}
+
+    if s < 0 or si < 0 or c < 0:
+        return {"recognized": False, "class": None, "status": "invalid",
+                "reason": "particle-size percentages must not be negative",
+                "sand_pct": s, "silt_pct": si, "clay_pct": c, "total_pct": None}
+
+    if s > MAX_FRACTION_PCT or si > MAX_FRACTION_PCT or c > MAX_FRACTION_PCT:
+        return {"recognized": False, "class": None, "status": "invalid",
+                "reason": f"particle-size percentages must not exceed {MAX_FRACTION_PCT:.0f}% (got sand={s:.1f}, silt={si:.1f}, clay={c:.1f})",
+                "sand_pct": s, "silt_pct": si, "clay_pct": c, "total_pct": None}
+
     total = s + si + c
-    if abs(total - 100.0) > 3.0:
-        return {"recognized": False, "class": None,
-                "reason": f"particle-size fractions must total ~100% (got {total:.1f}%)"}
+    if abs(total - 100.0) > TOTAL_TOLERANCE_PP:
+        return {"recognized": False, "class": None, "status": "invalid",
+                "reason": f"particle-size fractions must total ~100% within ±{TOTAL_TOLERANCE_PP:.1f} pp (got {total:.1f}%)",
+                "sand_pct": s, "silt_pct": si, "clay_pct": c, "total_pct": total}
 
-    # -- Coarse classes (evaluated first) --
-    # Sand: sand > 85 percent and (silt + 1.5*clay) < 15
-    if s > 85 and si + 1.5 * c < 15:
-        texture = "sand"
-    # Loamy sand: 70<=sand<=90, (silt + 1.5*clay) >= 15, (silt + 2*clay) < 30
-    elif 70 <= s <= 90 and si + 1.5 * c >= 15 and si + 2 * c < 30:
-        texture = "loamy_sand"
-    # Sandy loam (two disjoint branches, both from SSM ch. 3, 2017):
-    #   branch 1: 7<=clay<20, sand>52, silt+2*clay >= 30
-    #   branch 2: clay<7, silt<50, silt+2*clay >= 30
-    elif (7 <= c < 20 and s > 52 and si + 2 * c >= 30) or (c < 7 and si < 50 and si + 2 * c >= 30):
-        texture = "sandy_loam"
-    # Silt: silt >= 80 and clay < 12
-    elif si >= 80 and c < 12:
-        texture = "silt"
-    # Silt loam (disjoint clay branches):
-    #   branch 1: silt >= 50 and 12 <= clay < 27
-    #   branch 2: 50 <= silt < 80 and clay < 12
-    elif (si >= 50 and 12 <= c < 27) or (50 <= si < 80 and c < 12):
-        texture = "silt_loam"
-    # Loam: 7 <= clay < 27, 28 <= silt < 50, sand <= 52
-    elif 7 <= c < 27 and 28 <= si < 50 and s <= 52:
-        texture = "loam"
-    # -- Moderately fine classes --
-    # Sandy clay loam: 20 <= clay < 35, silt < 28, sand > 45
-    elif (20 <= c < 35 and si < 28 and s > 45):
-        texture = "sandy_clay_loam"
-    # Silty clay loam: 27 <= clay < 40 and sand <= 20
-    elif (27 <= c < 40 and s <= 20):
-        texture = "silty_clay_loam"
-    # Clay loam: 27 <= clay < 40 and 20 < sand <= 45
-    elif (27 <= c < 40 and 20 < s <= 45):
-        texture = "clay_loam"
-    # -- Fine classes --
-    # Sandy clay: clay >= 35 and sand > 45
-    elif (c >= 35 and s > 45):
-        texture = "sandy_clay"
-    # Silty clay: clay >= 40 and silt >= 40
-    elif (c >= 40 and si >= 40):
-        texture = "silty_clay"
-    # Clay: clay >= 40 and sand <= 45 and silt < 40
-    elif (c >= 40 and s <= 45 and si < 40):
-        texture = "clay"
-    else:
-        return {"recognized": False, "class": None,
-                "reason": f"particle percentages (sand={s:.1f}, silt={si:.1f}, clay={c:.1f}) do not match a documented USDA class boundary"}
+    matches = [name for name, pred in USDA_PREDICATES if pred(s, si, c)]
+    if len(matches) != 1:
+        if len(matches) == 0:
+            reason = (f"particle percentages (sand={s:.1f}, silt={si:.1f}, clay={c:.1f}) do not match a documented USDA class boundary")
+        else:
+            reason = f"particle percentages match multiple USDA classes ({', '.join(matches)}); ambiguous input not classified"
+        return {"recognized": False, "class": None, "status": "invalid",
+                "reason": reason,
+                "sand_pct": s, "silt_pct": si, "clay_pct": c, "total_pct": total}
 
-    return {"recognized": True, "class": texture, "reason": "classified via documented USDA/NRCS boundary rules (Soil Survey Manual / NRCS Handbook No. 18, 2017, ch. 3)",
-            "sand_pct": s, "silt_pct": si, "clay_pct": c}
+    return {"recognized": True, "class": matches[0], "status": "valid",
+            "reason": "classified via documented USDA/NRCS boundary rules (Soil Survey Manual / NRCS Handbook No. 18, 2017, ch. 3)",
+            "sand_pct": s, "silt_pct": si, "clay_pct": c, "total_pct": total}
 
 
 def analyze_texture(payload: dict | None) -> dict:
@@ -220,6 +254,7 @@ def analyze_texture(payload: dict | None) -> dict:
         "advisory": None,             # qualitative family descriptor; never a score
         "medium_context": None,       # {medium, kind, note}
         "separation": None,           # applicable | not_applicable | unknown | unspecified
+        "particle_size_status": "absent",  # absent | malformed | invalid | valid
         "errors": [],
         "notes": [],
     }
@@ -228,9 +263,27 @@ def analyze_texture(payload: dict | None) -> dict:
 
     soil_type = payload.get("soil_type")
     medium = payload.get("growing_medium")
-    parts = payload.get("particle_size") or {}
-    if not isinstance(parts, dict):
-        parts = {}
+    # Distinguish particle-size states explicitly: absent / malformed / invalid / valid.
+    particle_size_raw = payload.get("particle_size")
+    if particle_size_raw is None:
+        # absent
+        parts = None
+        particle_size_status = "absent"
+    elif not isinstance(particle_size_raw, dict):
+        # present but not an object — malformed (never silently reported as absent)
+        parts = None
+        particle_size_status = "malformed"
+        out["errors"].append("particle_size must be an object with sand_pct/silt_pct/clay_pct")
+        out["notes"].append("particle_size supplied as an unsupported type; not treated as evidence")
+    else:
+        parts = particle_size_raw
+        if not ("sand_pct" in parts and "silt_pct" in parts and "clay_pct" in parts):
+            parts = None
+            particle_size_status = "malformed"
+            out["errors"].append("particle_size is missing one or more required keys (sand_pct, silt_pct, clay_pct)")
+            out["notes"].append("particle_size supplied without all required fractions; not treated as evidence")
+        else:
+            particle_size_status = "present"
 
     # --- declared label (kept verbatim, conservative alias normalization) ---
     if isinstance(soil_type, str) and soil_type.strip():
@@ -250,15 +303,13 @@ def analyze_texture(payload: dict | None) -> dict:
             out["notes"].append(f"soil_type label {alias['original']!r} normalized to {alias['normalized']!r} (context, not a measured classification)")
 
     # --- particle-size analysis (optional; honest provenance) ---
-    s, si, c = parts.get("sand_pct"), parts.get("silt_pct"), parts.get("clay_pct")
-    verified_lab_claimed = False
-    if isinstance(parts, dict):
-        # The caller can declare a verified-lab provenance block; it is
-        # reported honestly as CALLER-declared, never as system-verified.
+    out["particle_size_status"] = particle_size_status
+    if parts is not None and particle_size_status == "present":
+        s, si, c = parts.get("sand_pct"), parts.get("silt_pct"), parts.get("clay_pct")
         verified_lab_claimed = str(parts.get("provenance", "") or "").strip().lower() in ("verified_lab", "verified_lab_report", "lab_verified")
-    if s is not None or si is not None or c is not None:
         cls = classify_texture_from_particles(s, si, c)
         if cls.get("recognized"):
+            out["particle_size_status"] = "valid"
             out["classification"] = {
                 "value": cls["class"],
                 "basis": "calculated_from_user_supplied_particle_size",
@@ -266,6 +317,7 @@ def analyze_texture(payload: dict | None) -> dict:
                 "sand_pct": cls.get("sand_pct"),
                 "silt_pct": cls.get("silt_pct"),
                 "clay_pct": cls.get("clay_pct"),
+                "total_pct": cls.get("total_pct"),
                 "recognized": True,
                 "reason": cls.get("reason"),
             }
@@ -281,10 +333,20 @@ def analyze_texture(payload: dict | None) -> dict:
             if verified_lab_claimed:
                 out["notes"].append("caller-declared verified-lab provenance; NOT system-verified — classification is still user-supplied")
         else:
+            # Present but invalid percentages — reported honestly as invalid.
+            out["particle_size_status"] = "invalid"
+            out["classification"] = None
             out["errors"].append(cls.get("reason", "particle-size classification failed"))
+            out["notes"].append("particle_size supplied but invalid; not treated as a valid classification")
+    elif particle_size_status == "malformed":
+        out["classification"] = None
+        out["notes"].append("particle_size is malformed; not treated as a valid classification")
+
+    # --- user-declared texture fallback (no valid classification) ---
     if not out["classification"] and out["soil_type_alias"]:
-        # No particle-size evidence; fall back to the declared alias for the advisory.
+        # No valid particle-size evidence; fall back to the declared label for the advisory.
         out["recognized_class"] = out["soil_type_alias"]
+        out["notes"].append("no valid particle-size classification; texture advisory uses caller-declared soil_type label only")
 
     # --- growing medium vs natural mineral soil texture ---
     if isinstance(medium, str) and medium.strip():
@@ -345,7 +407,13 @@ def analyze_texture(payload: dict | None) -> dict:
             }
 
     if not out["soil_type"] and not out["classification"]:
-        out["status"] = "absent"
-        out["notes"].append("no texture/particle-size evidence supplied; optional field absent")
+        # No texture evidence at all — but do not report this as "absent" when
+        # particle_size was supplied in a malformed/invalid way.
+        if out["particle_size_status"] in ("malformed", "invalid"):
+            out["status"] = "malformed" if out["particle_size_status"] == "malformed" else "unrecognized"
+            out["notes"].append(f"particle_size was supplied but is {out['particle_size_status']}; no texture evidence available")
+        else:
+            out["status"] = "absent"
+            out["notes"].append("no texture/particle-size evidence supplied; optional field absent")
 
     return out

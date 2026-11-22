@@ -19,6 +19,7 @@ def _structured_soil():
         npk_mode="lab_tested",
         measurements=dict(**_soil()["measurements"], nitrogen=240.0),
         nutrients={"nitrogen": {"value": 240.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                 "reported_as": "nitrate_n",
                                  "verification_status": "verified",
                                  "timestamp": NOW.isoformat(),
                                  "sample_reference": "LAB-001",

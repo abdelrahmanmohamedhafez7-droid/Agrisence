@@ -537,6 +537,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     nutrition_assessment = assess_nutrition(
         soil_result,
         structured_nutrients=soil_payload.get("nutrients"),
+        environment=environment,
         crop=payload.get("target_crop"),
         stage=payload.get("stage"),
         medium=medium,

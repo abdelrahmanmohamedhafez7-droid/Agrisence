@@ -744,6 +744,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["nutrition_assessment"] = assess_nutrition(
             result["soil_monitoring"],
             structured_nutrients=item.soil.get("nutrients"),
+            environment=item.environment,
             crop=item.crop,
             stage=item.stage,
             medium=(item.growing_medium or (item.soil or {}).get("growing_medium")),

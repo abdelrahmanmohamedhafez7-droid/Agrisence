@@ -18,11 +18,12 @@ independent review:
         (H) malformed metadata.
   §6  — synthetic test-only criterion mechanism tests.
 """
+import math
 from datetime import datetime, timezone, timedelta
 
 from rules.nutrition_assessment import assess_nutrition, validate_nutrient
 from rules.rule1_soil_analysis import analyze_soil
-from rules.soil_texture import analyze_texture, classify_texture_from_particles
+from rules.soil_texture import USDA_PREDICATES, analyze_texture, classify_texture_from_particles
 
 NOW = datetime.now(timezone.utc)
 
@@ -217,9 +218,72 @@ class TestTextureProvenanceAndApplicability:
         assert advisory["not_organic_matter_or_structure_claim"] is True
 
     def test_total_tolerance_boundary(self):
-        # ±3 pp total tolerance: 96.5..103.5 accepted; 97.0 boundary is within.
-        assert classify_texture_from_particles(40, 40, 17.5)["recognized"] is True
-        assert classify_texture_from_particles(40, 40, 16.4)["recognized"] is False
+        # ±0.5 pp documented computational tolerance (narrow, honest — not
+        # an arbitrary ±3 pp window). 99.5..100.5 accepted; outside rejected.
+        assert classify_texture_from_particles(40, 40, 19.5)["recognized"] is True   # 99.5
+        assert classify_texture_from_particles(40, 40, 20.0)["recognized"] is True   # 100.0
+        assert classify_texture_from_particles(40, 40, 20.4)["recognized"] is True   # 100.4
+        assert classify_texture_from_particles(40, 40, 18.4)["recognized"] is False  # 98.4 < 99.5
+        assert classify_texture_from_particles(40, 40, 20.6)["recognized"] is False  # 100.6 > 100.5
+
+
+class TestExhaustiveIntegerCoverage:
+    """§3 — deterministic exhaustive coverage over all 5,151 valid integer
+    compositions (sand+silt+clay == 100, each in [0, 100]).
+
+    Asserts (a) exactly one USDA predicate matches each composition and
+    (b) classify_texture_from_particles agrees with that single match.
+    Source-backed boundary conditions: USDA/NRCS SSM ch. 3 (2017), pp. 122-125.
+    """
+
+    def test_exhaustive_5151_compositions_exactly_one_predicate(self):
+        total = 0
+        per_class = {}
+        conflicts = []
+        for s in range(101):
+            for si in range(101 - s):
+                c = 100 - s - si
+                if c < 0:
+                    continue
+                total += 1
+                matches = [name for name, pred in USDA_PREDICATES if pred(s, si, c)]
+                if len(matches) != 1:
+                    conflicts.append((s, si, c, len(matches), matches))
+                    continue
+                cls = classify_texture_from_particles(s, si, c)
+                assert cls["recognized"] is True, f"sand={s} silt={si} clay={c}: {cls}"
+                assert cls["class"] == matches[0]
+                per_class[matches[0]] = per_class.get(matches[0], 0) + 1
+        assert total == 5151
+        assert conflicts == [], f"compositions with != 1 matching predicates: {conflicts[:5]}"
+        assert len(per_class) == 12
+        assert sum(per_class.values()) == 5151
+
+    def test_individual_values_over_100_rejected(self):
+        # Physically impossible inputs must be rejected — never normalized.
+        for s, si, c in [(101, 0, 0), (0, 101, 0), (0, 0, 101)]:
+            out = classify_texture_from_particles(s, si, c)
+            assert out["recognized"] is False
+            assert out["status"] == "invalid"
+
+    def test_total_outside_tolerance_rejected_honestly(self):
+        # Total 98.0 (within the historical ±3 window) must be rejected under
+        # the narrow documented tolerance — never silently rescaled.
+        out = classify_texture_from_particles(85, 13, 0)
+        assert out["recognized"] is False
+        assert out["status"] == "invalid"
+
+    def test_malformed_particle_size_distinguished_from_absent(self):
+        out = analyze_texture({"soil_type": "loam", "particle_size": "sand"})
+        assert out["particle_size_status"] == "malformed"
+        assert out["classification"] is None
+        assert out["errors"]
+        out = analyze_texture({"soil_type": "loam", "particle_size": {"sand_pct": 50}})
+        assert out["particle_size_status"] == "malformed"
+        out = analyze_texture({"soil_type": "loam", "particle_size": {"sand_pct": 40, "silt_pct": 40, "clay_pct": 20}})
+        assert out["particle_size_status"] == "valid"
+        out = analyze_texture({"soil_type": "loam", "particle_size": {"sand_pct": 50, "silt_pct": 50, "clay_pct": -1}})
+        assert out["particle_size_status"] == "invalid"
 
 
 class TestDefectReproductions:
@@ -229,6 +293,7 @@ class TestDefectReproductions:
     def test_A_missing_unit_not_eligible(self):
         # Defect A: missing unit must not be promoted to valid_eligible.
         out = validate_nutrient("nitrogen", {"value": 10.0, "method": "nitrate_extraction",
+                                             "reported_as": "nitrate_n",
                                              "verification_status": "verified", "timestamp": now_iso(),
                                              "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
@@ -238,6 +303,7 @@ class TestDefectReproductions:
     def test_B_missing_timestamp_not_eligible(self):
         # Defect B: missing timestamp must not be promoted to valid_eligible.
         out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                             "reported_as": "nitrate_n",
                                              "verification_status": "verified",
                                              "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
@@ -258,24 +324,48 @@ class TestDefectReproductions:
         assert out_n["eligibility"] == "unsupported_unit_method"
 
     def test_D_unit_conversion_before_range_check(self):
-        # Defect D: 5 g/kg must be converted to 5000 mg/kg before range check.
+        # Defect D: 5 g/kg must be converted to 5000 mg/kg (canonical basis
+        # preserved for the record and for all downstream comparisons).
         out = validate_nutrient("nitrogen", {"value": 5.0, "unit": "g/kg", "method": "nitrate_extraction",
+                                             "reported_as": "nitrate_n",
                                              "verification_status": "verified", "timestamp": now_iso(),
                                              "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
-        assert out["eligibility"] == "invalid"     # 5000 mg/kg exceeds the 0..2999 sensor range
         assert out["value"] == 5000.0               # canonical basis recorded (converted)
+        assert out["original_value"] == 5.0          # original measurement preserved
+        assert out["original_unit"] == "g/kg"
         out_ppm = validate_nutrient("nitrogen", {"value": 500.0, "unit": "ppm", "method": "nitrate_extraction",
+                                                 "reported_as": "nitrate_n",
                                                  "verification_status": "verified", "timestamp": now_iso(),
                                                  "sample_reference": "LAB-001"},
                                     npk_mode="lab_tested", now=NOW)
         assert out_ppm["eligibility"] == "valid_eligible"
         assert out_ppm["value"] == 500.0
 
+    def test_lab_value_not_rejected_solely_for_hardware_register_limit(self):
+        # §4: a laboratory result exceeding the ZTS hardware sensor register
+        # maximum must NOT be rejected solely because of it (no ZTS limit for
+        # lab results). The same value IS rejected on the hardware-register path.
+        out = validate_nutrient("nitrogen", {"value": 5000.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                             "reported_as": "nitrate_n",
+                                             "verification_status": "verified", "timestamp": now_iso(),
+                                             "sample_reference": "LAB-001"},
+                                npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] == "valid_eligible"
+        assert out["value"] == 5000.0
+        out_dev = validate_nutrient("nitrogen", {"value": 5000.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                                 "reported_as": "nitrate_n",
+                                                 "verification_status": "verified", "timestamp": now_iso(),
+                                                 "sample_reference": "LAB-001"},
+                                    npk_mode="device_reported_unverified", now=NOW)
+        assert out_dev["eligibility"] == "invalid"
+        assert any("range" in e for e in out_dev["errors"])
+
     def test_E_lab_samples_not_freshness_gated(self):
         # Defect E: laboratory sample is NOT freshness-gated by default.
         stale = (NOW - timedelta(days=30)).isoformat()
         out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                             "reported_as": "nitrate_n",
                                              "verification_status": "verified", "timestamp": stale,
                                              "sample_reference": "LAB-001"},
                                 npk_mode="lab_tested", now=NOW)
@@ -283,6 +373,7 @@ class TestDefectReproductions:
         # Live sensor mode IS freshness-gated with the default 1800 s window:
         live_stale = (NOW - timedelta(seconds=2000)).isoformat()
         out_live = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                                  "reported_as": "nitrate_n",
                                                   "verification_status": "verified", "timestamp": live_stale,
                                                   "sample_reference": "LAB-001"},
                                      npk_mode="independent_sensor", now=NOW)
@@ -292,6 +383,7 @@ class TestDefectReproductions:
         # Defect F: structured value conflicting with the bare Rule 1 reading is
         # NOT promoted; both are preserved and reported.
         entry = {"value": 100.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                 "reported_as": "nitrate_n",
                  "verification_status": "verified", "timestamp": now_iso(),
                  "sample_reference": "LAB-001"}
         rule1 = analyze_soil({"timestamp": now_iso(), "npk_mode": "lab_tested",
@@ -307,11 +399,13 @@ class TestDefectReproductions:
     def test_G_caller_declared_verified_without_evidence_not_eligible(self):
         # Defect G: a caller-declared "verified" status alone is NOT sufficient.
         out = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                             "reported_as": "nitrate_n",
                                              "verification_status": "verified", "timestamp": now_iso()},
                                 npk_mode="lab_tested", now=NOW)
         assert out["eligibility"] == "declared_independent_with_incomplete_verification"
         # With supporting evidence, it becomes eligible.
         out2 = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                              "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso(),
                                               "sample_reference": "LAB-001"},
                                  npk_mode="lab_tested", now=NOW)
@@ -324,16 +418,20 @@ class TestDefectReproductions:
         assert out["eligibility"] == "invalid"
         # Non-string metadata must not crash and must not silently count as evidence.
         out2 = validate_nutrient("nitrogen", {"value": 10.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                              "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso(),
                                               "sample_reference": 12345, "sample_depth": ["0-20cm"]},
                                  npk_mode="lab_tested", now=NOW)
         assert out2["eligibility"] == "declared_independent_with_incomplete_verification"
-        # Extreme but finite value also rejects.
+        # Extreme but finite value: reportable (lab not the ZTS hardware range);
+        # finite + non-negative must not invalidate.
         out3 = validate_nutrient("nitrogen", {"value": 1e300, "unit": "mg/kg", "method": "nitrate_extraction",
+                                              "reported_as": "nitrate_n",
                                               "verification_status": "verified", "timestamp": now_iso(),
                                               "sample_reference": "LAB-001"},
                                  npk_mode="lab_tested", now=NOW)
-        assert out3["eligibility"] == "invalid"
+        assert out3["eligibility"] == "valid_eligible"
+        assert math.isfinite(out3["value"])
 
 
 # ---------------------------------------------------------------------------
@@ -344,6 +442,7 @@ class TestCriterionMechanism:
         base = {
             "criterion_id": "synthetic-nitrogen-band-v1",
             "approval_status": "test_only",
+            "source_reference": "synthetic-criterion-source-v1",
             "nutrient": "nitrogen",
             "semantics": "plant_available",
             "unit": "mg/kg",
@@ -365,6 +464,7 @@ class TestCriterionMechanism:
 
     def _structured(self, nitrogen=200.0):
         return {"nitrogen": {"value": nitrogen, "unit": "mg/kg", "method": "nitrate_extraction",
+                             "reported_as": "nitrate_n",
                              "verification_status": "verified", "timestamp": now_iso(),
                              "sample_reference": "LAB-001"}}
 
@@ -430,6 +530,7 @@ class TestCriterionMechanism:
 
     def test_incomplete_provenance_no_use(self):
         entry_no_ref = {"nitrogen": {"value": 200.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                     "reported_as": "nitrate_n",
                                      "verification_status": "verified", "timestamp": now_iso()}}
         out = assess_nutrition(
             self._rule1(200.0), structured_nutrients=entry_no_ref,
@@ -457,3 +558,144 @@ class TestCriterionMechanism:
     def test_wrong_nutrient_criterion_no_use(self):
         out = self._assess(criterion=self._criterion(nutrient="phosphorus"))
         assert out["nutrition_assessment"]["criteria"]["compatible_count"] == 0
+
+    # ---- §6: criterion-unit comparison ----
+
+    def test_criterion_unit_conversion_g_kg_to_mg_kg_normalized(self):
+        # 200 mg/kg vs >= 0.5 g/kg: 0.5 g/kg == 500 mg/kg; 200 >= 500 is False —
+        # not the raw 200 >= 0.5 comparison.
+        criterion = self._criterion(
+            unit="g/kg",
+            declared_band={"operator": ">=", "threshold": 0.5, "unit": "g/kg"},
+        )
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is True
+        joined = " ".join(ns["bounded_interpretation"])
+        assert "OUTSIDE" in joined
+        # Normalized evidence preserved for the record.
+        out2 = self._assess(nitrogen=600.0, criterion=criterion)
+        joined2 = " ".join(out2["nutrition_assessment"]["bounded_interpretation"])
+        assert "within" in joined2.lower()
+
+    def test_criterion_ppm_same_mass_mass_basis_compatible(self):
+        # ppm is exactly mg/kg (mass/mass): 200 mg/kg vs >= 150 ppm matches.
+        criterion = self._criterion(
+            unit="ppm",
+            declared_band={"operator": ">=", "threshold": 150.0, "unit": "ppm"},
+        )
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        assert ns["criteria"]["compatible_count"] == 1
+        joined = " ".join(ns["bounded_interpretation"])
+        assert "within" in joined.lower()
+
+    def test_criterion_band_unit_mg_L_rejected_as_incompatible_basis(self):
+        # mg/L is a solution-concentration unit, not a mass/mass soil unit.
+        criterion = self._criterion(
+            unit="mg/kg",
+            declared_band={"operator": ">=", "threshold": 150.0, "unit": "mg/L"},
+        )
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        assert ns["criteria"]["compatible_count"] == 0
+
+    def test_criterion_band_unit_mg_L_criterion_unit_rejected(self):
+        out = self._assess(criterion=self._criterion(unit="mg/L"))
+        assert out["nutrition_assessment"]["criteria"]["compatible_count"] == 0
+
+    def test_criterion_missing_band_fails_closed(self):
+        criterion = self._criterion(declared_band=None)
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        # Absent band is a documented research-gap path, not a crash or an
+        # invented threshold.
+        assert evaluation["compatible"] is True  # criterion shape itself is valid
+
+    def test_criterion_malformed_band_threshold_fails_closed(self):
+        criterion = self._criterion(
+            declared_band={"operator": ">=", "threshold": "not-a-number", "unit": "mg/kg"},
+        )
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is False
+        assert any("threshold" in r for r in evaluation["reasons"])
+
+    def test_criterion_band_nonfinite_threshold_fails_closed(self):
+        criterion = self._criterion(
+            declared_band={"operator": ">=", "threshold": math.inf, "unit": "mg/kg"},
+        )
+        out = self._assess(criterion=criterion)
+        evaluation = out["nutrition_assessment"]["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is False
+
+    def test_criterion_bad_operator_fails_closed(self):
+        criterion = self._criterion(
+            declared_band={"operator": "<>", "threshold": 150.0, "unit": "mg/kg"},
+        )
+        out = self._assess(criterion=criterion)
+        evaluation = out["nutrition_assessment"]["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is False
+
+    def test_criterion_band_original_and_normalized_values_preserved(self):
+        criterion = self._criterion(
+            unit="g/kg",
+            declared_band={"operator": ">=", "threshold": 0.5, "unit": "g/kg"},
+        )
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is True
+        # The bounded interpretation statement carries both the declared
+        # threshold and its normalized mg/kg value.
+        joined = " ".join(ns["bounded_interpretation"])
+        assert "0.50 g/kg" in joined
+        assert "500.00 mg/kg" in joined
+
+    # ---- §7: criterion authority boundary ----
+
+    def test_in_call_production_approved_never_trusted_by_string_alone(self):
+        # A caller declaring approval_status="production_approved" must NOT
+        # become production-usable: the trusted production collection is EMPTY
+        # in this milestone.
+        criterion = self._criterion(approval_status="production_approved")
+        out = self._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["approval_status"] == "production_approved"
+        assert evaluation["use_allowed"] is False
+        assert evaluation["outcome"] == "not_production_usable"
+        assert ns["criteria"]["production_approved"] == []
+        assert ns["criteria"]["production_default_collection_empty"] is True
+
+    def test_test_only_criterion_compatible_never_production_usable(self):
+        out = self._assess()
+        evaluation = out["nutrition_assessment"]["criteria"]["evaluation"][0]
+        assert evaluation["approval_status"] == "test_only"
+        assert evaluation["use_allowed"] is False
+        assert evaluation["outcome"] == "test_only"
+
+    def test_environment_propagation_to_criterion_context(self):
+        # The criterion declares an environment; the service/workflow must
+        # propagate it for the match.
+        criterion = self._criterion(environment="open_field")
+        out = self._assess(criterion=criterion, environment="open_field")
+        assert out["nutrition_assessment"]["criteria"]["compatible_count"] == 1
+        out_other = self._assess(criterion=criterion, environment="greenhouse")
+        assert out_other["nutrition_assessment"]["criteria"]["compatible_count"] == 0
+
+    def test_missing_environment_in_context_fails_closed(self):
+        criterion = self._criterion(environment="open_field")
+        # No environment propagated; criterion-declared environment cannot match.
+        out = self._assess(criterion=criterion)
+        assert out["nutrition_assessment"]["criteria"]["compatible_count"] == 0
+
+    def test_missing_source_reference_fails_closed(self):
+        criterion = self._criterion(source_reference=None)
+        out = self._assess(criterion=criterion)
+        evaluation = out["nutrition_assessment"]["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is False
+        assert any("source_reference" in r for r in evaluation["reasons"])
