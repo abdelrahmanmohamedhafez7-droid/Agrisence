@@ -42,7 +42,28 @@ def _load_catboost(path: str):
     return model
 
 
+def _ensure_torch_first():
+    """Import torch/torchvision BEFORE TensorFlow when they are available.
+
+    Real, verified runtime hazard: TensorFlow registers its LLVM/XLA command-line
+    options at import time. If tensorflow is imported first and torch (via triton)
+    is imported later in the same process, the process aborts with
+    "Option 'bitcode-mdindex-threshold' registered more than once!" / LLVM ERROR.
+    Importing torch first is the only deterministic, supported order.
+
+    torch is OPTIONAL: a climate-only deployment without torch still loads the GRU
+    through TensorFlow. Only when torch is importable do we pre-import it so the
+    disease path and the climate path can coexist in one backend process.
+    """
+    try:
+        import torch  # noqa: F401
+        import torchvision  # noqa: F401
+    except ImportError:
+        pass
+
+
 def _load_keras(path: str):
+    _ensure_torch_first()
     try:
         import tensorflow as tf
         return tf.keras.models.load_model(path)
