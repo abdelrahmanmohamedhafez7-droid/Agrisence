@@ -314,6 +314,20 @@ def validate_nutrient(
         # against a basis we have not proven.
         value = value_raw
 
+    # Post-conversion finite guard (P0): a finite caller value can overflow
+    # during unit conversion (e.g. 1e308 g/kg = 1e311 mg/kg -> Infinity).
+    # Non-finite normalized values must never reach eligibility or the API.
+    if not math.isfinite(value):
+        out["errors"].append("normalized value is not finite (unit conversion overflow); must not be reported as a measured value")
+        out["eligibility"] = "invalid"
+        out["value"] = None
+        out["provenance"] = {"value": None, "unit": out["unit"],
+                             "original_value": out["original_value"],
+                             "original_unit": out["original_unit"],
+                             "method": entry.get("method") if isinstance(entry.get("method"), str) else None,
+                             "semantics": "unknown", "independent": npk_mode in ("independent_sensor", "lab_tested")}
+        return out
+
     out["value"] = value
 
     # ---- Sensor range (hardware-register path only; defect D) ----
@@ -381,6 +395,35 @@ def validate_nutrient(
         return out
 
     # ---- Declared independent/lab mode (defects A, B, C, G, H) ----
+
+    # ppm measurement-basis gate (P1): a plain "ppm" value is NOT sufficient
+    # evidence of soil mass/mass concentration. For independent/lab eligibility
+    # the caller must explicitly declare measurement_basis: "mass_mass". A
+    # solution-based or unspecified ppm measurement is never eligible merely
+    # because its unit is "ppm". The original unit and basis are preserved.
+    if out["original_unit"] == "ppm":
+        basis = _norm_metadata(entry, "measurement_basis")
+        if basis != "mass_mass":
+            out["errors"].append(
+                "ppm measurement requires explicit measurement_basis 'mass_mass' (soil mass/mass concentration) for independent/laboratory eligibility; "
+                "a solution-based or unspecified ppm measurement is never eligible (declared basis: "
+                + (repr(basis) if basis is not None else "absent") + ")"
+            )
+            out["method"] = method
+            out["semantic_class"] = "unknown"
+            out["provenance"] = {"value": out["value"], "unit": out["unit"],
+                                 "original_value": out["original_value"],
+                                 "original_unit": out["original_unit"],
+                                 "method": method,
+                                 "semantics": "unknown", "independent": True,
+                                 "measurement_basis": basis}
+            out["eligibility"] = "declared_independent_with_incomplete_verification"
+            return out
+        out["measurement_basis"] = "mass_mass"
+
+    # All supported units are documented mass/mass soil-concentration units;
+    # record the documented basis (ppm gate preserved it above).
+    out["measurement_basis"] = out.get("measurement_basis") or "mass_mass"
 
     # Unit is required (defect A). A missing unit cannot be interpreted.
     if out["unit"] is None:
@@ -617,6 +660,7 @@ def validate_nutrient(
         "method": method,
         "semantics": semantic,
         "reported_as": reported_as,
+        "measurement_basis": out.get("measurement_basis"),
         "independent": True,
         "verification_status": verification,
         "timestamp": parsed.isoformat(),
@@ -670,6 +714,11 @@ def evaluate_criterion(
         "approval_status": None,
         "use_allowed": False,
         "outcome": "not_evaluated",
+        # Structured band-evaluation status: applicability (compatible) is NOT
+        # the same as a completed bounded interpretation.
+        "band_status": "not_evaluated",
+        "evaluation_status": "not_completed",
+        "within_band": None,
     }
     if not isinstance(criterion, dict):
         outcome["reasons"].append("criterion must be an object")
@@ -732,6 +781,16 @@ def evaluate_criterion(
             reasons.append(
                 f"criterion unit {c_unit!r} is not a supported mass/mass unit (supported: {', '.join(sorted(UNIT_TO_MG_KG))})"
             )
+        elif c_unit_norm == "ppm":
+            # ppm is dimensionally mg/kg, but a bare "ppm" unit is NOT
+            # sufficient evidence of soil mass/mass concentration. The
+            # criterion must declare the explicit measurement basis.
+            c_basis = _norm_metadata(criterion, "measurement_basis")
+            if c_basis != "mass_mass":
+                reasons.append(
+                    "ppm criterion requires explicit measurement_basis 'mass_mass' (soil mass/mass concentration); "
+                    "a solution-based or unspecified ppm measurement is never compatible"
+                )
     # The record is normalized to canonical mg/kg by validate_nutrient; any
     # supported mass/mass unit on the criterion is a compatible basis.
     record_unit = record.get("unit")
@@ -817,6 +876,16 @@ def evaluate_criterion(
 
     outcome["reasons"] = reasons
     outcome["compatible"] = not reasons
+
+    # Absent/malformed band: the criterion may be applicable but the numeric
+    # interpretation is NOT possible. Never reported as completed. Exactly
+    # "evaluated" from criterion_interpretation is the only completed state.
+    if band is None:
+        outcome["band_status"] = "no_band"
+        outcome["evaluation_status"] = "not_completed"
+    elif not isinstance(band, dict) or _number(band.get("threshold")) is None:
+        outcome["band_status"] = "malformed_band"
+        outcome["evaluation_status"] = "not_completed"
 
     # Authority boundary (§7): production use requires membership in the
     # trusted production collection. The trusted collection is EMPTY in this
@@ -1057,6 +1126,7 @@ def assess_nutrition(
                     "unit": validated["provenance"].get("unit"),
                     "original_value": validated["provenance"].get("original_value"),
                     "original_unit": validated["provenance"].get("original_unit"),
+                    "measurement_basis": validated["provenance"].get("measurement_basis"),
                     "method": validated["provenance"].get("method"),
                     "semantics": validated["provenance"].get("semantics"),
                     "quantity_basis": validated["provenance"].get("reported_as"),
@@ -1081,6 +1151,9 @@ def assess_nutrition(
                 "method": validated["method"],
                 "value": validated.get("value"),
                 "unit": validated.get("unit"),
+                "original_value": validated.get("original_value"),
+                "original_unit": validated.get("original_unit"),
+                "measurement_basis": validated.get("measurement_basis"),
                 "supporting_evidence": validated.get("supporting_evidence"),
             }
             if conflict is not None:
@@ -1145,7 +1218,7 @@ def assess_nutrition(
             matched = True
             if outcome["compatible"]:
                 compatible_count += 1
-                # A bounded band statement is asserted only for honestly usable
+                # A bounded band statement is asserted ONLY for honestly usable
                 # test-only criteria (or trusted production criteria, which are
                 # absent in this milestone). An in-call "production_approved"
                 # criterion that was not trusted is NOT interpreted as a
@@ -1156,16 +1229,23 @@ def assess_nutrition(
                 )
                 if honestly_usable:
                     band_result = criterion_interpretation(criterion, rec)
-                    statement = band_result.get("statement")
-                    interp = {
-                        "criterion_id": outcome.get("criterion_id"),
-                        "approval_status": outcome.get("approval_status"),
-                        "nutrient": rec.get("nutrient"),
-                        "value": rec.get("value"),
-                        "within_band": band_result.get("within"),
-                        "statement": statement,
-                    }
-                    bound_interpretation_statements.append(interp)
+                    band_status = band_result.get("status")
+                    outcome["band_status"] = band_status
+                    outcome["evaluation_status"] = "completed" if band_status == "evaluated" else "not_completed"
+                    outcome["within_band"] = band_result.get("within")
+                    # A numeric band interpretation is recorded ONLY when the
+                    # band was successfully evaluated. An absent, malformed or
+                    # non-finite band is NOT a completed bounded interpretation.
+                    if band_status == "evaluated":
+                        interp = {
+                            "criterion_id": outcome.get("criterion_id"),
+                            "approval_status": outcome.get("approval_status"),
+                            "nutrient": rec.get("nutrient"),
+                            "value": rec.get("value"),
+                            "within_band": band_result.get("within"),
+                            "statement": band_result.get("statement"),
+                        }
+                        bound_interpretation_statements.append(interp)
         if not matched:
             # No eligible record matches the nutrient declared by the criterion.
             outcome = evaluate_criterion(criterion, None, context_for_criteria)
@@ -1174,9 +1254,15 @@ def assess_nutrition(
     production_approved_count = sum(1 for e in criteria_evaluation
                                     if e.get("approval_status") == "production_approved"
                                     and e.get("compatible")
-                                    and e.get("outcome") == "production_compatible")
+                                    and e.get("outcome") == "production_compatible"
+                                    and e.get("evaluation_status") == "completed")
     test_only_compatible_count = sum(1 for e in criteria_evaluation
+                                     if e.get("approval_status") == "test_only"
+                                     and e.get("evaluation_status") == "completed")
+    test_only_applicable_count = sum(1 for e in criteria_evaluation
                                      if e.get("approval_status") == "test_only" and e.get("compatible"))
+    completed_count = sum(1 for e in criteria_evaluation
+                          if e.get("evaluation_status") == "completed")
 
     # ---- Honest eligibility accounting + status ----
     status_notes: list[str] = []
@@ -1187,6 +1273,8 @@ def assess_nutrition(
     if eligible:
         if test_only_compatible_count > 0 or production_approved_count > 0:
             status = "bounded_interpretation_available"
+            # test_only_compatible_count now counts COMPLETED bounded
+            # interpretations; applicability alone is not enough.
             research_gap_reason = ("A synthetic test-only criterion is evaluated for mechanism proof; "
                                    "production approval is NOT granted — no production-approved criterion collection "
                                    "is published." if test_only_compatible_count > 0 and production_approved_count == 0 else
@@ -1261,7 +1349,10 @@ def assess_nutrition(
         "incall_count": len(criteria_input),
         "evaluation": criteria_evaluation,
         "compatible_count": compatible_count,
+        "completed_count": completed_count,
+        "applicable_count": compatible_count,
         "test_only_compatible_count": test_only_compatible_count,
+        "test_only_applicable_count": test_only_applicable_count,
         "no_compatible_criterion": bool(criteria_input) and compatible_count == 0 and bool(eligible),
         "production_default_collection_empty": True,
     }
@@ -1304,4 +1395,9 @@ def _normalize_bare(value: float, unit: Any) -> dict | None:
         # Unknown unit: honest reporting without conversion — cannot compare.
         return {"value_mg_kg": None, "original_unit": unit_norm}
     factor = UNIT_TO_MG_KG.get(unit_norm, 1.0) if unit_norm else 1.0
-    return {"value_mg_kg": num * factor, "original_unit": unit_norm}
+    value_mg_kg = num * factor
+    if not math.isfinite(value_mg_kg):
+        # Same defect as validate_nutrient: conversion can overflow a finite
+        # caller value (e.g. 1e308 g/kg). Honest reporting without a number.
+        return {"value_mg_kg": None, "original_unit": unit_norm}
+    return {"value_mg_kg": value_mg_kg, "original_unit": unit_norm}

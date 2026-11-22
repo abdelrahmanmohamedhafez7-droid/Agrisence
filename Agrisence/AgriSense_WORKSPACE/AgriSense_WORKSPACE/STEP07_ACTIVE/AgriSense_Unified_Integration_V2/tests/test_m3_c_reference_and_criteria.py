@@ -336,6 +336,7 @@ class TestDefectReproductions:
         assert out["original_unit"] == "g/kg"
         out_ppm = validate_nutrient("nitrogen", {"value": 500.0, "unit": "ppm", "method": "nitrate_extraction",
                                                  "reported_as": "nitrate_n",
+                                                 "measurement_basis": "mass_mass",
                                                  "verification_status": "verified", "timestamp": now_iso(),
                                                  "sample_reference": "LAB-001"},
                                     npk_mode="lab_tested", now=NOW)
@@ -511,8 +512,9 @@ class TestCriterionMechanism:
 
     def test_same_canonical_unit_basis_compatible(self):
         # ppm and mg/kg are documented as the same canonical basis; a
-        # criterion declaring ppm against a record in mg/kg matches.
-        out = self._assess(criterion=self._criterion(unit="ppm"))
+        # criterion declaring ppm against a record in mg/kg matches — provided
+        # the explicit mass/mass measurement basis is declared.
+        out = self._assess(criterion=self._criterion(unit="ppm", measurement_basis="mass_mass"))
         ns = out["nutrition_assessment"]
         assert ns["criteria"]["compatible_count"] == 1
 
@@ -583,6 +585,7 @@ class TestCriterionMechanism:
         # ppm is exactly mg/kg (mass/mass): 200 mg/kg vs >= 150 ppm matches.
         criterion = self._criterion(
             unit="ppm",
+            measurement_basis="mass_mass",
             declared_band={"operator": ">=", "threshold": 150.0, "unit": "ppm"},
         )
         out = self._assess(criterion=criterion)
@@ -699,3 +702,222 @@ class TestCriterionMechanism:
         evaluation = out["nutrition_assessment"]["criteria"]["evaluation"][0]
         assert evaluation["compatible"] is False
         assert any("source_reference" in r for r in evaluation["reasons"])
+
+
+# ---------------------------------------------------------------------------
+# P0 — Non-finite values after normalization
+# ---------------------------------------------------------------------------
+class TestPostNormalizationNonFinite:
+    """§2 (P0): a finite caller value must never reach eligibility as a
+    non-finite normalized number. 1e308 g/kg → 1e311 mg/kg → Infinity."""
+
+    def test_finite_value_overflow_after_conversion_rejected_not_valid_eligible(self):
+        out = validate_nutrient("nitrogen", {"value": 1e308, "unit": "g/kg", "method": "nitrate_extraction",
+                                               "reported_as": "nitrate_n",
+                                               "verification_status": "verified", "timestamp": now_iso(),
+                                               "sample_reference": "LAB-001"},
+                                 npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] != "valid_eligible"
+        assert out["eligibility"] == "invalid"
+        assert out["value"] is None
+        assert out["original_value"] == 1e308          # original preserved
+        assert out["original_unit"] == "g/kg"
+        assert any("not finite" in e for e in out["errors"])
+        # provenance must carry no non-finite number either
+        assert out["provenance"].get("value") is None
+
+    def test_finite_value_overflow_after_conversion_never_reaches_assessment(self):
+        # Via assess_nutrition: the overflow entry must not become eligible
+        # and nothing non-finite may appear in the assessment dict.
+        rule1 = analyze_soil({"timestamp": now_iso(), "npk_mode": "lab_tested",
+                              "measurements": {"ph": 6.2, "ec": 1200, "soil_moisture": 40,
+                                               "soil_temperature": 23, "nitrogen": 1e308}})
+        out = assess_nutrition(rule1, structured_nutrients={"nitrogen": {
+            "value": 1e308, "unit": "g/kg", "method": "nitrate_extraction",
+            "reported_as": "nitrate_n", "verification_status": "verified",
+            "timestamp": now_iso(), "sample_reference": "LAB-001"}})
+        ns = out["nutrition_assessment"]
+        assert ns["eligible"] == []
+        ineligible = ns["ineligible"][0]
+        assert ineligible["eligibility"] == "invalid"
+        assert ineligible["value"] is None
+        # no non-finite numbers anywhere in the serialized bounded assessment
+        import json
+        text = json.dumps(ns, allow_nan=False)
+        assert text is not None
+        assert "Infinity" not in text and "NaN" not in text and "inf" not in text.lower()
+
+    def test_normalize_bare_overflow_guarded(self):
+        # Equivalent normalization operation in this module: no non-finite value
+        # may be returned from bare normalization either.
+        from rules.nutrition_assessment import _normalize_bare
+        assert _normalize_bare(1e308, "g/kg") == {"value_mg_kg": None, "original_unit": "g/kg"}
+        assert _normalize_bare(1e9, "g/kg") == {"value_mg_kg": 1e12, "original_unit": "g/kg"}
+        assert _normalize_bare(100.0, "ppm") == {"value_mg_kg": 100.0, "original_unit": "ppm"}
+
+    def test_normal_g_kg_value_not_rejected_by_overflow_guard(self):
+        out = validate_nutrient("nitrogen", {"value": 5.0, "unit": "g/kg", "method": "nitrate_extraction",
+                                               "reported_as": "nitrate_n",
+                                               "verification_status": "verified", "timestamp": now_iso(),
+                                               "sample_reference": "LAB-001"},
+                                 npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] == "valid_eligible"
+        assert out["value"] == 5000.0
+
+
+# ---------------------------------------------------------------------------
+# P1 — Explicit ppm measurement basis
+# ---------------------------------------------------------------------------
+class TestPpmMeasurementBasis:
+    """ppm is dimensionally mg/kg, but a plain "ppm" unit is NOT sufficient
+    evidence of soil mass/mass concentration. Independent/lab ppm eligibility
+    requires explicit declared measurement_basis: mass_mass."""
+
+    def _entry(self, **kw):
+        base = {"value": 120.0, "unit": "ppm", "method": "nitrate_extraction",
+                "reported_as": "nitrate_n", "verification_status": "verified",
+                "timestamp": now_iso(), "sample_reference": "LAB-001"}
+        base.update(kw)
+        return base
+
+    def test_ppm_absent_measurement_basis_not_eligible(self):
+        out = validate_nutrient("nitrogen", self._entry(), npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] != "valid_eligible"
+        assert out["eligibility"] == "declared_independent_with_incomplete_verification"
+        assert any("measurement_basis" in e for e in out["errors"])
+        assert out["original_unit"] == "ppm"          # original unit preserved
+        assert out["provenance"].get("measurement_basis") is None
+
+    def test_ppm_solution_basis_not_eligible(self):
+        out = validate_nutrient("nitrogen", self._entry(measurement_basis="solution"),
+                                npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] != "valid_eligible"
+        assert any("measurement_basis" in e for e in out["errors"])
+
+    def test_ppm_mass_mass_basis_eligible_and_preserved(self):
+        out = validate_nutrient("nitrogen", self._entry(measurement_basis="mass_mass"),
+                                npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] == "valid_eligible"
+        assert out["unit"] == "mg/kg"
+        assert out["original_unit"] == "ppm"
+        assert out["provenance"].get("measurement_basis") == "mass_mass"
+
+    def test_ppm_independent_sensor_basis_required_as_well(self):
+        out = validate_nutrient("nitrogen", self._entry(),
+                                npk_mode="independent_sensor", now=NOW)
+        assert out["eligibility"] != "valid_eligible"
+        out = validate_nutrient("nitrogen", self._entry(measurement_basis="mass_mass"),
+                                npk_mode="independent_sensor", now=NOW)
+        assert out["eligibility"] == "valid_eligible"
+
+    def test_mg_kg_unchanged_without_declaration(self):
+        out = validate_nutrient("nitrogen", {"value": 120.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                                              "reported_as": "nitrate_n", "verification_status": "verified",
+                                              "timestamp": now_iso(), "sample_reference": "LAB-001"},
+                                npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] == "valid_eligible"
+        assert out["provenance"].get("measurement_basis") == "mass_mass"
+
+    def test_g_kg_unchanged_without_declaration(self):
+        out = validate_nutrient("nitrogen", {"value": 5.0, "unit": "g/kg", "method": "nitrate_extraction",
+                                              "reported_as": "nitrate_n", "verification_status": "verified",
+                                              "timestamp": now_iso(), "sample_reference": "LAB-001"},
+                                npk_mode="lab_tested", now=NOW)
+        assert out["eligibility"] == "valid_eligible"
+
+    def test_ppm_criterion_requires_explicit_basis(self):
+        from rules.nutrition_assessment import evaluate_criterion
+        criterion = {"criterion_id": "ppm-criterion-v1", "approval_status": "test_only",
+                     "source_reference": "synthetic-criterion-source-v1",
+                     "nutrient": "nitrogen", "semantics": "plant_available",
+                     "unit": "ppm", "verification_required": True, "provenance_required": True,
+                     "declared_band": {"operator": ">=", "threshold": 150.0, "unit": "ppm"}}
+        record = {"nutrient": "nitrogen", "value": 200.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                  "semantics": "plant_available", "verification_status": "verified",
+                  "supporting_evidence": {"sample_reference": "LAB-001"}}
+        outcome = evaluate_criterion(criterion, record, {"environment": "open_field"})
+        assert outcome["compatible"] is False
+        assert any("measurement_basis" in r for r in outcome["reasons"])
+        criterion["measurement_basis"] = "mass_mass"
+        outcome = evaluate_criterion(criterion, record, {"environment": "open_field"})
+        assert outcome["compatible"] is True
+
+    def test_ppm_criterion_solution_basis_rejected(self):
+        from rules.nutrition_assessment import evaluate_criterion
+        criterion = {"criterion_id": "ppm-criterion-v2", "approval_status": "test_only",
+                     "source_reference": "synthetic-criterion-source-v1",
+                     "nutrient": "nitrogen", "semantics": "plant_available",
+                     "unit": "ppm", "measurement_basis": "solution",
+                     "verification_required": True, "provenance_required": True,
+                     "declared_band": {"operator": ">=", "threshold": 150.0, "unit": "ppm"}}
+        record = {"nutrient": "nitrogen", "value": 200.0, "unit": "mg/kg", "method": "nitrate_extraction",
+                  "semantics": "plant_available", "verification_status": "verified",
+                  "supporting_evidence": {"sample_reference": "LAB-001"}}
+        outcome = evaluate_criterion(criterion, record, {"environment": "open_field"})
+        assert outcome["compatible"] is False
+
+
+# ---------------------------------------------------------------------------
+# P1 — Criterion band evaluation status (applicability vs completed evaluation)
+# ---------------------------------------------------------------------------
+class TestCriterionBandStatus:
+    """Absent/malformed/non-finite bands must NOT be reported as completed
+    bounded interpretations."""
+
+    def _assess(self, **kwargs):
+        from tests.test_m3_c_reference_and_criteria import TestCriterionMechanism
+        # Reuse the full harness through the same class helper.
+        helper = TestCriterionMechanism()
+        return helper._assess(**kwargs)
+
+    def test_absent_band_not_counted_as_completed_interpretation(self):
+        from rules.nutrition_assessment import assess_nutrition
+        helper = TestCriterionMechanism()
+        criterion = helper._criterion(declared_band=None)
+        out = helper._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is True          # applicable, but not evaluated
+        assert evaluation["band_status"] == "no_band"
+        assert evaluation["evaluation_status"] == "not_completed"
+        assert ns["criteria"]["completed_count"] == 0
+        assert ns["criteria"]["test_only_compatible_count"] == 0
+        # Absence of band must never claim a bounded interpretation.
+        assert ns["status"] == "assessment_available_bounded"
+        assert ns["status"] != "bounded_interpretation_available"
+
+    def test_malformed_band_not_counted_as_completed_interpretation(self):
+        helper = TestCriterionMechanism()
+        criterion = helper._criterion(
+            declared_band={"operator": ">=", "threshold": "nope", "unit": "mg/kg"})
+        out = helper._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is False
+        assert evaluation["band_status"] == "malformed_band"
+        assert evaluation["evaluation_status"] == "not_completed"
+        assert ns["criteria"]["completed_count"] == 0
+
+    def test_non_finite_band_not_counted_as_completed_interpretation(self):
+        helper = TestCriterionMechanism()
+        criterion = helper._criterion(
+            declared_band={"operator": ">=", "threshold": float("inf"), "unit": "mg/kg"})
+        out = helper._assess(criterion=criterion)
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["compatible"] is False
+        assert evaluation["band_status"] == "malformed_band"
+        assert ns["criteria"]["completed_count"] == 0
+
+    def test_completed_band_is_counted(self):
+        from tests.test_m3_c_reference_and_criteria import TestCriterionMechanism
+        helper = TestCriterionMechanism()
+        out = helper._assess()
+        ns = out["nutrition_assessment"]
+        evaluation = ns["criteria"]["evaluation"][0]
+        assert evaluation["band_status"] == "evaluated"
+        assert evaluation["evaluation_status"] == "completed"
+        assert evaluation["within_band"] is True
+        assert ns["criteria"]["completed_count"] == 1
+        assert ns["criteria"]["test_only_compatible_count"] == 1
+        assert ns["status"] == "bounded_interpretation_available"

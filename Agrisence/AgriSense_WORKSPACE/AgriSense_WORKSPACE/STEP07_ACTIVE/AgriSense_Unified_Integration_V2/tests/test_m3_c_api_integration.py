@@ -305,3 +305,91 @@ class TestMissingClimateHistoryHTTP:
         data = r.json()
         assert data["environment_monitoring"]["status"] == "weather_context_only_not_scored"
         assert "greenhouse_climate_model" in data["skipped_components"]
+
+
+# ---------------------------------------------------------------------------
+# P0 — Non-finite post-normalization values never reach the public API
+# ---------------------------------------------------------------------------
+class TestNonFinitePostNormalizationHTTP:
+    """1e308 g/kg must not reach eligibility, the response body, or an
+    unhandled error; crop suitability decisions are unaffected."""
+
+    def _payload(self, nutrients):
+        soil = _structured_soil()
+        soil["measurements"] = dict(soil["measurements"], nitrogen=nutrients["nitrogen"]["value"])
+        soil["nutrients"] = nutrients
+        return {"environment": "open_field", "scenario": "plant_selected_crop",
+                "crop": "cucumber", "soil": soil, "growing_medium": "mineral_soil"}
+
+    def test_overflow_value_never_eligible_and_never_serialized(self):
+        payload = self._payload({"nitrogen": {"value": 1e308, "unit": "g/kg", "method": "nitrate_extraction",
+                                               "reported_as": "nitrate_n",
+                                               "verification_status": "verified", "timestamp": FRESH,
+                                               "sample_reference": "LAB-001", "sample_depth": "0-20cm"}})
+        r = _evaluate(payload)
+        # Never an unhandled API failure: response is 200 with honest evidence.
+        assert r.status_code == 200, r.text
+        # Never emit Infinity/NaN in the response body.
+        text = r.text
+        assert "Infinity" not in text and "NaN" not in text
+        data = r.json()
+        ns = data["nutrition_assessment"]
+        assert ns["eligible"] == []
+        ineligible = [i for i in ns["ineligible"] if i.get("nutrient") == "nitrogen"]
+        assert ineligible, "overflow entry must be reported honestly as ineligible"
+        assert ineligible[0]["eligibility"] == "invalid"
+        assert ineligible[0].get("value") is None
+        # Crop suitability decisions are unaffected: Rule 2 still reports ranking.
+        pre = data.get("pre_planting") or {}
+        rule2 = pre.get("results", {}).get("rule2")
+        assert rule2 is not None
+        assert any(c.get("crop_id") == "cucumber" for c in (rule2.get("ranked_crops") or []))
+        # The ordinary valid-structured journey is unchanged by this fix.
+
+    def test_ordinary_valid_structured_evaluation_unchanged(self):
+        soil = _structured_soil()
+        r = _evaluate({"environment": "open_field", "scenario": "plant_selected_crop",
+                       "crop": "cucumber", "soil": soil, "growing_medium": "mineral_soil"})
+        assert r.status_code == 200, r.text
+        data = r.json()
+        ns = data["nutrition_assessment"]
+        assert len(ns["eligible"]) == 1
+        assert ns["eligible"][0]["value"] == 240.0
+        assert ns["eligible"][0]["unit"] == "mg/kg"
+
+
+# ---------------------------------------------------------------------------
+# P1 — ppm measurement-basis evidence via the public API
+# ---------------------------------------------------------------------------
+class TestPpmMeasurementBasisHTTP:
+    def _payload(self, nutrients):
+        soil = _structured_soil()
+        soil["nutrients"] = nutrients
+        soil["measurements"] = dict(soil["measurements"], nitrogen=nutrients["nitrogen"]["value"])
+        return {"environment": "open_field", "scenario": "plant_selected_crop",
+                "crop": "cucumber", "soil": soil, "growing_medium": "mineral_soil"}
+
+    def test_ppm_without_basis_not_eligible_via_api(self):
+        payload = self._payload({"nitrogen": {"value": 120.0, "unit": "ppm", "method": "nitrate_extraction",
+                                               "reported_as": "nitrate_n",
+                                               "verification_status": "verified", "timestamp": FRESH,
+                                               "sample_reference": "LAB-001", "sample_depth": "0-20cm"}})
+        r = _evaluate(payload)
+        assert r.status_code == 200, r.text
+        ns = r.json()["nutrition_assessment"]
+        assert ns["eligible"] == []
+        ineligible = [i for i in ns["ineligible"] if i.get("nutrient") == "nitrogen"]
+        assert ineligible[0]["eligibility"] == "declared_independent_with_incomplete_verification"
+
+    def test_ppm_mass_mass_basis_eligible_via_api(self):
+        payload = self._payload({"nitrogen": {"value": 120.0, "unit": "ppm", "method": "nitrate_extraction",
+                                               "reported_as": "nitrate_n", "measurement_basis": "mass_mass",
+                                               "verification_status": "verified", "timestamp": FRESH,
+                                               "sample_reference": "LAB-001", "sample_depth": "0-20cm"}})
+        r = _evaluate(payload)
+        assert r.status_code == 200, r.text
+        ns = r.json()["nutrition_assessment"]
+        assert len(ns["eligible"]) == 1
+        assert ns["eligible"][0]["unit"] == "mg/kg"
+        assert ns["eligible"][0]["original_unit"] == "ppm"
+        assert ns["eligible"][0]["measurement_basis"] == "mass_mass"
