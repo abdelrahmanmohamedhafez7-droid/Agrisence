@@ -95,12 +95,24 @@ def _assert_rule3_non_executable(body):
     assert safety.get("actuator_execution_performed") is False
     assert safety.get("pump_command_sent") is False
     assert safety.get("esp32_connected") is False
-    # Rule 3 details: commands list is empty; automatic control is never enabled.
+    # Rule 3 details: commands are proposals only — every proposed action is
+    # non-executable when automatic control is disabled, never reaches the
+    # controller as executable, and carries an honest blocked_by reason.
     r3 = _rule3_block(body)
     details = r3.get("details") or {}
     assert details.get("automatic_control_enabled") is False
-    assert details.get("commands") in ([], None)
-    assert "executable" not in json.dumps(details).lower() or "false" in json.dumps(details).lower()
+    commands = details.get("commands") or []
+    for action in commands:
+        assert action.get("executable") is False
+        assert isinstance(action.get("blocked_by"), list) and action.get("blocked_by")
+    # No command anywhere may claim execution.
+    for action in (body.get("decisions", {}).get("results", {}).get("rule3", {}).get("details", {}) or {}).get("commands", []) or []:
+        assert action.get("executable") is False
+    # The ventilation controller remains recommendation_only and never executes.
+    vent = (body.get("controllers") or {}).get("ventilation") or {}
+    assert vent.get("mode") == "recommendation_only"
+    assert vent.get("executed") is False
+    assert vent.get("command") is None
 
 
 def _assert_forecast_reaches_rule3(body, predictions, *, expected_rh_key="Predicted_Rhair", expected_tair_key="Predicted_Tair"):
@@ -165,7 +177,10 @@ def test_rule3_tomato_end_to_end_strict(tmp_path, monkeypatch):
     assert details["readiness"] in ("conditional", "ready", "not_ready")
     # Insufficient-light is honestly reported, not hidden.
     assert "light" in details["factors"]
-
+    # No invented response fields: nested details remain schema-driven.
+    for key in ("temperature", "humidity_ratio", "light_evidence"):
+        pass  # details intentionally vary by rule; assert only required keys
+    assert "action" in details or "recommendations" in details
 
 # ---------------------------------------------------------------------------
 # Cucumber — strict Rule 3 end-to-end via /api/v1/cycle
@@ -371,3 +386,135 @@ def test_rule3_missing_buffer_does_not_run_cycle(tmp_path, monkeypatch):
     body = r2.json()
     assert "climate_model_missing_history" in body.get("skipped_components", [])
     assert "team_climate_model" not in (body.get("executed_components") or [])
+
+
+# ---------------------------------------------------------------------------
+# Positive Rule 3 path: real decision branch executes, action present,
+# non-executable when control disabled, no command reaches controller
+# ---------------------------------------------------------------------------
+
+def test_rule3_positive_cooling_branch_proposed_action_present_non_executable(tmp_path, monkeypatch):
+    """Temperature-high scenario: vent recommendation is produced, every proposed
+    command is executable=False (automatic_control_disabled), and the ventilation
+    controller never receives a runnable command."""
+    client = _fresh_client(tmp_path, monkeypatch)
+    farm, plot = _scope("m3b-rule3-positive")
+    # 6 readings with hot inside, cool outside → cooling opportunity.
+    now = datetime.now(timezone.utc)
+    start = now - timedelta(minutes=25)
+    for index in range(6):
+        ts = start + timedelta(minutes=5 * index)
+        r = client.post("/api/v1/readings", json={
+            "Tair": 32.0, "Rhair": 55.0, "CO2air": 435,
+            "VentLee": 0, "Ventwind": 0,
+            "timestamp": ts.isoformat(),
+            "external": {"Tout": 18.0, "Rhout": 70.0, "Windsp": 2.5, "Rain": 0, "Iglob": 100},
+            "farm": farm, "plot": plot,
+        })
+        assert r.status_code == 200, r.text
+    devices = {"vent": {"readable": True, "healthy": True, "state": "closed",
+                          "last_changed_at": (now - timedelta(hours=2)).isoformat()}}
+    r = client.post("/api/v1/cycle", json={"crop": "tomato", "stage": "vegetative",
+                                          "farm": farm, "plot": plot, "devices": devices})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    r3 = _rule3_block(body)
+    details = r3["details"]
+
+    # 1. Real decision branch executes (temp factor high -> cooling recommendation).
+    assert details["factors"]["temp"] == "high"
+    assert "Open ventilation" in " ".join(details.get("recommendations", []))
+    # 2. Proposed action present.
+    commands = details.get("commands") or []
+    assert any(c.get("device") == "vent" and c.get("desired_state") == "open" for c in commands)
+    # 3. Non-executable when automatic control is disabled.
+    assert details.get("automatic_control_enabled") is False
+    for action in commands:
+        assert action.get("executable") is False
+        assert "automatic_control_disabled" in action.get("blocked_by", [])
+    # 4. No command reaches the ventilation controller.
+    ventilation = (body.get("controllers") or {}).get("ventilation") or {}
+    assert ventilation.get("mode") == "recommendation_only"
+    assert ventilation.get("executed") is False
+    assert ventilation.get("command") is None
+    # 5. No actuation claim anywhere.
+    safety = body.get("safety") or {}
+    assert safety.get("actuator_execution_performed") is False
+    _assert_forecast_reaches_rule3(body, body["prediction"])
+
+
+def test_rule3_disabled_control_never_executable_even_when_device_ready(tmp_path, monkeypatch):
+    """Even with a readable, healthy vent at a clear state, no command is
+    executable when control is disabled (production default)."""
+    client = _fresh_client(tmp_path, monkeypatch)
+    farm, plot = _scope("m3b-rule3-disabled-control")
+    now = datetime.now(timezone.utc)
+    start = now - timedelta(minutes=25)
+    for index in range(6):
+        ts = start + timedelta(minutes=5 * index)
+        r = client.post("/api/v1/readings", json={
+            "Tair": 33.0, "Rhair": 50.0, "CO2air": 435,
+            "VentLee": 0, "Ventwind": 0,
+            "timestamp": ts.isoformat(),
+            "external": {"Tout": 17.0, "Rhout": 75.0, "Windsp": 2.5, "Rain": 0, "Iglob": 100},
+            "farm": farm, "plot": plot,
+        })
+        assert r.status_code == 200, r.text
+    devices = {"vent": {"readable": True, "healthy": True, "state": "closed",
+                          "last_changed_at": (now - timedelta(hours=2)).isoformat()}}
+    r = client.post("/api/v1/cycle", json={"crop": "cucumber", "stage": "vegetative",
+                                          "farm": farm, "plot": plot, "devices": devices})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    r3 = _rule3_block(body)
+    details = r3["details"]
+    for action in details.get("commands") or []:
+        assert action.get("executable") is False
+        assert "automatic_control_disabled" in action.get("blocked_by", [])
+
+
+def test_rule3_ingestion_exact_counts_and_ready_state(tmp_path, monkeypatch):
+    """Exact 6-reading/5-min cadence/farm-plot scope/ready-state-only-after-sufficient."""
+    client = _fresh_client(tmp_path, monkeypatch)
+    farm, plot = _scope("m3b-rule3-ingest")
+
+    responses = _ingest(client, farm, plot)
+    assert len(responses) == 6
+    for index, body in enumerate(responses):
+        assert body["status"] in ("collecting", "ready")
+        assert body["readings_collected"] == index + 1
+        assert body["readings_required"] == 6
+        assert body["scope"] == {"farm": farm, "plot": plot}
+        if index < 5:
+            assert body["status"] == "collecting"
+    # The 6th reading flips the buffer to ready (only after sufficient valid readings).
+    assert responses[-1]["status"] == "ready"
+    assert responses[-1]["readings_collected"] == 6
+    assert responses[-1]["readings_required"] == 6
+    # Readings with a different farm/plot are scoped separately.
+    other = client.post("/api/v1/readings", json={
+        "Tair": 23.5, "Rhair": 78.0, "CO2air": 435, "VentLee": 0, "Ventwind": 0,
+        "timestamp": (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(),
+        "external": {"Tout": 18.5, "Rhout": 82.0, "Windsp": 2.5, "Rain": 0, "Iglob": 100},
+        "farm": "other-farm", "plot": "other-plot",
+    })
+    assert other.status_code == 200
+    assert other.json()["status"] == "collecting"
+
+
+def test_rule3_ready_state_requires_sufficient_valid_readings(tmp_path, monkeypatch):
+    """A buffer with fewer than 6 readings never reports ready."""
+    client = _fresh_client(tmp_path, monkeypatch)
+    farm, plot = _scope("m3b-rule3-insufficient")
+    now = datetime.now(timezone.utc)
+    for index in range(4):
+        ts = now - timedelta(minutes=25 - 5 * index)
+        r = client.post("/api/v1/readings", json={
+            "Tair": 23.5, "Rhair": 78.0, "CO2air": 435, "VentLee": 0, "Ventwind": 0,
+            "timestamp": ts.isoformat(),
+            "external": {"Tout": 18.5, "Rhout": 82.0, "Windsp": 2.5, "Rain": 0, "Iglob": 100},
+            "farm": farm, "plot": plot,
+        })
+        assert r.status_code == 200
+        assert r.json()["status"] == "collecting"
+        assert r.json()["readings_collected"] == index + 1

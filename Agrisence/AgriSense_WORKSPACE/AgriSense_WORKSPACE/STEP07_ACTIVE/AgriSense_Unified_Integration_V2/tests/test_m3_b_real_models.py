@@ -304,11 +304,19 @@ def test_rule3_climate_cycle_real_models_via_api(monkeypatch):
     flat = json.dumps(body)
     assert "persistence_fallback" in flat
 
-    # Rule 3 commands remain advisory, non-executable.
-    rule3 = body.get("environment_monitoring") or {}
-    # Advisory commands are blocked from actuation
-    text = json.dumps(rule3)
-    assert "executable" not in text or "false" in text
+    # Rule 3 commands remain advisory, non-executable and never reach the
+    # ventilation controller.
+    decisions = body.get("decisions") or {}
+    rule3_details = (decisions.get("results", {}).get("rule3") or {}).get("details") or {}
+    for action in rule3_details.get("commands") or []:
+        assert action.get("executable") is False
+        assert isinstance(action.get("blocked_by"), list) and action.get("blocked_by")
+    safety = body.get("safety") or {}
+    assert safety.get("actuator_execution_performed") is False
+    ventilation = (body.get("controllers") or {}).get("ventilation") or {}
+    assert ventilation.get("mode") == "recommendation_only"
+    assert ventilation.get("executed") is False
+    assert ventilation.get("command") is None
 
 
 # ---------------------------------------------------------------------------

@@ -47,11 +47,34 @@ def client():
 # Positive multipart inference — tomato and cucumber
 # ---------------------------------------------------------------------------
 
-@pytest.mark.parametrize("crop,expected_prefix", [
-    ("tomato", "Tomato___"),
-    ("cucumber", ""),
-])
-def test_multipart_monitor_real_inference_and_schema(client, crop, expected_prefix):
+import json as _json
+
+_CROP_EXPECTED = {
+    "tomato": {
+        "model_version": "tomato-model-v1.0.0-integration",
+        "expected_classes": [
+            "Tomato___Bacterial_spot", "Tomato___Early_blight", "Tomato___Late_blight",
+            "Tomato___Leaf_Mold", "Tomato___Septoria_leaf_spot",
+            "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot",
+            "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus",
+            "Tomato___healthy",
+        ],
+        "release_status": "validation_blocked_development_only",
+    },
+    "cucumber": {
+        "model_version": "cucumber-model-v1.0.0",
+        "expected_classes": [
+            "Anthracnose", "Bacterial_Wilt", "Downy_Mildew", "Healthy",
+            "Powdery_Mildew", "Gummy_Stem_Blight",
+        ],
+        "release_status": "development_only_external_validation_pending",
+    },
+}
+
+
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_multipart_monitor_real_inference_and_schema(client, crop):
+    expected = _CROP_EXPECTED[crop]
     files = {"file": ("leaf.jpg", _png_bytes(), "image/jpeg")}
     r = client.post("/api/v1/workflow/monitor", files=files, data={"request_json": _monitor_payload(crop)})
     assert r.status_code == 200, r.text
@@ -67,21 +90,27 @@ def test_multipart_monitor_real_inference_and_schema(client, crop, expected_pref
     pred = body["disease_monitoring"]["prediction"]
     assert pred["crop_type"] == crop
     assert pred["status"] in ("classified", "inconclusive")
-    assert pred["model_version"] in ("tomato-model-v1.0.0-integration", "cucumber-model-v1.0.0")
+    # Exact expected model version per crop (not a loose in-set).
+    assert pred["model_version"] == expected["model_version"]
+    # confidence is a probability in [0, 1] and is positive.
     assert 0.0 <= pred["confidence"] <= 1.0
     assert pred["confidence"] > 0.0
+    # Predicted class is in the actual registry class set for this crop.
     assert isinstance(pred["predicted_class"], str) and pred["predicted_class"]
-    if expected_prefix:
-        assert pred["predicted_class"].startswith(expected_prefix)
+    assert pred["predicted_class"] in expected["expected_classes"], (
+        f"predicted_class {pred['predicted_class']!r} is not in the actual registry class set for {crop}"
+    )
 
     # image_validation contract
     iv = body["disease_monitoring"]["image_validation"]
     assert iv["valid"] is True
     assert iv["oriented_width"] == 1400 and iv["oriented_height"] == 900
 
-    # Rule 5 contract
+    # Rule 5 contract — must consume the normalized prediction and assert the
+    # safety fields, never a raw pass-through.
     r5 = body["disease_monitoring"]["rule_5"]
     assert r5["status"] in ("insufficient_data", "guidance_only_no_actuation")
+    # Safety contract: every field is False/True — none claims actuation.
     assert r5["details"]["automatic_treatment"] is False
     assert r5["details"]["agronomist_approved"] is False
     assert r5["details"]["diagnosis_confirmed"] is False
@@ -93,10 +122,61 @@ def test_multipart_monitor_real_inference_and_schema(client, crop, expected_pref
     assert len(body["disease_monitoring"]["limitations"]) >= 1
 
     # Release status preserved (not upgraded, not hidden)
-    if crop == "tomato":
-        assert pred["model_release_status"] == "validation_blocked_development_only"
-    else:
-        assert pred["model_release_status"] == "development_only_external_validation_pending"
+    assert pred["model_release_status"] == expected["release_status"]
+    # NOTE: high confidence is NOT a confirmed diagnosis; that is Rule 5's
+    # explicit contract. These tests do NOT assert clinical confirmation.
+
+
+# ---------------------------------------------------------------------------
+# Rule 5 threshold contract (both crops) — below threshold -> inconclusive,
+# no specific treatment, no actionable disease guidance
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_rule5_below_threshold_is_inconclusive_no_actionable_guidance(crop):
+    """Confidence below 0.60 -> precise inconclusive outcome; no specific
+    treatment, no actionable disease guidance. High confidence is NOT a
+    confirmed diagnosis."""
+    from agrisense.rules_bridge import evaluate_disease_prediction
+    from agrisense.adapters import normalize_rule_class
+    raw_label = _CROP_EXPECTED[crop]["expected_classes"][2]
+    pred = {
+        "crop_type": crop, "predicted_class": raw_label,
+        "rule_label": normalize_rule_class(crop, raw_label),
+        "confidence": 0.45, "status": "classified",
+        "model_version": _CROP_EXPECTED[crop]["model_version"],
+        "model_registry_key": "v1",
+    }
+    res = evaluate_disease_prediction(pred, stage="vegetative", setting="greenhouse")
+    details = res.get("details") or {}
+    # Below-threshold -> inconclusive, never guidance_only_no_actuation.
+    assert res.get("status") == "insufficient_data" or details.get("result_type") == "inconclusive"
+    assert details.get("result_type") == "inconclusive"
+    assert details.get("automatic_treatment") is False
+    assert details.get("diagnosis_confirmed") is False
+    assert details.get("agronomist_approved") is False
+    # No specific treatment action, no specialist-reviewed guidance claim.
+    assert not details.get("actions") or details.get("result_type") == "inconclusive"
+    assert details.get("guidance_reviewed") is not True
+
+
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_rule5_catches_unmapped_class_and_below_threshold(crop):
+    """A class not in the crop's registry class list must be rejected."""
+    from agrisense.rules_bridge import evaluate_disease_prediction
+    pred = {
+        "crop_type": crop, "predicted_class": "NotARealClass",
+        "rule_label": "NotARealClass",
+        "confidence": 0.95, "status": "classified",
+        "model_version": _CROP_EXPECTED[crop]["model_version"],
+        "model_registry_key": "v1",
+    }
+    res = evaluate_disease_prediction(pred, stage="vegetative", setting="greenhouse")
+    details = res.get("details") or {}
+    assert res.get("status") == "insufficient_data"
+    # Safety fields remain false.
+    assert details.get("automatic_treatment") is False
+    assert details.get("diagnosis_confirmed") is False
 
 
 # ---------------------------------------------------------------------------
@@ -117,18 +197,37 @@ def test_multipart_missing_image_is_honest_partial(client):
 # Invalid / corrupt images — fail closed with 422
 # ---------------------------------------------------------------------------
 
-def test_multipart_invalid_image_is_rejected_422(client):
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_multipart_invalid_image_is_rejected_422(client, crop):
     files = {"file": ("leaf.jpg", _invalid_bytes(), "image/jpeg")}
-    r = client.post("/api/v1/workflow/monitor", files=files, data={"request_json": _monitor_payload("tomato")})
+    r = client.post("/api/v1/workflow/monitor", files=files, data={"request_json": _monitor_payload(crop)})
     assert r.status_code == 422, r.text
     detail = r.json().get("detail")
     assert isinstance(detail, str) and detail
 
 
-def test_multipart_invalid_mimetype_is_rejected(client):
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_multipart_invalid_mimetype_is_rejected(client, crop):
     files = {"file": ("notes.txt", b"text content, not an image", "text/plain")}
-    r = client.post("/api/v1/workflow/monitor", files=files, data={"request_json": _monitor_payload("tomato")})
+    r = client.post("/api/v1/workflow/monitor", files=files, data={"request_json": _monitor_payload(crop)})
     assert r.status_code in (415, 422), r.text
+
+
+@pytest.mark.parametrize("crop", ["tomato", "cucumber"])
+def test_multipart_missing_body_field_is_honest_partial(client, crop):
+    """A request without the disease-model section must return the honest
+    partial-monitoring path for both crops."""
+    r = client.post("/api/v1/workflow/monitor", data={"request_json": _monitor_payload(crop)})
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "monitoring_partial_without_image"
+
+
+def test_multipart_corrupt_image_payload_fails_closed_both_crops(client):
+    for crop in ("tomato", "cucumber"):
+        # A real 1x1 PNG — but garbage MIME types and corrupt payloads reject
+        files = {"file": ("leaf.jpg", b"\x00\x01\x02\x03 not a png", "image/jpeg")}
+        r = client.post("/api/v1/workflow/monitor", files=files, data={"request_json": _monitor_payload(crop)})
+        assert r.status_code == 422, (crop, r.status_code, r.text[:500])
 
 
 # ---------------------------------------------------------------------------

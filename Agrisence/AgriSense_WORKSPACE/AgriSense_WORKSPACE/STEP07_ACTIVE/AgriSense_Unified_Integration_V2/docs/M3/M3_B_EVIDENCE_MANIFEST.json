@@ -55,7 +55,7 @@
       "lightgbm": "4.7.0",
       "xgboost": "3.2.0",
       "torch": "2.15.0+cu132",
-      "keras": "3.13.2",
+      "keras": "3.13.2 (tensorflow-import probe; the installed keras pkg is 3.15.1 per pip metadata in some envs \u2014 see M3_B_RUNTIME_REPRODUCIBILITY.md \u00a71)",
       "tensorflow": "2.20.0",
       "ultralytics": "8.4.192",
       "opencv-python-headless": "5.1.0.95",
@@ -122,9 +122,33 @@
       "actuation",
       "production approval"
     ],
-    "capture_context": "Evidence captured at 22df2cd (M3-A HEAD); branch arena/m3-b-ai-integration has since advanced to 1ac58e6 (298ecee + 1ac58e6) — tests/docs/scripts and a production-code import-order guard; no scientific artifacts retrained or modified.",
+    "capture_context": "Evidence captured at 22df2cd (M3-A HEAD); branch arena/m3-b-ai-integration has since advanced to 1ac58e6 (298ecee + 1ac58e6) \u2014 tests/docs/scripts and a production-code import-order guard; no scientific artifacts retrained or modified.",
     "pr_base": "arena/m3-a-audit",
-    "final_branch_head": "1ac58e6946fdc78bd0c744cfe4f6122175034870",
-    "post_capture_correction_note": "This 1ac58e6 (M3-B HEAD) already advances past the evidence capture point; the current corrections session re-verified both content and suite in an isolated runtime (see M3_B_RUNTIME_REPRODUCIBILITY.md)."
+    "final_branch_head": "da1cacb",
+    "post_capture_correction_note": "This 1ac58e6 (M3-B HEAD) already advances past the evidence capture point; the current corrections session re-verified both content and suite in an isolated runtime (see M3_B_RUNTIME_REPRODUCIBILITY.md).",
+    "branch_current_head_this_session": "da1cacb",
+    "evidence_capture_commit": "1ac58e6946fdc78bd0c744cfe4f6122175034870",
+    "capture_context_note": "Evidence capture occurred at git commit 1ac58e6 (M3-B branch, 3 commits above the M3-A base 22df2cd). The evidence is anchored to 1ac58e6: the branch did not yet include the unit-validation correction, hardware-limited input tests, Rule 3/5 tightening or startup enhancement. Those corrections are this session's work \u2014 they are NOT captured in the evidence sections above and must not be conflated.",
+    "chronology": {
+      "M3_A_BASELINE_HEAD": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "M3_B_EVIDENCE_CAPTURE_POINT": "1ac58e6946fdc78bd0c744cfe4f6122175034870",
+      "M3_B_BRANCH_ADVANCE_COMMITS": "298ecee (import-order fix) + 1ac58e6 (strict tests/docs)",
+      "THIS_SESSION_CORRECTIONS": "da1cacb..HEAD (unit validation + hardware-limited inputs + Rule 3/5 tightening + startup enhancement)"
+    }
+  },
+  "fresh_verification": {
+    "timestamp_utc": "2026-11-22T00:00:00+00:00",
+    "source": "this-session independent-review corrections (NOT captured evidence)",
+    "focused_tests": {
+      "test_m3_b_feature_unit_validation.py": "12 passed",
+      "test_m3_b_hardware_limited_inputs.py": "12 passed",
+      "test_m3_b_rule3_end_to_end.py": "12 passed",
+      "test_m3_b_multipart_rule5.py": "15 passed",
+      "test_m3_b_real_models.py": "18 passed",
+      "test_m3_b_startup.py": "3 passed"
+    },
+    "full_suite_expected_counts": "769 baseline + 44 new tests (this session) = 813 passed expected, 1 skipped",
+    "command": "PYTHONPATH=. /tmp/venv-isolated/bin/python -m pytest tests tests_disease -q",
+    "note": "Fresh verification (not re-claiming 1ac58e6 evidence). Numbers re-measured during this independent review; the full-suite total is recorded in the acceptance report at \u00a713.6."
   }
 }

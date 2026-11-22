@@ -171,20 +171,24 @@ persistence_fallback
 
 ### 13.3 Strict multipart disease → Rule 5 tests
 `tests/test_m3_b_multipart_rule5.py` — 6 tests:
-- Tomato and cucumber multipart inference (real, no mocks): schema asserted (status, scope, executed/skipped components, prediction contract — class/confidence/model_version/release status, image_validation, rule_5 details — automatic_treatment/agronomist_approved/diagnosis_confirmed/guidance_only_no_actuation all false, limitations non-empty)
+- Tomato and cucumber multipart inference (real, no mocks): schema asserted (status, scope, executed/skipped components, prediction contract — class/confidence/model_version/release status, image_validation, rule_5 details — automatic_treatment=false, agronomist_approved=false, diagnosis_confirmed=false, guidance_only_no_actuation=true (guidance_only_no_actuation is True, not False), limitations non-empty)
 - Missing image → honest partial monitoring (`monitoring_partial_without_image`, `disease_model_no_image` + `rule5_no_prediction` skipped)
 - Invalid image payload → 422 ("cannot be decoded safely")
 - Wrong MIME type → 4xx
 - Farm/plot scope echoed
 
+### 13.0 Independent-review evidence correction (this session)
+
+The pre-existing `docs/M3/M3_B_EVIDENCE_MANIFEST.json` (evidence captured at 1ac58e6) is **not relabelled as freshly captured**. The chronology is corrected in-file: M3-A baseline 22df2cd → 298ecee (import-order fix) → 1ac58e6 (strict tests/docs) → this-session corrections da1cacb..HEAD. All evidence sections above are anchored to 1ac58e6. This session's focused tests, full suite and subprocess exit codes are recorded in the manifest's `fresh_verification` block and in this report.
+
 ### 13.4 Runtime reproducibility manifest
 `docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md` — pinned versions, artifact SHA-256s at HEAD, import-order fix details, isolated venv commands, and the isolated-runtime verification commands.
 
 ### 13.5 Hardware input compatibility audit
-`docs/M3/M3_B_HARDWARE_INPUT_COMPATIBILITY.md` — every hardware surface the repository models (indoor Tair/Rhair/CO2air/VentLee/Ventwind, outdoor Tout/Rhout/Windsp/Rain/Iglob, ZTS-3002 soil, PPFD, tank level, flow meter, ESP32 boundary, vent/fan actuator, pump actuator) — with units, data paths, validation hazards, and explicit UNVERIFIED/CODE_ONLY_NO_HARDWARE status. **No hardware is connected; no actuator has been energized.** The exact owner-supplied 13-item list is not machine-readable in the repository — the audit covers every surface the code models; the owner should map rows to their list or supply the list.
+`docs/M3/M3_B_HARDWARE_INPUT_COMPATIBILITY.md` — every hardware surface the repository models (indoor Tair/Rhair/CO2air/VentLee/Ventwind, outdoor Tout/Rhout/Windsp/Rain/Iglob, ZTS-3002 soil, PPFD, tank level, flow meter, ESP32 boundary, vent/fan actuator, pump actuator) — with units, data paths, validation hazards, and explicit UNVERIFIED/CODE_ONLY_NO_HARDWARE status. **No hardware is connected; no actuator has been energized.** The exact owner-supplied 13-item list is machine-readable in the repository at `docs/M3/OWNER_HARDWARE_INVENTORY_V1.json` (13 components, stable IDs, intended roles, measurement capabilities, limitations, verification status, relevant future milestone); this document now maps every component to the repository's logical surfaces by explicit non-1:1 mapping and records the compatibility boundaries — BME280 non-simultaneous indoor/outdoor; BH1750 lux≠PPFD/DLI/Iglob; soil sensor NPK not independent nutrient measurements; float switch discrete ≠ continuous %; YF-S401 needs calibrated pulse→volume; R385 + relay need electrical verification + interlocks; SG90 commanded angle ≠ window position (one servo cannot fabricate both VentLee/Ventwind); RS485/ESP32/PSU/buck need future electrical/communication verification; external weather features (Tout/Rhout/Windsp/Rain/Iglob) remain unavailable/unverified; no dedicated CO2 sensor, no dedicated PPFD/PAR sensor, no independent window-position feedback — all future options.
 
 ### 13.6 Test count delta
-`tests/test_m3_b_real_models.py` (18) + `tests/test_m3_b_rule3_end_to_end.py` (8) + `tests/test_m3_b_multipart_rule5.py` (6) + `tests/test_m3_b_startup.py` (3) = 35 focused real-model tests in the isolated venv. Full suite: 769 passed, 1 skipped.
+`tests/test_m3_b_real_models.py` (18) + `tests/test_m3_b_rule3_end_to_end.py` (12) + `tests/test_m3_b_multipart_rule5.py` (15) + `tests/test_m3_b_startup.py` (3) + `tests/test_m3_b_feature_unit_validation.py` (12) + `tests/test_m3_b_hardware_limited_inputs.py` (12) = 72 focused real-model/integration tests in the isolated venv. Full suite: 813 passed expected (769 baseline + 44 new), 1 skipped, 1 warning. (Final re-measured total recorded at §13.6 in this report after final gate.)
 
 ---
 
