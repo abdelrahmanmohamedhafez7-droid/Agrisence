@@ -17,7 +17,7 @@ import hmac as _hmac
 from fastapi import FastAPI, HTTPException, Body, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from config.settings import (
     SELECTED_FEATURES, REQUIRED_READINGS, BASE_DIR,
@@ -213,20 +213,32 @@ class ConfirmedIrrigationIn(BaseModel):
 
 
 class CreatePumpOperationIn(BaseModel):
-    """Inbound create payload for a software-only simulated pump operation."""
+    """Inbound create payload for a software-only simulated pump operation.
+
+    Carries the decision inputs only: the server re-evaluates the common
+    Rule 4 decision (atomic recomputation) and derives every authority
+    parameter — dose, limits, runtime, flow, tolerance — from that validated
+    decision. Caller-supplied dose, limits, runtime, flow or tolerance are
+    not accepted (extra fields are forbidden). Requires the software-only
+    simulation double opt-in (both literal booleans must be true).
+    """
     event_id: str
     farm: str | None = None
     plot: str | None = None
     crop: str
+    stage: str
+    environment: str
     medium: str
     moisture_method: str
-    environment: str
-    proposed_dose_ml: float = Field(gt=0)
-    estimated_run_s: float | None = Field(default=None, ge=0)
-    nominal_flow_ml_per_min: float = Field(gt=0)
-    max_daily_ml: float = Field(gt=0)
-    max_cycle_ml: float = Field(gt=0)
-    max_run_s: float = Field(gt=0)
+    simulation: bool
+    simulation_confirmed: bool
+    moisture: dict[str, Any]
+    dose: dict[str, Any]
+    water_source: dict[str, Any] | None = None
+    water_level: dict[str, Any] | None = None
+    low_tank_pct: float | None = None
+    actual_flow_ml: float | None = None
+    require_flow_feedback: bool | None = None
     payload: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("farm", "plot")
@@ -245,21 +257,66 @@ class CreatePumpOperationIn(BaseModel):
             raise ValueError("environment must be 'open_field' or 'greenhouse'")
         return value
 
-    @field_validator("event_id", "crop", "medium", "moisture_method")
+    @field_validator("event_id", "crop", "stage", "medium", "moisture_method")
     @classmethod
     def _validate_required_string(cls, value):
         if not isinstance(value, str) or not value.strip():
             raise ValueError("value must be a non-empty string")
         return value.strip()
 
-    model_config = ConfigDict(extra="forbid")
+    @field_validator("simulation", "simulation_confirmed")
+    @classmethod
+    def _validate_simulation_opt_in(cls, value):
+        # Literal booleans only — strict mode already rejects strings/ints;
+        # require the explicit opt-in pair (no truthy coercion).
+        if value is not True:
+            raise ValueError("simulation and simulation_confirmed must both be literal true")
+        return value
+
+    @field_validator("moisture", "dose")
+    @classmethod
+    def _validate_decision_input_object(cls, value):
+        if not isinstance(value, dict) or not value:
+            raise ValueError("moisture and dose must be non-empty objects")
+        return value
+
+    @field_validator("water_source", "water_level")
+    @classmethod
+    def _validate_source_object(cls, value):
+        if value is not None and (not isinstance(value, dict) or not value):
+            raise ValueError("water_source and water_level must be objects when provided")
+        return value
+
+    @field_validator("low_tank_pct")
+    @classmethod
+    def _validate_low_tank_pct(cls, value):
+        if value is not None and (isinstance(value, bool) or not 0 <= value < 100):
+            raise ValueError("low_tank_pct must be between 0 and 100")
+        return value
+
+    @model_validator(mode="after")
+    def _validate_exactly_one_source(self):
+        if self.water_source is not None and self.water_level is not None:
+            raise ValueError("supply exactly one of water_source or water_level")
+        if self.water_source is None and self.water_level is None:
+            raise ValueError("one of water_source or water_level is required")
+        return self
+
+    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 class TransitionPumpOperationIn(BaseModel):
-    """Inbound transition payload for a software-only simulated pump operation."""
+    """Inbound transition payload for a software-only simulated pump operation.
+
+    Every mutation re-verifies the persisted authorized software-only
+    simulation context (double opt-in literals + resource match). Strict types:
+    no bools as versions, no numeric-string coercion, no silent inf/nan.
+    """
     event_id: str
     event_type: str
     expected_version: int
+    simulation: bool
+    simulation_confirmed: bool
     evidence: dict[str, Any] | None = None
     farm: str | None = None
     plot: str | None = None
@@ -269,6 +326,13 @@ class TransitionPumpOperationIn(BaseModel):
     def _validate_event_type(cls, value):
         if value not in ("acknowledge", "start", "stop", "confirm", "fail", "cancel"):
             raise ValueError("event_type must be one of acknowledge|start|stop|confirm|fail|cancel")
+        return value
+
+    @field_validator("simulation", "simulation_confirmed")
+    @classmethod
+    def _validate_simulation_opt_in(cls, value):
+        if value is not True:
+            raise ValueError("simulation and simulation_confirmed must both be literal true")
         return value
 
     @field_validator("event_id")
@@ -281,8 +345,8 @@ class TransitionPumpOperationIn(BaseModel):
     @field_validator("expected_version")
     @classmethod
     def _validate_expected_version(cls, value):
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError("expected_version must be a non-negative integer")
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError("expected_version must be a positive integer")
         return value
 
     @field_validator("farm", "plot")
@@ -294,7 +358,7 @@ class TransitionPumpOperationIn(BaseModel):
             raise ValueError("farm and plot must be non-empty strings when provided")
         return value.strip()
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 sensors = SensorsManager()
@@ -776,25 +840,36 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
 def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Request):
     """Create a persistent, software-only simulated pump operation.
 
-    A reservation-only simulation lifecycle, never a command to a physical
-    pump. Transactional, idempotent by event_id, isolated per
-    (farm, plot, crop, medium, method, environment) scope.
+    Atomic server-side recomputation of the common Rule 4 decision from the
+    supplied decision inputs. The created operation binds the server-derived
+    recommendation (dose, limits, runtime, flow, tolerance), never caller-
+    proposed values. Transactional, idempotent by event_id, isolated per
+    (farm, plot) scope. Requires the software-only simulation double opt-in.
     """
+    irrigation = {
+        "medium": item.medium,
+        "moisture_method": item.moisture_method,
+        "moisture": item.moisture,
+        "dose": item.dose,
+        "low_tank_pct": item.low_tank_pct if item.low_tank_pct is not None else 5.0,
+        "actual_flow_ml": item.actual_flow_ml,
+        "require_flow_feedback": bool(item.require_flow_feedback),
+    }
+    if item.water_source is not None:
+        irrigation["water_source"] = item.water_source
+    if item.water_level is not None:
+        irrigation["water_level"] = item.water_level
     try:
         op = pump_sim.create_operation(
             event_id=item.event_id,
             farm=item.farm,
             plot=item.plot,
             crop=item.crop,
-            medium=item.medium,
-            method=item.moisture_method,
+            stage=item.stage,
             environment=item.environment,
-            proposed_dose_ml=item.proposed_dose_ml,
-            estimated_run_s=item.estimated_run_s,
-            nominal_flow_ml_per_min=item.nominal_flow_ml_per_min,
-            max_daily_ml=item.max_daily_ml,
-            max_cycle_ml=item.max_cycle_ml,
-            max_run_s=item.max_run_s,
+            irrigation=irrigation,
+            simulation=item.simulation,
+            simulation_confirmed=item.simulation_confirmed,
             now=datetime.now(timezone.utc),
             payload=item.payload,
         )
@@ -808,7 +883,7 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
     except PumpSimulationError as exc:
         msg = str(exc)
         status = 409 if ("already recorded" in msg or "active simulated operation" in msg
-                         or "has already" in msg.lower()) else 422
+                         or "already exists" in msg.lower()) else 422
         raise HTTPException(status_code=status, detail=msg) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -820,7 +895,9 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
 
     Strict state-machine transitions: acknowledge -> start -> stop -> confirm,
     plus explicit fail/cancel paths. Idempotent by event_id; the caller must
-    supply the expected_version to prevent replay/concurrency abuse.
+    supply the expected_version to prevent replay/concurrency abuse. Every
+    mutation re-verifies the persisted authorized software-only simulation
+    context (double opt-in literals + resource/crop/medium/method/environment match).
     """
     try:
         op = pump_sim.transition(
@@ -828,6 +905,8 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
             event_type=item.event_type,
             event_id=item.event_id,
             expected_version=item.expected_version,
+            simulation=item.simulation,
+            simulation_confirmed=item.simulation_confirmed,
             now=datetime.now(timezone.utc),
             evidence=item.evidence,
             farm=item.farm,
@@ -843,7 +922,8 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
     except PumpSimulationError as exc:
         msg = str(exc)
         status = 409 if ("terminal" in msg.lower() or "does not match" in msg.lower()
-                          or "already recorded for a different operation" in msg.lower()) else 422
+                          or "already recorded for a different operation" in msg.lower()
+                          or "already used" in msg.lower()) else 422
         raise HTTPException(status_code=status, detail=msg) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -868,11 +948,31 @@ def list_pump_simulation_operations(resource_key_query: str | None = None, statu
 
 
 @app.get("/api/v1/pump-simulation/accounting", tags=["Pump Simulation"])
-def get_pump_simulation_accounting(crop: str, medium: str, moisture_method: str,
-                                   environment: str, farm: str | None = None,
-                                   plot: str | None = None):
-    key = resource_key(farm, plot, crop, medium, moisture_method, environment)
-    return {"accounting": pump_sim.accounting_for_resource(key, now=datetime.now(timezone.utc)),
+def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = None,
+                                    resource_key_query: str | None = None):
+    """Accounting for one canonical (farm, plot) simulation resource.
+
+    Resource identity is the canonical farm/plot scope only (single-resource
+    per plot). Crop/medium/method/environment deliberately do NOT participate
+    in resource identity — they are descriptive metadata, not a reset boundary.
+    """
+    if resource_key_query is not None:
+        # Optional explicit key: it must match the scope (or remain absent when
+        # the caller supplies nothing); silently mapping a scope to a different
+        # key is rejected.
+        if farm is None and plot is None:
+            key = resource_key_query
+        else:
+            key = resource_key(farm, plot)
+            if key != resource_key_query:
+                raise HTTPException(status_code=422, detail="resource_key does not match the supplied farm/plot scope")
+    else:
+        key = resource_key(farm, plot)
+    try:
+        accounting = pump_sim.accounting_for_resource(key, now=datetime.now(timezone.utc))
+    except PumpSimulationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"accounting": accounting,
             "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
 
 

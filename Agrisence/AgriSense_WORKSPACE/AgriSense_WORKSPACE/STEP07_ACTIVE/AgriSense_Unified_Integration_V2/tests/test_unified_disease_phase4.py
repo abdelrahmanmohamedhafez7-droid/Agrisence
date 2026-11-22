@@ -107,7 +107,7 @@ def test_both_crops_both_environments_use_rule5_and_respect_isolation(
     assert data["safety"]["automatic_treatment"] is False
     if environment == "open_field":
         assert "rule3_greenhouse" in data["skipped_components"]
-        assert "rule4_irrigation" in data["skipped_components"]
+        assert "rule4_irrigation_not_requested" in data["skipped_components"]
     else:
         assert data["environment_monitoring"]["status"] == "climate_cycle_not_requested"
 

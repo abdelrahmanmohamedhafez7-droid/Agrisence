@@ -53,6 +53,7 @@ from services.rule4_simulation import (
     simulation_irrigation_decision,
     Rule4SimulationError,
 )
+from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
 
 router = APIRouter(prefix="/api/v1/workflow", tags=["Unified Workflow"])
 
@@ -395,6 +396,17 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     if water_source_in is None:
         water_level_reading = _reading(water_level_in, "water_level")
 
+    # --- Determine the software-only simulation opt-in first; the authoritative
+    # state source differs when simulation is requested. ---
+    simulation = bool(block.get("simulation"))
+    simulation_profiles = None
+    sim_error = None
+    if simulation:
+        try:
+            simulation_profiles = load_simulation_thresholds()
+        except Rule4SimulationError as exc:
+            sim_error = str(exc)
+
     # --- Load the authoritative scoped state from persistent storage ---
     import api.app as api_module
     store: GreenhouseStore = api_module.store
@@ -428,34 +440,85 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     now_local = now.astimezone(effective_tz)
     local_date = now_local.date()
     persisted = None
-    try:
-        persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
-                                              farm=farm, plot=plot, timezone=farm_tz)
-    except Exception as exc:
-        return {
-            "evaluated": False,
-            "status": "insufficient_data",
-            "missing": ["state"],
-            "reason": f"Persisted irrigation state unavailable: {exc}",
-            "pump_command_sent": False,
-            "farm": farm,
-            "plot": plot,
-        }
-    if persisted is not None:
-        persisted = _decode_state(persisted, "persisted_state")
-        effective_state = persisted
-        state_source = "persisted"
-    else:
-        # No persisted state: use an empty honest baseline. A client-supplied
-        # `state` is never allowed to bootstrap itself into "low usage" — it is
-        # reported as a claim, not used for the decision.
+    sim_projection = None
+    if simulation:
+        # P0-9: the authoritative simulated-history projection is used for the
+        # simulation path — never the production irrigation ledger. Read-only:
+        # the evaluate-only workflow never mutates simulation lifecycle state.
+        try:
+            pump_sim = PumpSimulation(store)
+            sim_projection = pump_sim.project_simulation_state(farm, plot, now=now)
+        except Exception as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["state"],
+                "reason": f"Simulation ledger unavailable: {exc}",
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+                "simulated": True,
+            }
+        last_dose_ts = None
+        if sim_projection.get("last_dose_time"):
+            try:
+                from datetime import datetime as _dt
+                ts = sim_projection["last_dose_time"]
+                if isinstance(ts, str):
+                    ts = _dt.fromisoformat(ts.replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+                last_dose_ts = ts
+            except (ValueError, TypeError):
+                return {
+                    "evaluated": False,
+                    "status": "insufficient_data",
+                    "missing": ["state"],
+                    "reason": "Simulation ledger last_dose_time is unreadable; refusing to decide",
+                    "pump_command_sent": False,
+                    "farm": farm,
+                    "plot": plot,
+                    "simulated": True,
+                }
         effective_state = {
-            "daily_used_ml": 0.0,
-            "cycle_used_ml": 0.0,
-            "irrigating": False,
-            "daily_date": local_date.isoformat(),
+            "daily_used_ml": float(sim_projection["daily_used_ml"]),
+            "cycle_used_ml": float(sim_projection["cycle_used_ml"]),
+            "irrigating": bool(sim_projection.get("active_operation_id")),
+            "daily_date": sim_projection.get("irrigation_day"),
+            "last_dose_time": last_dose_ts,
+            "last_dose_ml": sim_projection.get("last_dose_ml"),
+            "prev_moisture_vwc_pct": sim_projection.get("prev_moisture_vwc_pct"),
         }
-        state_source = "empty_baseline"
+        state_source = "simulation_ledger"
+    else:
+        try:
+            persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
+                                                  farm=farm, plot=plot, timezone=farm_tz)
+        except Exception as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["state"],
+                "reason": f"Persisted irrigation state unavailable: {exc}",
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+            }
+        if persisted is not None:
+            persisted = _decode_state(persisted, "persisted_state")
+            effective_state = persisted
+            state_source = "persisted"
+        else:
+            # No persisted state: use an empty honest baseline. A client-supplied
+            # `state` is never allowed to bootstrap itself into "low usage" — it is
+            # reported as a claim, not used for the decision.
+            effective_state = {
+                "daily_used_ml": 0.0,
+                "cycle_used_ml": 0.0,
+                "irrigating": False,
+                "daily_date": local_date.isoformat(),
+            }
+            state_source = "empty_baseline"
     if client_claim is not None:
         # Compare what the client claimed against what the server persists.
         for key in ("daily_used_ml", "cycle_used_ml"):
@@ -472,16 +535,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         if "last_dose_time" in client_claim and client_claim.get("last_dose_time") != effective_state.get("last_dose_time"):
             claim_conflicts.append("client-state last_dose_time differs from authoritative state; ignored")
 
-    # --- Optional explicit software-only simulation opt-in ---
-    simulation = bool(block.get("simulation"))
-    simulation_profiles = None
-    sim_error = None
-    if simulation:
-        try:
-            simulation_profiles = load_simulation_thresholds()
-        except Rule4SimulationError as exc:
-            sim_error = str(exc)
-
+    # --- Optional explicit software-only simulation opt-in (loaded above) ---
     if sim_error is not None:
         return {
             "evaluated": False,
@@ -574,10 +628,47 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         "authoritative_state_used": state_source,
     }
     output["idempotent_repeated_calls"] = True
-    output["replay_note"] = (
-        "Evaluate-only; no delivery confirmation is recorded here. "
-        "Use /api/v1/irrigation/confirmed-dose for idempotent confirmed-delivery recording."
-    )
+    if simulation:
+        # P0-9 (projection): the simulation-specific authoritative projection is
+        # reported alongside the decision. It is NOT a production-delivery record;
+        # it is the simulated-history view used to gate the next decision.
+        output["simulation_projection"] = sim_projection
+        output["simulation_projection_note"] = (
+            "Simulated-history projection (active operation, reservation, delivered, "
+            "uncertain, last dose, previous moisture, cooldown, cycle state). "
+            "Never written to the production irrigation ledger."
+        )
+        # P0-3: the evaluate path is decision-only; it never creates, acknowledges,
+        # starts or confirms a simulation lifecycle operation. The honest next
+        # step is explicit: authorize + create through the lifecycle endpoint,
+        # with the software-only simulation double opt-in. This block carries the
+        # contract machine-readably so a caller cannot fabricate a lifecycle here.
+        output["lifecycle_authorization"] = {
+            "endpoint": "/api/v1/pump-simulation/operations",
+            "method": "POST",
+            "required_flags": ["simulation", "simulation_confirmed"],
+            "flags_must_be_true": True,
+            "note": (
+                "Decision-only evaluation. The lifecycle operation is NOT created by this "
+                "response; the caller must explicitly authorize it via POST "
+                "/api/v1/pump-simulation/operations with the double opt-in "
+                "(simulation=true and simulation_confirmed=true). The recommendation is "
+                "advisory; it is never a physical actuation or an execution receipt."
+            ),
+            "recommended_dose_ml": ((output.get("details") or {}) or {}).get("dose_ml"),
+            "wait_s": ((output.get("details") or {}) or {}).get("wait_s"),
+        }
+        output["replay_note"] = (
+            "Evaluate-only; no delivery confirmation is recorded here and no simulation "
+            "lifecycle operation is created here. To authorize a lifecycle operation, "
+            "POST to /api/v1/pump-simulation/operations with the software-only simulation "
+            "double opt-in (simulation=true and simulation_confirmed=true)."
+        )
+    else:
+        output["replay_note"] = (
+            "Evaluate-only; no delivery confirmation is recorded here. "
+            "Use /api/v1/irrigation/confirmed-dose for idempotent confirmed-delivery recording."
+        )
     return output
 
 
@@ -920,7 +1011,11 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             "weather_received": item.weather is not None,
             "reason": "Monitoring does not re-score crop suitability; the weather advisory is informational only. Use the pre-planting workflow for suitability advisory.",
         }
-        result["skipped_components"].extend(["greenhouse_climate_model", "rule3_greenhouse", "rule4_irrigation"])
+        # Rule 4 is an independent declared branch: it is reported only via the
+        # independent-rule4 block below (executed when irrigation inputs are
+        # supplied, skipped_not_requested otherwise) — never declared in the
+        # graph and simultaneously reported as unexecuted.
+        result["skipped_components"].extend(["greenhouse_climate_model", "rule3_greenhouse"])
     elif item.run_climate_cycle:
         from api import app as api_module
         from api.app import CycleContext

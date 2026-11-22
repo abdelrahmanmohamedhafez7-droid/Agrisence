@@ -58,7 +58,7 @@ def validate_graph(graph:dict) -> dict:
         else:
             if not {'disease_model','rule5'}<=set(seq):
                 raise WorkflowGraphError(f'Monitoring requires optional disease branch: {key}')
-            if env=='open_field' and any(n in seq for n in ('climate_model','rule3','rule4','greenhouse_observations')):
+            if env=='open_field' and any(n in seq for n in ('climate_model','rule3','greenhouse_observations')):
                 raise WorkflowGraphError('Open field cannot invoke greenhouse control')
             if env=='greenhouse' and not {'climate_model','rule3'}<=set(seq):
                 raise WorkflowGraphError('Greenhouse monitoring must declare the climate-model/Rule 3 branch; Rule 4 is an optional independent branch')

@@ -206,6 +206,20 @@ class GreenhouseStore:
         )""")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_pump_ops_resource ON pump_simulation_operations(resource_key, status)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_pump_ops_created ON pump_simulation_operations(created_at)")
+        # Server-governed simulated-resource limit policy (M3-D hardening, P0-6).
+        # Limits are synthetic software parameters, never production
+        # agricultural recommendations. One policy per stable farm/plot resource.
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_policies (
+            resource_key TEXT PRIMARY KEY,
+            max_daily_ml REAL NOT NULL,
+            max_cycle_ml REAL NOT NULL,
+            max_run_s REAL NOT NULL,
+            nominal_flow_ml_per_min REAL NOT NULL,
+            tolerance_pct REAL NOT NULL DEFAULT 15.0,
+            configured_by_event_id TEXT NOT NULL,
+            configured_at TEXT NOT NULL,
+            changes_audit TEXT NOT NULL DEFAULT '[]'
+        )""")
 
     @staticmethod
     def _aware_timestamp(value: Any, field: str) -> datetime:

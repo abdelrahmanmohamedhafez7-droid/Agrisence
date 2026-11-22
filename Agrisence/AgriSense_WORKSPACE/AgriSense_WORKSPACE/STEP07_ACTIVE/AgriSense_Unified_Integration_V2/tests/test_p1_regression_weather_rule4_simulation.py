@@ -509,27 +509,95 @@ def test_independent_rule4_simulation_requires_double_opt_in(monkeypatch, tmp_pa
 
 
 def test_independent_rule4_client_claim_cannot_reset_daily_usage(monkeypatch, tmp_path):
+    # The simulation ledger is the authoritative state for the software-only
+    # simulation path — not the production irrigation ledger. Record a REAL
+    # simulation dose through the pump-simulation lifecycle, then pass a client
+    # claim of 0 ml used (a bypass attempt). The decision must respect the
+    # authoritative simulation ledger, never the client claim.
     store = _patch_store(monkeypatch, tmp_path)
-    # Persisted state: 400 ml already used (below 500 max).
-    store.save_irrigation_state("tomato", "peat_perlite", "capacitive_calibrated",
-                                {"daily_used_ml": 400.0, "cycle_used_ml": 0.0,
-                                 "irrigating": False, "daily_date": NOW.date().isoformat()},
-                                farm="al_zahra", plot="A-7")
-    # Client claims 0 used (a bypass attempt).
+    import services.pump_simulation as ps_mod
+    pump_sim = ps_mod.PumpSimulation(store)
+    now = datetime.now(timezone.utc)
+    tank_now = {"type": "tank", "tank": {"level_pct": {
+        "value": 80.0, "unit": "%",
+        "timestamp": now.isoformat(), "quality": "ok"}}}
+
+    def _tank_fresh():
+        ts = datetime.now(timezone.utc)
+        return {"type": "tank", "tank": {"level_pct": {
+            "value": 80.0, "unit": "%",
+            "timestamp": ts.isoformat(), "quality": "ok"}}}
+
+    op = pump_sim.create_operation(
+        event_id="evt-claim-create",
+        farm="al_zahra", plot="A-7",
+        crop="tomato", stage="vegetative", environment="greenhouse",
+        irrigation={
+            "medium": "peat_perlite",
+            "moisture_method": "capacitive_calibrated",
+            "moisture": {"value": 30.0, "unit": "%VWC", "method": "capacitive_calibrated",
+                         "timestamp": now.isoformat(), "quality": "ok"},
+            "water_source": tank_now,
+            "dose": {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+                     "max_daily_ml": 300, "max_run_s": 600, "flow_ml_per_min": 105},
+        },
+        simulation=True, simulation_confirmed=True, now=now)
+
+    op = pump_sim.transition(
+        op["operation_id"], event_type="acknowledge", event_id="evt-claim-ack",
+        expected_version=1, now=datetime.now(timezone.utc),
+        farm="al_zahra", plot="A-7",
+        simulation=True, simulation_confirmed=True)
+    op = pump_sim.transition(
+        op["operation_id"], event_type="start", event_id="evt-claim-start",
+        expected_version=2, now=datetime.now(timezone.utc),
+        farm="al_zahra", plot="A-7",
+        simulation=True, simulation_confirmed=True,
+        evidence={"water_source": _tank_fresh()})
+    op = pump_sim.transition(
+        op["operation_id"], event_type="stop", event_id="evt-claim-stop",
+        expected_version=3, now=datetime.now(timezone.utc),
+        farm="al_zahra", plot="A-7",
+        simulation=True, simulation_confirmed=True,
+        evidence={"water_source": _tank_fresh()})
+    op = pump_sim.transition(
+        op["operation_id"], event_type="confirm", event_id="evt-claim-confirm",
+        expected_version=4, now=datetime.now(timezone.utc),
+        farm="al_zahra", plot="A-7",
+        simulation=True, simulation_confirmed=True,
+        evidence={"delivered_ml": 148.0, "flow_ml_per_min": 105.0,
+                  "timestamp": datetime.now(timezone.utc).isoformat(),
+                  "quality": "ok",
+                  "calibration_provenance": "synthetic_fixture",
+                  "synthetic": True})
+    assert op["status"] == "confirmed"
+
+    # Client claims 0 used (a bypass attempt) — never authoritative.
+    fresh_now = datetime.now(timezone.utc)
     payload = _monitor_payload(irrigation=_irrigation_block(
         simulation=True, simulation_confirmed=True,
+        dose={"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+              "max_daily_ml": 300, "max_run_s": 600, "flow_ml_per_min": 105},
+        moisture={"value": 35.0, "unit": "%VWC", "timestamp": fresh_now.isoformat(),
+                  "method": "capacitive_calibrated"},
+        water_level={"value": 80.0, "unit": "%", "timestamp": fresh_now.isoformat()},
         state={"daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False}))
     res = client.post("/api/v1/workflow/evaluate", json=payload)
     assert res.status_code == 200, res.text
     data = res.json()
     rule4 = data["rule4_independent"]
     assert rule4["client_state_claim"]["provided"] is True
-    assert rule4["client_state_claim"]["authoritative_state_used"] == "persisted"
+    # Exactly the simulation ledger is authoritative; the production ledger is never read.
+    assert rule4["client_state_claim"]["authoritative_state_used"] == "simulation_ledger"
+    # The client claim of 0 is reported as a claim and does NOT reset the ledger.
     assert any("daily_used_ml" in note for note in rule4["client_state_claim"]["ignored_conflicts"])
-    # Decision respects the persisted usage (tolerate 400/500 -> dose reduced to ~100),
-    # never the client claim (which would allow the full 150 ml dose).
-    assert rule4["details"]["decision"] == "irrigate_recommended"
-    assert rule4["details"]["dose_ml"] == 100.0
+    assert rule4["simulation_projection"]["daily_used_ml"] == pytest.approx(148.0)
+    assert rule4["simulation_projection"]["delivered_lifetime_ml"] == pytest.approx(148.0)
+    # The decision respects the recorded simulation usage through the
+    # authoritative projection (the decision is post-dose `waiting` until the
+    # 300 s cooldown elapses — NOT a client-claim-bypassed `irrigate_recommended`).
+    assert rule4["details"]["decision"] == "waiting"
+    assert rule4["details"].get("wait_remaining_s", 0) > 0
 
 
 def test_independent_rule4_repeated_calls_are_idempotent_and_do_not_write(monkeypatch, tmp_path):
@@ -539,7 +607,7 @@ def test_independent_rule4_repeated_calls_are_idempotent_and_do_not_write(monkey
     r1 = client.post("/api/v1/workflow/evaluate", json=payload).json()["rule4_independent"]
     r2 = client.post("/api/v1/workflow/evaluate", json=payload).json()["rule4_independent"]
     assert r1["evaluated"] is True and r2["evaluated"] is True
-    assert r1["state_source"] == r2["state_source"] == "empty_baseline"
+    assert r1["state_source"] == r2["state_source"] == "simulation_ledger"
     assert r1["details"]["decision"] == r2["details"]["decision"]
     assert r1["details"]["dose_ml"] == r2["details"]["dose_ml"]
     # No delivery/usage write occurred on evaluate-only calls.
@@ -562,9 +630,11 @@ def test_independent_rule4_farm_plot_isolation_in_workflow(monkeypatch, tmp_path
     data = res.json()
     rule4 = data["rule4_independent"]
     assert rule4["farm"] == "other_farm"
-    assert rule4["state_source"] == "empty_baseline"
-    # other_farm has no persisted state -> dose recommended, not limit_reached
+    assert rule4["state_source"] == "simulation_ledger"
+    # other_farm has no simulation ledger state -> empty baseline, not limit_reached
     assert rule4["details"]["decision"] == "irrigate_recommended"
+    # al_zahra's production state must not leak into the other_farm simulation scope
+    assert rule4["simulation_projection"]["daily_used_ml"] == 0.0
 
 
 def test_independent_rule4_rejects_climate_context_plus_standalone_irrigation(monkeypatch, tmp_path):
@@ -651,7 +721,7 @@ def test_independent_rule4_open_field_simulation_path_evaluates(monkeypatch, tmp
     assert rule4["environment"] == "open_field"
     assert rule4["details"]["decision"] == "irrigate_recommended"
     assert rule4["details"]["water_source_status"] == "available"
-    assert rule4["state_source"] == "empty_baseline"
+    assert rule4["state_source"] == "simulation_ledger"
     assert rule4["farm"] == "al_zahra"
     assert rule4["plot"] == "A-7"
     # No climate model required for this evaluation path.

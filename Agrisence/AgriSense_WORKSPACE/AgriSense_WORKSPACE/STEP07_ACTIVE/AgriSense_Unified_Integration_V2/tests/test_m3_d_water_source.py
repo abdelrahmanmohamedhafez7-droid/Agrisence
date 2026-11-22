@@ -235,20 +235,18 @@ def test_tank_missing_evidence_fails_closed():
 
 
 def test_tank_both_level_and_float_switch_confusing_case_fails_closed():
-    # If a caller supplies BOTH level_pct and float_switch, the contract
-    # treats float_switch as authoritative (switch state is discrete and never
-    # a continuous %), while level_pct is ignored.
+    # Supplying BOTH level_pct and float_switch is ambiguous evidence.
+    # M3-D hardening (P1-15): this must fail closed on direct calls too,
+    # not merely at the workflow wrapper. (Intentional contract change.)
     spec = {"type": "tank", "tank": {
         "float_switch": {"state": "closed", "polarity": "closed_when_sufficient",
                          "timestamp": _ts(5), "quality": "ok"},
         "level_pct": {"value": 80.0, "unit": "%", "timestamp": _ts(5), "quality": "ok"},
     }}
     out = resolve_water_source(spec, now=NOW)
-    # float_switch is treated as authoritative (never a fabricated percentage)
-    assert out["provenance"]["mode"] == "float_switch"
-    # but the validator (unified workflow) rejects this shape as ambiguous —
-    # this direct-call contract still resolves honestly.
-    assert out["ok"] is True
+    assert out["ok"] is False
+    assert out["status"] == "unknown"
+    assert "ambiguous" in out["reason"]
 
 
 def test_future_timestamp_in_tank_level_blocks():
@@ -257,4 +255,104 @@ def test_future_timestamp_in_tank_level_blocks():
         "timestamp": (NOW + timedelta(hours=2)).isoformat(),
         "quality": "ok"}}}
     out = resolve_water_source(spec, now=NOW, tank_max_age_s=600, low_tank_pct=5.0)
+    assert out["ok"] is False
+
+
+# --- P1-15 hardening tests -----------------------------------------------
+def test_tank_level_pct_out_of_range_above_100_blocks():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": 101.0, "unit": "%", "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW, tank_max_age_s=600, low_tank_pct=5.0)
+    assert out["ok"] is False
+    assert "outside 0..100%" in out["reason"]
+
+
+def test_tank_level_pct_negative_blocks():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": -1.0, "unit": "%", "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+
+
+def test_tank_missing_quality_fails_closed():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": 80.0, "unit": "%", "timestamp": _ts(5)}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+    assert out["status"] == "faulted"
+
+
+def test_float_switch_missing_quality_fails_closed():
+    spec = {"type": "tank", "tank": {"float_switch": {
+        "state": "closed", "polarity": "closed_when_sufficient", "timestamp": _ts(5)}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+    assert out["status"] == "faulted"
+
+
+def test_network_missing_quality_fails_closed():
+    spec = {"type": "network", "network": {
+        "availability": "available", "timestamp": _ts(5)}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+    assert out["status"] == "faulted"
+
+
+def test_alternative_missing_quality_fails_closed():
+    spec = {"type": "alternative", "alternative": {
+        "name": "well", "availability": "available", "timestamp": _ts(5)}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+    assert out["status"] == "faulted"
+
+
+def test_low_tank_pct_nan_rejected():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": 80.0, "unit": "%", "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW, low_tank_pct=float("nan"))
+    assert out["ok"] is False
+    assert "low_tank_pct" in out["reason"]
+
+
+def test_low_tank_pct_out_of_range_rejected():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": 95.0, "unit": "%", "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW, low_tank_pct=100.0)
+    assert out["ok"] is False
+
+
+def test_tank_level_pct_string_value_rejected():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": "80", "unit": "%", "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+
+
+def test_tank_level_pct_number_unit_rejected():
+    spec = {"type": "tank", "tank": {"level_pct": {
+        "value": 80.0, "unit": 100, "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+
+
+def test_float_switch_missing_polarity_fails_closed():
+    spec = {"type": "tank", "tank": {"float_switch": {
+        "state": "closed", "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+
+
+def test_float_switch_non_string_state_blocked():
+    spec = {"type": "tank", "tank": {"float_switch": {
+        "state": 1, "polarity": "closed_when_sufficient",
+        "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW)
+    assert out["ok"] is False
+
+
+def test_float_switch_bool_value_rejected():
+    spec = {"type": "tank", "tank": {"float_switch": {
+        "state": True, "polarity": "closed_when_sufficient",
+        "timestamp": _ts(5), "quality": "ok"}}}
+    out = resolve_water_source(spec, now=NOW)
     assert out["ok"] is False

@@ -53,7 +53,7 @@ def test_each_of_ten_scenarios_runs_only_its_branches(environment,scenario,crop)
         assert 'disease_model_no_image' in data['skipped_components']
         if environment == 'open_field':
             assert 'rule3_greenhouse' in data['skipped_components']
-            assert 'rule4_irrigation' in data['skipped_components']
+            assert 'rule4_irrigation_not_requested' in data['skipped_components']
         else:
             assert data['environment_monitoring']['status']=='climate_cycle_not_requested'
     else:

@@ -208,20 +208,40 @@ def _simulation_decision_body(
         return _stop(result, "insufficient_data", f"Crop {crop!r} has no enabled {environment} profile.", missing=["crop"])
     if not isinstance(stage, str) or not stage.strip():
         return _stop(result, "insufficient_data", "A crop growth stage is required.", missing=["stage"])
-    crop_data = _load_profiles(profile_file).get("crops", {}).get(crop, {})
-    if environment == "greenhouse":
-        greenhouse_env = crop_data.get("environments", {}).get("greenhouse", {})
-        configured_stages = greenhouse_env.get("environmental_requirements", {}).get("air", {})
-        if configured_stages and stage not in configured_stages:
-            return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
-    elif environment == "open_field":
-        configured_stages = (crop_data.get("environments", {}).get("open_field", {}) or {}).get("growth_stages", {})
-        if configured_stages and stage not in configured_stages:
-            return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
     if not isinstance(medium, str) or not medium.strip():
         return _stop(result, "insufficient_data", "Growing medium is required.", missing=["medium"])
     if not isinstance(method, str) or not method.strip():
         return _stop(result, "insufficient_data", "Moisture measurement method is required.", missing=["method"])
+    crop_data = _load_profiles(profile_file).get("crops", {}).get(crop, {})
+    env_data = (crop_data.get("environments") or {}).get(environment, {}) or {}
+    # Media compatibility: only media the crop profile explicitly declares for
+    # this environment are acceptable. Never fall back to another medium or to a
+    # silently greenhouse-like threshold for an open-field mineral-soil case.
+    allowed_media = env_data.get("allowed_media")
+    if isinstance(allowed_media, list) and allowed_media:
+        medium_norm = medium.strip().lower()
+        if medium_norm not in [str(m).strip().lower() for m in allowed_media]:
+            return _stop(result, "insufficient_data",
+                        f"Medium {medium!r} is not declared for crop {crop!r} in {environment!r} "
+                        f"(allowed: {', '.join(str(m) for m in allowed_media)}).",
+                        missing=["medium"])
+    # Stage honesty: when the crop profile declares configured stages, a stage
+    # must match exactly; otherwise the stage is reported as stage-declared
+    # (not profile-validated) rather than being presented as validated.
+    stage_validation = "stage_declared"
+    if environment == "greenhouse":
+        configured_stages = env_data.get("environmental_requirements", {}).get("air", {})
+        if configured_stages and stage not in configured_stages:
+            return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
+        if configured_stages:
+            stage_validation = "profile_validated"
+    elif environment == "open_field":
+        configured_stages = env_data.get("growth_stages", {})
+        if configured_stages and stage not in configured_stages:
+            return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
+        if configured_stages:
+            stage_validation = "profile_validated"
+    result.details["stage_validation"] = stage_validation
 
     key, threshold = simulation_profile_for(simulation_profiles, medium, method)
     if threshold is None:

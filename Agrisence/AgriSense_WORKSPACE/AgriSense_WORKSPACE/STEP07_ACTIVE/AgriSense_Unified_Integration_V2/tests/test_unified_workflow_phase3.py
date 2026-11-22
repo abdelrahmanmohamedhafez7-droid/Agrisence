@@ -43,7 +43,16 @@ def test_shipped_case_routing_and_safety(case,monkeypatch):
         assert 'disease_model_no_image' in d['skipped_components']
         if payload['environment']=='open_field':
             assert 'rule3_greenhouse' in d['skipped_components']
-            assert 'rule4_irrigation' in d['skipped_components']
+            # Shipped fixtures do not supply an independent irrigation block, so
+            # the independent Rule 4 branch reports not_requested (never a silent
+            # climate-model gate). The independent block must exist and be honest.
+            assert 'rule4_irrigation_not_requested' in d['skipped_components']
+            assert 'rule4_team_irrigation' not in d['executed_components']
+            rule4_block = d['rule4_independent']
+            assert rule4_block['evaluated'] is False
+            assert rule4_block['pump_command_sent'] is False
+            assert rule4_block['independent_of_climate_model'] is True
+            assert 'No independent irrigation block' in rule4_block['reason']
         else:
             assert d['environment_monitoring']['status']=='climate_cycle_not_requested'
             assert d['supplementary_observations']['status']=='received_not_used_for_monitoring_decisions'

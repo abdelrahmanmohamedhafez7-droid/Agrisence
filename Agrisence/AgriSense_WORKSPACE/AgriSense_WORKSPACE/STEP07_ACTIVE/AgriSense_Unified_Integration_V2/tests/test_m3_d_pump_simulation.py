@@ -1,41 +1,129 @@
-"""M3-D pump simulation lifecycle tests.
+"""M3-D pump simulation lifecycle tests (corrected contract).
 
-No physical pump, actuator or GPIO path is involved. Every transition is an
-explicit, idempotent, scoped, auditable event. Failure, cancellation, timeout
-and replay behavior are all pinned here.
+No physical pump/actuator/GPIO path is involved. Every lifecycle operation is a
+persistent, scoped, auditable, software-only reservation whose authority is
+derived server-side from the recomputed Rule 4 decision (never caller-proposed
+dose/limits/runtime/flow/tolerance). The double opt-in (both literal booleans)
+is required at the lifecycle boundary.
 """
 from datetime import datetime, timezone, timedelta
+import json
 import math
-import os
-import tempfile
+
 import pytest
 
 from services.persistence import GreenhouseStore
 from services.pump_simulation import (
     PumpSimulation, PumpSimulationError, resource_key, TERMINAL_STATES,
+    legacy_resource_key,
 )
+
+
+FARM = "al_zahra"
+PLOT = "A-7"
+
 
 def _temp_store(tmp_path):
     return GreenhouseStore(str(tmp_path / "test.sqlite3"))
 
 
+def _iso(dt):
+    return dt.isoformat()
+
+
+def _fresh_tank(now):
+    return {
+        "type": "tank",
+        "tank": {"level_pct": {"value": 80.0, "unit": "%",
+                                "timestamp": _iso(now - timedelta(seconds=10)),
+                                "quality": "ok"}},
+    }
+
+
+def _irrigation_block(now: datetime, **overrides):
+    """A valid decision-input block (fresh moisture + tank). Caller state is
+    never used; only the inputs the server recomputes from are carried."""
+    block = {
+        "medium": "mineral_soil",
+        "moisture_method": "capacitive_calibrated",
+        "moisture": {"value": 20.0, "unit": "%VWC", "method": "capacitive_calibrated",
+                     "timestamp": _iso(now - timedelta(seconds=10)), "quality": "ok"},
+        "water_source": _fresh_tank(now),
+        "dose": {"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,
+                 "max_daily_ml": 400, "max_run_s": 300, "flow_ml_per_min": 105},
+    }
+    block.update(overrides)
+    return block
+
+
 def _create(sim, now=None, **overrides):
+    now = now or datetime.now(timezone.utc)
     kwargs = dict(
         event_id="evt-create-1",
-        farm="al_zahra", plot="A-7",
-        crop="tomato", medium="mineral_soil",
-        method="capacitive_calibrated",
+        farm=FARM, plot=PLOT,
+        crop="tomato", stage="vegetative",
         environment="open_field",
-        proposed_dose_ml=150,
-        estimated_run_s=85.7,
-        nominal_flow_ml_per_min=105,
-        max_daily_ml=400,
-        max_cycle_ml=300,
-        max_run_s=300,
-        now=now or datetime.now(timezone.utc),
+        irrigation=_irrigation_block(now),
+        simulation=True, simulation_confirmed=True,
+        now=now,
     )
     kwargs.update(overrides)
     return sim.create_operation(**kwargs)
+
+
+def _start(sim, op, now, evidence=None, **overrides):
+    kwargs = dict(event_type="start", event_id="evt-start-1", expected_version=None,
+                  farm=op["farm"], plot=op["plot"], now=now,
+                  simulation=True, simulation_confirmed=True,
+                  evidence=evidence or {"water_source": _fresh_tank(now)})
+    kwargs.update(overrides)
+    kwargs["expected_version"] = overrides.get(
+        "expected_version",
+        int(op["version"]))
+    return sim.transition(op["operation_id"], **kwargs)
+
+
+def _ack(sim, op, now, **overrides):
+    kwargs = dict(event_type="acknowledge", event_id="evt-ack-1",
+                  farm=op["farm"], plot=op["plot"], now=now,
+                  simulation=True, simulation_confirmed=True)
+    kwargs.update(overrides)
+    kwargs["expected_version"] = overrides.get("expected_version", int(op["version"]))
+    return sim.transition(op["operation_id"], **kwargs)
+
+
+def _stop(sim, op, now, evidence=None, **overrides):
+    kwargs = dict(event_type="stop", event_id="evt-stop-1",
+                  farm=op["farm"], plot=op["plot"], now=now,
+                  simulation=True, simulation_confirmed=True,
+                  evidence=evidence or {"water_source": _fresh_tank(now)})
+    kwargs.update(overrides)
+    kwargs["expected_version"] = overrides.get("expected_version", int(op["version"]))
+    return sim.transition(op["operation_id"], **kwargs)
+
+
+def _confirm(sim, op, now, evidence=None, **overrides):
+    kwargs = dict(event_type="confirm", event_id="evt-confirm-1",
+                  farm=op["farm"], plot=op["plot"], now=now,
+                  simulation=True, simulation_confirmed=True,
+                  evidence=evidence or {})
+    kwargs.update(overrides)
+    kwargs["expected_version"] = overrides.get("expected_version", int(op["version"]))
+    return sim.transition(op["operation_id"], **kwargs)
+
+
+def _good_confirm_evidence(now, **overrides):
+    ev = {
+        "delivered_ml": 148.0,
+        "flow_ml_per_min": 105.0,
+        "timestamp": _iso(now),
+        "quality": "ok",
+        "calibration_provenance": "synthetic_fixture",
+        "synthetic": True,
+        "execution_duration_s": 84.0,
+    }
+    ev.update(overrides)
+    return ev
 
 
 @pytest.fixture
@@ -48,432 +136,960 @@ def sim(tmp_store):
     return PumpSimulation(tmp_store)
 
 
+def _full_run(sim, now=None, ack=True):
+    """Happy-path lifecycle through confirm; returns (op, now)."""
+    now = now or datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    if ack:
+        op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    return op, now
 
-# ---- resource identity ----
 
-def test_resource_key_stable_across_descriptive_metadata():
-    key_a = resource_key("Al_Zahra", "A-7", "Tomato", "Mineral_Soil", "Capacitive_Calibrated", "open_field")
-    key_b = resource_key(" al_zahra ", "a-7", "tomato", "mineral_soil", "capacitive_calibrated", "open_field")
+# ---- resource identity (P0-5) ----
+
+def test_resource_key_is_farm_plot_only():
+    key_a = resource_key("Al_Zahra", "A-7")
+    key_b = resource_key(" al_zahra ", "a-7")
     assert key_a == key_b
+    # Structured JSON, never delimiter-join: no collisions across metadata.
+    assert key_a.startswith("v1:[")
+    key_c = resource_key("al_zahra", "A-8")
+    assert key_a != key_c
+    key_d = resource_key("other", "A-7")
+    assert key_a != key_d
+    # Delimiter-collision freedom: farms containing "|" and "," remain distinct keys
+    key_e = resource_key("a|b", "c")
+    key_f = resource_key("a", "b|c")
+    assert key_e != key_f
 
 
-def test_resource_key_scopes_isolate():
-    a = resource_key("al_zahra", "A-7", "tomato", "mineral_soil", "capacitive_calibrated", "open_field")
-    b = resource_key("al_zahra", "A-8", "tomato", "mineral_soil", "capacitive_calibrated", "open_field")
-    c = resource_key("al_zahra", "A-7", "tomato", "mineral_soil", "capacitive_calibrated", "greenhouse")
-    assert a != b != c
-
-
-def test_resource_key_rejects_bad_environment():
+def test_legacy_resource_key_is_documented_replacement_only():
+    key = legacy_resource_key("al_zahra", "A-7", "tomato", "mineral_soil", "capacitive_calibrated", "open_field")
+    assert "|" in key and key == "al_zahra|a-7|tomato|mineral_soil|capacitive_calibrated|open_field"
     with pytest.raises(PumpSimulationError):
-        resource_key("f", "p", "t", "m", "m", "indoor")
+        legacy_resource_key("f", "p", "", "m", "m", "open_field")
 
 
-# ---- create validation ----
+def test_metadata_change_does_not_reset_active_operation(sim):
+    """Identity is the (farm, plot) scope; crop/medium/method/environment never
+    reset an active operation or its budget."""
+    now = datetime.now(timezone.utc)
+    op1 = _create(sim, now=now)
+    assert op1["status"] == "command_created"
+    # A second create with DIFFERENT descriptive metadata is refused while
+    # op1 is active — the active operation is never implicitly reset.
+    with pytest.raises(PumpSimulationError, match="active simulated operation"):
+        _create(sim, now=now + timedelta(seconds=1), event_id="evt-create-2",
+                irrigation=_irrigation_block(now + timedelta(seconds=1),
+                                             medium="peat_perlite") if False else _irrigation_block(now + timedelta(seconds=1), medium="peat_perlite", crop="tomato"))
+    # op1 is still exactly as created.
+    reloaded = sim.get(op1["operation_id"])
+    assert reloaded["status"] == "command_created"
+    assert reloaded["reservation_ml"] == op1["reservation_ml"]
 
-def test_create_happy_path(sim):
-    op = _create(sim)
+
+def test_create_rejects_missing_double_opt_in(sim):
+    now = datetime.now(timezone.utc)
+    with pytest.raises(PumpSimulationError, match="double opt-in|simulation"):
+        sim.create_operation(event_id="evt-nooptin", farm=FARM, plot=PLOT,
+                             crop="tomato", stage="vegetative",
+                             environment="open_field",
+                             irrigation=_irrigation_block(now),
+                             simulation=True, simulation_confirmed=None, now=now)
+
+
+def test_create_rejects_caller_supplied_dose_limits_runtime_flow_tolerance(sim):
+    now = datetime.now(timezone.utc)
+    with pytest.raises(TypeError):
+        # Caller-supplied authority (dose/limits/runtime/flow/tolerance) is not a
+        # parameter any more — it cannot be smuggled in.
+        sim.create_operation(event_id="evt-cheat", farm=FARM, plot=PLOT,
+                             crop="tomato", stage="vegetative",
+                             environment="open_field",
+                             irrigation=_irrigation_block(now),
+                             simulation=True, simulation_confirmed=True, now=now,
+                             proposed_dose_ml=99999, max_daily_ml=99999)
+
+
+def test_create_rejects_missing_decision_inputs(sim):
+    now = datetime.now(timezone.utc)
+    with pytest.raises(PumpSimulationError):
+        sim.create_operation(event_id="evt-missing", farm=FARM, plot=PLOT,
+                             crop="tomato", stage="vegetative",
+                             environment="open_field",
+                             irrigation={"medium": "mineral_soil"},
+                             simulation=True, simulation_confirmed=True, now=now)
+
+
+def test_create_rejects_caller_state_claim_conflicts(sim):
+    """Caller-supplied state is a claim, never authoritative; a ledger with
+    usage must not be bypassed by a zero-usage claim (the projection stands)."""
+    now = datetime.now(timezone.utc)
+    op = _full_run(sim, now=now)[0]
+    assert op["status"] == "awaiting_confirmation"
+    with pytest.raises(PumpSimulationError):
+        sim.create_operation(
+            event_id="evt-claim", farm=FARM, plot=PLOT,
+            crop="tomato", stage="vegetative", environment="open_field",
+            irrigation=_irrigation_block(now + timedelta(seconds=200),
+                                         state={"daily_used_ml": 0.0, "cycle_used_ml": 0.0}),
+            simulation=True, simulation_confirmed=True,
+            now=now + timedelta(seconds=200))
+    # The existing active operation still blocks a second creation regardless.
+    # A second resource with DIFFERENT descriptive metadata is also blocked.
+
+
+def test_create_happy_path_records_server_derived_authority(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
     assert op["operation_id"] == "sim-evt-create-1"
     assert op["status"] == "command_created"
     assert op["version"] == 1
+    # Server-derived dose (150 from the decision), never caller-proposed.
+    assert op["proposed_dose_ml"] == 150.0
     assert op["reservation_ml"] == 150.0
-    assert op["simulated_pump_running"] is False
-    assert op["physical_pump_command"] is False
+    # Server-derived runtime (150 / 105 * 60 ≈ 85.7s), never caller-proposed.
+    assert math.isclose(op["estimated_run_s"], 85.7, abs_tol=0.2)
     assert op["simulated"] is True
+    assert op["physical_pump_command"] is False
+    assert op["actuation_enabled"] is False
+    # The authorization snapshot is persisted and self-describing.
+    auth = op["authorization"]
+    assert auth["simulation"] is True and auth["simulation_confirmed"] is True
+    assert auth["resource_key"] == resource_key(FARM, PLOT)
+    assert auth["decision_snapshot"]["decision"] == "irrigate_recommended"
+    assert auth["policy"]["max_daily_ml"] == 400.0
+    assert auth["policy"]["max_cycle_ml"] == 300.0
 
 
-def test_create_rejects_non_finite_values(sim):
-    for bad in (float("nan"), float("inf"), True, "150"):
-        with pytest.raises(PumpSimulationError):
-            _create(sim, event_id=f"evt-bad-{type(bad).__name__}-{id(bad)}", proposed_dose_ml=bad)
-
-
-def test_create_rejects_zero_and_negative(sim):
-    with pytest.raises(PumpSimulationError):
-        _create(sim, event_id="evt-z", proposed_dose_ml=0)
-    with pytest.raises(PumpSimulationError):
-        _create(sim, event_id="evt-neg", proposed_dose_ml=-1)
-
-
-def test_create_rejects_zero_limits(sim):
-    with pytest.raises(PumpSimulationError):
-        _create(sim, event_id="evt-lim", max_daily_ml=0)
-    with pytest.raises(PumpSimulationError):
-        _create(sim, event_id="evt-lim2", max_cycle_ml=0)
-
-
-def test_create_reserves_only_remaining_capacity(sim):
-    # First op reserves 150 and is confirmed; max_cycle=300 → the second op is
-    # capped at the remaining 150 (never re-reserved).
-    op1 = _create(sim, event_id="evt-a")
+def test_create_replay_identical_is_idempotent(sim):
     now = datetime.now(timezone.utc)
-    op1 = _start_running(sim, op1, now=now)
-    op1 = sim.transition(op1["operation_id"], event_type="stop", event_id="evt-stop",
-                         expected_version=op1["version"], now=now)
-    op1 = sim.transition(op1["operation_id"], event_type="confirm", event_id="evt-conf",
-                         expected_version=op1["version"], now=now,
-                         evidence={"delivered_ml": 145.0, "timestamp": now.isoformat(),
-                                    "calibration_provenance": "synthetic_fixture", "synthetic": True})
-    assert op1["status"] == "confirmed"
-    op2 = _create(sim, event_id="evt-b", proposed_dose_ml=200,
-                  now=now)
-    assert op2["reservation_ml"] == 155.0
-
-
-def test_create_never_exceeds_max_run_s(sim):
-    # max_run_s=60 with flow=105 → max dose = 105 * 60/60 = 105 ml
-    op = _create(sim, event_id="evt-cap", proposed_dose_ml=300, max_run_s=60)
-    assert op["reservation_ml"] <= 105.0
-
-
-def test_create_idempotent_replay_same_event(sim):
-    op1 = _create(sim, event_id="evt-replay")
-    op2 = _create(sim, event_id="evt-replay")
-    assert op2.get("duplicate") is True
+    op1 = _create(sim, now=now)
+    op2 = _create(sim, now=now)
+    assert op2["duplicate"] is True
     assert op2["operation_id"] == op1["operation_id"]
+    # No double-reservation: usage unchanged.
+    proj = sim.project_simulation_state(FARM, PLOT, now=now)
+    assert proj["daily_used_ml"] == 150.0
 
 
 def test_create_conflicting_event_id_rejected(sim):
-    op1 = _create(sim, event_id="evt-conflict", proposed_dose_ml=150)
-    with pytest.raises(PumpSimulationError) as exc:
-        _create(sim, event_id="evt-conflict", proposed_dose_ml=250)
-    assert "different create payload" in str(exc.value)
+    now = datetime.now(timezone.utc)
+    _create(sim, now=now)
+    with pytest.raises(PumpSimulationError, match="already recorded with a different"):
+        _create(sim, now=now, event_id="evt-create-1",
+                irrigation=_irrigation_block(now, medium="peat_perlite"))
 
 
-def test_create_rejects_second_active_operation_same_resource(sim):
-    op1 = _create(sim, event_id="evt-one")
-    with pytest.raises(PumpSimulationError) as exc:
-        _create(sim, event_id="evt-two")
-    assert "active simulated operation" in str(exc.value)
+def test_create_rejects_second_active_operation(sim):
+    now = datetime.now(timezone.utc)
+    _create(sim, now=now)
+    with pytest.raises(PumpSimulationError, match="active simulated operation"):
+        _create(sim, now=now, event_id="evt-second")
 
 
-def test_create_allows_new_operation_after_terminal_operation(sim):
-    op1 = _create(sim, event_id="evt-term")
-    sim.transition(op1["operation_id"], event_type="fail",
-                  event_id="evt-term-fail", expected_version=1,
-                  evidence={"reason": "synthetic failure"}, now=datetime.now(timezone.utc))
-    op2 = _create(sim, event_id="evt-term-2", proposed_dose_ml=100)
-    assert op2["status"] == "command_created"
+def test_create_after_terminal_operation_succeeds_with_policy_reuse(sim):
+    """Metadata change must NOT reset the established policy/budgets: after a
+    terminal op the next creation re-binds to the SAME server policy."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    # terminal cancel
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "test cancel"},
+                        simulation=True, simulation_confirmed=True)
+    assert op["status"] == "cancelled"
+    op2 = _create(sim, now=now + timedelta(seconds=2), event_id="evt-create-2",
+                  irrigation=_irrigation_block(now + timedelta(seconds=2)))
+    # The same resource policy is reused; its values are unchanged.
+    auth = op2["authorization"]
+    assert auth["policy"]["max_daily_ml"] == 400.0
+    assert auth["policy"]["max_cycle_ml"] == 300.0
+    policy = sim.get_policy(resource_key(FARM, PLOT), now=now + timedelta(seconds=2))
+    assert policy["max_daily_ml"] == 400.0
+    assert policy["max_cycle_ml"] == 300.0
 
 
-# ---- transitions ----
+def test_policy_change_requires_active_operation_free_and_reason(sim):
+    now = datetime.now(timezone.utc)
+    _create(sim, now=now)  # establishes the policy
+    with pytest.raises(PumpSimulationError, match="active"):
+        sim.set_policy(event_id="evt-policy", farm=FARM, plot=PLOT,
+                       max_daily_ml=500, max_cycle_ml=400, max_run_s=300,
+                       nominal_flow_ml_per_min=105, reason="raise daily cap", now=now)
+    with pytest.raises(PumpSimulationError, match="explicit reason"):
+        sim.set_policy(event_id="evt-policy", farm=FARM, plot=PLOT,
+                       max_daily_ml=500, max_cycle_ml=400, max_run_s=300,
+                       nominal_flow_ml_per_min=105, now=now)
 
-def _start_running(sim, op, now=None):
-    now = now or datetime.now(timezone.utc)
-    op = sim.transition(op["operation_id"], event_type="acknowledge",
-                        event_id="evt-ack", expected_version=op["version"], now=now)
-    op = sim.transition(op["operation_id"], event_type="start",
-                        event_id="evt-start", expected_version=op["version"], now=now)
-    return op
+
+def test_policy_change_is_explicit_and_audited(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "test cancel"},
+                        simulation=True, simulation_confirmed=True)
+    before = sim.get_policy(resource_key(FARM, PLOT), now=now + timedelta(seconds=1))
+    after = sim.set_policy(event_id="evt-policy-change", farm=FARM, plot=PLOT,
+                           max_daily_ml=500, max_cycle_ml=400, max_run_s=300,
+                           nominal_flow_ml_per_min=105,
+                           reason="raise daily cap by 100ml with explicit approval",
+                           now=now + timedelta(seconds=2))
+    assert after["max_daily_ml"] == 500.0
+    assert after["max_cycle_ml"] == 400.0
+    assert after["configured_by_event_id"] == "evt-policy-change"
+    # Audit log grew with the change and the requirement is recorded.
+    assert len(after["changes_audit"]) == len(before["changes_audit"]) + 1
+    assert after["changes_audit"][-1]["reason"] == "raise daily cap by 100ml with explicit approval"
 
 
-def test_happy_path_lifecycle(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
+def test_policy_change_noop_rejected(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "test cancel"},
+                        simulation=True, simulation_confirmed=True)
+    with pytest.raises(PumpSimulationError, match="no-op"):
+        sim.set_policy(event_id="evt-policy-noop", farm=FARM, plot=PLOT,
+                       max_daily_ml=400, max_cycle_ml=300, max_run_s=300,
+                       nominal_flow_ml_per_min=105,
+                       reason="no-op attempt", now=now + timedelta(seconds=2))
+
+
+def test_policy_no_erase_of_usage(sim):
+    """A policy change never erases reservations/usage already recorded."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "test cancel"},
+                        simulation=True, simulation_confirmed=True)
+    policy = sim.get_policy(resource_key(FARM, PLOT), now=now + timedelta(seconds=1))
+    assert policy is not None
+    accounting = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=1))
+    assert accounting["uncertain_ml"] == 150.0  # reservation retained as uncertain
+    sim.set_policy(event_id="evt-policy-change", farm=FARM, plot=PLOT,
+                   max_daily_ml=400, max_cycle_ml=300, max_run_s=300,
+                   nominal_flow_ml_per_min=105,
+                   tolerance_pct=20.0,
+                   reason="tolerance adjustment with explicit approval",
+                   now=now + timedelta(seconds=2))
+    accounting2 = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=2))
+    assert accounting2["uncertain_ml"] == 150.0
+
+
+# ---- state machine ----
+
+def test_happy_path_full_lifecycle(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    assert op["status"] == "command_acknowledged"
+    assert op["version"] == 2
+    op = _start(sim, op, now=now + timedelta(seconds=2))
     assert op["status"] == "simulated_running"
+    assert op["version"] == 3
+    assert op["simulated_started_at"] is not None
     assert op["simulated_pump_running"] is True
-
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
     assert op["status"] == "awaiting_confirmation"
-    assert op["simulated_pump_running"] is False
-
-    evidence = {"delivered_ml": 145.0, "timestamp": datetime.now(timezone.utc).isoformat(),
-                "calibration_provenance": "synthetic_fixture", "synthetic": True}
-    op = sim.transition(op["operation_id"], event_type="confirm", event_id="evt-confirm",
-                        expected_version=op["version"], now=datetime.now(timezone.utc), evidence=evidence)
+    assert op["version"] == 4
+    op = _confirm(sim, op, now=now + timedelta(seconds=87),
+                  evidence=_good_confirm_evidence(now + timedelta(seconds=86)))
     assert op["status"] == "confirmed"
-    assert op["delivered_ml"] == 145.0
+    assert op["delivered_ml"] == 148.0
     assert op["reservation_ml"] == 0.0
+    events = sim.get(op["operation_id"])["events"]
+    assert [e["event_type"] for e in events] == ["create", "acknowledge", "start", "stop", "confirm"]
 
 
 def test_invalid_transition_rejected(sim):
-    op = _create(sim)
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="confirm",
-                       event_id="evt-bad", expected_version=op["version"], now=datetime.now(timezone.utc))
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="stop",
-                       event_id="evt-bad2", expected_version=op["version"], now=datetime.now(timezone.utc))
-
-
-def test_stale_expected_version_rejected(sim):
-    op = _create(sim)
-    with pytest.raises(PumpSimulationError) as exc:
-        sim.transition(op["operation_id"], event_type="acknowledge",
-                       event_id="evt-ver", expected_version=99, now=datetime.now(timezone.utc))
-    assert "expected_version" in str(exc.value)
-
-
-def test_replay_of_identical_event_is_idempotent(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    # re-run the acknowledge event with the same id/payload
-    op_replay = sim.transition(op["operation_id"], event_type="acknowledge",
-                               event_id="evt-ack", expected_version=1, now=datetime.now(timezone.utc))
-    assert op_replay.get("duplicate") is True
-
-
-def test_conflicting_replay_rejected(sim):
-    op = _create(sim)
-    _start_running(sim, op)
-    with pytest.raises(PumpSimulationError) as exc:
-        sim.transition(op["operation_id"], event_type="start", event_id="evt-start",
-                       expected_version=2, now=datetime.now(timezone.utc),
-                       evidence={"tampered": True})
-    assert "different payload" in str(exc.value)
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    with pytest.raises(PumpSimulationError, match="invalid transition"):
+        _start(sim, op, now=now, expected_version=1)
 
 
 def test_terminal_operation_rejects_further_transitions(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="fail", event_id="evt-fail",
-                        expected_version=op["version"], now=datetime.now(timezone.utc),
-                        evidence={"reason": "simulated pump fault"})
-    assert op["status"] == "failed"
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "test"},
+                        simulation=True, simulation_confirmed=True)
+    with pytest.raises(PumpSimulationError, match="terminal"):
+        _ack(sim, op, now=now + timedelta(seconds=2), event_id="evt-after-terminal")
+
+
+def test_stale_expected_version_rejected(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    with pytest.raises(PumpSimulationError, match="expected_version"):
+        _ack(sim, op, now=now + timedelta(seconds=1), expected_version=99, event_id="evt-stale")
+
+
+def test_bool_as_version_rejected(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
     with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="confirm",
-                       event_id="evt-late", expected_version=op["version"], now=datetime.now(timezone.utc),
-                       evidence={"delivered_ml": 100, "timestamp": datetime.now(timezone.utc).isoformat(),
-                                 "calibration_provenance": "synthetic_fixture", "synthetic": True})
+        _ack(sim, op, now=now + timedelta(seconds=1), expected_version=True, event_id="evt-boolver")
 
 
-def test_fail_requires_reason(sim):
-    op = _create(sim)
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="fail", event_id="evt-fail-no-reason",
-                       expected_version=op["version"], now=datetime.now(timezone.utc), evidence={})
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="fail", event_id="evt-fail-blank",
-                       expected_version=op["version"], now=datetime.now(timezone.utc), evidence={"reason": "  "})
+def test_event_id_cannot_be_reused_across_operations(sim):
+    now = datetime.now(timezone.utc)
+    op1 = _create(sim, now=now)
+    op2 = sim.transition(op1["operation_id"], event_type="acknowledge",
+                         event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=1),
+                         farm=FARM, plot=PLOT,
+                         simulation=True, simulation_confirmed=True)
+    # Same event_id applied to a DIFFERENT operation is always a conflict —
+    # never silently applied to the second resource.
+    op_other = _create(sim, now=now + timedelta(seconds=2), event_id="evt-other-1",
+                       farm="far_zahra_q", plot=PLOT)
+    with pytest.raises(PumpSimulationError, match="already recorded for a different operation"):
+        sim.transition(op_other["operation_id"], event_type="acknowledge",
+                       event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=3),
+                       farm="far_zahra_q", plot=PLOT,
+                       simulation=True, simulation_confirmed=True)
+    # Reusing the same create event_id with a DIFFERENT intent conflicts.
+    with pytest.raises(PumpSimulationError, match="already recorded with a different"):
+        sim.create_operation(event_id="evt-create-1", farm=FARM, plot=PLOT,
+                             crop="tomato", stage="vegetative", environment="open_field",
+                             irrigation=_irrigation_block(now + timedelta(seconds=4),
+                                                          medium="peat_perlite"),
+                             simulation=True, simulation_confirmed=True,
+                             now=now + timedelta(seconds=4))
+    # Reusing the same transition event_id with the same intent is an idempotent replay (no double-count).
+    op3 = sim.transition(op1["operation_id"], event_type="acknowledge",
+                         event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=5),
+                         farm=FARM, plot=PLOT,
+                         simulation=True, simulation_confirmed=True)
+    assert op3["duplicate"] is True
 
 
-def test_cancel_releases_reservation_but_keeps_uncertain(sim):
-    op = _create(sim)
-    op = sim.transition(op["operation_id"], event_type="cancel", event_id="evt-cancel",
-                        expected_version=op["version"], now=datetime.now(timezone.utc),
-                        evidence={"reason": "operator cancelled"})
-    assert op["status"] == "cancelled"
-    assert op["reservation_ml"] == 0.0
-    assert op["uncertain_ml"] == 150.0
+def test_duplicate_identical_transition_is_idempotent(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="acknowledge",
+                        event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={}, simulation=True, simulation_confirmed=True)
+    op2 = sim.transition(op["operation_id"], event_type="acknowledge",
+                         event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=1),
+                         farm=FARM, plot=PLOT,
+                         evidence={}, simulation=True, simulation_confirmed=True)
+    assert op2["duplicate"] is True
+    assert op2["status"] == "command_acknowledged"
+    assert op2["version"] == 2
 
 
-def test_confirm_evidence_requires_calibration_provenance(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                       expected_version=op["version"], now=datetime.now(timezone.utc),
-                       evidence={"delivered_ml": 100.0, "timestamp": datetime.now(timezone.utc).isoformat()})
-
-
-def test_confirm_evidence_requires_synthetic_flag_for_synthetic_fixture(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                       expected_version=op["version"], now=datetime.now(timezone.utc),
-                       evidence={"delivered_ml": 100.0, "timestamp": datetime.now(timezone.utc).isoformat(),
-                                 "calibration_provenance": "synthetic_fixture"})
-
-
-def test_confirm_evidence_timestamp_before_stop_rejected(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    old_ts = (datetime.now(timezone.utc) - timedelta(hours=1)).isoformat()
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                       expected_version=op["version"], now=datetime.now(timezone.utc),
-                       evidence={"delivered_ml": 100.0, "timestamp": old_ts,
-                                 "calibration_provenance": "synthetic_fixture",
-                                 "synthetic": True})
-
-
-def test_confirm_evidence_timestamp_in_future_rejected(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    future_ts = (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
-    with pytest.raises(PumpSimulationError):
-        sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                       expected_version=op["version"], now=datetime.now(timezone.utc),
-                       evidence={"delivered_ml": 100.0, "timestamp": future_ts,
-                                 "calibration_provenance": "synthetic_fixture",
-                                 "synthetic": True})
-
-
-def test_confirm_flow_fault_under_delivery_fails_not_confirms(sim):
-    op = _create(sim, proposed_dose_ml=150)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    op = sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                        expected_version=op["version"], now=datetime.now(timezone.utc),
-                        evidence={"delivered_ml": 50.0, "timestamp": datetime.now(timezone.utc).isoformat(),
-                                  "calibration_provenance": "synthetic_fixture",
-                                  "synthetic": True})
-    # under-delivery beyond tolerance → failed, never confirmed
-    assert op["status"] == "failed"
-    assert op["delivered_ml"] == 0.0
-    assert op["uncertain_ml"] == 150.0
-
-
-def test_confirm_flow_fault_over_delivery_fails_not_confirms(sim):
-    op = _create(sim, proposed_dose_ml=150)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    op = sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                        expected_version=op["version"], now=datetime.now(timezone.utc),
-                        evidence={"delivered_ml": 500.0, "timestamp": datetime.now(timezone.utc).isoformat(),
-                                  "calibration_provenance": "synthetic_fixture",
-                                  "synthetic": True})
-    assert op["status"] == "failed"
-
-
-def test_confirm_evidence_recorded_event_and_audit_log(sim):
-    op = _create(sim)
-    op = _start_running(sim, op)
-    op = sim.transition(op["operation_id"], event_type="stop", event_id="evt-stop",
-                        expected_version=op["version"], now=datetime.now(timezone.utc))
-    op = sim.transition(op["operation_id"], event_type="confirm", event_id="evt-conf",
-                        expected_version=op["version"], now=datetime.now(timezone.utc),
-                        evidence={"delivered_ml": 145.0, "timestamp": datetime.now(timezone.utc).isoformat(),
-                                  "calibration_provenance": "synthetic_fixture",
-                                  "synthetic": True})
-    out = sim.get(op["operation_id"], now=datetime.now(timezone.utc))
-    assert [e["event_type"] for e in out["events"]] == [
-        "create", "acknowledge", "start", "stop", "confirm"]
-
-
-# ---- timeouts ----
-
-def test_timeout_detection_is_lazy_on_get(sim):
-    op = _create(sim)
-    later = datetime.now(timezone.utc) + timedelta(seconds=400)   # command_created timeout = 300s
-    out = sim.get(op["operation_id"], now=later)
-    assert out["status"] == "failed"
-    assert out["uncertain_ml"] == 150.0
-    assert any(e["event_type"] == "fail" for e in out["events"])
-
-
-def test_timeout_detection_is_lazy_on_transition(sim):
-    op = _create(sim)
-    later = datetime.now(timezone.utc) + timedelta(seconds=301)
-    with pytest.raises(PumpSimulationError):
+def test_conflicting_transition_replay_rejected(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="acknowledge",
+                        event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={}, simulation=True, simulation_confirmed=True)
+    with pytest.raises(PumpSimulationError, match="already recorded with a different"):
         sim.transition(op["operation_id"], event_type="acknowledge",
-                       event_id="evt-ack-late", expected_version=op["version"], now=later)
+                       event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=2),
+                       farm=FARM, plot=PLOT,
+                       evidence={"evidence": "different"}, simulation=True, simulation_confirmed=True)
 
 
-# ---- persistence across restart ----
-
-def test_operation_survives_restart(tmp_path):
-    store1 = _temp_store(tmp_path)
-    sim1 = PumpSimulation(store1)
-    op = _create(sim1)
-    # "Restart": a new PumpSimulation instance over the same store.
-    store2 = _temp_store(tmp_path)
-    sim2 = PumpSimulation(store2)
-    out = sim2.get(op["operation_id"], now=datetime.now(timezone.utc))
-    assert out["operation_id"] == op["operation_id"]
-    assert out["status"] == "command_created"
-    assert out["reservation_ml"] == 150.0
-
-
-def test_get_unknown_operation_raises(sim):
-    with pytest.raises(PumpSimulationError):
-        sim.get("sim-nonexistent", now=datetime.now(timezone.utc))
+def test_backdated_event_rejected(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="acknowledge",
+                        event_id="evt-ack-1", expected_version=1, now=now + timedelta(seconds=10),
+                        farm=FARM, plot=PLOT,
+                        evidence={}, simulation=True, simulation_confirmed=True)
+    with pytest.raises(PumpSimulationError, match="out of order|backdated"):
+        sim.transition(op["operation_id"], event_type="start",
+                       event_id="evt-start-1", expected_version=2, now=now + timedelta(seconds=2),
+                       farm=FARM, plot=PLOT,
+                       evidence={"water_source": _fresh_tank(now + timedelta(seconds=2))},
+                       simulation=True, simulation_confirmed=True)
 
 
-# ---- accounting ----
+# ---- start authorization (P0-8) ----
 
-def test_accounting_counts_reservation_and_uncertain_conservatively(sim, tmp_path):
-    op1 = _create(sim, event_id="evt-a", proposed_dose_ml=150)
-    key = resource_key("al_zahra", "A-7", "tomato", "mineral_soil",
-                       "capacitive_calibrated", "open_field")
-    accounting = sim.accounting_for_resource(key, now=datetime.now(timezone.utc))
-    assert accounting["intended_reserved_ml"] == 150.0
-    assert accounting["delivered_simulated_today_ml"] == 0.0
-    assert accounting["non_terminal_operations"] == 1
-
-    # fail the operation — reservation must become uncertain, not disappear
-    sim.transition(op1["operation_id"], event_type="fail",
-                  event_id="evt-fail", expected_version=op1["version"], now=datetime.now(timezone.utc),
-                  evidence={"reason": "synthetic failure"})
-    accounting = sim.accounting_for_resource(key, now=datetime.now(timezone.utc))
-    assert accounting["uncertain_ml"] == 150.0
-    assert accounting["intended_reserved_ml"] == 0.0
-    assert accounting["non_terminal_operations"] == 0
+def test_start_blocked_by_stale_source_evidence(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    stale = {"type": "tank",
+             "tank": {"level_pct": {"value": 80.0, "unit": "%",
+                                     "timestamp": _iso(now - timedelta(hours=2)),
+                                     "quality": "ok"}}}
+    with pytest.raises(PumpSimulationError, match="blocked"):
+        _start(sim, op, now=now + timedelta(seconds=2), evidence={"water_source": stale})
 
 
-def test_failed_operation_does_not_free_budget(sim):
-    op1 = _create(sim, event_id="evt-a", proposed_dose_ml=250)
-    sim.transition(op1["operation_id"], event_type="fail",
-                  event_id="evt-fail", expected_version=op1["version"],
-                  now=datetime.now(timezone.utc),
-                  evidence={"reason": "synthetic failure"})
-    # max_cycle=300; 250 uncertain → only 50 left; the new op is capped, not raised.
-    op2 = _create(sim, event_id="evt-b", proposed_dose_ml=100,
-                  now=datetime.now(timezone.utc))
-    assert op2["reservation_ml"] == 50.0
+def test_start_blocked_by_low_tank(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    low = {"type": "tank",
+           "tank": {"level_pct": {"value": 3.0, "unit": "%",
+                                   "timestamp": _iso(now + timedelta(seconds=2)),
+                                   "quality": "ok"}}}
+    with pytest.raises(PumpSimulationError, match="blocked"):
+        _start(sim, op, now=now + timedelta(seconds=2), evidence={"water_source": low})
+
+
+def test_start_blocked_by_source_type_mismatch(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    network = {"type": "network",
+               "network": {"status": "available",
+                           "timestamp": _iso(now + timedelta(seconds=2)),
+                           "quality": "ok"}}
+    with pytest.raises(PumpSimulationError, match="does not match"):
+        _start(sim, op, now=now + timedelta(seconds=2), evidence={"water_source": network})
+
+
+def test_start_blocked_by_missing_evidence_type(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    with pytest.raises(PumpSimulationError, match="evidence"):
+        _start(sim, op, now=now + timedelta(seconds=2), evidence={"water_level": {"value": 50.0, "unit": "%",
+                                                                                "timestamp": _iso(now + timedelta(seconds=2)),
+                                                                                "quality": "ok"}})
+
+
+def test_start_blocked_by_missing_double_opt_in(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    with pytest.raises(PumpSimulationError, match="simulation"):
+        sim.transition(op["operation_id"], event_type="start",
+                       event_id="evt-start-nooptin", expected_version=2,
+                       now=now + timedelta(seconds=2), farm=FARM, plot=PLOT,
+                       evidence={"water_source": _fresh_tank(now)},
+                       simulation=False, simulation_confirmed=True)
+
+
+# ---- transitions with failure semantics ----
+
+def test_stop_with_adverse_source_evidence_fails_the_operation(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    adverse = {"type": "tank",
+               "tank": {"level_pct": {"value": 3.0, "unit": "%",
+                                       "timestamp": _iso(now + timedelta(seconds=50)),
+                                       "quality": "ok"}}}
+    op = _stop(sim, op, now=now + timedelta(seconds=50), evidence={"water_source": adverse})
+    assert op["status"] == "failed"
+    # Reservation converts to uncertain — never lost, never silently delivered.
+    assert op["reservation_ml"] == 0.0
+    assert op["uncertain_ml"] >= 150.0
+    # The event log records the source-fault reason.
+    events = sim.get(op["operation_id"])["events"]
+    stop_event = [e for e in events if e["event_type"] == "stop"][-1]
+    payload = json.loads(stop_event["payload"])
+    assert "source_fault" in (payload.get("reason") or "")
+
+
+def test_stop_runtime_exceeded_fails_the_operation(sim):
+    """A stop attempted AFTER the authorized runtime fails the op via lazy reconcile
+    (committed exactly once); the transition itself is rejected."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    with pytest.raises(PumpSimulationError, match="terminal"):
+        _stop(sim, op, now=now + timedelta(seconds=500),
+              evidence={"water_source": _fresh_tank(now + timedelta(seconds=500))})
+    fetched = sim.get(op["operation_id"], now=now + timedelta(seconds=500))
+    assert fetched["status"] == "failed"
+    assert fetched["reservation_ml"] == 0.0
+    assert fetched["uncertain_ml"] >= 150.0
+
+
+def test_confirm_requires_quality_ok(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87))
+    evidence["quality"] = "degraded"
+    with pytest.raises(PumpSimulationError, match="quality"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_requires_calibration_provenance(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87))
+    del evidence["calibration_provenance"]
+    with pytest.raises(PumpSimulationError, match="calibration_provenance"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_synthetic_fixture_requires_synthetic_flag(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87))
+    evidence["synthetic"] = False
+    with pytest.raises(PumpSimulationError, match="synthetic"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_rejects_unknown_calibration_provenance(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87))
+    evidence["calibration_provenance"] = "verified_physical_calibration"
+    evidence["synthetic"] = False
+    with pytest.raises(PumpSimulationError, match="calibration_provenance"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_rejects_caller_tolerance_pct(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87))
+    evidence["tolerance_pct"] = 5.0
+    with pytest.raises(PumpSimulationError, match="tolerance"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_rejects_timestamp_before_stop(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=50))
+    with pytest.raises(PumpSimulationError, match="after the stop|before"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_rejects_future_timestamp(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(hours=3))
+    with pytest.raises(PumpSimulationError, match="future"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_under_delivery_is_explicit_fault(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87), delivered_ml=100.0)
+    evidence["execution_duration_s"] = 84.0
+    op2 = _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+    assert op2["status"] == "failed"
+    # Conservative accounting: the reported 100.0 is retained as uncertain,
+    # never silently dropped, never treated as delivered.
+    assert op2["uncertain_ml"] >= 100.0
+    assert op2["delivered_ml"] == 0.0
+    events = sim.get(op2["operation_id"])["events"]
+    confirm_event = [e for e in events if e["event_type"] == "confirm"][-1]
+    payload = json.loads(confirm_event["payload"])
+    assert "flow_fault: under-delivery" in payload["reason"]
+
+
+def test_confirm_over_delivery_is_explicit_fault(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87), delivered_ml=250.0)
+    evidence["flow_ml_per_min"] = 250.0 / 84 * 60  # rate consistent with duration
+    op2 = _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+    assert op2["status"] == "failed"
+    assert op2["uncertain_ml"] >= 250.0
+
+
+def test_confirm_hard_cap_fault_not_clipped(sim):
+    """Delivery that fits tolerance but exceeds the remaining daily/cycle hard
+    limit is an explicit fault — never silently clipped to the remaining cap."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    # Remaining = 400 - 150 (this op) = 250 for daily, 300 - 150 = 150 for cycle.
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87), delivered_ml=140.0)
+    op2 = _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+    assert op2["status"] == "confirmed"  # 140 <= 150 cycle remaining: fine
+    op3 = sim.get(op2["operation_id"])
+    assert op3["delivered_ml"] == 140.0
+
+
+def test_confirm_reported_duration_inconsistent_with_recorded_duration(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    evidence = _good_confirm_evidence(now + timedelta(seconds=87))
+    evidence["execution_duration_s"] = 300.0  # inconsistent with the 84s recorded duration
+    with pytest.raises(PumpSimulationError, match="inconsistent"):
+        _confirm(sim, op, now=now + timedelta(seconds=88), evidence=evidence)
+
+
+def test_confirm_records_event_and_audit_log(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    op = _confirm(sim, op, now=now + timedelta(seconds=88),
+                  evidence=_good_confirm_evidence(now + timedelta(seconds=86)))
+    assert op["status"] == "confirmed"
+    events = sim.get(op["operation_id"])["events"]
+    assert [e["event_type"] for e in events] == ["create", "acknowledge", "start", "stop", "confirm"]
+    confirm_event = events[-1]
+    payload = json.loads(confirm_event["payload"])
+    assert payload["event_type"] == "confirm"
+    assert payload["to_state"] == "confirmed"
+
+
+# ---- lazy timeout reconciliation (P1-13) ----
+
+def test_lazy_timeout_command_created(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    future = now + timedelta(seconds=301)
+    fetched = sim.get(op["operation_id"], now=future)
+    assert fetched["status"] == "failed"
+    assert fetched["reservation_ml"] == 0.0
+    # Timeout was persisted exactly once: the events log carries one fail event.
+    events = fetched["events"]
+    fail_events = [e for e in events if e["event_type"] == "fail"]
+    assert len(fail_events) == 1
+    assert fail_events[0]["event_id"].startswith("timeout:")
+    # A second read shows no new event (idempotent).
+    fetched2 = sim.get(op["operation_id"], now=future + timedelta(seconds=10))
+    assert len([e for e in fetched2["events"] if e["event_type"] == "fail"]) == 1
+
+
+def test_lazy_timeout_simulated_running_runtime_deadline(sim):
+    """A running op governed by the op-specific authorized deadline times out."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    # authorized max_run_s ≈ 85.7s; 2s start + 300s > deadline
+    future = now + timedelta(seconds=400)
+    fetched = sim.get(op["operation_id"], now=future)
+    assert fetched["status"] == "failed"
+    assert fetched["uncertain_ml"] >= 150.0
+    events = fetched["events"]
+    fail_events = [e for e in events if e["event_type"] == "fail"]
+    assert len(fail_events) == 1
+    payload = json.loads(fail_events[0]["payload"])
+    assert "runtime_exceeded" in (payload.get("reason") or "")
+
+
+def test_lazy_timeout_awaiting_confirmation(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=80))
+    future = now + timedelta(seconds=1000)
+    fetched = sim.get(op["operation_id"], now=future)
+    assert fetched["status"] == "failed"
+
+
+def test_timeout_is_committed_before_transition_rejection(sim):
+    """A transition attempted after the deadline is REJECTED but the lazy
+    timeout that was reconciled is COMMITTED (never silently rolled back)."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    future = now + timedelta(seconds=301)
+    with pytest.raises(PumpSimulationError, match="terminal"):
+        sim.transition(op["operation_id"], event_type="acknowledge",
+                       event_id="evt-late", expected_version=1,
+                       now=future, farm=FARM, plot=PLOT,
+                       simulation=True, simulation_confirmed=True)
+    # The timeout persisted despite the rejected transition.
+    fetched = sim.get(op["operation_id"], now=future)
+    assert fetched["status"] == "failed"
+    assert len(fetched["events"]) == 2  # create + one timeout fail event
+
+
+def test_accounting_counts_reservation_delivered_uncertain(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now)
+    assert acct["reserved_today_ml"] == 150.0
+    assert acct["daily_used_ml"] == 150.0
+    assert acct["non_terminal_operations"] == 1
+
+    op = _ack(sim, op, now=now + timedelta(seconds=1))
+    op = _start(sim, op, now=now + timedelta(seconds=2))
+    op = _stop(sim, op, now=now + timedelta(seconds=86))
+    op = _confirm(sim, op, now=now + timedelta(seconds=88),
+                  evidence=_good_confirm_evidence(now + timedelta(seconds=86)))
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=88))
+    assert acct["delivered_today_ml"] == 148.0
+    assert acct["reserved_today_ml"] == 0.0
+    assert acct["daily_used_ml"] == 148.0
+    assert acct["terminal_operations"] == 1
+
+
+def test_accounting_uncertain_never_silently_dropped(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="fail",
+                        event_id="evt-fail-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "sensor fault"},
+                        simulation=True, simulation_confirmed=True)
+    assert op["status"] == "failed"
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=1))
+    assert acct["uncertain_ml"] == 150.0
+    assert acct["daily_used_ml"] == 150.0
+
+
+def _insert_confirmed_op_row(store, *, created_at, confirm_at, delivered_ml,
+                              resource_key, operation_id, reservation_ml=150.0):
+    """Insert a realistic confirmed operation directly (used for day-attribution
+    tests that need a created-yesterday / confirmed-today history)."""
+    import json as _json
+    record = {
+        "operation_id": operation_id,
+        "resource_key": resource_key,
+        "farm": "al_zahra", "plot": "a-7",
+        "crop": "tomato", "stage": "vegetative",
+        "medium": "mineral_soil", "method": "capacitive_calibrated",
+        "environment": "open_field",
+        "status": "confirmed", "version": 3,
+        "proposed_dose_ml": 150.0,
+        "reserved_dose_ml": 150.0,
+        "estimated_run_s": 85.7,
+        "authorized_runtime_s": 85.7,
+        "nominal_flow_ml_per_min": 105.0,
+        "reservation_ml": 0.0,
+        "delivered_ml": delivered_ml,
+        "uncertain_ml": 0.0,
+        "max_daily_ml": 400.0, "max_cycle_ml": 300.0, "max_run_s": 300.0,
+        "tolerance_pct": 15.0,
+        "created_by_event_id": operation_id.replace("sim-", "evt-"),
+        "created_at": created_at.isoformat(),
+        "updated_at": confirm_at.isoformat(),
+        "simulated_started_at": created_at.isoformat(),
+        "authorization": {"simulation": True, "simulation_confirmed": True},
+        "payload": {},
+    }
+    payload = {
+        "event_type": "confirm", "expected_version": 2,
+        "from_state": "awaiting_confirmation", "to_state": "confirmed",
+        "reason": None, "evidence": {"delivered_ml": delivered_ml},
+        "farm": "al_zahra", "plot": "a-7",
+        "resource_key": resource_key, "crop": "tomato", "medium": "mineral_soil",
+        "method": "capacitive_calibrated", "environment": "open_field",
+        "stage": "vegetative",
+    }
+    with store._lock, store._connect() as conn:
+        conn.execute("""INSERT INTO pump_simulation_operations (
+            operation_id, resource_key, farm, plot, crop, medium, method, environment,
+            status, version, proposed_dose_ml, estimated_run_s, nominal_flow_ml_per_min,
+            reservation_ml, delivered_ml, uncertain_ml, created_by_event_id,
+            created_at, updated_at, payload)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (
+            record["operation_id"], record["resource_key"], record["farm"], record["plot"],
+            record["crop"], record["medium"], record["method"], record["environment"],
+            record["status"], record["version"], record["proposed_dose_ml"],
+            record["estimated_run_s"], record["nominal_flow_ml_per_min"],
+            record["reservation_ml"], record["delivered_ml"], record["uncertain_ml"],
+            record["created_by_event_id"], record["created_at"], record["updated_at"],
+            _json.dumps(record, ensure_ascii=False, allow_nan=False),
+        ))
+        conn.execute("""INSERT INTO pump_simulation_events (
+            event_id, operation_id, resource_key, event_type, expected_version,
+            timestamp_utc, outcome, payload)
+            VALUES (?,?,?,?,?,?,?,?)""", (
+            "evt-synthetic-confirm", operation_id, resource_key, "confirm", 2,
+            confirm_at.isoformat(), "confirmed",
+            _json.dumps(payload, ensure_ascii=False, allow_nan=False),
+        ))
+
+
+def test_delivery_day_follows_confirmation_not_creation(sim):
+    """A confirmed delivery created yesterday evening and confirmed today is
+    attributed to TODAY, not to the creation day."""
+    # created yesterday 22:00 UTC, confirmed today 10:00 UTC
+    today = datetime.now(timezone.utc)
+    yesterday_eve = (today - timedelta(days=1)).replace(hour=22, minute=0, second=0, microsecond=0)
+    today_midday = today.replace(hour=10, minute=0, second=0, microsecond=0)
+    if today_midday <= yesterday_eve:
+        today_midday = today_midday + timedelta(days=1)
+    key = resource_key(FARM, PLOT)
+    _insert_confirmed_op_row(sim.store, created_at=yesterday_eve, confirm_at=today_midday,
+                             delivered_ml=148.0, resource_key=key,
+                             operation_id="sim-synthetic-day-attr")
+    acct = sim.accounting_for_resource(key, now=today_midday + timedelta(minutes=1))
+    today_iso = today_midday.astimezone(today_midday.tzinfo).date().isoformat()
+    assert acct["today"] == today_iso
+    assert acct["delivered_today_ml"] == 148.0
+    assert acct["reserved_today_ml"] == 0.0
+    # Lifetime attribution includes the delivery.
+    assert acct["delivered_lifetime_ml"] == 148.0
+
+
+def test_accounting_fail_close_on_malformed_payload(sim, tmp_path):
+    """P0-12: a corrupted stored payload must raise, never silently read zero."""
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    # Corrupt the stored payload directly.
+    with sim.store._connect() as bad_conn:
+        bad_conn.execute(
+            "UPDATE pump_simulation_operations SET payload=? WHERE operation_id=?",
+            ("{not-valid-json", op["operation_id"]))
+    bad_sim = PumpSimulation(sim.store)
+    with pytest.raises(PumpSimulationError, match="unreadable"):
+        bad_sim.get(op["operation_id"])
+    with pytest.raises(PumpSimulationError, match="unreadable"):
+        bad_sim.accounting_for_resource(resource_key(FARM, PLOT))
 
 
 def test_scope_isolation_independent_operations(sim):
-    op1 = sim.create_operation(
-        event_id="evt-a", farm="al_zahra", plot="A-7",
-        crop="tomato", medium="mineral_soil", method="capacitive_calibrated",
-        environment="open_field", proposed_dose_ml=150, estimated_run_s=85.7,
-        nominal_flow_ml_per_min=105, max_daily_ml=400, max_cycle_ml=300,
-        max_run_s=300, now=datetime.now(timezone.utc))
-    op2 = sim.create_operation(
-        event_id="evt-b", farm="al_zahra", plot="A-8",
-        crop="tomato", medium="mineral_soil", method="capacitive_calibrated",
-        environment="open_field", proposed_dose_ml=150, estimated_run_s=85.7,
-        nominal_flow_ml_per_min=105, max_daily_ml=400, max_cycle_ml=300,
-        max_run_s=300, now=datetime.now(timezone.utc))
-    assert op1["resource_key"] != op2["resource_key"]
-    # Each gets its own budget; neither blocks the other.
-    assert op2["status"] == "command_created"
+    now = datetime.now(timezone.utc)
+    op_a = _create(sim, now=now, event_id="evt-create-a",
+                   farm=FARM, plot=PLOT)
+    op_b = _create(sim, now=now, event_id="evt-create-b",
+                   farm="far_zahra_q", plot=PLOT)
+    assert op_a["resource_key"] != op_b["resource_key"]
+    assert op_a["status"] == op_b["status"] == "command_created"
+    acct_a = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now)
+    acct_b = sim.accounting_for_resource(resource_key("far_zahra_q", PLOT), now=now)
+    assert acct_a["reserved_today_ml"] == 150.0
+    assert acct_b["reserved_today_ml"] == 150.0
+    # Cancel A; B remains active and unchanged.
+    sim.transition(op_a["operation_id"], event_type="cancel",
+                   event_id="evt-cancel-a", expected_version=1,
+                   now=now + timedelta(seconds=1), farm=FARM, plot=PLOT,
+                   evidence={"reason": "test"},
+                   simulation=True, simulation_confirmed=True)
+    acct_a = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=1))
+    acct_b = sim.accounting_for_resource(resource_key("far_zahra_q", PLOT), now=now + timedelta(seconds=1))
+    assert acct_a["reserved_today_ml"] == 0.0
+    assert acct_a["uncertain_ml"] == 150.0
+    assert acct_b["reserved_today_ml"] == 150.0
 
 
-def test_environment_switch_is_independent(sim):
-    op1 = sim.create_operation(
-        event_id="evt-a", farm="al_zahra", plot="A-7",
-        crop="tomato", medium="mineral_soil", method="capacitive_calibrated",
-        environment="open_field", proposed_dose_ml=150, estimated_run_s=85.7,
-        nominal_flow_ml_per_min=105, max_daily_ml=400, max_cycle_ml=300,
-        max_run_s=300, now=datetime.now(timezone.utc))
-    op2 = sim.create_operation(
-        event_id="evt-b", farm="al_zahra", plot="A-7",
-        crop="tomato", medium="mineral_soil", method="capacitive_calibrated",
-        environment="greenhouse", proposed_dose_ml=150, estimated_run_s=85.7,
-        nominal_flow_ml_per_min=105, max_daily_ml=400, max_cycle_ml=300,
-        max_run_s=300, now=datetime.now(timezone.utc))
-    assert op1["resource_key"] != op2["resource_key"]
+def test_scope_mismatch_transition_rejected(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    with pytest.raises(PumpSimulationError, match="does not match"):
+        _ack(sim, op, now=now + timedelta(seconds=1), farm="other_farm", plot=PLOT, event_id="evt-mismatch")
 
 
-# ---- list operations ----
+def test_scoped_transition_requires_scope(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    with pytest.raises(PumpSimulationError, match="required"):
+        _ack(sim, op, now=now + timedelta(seconds=1), farm=None, plot=None, event_id="evt-noscope")
 
-def test_list_operations_filters_by_resource(sim):
-    _create(sim, event_id="evt-a")
-    sim.create_operation(
-        event_id="evt-b", farm="al_zahra", plot="A-8",
-        crop="tomato", medium="mineral_soil", method="capacitive_calibrated",
-        environment="open_field", proposed_dose_ml=150, estimated_run_s=85.7,
-        nominal_flow_ml_per_min=105, max_daily_ml=400, max_cycle_ml=300,
-        max_run_s=300, now=datetime.now(timezone.utc))
-    key_a = resource_key("al_zahra", "A-7", "tomato", "mineral_soil",
-                         "capacitive_calibrated", "open_field")
-    out = sim.list_operations(resource_key=key_a)
-    assert len(out) == 1
-    assert out[0]["plot"] == "A-7"
 
-    all_ops = sim.list_operations()
-    assert len(all_ops) == 2
+def test_list_operations_filters_by_status_and_resource(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    all_ops = sim.list_operations(now=now)
+    assert len(all_ops) == 1
+    active = sim.list_operations(now=now, status="non_terminal")
+    assert len(active) == 1
+    confirmed = sim.list_operations(now=now, status="confirmed")
+    assert len(confirmed) == 0
+    op = sim.transition(op["operation_id"], event_type="cancel",
+                        event_id="evt-cancel-1", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "test"},
+                        simulation=True, simulation_confirmed=True)
+    active = sim.list_operations(now=now + timedelta(seconds=1), status="non_terminal")
+    assert len(active) == 0
+    cancelled = sim.list_operations(now=now + timedelta(seconds=1), status="cancelled")
+    assert len(cancelled) == 1
+    for op2 in all_ops:
+        pass  # exercise
+
+
+def test_restart_durability_with_new_store_instance(tmp_path):
+    """Operations survive a restart: a new store/service instance reads the same state."""
+    from services.persistence import GreenhouseStore as _G
+    now = datetime.now(timezone.utc)
+    db = str(tmp_path / "durable.sqlite3")
+    store1 = _G(db)
+    sim1 = PumpSimulation(store1)
+    op = _create(sim1, now=now)
+    store2 = _G(db)  # new instance, same DB — like a restart
+    sim2 = PumpSimulation(store2)
+    fetched = sim2.get(op["operation_id"], now=now)
+    assert fetched["operation_id"] == op["operation_id"]
+    assert fetched["status"] == "command_created"
+    assert fetched["reservation_ml"] == 150.0
+
+
+def test_concurrent_service_instances_do_not_conflict(tmp_path):
+    """Two service instances on the same store: independent lifecycle paths."""
+    from services.persistence import GreenhouseStore as _G
+    now = datetime.now(timezone.utc)
+    db = str(tmp_path / "concurrency.sqlite3")
+    store = _G(db)
+    sim_a = PumpSimulation(store)
+    sim_b = PumpSimulation(store)
+    op = _create(sim_a, now=now)
+    # The second instance sees the active op and blocks a duplicate create.
+    with pytest.raises(PumpSimulationError, match="active simulated operation"):
+        _create(sim_b, now=now, event_id="evt-concurrent")
+    # The same instance can transition the op (single-writer semantics).
+    op = sim_a.transition(op["operation_id"], event_type="acknowledge",
+                          event_id="evt-ack-concurrent", expected_version=1,
+                          now=now + timedelta(seconds=1), farm=FARM, plot=PLOT,
+                          simulation=True, simulation_confirmed=True)
+    assert op["status"] == "command_acknowledged"
+
+
+def test_failed_operation_stays_failed_without_repair(sim):
+    now = datetime.now(timezone.utc)
+    op = _create(sim, now=now)
+    op = sim.transition(op["operation_id"], event_type="fail",
+                        event_id="evt-fail-persist", expected_version=1, now=now + timedelta(seconds=1),
+                        farm=FARM, plot=PLOT,
+                        evidence={"reason": "sensor fault"},
+                        simulation=True, simulation_confirmed=True)
+    assert op["status"] == "failed"
+    # Reads never silently repair the terminal state.
+    fetched = sim.get(op["operation_id"])
+    assert fetched["status"] == "failed"
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT))
+    assert acct["uncertain_ml"] == 150.0

@@ -278,9 +278,10 @@ def test_literal_true_pair_enables_simulation(isolated):
 
 def test_confirmed_dose_flows_into_shared_scope_state(monkeypatch, tmp_path):
     # Reproduce the cross-endpoint integration:
-    # 1) trusted control layer confirms a delivery for farm/plot;
-    # 2) independent Rule 4 for the same scope must observe the recorded usage
-    #    and reduce the recommended dose accordingly.
+    # 1) trusted control layer confirms a production delivery for farm/plot;
+    # 2) independent Rule 4 for the same scope reads its OWN authority — the
+    #    simulation ledger — never the production ledger. Production confirmations
+    #    never leak into a software-only simulation decision (P0-9).
     store = _patch_store(monkeypatch, tmp_path)
     client = TestClient(api_module.app)
 
@@ -290,6 +291,13 @@ def test_confirmed_dose_flows_into_shared_scope_state(monkeypatch, tmp_path):
         farm="al_zahra", plot="A-7", event_id="integration-evt",
         timestamp=dose_time, delivered_ml=420.0, moisture_vwc_pct=30.0), headers=ADAPTER)
     assert rec.status_code == 200, rec.text
+
+    # The confirmed delivery is recorded in the PRODUCTION ledger.
+    production_state = store.get_irrigation_state(
+        "tomato", "peat_perlite", "capacitive_calibrated", NOW.date(),
+        farm="al_zahra", plot="A-7")
+    assert production_state is not None
+    assert float(production_state["daily_used_ml"]) == 420.0
 
     block = _base_block(
         farm="al_zahra", plot="A-7",
@@ -307,11 +315,14 @@ def test_confirmed_dose_flows_into_shared_scope_state(monkeypatch, tmp_path):
     assert rule4["evaluated"] is True
     assert rule4["farm"] == "al_zahra"
     assert rule4["plot"] == "A-7"
-    assert rule4["state_source"] == "persisted"
-    assert rule4["client_state_claim"]["authoritative_state_used"] == "persisted"
-    # 420/500 ml used (both daily and cycle) -> reduced dose of 80 ml, not 150 ml.
+    # Simulation authority: empty simulation ledger — never the production ledger.
+    assert rule4["state_source"] == "simulation_ledger"
+    assert rule4["client_state_claim"]["authoritative_state_used"] == "simulation_ledger"
+    assert rule4["simulation_projection"]["delivered_lifetime_ml"] == 0.0
+    # The simulation ledger is empty, so the full 150 ml dose is recommended —
+    # the production-confirmed 420 ml does NOT reduce it.
     assert rule4["details"]["decision"] == "irrigate_recommended"
-    assert rule4["details"]["dose_ml"] == pytest.approx(80.0)
+    assert rule4["details"]["dose_ml"] == pytest.approx(150.0)
     assert rule4["details"]["simulated"] is True
 
 

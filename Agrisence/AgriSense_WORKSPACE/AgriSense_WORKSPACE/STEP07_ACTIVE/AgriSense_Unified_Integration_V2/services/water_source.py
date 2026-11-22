@@ -1,30 +1,29 @@
 """Versioned water-source contract (M3-D).
 
-Both environments (open field + greenhouse) share this abstraction. A water source
-is never inferred from a binary switch state and never fabricated:
+Both environments (open field + greenhouse) share this abstraction. A water
+source is never inferred from a binary switch state and never fabricated:
 
   - Tank (continuous):   {"type": "tank", "tank": {"level_pct": {...}}}
                          continuous percentage evidence; compares against low_tank_pct.
+                         Quality/provenance are REQUIRED — never silently healed.
   - Tank (float switch): {"type": "tank", "tank": {"float_switch": {
-                             "state": "closed"|"open",           # physical switch state
+                             "state": "closed"|"open",
                              "polarity": "closed_when_sufficient"|"closed_when_low",
                              "timestamp": <ISO>, "quality": "ok", "source": <str>}}}
                          A discrete on/off switch does NOT measure volume. The
-                         physical polarity is REQUIRED for fixtures — it is never
-                         inferred. Low/empty/unknown/stale/faulted conditions
-                         block irrigation.
+                         physical polarity is REQUIRED — it is never inferred.
   - Network:             {"type": "network", "network": {
                              "availability": "available"|"unavailable"|"unknown",
                              "timestamp": <ISO>, "quality": "ok", "source": <str>}}
-                         No tank-level interlocks apply; explicit availability evidence
-                         is required. Unknown availability is NEVER sufficient.
   - Alternative:         {"type": "alternative", "alternative": {
                              "name": <supported name>,
                              "availability": "available"|"unavailable"|"unknown"|"faulted",
                              "timestamp": <ISO>, "quality": "ok", "source": <str>}}
 
-Unknown or unsupported source types fail closed. No source may bypass the common
-safety controls (dose/limits/cooldown/moisture).
+Unknown, unsupported, ambiguous, stale, future, or missing-quality specifications
+fail closed. No source may bypass the common safety controls (dose/limits/cooldown/
+moisture). Ambiguous evidence (both level_pct and float_switch) is rejected — never
+silently prioritized.
 """
 from __future__ import annotations
 
@@ -43,6 +42,10 @@ AVAILABILITY_UNAVAILABLE = "unavailable"
 AVAILABILITY_UNKNOWN = "unknown"
 AVAILABILITY_STALE = "stale"
 AVAILABILITY_FAULTED = "faulted"
+
+# Quality strings accepted for structured, positive availability evidence.
+# Missing quality, unknown strings and faulted/invalid quality all fail closed.
+_QUALITY_OK_STRINGS = ("ok", "healthy")
 
 
 def _parse_ts(value, field: str):
@@ -75,11 +78,15 @@ def _freshness(ts: Optional[datetime], now, max_age_s):
 
 
 def _quality_ok(raw_quality):
-    if raw_quality is None:
-        return True
+    """Structured evidence requires an explicit, known-good quality string."""
     if not isinstance(raw_quality, str):
         return False
-    return raw_quality.strip().lower() in ("ok", "healthy")
+    return raw_quality.strip().lower() in _QUALITY_OK_STRINGS
+
+
+def _quality_present(raw_quality) -> bool:
+    """Whether a quality field was supplied at all (any string was provided)."""
+    return isinstance(raw_quality, str) and bool(raw_quality.strip())
 
 
 def _result(ok, status, reason, *, provenance=None):
@@ -91,72 +98,102 @@ def _result(ok, status, reason, *, provenance=None):
     }
 
 
+def _validate_low_tank_pct(low_tank_pct):
+    """Fail-closed threshold validation; returns (error_reason, normalized_pct)."""
+    if low_tank_pct is None:
+        low_tank_pct = 0.0
+    if isinstance(low_tank_pct, bool) or not isinstance(low_tank_pct, (int, float)):
+        return "low_tank_pct must be a finite number", None
+    if not math.isfinite(float(low_tank_pct)):
+        return "low_tank_pct must be finite", None
+    if not 0.0 <= float(low_tank_pct) < 100.0:
+        return "low_tank_pct must be between 0 (inclusive) and 100 (exclusive)", None
+    return None, float(low_tank_pct)
+
+
 def _continuous_tank(tank: dict, now, max_age_s, low_tank_pct):
-    level = tank.get("level_pct")
-    if not isinstance(level, dict):
+    if "level_pct" not in tank or not isinstance(tank.get("level_pct"), dict):
         return _result(False, AVAILABILITY_UNKNOWN, "tank level_pct evidence is missing or not an object")
+    level = tank["level_pct"]
     ts, err = _parse_ts(level.get("timestamp"), "tank.level_pct.timestamp")
     if ts is None:
         return _result(False, AVAILABILITY_UNKNOWN, err, provenance={"type": "tank", "mode": "continuous_pct"})
+    prov = {"type": "tank", "mode": "continuous_pct"}
+    # Explicit quality is required — missing quality is never silently healthy.
+    if not _quality_present(level.get("quality")):
+        return _result(False, AVAILABILITY_FAULTED,
+                       "tank level_pct quality is required (explicit 'ok' is never silently assumed)",
+                       provenance=prov)
     if not _quality_ok(level.get("quality")):
         return _result(False, AVAILABILITY_FAULTED, f"tank level quality is not ok: {level.get('quality')!r}",
-                       provenance={"type": "tank", "mode": "continuous_pct", "quality": level.get("quality")})
+                       provenance={**prov, "quality": level.get("quality")})
     age, err = _freshness(ts, now, None)
     if age is None:
         return _result(False, AVAILABILITY_UNKNOWN, err or "tank level timestamp is invalid",
-                       provenance={"type": "tank", "mode": "continuous_pct"})
+                       provenance=prov)
     if age > max_age_s:
         return _result(False, AVAILABILITY_STALE, f"tank level evidence is stale ({age:.0f}s old; max {max_age_s}s)",
-                       provenance={"type": "tank", "mode": "continuous_pct", "freshness_seconds": round(age, 1)})
-    value = level.get("value")
-    unit = (level.get("unit") or "").strip().lower()
-    if unit != "%":
+                       provenance={**prov, "freshness_seconds": round(age, 1)})
+    # Explicitly typed unit — never inferred, never coerced.
+    unit = level.get("unit")
+    if not isinstance(unit, str) or unit.strip().lower() != "%":
         return _result(False, AVAILABILITY_UNKNOWN, "tank level_pct unit must be explicitly '%'",
-                       provenance={"type": "tank", "mode": "continuous_pct"})
+                       provenance=prov)
+    value = level.get("value")
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
         return _result(False, AVAILABILITY_UNKNOWN, "tank level_pct value must be a finite number",
-                       provenance={"type": "tank", "mode": "continuous_pct"})
-    prov = {
-        "type": "tank", "mode": "continuous_pct", "level_pct": float(value),
-        "freshness_seconds": round(age, 1),
-        "quality": level.get("quality", "ok"),
-        "source": level.get("source"),
-    }
-    low = 0.0 if low_tank_pct is None else float(low_tank_pct)
-    if float(value) <= low:
+                       provenance=prov)
+    value = float(value)
+    if not 0.0 <= value <= 100.0:
+        return _result(False, AVAILABILITY_UNKNOWN,
+                       f"tank level_pct value {value} is outside 0..100%",
+                       provenance=prov)
+    # low_tank_pct is validated by the caller (resolve_water_source); guard here.
+    if isinstance(low_tank_pct, bool) or not isinstance(low_tank_pct, (int, float)) or not math.isfinite(float(low_tank_pct)):
+        return _result(False, AVAILABILITY_UNKNOWN, "low_tank_pct must be a finite number",
+                       provenance={**prov, "value": value, "freshness_seconds": round(age, 1)})
+    low = float(low_tank_pct)
+    if value <= low:
         return _result(False, AVAILABILITY_UNAVAILABLE,
                        f"tank level {value}% is at/below the {low}% minimum",
-                       provenance=prov)
-    return _result(True, AVAILABILITY_OK, "tank level is available", provenance=prov)
+                       provenance={**prov, "value": value, "freshness_seconds": round(age, 1)})
+    return _result(True, AVAILABILITY_OK, "tank level is available",
+                   provenance={**prov, "level_pct": value, "freshness_seconds": round(age, 1),
+                               "quality": level.get("quality", "ok"), "source": level.get("source")})
 
 
 def _float_switch(tank: dict, now, max_age_s):
-    sw = tank.get("float_switch")
-    if not isinstance(sw, dict):
+    if "float_switch" not in tank or not isinstance(tank.get("float_switch"), dict):
         return _result(False, AVAILABILITY_UNKNOWN, "tank float_switch evidence is missing or not an object")
+    sw = tank["float_switch"]
     state = sw.get("state")
     polarity = sw.get("polarity")
     ts, err = _parse_ts(sw.get("timestamp"), "tank.float_switch.timestamp")
     if ts is None:
         return _result(False, AVAILABILITY_UNKNOWN, err, provenance={"type": "tank", "mode": "float_switch"})
+    prov = {"type": "tank", "mode": "float_switch"}
+    if not _quality_present(sw.get("quality")):
+        return _result(False, AVAILABILITY_FAULTED,
+                       "float switch quality is required (explicit 'ok' is never silently assumed)",
+                       provenance=prov)
     if not _quality_ok(sw.get("quality")):
         return _result(False, AVAILABILITY_FAULTED, f"float switch quality is not ok: {sw.get('quality')!r}",
-                       provenance={"type": "tank", "mode": "float_switch", "quality": sw.get("quality")})
+                       provenance={**prov, "quality": sw.get("quality")})
     age, err = _freshness(ts, now, None)
     if age is None:
         return _result(False, AVAILABILITY_UNKNOWN, err or "float switch timestamp is invalid",
-                       provenance={"type": "tank", "mode": "float_switch"})
+                       provenance=prov)
     if age > max_age_s:
         return _result(False, AVAILABILITY_STALE, f"float switch evidence is stale ({age:.0f}s old; max {max_age_s}s)",
-                       provenance={"type": "tank", "mode": "float_switch", "freshness_seconds": round(age, 1)})
+                       provenance={**prov, "freshness_seconds": round(age, 1)})
     # Explicit polarity/meaning is REQUIRED — never inferred.
     if polarity not in ("closed_when_sufficient", "closed_when_low"):
         return _result(False, AVAILABILITY_UNKNOWN,
                        "float switch polarity is required ('closed_when_sufficient' or 'closed_when_low'); never inferred from the switch state",
-                       provenance={"type": "tank", "mode": "float_switch", "state": state, "polarity": polarity})
+                       provenance={**prov, "state": state, "polarity": polarity})
     if state not in ("closed", "open"):
         return _result(False, AVAILABILITY_UNKNOWN, "float switch state must be explicitly 'closed' or 'open'",
-                       provenance={"type": "tank", "mode": "float_switch", "polarity": polarity})
+                       provenance={**prov, "polarity": polarity})
     # Physical switch state -> availability, using the DECLARED polarity only.
     if polarity == "closed_when_sufficient":
         sufficient = state == "closed"
@@ -175,6 +212,10 @@ def _float_switch(tank: dict, now, max_age_s):
 
 
 def _network(source: dict, now, max_age_s):
+    if not _quality_present(source.get("quality")):
+        return _result(False, AVAILABILITY_FAULTED,
+                       "network quality is required (explicit 'ok' is never silently assumed)",
+                       provenance={"type": "network"})
     availability = source.get("availability")
     ts, err = _parse_ts(source.get("timestamp"), "network.timestamp")
     if ts is None:
@@ -209,6 +250,10 @@ def _alternative(source: dict, now, max_age_s):
         return _result(False, AVAILABILITY_UNKNOWN,
                        f"alternative source {name!r} is not an explicitly supported source "
                        f"(supported: {', '.join(SUPPORTED_ALTERNATIVE_NAMES)})")
+    if not _quality_present(source.get("quality")):
+        return _result(False, AVAILABILITY_FAULTED,
+                       "alternative source quality is required (explicit 'ok' is never silently assumed)",
+                       provenance={"type": "alternative", "name": name})
     availability = source.get("availability")
     ts, err = _parse_ts(source.get("timestamp"), "alternative.timestamp")
     if ts is None:
@@ -244,6 +289,9 @@ def resolve_water_source(spec: Any, *, now=None, tank_max_age_s: int = 600,
 
     Returns a dict: {ok: bool, status: str, reason: str, provenance: dict}.
     Never raises on malformed input — unknown/unsupported sources fail closed.
+
+    Centralizes the structured-quality/provenance contract so direct service
+    calls cannot bypass the workflow wrapper.
     """
     now = now or datetime.now(timezone.utc)
     if not isinstance(spec, dict):
@@ -257,12 +305,22 @@ def resolve_water_source(spec: Any, *, now=None, tank_max_age_s: int = 600,
         tank = spec.get("tank")
         if not isinstance(tank, dict):
             return _result(False, AVAILABILITY_UNKNOWN, "tank water source requires a 'tank' object")
-        if "float_switch" in tank:
+        has_level = "level_pct" in tank
+        has_switch = "float_switch" in tank
+        if has_level and has_switch:
+            return _result(False, AVAILABILITY_UNKNOWN,
+                           "ambiguous tank evidence: supply exactly one of 'level_pct' or 'float_switch'; both together are not allowed")
+        if not has_level and not has_switch:
+            return _result(False, AVAILABILITY_UNKNOWN,
+                           "tank water source requires either 'level_pct' or 'float_switch' evidence")
+        # Fail-closed threshold validation before any comparison.
+        pct_err, low = _validate_low_tank_pct(low_tank_pct)
+        if pct_err is not None:
+            return _result(False, AVAILABILITY_UNKNOWN, pct_err,
+                           provenance={"type": "tank"})
+        if has_switch:
             return _float_switch(tank, now, tank_max_age_s)
-        if "level_pct" in tank:
-            return _continuous_tank(tank, now, tank_max_age_s, low_tank_pct)
-        return _result(False, AVAILABILITY_UNKNOWN,
-                       "tank water source requires either 'level_pct' or 'float_switch' evidence")
+        return _continuous_tank(tank, now, tank_max_age_s, low)
     if source_type == "network":
         network = spec.get("network")
         if not isinstance(network, dict):

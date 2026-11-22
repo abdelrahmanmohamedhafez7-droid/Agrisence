@@ -23,11 +23,12 @@
       "sequence": [
         "rule1",
         "weather_context",
+        "rule4",
         "disease_model",
         "rule5"
       ],
       "execution_policy": "optional_nodes_run_only_with_data",
-      "note": "No actuation. Disease requires a real leaf image. Climate requires six cadenced readings."
+      "note": "No actuation. Disease requires a real leaf image. Rule 4 is an optional independent branch \u2014 it runs only when its own irrigation inputs are supplied; it is never a gate on the disease branch. Open-field irrigation evaluation requires the explicit software-only simulation opt-in."
     },
     "greenhouse:recommend_crop": {
       "sequence": [
