@@ -78,6 +78,21 @@ Outputs: temp/humidity/CO2/light readings, PPFD/PAR + DLI, growth-stage/daypart 
 - buffer ready → `team_climate_model` + `rule3_team_greenhouse` execute; `environment_monitoring` = full cycle result
 - `test_rule3_climate_cycle_real_models_via_api` ✅ (real body, `persistence_fallback` present)
 
+## 4a. Strict Rule 3 end-to-end tests (added this session)
+
+`tests/test_m3_b_rule3_end_to_end.py` — 8 strict end-to-end tests both crops, targeting real-model response schemas (not just HTTP codes):
+
+- Real pipeline selected per crop (tomato legacy predictor vs cucumber ensemble); response body pins the provenance (`temperature_forecast_method == "persistence_fallback"` for tomato; `input_diagnostics.crop_model == "cucumber_ensemble_v1_native"` for cucumber)
+- Forecast contract: `details.forecast.temp_10m`/`rh_10m` carry `Predicted_Tair`/`Predicted_Rhair` from the real pipeline
+- Tomato: `Predicted_Tair == Current_Tair` (persistence-fallback policy, not a validated forecast); `Predicted_Rhair != Current_Rhair` (real GRU); CatBoost diagnostics retained separately
+- Cucumber: `Predicted_Tair != Current_Tair` and `Predicted_Rhair != Current_Rhair` (delta semantics, no persistence fallback)
+- Rule 3 decision structure: `factors`/`forecast`/`targets`/`readiness`/`daypart`; `automatic_control_enabled=false`; `commands` empty; `device_commands_are_proposals_only` asserted
+- Workflow evaluate entry point (both crops): intended `team_climate_model` + `rule3_team_greenhouse` execute
+- Farm/plot isolation at workflow level: full buffer vs partial buffer (alpha executes; beta skips `climate_model_missing_history`)
+- Missing buffer fail-closed: no fabricated cycle
+- PPFD/DLI positive case: full clean 24-hour series at 5-minute cadence → `dli.complete=true`, coverage ≥ 0.90, light factor no longer `insufficient`
+- Cadence restart acknowledgment: HTTP 202 `buffer_restarted`
+
 **Explicitly no:**
 - ❌ Greenhouse branch in open-field monitoring — open-field skips Rule 3 + climate (`greenhouse_climate_model`, `rule3_greenhouse`, `rule4_irrigation` skipped)
 - ❌ Rule 3 execution in pre-planting journeys — pre-planting journeys skip climate (`rule3_control`, `rule4_irrigation`, climate skipped)

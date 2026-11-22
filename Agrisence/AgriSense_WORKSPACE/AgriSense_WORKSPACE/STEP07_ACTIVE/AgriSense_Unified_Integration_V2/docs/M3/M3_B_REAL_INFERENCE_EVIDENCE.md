@@ -2,8 +2,8 @@
 
 **Branch:** `arena/m3-b-ai-integration`
 **Date:** 2026-11-22 (UTC)
-**Evidence source:** `scripts/m3_b_collect_evidence.py` (no mocks) + `tests/test_m3_b_real_models.py` (18 tests, all passing)
-**Machine:** Linux 6.1.158+ x86_64, Python 3.11.2, `/home/user/venv-agrisence`
+**Evidence source:** `scripts/m3_b_collect_evidence.py` (no mocks) + `tests/test_m3_b_real_models.py` (18 tests, all passing) + `tests/test_m3_b_rule3_end_to_end.py` (8 strict Rule 3 tests) + `tests/test_m3_b_multipart_rule5.py` (6 strict multipart/Rule 5 tests) + `tests/test_m3_b_startup.py` (3 subprocess import-order/startup regression tests)
+**Machine:** Linux 6.1.158+ x86_64, Python 3.11.2, `/tmp/venv-isolated` (isolated verification runtime)
 
 > **No accuracy metrics are invented.** All numbers below are the output of real artifact executions against the committed weights. The repository ships **no real leaf photographs** (verified: no `.jpg`/`.png`/`.jpeg` leaf assets in the workspace); every disease image is a **synthetic** PIL RGB image. Disease outputs are therefore labeled **VERIFIED REAL INFERENCE (mechanism) / synthetic input**, not real-field evidence.
 
@@ -145,5 +145,8 @@ Both tests use the strict double opt-in: `simulation: true` + `simulation_confir
 
 | Scope | Result |
 |---|---|
-| `tests/test_m3_b_real_models.py` (new, real models, no mocks) | **18 passed**, 1 warning (StarletteDeprecationWarning) — 9.78 s |
-| `pytest tests tests_disease -q` (full suite incl. new file) | **752 passed, 1 skipped**, 1 warning — 20.17 s (skip is the deliberate ultralytics-present case) |
+| `tests/test_m3_b_real_models.py` (new, real models, no mocks) | **18 passed**, 1 warning (StarletteDeprecationWarning) — 16.24 s |
+| `tests/test_m3_b_rule3_end_to_end.py` (strict, real models) | **8 passed** |
+| `tests/test_m3_b_multipart_rule5.py` (strict multipart, real models) | **6 passed** |
+| `tests/test_m3_b_startup.py` (subprocess import-order) | **3 passed** |
+| `pytest tests tests_disease -q` (full suite incl. new files) | **769 passed, 1 skipped**, 1 warning — 71.31 s |

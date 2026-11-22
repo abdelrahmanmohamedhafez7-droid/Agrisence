@@ -94,8 +94,11 @@ persistence_fallback
 
 | Scope | Result |
 |---|---|
-| `tests/test_m3_b_real_models.py` (new, real models, no mocks) | **18 passed**, 1 warning — 9.78 s |
-| `pytest tests tests_disease -q` (full suite) | **752 passed, 1 skipped**, 1 warning — 20.17 s (skip is the deliberate ultralytics-present case) |
+| `tests/test_m3_b_real_models.py` (original M3-B, real models, no mocks) | **18 passed**, 1 warning — 16.24 s |
+| `tests/test_m3_b_rule3_end_to_end.py` (strict Rule 3, real models) | **8 passed**, 1 warning — 14.64 s |
+| `tests/test_m3_b_multipart_rule5.py` (strict multipart disease→Rule 5) | **6 passed**, 1 warning — 6.58 s |
+| `tests/test_m3_b_startup.py` (subprocess import-order / startup regression) | **3 passed** — 30.90 s |
+| `pytest tests tests_disease -q` (full suite, post-correction) | **769 passed, 1 skipped**, 1 warning — 71.31 s |
 
 **15 required scenarios — all verified:**
 
@@ -115,7 +118,7 @@ persistence_fallback
 | 12 | Farm/plot isolation | ✅ |
 | 13 | Rule 4 independence | ✅ |
 | 14 | No actuator execution | ✅ |
-| 15 | M2 backward compat | ✅ (PR #1 + PR #2 unchanged; full suite 752 passed) |
+| 15 | M2 backward compat | ✅ (PR #1 + PR #2 unchanged; full suite 769 passed, 1 skipped — 35 focused real-model tests now in-tree) |
 
 ---
 
@@ -140,8 +143,48 @@ persistence_fallback
 ## 10. No-actuation + M2-preservation confirmations
 
 - **No actuation:** Rule 3 commands non-executable (`device_commands_are_proposals_only`); Rule 4 `pump_command_sent == False`; Disease → Rule 5 is advisory-only.
-- **M2 preservation:** M2 evidence untouched (PR #1 unchanged); M3-A audit unchanged (PR #2 unchanged); M3-A baseline suite re-run (752 passed, 1 skipped — the delta is the new 18 real-model tests).
+- **M2 preservation:** M2 evidence untouched (PR #1 unchanged); M3-A audit unchanged (PR #2 unchanged); M3-A baseline suite re-run (769 passed, 1 skipped — 35 focused real-model tests now in-tree; delta vs the 752 baseline is the 17 new focused tests).
 - **No merge:** stops at checkpoint. No PR merge, no M3-C.
+
+
+---
+
+## 13. Independent-review corrections (added this session)
+
+**Scope of correction (inside M3-B acceptance scope — production startup / import-order / strict Rule 3 / multipart disease→Rule 5 / hardware-compatibility audit / runtime reproducibility):**
+
+### 13.1 Production-code fix — import-order hazard (closed)
+`models/model_adapters.py` — `_ensure_torch_first()` pre-imports torch+torchvision inside `_load_keras` before any TensorFlow import. Under climate→disease order in one backend process, TF loading first would abort the process (LLVM error: `Option 'bitcode-mdindex-threshold' registered more than once!`). Now verified clean via controlled subprocesses (disease→climate and climate→disease both exit 0). Strict regression test added: `tests/test_m3_b_startup.py`. All other tests unchanged.
+
+### 13.2 Strict Rule 3 end-to-end tests (both crops)
+`tests/test_m3_b_rule3_end_to_end.py` — 8 tests targeting the actual response schema, not just HTTP codes:
+- Real pipeline selected per crop (tomato legacy predictor vs cucumber ensemble)
+- Forecast `temp_10m`/`rh_10m` carry the real model outputs (`Predicted_Tair`/`Predicted_Rhair`)
+- Tomato persistence-fallback policy explicit (`Predicted_Tair == Current_Tair`, `Predicted_Rhair != Current_Rhair`, CatBoost diagnostics retained)
+- Cucumber delta semantics (`Predicted_* != Current_*`; ensemble provenance in `input_diagnostics`)
+- Rule 3 decision structure valid (factors/forecast/targets/readiness/commands; `automatic_control_enabled=false`; `commands` empty; `device_commands_are_proposals_only`)
+- farm/plot isolation verified at workflow level (alpha full buffer vs beta partial)
+- `run_climate_cycle` via `/api/v1/workflow/evaluate` (both crops) — intended Rule 3 branch executes
+- Missing buffer fail-closed (no fabricated cycle)
+- Timestamp/cadence restart acknowledgment (HTTP 202 with `buffer_restarted` ack)
+- PPFD/DLI positive case (5-minute cadence, full 24-hour clean series — DLI complete, coverage ≥ 0.90)
+
+### 13.3 Strict multipart disease → Rule 5 tests
+`tests/test_m3_b_multipart_rule5.py` — 6 tests:
+- Tomato and cucumber multipart inference (real, no mocks): schema asserted (status, scope, executed/skipped components, prediction contract — class/confidence/model_version/release status, image_validation, rule_5 details — automatic_treatment/agronomist_approved/diagnosis_confirmed/guidance_only_no_actuation all false, limitations non-empty)
+- Missing image → honest partial monitoring (`monitoring_partial_without_image`, `disease_model_no_image` + `rule5_no_prediction` skipped)
+- Invalid image payload → 422 ("cannot be decoded safely")
+- Wrong MIME type → 4xx
+- Farm/plot scope echoed
+
+### 13.4 Runtime reproducibility manifest
+`docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md` — pinned versions, artifact SHA-256s at HEAD, import-order fix details, isolated venv commands, and the isolated-runtime verification commands.
+
+### 13.5 Hardware input compatibility audit
+`docs/M3/M3_B_HARDWARE_INPUT_COMPATIBILITY.md` — every hardware surface the repository models (indoor Tair/Rhair/CO2air/VentLee/Ventwind, outdoor Tout/Rhout/Windsp/Rain/Iglob, ZTS-3002 soil, PPFD, tank level, flow meter, ESP32 boundary, vent/fan actuator, pump actuator) — with units, data paths, validation hazards, and explicit UNVERIFIED/CODE_ONLY_NO_HARDWARE status. **No hardware is connected; no actuator has been energized.** The exact owner-supplied 13-item list is not machine-readable in the repository — the audit covers every surface the code models; the owner should map rows to their list or supply the list.
+
+### 13.6 Test count delta
+`tests/test_m3_b_real_models.py` (18) + `tests/test_m3_b_rule3_end_to_end.py` (8) + `tests/test_m3_b_multipart_rule5.py` (6) + `tests/test_m3_b_startup.py` (3) = 35 focused real-model tests in the isolated venv. Full suite: 769 passed, 1 skipped.
 
 ---
 

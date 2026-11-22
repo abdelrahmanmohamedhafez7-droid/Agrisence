@@ -94,3 +94,9 @@ Rule 5 is evaluated by `agrisense/rules_bridge.evaluate_disease_prediction()`, w
 | `test_disease_endpoint_rejects_unsupported_crop_422` | ✅ |
 | `test_disease_endpoint_rejects_corrupt_image_422` | ✅ |
 | `test_rule5_low_confidence_guidance_is_inconclusive_not_actionable` | ✅ |
+| `test_multipart_monitor_real_inference_and_schema[tomato]` | ✅ (schema contract, real inference) |
+| `test_multipart_monitor_real_inference_and_schema[cucumber]` | ✅ (schema contract, real inference) |
+| `test_multipart_missing_image_is_honest_partial` | ✅ (`monitoring_partial_without_image` + honest skipped_components) |
+| `test_multipart_invalid_image_is_rejected_422` | ✅ (422, "cannot be decoded safely") |
+| `test_multipart_invalid_mimetype_is_rejected` | ✅ (4xx) |
+| `test_multipart_scope_is_echoed_not_defaulted` | ✅ |

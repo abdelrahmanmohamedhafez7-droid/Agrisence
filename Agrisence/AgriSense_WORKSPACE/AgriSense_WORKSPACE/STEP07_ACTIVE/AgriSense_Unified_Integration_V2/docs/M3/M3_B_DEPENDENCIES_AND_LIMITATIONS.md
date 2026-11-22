@@ -5,18 +5,18 @@
 
 ---
 
-## 1. Dependency manifest (as installed in the workspace venv `/home/user/venv-agrisence`)
+## 1. Dependency manifest (as installed in the isolated verification venv `/tmp/venv-isolated`)
 
 | Package | Version | Purpose | Pinned? |
 |---|---|---|---|
-| Python | 3.11.2 (GCC 12.2.0) | runtime | workspace venv |
+| Python | 3.11.2 (GCC 12.2.0) | runtime | isolated verification venv (`/tmp/venv-isolated`) |
 | numpy | 2.4.6 | tensors / ensemble | runtime |
 | pandas | 3.1.1 | data handling | runtime |
 | catboost | 1.2.10 | tomato temperature (diagnostics) | runtime |
 | lightgbm | 4.7.0 | cucumber climate | runtime |
 | xgboost | 3.2.0 | cucumber climate | runtime |
 | tensorflow | 2.20.0 | tomato GRU/Keras | runtime |
-| keras | 3.13.2 | tomato GRU/Keras | runtime |
+| keras | 3.15.1 | tomato GRU/Keras | runtime |
 | torch | 2.15.0+cu132 | disease (EfficientNet-B0) | runtime |
 | torchvision | 0.15.0 (paired with torch 2.15.0) | disease preprocessing | runtime |
 | ultralytics | 8.4.192 | cucumber detector (YOLO11n) | runtime (audit-local) |
@@ -32,7 +32,7 @@
 
 | # | Hazard | Mitigation |
 |---|---|---|
-| 1 | **TF/torch import order** — importing TensorFlow before torch (or torchvision after TF) aborts the process with `Option 'bitcode-mdindex-threshold' registered more than once!` / LLVM Error (triton/knobs.py). | M3-B test suite + evidence collector import `torch`, `torchvision`, `torchvision.models` FIRST, before any TF-bearing imports. Production code must follow the same order. |
+| 1 | **TF/torch import order** — importing TensorFlow before torch aborts the process with `Option 'bitcode-mdindex-threshold' registered more than once!` / LLVM Error. | **FIXED in this milestone** — `models/model_adapters.py::_ensure_torch_first()` pre-imports torch/torchvision inside `_load_keras` before any TensorFlow import; climate-only deployments without torch still load the GRU via TensorFlow. Controlled subprocesses verified both import orders cleanly (see M3_B_RUNTIME_REPRODUCIBILITY.md §3). |
 | 2 | **Cucumber disease detector requires `ultralytics` + `opencv`** — without it, the adapter raises (fail-closed); no silent classifier fallback is performed. | Do not remove ultralytics from deployment to "lighten" the image; the explicit contract is fail-closed. |
 | 3 | **Keras/TF + pretrainedweights loading** — FT-validated GRU/Keras artifacts were loaded through the same runtime that trained/shipped them in this repo; no second framework is involved. | Verified by direct load + inference, no retraining. |
 | 4 | **NumPy 2.x / pandas 3.x** — the repo is on numpy 2.4.6 / pandas 3.1.1 (current). Inputs are validated by shape and range checks, not by version-specific behavior. | Do not down-pin to older numpy/pandas. |

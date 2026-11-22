@@ -14,7 +14,7 @@
 | Python | 3.11.2 (main, Apr 8 2026, 01:58:00) [GCC 12.2.0] — CPython |
 | OS | Linux 6.1.158+ (x86_64) |
 | Workspace | `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2` |
-| Env | `/home/user/venv-agrisence` (dedicated venv, not the global interpreter) |
+| Env | `/tmp/venv-isolated` (isolated verification runtime; see M3_B_RUNTIME_REPRODUCIBILITY.md) |
 
 ### Backend selections
 
@@ -25,7 +25,7 @@
 | Keras/GRU (tomato humidity) | TensorFlow 2.20.0 | `models/gru_model.keras`, input shape [6, 10] |
 | EfficientNet-B0 / YOLO11n (disease) | torch (CPU) | `torch 2.15.0+cu132`, device cpu |
 
-**Dependency hazard (must be respected in production):** `torch`/`torchvision` must be imported **before** `tensorflow` anywhere in the application. Importing TF first and torch later aborts the process with `Option 'bitcode-mdindex-threshold' registered more than once!` / LLVM Error (triton/knobs.py). The M3-B test suite and the evidence collector both enforce the correct order; any future application code must do the same.
+**Dependency hazard — now fixed in-source (M3-B correction):** `torch`/`torchvision` must be imported **before** `tensorflow`. `models/model_adapters.py::_ensure_torch_first()` imports torch+torchvision inside `_load_keras` before any TensorFlow import, closing the abort — climate→disease and disease→climate orders both verified clean via subprocess subprocess (see M3_B_RUNTIME_REPRODUCIBILITY.md §3). The M3-B test suite and the evidence collector also enforce the correct order.
 
 ### Versions (as captured by `scripts/m3_b_collect_evidence.py`)
 
@@ -37,7 +37,7 @@
 | lightgbm | 4.7.0 |
 | xgboost | 3.2.0 |
 | torch | 2.15.0+cu132 |
-| keras | 3.13.2 |
+| keras | 3.15.1 (observed in the isolated venv) |
 | tensorflow | 2.20.0 |
 | ultralytics | 8.4.192 |
 | opencv-python-headless | 5.1.0.95 |
@@ -115,7 +115,7 @@ No dependency was added to or removed from repo-pinned requirements. The audit-l
 **Tomato climate (real pipeline):**
 ```bash
 cd <repo>
-/home/user/venv-agrisence/bin/python - <<'PY'
+/tmp/venv-isolated/bin/python - <<'PY'
 from models.prediction_pipeline import PredictionPipeline
 p = PredictionPipeline()
 p.load_components()
@@ -125,7 +125,7 @@ PY
 ```
 **Cucumber climate (real ensemble):**
 ```bash
-/home/user/venv-agrisence/bin/python - <<'PY'
+/tmp/venv-isolated/bin/python - <<'PY'
 from models.cucumber_prediction_pipeline import CucumberPredictionPipeline
 p = CucumberPredictionPipeline()
 p.load_components()
@@ -134,7 +134,7 @@ PY
 ```
 **Disease (real inference, both crops):**
 ```bash
-/home/user/venv-agrisence/bin/python - <<'PY'
+/tmp/venv-isolated/bin/python - <<'PY'
 from agrisense.adapters import predict
 from PIL import Image
 print(predict("tomato", Image.open("leaf.jpg")))
