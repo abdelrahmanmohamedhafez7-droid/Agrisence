@@ -1,11 +1,41 @@
 """Merge canonical sensor and API features without silent overwrites."""
 from __future__ import annotations
 
+import json
 import math
 from datetime import datetime, timezone
 from typing import Any
 
-from config.settings import SELECTED_FEATURES, MAX_EXTERNAL_SOURCE_SKEW_SECONDS
+from config.settings import SELECTED_FEATURES, MAX_EXTERNAL_SOURCE_SKEW_SECONDS, BASE_DIR
+
+_MAPPING_PATH = BASE_DIR / "config" / "feature_mapping.json"
+
+# Canonical expected units declared by the mapped sources. Features with no
+# documented canonical unit (VentLee, Ventwind, Windsp, Rain) are NOT assigned
+# an invented unit.
+_EXPECTED_UNITS: dict[str, str] = {}
+_MAPPING_READ = False
+
+
+def _expected_units() -> dict[str, str]:
+    global _MAPPING_READ
+    if _MAPPING_READ:
+        return _EXPECTED_UNITS
+    try:
+        with _MAPPING_PATH.open("r", encoding="utf-8") as stream:
+            mapping = json.load(stream)
+        for feature, feature_config in mapping.get("features", {}).items():
+            for source in feature_config.get("sources", []) or []:
+                candidate = source.get("unit")
+                if isinstance(candidate, str) and candidate.strip():
+                    _EXPECTED_UNITS[feature] = candidate
+                    break
+    except (OSError, json.JSONDecodeError):
+        # A broken mapping file is surfaced by SensorsManager; the merger stays
+        # usable for scalar payloads it can always handle.
+        pass
+    _MAPPING_READ = True
+    return _EXPECTED_UNITS
 
 
 class DataMerger:
@@ -13,6 +43,7 @@ class DataMerger:
         if max_source_skew_seconds < 0:
             raise ValueError("max_source_skew_seconds cannot be negative.")
         self.max_source_skew_seconds = float(max_source_skew_seconds)
+        self._expected_units = _expected_units()
 
     @staticmethod
     def _timestamp(value: Any) -> datetime:
@@ -22,11 +53,19 @@ class DataMerger:
             raise ValueError("Source timestamps must be timezone-aware ISO-8601 values.")
         return value
 
-    @staticmethod
-    def _value(value: Any, feature: str) -> float:
+    def _value(self, value: Any, feature: str) -> float:
         if isinstance(value, dict):
             if value.get("quality", "ok") not in ("ok", "good", "valid"):
                 raise ValueError(f"Feature '{feature}' has unacceptable quality.")
+            expected_unit = self._expected_units.get(feature)
+            if expected_unit:
+                actual_unit = value.get("unit")
+                if actual_unit is None:
+                    raise ValueError(f"Feature '{feature}' must include unit {expected_unit!r}.")
+                if actual_unit != expected_unit:
+                    raise ValueError(
+                        f"Feature '{feature}' unit mismatch: expected {expected_unit!r}, got {actual_unit!r}."
+                    )
             value = value.get("value")
         if isinstance(value, bool):
             raise ValueError(f"Feature '{feature}' must be numeric.")

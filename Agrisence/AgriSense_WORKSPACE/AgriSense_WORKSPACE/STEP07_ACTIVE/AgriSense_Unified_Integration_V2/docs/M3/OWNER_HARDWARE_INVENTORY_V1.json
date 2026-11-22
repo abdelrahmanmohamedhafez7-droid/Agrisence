@@ -1,0 +1,362 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_type": "owner_hardware_inventory",
+  "milestone": "M3-B",
+  "version": 1,
+  "status": "RECORDED_NOT_COMMISSIONED",
+  "owner_supplied": true,
+  "description": "Authoritative owner-supplied physical hardware inventory. This is a documentation manifest, NOT an active hardware configuration. It records intended hardware only; it is NOT evidence of calibration, installation, electrical compatibility, operation or validation. No component is enabled, connected, or claimed functional. Internal IDs (HW-6xx) are this repository's stable inventory identifiers; they are NOT manufacturer model identifiers.",
+  "components": [
+    {
+      "id": "HW-611",
+      "name": "BME280 I2C/SPI Temperature, Humidity and Pressure Sensor",
+      "manufacturer": "not_specified",
+      "intended_role": "Indoor air temperature, relative humidity and barometric pressure measurement (or outdoor for an out-of-scope outdoor variant, never simultaneous indoor+outdoor)",
+      "measurement_capabilities": [
+        "temperature",
+        "relative_humidity",
+        "pressure"
+      ],
+      "units": [
+        "\u00b0C",
+        "%RH",
+        "Pa",
+        "hPa",
+        "kPa"
+      ],
+      "limitations": [
+        "One device provides indoor or outdoor measurements \u2014 it does not provide simultaneous indoor and outdoor measurements.",
+        "No datasheet verification is performed in this milestone; calibration and ranges are assumed from the intended part class only.",
+        "Pressure is NOT consumed by the model contract today."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-C",
+        "M3-D",
+        "M4"
+      ],
+      "manufacturer_note": "Manufacturer not provided in the owner-supplied inventory; 'BOTTOM' was previously recorded as a guess and has been removed.",
+      "manufacturer_model": "BME280 (part family; specific module/brand/module variant not provided)"
+    },
+    {
+      "id": "HW-612",
+      "name": "YF-S401 Water Flow Sensor 0.3-6 L/min G1/8 Thread",
+      "manufacturer": "not_specified",
+      "intended_role": "Water-flow feedback for irrigation (Rule 4) \u2014 pulse-output flow sensor requiring calibrated flow and volume calculation",
+      "measurement_capabilities": [
+        "pulse_output_flow_rate"
+      ],
+      "units": [],
+      "limitations": [
+        "Pulse-output flow sensor \u2014 requires a calibrated pulse-to-flow-rate and pulse-to-volume conversion (flow constant / pulses-per-liter) verified against the actual pump/flow setup.",
+        "Not a continuous-flow measurement; pulse frequency must be converted to volume.",
+        "Actual pump flow compatibility and deliverability must be verified before any use.",
+        "No calibration constant or unit conversion is recorded in this milestone."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D"
+      ],
+      "model_identifier": "YF-S401 (owner-supplied model name)",
+      "manufacturer_note": "Manufacturer not provided in the owner-supplied inventory; 'YF' was previously recorded without verification and has been removed."
+    },
+    {
+      "id": "HW-613",
+      "name": "Tank Pool Water Level Float Switch Sensor",
+      "manufacturer": "not_specified",
+      "intended_role": "Discrete tank-level safety signal for irrigation (Rule 4)",
+      "measurement_capabilities": [
+        "tank_level_discrete"
+      ],
+      "units": [],
+      "limitations": [
+        "Provides discrete (on/off) level information, NOT continuous tank percentage.",
+        "Cannot directly satisfy the Rule 4 contract's %-based tank-level input; continuous percentage must NOT be fabricated from a float switch.",
+        "No calibration, switching point or dead-band verification is performed."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D"
+      ]
+    },
+    {
+      "id": "HW-614",
+      "name": "MQ-135 Air Quality Sensor",
+      "manufacturer": "not_specified",
+      "intended_role": "Air quality indication (intended gas-class sensor)",
+      "measurement_capabilities": [
+        "air_quality_raw"
+      ],
+      "units": [],
+      "limitations": [
+        "MQ-135 is cross-sensitive (NH3, alcohol, benzene, smoke, etc.) \u2014 it is NOT a calibrated CO2 measurement.",
+        "Its raw signal MUST NOT be treated as a trustworthy measured CO2 ppm value.",
+        "No datasheet-verified CO2 range or response curve is in scope for M3-B.",
+        "A dedicated CO2 sensor is a future option, NOT installed owner hardware."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-C",
+        "M3-D",
+        "M4"
+      ]
+    },
+    {
+      "id": "HW-615",
+      "name": "ZTS-3002-TR-ECTHNPKPH-N01 Soil Sensor 7-in-1, RS485, IP68",
+      "manufacturer": "not_specified",
+      "intended_role": "Soil moisture, temperature, EC, pH, NPK, salinity and TDS measurement (RS485); NOT soil depth",
+      "measurement_capabilities": [
+        "soil_moisture",
+        "soil_temperature",
+        "soil_ec",
+        "soil_ph",
+        "soil_nitrogen",
+        "soil_phosphorus",
+        "soil_potassium",
+        "salinity",
+        "tds"
+      ],
+      "units": [
+        "%VWC",
+        "\u00b0C",
+        "\u00b5S/cm",
+        "pH",
+        "mg/kg"
+      ],
+      "limitations": [
+        "7-in-1 sensors do NOT produce automatically independent nutrient measurements; reported NPK registers are EC-derived placeholders unless measurement method and provenance are verified against an exact matching manual.",
+        "Exact register map, electrical details and measurement method must be verified against the exact matching manual before any claim is made.",
+        "RS485 transport and register mapping are UNVERIFIED in this milestone.",
+        "No IP68 rating, operating-range or operating-depth verification is performed; depth is NOT a measured quantity.",
+        "No independent depth measurement is claimed or provided."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-C",
+        "M3-D"
+      ]
+    },
+    {
+      "id": "HW-616",
+      "name": "GY-302 BH1750 Digital Light Intensity Sensor Module (I2C)",
+      "manufacturer": "not_specified",
+      "intended_role": "Indoor/outdoor light intensity (lux) measurement",
+      "measurement_capabilities": [
+        "light_lux"
+      ],
+      "units": [
+        "lux"
+      ],
+      "limitations": [
+        "BH1750 measures lux. Lux is NOT direct PPFD, DLI or global solar irradiance (Iglob).",
+        "The existing daylight lux-to-PPFD estimate is estimated and uncalibrated \u2014 it is NOT an authoritative agronomic measurement.",
+        "Lux must not be used directly as Iglob or PPFD without an explicit, documented spectral conversion.",
+        "NO dedicated PPFD/PAR sensor is in the inventory."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-C",
+        "M4"
+      ]
+    },
+    {
+      "id": "HW-617",
+      "name": "DC 6-12V Mini Aquarium Water Pump R385",
+      "manufacturer": "not_specified",
+      "intended_role": "Water delivery pump for irrigation (Rule 4)",
+      "measurement_capabilities": [
+        "water_delivery"
+      ],
+      "units": [],
+      "limitations": [
+        "Requires future electrical verification and local safety interlocks.",
+        "No command-state, flow or pump-on verification is performed.",
+        "Requires downstream flow-meter + tank-level + relay verification before use."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D"
+      ]
+    },
+    {
+      "id": "HW-618",
+      "name": "RS485-TTL Converter Interface Module 3.3V",
+      "manufacturer": "not_specified",
+      "intended_role": "RS485-to-TTL bridge for soil-sensor (ZTS-3002) communication",
+      "measurement_capabilities": [
+        "communication_bridge"
+      ],
+      "units": [],
+      "limitations": [
+        "Requires future electrical, communication-protocol, isolation and load verification.",
+        "3.3V TTL levels require correct level translation for RS485 modules; no isolation is claimed.",
+        "Not wired in this milestone."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D",
+        "M4"
+      ]
+    },
+    {
+      "id": "HW-619",
+      "name": "Relay Module 1-Channel 5V JQC3F-05VDC-C Active Low",
+      "manufacturer": "not_specified",
+      "intended_role": "Intended pump-switching component (Rule 4) \u2014 active-low 1-channel relay for switched power control",
+      "measurement_capabilities": [
+        "switched_output"
+      ],
+      "units": [],
+      "limitations": [
+        "Active-low interface: logical LOW energizes the relay.",
+        "Intended for the pump / Rule 4 actuation path; vent actuation is explicitly NOT claimed here (SG90 is the intended window actuator).",
+        "Requires future electrical verification and local safety interlocks; no command-state or switching-duration verification is performed.",
+        "No latching, no pulse, no pump-specific wiring is defined."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D",
+        "M3-E"
+      ]
+    },
+    {
+      "id": "HW-620",
+      "name": "ESP32-WROOM-32 DevKit V1 \u2013 38 Pin",
+      "manufacturer": "not_specified",
+      "intended_role": "Controller board for sensor ingestion and actuator control",
+      "measurement_capabilities": [
+        "controller"
+      ],
+      "units": [],
+      "limitations": [
+        "Requires future electrical, communication, isolation and load verification.",
+        "WiFi/Bluetooth, ADC, I2C, SPI and RS485 are NOT claimed enabled or wired.",
+        "This is the intended commissioning boundary, NOT an installed asset."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D",
+        "M3-E",
+        "M4"
+      ]
+    },
+    {
+      "id": "HW-621",
+      "name": "Slim Metal Switching Power Supply 12V 5A 60W (190\u2013240V AC)",
+      "manufacturer": "not_specified",
+      "intended_role": "12V DC source for actuators, sensor power budget and converter input",
+      "measurement_capabilities": [
+        "supply"
+      ],
+      "units": [
+        "V",
+        "A",
+        "W"
+      ],
+      "limitations": [
+        "Requires future electrical, isolation and load verification; no supply, ripple, or grounding verification is performed.",
+        "AC/DC input certification is NOT verified here."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D",
+        "M3-E",
+        "M4"
+      ]
+    },
+    {
+      "id": "HW-622",
+      "name": "XL4015 DC-DC Buck Converter, Adjustable 5A (5-32V In, 0.8-30V Out)",
+      "manufacturer": "not_specified",
+      "intended_role": "Adjustable DC-DC conversion (e.g. 12V \u2192 5V/3.3V rails)",
+      "measurement_capabilities": [
+        "regulated_output"
+      ],
+      "units": [
+        "V",
+        "A"
+      ],
+      "limitations": [
+        "Requires future electrical, isolation and load verification.",
+        "No thermal, ripple or actual-output verification is performed.",
+        "No claim that the reported 5A continuous rating is achievable at high-voltage input."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-D",
+        "M3-E",
+        "M4"
+      ]
+    },
+    {
+      "id": "HW-623",
+      "name": "SG90 Micro Servo Motor",
+      "manufacturer": "not_specified",
+      "intended_role": "Intended window actuator (Rule 3 window/vent actuation)",
+      "measurement_capabilities": [
+        "position_command"
+      ],
+      "units": [
+        "degree_command"
+      ],
+      "limitations": [
+        "A commanded angle is NOT a verified window position; no window-position feedback path exists in the inventory.",
+        "A single servo must NOT fabricate both VentLee and Ventwind model inputs.",
+        "Requires future electrical verification and local safety interlocks.",
+        "No independent window-position feedback (encoder/potentiometer/limit switch) is installed."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": [
+        "M3-E"
+      ]
+    }
+  ],
+  "deferred_requirements": [
+    {
+      "requirement": "A dedicated CO2 sensor (dedicated CO2 measurement)",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M4"
+    },
+    {
+      "requirement": "A dedicated PAR/PPFD sensor (for DLI/PAR integration)",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M3-C"
+    },
+    {
+      "requirement": "Independent window-position feedback (encoder/potentiometer/limit switch)",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M3-E"
+    },
+    {
+      "requirement": "Indoor/outdoor simultaneous measurement pair (indoor and outdoor air sensors)",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M3-D"
+    },
+    {
+      "requirement": "Open-field / outdoor sensor placement + mounting and weatherproofing for soil/light sensors",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M3-D"
+    },
+    {
+      "requirement": "Physical calibration, electrical verification, communication protocol verification, isolation and safety interlock sign-off",
+      "status": "NOT_VERIFIED",
+      "relevant_milestone": "M4"
+    }
+  ],
+  "safety_constraints": [
+    "No physical component is connected, installed, energized or operational in this milestone.",
+    "No component is evidence of calibration, electrical compatibility, operation or validation.",
+    "All Rule 3 commands remain advisory/non-executable; all Rule 4 commands remain advisory/non-actuating (pump_on=false).",
+    "The inventory is documentation only and is NOT an active hardware configuration."
+  ],
+  "metadata": {
+    "schema_version": "1.0.0",
+    "source": "owner-supplied hardware inventory (authoritative, supplied in M3-B review message)",
+    "milestone": "M3-B",
+    "generated_utc": "2026-11-22T00:00:00+00:00",
+    "evidence_classification": "DOCUMENTATION_ONLY_NO_HARDWARE_VERIFICATION",
+    "internal_id_scheme": "HW-6xx (this repository's stable inventory IDs; NOT manufacturer model identifiers)",
+    "manufacturer_model_identifiers": "The owner-supplied inventory lists model names only; this manifest does NOT claim specific manufacturer attribution beyond what the owner supplied. UNVERIFIED manufacturer fields are set to 'not_specified'."
+  }
+}

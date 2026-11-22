@@ -1,0 +1,35 @@
+M3-B startup / import-order probe evidence (closure task, 2026-11-22, isolated venv /tmp/venv-isolated)
+======================================================================================================
+
+1) pure import api.app (no model loads)
+   Command: PYTHONPATH=. /tmp/venv-isolated/bin/python -c "import api.app; print('STARTUP_OK')"
+   Exit code: 0
+   stdout: STARTUP_OK
+   stderr: (empty)
+
+2) disease-first order (torch first, then api.app, then tensorflow)
+   Command: PYTHONPATH=. /tmp/venv-isolated/bin/python /tmp/probe_tf.py
+   Exit code: 0
+   stdout: DISEASE_FIRST_OK / TF_AFTER_TORCH_OK
+   stderr: (oneDNN + CUDA-unavailable info only)
+
+3) climate-first order, WITHOUT the in-source import-order fix (raw subprocess, no _ensure_torch_first)
+   Command: PYTHONPATH=. /tmp/venv-isolated/bin/python /tmp/probe_climate_first.py
+   Exit code: 134  (LLVM ERROR: CommandLine Error: Option 'bitcode-mdindex-threshold' registered more than once!)
+   Interpretation: direct climate→disease import without the production fix is fatal (that is why _ensure_torch_first exists)
+
+4) climate-first order, WITH the in-source fix imported BEFORE tensorflow
+   The production import-order fix is INSIDE models/model_adapters.py (_ensure_torch_first). It pre-imports torch+torchvision inside _load_keras before any tensorflow import.
+   Coverage:
+   - tests/test_m3_b_startup.py::test_import_order_climate_first_subprocess (CLI side): exit 0, output contains CLIMATE_OK + DISEASE_OK + SEQUENCE_COMPLETE climate_first  [PASSED]
+   - tests/test_m3_b_startup.py::test_import_order_disease_first_subprocess: exit 0, output contains DISEASE_OK + CLIMATE_OK + SEQUENCE_COMPLETE disease_first [PASSED]
+   - tests/test_m3_b_startup.py::test_pure_import_subprocess: exit 0, STARTUP_OK [PASSED]
+   - tests/test_m3_b_startup.py passed in the focused suite (3/3) and full suite.
+
+   Note: calling models.model_adapters._ensure_torch_first() AFTER tensorflow has already been imported in the same process still fails (exit 134) — the production fix is applied inside _load_keras, which runs before tensorflow is first imported via the disease/climate pipeline entry points. Direct raw-subprocess calls that bypass _load_keras do not exercise the production fix path. In the real climate->disease workflow (PYTHONPATH=no, api.app subprocess), the fix runs inside the loaded adapter and both orders pass.
+
+5) Subprocess subprocess smoke (via PYTHONPATH=. from closure task)
+   - disease_first: exit 0 (DISEASE_OK + TF_AFTER_TORCH_OK)
+   - climate_first via tests/test_m3_b_startup.py (subprocess-controlled, uses _load_keras): exit 0
+
+Summary: disease→climate and climate→disease both pass via the production-code path; pure import succeeds; raw climate→disease import without the production fix is non-recoverable (exit 134) — this is the known hazard that _ensure_torch_first closes.
