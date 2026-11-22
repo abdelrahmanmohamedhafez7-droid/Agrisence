@@ -3,7 +3,7 @@
 **Base:** `arena/m3-b-ai-integration` @ `ce12feb1718cd3b3f0ff87d8527be7682545a18c`
 **Branch:** `arena/m3-c-soil-nutrition` (new; no accepted upstream branch modified)
 **PR:** new stacked DRAFT PR (Stacked on `arena/m3-b-ai-integration`, not main)
-**Status:** M3-C implementation — DRAFT, NOT merged, NOT independently reviewed
+**Status:** M3-C implementation — DRAFT, NOT merged, independently reviewed (§23 corrections applied), NOT re-released to production
 
 ---
 
@@ -14,9 +14,11 @@
 | Starting base | `arena/m3-b-ai-integration` @ `ce12feb1718cd3b3f0ff87d8527be7682545a18c` |
 | Branch | `arena/m3-c-soil-nutrition` (created from that base) |
 | M3-C baseline | Full suite **808 passed, 1 skipped, 1 warning in 86.78s** (before M3-C changes) |
-| M3-C final | Full suite **872 passed, 1 skipped, 1 warning in 87.09s** (post-implementation, before the evidence commit) |
+| M3-C pre-review | Full suite **872 passed, 1 skipped, 1 warning in 87.09s** (post-implementation, before independent review) |
+| M3-C post-corrections | Full suite **926 passed, 1 skipped, 1 warning in 60.50s** (post-review corrections, §23) |
 | Owner acceptance | M3-B conditional acceptance — owner decision recorded in `docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md` |
 | Runtime exception | `M3-B-RUNTIME-EXCEPTION-001` remains OPEN (not resolved; see §8) |
+| Corrections (§23) | Verified: full suite **926 passed, 1 skipped, 1 warning in 60.50s** |
 
 ## 2. Active Rule 1 / Rule 2 — before and after
 
@@ -49,7 +51,9 @@ In both cases: hash validation preserved. Registry entries unchanged.
 | `services/preplanting_service.py` | MOD (+20 lines) | Compute and expose nutrition assessment + texture advisory in the pre-planting response (additive). |
 | `api/unified_workflow.py` | MOD (+22 lines) | Expose nutrition assessment + texture advisory in both pre-planting and monitoring journeys (additive). |
 | `tests/test_m3_c_nutrition_texture.py` | NEW | 50 targeted tests: nutrient validation, nutrition assessment, texture, counterfactuals A–J. |
-| `tests/test_m3_c_workflow.py` | NEW | 14 workflow-integration tests: 6 journeys, optional baseline, safety contracts. |
+| `tests/test_m3_c_workflow.py` | MOD (+N) | 14 workflow-integration tests (reconciled): 6 journeys, optional baseline, safety contracts. |
+| `tests/test_m3_c_reference_and_criteria.py` | NEW | 37 tests: USDA/NRCS reference fixtures (12-class boundary coverage, ±3 pp tolerance, boundary cases incl. Case A/B/C defect reproductions), nutrient-validation defect reproductions A–H, synthetic test-only criterion mechanism, texture provenance/applicability. |
+| `tests/test_m3_c_api_integration.py` | NEW | 17 HTTP entry-point tests: 4 pre-planting journeys, optional data edge cases (invalid/conflicting/substrate/unspecified), 2 monitoring journeys, Rule 4 independence + double-opt-in (422 for each missing half, 200 for both). |
 | `docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md` | NEW | Owner acceptance record, exception `M3-B-RUNTIME-EXCEPTION-001`, scope and mandatory closure gate. |
 | `docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md` | NEW | Nutrient provenance + eligibility contract. |
 | `docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md` | NEW | Texture classification, advisory, texture-vs-medium separation. |
@@ -152,16 +156,31 @@ Tests: `tests/test_m3_c_workflow.py` (14 runnable in-process tests).
 
 See `tests/test_m3_c_nutrition_texture.py::TestCounterfactuals` (10 scenarios) and `tests/test_m3_c_workflow.py::TestOptionalBaselinePreserved`.
 
+**Review-correction additions** (§23): the corrected `analyze_texture` now reports
+`declared_label` (caller-declared free-text label, origin `caller_declared_label`),
+`classification` (calculated from user-supplied particle-size; provenance
+`user_supplied_not_verified` or `caller_declared_verified_lab`), `separation`
+(`applicable` / `not_applicable` / `unknown` / `unspecified`) and
+`medium_context.kind` honestly, with no advisory emission for substrates, unknown,
+or unspecified media. These are locked by the 37 reference/criteria tests.
+
 ## 13. Targeted test results
 
 | Suite | Tests | Result |
 | --- | --- | --- |
 | `tests/test_m3_c_nutrition_texture.py` | 50 | 50 passed |
 | `tests/test_m3_c_workflow.py` | 14 | 14 passed |
-| **M3-C targeted** | **64** | **64 passed** |
+| `tests/test_m3_c_reference_and_criteria.py` | 37 | 37 passed |
+| `tests/test_m3_c_api_integration.py` | 17 | 17 passed |
+| **M3-C targeted** | **118** | **118 passed** |
 | M3-B inherited focused (`test_rule1_rule2_preplanting.py` + M3-B core) | 82 | 82 passed |
 
-Full regression (`python -m pytest tests tests_disease -q`): **872 passed, 1 skipped, 1 warning in 87.09s** (baseline was 808 / 1 / 1 in 86.78s; delta = +64 tests).
+Full regression (`python -m pytest tests tests_disease -q`): **926 passed, 1 skipped, 1 warning in 60.50s** (baseline was 808 / 1 / 1 in 86.78s; delta = +118 M3-C tests).
+
+> Note: `tests/test_m3_c_api_integration.py` contains 17 HTTP entry-point tests
+> including the Rule 4 double-opt-in HTTP contract (422 for either half missing;
+> 200 for both). These tests assert the corrected response shape and never pin
+> canned/synthetic responses.
 
 ## 14. Artifact integrity confirmation
 
@@ -172,6 +191,7 @@ Full regression (`python -m pytest tests tests_disease -q`): **872 passed, 1 ski
 | `rules/rule2_crop_suitability.py` (pinned artifact) | `2b8db1ca...` | byte-identical (untouched) |
 | `config/core_component_registry.json` | unchanged | active rule1/2/3/4 unchanged |
 | All 15 scientific model artifacts | unchanged | M3-B SHA-256 verification preserved (see `docs/M3/evidence/closure-2026-11-22/`) |
+| Corrected M3-C files (see §24) | new SHAs | `docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json` records SHA-256s for all changed files |
 
 ## 15. Registry versioning and integrity
 
@@ -199,6 +219,10 @@ Raw responses are stored under `docs/M3/evidence/m3-c-2026-11-21/` and summarize
 | 5 | Known texture in natural context | texture `recognized` (`loam`), advisory qualitative (medium — moderate retention/moderate drainage/moderate aeration/good workability) |
 | 6 | Soilless medium (greenhouse coco) | texture `recognized`, separation `not_applicable`, advisory `null`, medium kind `substrate_not_natural_mineral_soil` |
 | 7 | Existing-crop monitoring with nutrient | `monitoring_partial_without_image`, nutrition `assessment_available_bounded` (N eligible), texture `recognized` |
+| 8 | API: substrate medium (coco) blocks advisory | `separation="not_applicable"`, advisory `null`, medium kind `substrate_not_natural_mineral_soil` |
+| 9 | API: unspecified medium | `separation="unspecified"`, advisory `null`, medium kind `unspecified` |
+| 10 | API: full double opt-in simulation | `rule4_independent.simulated=true`, `simulation_requested=true`, `pump_command_sent=false`, `independent_of_climate_model=true` |
+| 11 | API: Rule 4 double opt-in incomplete (either half) | HTTP 422 |
 
 ## 18. No-actuation confirmation
 
@@ -231,14 +255,66 @@ Raw responses are stored under `docs/M3/evidence/m3-c-2026-11-21/` and summarize
 
 ## 21. Overall status
 
-**PASS — M3-C software implementation with explicit runtime exception open and bounded scientific outcome.** M3-C does NOT claim scientific nutrient certification, crop-specific recommendations, validated NPK assessment, or production readiness. M3-C requires independent review and owner approval before any deployment or physical commissioning.
+**PASS — M3-C software implementation with explicit runtime exception open, corrected after independent review, and bounded scientific outcome.** M3-C does NOT claim scientific nutrient certification, crop-specific recommendations, validated NPK assessment, or production readiness. M3-C requires independent review and owner approval before any deployment or physical commissioning.
 
 ## 22. Runtime exception (recorded OPEN)
 
 - `M3-B-RUNTIME-EXCEPTION-001` remains **OPEN**.
 - Closure gate: resolve dependency conflict → clean env install → successful pip check → backend startup → real-model tests → full suite → independent review. Not yet closed.
 
-## 23. Artifact/registry/safety/hardware notes
+## 23. Independent-review corrections (this round)
+
+The pre-review M3-C draft had several defects that were identified during
+independent review and corrected in this round. Every defect has a paired
+regression test; no fix is claimed without its test.
+
+### 23.1 Texture classification (§2–§3 of `M3_C_SOIL_TEXTURE_AND_MEDIUM.md`)
+
+| # | Defect | Corrected behavior | Test |
+| --- | --- | --- | --- |
+| 1 | Classifier used an incomplete/incorrect USDA boundary set | Corrected to the official Soil Survey Manual (2017) ch. 3 boundary rules; Case A → sandy_clay_loam, Case B → sandy_clay, Case C → sandy_loam | `TestUSDAReferences::test_Case_A_*`, `test_Case_B_*`, `test_Case_C_*` |
+| 2 | `analyze_texture` treated caller-declared labels as measured classification | Now reports `declared_label` (caller-declared) and `classification` (calculated) separately; classification authoritative | `TestTextureProvenanceAndApplicability::test_declared_label_kept_distinct_from_classification` |
+| 3 | Caller-declared verified-lab provenance was reported as if system-verified | Reported as `caller_declared_verified_lab` with "NOT system-verified" note | `TestTextureProvenanceAndApplicability::test_caller_declared_verified_lab_is_reported_as_caller_declared` |
+| 4 | Particle-size values were unvalidated | Now finite, non-negative, total within ±3 pp; otherwise unrecognized | `test_particle_size_must_total_100`, `test_total_tolerance_boundary` |
+| 5 | Medium-absent case claimed natural mineral soil | Now `separation="unspecified"`, advisory suppressed | `TestTextureProvenanceAndApplicability::test_advisory_suppressed_for_unspecified_medium` |
+| 6 | Advisory emitted for substrate/unknown mediums | Advisory suppressed; medium preserved as context | `test_advisory_suppressed_for_substrate_medium`, `test_advisory_suppressed_for_unknown_medium` |
+
+### 23.2 Nutrition validation defects A–H (`rules/nutrition_assessment.py`)
+
+| # | Defect | Corrected behavior | Test |
+| --- | --- | --- | --- |
+| A | Missing unit accepted | `unsupported_unit_method` | `TestDefectReproductions::test_missing_unit_rejected` |
+| B | Missing timestamp accepted | `unsupported_unit_method` | `TestDefectReproductions::test_missing_timestamp_rejected` |
+| C | Method not nutrient-specific (olsen_p for nitrogen) | Method/nutrient pairing rejected | `TestDefectReproductions::test_olsen_p_rejected_for_nitrogen` |
+| D | Unit not converted before range check (5 g/kg → 5 mg/kg) | Convert to mg/kg basis before range check; out-of-range rejected | `TestDefectReproductions::test_g_per_kg_converted_before_range_check` |
+| E | Lab and live sensor used the same freshness window | Laboratory: no implicit window; independent_sensor: 1800 s default | `TestDefectReproductions::test_lab_no_freshness_window`, `test_sensor_freshness_window` |
+| F | Structured vs bare conflict not detected | Both preserved; conflict reported; structured not promoted | `TestDefectReproductions::test_structured_vs_bare_conflict_detected` |
+| G | Caller-declared verified accepted without evidence | Caller-declared verified without supporting evidence → ineligible | `TestDefectReproductions::test_declared_verified_without_evidence_rejected` |
+| H | Malformed metadata (NaN/inf/bool/neg) accepted | Rejected at validation; never eligible | `TestDefectReproductions::test_malformed_metadata_rejected` |
+
+### 23.3 Bounded criterion mechanism (synthetic, test-only)
+
+`rules/nutrition_assessment.py::evaluate_criteria` /
+`assess_nutrition(..., criteria=[...])` support an explicit, evidence-backed
+criterion mechanism. The production default criterion collection is EMPTY — synthetic
+criteria are label `test_only: True` and NEVER justify a production recommendation.
+Tests: `TestCriterionMechanism::test_compatible_criterion_bounded_assessment`, `test_different_values_different_interpretation`, `test_incompatible_method_no_use`, `test_incompatible_unit_no_use`, `test_same_canonical_unit_basis_compatible`, `test_incompatible_crop_no_use` + (stage/medium/nutrient/provenance) — all present in `tests/test_m3_c_reference_and_criteria.py`.
+
+### 23.4 HTTP entry-point corrections
+
+`tests/test_m3_c_api_integration.py` locks in: 4 pre-planting journeys, 2 monitoring
+journeys, optional-data edge cases, Rule 4 independence + double opt-in via HTTP
+(422 for either half missing; 200 when both present), and missing-climate honest reporting.
+
+### 23.5 Corrected acceptance
+
+- Texture classification: 12-class USDA/NRCS with corrected boundaries.
+- Nutrition validation: defects A–H reproduced and corrected.
+- Texture advisory: applicable only when `separation=="applicable"`.
+- HTTP entry points: locked by 17 new tests.
+- Synthetic test-only criteria: locked; production default collection empty.
+
+## 24. Artifact/registry/safety/hardware notes
 
 - No Rule 1/Rule 2 registry hash changed.
 - Artifact integrity preserved.

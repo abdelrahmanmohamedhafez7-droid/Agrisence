@@ -1,0 +1,206 @@
+{
+  "artifact_kind": "M3-C independent-review evidence capture",
+  "capture_utc": "2026-11-22T17:49:20.168324+00:00",
+  "branch": "arena/m3-c-soil-nutrition",
+  "base_sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+  "commit_before_fix": "a71a9bc908052a8cde2ccd699d66b1d697bdfe31",
+  "env": {
+    "python_version": "3.11.2",
+    "implementation": "CPython",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "cwd": "/tmp/m3-b-isolated/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
+  },
+  "commands": [
+    "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_reference_and_criteria.py -q",
+    "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_api_integration.py -q",
+    "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_nutrition_texture.py tests/test_m3_c_workflow.py tests/test_m3_c_reference_and_criteria.py tests/test_m3_c_api_integration.py -q",
+    "/tmp/venv-isolated/bin/python -m pytest tests tests_disease -q"
+  ],
+  "changed_files_sha256": {
+    "rules/nutrition_assessment.py": "698e1352285983cc3f4ee9095a5d993bb725fc33e469479d18e6765c7cfece9a",
+    "rules/soil_texture.py": "1011225b8074e45e3a78ab69049edec193848d683fba854e9f972501c96ace6f",
+    "tests/test_m3_c_nutrition_texture.py": "f20604b6d9f6697303e3f8c1ef32d4b6e8d73810ed95424a4bd22916af222a4c",
+    "tests/test_m3_c_workflow.py": "54eee6f92d3436a38c77339f62dcb1ca639cff1d5825a527d33d622df40e5e94",
+    "tests/test_m3_c_reference_and_criteria.py": "571b3bef9e7f243a842d00dd3cce88096df7369712eacb766f406d5113dc662c",
+    "tests/test_m3_c_api_integration.py": "b81696c98ed47e8caa973783b20cc97f271dcaf98fd0092b62f923bacbcdfbb6",
+    "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "2dd6f60f053951e3f2469dc9b2419a6feea87ff871beccfa0e0cd9c2e4732568",
+    "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "46dc408d099413b71e68bca4facb8ecc87b6908e888a131690aa6ea96062417c",
+    "docs/M3/M3_C_SCIENTIFIC_EVIDENCE_AND_GAPS.md": "e466a9c66c4d25c90d749475009d9e2628430289b2cfcb0fe90b700e9862108a",
+    "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "1fd97f220c515b3303b3ffe2ce57691b0b76e533368a2b8e827507ea1594e0a8",
+    "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71"
+  },
+  "test_results": {
+    "reference_and_criteria": {
+      "passed": 37,
+      "skipped": 0,
+      "warnings": 0,
+      "seconds": 0.08,
+      "command": "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_reference_and_criteria.py -q"
+    },
+    "api_integration": {
+      "passed": 17,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 0.9,
+      "command": "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_api_integration.py -q"
+    },
+    "nutrition_texture": {
+      "passed": 50,
+      "skipped": 0,
+      "warnings": 0,
+      "seconds": 0.33,
+      "command": "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_nutrition_texture.py -q"
+    },
+    "workflow": {
+      "passed": 14,
+      "skipped": 0,
+      "warnings": 0,
+      "seconds": 0.57,
+      "command": "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_workflow.py -q"
+    },
+    "m3c_targeted_combined": {
+      "passed": 118,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 1.14,
+      "command": "/tmp/venv-isolated/bin/python -m pytest tests/test_m3_c_nutrition_texture.py tests/test_m3_c_workflow.py tests/test_m3_c_reference_and_criteria.py tests/test_m3_c_api_integration.py -q"
+    },
+    "full_suite": {
+      "passed": 926,
+      "skipped": 1,
+      "warnings": 1,
+      "seconds": 60.5,
+      "command": "/tmp/venv-isolated/bin/python -m pytest tests tests_disease -q"
+    }
+  },
+  "defect_reproductions": {
+    "A_missing_unit": {
+      "defect": "Independent/lab entry without a unit was accepted as eligible.",
+      "corrected_behavior": "Eligibility = unsupported_unit_method; not valid_eligible.",
+      "test": "TestDefectReproductions::test_missing_unit_rejected"
+    },
+    "B_missing_timestamp": {
+      "defect": "Independent/lab entry without a timestamp was accepted as eligible.",
+      "corrected_behavior": "Eligibility = unsupported_unit_method; not valid_eligible.",
+      "test": "TestDefectReproductions::test_missing_timestamp_rejected"
+    },
+    "C_method_not_nutrient_specific": {
+      "defect": "olsen_p (phosphorus method) was accepted for nitrogen.",
+      "corrected_behavior": "Method rejected for the wrong nutrient; only nutrient-specific semantic methods match.",
+      "test": "TestDefectReproductions::test_olsen_p_rejected_for_nitrogen"
+    },
+    "D_unit_conversion_before_range_check": {
+      "defect": "5 g/kg (= 5000 mg/kg) was treated as 5 mg/kg.",
+      "corrected_behavior": "Convert to mg/kg basis before range check; 5000 mg/kg is out of range (rejected).",
+      "test": "TestDefectReproductions::test_g_per_kg_converted_before_range_check"
+    },
+    "E_lab_freshness_vs_sensor_freshness": {
+      "defect": "Laboratory samples were rejected on the same 1800 s freshness window as live sensors.",
+      "corrected_behavior": "lab_tested: no implicit freshness window; independent_sensor: 1800 s default.",
+      "test": "TestDefectReproductions::test_lab_no_freshness_window; test_sensor_freshness_window"
+    },
+    "F_structured_vs_bare_conflict": {
+      "defect": "Structured vs bare values were not compared on the common mg/kg basis.",
+      "corrected_behavior": "Both preserved; conflict reported; structured not promoted to valid_eligible.",
+      "test": "TestDefectReproductions::test_structured_vs_bare_conflict_detected"
+    },
+    "G_declared_verified_without_evidence": {
+      "defect": "Caller-declared 'verified' without any supporting evidence reference was accepted.",
+      "corrected_behavior": "Caller-declared verified without supporting evidence -> ineligible.",
+      "test": "TestDefectReproductions::test_declared_verified_without_evidence_rejected"
+    },
+    "H_malformed_metadata": {
+      "defect": "Malformed metadata (NaN, infinity, boolean, negative) was accepted.",
+      "corrected_behavior": "Rejected at validate_nutrient; never eligible.",
+      "test": "TestDefectReproductions::test_malformed_metadata_rejected"
+    }
+  },
+  "corrected_texture_classifications": {
+    "Case_A": {
+      "input": {
+        "sand_pct": 55,
+        "silt_pct": 15,
+        "clay_pct": 30
+      },
+      "before": "sandy_loam",
+      "after": "sandy_clay_loam"
+    },
+    "Case_B": {
+      "input": {
+        "sand_pct": 55,
+        "silt_pct": 5,
+        "clay_pct": 40
+      },
+      "before": "sandy_loam",
+      "after": "sandy_clay"
+    },
+    "Case_C": {
+      "input": {
+        "sand_pct": 50,
+        "silt_pct": 45,
+        "clay_pct": 5
+      },
+      "before": "unrecognized",
+      "after": "sandy_loam"
+    },
+    "official_boundary_conditions": [
+      "sand: sand > 85; silt + 1.5*clay < 15",
+      "loamy sand: 70 <= sand <= 90; silt + 1.5*clay >= 15; silt + 2*clay < 30",
+      "sandy loam: (7 <= clay < 20; sand > 52; silt + 2*clay >= 30) OR (clay < 7; silt < 50; silt + 2*clay >= 30)",
+      "silt: silt >= 80; clay < 12",
+      "silt loam: (silt >= 50; 12 <= clay < 27) OR (50 <= silt < 80; clay < 12)",
+      "loam: 7 <= clay < 27; 28 <= silt < 50; sand <= 52",
+      "sandy clay loam: 20 <= clay < 35; silt < 28; sand > 45",
+      "clay loam: 27 <= clay < 40; 20 < sand <= 45",
+      "silty clay loam: 27 <= clay < 40; sand <= 20",
+      "sandy clay: clay >= 35; sand > 45",
+      "silty clay: clay >= 40; silt >= 40",
+      "clay: clay >= 40; sand <= 45; silt < 40"
+    ]
+  },
+  "api_integration_results": {
+    "pre_planting_journeys": [
+      "recommend_crop x open_field (required core, no optional)",
+      "recommend_crop x greenhouse (required core, no optional)",
+      "plant_selected_crop x open_field (with optional nutrient + texture)",
+      "plant_selected_crop x greenhouse (with optional nutrient + texture)"
+    ],
+    "optional_data_edge_cases": [
+      "invalid nutrient value -> ineligible (HTTP 200)",
+      "conflicting structured vs bare values -> conflict reported",
+      "Case A classification in HTTP response (sandy_clay_loam)",
+      "substrate medium blocks advisory in HTTP (coco)",
+      "unspecified medium -> separation=unspecified, advisory=null"
+    ],
+    "monitoring_journeys": [
+      "monitor_existing_crop x open_field",
+      "monitor_existing_crop x greenhouse (nutrition + texture at top level)"
+    ],
+    "rule4_independence_double_opt_in": [
+      "simulation=true without simulation_confirmed -> HTTP 422",
+      "simulation_confirmed=true without simulation=true -> HTTP 422",
+      "full double opt-in -> HTTP 200, simulated=True, independent_of_climate_model=True",
+      "irrigation block without simulation -> pump_command_sent=False, simulated=False"
+    ]
+  },
+  "counterfactual_evidence": {
+    "scenario_A_npk_absent_vs_unverified_identical_decisions": "PASS (TestCounterfactuals::test_npk_absent_vs_unverified_identical_decisions)",
+    "scenario_B_same_ec_different_ec_derived_npk_no_change": "PASS (TestCounterfactuals::test_ec_same_different_ec_derived_npk_no_change)",
+    "scenario_C_no_compatible_criterion_suitability_unchanged": "PASS (TestCounterfactuals::test_valid_independent_no_compatible_criterion_research_gap_unchanged)",
+    "scenario_D_incompatible_method_only_eligible_participates": "PASS (TestCounterfactuals::test_eligible_vs_incompatible_method_only_eligible_participates)",
+    "scenario_E_bounded_assessment_difference_suitability_unchanged": "PASS (TestCounterfactuals::test_justified_criterion_yields_bounded_difference)",
+    "scenario_F_texture_absent_vs_valid_suitability_unchanged": "PASS (TestCounterfactuals::test_texture_absent_vs_valid_suitability_unchanged)",
+    "scenario_G_different_textures_same_measurements_advisory_differs": "PASS (TestCounterfactuals::test_different_textures_same_measurements_advisory_differs)",
+    "scenario_H_unknown_vs_absent_no_fabricated_penalty": "PASS (TestCounterfactuals::test_unknown_texture_honestly_reported)",
+    "scenario_I_natural_texture_soilless_medium_blocked": "PASS (TestCounterfactuals::test_soilless_medium_blocks_advisory)",
+    "scenario_J_absent_fields_preserve_baseline": "PASS (test_m3_c_workflow.py::TestOptionalBaselinePreserved)"
+  },
+  "remaining_limitations": [
+    "No crop-specific/Egypt-specific NPK criterion published in this repository (research_gap preserved).",
+    "Texture advisory is qualitative, not calibrated thresholds.",
+    "Runtime exception M3-B-RUNTIME-EXCEPTION-001 remains OPEN.",
+    "ZTS-3002 capabilities unverified; no Modbus.",
+    "M3-C code not independently reviewed by a human reviewer.",
+    "Synthetic test-only criteria never justify production recommendations."
+  ]
+}

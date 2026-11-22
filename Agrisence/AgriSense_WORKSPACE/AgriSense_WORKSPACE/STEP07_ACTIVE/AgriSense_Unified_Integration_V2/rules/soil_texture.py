@@ -115,8 +115,13 @@ def normalize_soil_type_alias(value: Any) -> dict:
 def classify_texture_from_particles(sand_pct: Any, silt_pct: Any, clay_pct: Any) -> dict:
     """Classify using the published USDA/NRCS soil triangle rules.
 
+    Boundaries are the 12 USDA texture classes from Chapter 3 of the
+    USDA/NRCS Soil Survey Manual (NRCS Handbook No. 18, 2017), pp. 122-125.
+    Every class is evaluated as an exclusive condition so each valid point
+    inside the triangle resolves to exactly one class.
+
     Returns recognized=True only when the particle percentages are finite
-    non-negative, sum to 100+/-tolerance, and classify unambiguously.
+    non-negative, total 100+/-TOLERANCE, and match one USDA boundary class.
     """
     def _num(v):
         if isinstance(v, bool) or not isinstance(v, (int, float)):
@@ -135,54 +140,86 @@ def classify_texture_from_particles(sand_pct: Any, silt_pct: Any, clay_pct: Any)
         return {"recognized": False, "class": None,
                 "reason": f"particle-size fractions must total ~100% (got {total:.1f}%)"}
 
-    if s >= 85 and si + 1.5 * c < 15:
+    # -- Coarse classes (evaluated first) --
+    # Sand: sand > 85 percent and (silt + 1.5*clay) < 15
+    if s > 85 and si + 1.5 * c < 15:
         texture = "sand"
-    elif s > 70 and s <= 90 and si + 1.5 * c >= 15 and si + 2 * c < 30:
+    # Loamy sand: 70<=sand<=90, (silt + 1.5*clay) >= 15, (silt + 2*clay) < 30
+    elif 70 <= s <= 90 and si + 1.5 * c >= 15 and si + 2 * c < 30:
         texture = "loamy_sand"
-    elif s > 52 and s <= 85 and si + 2 * c >= 30:
+    # Sandy loam (two disjoint branches, both from SSM ch. 3, 2017):
+    #   branch 1: 7<=clay<20, sand>52, silt+2*clay >= 30
+    #   branch 2: clay<7, silt<50, silt+2*clay >= 30
+    elif (7 <= c < 20 and s > 52 and si + 2 * c >= 30) or (c < 7 and si < 50 and si + 2 * c >= 30):
         texture = "sandy_loam"
-    elif s <= 20 and si >= 80 and c < 12:
+    # Silt: silt >= 80 and clay < 12
+    elif si >= 80 and c < 12:
         texture = "silt"
-    elif s <= 50 and si >= 50 and c < 27:
+    # Silt loam (disjoint clay branches):
+    #   branch 1: silt >= 50 and 12 <= clay < 27
+    #   branch 2: 50 <= silt < 80 and clay < 12
+    elif (si >= 50 and 12 <= c < 27) or (50 <= si < 80 and c < 12):
         texture = "silt_loam"
-    elif 7 <= c < 27 and 28 <= si < 50 and 23 <= s <= 52:
+    # Loam: 7 <= clay < 27, 28 <= silt < 50, sand <= 52
+    elif 7 <= c < 27 and 28 <= si < 50 and s <= 52:
         texture = "loam"
-    elif s > 45 and si < 28 and 20 <= c < 35:
+    # -- Moderately fine classes --
+    # Sandy clay loam: 20 <= clay < 35, silt < 28, sand > 45
+    elif (20 <= c < 35 and si < 28 and s > 45):
         texture = "sandy_clay_loam"
-    elif s <= 20 and si > 40 and 27 <= c < 40:
+    # Silty clay loam: 27 <= clay < 40 and sand <= 20
+    elif (27 <= c < 40 and s <= 20):
         texture = "silty_clay_loam"
-    elif 20 < s <= 45 and 27 <= c < 40 and si < 53:
+    # Clay loam: 27 <= clay < 40 and 20 < sand <= 45
+    elif (27 <= c < 40 and 20 < s <= 45):
         texture = "clay_loam"
-    elif s > 45 and si < 20 and 35 <= c < 55:
+    # -- Fine classes --
+    # Sandy clay: clay >= 35 and sand > 45
+    elif (c >= 35 and s > 45):
         texture = "sandy_clay"
-    elif s <= 20 and si >= 40 and 40 <= c <= 60:
+    # Silty clay: clay >= 40 and silt >= 40
+    elif (c >= 40 and si >= 40):
         texture = "silty_clay"
-    elif c >= 40:
+    # Clay: clay >= 40 and sand <= 45 and silt < 40
+    elif (c >= 40 and s <= 45 and si < 40):
         texture = "clay"
     else:
         return {"recognized": False, "class": None,
                 "reason": f"particle percentages (sand={s:.1f}, silt={si:.1f}, clay={c:.1f}) do not match a documented USDA class boundary"}
 
-    return {"recognized": True, "class": texture, "reason": "classified via documented USDA/NRCS boundary rules",
+    return {"recognized": True, "class": texture, "reason": "classified via documented USDA/NRCS boundary rules (Soil Survey Manual / NRCS Handbook No. 18, 2017, ch. 3)",
             "sand_pct": s, "silt_pct": si, "clay_pct": c}
 
 
 def analyze_texture(payload: dict | None) -> dict:
     """Analyze the texture/medium context honestly.
 
-    - soil_type text input: normalized/preserved, no inference
-    - particle-size analysis (sand_pct/silt_pct/clay_pct): USDA classification
-    - growing_medium: natural vs substrate separation
+    Provenance discipline (defect / review section 4):
+      - soil_type free-text label is a caller-DECLARED label, never a
+        measurement; kept separate from the classification
+      - particle-size percentages are caller-SUPPLIED inputs; the class is
+        CALCULATED from them via USDA/NRCS boundary rules and is NEVER
+        reported as a verified lab result (a caller-declared verified-lab
+        provenance block is reported as caller-declared, not system-verified)
+      - growing_medium: known-substrate vs known-natural-mineral-soil vs
+        unrecognized/absent; unspecified/unknown medium is NEVER reported
+        as verified mineral soil
+
+    Qualitative descriptors (advisory) are qualitative family descriptors only
+    and must not overclaim structure, organic-matter, compaction, or
+    measurement-condition behavior. They are advisory-only context: never a
+    score, never a crop suitability component, never an actuation.
     """
     out = {
         "status": "not_applicable",
-        "soil_type": None,
-        "soil_type_alias": None,
-        "recognized_class": None,
-        "classification": None,
-        "advisory": None,
-        "medium_context": None,
-        "separation": None,
+        "soil_type": None,            # original free-text label (caller-declared)
+        "soil_type_alias": None,      # normalized alias (caller-declared, context)
+        "recognized_class": None,     # classified OR declared (advisory source)
+        "declared_label": None,       # {original, normalized, recognized} (caller-declared)
+        "classification": None,       # {value, basis, provenance, sand/silt/clay, recognized}
+        "advisory": None,             # qualitative family descriptor; never a score
+        "medium_context": None,       # {medium, kind, note}
+        "separation": None,           # applicable | not_applicable | unknown | unspecified
         "errors": [],
         "notes": [],
     }
@@ -195,37 +232,58 @@ def analyze_texture(payload: dict | None) -> dict:
     if not isinstance(parts, dict):
         parts = {}
 
-    # --- soil_type (kept verbatim; conservative alias normalization) ---
+    # --- declared label (kept verbatim, conservative alias normalization) ---
     if isinstance(soil_type, str) and soil_type.strip():
         alias = normalize_soil_type_alias(soil_type)
         out["soil_type"] = alias["original"]
         out["soil_type_alias"] = alias["normalized"]
+        out["declared_label"] = {
+            "original": alias["original"],
+            "normalized": alias["normalized"] if alias["recognized"] else None,
+            "recognized": alias["recognized"],
+            "origin": "caller_declared_label",
+        }
         out["status"] = "recognized" if alias["recognized"] else "unrecognized"
-        # The alias is descriptive context; a measured particle-size classification
-        # (when supplied) is authoritative for the advisory, which is reported
-        # via `classification`/`recognized_class`.
         if not alias["recognized"]:
             out["notes"].append(alias["reason"])
-        if alias["recognized"]:
-            # Preserve a gentle note so a later particle-size classification
-            # overriding the alias is transparent.
+        else:
             out["notes"].append(f"soil_type label {alias['original']!r} normalized to {alias['normalized']!r} (context, not a measured classification)")
 
-    # --- particle-size analysis (optional) ---
+    # --- particle-size analysis (optional; honest provenance) ---
     s, si, c = parts.get("sand_pct"), parts.get("silt_pct"), parts.get("clay_pct")
+    verified_lab_claimed = False
+    if isinstance(parts, dict):
+        # The caller can declare a verified-lab provenance block; it is
+        # reported honestly as CALLER-declared, never as system-verified.
+        verified_lab_claimed = str(parts.get("provenance", "") or "").strip().lower() in ("verified_lab", "verified_lab_report", "lab_verified")
     if s is not None or si is not None or c is not None:
         cls = classify_texture_from_particles(s, si, c)
         if cls.get("recognized"):
-            out["classification"] = cls
+            out["classification"] = {
+                "value": cls["class"],
+                "basis": "calculated_from_user_supplied_particle_size",
+                "provenance": "caller_declared_verified_lab" if verified_lab_claimed else "user_supplied_not_verified",
+                "sand_pct": cls.get("sand_pct"),
+                "silt_pct": cls.get("silt_pct"),
+                "clay_pct": cls.get("clay_pct"),
+                "recognized": True,
+                "reason": cls.get("reason"),
+            }
             out["status"] = "classified"
             out["recognized_class"] = cls.get("class")
             if out["soil_type_alias"] and out["soil_type_alias"] != cls.get("class"):
-                out["notes"].append(f"measured particle-size classification {cls.get('class')!r} differs from free-text soil_type label {out['soil_type_alias']!r}; measurement is authoritative")
-            out["notes"].append("particle-size analysis classified via USDA/NRCS boundary rules")
+                out["notes"].append(
+                    f"measured particle-size classification {cls.get('class')!r} differs from free-text soil_type label "
+                    f"{out['soil_type_alias']!r}; the particle-size classification is authoritative for the advisory "
+                    "(both values are preserved)"
+                )
+            out["notes"].append("particle-size analysis classified via USDA/NRCS boundary rules (Soil Survey Manual / NRCS Handbook No. 18, 2017, ch. 3)")
+            if verified_lab_claimed:
+                out["notes"].append("caller-declared verified-lab provenance; NOT system-verified — classification is still user-supplied")
         else:
             out["errors"].append(cls.get("reason", "particle-size classification failed"))
     if not out["classification"] and out["soil_type_alias"]:
-        # No particle-size evidence; fall back to the soil_type alias for the advisory.
+        # No particle-size evidence; fall back to the declared alias for the advisory.
         out["recognized_class"] = out["soil_type_alias"]
 
     # --- growing medium vs natural mineral soil texture ---
@@ -258,16 +316,19 @@ def analyze_texture(payload: dict | None) -> dict:
             }
             out["separation"] = "unknown"
             out["notes"].append(f"growing_medium {medium!r} is not a recognized natural mineral-soil value; treated as unknown context, not fabricated as natural mineral soil.")
-    elif out["recognized_class"]:
+    else:
+        # Medium absent: honestly unspecified — never a verified mineral-soil claim.
         out["medium_context"] = {
-            "medium": medium,
-            "kind": "natural_mineral_soil_assumed_context",
-            "note": "soil_type provided with no growing_medium; no substrate classification assumed. Texture advisory is reported as natural-mineral-soil context.",
+            "medium": None,
+            "kind": "unspecified",
+            "note": "Growing medium not supplied; texture context is reported without a natural-mineral-soil claim.",
         }
-        out["separation"] = "applicable"
+        out["separation"] = "unspecified"
+        out["notes"].append("growing_medium absent; not treated as verified mineral soil")
 
     # --- advisory (qualitative only; never a score). Only applicable to
-    # recognized natural-mineral-soil context — never for substrates or unknown.
+    # declared natural-mineral-soil contexts — never for substrates, unknown,
+    # or unspecified media.
     if out["recognized_class"] and out["separation"] == "applicable":
         fd = FAMILY_DESCRIPTORS.get(out["recognized_class"])
         if fd:
@@ -278,8 +339,9 @@ def analyze_texture(payload: dict | None) -> dict:
                 "drainage": fd["drainage"],
                 "aeration": fd["aeration"],
                 "workability": fd["workability"],
-                "basis": "qualitative FAO/NRCS qualitative family descriptors; not a calibrated threshold or moisture percentage",
+                "basis": "qualitative FAO/NRCS qualitative family descriptors; not a calibrated threshold, moisture percentage, structure/organic-matter/compaction estimate, or measurement-condition claim",
                 "no_fabricated_thresholds": True,
+                "not_organic_matter_or_structure_claim": True,
             }
 
     if not out["soil_type"] and not out["classification"]:

@@ -2,7 +2,10 @@
 
 **Base:** `arena/m3-b-ai-integration` @ `ce12feb1718cd3b3f0ff87d8527be7682545a18c`
 **Branch:** `arena/m3-c-soil-nutrition`
-**Status:** M3-C implementation; no accepted M3-B evidence modified.
+**Status:** M3-C implementation (corrected after independent review); no accepted M3-B evidence modified.
+
+**Software contract version:** `rules/soil_texture.py` — **v2 (corrected)**.
+The original M3-C draft had no released version and is superseded by the corrected v2 contract.
 
 ---
 
@@ -23,24 +26,115 @@ particle-size analysis (`particle_size`) is a classification.
 
 When the payload carries `particle_size: { sand_pct, silt_pct, clay_pct }`,
 the analysis classifies using the published USDA/NRCS soil-triangle boundary
-rules (Soil Survey Manual, NRCS Handbook No. 18, 2017). Percentages must be
-finite non-negative numbers and total approximately 100% (tolerance ±3 pp).
+rules (Soil Survey Manual, NRCS Handbook No. 18, 2017, ch. 3, pp. 122–125).
+Percentages must be finite non-negative numbers and total approximately 100%
+(tolerance ±3 pp, ±0.3 pp documentation tolerance: ±3 parts of 100).
 
-A measured particle-size classification is authoritative over any free-text label.
+The twelve USDA classes are evaluated as exclusive boundary conditions:
+
+| Class | SSM boundary condition |
+| --- | --- |
+| Sand | sand > 85; silt + 1.5×clay < 15 |
+| Loamy sand | 70 ≤ sand ≤ 90; silt + 1.5×clay ≥ 15; silt + 2×clay < 30 |
+| Sandy loam | (7 ≤ clay < 20; sand > 52; silt + 2×clay ≥ 30) OR (clay < 7; silt < 50; silt + 2×clay ≥ 30) |
+| Loam | 7 ≤ clay < 27; 28 ≤ silt < 50; sand ≤ 52 |
+| Silt loam | (silt ≥ 50; 12 ≤ clay < 27) OR (50 ≤ silt < 80; clay < 12) |
+| Silt | silt ≥ 80; clay < 12 |
+| Sandy clay loam | 20 ≤ clay < 35; silt < 28; sand > 45 |
+| Clay loam | 27 ≤ clay < 40; 20 < sand ≤ 45 |
+| Silty clay loam | 27 ≤ clay < 40; sand ≤ 20 |
+| Sandy clay | clay ≥ 35; sand > 45 |
+| Silty clay | clay ≥ 40; silt ≥ 40 |
+| Clay | clay ≥ 40; sand ≤ 45; silt < 40 |
+
+Provenance discipline (defect / review section 3–4):
+- The classified class is CALCULATED from caller-supplied percentages. It is
+  reported as `basis: calculated_from_user_supplied_particle_size` and
+  `provenance: user_supplied_not_verified` — arbitrary percentages are NEVER
+  called a verified laboratory result.
+- A caller may explicitly declare `particle_size.provenance: verified_lab`. This
+  is reported as `caller_declared_verified_lab` with an explicit note that it is
+  NOT system-verified.
+- A measured particle-size classification is authoritative over any free-text
+  label; when they differ, BOTH are kept (`declared_label` and `classification`)
+  and the difference is noted, never silently reconciled.
+
+
+## 2.1 Reference fixtures and boundary policy
+
+Reference fixtures are honestly derived from the official SSM ch.3 boundaries,
+NOT from implementation output. Each 12-class boundary has a fixture:
+
+| Class | Fixture (sand/silt/clay) |
+| --- | --- |
+| Sand | (90, 5, 5) |
+| Loamy sand | (85, 12, 3) |
+| Sandy loam | (65, 25, 10) |
+| Loam | (40, 40, 20) |
+| Silt loam | (30, 50, 20) |
+| Silt | (15, 85, 0) |
+| Sandy clay loam | (50, 25, 25) |
+| Clay loam | (40, 25, 35) |
+| Silty clay loam | (15, 55, 30) |
+| Sandy clay | (50, 15, 35) |
+| Silty clay | (15, 45, 40) |
+| Clay | (30, 30, 40) |
+
+Normalization note: every fixture normalizes to exactly 100%
+(±3 pp tolerance documented in §2). Boundary and transition cases are asserted
+explicitly in `tests/test_m3_c_reference_and_criteria.py::TestUSDAReferences`
+(including the sand/loamy-sand boundary at sand=85, the loam/sandy-loam boundary at
+sand=52, the clay-loam boundary at sand=45, and the silty-clay-loam boundary at
+sand=20).
 
 ## 3. Texture advisory (qualitative only, never a score)
 
-For recognized natural-mineral-soil contexts, the analysis reports qualitative
-descriptors only — `water_retention`, `drainage`, `aeration`, `workability`
-(from the published qualitative family groupings, FAO/NRCS):
+For recognized natural-mineral-soil contexts ONLY, the analysis reports
+qualitative descriptors only — `water_retention`, `drainage`, `aeration`,
+`workability` (from the published qualitative family groupings, FAO/NRCS). The
+advisory is suppressed for substrate media, unrecognized media and unspecified
+(absent) media.
 
-| Family | Water retention | Drainage | Aeration | Workability |
-| --- | --- | --- | --- | --- |
+The advisory:
+- NEVER represents structure, organic-matter content, compaction, or
+  measurement-condition behavior (it is never presented as such).
+- NEVER means a calibrated moisture percentage or a crop suitability score.
+- NEVER enters the Rule 2 weighted score.
+
+| Class | Qualitative family | Water retention | Drainage | Aeration | Workability |
+| --- | --- | --- | --- | --- | --- |
+
 | Coarse (sand, loamy sand) | very low / low | very rapid / rapid | very high / high | easy |
 | Moderately coarse (sandy loam) | low–moderate | moderate–fast | high | easy |
 | Medium (loam, silt loam, silt) | moderate | moderate | moderate | moderate / good |
 | Moderately fine (sandy clay loam, clay loam, silty clay loam) | moderate–high / high | moderate–slow / slow | moderate | moderate / moderate–difficult |
 | Fine (sandy clay, silty clay, clay) | high / very high | slow / very slow | low | difficult |
+
+No absolute mm, %, or porosity values are invented.
+
+## 3.1 Declared vs calculated vs verified-lab separation
+
+| Field | Provenance | Example |
+| --- | --- | --- |
+| `declared_label` | caller-declared free-text label (preserved verbatim, conservative alias normalization) | `soil_type: "sandy loam"` |
+| `classification` | calculated from user-supplied percentages via USDA boundary rules | `particle_size: {sand_pct: 40, silt_pct: 40, clay_pct: 20}` |
+| `advisory` | qualitative descriptor of the recognized class, ONLY when applicable | loam advisory (moderate/moderate/moderate/good) |
+
+When declared vs calculated differ, BOTH are reported in the output; the
+calculated classification is authoritative for the advisory, and the disagreement
+is noted.
+
+## 3.2 Growing medium: unspecified ≠ verified mineral soil
+
+| `growing_medium` | `separation` | advisory |
+| --- | --- | --- |
+| recognized substrate (coco, peat, perlite, rockwool, …) | `not_applicable` | suppressed |
+| recognized natural mineral soil | `applicable` | emitted |
+| unrecognized medium | `unknown` | suppressed |
+| absent | `unspecified` | suppressed |
+
+An absent/unspecified medium is NEVER claimed as verified natural mineral soil.
+
 
 No absolute mm, %, or porosity values are invented. Advisory output never
 enters the Rule 2 weighted score, ranking, eligibility, or recommendations.

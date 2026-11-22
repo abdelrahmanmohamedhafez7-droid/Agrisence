@@ -1,20 +1,22 @@
 {
   "milestone": "M3-C",
-  "capture_utc": "2026-11-22T17:26:02.620547+00:00",
+  "capture_utc": "2026-11-22T17:50:05.867438+00:00",
   "base_sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
   "branch": "arena/m3-c-soil-nutrition",
   "scope": "Optional NPK Participation, Soil Texture and Evidence-Bounded Nutrition Assessment",
   "source_files_sha256": {
-    "rules/nutrition_assessment.py": "7d4caf3f67800a7026b2db5488d9e2922be6ebd51bc2bb84adc5519789d4f443",
-    "rules/soil_texture.py": "7899e46f1f3cbae925c87fdd6c532c93a542d7684d2d9ab30c4f81a6b030795a",
-    "tests/test_m3_c_nutrition_texture.py": "a91339938080f0bc4b09dc054479075415a8435144c78222ffe8b841801c2e31",
-    "tests/test_m3_c_workflow.py": "3ba8b6aac8a034ac277376bdfbadb9f8751613dea249821323bddcb3eb9bd5dd",
-    "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71",
-    "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "4dcd845605743abefe5ee468686707de64281593063151a5b956e366d52d82c5",
-    "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "a886d2374179780e7d8f336b047e418c65166e489dc7aa3f5daf8ca825424035",
+    "rules/nutrition_assessment.py": "698e1352285983cc3f4ee9095a5d993bb725fc33e469479d18e6765c7cfece9a",
+    "rules/soil_texture.py": "1011225b8074e45e3a78ab69049edec193848d683fba854e9f972501c96ace6f",
+    "tests/test_m3_c_nutrition_texture.py": "f20604b6d9f6697303e3f8c1ef32d4b6e8d73810ed95424a4bd22916af222a4c",
+    "tests/test_m3_c_workflow.py": "54eee6f92d3436a38c77339f62dcb1ca639cff1d5825a527d33d622df40e5e94",
+    "tests/test_m3_c_reference_and_criteria.py": "571b3bef9e7f243a842d00dd3cce88096df7369712eacb766f406d5113dc662c",
+    "tests/test_m3_c_api_integration.py": "b81696c98ed47e8caa973783b20cc97f271dcaf98fd0092b62f923bacbcdfbb6",
+    "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "2dd6f60f053951e3f2469dc9b2419a6feea87ff871beccfa0e0cd9c2e4732568",
+    "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "46dc408d099413b71e68bca4facb8ecc87b6908e888a131690aa6ea96062417c",
     "docs/M3/M3_C_SCIENTIFIC_EVIDENCE_AND_GAPS.md": "e466a9c66c4d25c90d749475009d9e2628430289b2cfcb0fe90b700e9862108a",
-    "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "1fd97f220c515b3303b3ffe2ce57691b0b76e533368a2b8e827507ea1594e0a8",
-    "docs/M3/evidence/m3-c-2026-11-21/examples.json": "00f14e74109fdd9992132441ecf5ec4a2a2d2ad7582ef37b054ed2b5e72e2ffa"
+    "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "163cbe56d2bac4485389b8653bf52b74a7cefdf78bcd5b9c256a76ad7bba7927",
+    "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71",
+    "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json": "fc529700e0a19da540699e6f34e00e87c3cb3a9dbad612a30f68ce3c290dfcf6"
   },
   "registry_state": {
     "active": {
@@ -34,22 +36,43 @@
       "warning": 1,
       "seconds": 86.78
     },
-    "m3c_targeted": {
-      "passed": 64,
-      "skipped": 0,
-      "warning": 0,
-      "files": [
-        "tests/test_m3_c_nutrition_texture.py",
-        "tests/test_m3_c_workflow.py"
-      ]
-    },
-    "m3c_full_suite": {
+    "m3c_pre_review": {
       "passed": 872,
       "skipped": 1,
       "warning": 1,
       "seconds": 87.09
     },
-    "note": "Baseline was captured BEFORE M3-C changes and is preserved as evidence. Full suite post-implementation recorded here."
+    "m3c_targeted": {
+      "passed": 118,
+      "skipped": 0,
+      "warning": 1,
+      "files": [
+        "tests/test_m3_c_nutrition_texture.py",
+        "tests/test_m3_c_workflow.py",
+        "tests/test_m3_c_reference_and_criteria.py",
+        "tests/test_m3_c_api_integration.py"
+      ]
+    },
+    "m3c_full_suite": {
+      "passed": 926,
+      "skipped": 1,
+      "warning": 1,
+      "seconds": 60.5
+    },
+    "note": "Baseline before M3-C is preserved as evidence. Full suite post-implementation (pre-review) is recorded. Post-corrections full suite: 926 passed, 1 skipped, 1 warning in 60.50s."
+  },
+  "evidence_capture": {
+    "path": "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json",
+    "sha256": "fc529700e0a19da540699e6f34e00e87c3cb3a9dbad612a30f68ce3c290dfcf6",
+    "contains": [
+      "env identity (python 3.11.2, platform, branch, base, commit)",
+      "changed-file SHA-256s",
+      "targeted test commands + results (37 references/criteria, 17 API integration, 50 nutrition/texture, 14 workflow, 118 combined)",
+      "defect reproductions A\u2013H against the corrected implementation",
+      "corrected Case A/B/C texture classifications + official SSM boundary conditions",
+      "API integration results (4 pre-planting journeys, 2 monitoring journeys, Rule 4 double-opt-in 422/200)",
+      "counterfactual evidence A\u2013J"
+    ]
   },
   "hardware_inventory": {
     "file": "docs/M3/OWNER_HARDWARE_INVENTORY_V1.json",
@@ -78,6 +101,7 @@
     "Texture advisory is qualitative, not calibrated thresholds.",
     "Runtime exception OPEN; production deployment not authorized.",
     "ZTS-3002 capabilities unverified.",
-    "M3-C code not independently reviewed by a human reviewer."
+    "M3-C code not independently reviewed by a human reviewer.",
+    "Synthetic test-only criteria never justify or represent a production recommendation."
   ]
 }
