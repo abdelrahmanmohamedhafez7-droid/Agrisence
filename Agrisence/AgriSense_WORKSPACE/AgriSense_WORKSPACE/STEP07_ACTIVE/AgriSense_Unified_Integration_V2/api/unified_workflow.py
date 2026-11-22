@@ -53,7 +53,9 @@ from services.rule4_simulation import (
     simulation_irrigation_decision,
     Rule4SimulationError,
 )
-from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key, DEFAULT_LOW_TANK_PCT
+from services.pump_simulation import (PumpSimulation, PumpSimulationError, resource_key,
+                                       DEFAULT_LOW_TANK_PCT, DEFAULT_TANK_MAX_AGE_S,
+                                       DEFAULT_WAIT_S, DEFAULT_MIN_RESPONSE_PCT)
 
 router = APIRouter(prefix="/api/v1/workflow", tags=["Unified Workflow"])
 
@@ -343,12 +345,18 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     plot = block.get("plot") or None
     tank_unit = block.get("tank_unit", "%")
     # Hard safety constraints are server-governed, never caller-overridable:
-    # the low-tank threshold used for the decision comes from the
-    # server-persisted policy (or the server default), never from the
-    # caller's block. A caller-supplied different value is reported as an
-    # ignored claim and ignored.
+    # low_tank_pct, tank_max_age_s, wait_s and min_response_pct for the decision
+    # come from the server-persisted policy (or the server defaults), never
+    # from the caller's block. A caller-supplied different value is reported
+    # as an ignored claim and ignored.
     caller_low_tank_pct = block.get("low_tank_pct")
+    caller_tank_max_age_s = block.get("tank_max_age_s")
+    caller_wait_s = dose.get("wait_s") if isinstance(dose, dict) else None
+    caller_min_response_pct = dose.get("min_response_pct") if isinstance(dose, dict) else None
     low_tank_pct = DEFAULT_LOW_TANK_PCT
+    tank_max_age_s = DEFAULT_TANK_MAX_AGE_S
+    wait_s = DEFAULT_WAIT_S
+    min_response_pct = DEFAULT_MIN_RESPONSE_PCT
     actual_flow_ml = block.get("actual_flow_ml")
     require_flow_feedback = block.get("require_flow_feedback", False)
 
@@ -496,9 +504,9 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "prev_moisture_vwc_pct": sim_projection.get("prev_moisture_vwc_pct"),
         }
         state_source = "simulation_ledger"
-        # Resolve the hard safety constraint server-side from the persisted
-        # policy (fail closed to the server default). Never read the caller's
-        # value for the safety threshold.
+        # Resolve the hard safety constraints server-side from the persisted
+        # policy (fail closed to the server default) — the same mechanism the
+        # lifecycle create re-uses. Never read the caller's value for these.
         try:
             _pol = PumpSimulation(store).get_policy(
                 resource_key(
@@ -509,12 +517,32 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             )
             if _pol is not None:
                 low_tank_pct = float(_pol["low_tank_pct"])
+                tank_max_age_s = float(_pol["tank_max_age_s"])
+                wait_s = float(_pol["wait_s"])
+                min_response_pct = float(_pol["min_response_pct"])
         except Exception:
             pass
         if caller_low_tank_pct is not None and abs(float(caller_low_tank_pct) - float(low_tank_pct)) > 1e-9:
             claim_conflicts.append(
                 f"caller-supplied low_tank_pct={caller_low_tank_pct} is server-governed ({low_tank_pct}); ignored"
             )
+        if caller_tank_max_age_s is not None and abs(float(caller_tank_max_age_s) - float(tank_max_age_s)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied tank_max_age_s={caller_tank_max_age_s} is server-governed ({tank_max_age_s}); ignored"
+            )
+        if caller_wait_s is not None and abs(float(caller_wait_s) - float(wait_s)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied wait_s={caller_wait_s} is server-governed ({wait_s}); ignored"
+            )
+        if caller_min_response_pct is not None and abs(float(caller_min_response_pct) - float(min_response_pct)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied min_response_pct={caller_min_response_pct} is server-governed ({min_response_pct}); ignored"
+            )
+        # Bind the decision to the effective server-governed safety constraints:
+        # the caller's values are never authoritative for decision semantics.
+        dose = dict(dose)
+        dose["wait_s"] = wait_s
+        dose["min_response_pct"] = min_response_pct
     else:
         try:
             persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
@@ -614,6 +642,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 simulation_profiles=simulation_profiles,
                 environment=item.environment,
                 water_source=water_source_in,
+                tank_max_age_s=tank_max_age_s,
             )
         else:
             # Production path: the production rule's caller-supplied threshold

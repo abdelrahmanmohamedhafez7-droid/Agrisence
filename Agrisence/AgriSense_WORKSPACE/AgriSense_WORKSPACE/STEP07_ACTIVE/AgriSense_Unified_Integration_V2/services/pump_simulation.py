@@ -272,14 +272,30 @@ def _source_reason(evidence, now, policy=None):
         return "source evidence unreadable"
 
 
-def _legacy_level_ok(evidence, now):
-    """Validate legacy water_level evidence (continuous tank reading, legacy scope)."""
+def _legacy_level_ok(evidence, now, policy=None):
+    """Validate legacy water_level evidence (continuous tank reading, legacy scope).
+
+    Hard safety constraints come from the server-persisted policy — never from
+    the caller: the value must be strictly above the effective low-tank
+    threshold, and its age must be within the effective freshness window
+    (``tank_max_age_s``). A small future-slack (60 s) is allowed for clock
+    skew. Never silently healed.
+    """
     if not isinstance(evidence, dict):
         return False
     value = evidence.get("value")
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
         return False
-    if not 0.0 <= float(value) <= 100.0:
+    value = float(value)
+    if not 0.0 <= value <= 100.0:
+        return False
+    low_tank_pct = float((policy or {}).get("low_tank_pct", DEFAULT_LOW_TANK_PCT))
+    tank_max_age_s = float((policy or {}).get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S))
+    if not (0.0 <= low_tank_pct < 100.0):
+        return False
+    if not math.isfinite(tank_max_age_s) or tank_max_age_s <= 0:
+        return False
+    if value <= low_tank_pct:
         return False
     unit = evidence.get("unit", "%")
     if not isinstance(unit, str) or unit.strip().lower() != "%":
@@ -295,7 +311,71 @@ def _legacy_level_ok(evidence, now):
     if ts is None:
         return False
     age = (now - ts).total_seconds()
-    return -60 <= age <= 600
+    return -60 <= age <= tank_max_age_s
+
+
+def _record_source_identity(source_type, source=None):
+    """Canonical, replay-stable water-source identity of an authorized source.
+
+    Only identity-bearing fields are captured (type, mode, alternative name,
+    float-switch polarity). State-bearing fields (levels, switch state,
+    availability, freshness, quality, timestamps) are NEVER part of the
+    identity — they are re-observed from later evidence.
+    """
+    identity = {"type": source_type, "mode": None, "name": None, "polarity": None}
+    if source_type == "tank":
+        tank = (source or {}).get("tank") if isinstance(source, dict) else None
+        if isinstance(tank, dict) and "float_switch" in tank:
+            identity["mode"] = "float_switch"
+            sw = tank.get("float_switch")
+            polarity = sw.get("polarity") if isinstance(sw, dict) else None
+            identity["polarity"] = polarity.strip().lower() if isinstance(polarity, str) and polarity.strip() else None
+        else:
+            identity["mode"] = "continuous_pct"
+    elif source_type == "network":
+        identity["mode"] = "network"
+    elif source_type == "alternative":
+        identity["mode"] = "alternative"
+        alt = (source or {}).get("alternative") if isinstance(source, dict) else None
+        name = alt.get("name") if isinstance(alt, dict) else None
+        identity["name"] = name.strip().lower() if isinstance(name, str) and name.strip() else None
+    elif source_type == "legacy_water_level":
+        identity["mode"] = "legacy_water_level"
+    return identity
+
+
+def _source_identity_mismatch(auth, evidence):
+    """Compare the authorized (persisted) water-source identity with the
+    evidence's resolved identity.
+
+    Returns a mismatch reason string, or None when the evidence is bound to
+    the authorized source. A missing authorization identity is a mismatch —
+    never silently accepted.
+    """
+    if not isinstance(evidence, dict):
+        return "water_source evidence is not an object"
+    expected = ((auth or {}).get("decision_snapshot") or {}).get("water_source_identity")
+    if not isinstance(expected, dict):
+        return "authorization snapshot has no recorded water-source identity"
+    expected_type = expected.get("type")
+    evidence_type = evidence.get("type")
+    if evidence_type != expected_type:
+        return (f"water source evidence type {evidence_type!r} does not match the authorized source "
+                f"type {expected_type!r}")
+    if expected_type == "legacy_water_level":
+        # Legacy scope is bound separately (identity of the legacy reading).
+        return None
+    actual = _record_source_identity(evidence_type, evidence)
+    if actual.get("mode") != expected.get("mode"):
+        return (f"water source evidence mode {actual.get('mode')!r} does not match the authorized "
+                f"source mode {expected.get('mode')!r}")
+    if expected.get("polarity") is not None and actual.get("polarity") != expected.get("polarity"):
+        return (f"water source evidence float-switch polarity {actual.get('polarity')!r} does not match the "
+                f"authorized polarity {expected.get('polarity')!r}")
+    if expected.get("name") is not None and actual.get("name") != expected.get("name"):
+        return (f"water source evidence alternative {actual.get('name')!r} does not match the authorized "
+                f"alternative {expected.get('name')!r}")
+    return None
 
 
 def _resource_farm(resource_key):
@@ -1343,6 +1423,7 @@ class PumpSimulation:
                     "thresholds_pct_vwc": decision_details.get("thresholds_pct_vwc"),
                     "water_source_type": source_type,
                     "water_source_mode": source_mode,
+                    "water_source_identity": _record_source_identity(source_type, water_source_in),
                     "water_source_status": decision_details.get("water_source_status")
                                           or decision_details.get("tank_state"),
                     "wait_s": decision_details.get("wait_s"),
@@ -1676,10 +1757,15 @@ class PumpSimulation:
                 # Adverse source evidence while running fails the operation.
                 ws_evidence = evidence.get("water_source") if isinstance(evidence, dict) else None
                 legacy_evidence = evidence.get("water_level") if isinstance(evidence, dict) else None
-                if isinstance(ws_evidence, dict) and not _source_is_ok(ws_evidence, now, policy_for_resource):
-                    if not runtime_exceeded_stop:
-                        source_fault_reason = f"source_fault_while_running: {_source_reason(ws_evidence, now, policy_for_resource)}"
-                elif isinstance(legacy_evidence, dict) and not _legacy_level_ok(legacy_evidence, now):
+                if isinstance(ws_evidence, dict):
+                    identity_reason = _source_identity_mismatch(record.get("authorization"), ws_evidence)
+                    if identity_reason is not None:
+                        if not runtime_exceeded_stop:
+                            source_fault_reason = f"source_fault_while_running: {identity_reason}"
+                    elif not _source_is_ok(ws_evidence, now, policy_for_resource):
+                        if not runtime_exceeded_stop:
+                            source_fault_reason = f"source_fault_while_running: {_source_reason(ws_evidence, now, policy_for_resource)}"
+                elif isinstance(legacy_evidence, dict) and not _legacy_level_ok(legacy_evidence, now, policy_for_resource):
                     if not runtime_exceeded_stop:
                         source_fault_reason = "source_fault_while_running: legacy water_level is not available"
             elif event_type == "confirm":
@@ -1850,17 +1936,16 @@ class PumpSimulation:
         if source_type == "legacy_water_level":
             if not isinstance(legacy_evidence, dict):
                 raise PumpSimulationError("start requires evidence.water_level for this legacy-scope operation")
-            if not _legacy_level_ok(legacy_evidence, now):
+            if not _legacy_level_ok(legacy_evidence, now, policy):
                 raise PumpSimulationError(
                     "start is blocked: fresh legacy water_level evidence is not available or is not ok"
                 )
             return
         if not isinstance(ws_evidence, dict):
             raise PumpSimulationError("start requires evidence.water_source for this operation")
-        if ws_evidence.get("type") != source_type:
-            raise PumpSimulationError(
-                f"water source evidence type {ws_evidence.get('type')!r} does not match the authorized source type {source_type!r}"
-            )
+        identity_reason = _source_identity_mismatch(auth, ws_evidence)
+        if identity_reason is not None:
+            raise PumpSimulationError(f"start is blocked: {identity_reason}")
         ws = resolve_water_source(
             ws_evidence, now=now,
             tank_max_age_s=float((policy or {}).get("tank_max_age_s", DEFAULT_TANK_MAX_AGE_S)),

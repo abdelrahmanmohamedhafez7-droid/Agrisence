@@ -379,18 +379,34 @@ def _simulation_decision_body(
         return result
 
     irrigating = state.get("irrigating", False)
+    last_dose_at = state.get("last_dose_time")
 
     # Hysteresis: start below the lower limit, continue only until the target
-    # is reached. `stop` is the independent high-moisture safety ceiling.
+    # is reached. `stop` is the independent high-moisture safety ceiling. Fresh
+    # post-dose evidence is the ONLY basis for closing the cycle; while the
+    # soil remains below the target, the cycle continues — never closes early.
     if irrigating and vwc >= target:
         result.details.update(decision="target_reached", irrigating_next=False)
         result.reasons.append(f"Moisture reached target {target:.1f}% VWC; stop the irrigation cycle.")
         return result
 
-    if vwc >= start and not irrigating:
+    if vwc >= target and not irrigating:
+        # Post-dose (or fresh) evidence at/above the target: the cycle's goal
+        # is reached — this is a legitimate completion, never an over-dose.
+        result.details.update(decision="target_reached", irrigating_next=False)
+        result.reasons.append(f"Moisture reached target {target:.1f}% VWC; stop the irrigation cycle.")
+        return result
+
+    if vwc >= start and not irrigating and last_dose_at is None:
+        # No previous dose in the ledger: soil above the start threshold and
+        # never irrigated — no irrigation is recommended.
         result.details.update(decision="no_action", irrigating_next=False)
         result.reasons.append(f"Moisture is above the start threshold ({start:.1f}% VWC); no irrigation is recommended.")
         return result
+
+    # Post-dose evidence below the target: keep irrigating toward the target.
+    # (The top-of-block rule never recommends a dose when the soil is at/above
+    # the target; this branch is only reached with fresh evidence below it.)
 
     daily_used = float(state.get("daily_used_ml", 0))
     cycle_used = float(state.get("cycle_used_ml", 0))
