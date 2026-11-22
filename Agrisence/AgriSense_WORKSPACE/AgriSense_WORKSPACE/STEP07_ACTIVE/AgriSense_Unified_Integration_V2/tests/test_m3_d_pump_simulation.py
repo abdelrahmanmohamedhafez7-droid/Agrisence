@@ -1200,9 +1200,14 @@ def test_operation_binds_to_persisted_cycle(sim):
     assert rows[0]["budget_ml"] == 300.0
 
 
-def test_cycle_closes_when_budget_exhausted_and_next_operation_opens_new_cycle(sim):
+def test_exhausted_cycle_blocks_irrigation_and_never_opens_a_new_cycle(sim):
+    """P0-5: budget exhaustion is NOT evidence of a completed cycle.
+
+    Two cancelled ops of 150ml each exhaust the 300ml budget. The cycle must
+    REMAIN active and blocked: no new cycle is opened, no fresh allowance is
+    granted, and the historical totals are preserved.
+    """
     now = datetime.now(timezone.utc)
-    # Two cancelled ops of 150ml each exhaust the 300ml cycle budget.
     op1 = _create(sim, now=now, event_id="evt-cycle-1")
     op1 = sim.transition(op1["operation_id"], event_type="cancel",
                          event_id="evt-cycle-1-cancel", expected_version=1,
@@ -1223,25 +1228,27 @@ def test_cycle_closes_when_budget_exhausted_and_next_operation_opens_new_cycle(s
                          evidence={"reason": "test cancel 2"},
                          simulation=True, simulation_confirmed=True)
     assert op2["status"] == "cancelled"
+
+    # Exhausted: exactly 300 ml of unresolved uncertainty, cycle still active.
     with sim.store._connect() as conn:
         rows = conn.execute(
             "SELECT * FROM pump_simulation_cycles WHERE resource_key=? ORDER BY cycle_number",
             (resource_key(FARM, PLOT),)).fetchall()
     assert len(rows) == 1
-    assert rows[0]["status"] == "closed"
-    assert rows[0]["completion_reason"] == "budget_exhausted"
-    assert float(rows[0]["unresolved_uncertainty_ml"]) == 300.0
+    assert rows[0]["status"] == "active"  # NOT auto-closed
+    assert rows[0]["completion_reason"] is None
 
-    # Next operation opens cycle 2 (fresh budget), never reuses cycle 1.
-    op3 = _create(sim, now=now + timedelta(seconds=30), event_id="evt-cycle-3")
-    assert op3["cycle_number"] == 2
-    with sim.store._connect() as conn:
-        cycles = conn.execute(
-            "SELECT cycle_number, status FROM pump_simulation_cycles WHERE resource_key=? ORDER BY cycle_number",
-            (resource_key(FARM, PLOT),)).fetchall()
-    assert [r["cycle_number"] for r in cycles] == [1, 2]
-    assert cycles[0]["status"] == "closed"
-    assert cycles[1]["status"] == "active"
+    # No third operation is authorized: blocked, never re-opened silently.
+    with pytest.raises(PumpSimulationError, match="(limit_reached|exhausted)"):
+        _create(sim, now=now + timedelta(seconds=30), event_id="evt-cycle-3")
+
+    # Historical accounting preserved: 300 ml lifetime, never erased.
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=35))
+    assert acct["lifetime_quantities_ml"] == 300.0
+    assert acct["lifetime_uncertain_ml"] == 300.0
+    assert acct["current_cycle_number"] == 1
+    assert acct["current_cycle_usage_ml"] == 300.0
+    assert acct["current_cycle_remaining_ml"] == 0.0
 
 
 def test_current_cycle_quantities_separate_from_lifetime(sim):
@@ -1279,11 +1286,12 @@ def test_lifetime_accounting_includes_closed_cycles(sim):
                          evidence={"reason": "test cancel"},
                          simulation=True, simulation_confirmed=True)
     acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=20))
-    # lifetime == 300 (both cancellations); cycle closed -> no active cycle
+    # lifetime == 300 (both cancellations); cycle exhausted but still active
     assert acct["lifetime_quantities_ml"] == 300.0
     assert acct["lifetime_uncertain_ml"] == 300.0
-    assert acct["current_cycle_number"] is None
-    assert acct["current_cycle_usage_ml"] == 0.0
+    assert acct["current_cycle_number"] == 1
+    assert acct["current_cycle_usage_ml"] == 300.0
+    assert acct["current_cycle_remaining_ml"] == 0.0
 
 
 def test_current_cycle_quantities_scoped_below_and_above_budget(sim):
@@ -1527,14 +1535,30 @@ def test_events_ledger_carries_cycle_number(sim):
                          now=now + timedelta(seconds=5), farm=FARM, plot=PLOT,
                          evidence={"reason": "test"},
                          simulation=True, simulation_confirmed=True)
-    # Two 150ml cancels exhaust the 300ml cycle budget; next op opens cycle 2.
     op2 = _create(sim, now=now + timedelta(seconds=10), event_id="evt-cycle-2")
     op2 = sim.transition(op2["operation_id"], event_type="cancel",
                          event_id="evt-cycle-2-cancel", expected_version=1,
                          now=now + timedelta(seconds=15), farm=FARM, plot=PLOT,
                          evidence={"reason": "test"},
                          simulation=True, simulation_confirmed=True)
-    op3 = _create(sim, now=now + timedelta(seconds=20), event_id="evt-cycle-3")
+    # Fresh evidence: soil at/above the stop threshold legitimately closes
+    # cycle 1 (never via budget exhaustion).
+    fresh_block = _irrigation_block(now + timedelta(seconds=400),
+                                    moisture={"value": 55.0, "unit": "%VWC",
+                                              "method": "capacitive_calibrated",
+                                              "timestamp": _iso(now + timedelta(seconds=400)),
+                                              "quality": "ok"})
+    with pytest.raises(PumpSimulationError, match="legitimately completed"):
+        _create(sim, now=now + timedelta(seconds=400), event_id="evt-cycle-3",
+                irrigation=fresh_block)
+    # Soil below start again: fresh evidence opens cycle 2 legitimately.
+    dried_block = _irrigation_block(now + timedelta(seconds=600),
+                                    moisture={"value": 25.0, "unit": "%VWC",
+                                              "method": "capacitive_calibrated",
+                                              "timestamp": _iso(now + timedelta(seconds=600)),
+                                              "quality": "ok"})
+    op3 = _create(sim, now=now + timedelta(seconds=600), event_id="evt-cycle-4",
+                  irrigation=dried_block)
     cycle2 = op3["cycle_number"]
 
     with sim.store._connect() as conn:
@@ -1553,3 +1577,55 @@ def test_events_ledger_carries_cycle_number(sim):
     # And the event payload mirrors the binding cycle.
     payload = json.loads(by_op[op3["operation_id"]][0]["payload"])
     assert payload["cycle_number"] == cycle2
+
+
+def test_legitimately_completed_cycle_can_be_followed_by_new_cycle(sim):
+    """P0-5: a cycle that legitimately completes via fresh moisture evidence and
+    the accepted Rule 4 completion condition can be followed by a new cycle —
+    without erasing historical accounting."""
+    now = datetime.now(timezone.utc)
+    op1 = _create(sim, now=now, event_id="evt-lc-1")
+    op1 = _ack(sim, op1, now=now + timedelta(seconds=1))
+    op1 = _start(sim, op1, now=now + timedelta(seconds=2))
+    op1 = _stop(sim, op1, now=now + timedelta(seconds=84))
+    op1 = _confirm(sim, op1, now=now + timedelta(seconds=85),
+                   evidence=_good_confirm_evidence(now + timedelta(seconds=84),
+                                                   execution_duration_s=82.0))
+    assert op1["status"] == "confirmed"
+    assert op1["cycle_number"] == 1
+
+    # Soil reaches the stop threshold with fresh evidence: cycle 1 legitimately
+    # closes; the create is blocked (no irrigation authorized).
+    fresh_block = _irrigation_block(now + timedelta(seconds=400),
+                                    moisture={"value": 55.0, "unit": "%VWC",
+                                              "method": "capacitive_calibrated",
+                                              "timestamp": _iso(now + timedelta(seconds=400)),
+                                              "quality": "ok"})
+    with pytest.raises(PumpSimulationError, match="legitimately completed"):
+        _create(sim, now=now + timedelta(seconds=400), event_id="evt-lc-2",
+                irrigation=fresh_block)
+    with sim.store._connect() as conn:
+        rows = conn.execute(
+            "SELECT cycle_number, status, completion_reason FROM pump_simulation_cycles"
+        ).fetchall()
+    assert [r["cycle_number"] for r in rows] == [1]
+    assert rows[0]["status"] == "closed"
+    assert rows[0]["completion_reason"] == "stop_target_reached"
+
+    # Soil dries below the start threshold with fresh evidence: the next cycle
+    # opens legitimately (never via budget exhaustion).
+    dried_block = _irrigation_block(now + timedelta(seconds=600),
+                                     moisture={"value": 25.0, "unit": "%VWC",
+                                               "method": "capacitive_calibrated",
+                                               "timestamp": _iso(now + timedelta(seconds=600)),
+                                               "quality": "ok"})
+    op2 = _create(sim, now=now + timedelta(seconds=600), event_id="evt-lc-3",
+                  irrigation=dried_block)
+    assert op2["cycle_number"] == 2
+
+    # Historical accounting is never erased: the delivery stays in lifetime.
+    acct = sim.accounting_for_resource(resource_key(FARM, PLOT), now=now + timedelta(seconds=610))
+    assert acct["lifetime_delivered_ml"] == 148.0
+    assert acct["lifetime_quantities_ml"] == 148.0 + 150.0
+    assert acct["current_cycle_number"] == 2
+    assert acct["current_cycle_usage_ml"] == 150.0

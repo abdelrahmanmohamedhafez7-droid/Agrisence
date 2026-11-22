@@ -561,7 +561,8 @@ class PumpSimulation:
             if record["status"] in TERMINAL_STATES:
                 continue
             self._reconcile_one(conn, record, now)
-        self._complete_cycle_if_exhausted(conn, resource_key, now)
+        # Note: a cycle is NEVER auto-closed here — budget exhaustion is not
+        # completion evidence. Exhaustion only blocks further irrigation.
 
     def _persist(self, conn, record):
         conn.execute("""UPDATE pump_simulation_operations SET
@@ -629,7 +630,10 @@ class PumpSimulation:
         """Return the resource's active cycle, opening one if none exists.
 
         Budget/wait come from the caller (the server-derived policy) when
-        opening; existing active cycles are never mutated here.
+        opening; existing active cycles are never mutated here. Opening a new
+        cycle is possible ONLY when no active cycle exists (legitimate
+        completion already closed the previous one) — never automatically on
+        budget exhaustion.
         """
         row = self._current_cycle(conn, resource_key)
         if row is not None:
@@ -666,30 +670,30 @@ class PumpSimulation:
             "total_ml": reserved + delivered + uncertain,
         }
 
-    def _complete_cycle_if_exhausted(self, conn, resource_key, now, *, reason="budget_exhausted"):
-        """Close the resource's active cycle if its usage >= the budget.
+    def _close_active_cycle(self, conn, resource_key, now, reason, unresolved_uncertainty_ml=0.0):
+        """Close the active cycle (legitimate completion ONLY).
 
-        Event-driven (after mutations) and lazy (before reads). Fail-closed:
-        a budget that cannot be evaluated aborts the call. Unresolved
-        uncertainty recorded in the cycle at completion time is carried on the
-        cycle record — never silently absorbed.
+        A cycle closes ONLY when the fresh-evidence Rule 4 decision accepts the
+        completion — NEVER on budget exhaustion alone. Unresolved uncertainty is
+        carried on the closed record, never silently absorbed. Returns the
+        closed cycle record, or None if no cycle is active.
         """
         current = self._current_cycle(conn, resource_key)
         if current is None:
-            return None
-        tz = self._timezone(_resource_farm(resource_key))
-        usage = self._cycle_usage(conn, resource_key, int(current["cycle_number"]), now, tz)
-        budget = float(current["budget_ml"])
-        if usage["total_ml"] < budget - 1e-9:
             return None
         conn.execute(
             """UPDATE pump_simulation_cycles SET
                 status='closed', closed_at=?, completion_reason=?,
                 unresolved_uncertainty_ml=?
                 WHERE resource_key=? AND cycle_number=?""",
-            (_utc_iso(now), reason, usage["uncertain_ml"], resource_key, int(current["cycle_number"])),
+            (_utc_iso(now), str(reason), float(unresolved_uncertainty_ml or 0.0),
+             resource_key, int(current["cycle_number"])),
         )
-        return self._current_cycle(conn, resource_key)
+        row = conn.execute(
+            "SELECT * FROM pump_simulation_cycles WHERE resource_key=? AND cycle_number=?",
+            (resource_key, int(current["cycle_number"])),
+        ).fetchone()
+        return dict(row) if row is not None else None
 
     def _events_by_op(self, conn, op_ids):
         if not op_ids:
@@ -1178,10 +1182,38 @@ class PumpSimulation:
                 raise PumpSimulationError(
                     "Rule 4 decision is not evaluated; cannot authorize an operation"
                 )
-            if decision_details.get("decision") != "irrigate_recommended":
+            decision_name = decision_details.get("decision")
+
+            # Legitimate cycle completion — the ONLY way a cycle closes.
+            # Fresh moisture evidence + the accepted Rule 4 completion decision
+            # (stop_target_reached / target_reached / no_action) close the active
+            # cycle with its unresolved uncertainty carried on the record.
+            # Budget exhaustion alone NEVER closes a cycle.
+            COMPLETION_DECISIONS = ("stop_target_reached", "target_reached", "no_action")
+            if decision_name in COMPLETION_DECISIONS:
+                current_cycle = self._current_cycle(conn, key)
+                if current_cycle is not None:
+                    usage_now = self._cycle_usage(conn, key, int(current_cycle["cycle_number"]), now, tz)
+                    self._close_active_cycle(
+                        conn, key, now, reason=decision_name,
+                        unresolved_uncertainty_ml=float(usage_now["uncertain_ml"]),
+                    )
+                    # Persist BEFORE any rejection: the legitimate completion is an
+                    # event of record, not a transactional side-effect of the block.
+                    conn.commit()
+                    raise PumpSimulationError(
+                        f"cycle {int(current_cycle['cycle_number'])} legitimately completed "
+                        f"({decision_name}); no irrigation is authorized"
+                    )
                 raise PumpSimulationError(
                     f"Rule 4 decision is not a positive irrigation recommendation "
-                    f"(decision={decision_details.get('decision')!r}); cannot authorize an operation"
+                    f"(decision={decision_name!r}); cannot authorize an operation"
+                )
+
+            if decision_name != "irrigate_recommended":
+                raise PumpSimulationError(
+                    f"Rule 4 decision is not a positive irrigation recommendation "
+                    f"(decision={decision_name!r}); cannot authorize an operation"
                 )
 
             # Policy (server-governed): load or establish from the decision.
@@ -1191,10 +1223,28 @@ class PumpSimulation:
             self._validated_limits(policy)
 
             # Persisted cycle lifecycle (P0-5): the active cycle is opened on
-            # first use and reused for all operations of this resource until it
-            # is exhausted. The budget snapshot is taken against the ACTIVE
-            # cycle — never against a lifetime total that conflates closed and
-            # open cycles.
+            # first use and reused for all operations of this resource. Budget
+            # snapshot is taken against the ACTIVE cycle — never against a
+            # lifetime total that conflates closed and open cycles. A cycle is
+            # NEVER auto-closed: budget exhaustion blocks further irrigation
+            # (never grants a new cycle), and only the legitimately completed
+            # cycle above may open the next one.
+            current_cycle = self._current_cycle(conn, key)
+            if current_cycle is not None:
+                usage = self._usage_today_and_lifetime(conn, key, now, tz)
+                remaining_cycle = max(
+                    0.0,
+                    float(current_cycle["budget_ml"]) - float(usage["current_cycle_usage_ml"]),
+                )
+                if remaining_cycle <= 0.0:
+                    raise PumpSimulationError(
+                        f"cycle {int(current_cycle['cycle_number'])} is exhausted "
+                        f"(usage {float(usage['current_cycle_usage_ml']):.1f}ml >= budget "
+                        f"{float(current_cycle['budget_ml']):.1f}ml); no new cycle is opened "
+                        "automatically — budget exhaustion is NOT evidence of completion; "
+                        "legitimate completion requires fresh moisture evidence and an "
+                        "accepted Rule 4 completion condition"
+                    )
             current_cycle = self._ensure_current_cycle(
                 conn, key, now,
                 budget_ml=float(policy["max_cycle_ml"]),
@@ -1724,12 +1774,9 @@ class PumpSimulation:
                 record["simulated_started_at"] = _utc_iso(now)
             self._persist(conn, record)
 
-            # Event-driven cycle completion (same transaction): if the
-            # operation's terminal accounting exhausts the active cycle's
-            # budget, close it now. Never silently roll unfinished work into
-            # the next cycle.
-            if record["status"] in TERMINAL_STATES:
-                self._complete_cycle_if_exhausted(conn, record["resource_key"], now)
+            # No auto-close here either: a cycle closes ONLY via fresh-evidence
+            # Rule 4 completion conditions (see the create path), never via
+            # terminal-state mutations tripping a budget.
 
             event_payload = {
                 "event_type": event_type,
