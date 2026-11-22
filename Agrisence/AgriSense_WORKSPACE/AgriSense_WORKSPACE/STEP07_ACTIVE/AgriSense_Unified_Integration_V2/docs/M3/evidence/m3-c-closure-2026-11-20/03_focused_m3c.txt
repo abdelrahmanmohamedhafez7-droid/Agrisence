@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/m3-b-isolated/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+plugins: anyio-4.16.0
+collected 137 items
+
+tests/test_m3_c_nutrition_texture.py ................................... [ 25%]
+...............                                                          [ 36%]
+tests/test_m3_c_workflow.py ..............                               [ 46%]
+tests/test_m3_c_reference_and_criteria.py .............................. [ 68%]
+..........................                                               [ 87%]
+tests/test_m3_c_api_integration.py .................                     [100%]
+
+=============================== warnings summary ===============================
+../../../../../../venv-isolated/lib/python3.11/site-packages/fastapi/testclient.py:1
+  /tmp/venv-isolated/lib/python3.11/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 137 passed, 1 warning in 1.20s ========================

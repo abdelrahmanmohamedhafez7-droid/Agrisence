@@ -1,22 +1,23 @@
 {
   "milestone": "M3-C",
-  "capture_utc": "2026-11-22T17:52:40.891881+00:00",
+  "capture_utc": "2026-11-22T18:35:47.336388+00:00",
   "base_sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
   "branch": "arena/m3-c-soil-nutrition",
   "scope": "Optional NPK Participation, Soil Texture and Evidence-Bounded Nutrition Assessment",
   "source_files_sha256": {
-    "rules/nutrition_assessment.py": "698e1352285983cc3f4ee9095a5d993bb725fc33e469479d18e6765c7cfece9a",
-    "rules/soil_texture.py": "1011225b8074e45e3a78ab69049edec193848d683fba854e9f972501c96ace6f",
-    "tests/test_m3_c_nutrition_texture.py": "f20604b6d9f6697303e3f8c1ef32d4b6e8d73810ed95424a4bd22916af222a4c",
-    "tests/test_m3_c_workflow.py": "54eee6f92d3436a38c77339f62dcb1ca639cff1d5825a527d33d622df40e5e94",
-    "tests/test_m3_c_reference_and_criteria.py": "571b3bef9e7f243a842d00dd3cce88096df7369712eacb766f406d5113dc662c",
-    "tests/test_m3_c_api_integration.py": "b81696c98ed47e8caa973783b20cc97f271dcaf98fd0092b62f923bacbcdfbb6",
-    "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "2dd6f60f053951e3f2469dc9b2419a6feea87ff871beccfa0e0cd9c2e4732568",
-    "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "46dc408d099413b71e68bca4facb8ecc87b6908e888a131690aa6ea96062417c",
+    "rules/nutrition_assessment.py": "ba87e97dc089099bc9fb2a4177b158481ad56ed522bb88c1838c788e1cb88a39",
+    "rules/soil_texture.py": "d364f40f6fe6ef1ede26da13fd365b92f4afd58aec272dd1d6583885f1fdb52b",
+    "tests/test_m3_c_nutrition_texture.py": "cbd8adf943f8c5e2afaf69063627cb750575145151f3d12c58dee0273aded87c",
+    "tests/test_m3_c_workflow.py": "7860598f72faa0793064134cebb84298d5c0d70686a185dd58a3a02c8098bfe0",
+    "tests/test_m3_c_reference_and_criteria.py": "9b3d7b735fa51366e35efbf0145aa052cf14f5c18298d97e2c97c8068c52e1e6",
+    "tests/test_m3_c_api_integration.py": "60cd176b185cdb19aa74be4952410482741b21a9e1f87813ee1b6019c353dfb3",
+    "services/preplanting_service.py": "20dad1670c5f832dfb50e477785765a8683ae0067977718bcb2b90711f5c2665",
+    "api/unified_workflow.py": "c287f085ab49f0f39d81e6276fb88f7f32c72234fe7ea65d9781a323bfdc5516",
+    "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "2044c668992661c47d3988c3aa9488fce93f86ecb010a32a727b5441af67b424",
+    "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "b7226e36a80b5dbc0f4c6bbe1c5ff7b7edc6363c0ecf8c6ebd36aeabc2e6c058",
     "docs/M3/M3_C_SCIENTIFIC_EVIDENCE_AND_GAPS.md": "e466a9c66c4d25c90d749475009d9e2628430289b2cfcb0fe90b700e9862108a",
     "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "163cbe56d2bac4485389b8653bf52b74a7cefdf78bcd5b9c256a76ad7bba7927",
-    "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71",
-    "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json": "a21120a435a3c3d70c4970df3d09fd9ba56f591d18c371e8687605773c5659f7"
+    "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71"
   },
   "registry_state": {
     "active": {
@@ -42,24 +43,36 @@
       "warning": 1,
       "seconds": 87.09
     },
-    "m3c_targeted": {
+    "m3c_targeted_pre_review": {
       "passed": 118,
       "skipped": 0,
-      "warning": 1,
-      "files": [
-        "tests/test_m3_c_nutrition_texture.py",
-        "tests/test_m3_c_workflow.py",
-        "tests/test_m3_c_reference_and_criteria.py",
-        "tests/test_m3_c_api_integration.py"
-      ]
+      "warning": 1
     },
-    "m3c_full_suite": {
+    "m3c_full_suite_pre_review": {
       "passed": 926,
       "skipped": 1,
       "warning": 1,
       "seconds": 60.5
     },
-    "note": "Baseline before M3-C is preserved as evidence. Full suite post-implementation (pre-review) is recorded. Post-corrections full suite: 926 passed, 1 skipped, 1 warning in 60.50s."
+    "m3c_targeted_closure": {
+      "passed": 137,
+      "skipped": 0,
+      "warning": 1,
+      "seconds": 1.2
+    },
+    "m3b_focused_six_file_closure": {
+      "passed": 74,
+      "skipped": 0,
+      "warning": 1,
+      "seconds": 55.68
+    },
+    "m3c_full_suite_closure": {
+      "passed": 945,
+      "skipped": 1,
+      "warning": 1,
+      "seconds": 65.59
+    },
+    "note_60_50_72_09": "The historical 60.50s/72.09s figures are replaced by the newly captured exact 65.59s full-regression run on final source commit 0e7918e. They are distinct earlier executions, not a fabricated reconciliation."
   },
   "evidence_capture": {
     "path": "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json",
@@ -103,5 +116,16 @@
     "ZTS-3002 capabilities unverified.",
     "M3-C code not independently reviewed by a human reviewer.",
     "Synthetic test-only criteria never justify or represent a production recommendation."
-  ]
+  ],
+  "closure_task": {
+    "name": "M3-C Final Correctness and Evidence Closure",
+    "started_from": "94629253d3650b916850c829f5d74c6ac2b4d0e5",
+    "final_source_commit": "0e7918e20b551f1460c0d5b480d025da023a7c93",
+    "evidence_pack": "docs/M3/evidence/m3-c-closure-2026-11-20/"
+  },
+  "closure_status": {
+    "source_commit": "0e7918e20b551f1460c0d5b480d025da023a7c93",
+    "evidence_pack": "docs/M3/evidence/m3-c-closure-2026-11-20/",
+    "note": "Evidence-only commit follows; it is never the tested source commit."
+  }
 }
