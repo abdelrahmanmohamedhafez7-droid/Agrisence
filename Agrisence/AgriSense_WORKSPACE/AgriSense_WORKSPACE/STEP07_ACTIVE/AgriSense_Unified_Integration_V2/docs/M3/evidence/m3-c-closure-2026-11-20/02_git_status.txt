@@ -1,0 +1,3 @@
+git status
+?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/m3-c-closure-2026-11-20/
+(clean if empty)

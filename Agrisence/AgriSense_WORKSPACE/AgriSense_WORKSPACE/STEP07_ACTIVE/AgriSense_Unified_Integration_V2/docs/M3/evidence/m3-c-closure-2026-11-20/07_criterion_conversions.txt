@@ -1,0 +1,13 @@
+1. 200 mg/kg vs >= 0.5 g/kg (would be False even though 200 >= 0.5 raw):
+   compatible: True | outcome: test_only
+   status: bounded_interpretation_available
+   statement: [test_only] criterion 'synthetic-evidence-1': value 200.00 mg/kg is OUTSIDE the criterion band (>= 500.00 mg/kg, declared 0.50 g/kg).
+2. ppm criterion vs mg/kg record: compatible: True
+   last statement: [test_only] criterion 'synthetic-evidence-1': value 200.00 mg/kg is within the criterion band (>= 150.00 mg/kg, declared 150.00 ppm).
+3. malformed threshold: compatible: False | reasons: ['declared_band.threshold is not a finite number']
+4. in-call production_approved: use_allowed = False | outcome = not_production_usable | production_approved block = [] | production_default_collection_empty = True
+5. env open_field vs context open_field: compatible: True
+   env open_field vs context greenhouse: compatible: False
+6. absent band: compatible: True | bounded_interpretation: ['The declared criterion is synthetic/test-only and is NOT production-approved; no production threshold is published.', "[test_only] criterion 'synthetic-evidence-1': criterion declares no band; no bounded interpretation asserted."]
+7. non-finite threshold: compatible: False
+8. raw comparison would be 200 >= 0.5 (True) — canonical is 200 >= 500 (False)

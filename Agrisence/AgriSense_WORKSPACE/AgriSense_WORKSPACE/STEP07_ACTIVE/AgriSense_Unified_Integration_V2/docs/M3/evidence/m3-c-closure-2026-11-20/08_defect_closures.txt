@@ -1,0 +1,28 @@
+=== §3 particle-size defects (a-d) ===
+(a) sand=101 rejected:
+   101 sand -> False | status: invalid | class: None
+(b) silt=101 rejected:
+   101 silt -> False invalid
+(c) 85/13/0 unrecognized (total 98.0 out of ±0.5 pp tolerance):
+   -> False invalid | class: None
+(d) malformed particle_size never reported as absent:
+   malformed string -> malformed | classification: None | errors: ['particle_size must be an object with sand_pct/silt_pct/clay_pct']
+
+=== §4 sensor/lab defects (e-f) ===
+(f) lab 5000 mg/kg is NOT rejected solely for the ZTS hardware range:
+   lab_tested 5000 -> valid_eligible | value: 5000.0
+   device_reported_unverified 5000 -> invalid
+
+=== §5 unit-semantics defects ===
+mg/L unit rejected (never silently equated with soil mass):
+   mg/L -> unsupported_unit_method
+nitrate ion never silently converted to elemental nitrate-N:
+   nitrate ion -> declared_independent_with_incomplete_verification | semantics: nitrate_ion
+missing reported_as never inferred:
+   missing reported_as -> declared_independent_with_incomplete_verification
+
+=== §6 criterion-unit defect (g): raw vs canonical ===
+   200 mg/kg vs >= 0.5 g/kg: canonical 200 >= 500 is FALSE (see 07_criterion_conversions.txt)
+
+=== §7 authority-boundary defect (h) ===
+   production_approved in-call is NOT trusted by string alone (see 07_criterion_conversions.txt #4)

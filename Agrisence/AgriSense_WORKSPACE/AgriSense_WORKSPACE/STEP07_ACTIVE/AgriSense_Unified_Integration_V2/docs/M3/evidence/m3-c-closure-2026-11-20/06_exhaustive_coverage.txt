@@ -1,0 +1,17 @@
+total valid integer compositions: 5151
+compositions with != 1 matching predicate: 0
+per-class counts (must sum to 5151):
+  clay: 1540
+  clay_loam: 325
+  loam: 349
+  loamy_sand: 155
+  sand: 85
+  sandy_clay: 210
+  sandy_clay_loam: 392
+  sandy_loam: 565
+  silt: 186
+  silt_loam: 840
+  silty_clay: 231
+  silty_clay_loam: 273
+sum: 5151
+classes: 12
