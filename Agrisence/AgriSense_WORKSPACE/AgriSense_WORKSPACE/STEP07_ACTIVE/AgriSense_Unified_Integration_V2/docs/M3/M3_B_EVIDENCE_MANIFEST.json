@@ -114,13 +114,16 @@
     "generated_utc": "2026-11-22T02:08:26.143998+00:00",
     "branch": "arena/m3-b-ai-integration",
     "base_branch": "arena/m3-a-audit",
-    "repo_head_at_capture": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+    "repo_head_at_capture": "298ecee",
     "evidence_type": "REAL inference on committed scientific artifacts (no mocks). Synthetic test images labelled as synthetic; the repository ships no real leaf photographs.",
     "never_claimed": [
       "field validation",
       "external accuracy",
       "actuation",
       "production approval"
-    ]
+    ],
+    "capture_context": "Evidence captured at 22df2cd (M3-A HEAD); M3-B commit 298ecee adds only tests/docs/scripts \u2014 no production code changed.",
+    "pr_base": "arena/m3-a-audit",
+    "final_branch_head": "298ecee"
   }
 }
