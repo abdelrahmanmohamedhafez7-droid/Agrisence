@@ -104,7 +104,8 @@ CONFIRM_FUTURE_GRACE_S = 60
 TIMING_SLEEP_SLACK_S = 1
 # Declared temporal-resolution floor (seconds) below which a simulated
 # duration/rate/volume comparison is not a meaningful measurement.
-# Below the floor the confirm path reports insufficient evidence.
+# Below the floor the confirm path reports an explicit insufficient-evidence
+# outcome — it is NEVER confirmed merely because the recorded duration is short.
 MIN_OBSERVABLE_DURATION_S = 5.0
 
 
@@ -1869,9 +1870,76 @@ class PumpSimulation:
             raise PumpSimulationError(f"start is blocked: water source is not available: {ws.get('reason')}")
 
     # ---- confirm ----------------------------------------------------------
+    def _authorized_dose_from_snapshot(self, record):
+        """Immutable, operation-specific authorized dose from the persisted
+        authorization snapshot.
+
+        Fail-closed: a missing or malformed authorization is never treated as
+        unlimited or as zero. The persisted authorization is checked for
+        internal consistency with the recorded reservation — any mismatch
+        means the record was tampered with or is stale, so mutation is refused.
+        """
+        auth = record.get("authorization")
+        if not isinstance(auth, dict):
+            raise PumpSimulationError(
+                "confirm requires a persisted authorization snapshot; "
+                "missing authorization fails closed"
+            )
+        snap = auth.get("decision_snapshot")
+        if not isinstance(snap, dict):
+            raise PumpSimulationError(
+                "confirm requires a persisted decision_snapshot in the authorization; "
+                "missing authorization fails closed"
+            )
+        authorized = snap.get("authorized_dose_ml")
+        if isinstance(authorized, bool) or not isinstance(authorized, (int, float)):
+            raise PumpSimulationError(
+                "persisted authorization decision_snapshot.authorized_dose_ml is missing or malformed; "
+                "failing closed"
+            )
+        authorized = float(authorized)
+        if not math.isfinite(authorized) or authorized <= 0:
+            raise PumpSimulationError(
+                "persisted authorization decision_snapshot.authorized_dose_ml must be a "
+                "finite positive number; failing closed"
+            )
+        reservation = record.get("reservation_ml")
+        if reservation is None:
+            raise PumpSimulationError(
+                "persisted reservation_ml is missing; failing closed"
+            )
+        if isinstance(reservation, bool):
+            raise PumpSimulationError(
+                "persisted reservation_ml is malformed; failing closed"
+            )
+        try:
+            reservation = float(reservation)
+        except (TypeError, ValueError):
+            raise PumpSimulationError(
+                "persisted reservation_ml is malformed; failing closed"
+            )
+        if not math.isfinite(reservation) or reservation <= 0:
+            raise PumpSimulationError(
+                "persisted reservation_ml is malformed; failing closed"
+            )
+        # Authorization/reservation consistency: the immutable authorized dose
+        # is fixed at creation together with the recorded reservation. Any
+        # mismatch (beyond negligible floating-point noise) means the record
+        # is stale or tampered — fail closed rather than trusting the cap.
+        if abs(authorized - reservation) > 1e-6:
+            raise PumpSimulationError(
+                f"persisted authorization (authorized_dose_ml={authorized:.1f}ml) is inconsistent "
+                f"with the recorded reservation (reservation_ml={reservation:.1f}ml); failing closed"
+            )
+        return authorized
+
     def _validate_confirm_evidence(self, record, evidence, now, conn, policy):
         if not isinstance(evidence, dict):
             raise PumpSimulationError("confirm requires an evidence object")
+        # P0-1: the immutable, op-specific authorized volume comes from the
+        # persisted authorization snapshot (never caller-supplied, never
+        # widened by tolerance). Missing/malformed authorization fails closed.
+        authorized_dose_ml = self._authorized_dose_from_snapshot(record)
         delivered = evidence.get("delivered_ml")
         if isinstance(delivered, bool) or not isinstance(delivered, (int, float)) or not math.isfinite(float(delivered)) or float(delivered) <= 0:
             raise PumpSimulationError("confirm evidence delivered_ml must be a finite positive number")
@@ -1935,17 +2003,18 @@ class PumpSimulation:
         if reported_duration is not None:
             if isinstance(reported_duration, bool) or not isinstance(reported_duration, (int, float)) or not math.isfinite(float(reported_duration)) or float(reported_duration) < 0:
                 raise PumpSimulationError("execution_duration_s must be a finite non-negative number when provided")
-            if abs(float(reported_duration) - computed_duration) > max(MIN_OBSERVABLE_DURATION_S, computed_duration * 0.10):
+            if abs(float(reported_duration) - computed_duration) > computed_duration * 0.10:
                 raise PumpSimulationError(
                     f"reported execution_duration_s={float(reported_duration):.1f}s is inconsistent with the recorded "
                     f"operation duration ({computed_duration:.1f}s)"
                 )
         # Op-specific authorized runtime (fixed at creation, never widened):
-        # a confirm-reported duration beyond it is a consistency fault. The
-        # recorded runtime is bounded by the same deadline as the stop/lazy
-        # reconciliation paths.
+        # a recorded duration beyond it is a consistency fault. The recorded
+        # runtime is bounded by the same deadline as the stop/lazy
+        # reconciliation paths. No temporal-resolution tolerance extends the
+        # immutable authorized runtime.
         authorized_runtime = float(record.get("authorized_runtime_s") or 0.0)
-        if authorized_runtime > 0 and computed_duration > authorized_runtime + MIN_OBSERVABLE_DURATION_S:
+        if authorized_runtime > 0 and computed_duration > authorized_runtime:
             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
                 f"flow_fault: recorded execution duration {computed_duration:.1f}s exceeds the "
                 f"operation-specific authorized runtime {authorized_runtime:.1f}s"
@@ -1972,6 +2041,16 @@ class PumpSimulation:
         if reservation <= 0:
             raise PumpSimulationError("no reservation remains for this operation")
 
+        # P0-1: hard cap from the persisted immutable authorization snapshot.
+        # Tolerance never widens it — an excessive delivery is an explicit fault
+        # (excessive volume is preserved in the audit event, never clipped into
+        # success). No caller-supplied value may substitute for this bound.
+        if delivered > authorized_dose_ml + 1e-9:
+            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                f"hard_cap_fault: delivered_ml={delivered:.1f} exceeds the immutable authorized dose "
+                f"{authorized_dose_ml:.1f}ml"
+            )
+
         tolerance = float(policy["tolerance_pct"])
         lower = reservation * (1 - tolerance / 100)
         upper = reservation * (1 + tolerance / 100)
@@ -1991,19 +2070,31 @@ class PumpSimulation:
             )
 
         # Consistency of the reported simulated rate with the recorded duration.
-        # Below the declared temporal-resolution floor (MIN_OBSERVABLE_DURATION_S)
-        # a wall-clock duration cannot meaningfully compare a reported rate
-        # against an implied volume — the comparison would be
-        # measurement-resolution noise, not a fault. The hard checks above
-        # (tolerance, hard cap, recorded duration, future/ordering) still apply.
-        if computed_duration >= MIN_OBSERVABLE_DURATION_S:
-            expected_volume = flow * computed_duration / 60.0
-            consistency_gap = abs(delivered - expected_volume) / max(expected_volume, 1e-9)
-            if consistency_gap > tolerance / 100 + 0.05:
-                return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
-                    f"flow_fault: reported rate {flow:.1f} ml/min over {computed_duration:.1f}s implies "
-                    f"{expected_volume:.1f} ml, inconsistent with delivered {delivered:.1f} ml"
-                )
+        # ALWAYS applied — the short-duration bypass is removed. Below the
+        # declared temporal-resolution floor (MIN_OBSERVABLE_DURATION_S) a
+        # wall-clock duration cannot meaningfully compare a reported rate against
+        # an implied volume, so the explicit outcome is insufficient evidence —
+        # never a confirmation merely because the duration is short.
+        expected_volume = flow * computed_duration / 60.0
+        if not math.isfinite(expected_volume) or expected_volume <= 0:
+            # Insufficient measurement resolution / degenerate calculation:
+            # fail closed, never confirm on a degenerate comparison.
+            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                f"insufficient_evidence: degenerate measurement (recorded duration {computed_duration:.1f}s, "
+                f"reported flow {flow:.1f} ml/min); rate/volume cannot be validated"
+            )
+        if computed_duration < MIN_OBSERVABLE_DURATION_S:
+            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                f"insufficient_evidence: recorded execution duration {computed_duration:.1f}s is below the "
+                f"declared temporal-resolution floor ({MIN_OBSERVABLE_DURATION_S:.1f}s); rate/volume cannot be "
+                f"meaningfully validated"
+            )
+        consistency_gap = abs(delivered - expected_volume) / max(expected_volume, 1e-9)
+        if consistency_gap > tolerance / 100 + 0.05:
+            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                f"flow_fault: reported rate {flow:.1f} ml/min over {computed_duration:.1f}s implies "
+                f"{expected_volume:.1f} ml, inconsistent with delivered {delivered:.1f} ml"
+            )
 
         return {
             "delivered_ml": delivered,

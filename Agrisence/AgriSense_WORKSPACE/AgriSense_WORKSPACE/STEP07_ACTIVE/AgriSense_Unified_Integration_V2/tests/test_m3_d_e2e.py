@@ -18,6 +18,37 @@ FARM = "al_zahra"
 PLOT = "A-7"
 
 
+def _install_clock(monkeypatch):
+    """Deterministic test-boundary clock for the routes (see
+    test_m3_d_api_integration._install_clock). No real-time sleeps."""
+    state = {"now": datetime.now(timezone.utc)}
+
+    class FakeDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            now = state["now"]
+            return now if tz is None else now.astimezone(tz)
+
+    monkeypatch.setattr(api_module, "datetime", FakeDateTime)
+    # The workflow route owns its own datetime symbol; the fake clock must
+    # reach it too so the evaluate decision and the lifecycle ledger agree.
+    import api.unified_workflow as unified_workflow_module
+
+    monkeypatch.setattr(unified_workflow_module, "datetime", FakeDateTime)
+
+    def now():
+        return state["now"]
+
+    def advance(seconds):
+        state["now"] = state["now"] + timedelta(seconds=seconds)
+
+    def set_now(dt):
+        state["now"] = dt
+
+    return {"now": now, "advance": advance, "set": set_now}
+
+
+
 def _iso(dt):
     return dt.isoformat()
 
@@ -63,9 +94,10 @@ def client(monkeypatch, tmp_path):
     return TestClient(api_module.app)
 
 
-def test_full_chain_workflow_to_lifecycle_and_back(client):
+def test_full_chain_workflow_to_lifecycle_and_back(client, monkeypatch):
+    clock = _install_clock(monkeypatch)
     # 1. Submit the monitoring workflow with a positive Rule 4 recommendation.
-    resp = client.post("/api/v1/workflow/evaluate", json=_monitor_payload(datetime.now(timezone.utc)))
+    resp = client.post("/api/v1/workflow/evaluate", json=_monitor_payload(clock["now"]()))
     assert resp.status_code == 200, resp.text
     d = resp.json()
     rule4 = d["rule4_independent"]
@@ -92,7 +124,7 @@ def test_full_chain_workflow_to_lifecycle_and_back(client):
     assert "no simulation" in rule4["replay_note"].lower() or "no operation" in rule4["replay_note"].lower()
 
     # 2. Explicitly authorize/create the lifecycle operation (double opt-in).
-    now = datetime.now(timezone.utc)
+    now = clock["now"]()
     res = client.post("/api/v1/pump-simulation/operations",
                       json={
                           "event_id": "evt-e2e-create",
@@ -129,12 +161,14 @@ def test_full_chain_workflow_to_lifecycle_and_back(client):
                           json={"event_id": "evt-e2e-start", "event_type": "start",
                                 "simulation": True, "simulation_confirmed": True,
                                 "expected_version": 2, "farm": FARM, "plot": PLOT,
-                                "evidence": {"water_source": _tank(datetime.now(timezone.utc))}})
+                                "evidence": {"water_source": _tank(clock["now"]())}})
     assert r_start.status_code == 200, r_start.text
     assert r_start.json()["operation"]["simulated_pump_running"] is True
 
-    # 4. Stop -> confirm (recorded simulated feedback).
-    now = datetime.now(timezone.utc)
+    # 4. Stop -> confirm (recorded simulated feedback). Genuinely compatible
+    # simulated time: stop exactly one authorized runtime (84 s) after start.
+    clock["advance"](84)
+    now = clock["now"]()
     r_stop = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
                          json={"event_id": "evt-e2e-stop", "event_type": "stop",
                                "simulation": True, "simulation_confirmed": True,
@@ -147,7 +181,7 @@ def test_full_chain_workflow_to_lifecycle_and_back(client):
                                   "expected_version": 4, "farm": FARM, "plot": PLOT,
                                   "evidence": {"delivered_ml": 148.0,
                                                "flow_ml_per_min": 105.0,
-                                               "timestamp": _iso(datetime.now(timezone.utc)),
+                                               "timestamp": _iso(clock["now"]()),
                                                "quality": "ok",
                                                "calibration_provenance": "synthetic_fixture",
                                                "synthetic": True}})
@@ -166,7 +200,8 @@ def test_full_chain_workflow_to_lifecycle_and_back(client):
 
     # 6. Next workflow decision: a fresh moisture reading (newer than the confirmed
     # dose) is required post-dose; the decision must respect the state.
-    now2 = datetime.now(timezone.utc)
+    clock["advance"](100)
+    now2 = clock["now"]()
     fresh_irrigation = _irrigation_block(now2)
     fresh_irrigation["moisture"]["timestamp"] = _iso(now2)
     resp2 = client.post("/api/v1/workflow/evaluate",
@@ -180,8 +215,8 @@ def test_full_chain_workflow_to_lifecycle_and_back(client):
     rule4b = d2["rule4_independent"]
     assert rule4b["details"]["decision"] in ("waiting", "irrigate_recommended", "continue_irrigation")
     # A stale (pre-dose) moisture reading is honestly rejected as blocked_sensor.
-    stale_irrigation = _irrigation_block(datetime.now(timezone.utc))
-    stale_irrigation["moisture"]["timestamp"] = _iso(datetime.now(timezone.utc) - timedelta(seconds=60))
+    stale_irrigation = _irrigation_block(clock["now"]())
+    stale_irrigation["moisture"]["timestamp"] = _iso(clock["now"]() - timedelta(seconds=200))
     resp3 = client.post("/api/v1/workflow/evaluate",
                         json={"environment": "open_field",
                               "scenario": "monitor_existing_crop",
@@ -252,12 +287,13 @@ def _greenhouse_monitor_payload(now, **overrides):
     }
 
 
-def test_full_chain_greenhouse_lifecycle_and_back(client):
+def test_full_chain_greenhouse_lifecycle_and_back(client, monkeypatch):
+    clock = _install_clock(monkeypatch)
     """Greenhouse environment: the full HTTP chain (evaluate -> create ->
     lifecycle -> read state) works through the genuine HTTP endpoints."""
     # 1. Evaluate (greenhouse, peat_perlite).
     resp = client.post("/api/v1/workflow/evaluate",
-                        json=_greenhouse_monitor_payload(datetime.now(timezone.utc)))
+                        json=_greenhouse_monitor_payload(clock["now"]()))
     assert resp.status_code == 200, resp.text
     rule4 = resp.json()["rule4_independent"]
     assert rule4["evaluated"] is True
@@ -266,7 +302,7 @@ def test_full_chain_greenhouse_lifecycle_and_back(client):
     assert rule4["simulation_projection"]["active_operation_id"] is None
 
     # 2. Create the operation (greenhouse).
-    now = datetime.now(timezone.utc)
+    now = clock["now"]()
     res = client.post("/api/v1/pump-simulation/operations",
                       json={
                           "event_id": "evt-gh-create",
@@ -301,12 +337,14 @@ def test_full_chain_greenhouse_lifecycle_and_back(client):
                           json={"event_id": "evt-gh-start", "event_type": "start",
                                 "simulation": True, "simulation_confirmed": True,
                                 "expected_version": 2, "farm": FARM, "plot": PLOT,
-                                "evidence": {"water_source": _tank(datetime.now(timezone.utc))}})
+                                "evidence": {"water_source": _tank(clock["now"]())}})
     assert r_start.status_code == 200, r_start.text
     assert r_start.json()["operation"]["simulated_pump_running"] is True
 
-    # 4. Stop -> confirm (recorded simulated feedback).
-    now = datetime.now(timezone.utc)
+    # 4. Stop -> confirm (recorded simulated feedback). Genuinely compatible
+    # simulated time: stop exactly one authorized runtime (84 s) after start.
+    clock["advance"](84)
+    now = clock["now"]()
     r_stop = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
                          json={"event_id": "evt-gh-stop", "event_type": "stop",
                                "simulation": True, "simulation_confirmed": True,
@@ -319,7 +357,7 @@ def test_full_chain_greenhouse_lifecycle_and_back(client):
                                   "expected_version": 4, "farm": FARM, "plot": PLOT,
                                   "evidence": {"delivered_ml": 148.0,
                                                "flow_ml_per_min": 105.0,
-                                               "timestamp": _iso(datetime.now(timezone.utc)),
+                                               "timestamp": _iso(clock["now"]()),
                                                "quality": "ok",
                                                "calibration_provenance": "synthetic_fixture",
                                                "synthetic": True}})
@@ -335,7 +373,8 @@ def test_full_chain_greenhouse_lifecycle_and_back(client):
     assert accounting["current_cycle_usage_ml"] == 148.0
 
     # 6. Next decision: waits for the cooldown window.
-    now2 = datetime.now(timezone.utc)
+    clock["advance"](100)
+    now2 = clock["now"]()
     fresh = _greenhouse_monitor_payload(now2)
     fresh["irrigation"]["moisture"]["timestamp"] = _iso(now2)
     resp2 = client.post("/api/v1/workflow/evaluate",

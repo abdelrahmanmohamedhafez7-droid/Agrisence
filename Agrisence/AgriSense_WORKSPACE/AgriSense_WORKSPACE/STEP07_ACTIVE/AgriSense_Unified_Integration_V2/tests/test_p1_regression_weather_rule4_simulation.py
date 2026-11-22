@@ -508,7 +508,33 @@ def test_independent_rule4_simulation_requires_double_opt_in(monkeypatch, tmp_pa
     assert res.status_code == 422
 
 
+def _install_clock(monkeypatch):
+    """Deterministic test-boundary clock at the HTTP routes (see
+    test_m3_d_e2e._install_clock). No real-time sleeps."""
+    state = {"now": datetime.now(timezone.utc)}
+
+    class FakeDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            now = state["now"]
+            return now if tz is None else now.astimezone(tz)
+
+    import api.unified_workflow as unified_workflow_module
+
+    monkeypatch.setattr(api_module, "datetime", FakeDateTime)
+    monkeypatch.setattr(unified_workflow_module, "datetime", FakeDateTime)
+
+    def now():
+        return state["now"]
+
+    def advance(seconds):
+        state["now"] = state["now"] + timedelta(seconds=seconds)
+
+    return {"now": now, "advance": advance}
+
+
 def test_independent_rule4_client_claim_cannot_reset_daily_usage(monkeypatch, tmp_path):
+    clock = _install_clock(monkeypatch)
     # The simulation ledger is the authoritative state for the software-only
     # simulation path — not the production irrigation ledger. Record a REAL
     # simulation dose through the pump-simulation lifecycle, then pass a client
@@ -517,16 +543,19 @@ def test_independent_rule4_client_claim_cannot_reset_daily_usage(monkeypatch, tm
     store = _patch_store(monkeypatch, tmp_path)
     import services.pump_simulation as ps_mod
     pump_sim = ps_mod.PumpSimulation(store)
-    now = datetime.now(timezone.utc)
+    # Deterministic injected clock (explicit now= injection — no real-time sleeps):
+    # the stop is recorded one authorized runtime (84 s) after start so the
+    # recorded duration agrees with the reported rate and delivered volume.
+    now = clock["now"]()
     tank_now = {"type": "tank", "tank": {"level_pct": {
         "value": 80.0, "unit": "%",
         "timestamp": now.isoformat(), "quality": "ok"}}}
 
-    def _tank_fresh():
-        ts = datetime.now(timezone.utc)
+    def _tank_fresh(at):
+        ts = at.isoformat() if isinstance(at, datetime) else at
         return {"type": "tank", "tank": {"level_pct": {
             "value": 80.0, "unit": "%",
-            "timestamp": ts.isoformat(), "quality": "ok"}}}
+            "timestamp": ts, "quality": "ok"}}}
 
     op = pump_sim.create_operation(
         event_id="evt-claim-create",
@@ -543,37 +572,42 @@ def test_independent_rule4_client_claim_cannot_reset_daily_usage(monkeypatch, tm
         },
         simulation=True, simulation_confirmed=True, now=now)
 
+    clock["advance"](1)
     op = pump_sim.transition(
         op["operation_id"], event_type="acknowledge", event_id="evt-claim-ack",
-        expected_version=1, now=datetime.now(timezone.utc),
+        expected_version=1, now=clock["now"](),
         farm="al_zahra", plot="A-7",
         simulation=True, simulation_confirmed=True)
+    clock["advance"](1)
     op = pump_sim.transition(
         op["operation_id"], event_type="start", event_id="evt-claim-start",
-        expected_version=2, now=datetime.now(timezone.utc),
+        expected_version=2, now=clock["now"](),
         farm="al_zahra", plot="A-7",
         simulation=True, simulation_confirmed=True,
-        evidence={"water_source": _tank_fresh()})
+        evidence={"water_source": _tank_fresh(clock["now"]())})
+    clock["advance"](84)
     op = pump_sim.transition(
         op["operation_id"], event_type="stop", event_id="evt-claim-stop",
-        expected_version=3, now=datetime.now(timezone.utc),
+        expected_version=3, now=clock["now"](),
         farm="al_zahra", plot="A-7",
         simulation=True, simulation_confirmed=True,
-        evidence={"water_source": _tank_fresh()})
+        evidence={"water_source": _tank_fresh(clock["now"]())})
+    clock["advance"](1)
     op = pump_sim.transition(
         op["operation_id"], event_type="confirm", event_id="evt-claim-confirm",
-        expected_version=4, now=datetime.now(timezone.utc),
+        expected_version=4, now=clock["now"](),
         farm="al_zahra", plot="A-7",
         simulation=True, simulation_confirmed=True,
         evidence={"delivered_ml": 148.0, "flow_ml_per_min": 105.0,
-                  "timestamp": datetime.now(timezone.utc).isoformat(),
+                  "timestamp": clock["now"]().isoformat(),
                   "quality": "ok",
                   "calibration_provenance": "synthetic_fixture",
                   "synthetic": True})
     assert op["status"] == "confirmed"
 
     # Client claims 0 used (a bypass attempt) — never authoritative.
-    fresh_now = datetime.now(timezone.utc)
+    clock["advance"](30)
+    fresh_now = clock["now"]()
     payload = _monitor_payload(irrigation=_irrigation_block(
         simulation=True, simulation_confirmed=True,
         dose={"dose_ml": 150, "wait_s": 300, "max_cycle_ml": 300,

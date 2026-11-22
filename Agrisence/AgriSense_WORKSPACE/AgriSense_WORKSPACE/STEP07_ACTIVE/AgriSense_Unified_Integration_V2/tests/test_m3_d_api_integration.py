@@ -20,6 +20,36 @@ FARM = "al_zahra"
 PLOT = "A-7"
 
 
+def _install_clock(monkeypatch):
+    """Deterministic test-boundary clock for the HTTP routes.
+
+    The routes in api.app call ``datetime.now(timezone.utc)``; this helper
+    monkeypatches the module-level datetime symbol so those calls return the
+    test-controlled time. No real-time sleeps; no public arbitrary-time override.
+    """
+    state = {"now": datetime.now(timezone.utc)}
+
+    class FakeDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            now = state["now"]
+            return now if tz is None else now.astimezone(tz)
+
+    monkeypatch.setattr(api_module, "datetime", FakeDateTime)
+
+    def now():
+        return state["now"]
+
+    def advance(seconds):
+        state["now"] = state["now"] + timedelta(seconds=seconds)
+
+    def set_now(dt):
+        state["now"] = dt
+
+    return {"now": now, "advance": advance, "set": set_now}
+
+
+
 def _iso(dt):
     return dt.isoformat()
 
@@ -184,8 +214,9 @@ def test_create_conflicting_event_id_returns_409(client):
 
 # ---- full lifecycle over HTTP ----
 
-def test_full_lifecycle_over_http(client):
-    body = _create(client)
+def test_full_lifecycle_over_http(client, monkeypatch):
+    clock = _install_clock(monkeypatch)
+    body = _create(client, now=clock["now"]())
     op_id = body["operation"]["operation_id"]
 
     r_ack = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
@@ -195,31 +226,35 @@ def test_full_lifecycle_over_http(client):
     assert r_ack.status_code == 200
     assert r_ack.json()["operation"]["status"] == "command_acknowledged"
 
-    now = datetime.now(timezone.utc)
+    clock["advance"](1)
     r_start = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
                           json={"event_id": "evt-3", "event_type": "start",
                                 "simulation": True, "simulation_confirmed": True,
                                 "expected_version": 2, "farm": FARM, "plot": PLOT,
-                                "evidence": {"water_source": _fresh_tank(now)}})
+                                "evidence": {"water_source": _fresh_tank(clock["now"]())}})
     assert r_start.status_code == 200
     assert r_start.json()["operation"]["simulated_pump_running"] is True
 
+    # Genuinely compatible simulated time: the stop is recorded exactly one
+    # authorized runtime (84 s) after start, so the recorded duration agrees
+    # with the reported rate and the delivered volume (148.0 ml at 105 ml/min).
+    clock["advance"](84)
     r_stop = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
                          json={"event_id": "evt-4", "event_type": "stop",
                                "simulation": True, "simulation_confirmed": True,
                                "expected_version": 3, "farm": FARM, "plot": PLOT,
-                               "evidence": {"water_source": _fresh_tank(now)}})
+                               "evidence": {"water_source": _fresh_tank(clock["now"]())}})
     assert r_stop.status_code == 200
     assert r_stop.json()["operation"]["status"] == "awaiting_confirmation"
 
-    confirm_now = datetime.now(timezone.utc)
+    clock["advance"](1)
     r_conf = client.post(f"/api/v1/pump-simulation/operations/{op_id}/transitions",
                          json={"event_id": "evt-5", "event_type": "confirm",
                                "simulation": True, "simulation_confirmed": True,
                                "expected_version": 4, "farm": FARM, "plot": PLOT,
                                "evidence": {"delivered_ml": 148.0,
                                             "flow_ml_per_min": 105.0,
-                                            "timestamp": _iso(confirm_now),
+                                            "timestamp": _iso(clock["now"]()),
                                             "quality": "ok",
                                             "calibration_provenance": "synthetic_fixture",
                                             "synthetic": True}})
