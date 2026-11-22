@@ -1,6 +1,6 @@
 {
   "milestone": "M3-C",
-  "capture_utc": "2026-11-22T17:50:05.867438+00:00",
+  "capture_utc": "2026-11-22T17:52:40.891881+00:00",
   "base_sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
   "branch": "arena/m3-c-soil-nutrition",
   "scope": "Optional NPK Participation, Soil Texture and Evidence-Bounded Nutrition Assessment",
@@ -16,7 +16,7 @@
     "docs/M3/M3_C_SCIENTIFIC_EVIDENCE_AND_GAPS.md": "e466a9c66c4d25c90d749475009d9e2628430289b2cfcb0fe90b700e9862108a",
     "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "163cbe56d2bac4485389b8653bf52b74a7cefdf78bcd5b9c256a76ad7bba7927",
     "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71",
-    "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json": "fc529700e0a19da540699e6f34e00e87c3cb3a9dbad612a30f68ce3c290dfcf6"
+    "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json": "a21120a435a3c3d70c4970df3d09fd9ba56f591d18c371e8687605773c5659f7"
   },
   "registry_state": {
     "active": {
@@ -63,7 +63,7 @@
   },
   "evidence_capture": {
     "path": "docs/M3/evidence/m3-c-2026-11-22/evidence_capture.json",
-    "sha256": "fc529700e0a19da540699e6f34e00e87c3cb3a9dbad612a30f68ce3c290dfcf6",
+    "sha256": "a21120a435a3c3d70c4970df3d09fd9ba56f591d18c371e8687605773c5659f7",
     "contains": [
       "env identity (python 3.11.2, platform, branch, base, commit)",
       "changed-file SHA-256s",

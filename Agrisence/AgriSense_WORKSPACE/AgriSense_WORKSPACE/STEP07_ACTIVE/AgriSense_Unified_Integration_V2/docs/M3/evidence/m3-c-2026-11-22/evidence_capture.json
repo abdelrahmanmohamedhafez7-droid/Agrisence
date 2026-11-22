@@ -1,9 +1,9 @@
 {
   "artifact_kind": "M3-C independent-review evidence capture",
-  "capture_utc": "2026-11-22T17:49:20.168324+00:00",
+  "capture_utc": "2026-11-22T17:52:40.886082+00:00",
   "branch": "arena/m3-c-soil-nutrition",
   "base_sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
-  "commit_before_fix": "a71a9bc908052a8cde2ccd699d66b1d697bdfe31",
+  "commit_before_fix": "d7b185b0424d2acc215bee296f74357d74ba12f8",
   "env": {
     "python_version": "3.11.2",
     "implementation": "CPython",
@@ -26,7 +26,7 @@
     "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "2dd6f60f053951e3f2469dc9b2419a6feea87ff871beccfa0e0cd9c2e4732568",
     "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "46dc408d099413b71e68bca4facb8ecc87b6908e888a131690aa6ea96062417c",
     "docs/M3/M3_C_SCIENTIFIC_EVIDENCE_AND_GAPS.md": "e466a9c66c4d25c90d749475009d9e2628430289b2cfcb0fe90b700e9862108a",
-    "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "1fd97f220c515b3303b3ffe2ce57691b0b76e533368a2b8e827507ea1594e0a8",
+    "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "163cbe56d2bac4485389b8653bf52b74a7cefdf78bcd5b9c256a76ad7bba7927",
     "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71"
   },
   "test_results": {
@@ -202,5 +202,6 @@
     "ZTS-3002 capabilities unverified; no Modbus.",
     "M3-C code not independently reviewed by a human reviewer.",
     "Synthetic test-only criteria never justify production recommendations."
-  ]
+  ],
+  "note": "Evidence capture regenerated AFTER the correction commit d7b185b so that changed_files_sha256 matches the committed tree. Hashes reflect the committed files, not working-tree-only edits."
 }
