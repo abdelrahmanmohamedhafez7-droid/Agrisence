@@ -145,10 +145,11 @@
       "test_m3_b_rule3_end_to_end.py": "12 passed",
       "test_m3_b_multipart_rule5.py": "15 passed",
       "test_m3_b_real_models.py": "18 passed",
-      "test_m3_b_startup.py": "3 passed"
+      "test_m3_b_startup.py": "3 passed",
+      "total_focused": 72
     },
-    "full_suite_expected_counts": "769 baseline + 44 new tests (this session) = 813 passed expected, 1 skipped",
     "command": "PYTHONPATH=. /tmp/venv-isolated/bin/python -m pytest tests tests_disease -q",
-    "note": "Fresh verification (not re-claiming 1ac58e6 evidence). Numbers re-measured during this independent review; the full-suite total is recorded in the acceptance report at \u00a713.6."
+    "note": "Fresh verification (not re-claiming 1ac58e6 evidence). Numbers re-measured during this independent review; the full-suite total is recorded in the acceptance report at \u00a713.6.",
+    "full_suite_reported": "806 passed, 1 skipped, 1 warning in 75.93s"
   }
 }
