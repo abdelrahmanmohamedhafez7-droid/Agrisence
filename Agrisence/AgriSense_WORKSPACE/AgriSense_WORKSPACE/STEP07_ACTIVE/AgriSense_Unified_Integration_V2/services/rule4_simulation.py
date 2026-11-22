@@ -41,6 +41,7 @@ from rules.common import (
     Reading, Result, OK, ADJUST, INSUFFICIENT,
     VWC_UNITS, check_reading, to_vwc_pct, sources_of, parse_timestamp,
 )
+from services.water_source import resolve_water_source
 from rules.rule4_dynamic import (
     _number, _validate_dose_config, _tank_state, _state_valid, _flow_feedback_check, _stop,
     _load_profiles, list_irrigation_crops,
@@ -176,6 +177,8 @@ def _simulation_decision_body(
     flow_tolerance_pct=15.0,
     require_flow_feedback=False,
     simulation_profiles: Optional[dict] = None,
+    environment: str = "greenhouse",
+    water_source: Optional[dict] = None,
 ):
     """Software-only simulation irrigation decision (NEVER production).
 
@@ -197,16 +200,24 @@ def _simulation_decision_body(
     if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
         return _stop(result, "insufficient_data", "now must be timezone-aware", missing=["now"])
 
-    # Crop/stage gating is intentionally identical to production Rule 4.
-    if crop not in list_irrigation_crops("greenhouse", profile_file):
-        return _stop(result, "insufficient_data", f"Crop {crop!r} has no enabled greenhouse profile.", missing=["crop"])
+    # Crop/stage gating is identical to production Rule 4. Open-field crops have
+    # no recorded growth-stage contract in the profiles; crop enabled for the
+    # requested environment is the complete documented gate, and any non-empty
+    # stage is honestly reported as stage-declared (not profile-validated).
+    if crop not in list_irrigation_crops(environment, profile_file):
+        return _stop(result, "insufficient_data", f"Crop {crop!r} has no enabled {environment} profile.", missing=["crop"])
     if not isinstance(stage, str) or not stage.strip():
         return _stop(result, "insufficient_data", "A crop growth stage is required.", missing=["stage"])
     crop_data = _load_profiles(profile_file).get("crops", {}).get(crop, {})
-    greenhouse_env = crop_data.get("environments", {}).get("greenhouse", {})
-    configured_stages = greenhouse_env.get("environmental_requirements", {}).get("air", {})
-    if configured_stages and stage not in configured_stages:
-        return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
+    if environment == "greenhouse":
+        greenhouse_env = crop_data.get("environments", {}).get("greenhouse", {})
+        configured_stages = greenhouse_env.get("environmental_requirements", {}).get("air", {})
+        if configured_stages and stage not in configured_stages:
+            return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
+    elif environment == "open_field":
+        configured_stages = (crop_data.get("environments", {}).get("open_field", {}) or {}).get("growth_stages", {})
+        if configured_stages and stage not in configured_stages:
+            return _stop(result, "insufficient_data", f"Stage {stage!r} is not configured for crop {crop!r}.", missing=["stage_profile"])
     if not isinstance(medium, str) or not medium.strip():
         return _stop(result, "insufficient_data", "Growing medium is required.", missing=["medium"])
     if not isinstance(method, str) or not method.strip():
@@ -284,18 +295,34 @@ def _simulation_decision_body(
     if not _number(vwc) or not 0 <= vwc <= 100:
         return _stop(result, "blocked_sensor", "Converted VWC is outside 0–100%.", missing=["moisture"])
 
-    tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
-    result.details["tank_state"] = tank
-    if tank != "ok":
-        return _stop(result, "blocked_tank", f"Tank status is unknown: {tank_reason}; pumping is blocked.", missing=["water_level"])
-    if not _number(low_tank_pct) or not 0 <= low_tank_pct < 100:
-        return _stop(result, "insufficient_data", "low_tank_pct must be between 0 and 100.")
-    if float(water_level.value) <= low_tank_pct:
-        return _stop(result, "blocked_tank", f"Tank level {water_level.value}% is at/below the {low_tank_pct}% minimum.")
+    # ---- Water-source gate (M3-D) ----
+    # A structured water_source (tank/network/alternative) is resolved through
+    # the versioned contract; otherwise the legacy continuous-tank Reading path
+    # is used (greenhouse compatibility). No source may bypass the common
+    # safety controls.
+    water_source_provenance = None
+    if water_source is not None:
+        ws = resolve_water_source(water_source, now=now, tank_max_age_s=tank_max_age_s,
+                                  low_tank_pct=low_tank_pct)
+        result.details["water_source"] = ws["provenance"]
+        result.details["water_source_status"] = ws["status"]
+        water_source_provenance = ws["provenance"]
+        if not ws["ok"]:
+            return _stop(result, "blocked_tank", f"Water source is not available: {ws['reason']}", missing=["water_source"])
+    else:
+        tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
+        result.details["tank_state"] = tank
+        if tank != "ok":
+            return _stop(result, "blocked_tank", f"Tank status is unknown: {tank_reason}; pumping is blocked.", missing=["water_level"])
+        if not _number(low_tank_pct) or not 0 <= low_tank_pct < 100:
+            return _stop(result, "insufficient_data", "low_tank_pct must be between 0 and 100.")
+        if float(water_level.value) <= low_tank_pct:
+            return _stop(result, "blocked_tank", f"Tank level {water_level.value}% is at/below the {low_tank_pct}% minimum.")
 
-    result.data_sources = sources_of(moisture, water_level)
+    result.data_sources = sources_of(moisture, water_level) if water_source is None else [f"moisture", f"water_source:{water_source_provenance.get('type')}"]
     result.details.update({
         "crop": crop, "stage": stage, "medium": medium, "method": method,
+        "environment": environment,
         "moisture_vwc_pct": round(vwc, 2),
         "thresholds_pct_vwc": {"start": start, "target": target, "stop": stop},
         "pump_on": False,
@@ -360,18 +387,21 @@ def _simulation_decision_body(
     if amount <= 0 or run_s <= 0:
         return _stop(result, "limit_reached", "No permitted irrigation volume remains.")
 
+    import math as _math
+    safe_amount = _math.floor(amount * 10) / 10.0
+    safe_run_s = _math.floor(run_s * 10) / 10.0
     result.status = ADJUST
     result.details.update({
         "decision": "irrigate_recommended",
-        "dose_ml": round(amount, 1),
-        "estimated_run_s": round(run_s, 1),
+        "dose_ml": safe_amount,
+        "estimated_run_s": safe_run_s,
         "wait_s": dose["wait_s"],
         "irrigating_next": True,
         "pump_on": False,
     })
     result.reasons.append(
         f"Moisture {vwc:.1f}% VWC is below start threshold {start:.1f}%. "
-        f"Recommended dose is {amount:.1f} ml (estimated {run_s:.1f} s), "
+        f"Recommended dose is {result.details['dose_ml']:.1f} ml (estimated {result.details['estimated_run_s']:.1f} s), "
         "subject to independent controller safety checks."
     )
 
@@ -398,6 +428,8 @@ def simulation_irrigation_decision(
     flow_tolerance_pct=15.0,
     require_flow_feedback=False,
     simulation_profiles: Optional[dict] = None,
+    environment: str = "greenhouse",
+    water_source: Optional[dict] = None,
 ):
     """Software-only simulation irrigation decision (NEVER production).
 
@@ -420,6 +452,8 @@ def simulation_irrigation_decision(
         actual_flow_ml=actual_flow_ml, flow_tolerance_pct=flow_tolerance_pct,
         require_flow_feedback=require_flow_feedback,
         simulation_profiles=simulation_profiles,
+        environment=environment,
+        water_source=water_source,
     )
     matched = None
     for item in simulation_profiles.values():
@@ -427,6 +461,8 @@ def simulation_irrigation_decision(
             matched = item
             break
     result.details.update(simulation_approval_block(matched))
+    result.details["environment"] = environment
+    result.details["common_irrigation_architecture"] = "common_simulation_decision_v1"
     result.reasons.append(
         "Software-only simulation: provisional thresholds; decision is advisory and must never be treated as production or physical actuation."
     )

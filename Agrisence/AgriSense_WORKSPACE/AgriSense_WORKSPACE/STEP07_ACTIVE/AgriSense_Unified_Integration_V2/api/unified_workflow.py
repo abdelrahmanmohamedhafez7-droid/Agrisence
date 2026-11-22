@@ -170,15 +170,49 @@ class WorkflowRequest(BaseModel):
             raise ValueError("weather_source must be 'fixture' or 'http'")
         if self.irrigation is not None:
             if self.scenario != "monitor_existing_crop":
-                raise ValueError("Independent irrigation evaluation is available during greenhouse monitoring only")
-            if self.environment != "greenhouse":
-                raise ValueError("Independent irrigation evaluation is available for greenhouse monitoring only")
+                raise ValueError("Independent irrigation evaluation is available during monitoring only")
             if not isinstance(self.irrigation, dict):
                 raise ValueError("irrigation must be an object")
             for key in ("farm", "plot"):
                 if self.irrigation.get(key) is not None:
                     if not isinstance(self.irrigation.get(key), str) or not self.irrigation.get(key).strip():
                         raise ValueError(f"irrigation.{key} must be a non-empty string when provided")
+            # M3-D: water-source contract — a structured water_source is the
+            # versioned M3-D contract; a legacy water_level reading remains
+            # accepted for backward compatibility (greenhouse tank compatibility).
+            # Exactly one of the two is required.
+            ws = self.irrigation.get("water_source")
+            wl = self.irrigation.get("water_level")
+            if ws is not None and wl is not None:
+                raise ValueError(
+                    "irrigation: supply exactly one of water_source or water_level; both together are not allowed"
+                )
+            if ws is not None:
+                if not isinstance(ws, dict):
+                    raise ValueError("irrigation.water_source must be an object")
+                ws_type = ws.get("type")
+                if ws_type not in ("tank", "network", "alternative"):
+                    raise ValueError(
+                        "irrigation.water_source.type must be one of tank|network|alternative"
+                    )
+                if ws_type == "tank":
+                    tank = ws.get("tank")
+                    if not isinstance(tank, dict):
+                        raise ValueError("irrigation.water_source.tank must be an object")
+                    if "float_switch" in tank and "level_pct" in tank:
+                        raise ValueError("irrigation.water_source.tank must supply exactly one of float_switch or level_pct")
+                    if "float_switch" not in tank and "level_pct" not in tank:
+                        raise ValueError("irrigation.water_source.tank must supply float_switch or level_pct")
+                if ws_type == "network":
+                    if not isinstance(ws.get("network"), dict):
+                        raise ValueError("irrigation.water_source.network must be an object")
+                if ws_type == "alternative":
+                    if not isinstance(ws.get("alternative"), dict):
+                        raise ValueError("irrigation.water_source.alternative must be an object")
+            if ws is None and wl is not None:
+                # legacy tank reading path (greenhouse compatibility)
+                if not isinstance(wl, dict):
+                    raise ValueError("irrigation.water_level must be an object")
             # Simulation opt-in is strict: only literal booleans are accepted.
             # Strings ("yes", "true", "false"), integers, null and similar
             # ambiguous values are always rejected, even when simulation is
@@ -302,6 +336,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     moisture_method = block.get("moisture_method")
     moisture_in = block.get("moisture")
     water_level_in = block.get("water_level")
+    water_source_in = block.get("water_source")
     dose = block.get("dose")
     farm = block.get("farm") or None
     plot = block.get("plot") or None
@@ -318,14 +353,21 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         missing.append("dose")
     if not isinstance(moisture_in, dict) or not isinstance(moisture_in.get("value"), (int, float)):
         missing.append("moisture")
-    if not isinstance(water_level_in, dict) or not isinstance(water_level_in.get("value"), (int, float)):
+    # M3-D: a structured water_source (preferred, both environments) OR the
+    # legacy continuous-tank water_level reading for greenhouse compatibility.
+    if water_source_in is not None:
+        if not isinstance(water_source_in, dict):
+            missing.append("water_source")
+    elif not isinstance(water_level_in, dict) or not isinstance(water_level_in.get("value"), (int, float)):
         missing.append("water_level")
     if missing:
         return {
             "evaluated": False,
             "status": "insufficient_data",
             "missing": missing,
-            "reason": "Independent irrigation decision requires its own inputs; none fabricated here",
+            "reason": "Independent irrigation decision requires a medium, moisture, dose, and a water source "
+                       "(water_source for the common architecture, or a legacy water_level tank reading); "
+                       "none fabricated here",
             "pump_command_sent": False,
             "farm": farm,
             "plot": plot,
@@ -349,7 +391,9 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         )
 
     moisture_reading = _reading(moisture_in, "moisture")
-    water_level_reading = _reading(water_level_in, "water_level")
+    water_level_reading = None
+    if water_source_in is None:
+        water_level_reading = _reading(water_level_in, "water_level")
 
     # --- Load the authoritative scoped state from persistent storage ---
     import api.app as api_module
@@ -452,6 +496,32 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "client_state_claim": {"provided": True, "ignored_conflicts": claim_conflicts},
         }
 
+    # M3-D open-field honest gate: the production Rule 4 path does not accept
+    # open-field crops (verified thresholds exist only for the greenhouse path).
+    # Open-field independent evaluation requires the software-only simulation
+    # opt-in and is honestly marked.
+    if item.environment == "open_field" and not simulation:
+        return {
+            "evaluated": False,
+            "status": "insufficient_data",
+            "missing": ["simulation"],
+            "reason": "Open-field irrigation evaluation requires the explicit software-only simulation opt-in "
+                       "(simulation=true and simulation_confirmed=true). Production irrigation thresholds are "
+                       "not trusted or verified for open-field monitoring; this path never actuates.",
+            "pump_command_sent": False,
+            "independent_of_climate_model": True,
+            "farm": farm,
+            "plot": plot,
+            "state_source": state_source,
+            "simulation_requested": False,
+            "simulated": False,
+            "client_state_claim": {
+                "provided": client_claim is not None,
+                "ignored_conflicts": claim_conflicts,
+                "authoritative_state_used": state_source,
+            },
+        }
+
     try:
         if simulation:
             # Explicit software-only simulation opt-in: provisional thresholds,
@@ -463,6 +533,8 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
                 require_flow_feedback=bool(require_flow_feedback),
                 simulation_profiles=simulation_profiles,
+                environment=item.environment,
+                water_source=water_source_in,
             )
         else:
             result = invoke(
@@ -494,6 +566,8 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     output["state_source"] = state_source
     output["simulation_requested"] = simulation
     output["simulated"] = bool(simulation)
+    output["environment"] = item.environment
+    output["irrigation_architecture"] = "common_simulation_decision_v1"
     output["client_state_claim"] = {
         "provided": client_claim is not None,
         "ignored_conflicts": claim_conflicts,
@@ -883,28 +957,30 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["skipped_components"].extend(["climate_model", "rule3"])
 
     # --- independent Rule 4 evaluation (when its own inputs are supplied) ---
-    if item.environment == "greenhouse":
-        if item.irrigation is None:
-            # Independent Rule 4 was not requested. This is NOT a climate-model gate.
-            if "rule4_irrigation_not_requested" not in result.get("skipped_components", []):
-                result["skipped_components"].append("rule4_irrigation_not_requested")
-            result["rule4_independent"] = {"evaluated": False, "status": "not_requested",
-                                           "reason": "No independent irrigation block was supplied; Rule 4 is independent of the climate model and Rule 3",
-                                           "independent_of_climate_model": True,
-                                           "pump_command_sent": False}
+    # M3-D: the same common independent-Rule-4 entry point runs for open-field
+    # and greenhouse monitoring. Open-field remains gated by simulation opt-in
+    # (software-only); greenhouse retains the accepted production path.
+    if item.irrigation is None:
+        # Independent Rule 4 was not requested. This is NOT a climate-model gate.
+        if "rule4_irrigation_not_requested" not in result.get("skipped_components", []):
+            result["skipped_components"].append("rule4_irrigation_not_requested")
+        result["rule4_independent"] = {"evaluated": False, "status": "not_requested",
+                                       "reason": "No independent irrigation block was supplied; Rule 4 is independent of the climate model and Rule 3",
+                                       "independent_of_climate_model": True,
+                                       "pump_command_sent": False}
+    else:
+        try:
+            rule4_out = _independent_rule4(item)
+        except ValueError as exc:
+            rule4_out = {"evaluated": False, "status": "insufficient_data",
+                         "reason": str(exc), "pump_command_sent": False,
+                         "independent_of_climate_model": True}
+        result["rule4_independent"] = rule4_out
+        if rule4_out.get("evaluated"):
+            if "rule4_team_irrigation" not in result["executed_components"]:
+                result["executed_components"].append("rule4_team_irrigation")
         else:
-            try:
-                rule4_out = _independent_rule4(item)
-            except ValueError as exc:
-                rule4_out = {"evaluated": False, "status": "insufficient_data",
-                             "reason": str(exc), "pump_command_sent": False,
-                             "independent_of_climate_model": True}
-            result["rule4_independent"] = rule4_out
-            if rule4_out.get("evaluated"):
-                if "rule4_team_irrigation" not in result["executed_components"]:
-                    result["executed_components"].append("rule4_team_irrigation")
-            else:
-                result["skipped_components"].append("rule4_irrigation_insufficient_inputs")
+            result["skipped_components"].append("rule4_irrigation_insufficient_inputs")
 
     # Monitoring climate inference consumes the 6-sample validated /readings
     # buffer. Optional one-off pre-planting observations are NOT a substitute;

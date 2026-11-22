@@ -36,6 +36,7 @@ from iot.adapters import DisabledESP32Adapter
 from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
 from models.model_adapters import registered_model_types
 from services.persistence import GreenhouseStore
+from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
 
 import logging
 
@@ -211,6 +212,91 @@ class ConfirmedIrrigationIn(BaseModel):
         return value.strip()
 
 
+class CreatePumpOperationIn(BaseModel):
+    """Inbound create payload for a software-only simulated pump operation."""
+    event_id: str
+    farm: str | None = None
+    plot: str | None = None
+    crop: str
+    medium: str
+    moisture_method: str
+    environment: str
+    proposed_dose_ml: float = Field(gt=0)
+    estimated_run_s: float | None = Field(default=None, ge=0)
+    nominal_flow_ml_per_min: float = Field(gt=0)
+    max_daily_ml: float = Field(gt=0)
+    max_cycle_ml: float = Field(gt=0)
+    max_run_s: float = Field(gt=0)
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope_field(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
+
+    @field_validator("environment")
+    @classmethod
+    def _validate_environment(cls, value):
+        if value not in ("open_field", "greenhouse"):
+            raise ValueError("environment must be 'open_field' or 'greenhouse'")
+        return value
+
+    @field_validator("event_id", "crop", "medium", "moisture_method")
+    @classmethod
+    def _validate_required_string(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("value must be a non-empty string")
+        return value.strip()
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class TransitionPumpOperationIn(BaseModel):
+    """Inbound transition payload for a software-only simulated pump operation."""
+    event_id: str
+    event_type: str
+    expected_version: int
+    evidence: dict[str, Any] | None = None
+    farm: str | None = None
+    plot: str | None = None
+
+    @field_validator("event_type")
+    @classmethod
+    def _validate_event_type(cls, value):
+        if value not in ("acknowledge", "start", "stop", "confirm", "fail", "cancel"):
+            raise ValueError("event_type must be one of acknowledge|start|stop|confirm|fail|cancel")
+        return value
+
+    @field_validator("event_id")
+    @classmethod
+    def _validate_event_id(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("event_id must be a non-empty string")
+        return value.strip()
+
+    @field_validator("expected_version")
+    @classmethod
+    def _validate_expected_version(cls, value):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError("expected_version must be a non-negative integer")
+        return value
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _validate_scope_field(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("farm and plot must be non-empty strings when provided")
+        return value.strip()
+
+    model_config = ConfigDict(extra="forbid")
+
+
 sensors = SensorsManager()
 apis = APIManager()
 merger = DataMerger()
@@ -253,6 +339,7 @@ _db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisens
 # offset-free default. Misconfiguration raises at startup, never silently.
 _irrigation_tz = os.getenv("AGRISENSE_IRRIGATION_TZ", "").strip() or None
 store = GreenhouseStore(_db_path, timezone=_irrigation_tz)
+pump_sim = PumpSimulation(store)
 
 
 def _trusted_farm_timezone(farm: str | None):
@@ -681,6 +768,112 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
                 "scope": {"farm": farm, "plot": plot}}
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+
+
+@app.post("/api/v1/pump-simulation/operations", tags=["Pump Simulation"])
+def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Request):
+    """Create a persistent, software-only simulated pump operation.
+
+    A reservation-only simulation lifecycle, never a command to a physical
+    pump. Transactional, idempotent by event_id, isolated per
+    (farm, plot, crop, medium, method, environment) scope.
+    """
+    try:
+        op = pump_sim.create_operation(
+            event_id=item.event_id,
+            farm=item.farm,
+            plot=item.plot,
+            crop=item.crop,
+            medium=item.medium,
+            method=item.moisture_method,
+            environment=item.environment,
+            proposed_dose_ml=item.proposed_dose_ml,
+            estimated_run_s=item.estimated_run_s,
+            nominal_flow_ml_per_min=item.nominal_flow_ml_per_min,
+            max_daily_ml=item.max_daily_ml,
+            max_cycle_ml=item.max_cycle_ml,
+            max_run_s=item.max_run_s,
+            now=datetime.now(timezone.utc),
+            payload=item.payload,
+        )
+        return {
+            "status": "already_exists" if op.get("duplicate") else "created",
+            "operation": op,
+            "simulated": True,
+            "physical_pump_command": False,
+            "actuation_enabled": False,
+        }
+    except PumpSimulationError as exc:
+        msg = str(exc)
+        status = 409 if ("already recorded" in msg or "active simulated operation" in msg
+                         or "has already" in msg.lower()) else 422
+        raise HTTPException(status_code=status, detail=msg) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/pump-simulation/operations/{operation_id}/transitions", tags=["Pump Simulation"])
+def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOperationIn, request: Request):
+    """Record one lifecycle transition for a simulated pump operation.
+
+    Strict state-machine transitions: acknowledge -> start -> stop -> confirm,
+    plus explicit fail/cancel paths. Idempotent by event_id; the caller must
+    supply the expected_version to prevent replay/concurrency abuse.
+    """
+    try:
+        op = pump_sim.transition(
+            operation_id,
+            event_type=item.event_type,
+            event_id=item.event_id,
+            expected_version=item.expected_version,
+            now=datetime.now(timezone.utc),
+            evidence=item.evidence,
+            farm=item.farm,
+            plot=item.plot,
+        )
+        return {
+            "status": "duplicate" if op.get("duplicate") else "transition_recorded",
+            "operation": op,
+            "simulated": True,
+            "physical_pump_command": False,
+            "actuation_enabled": False,
+        }
+    except PumpSimulationError as exc:
+        msg = str(exc)
+        status = 409 if ("terminal" in msg.lower() or "does not match" in msg.lower()
+                          or "already recorded for a different operation" in msg.lower()) else 422
+        raise HTTPException(status_code=status, detail=msg) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/pump-simulation/operations/{operation_id}", tags=["Pump Simulation"])
+def get_pump_simulation_operation(operation_id: str):
+    try:
+        return {"operation": pump_sim.get(operation_id, now=datetime.now(timezone.utc)),
+                "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
+    except PumpSimulationError as exc:
+        msg = str(exc)
+        status = 404 if "unknown operation" in msg.lower() else 422
+        raise HTTPException(status_code=status, detail=msg) from exc
+
+
+@app.get("/api/v1/pump-simulation/operations", tags=["Pump Simulation"])
+def list_pump_simulation_operations(resource_key_query: str | None = None, status: str | None = None):
+    out = pump_sim.list_operations(resource_key=resource_key_query, status=status)
+    return {"operations": out, "count": len(out),
+            "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
+
+
+@app.get("/api/v1/pump-simulation/accounting", tags=["Pump Simulation"])
+def get_pump_simulation_accounting(crop: str, medium: str, moisture_method: str,
+                                   environment: str, farm: str | None = None,
+                                   plot: str | None = None):
+    key = resource_key(farm, plot, crop, medium, moisture_method, environment)
+    return {"accounting": pump_sim.accounting_for_resource(key, now=datetime.now(timezone.utc)),
+            "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
 
 
 def _ingest_reading(item: ReadingIn) -> dict:

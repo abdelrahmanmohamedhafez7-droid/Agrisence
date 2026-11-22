@@ -578,7 +578,12 @@ def test_independent_rule4_rejects_climate_context_plus_standalone_irrigation(mo
     assert res.status_code == 422
 
 
-def test_independent_rule4_rejects_irrigation_outside_greenhouse_monitoring(monkeypatch, tmp_path):
+def test_independent_rule4_rejects_irrigation_outside_monitoring(monkeypatch, tmp_path):
+    # M3-D: the pre-planting rejection remains mandatory and unchanged. The
+    # open-field rejection that this test originally asserted is no longer the
+    # accepted behavior — M3-D provides the common irrigation decision path for
+    # open-field monitoring. The test is replaced with stronger positive
+    # assertions instead.
     _patch_store(monkeypatch, tmp_path)
     payload = _monitor_payload(
         scenario="plant_selected_crop",
@@ -586,10 +591,117 @@ def test_independent_rule4_rejects_irrigation_outside_greenhouse_monitoring(monk
             simulation=True, simulation_confirmed=True))
     res = client.post("/api/v1/workflow/evaluate", json=payload)
     assert res.status_code == 422
+
+
+def test_independent_rule4_open_field_requires_simulation_opt_in(monkeypatch, tmp_path):
+    # M3-D: open-field independent evaluation without the software-only
+    # simulation opt-in refuses honestly — it never fabricates a production
+    # decision for open field. The response is 200 with an evaluated=False
+    # result, not a 422, and never a fabricated production decision.
+    _patch_store(monkeypatch, tmp_path)
     payload = _monitor_payload(environment="open_field",
-                               irrigation=_irrigation_block())
+                               irrigation=_irrigation_block(medium="mineral_soil"))
     res = client.post("/api/v1/workflow/evaluate", json=payload)
-    assert res.status_code == 422
+    assert res.status_code == 200, res.text
+    rule4 = res.json()["rule4_independent"]
+    assert rule4["evaluated"] is False
+    assert rule4["status"] == "insufficient_data"
+    assert rule4["simulation_requested"] is False
+    assert rule4["simulated"] is False
+    assert rule4["pump_command_sent"] is False
+    assert "software-only simulation" in rule4["reason"]
+
+
+def test_independent_rule4_open_field_simulation_path_evaluates(monkeypatch, tmp_path):
+    # M3-D: open-field simulation evaluation — the common architecture —
+    # evaluates against the open-field crop profile with a structured
+    # water_source, returns an honestly-evaluated result, and records nothing.
+    _patch_store(monkeypatch, tmp_path)
+    moisture = {"value": 25.0, "unit": "%VWC", "timestamp": NOW.isoformat(),
+                "method": "capacitive_calibrated"}
+    water_source = {
+        "type": "tank",
+        "tank": {"float_switch": {"state": "open", "polarity": "closed_when_low",
+                                 "timestamp": NOW.isoformat(), "quality": "ok",
+                                 "source": "owner_switch"}},
+    }
+    block = {
+        "medium": "mineral_soil",
+        "moisture_method": "capacitive_calibrated",
+        "farm": "al_zahra",
+        "plot": "A-7",
+        "moisture": moisture,
+        "water_source": water_source,
+        "dose": dict(DOSE),
+        "low_tank_pct": 5.0,
+        "simulation": True,
+        "simulation_confirmed": True,
+    }
+    payload = _monitor_payload(environment="open_field",
+                               crop="tomato",
+                               irrigation=block)
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    rule4 = res.json()["rule4_independent"]
+    assert rule4["evaluated"] is True
+    assert rule4["simulated"] is True
+    assert rule4["simulation_requested"] is True
+    assert rule4["independent_of_climate_model"] is True
+    assert rule4["pump_command_sent"] is False
+    assert rule4["environment"] == "open_field"
+    assert rule4["details"]["decision"] == "irrigate_recommended"
+    assert rule4["details"]["water_source_status"] == "available"
+    assert rule4["state_source"] == "empty_baseline"
+    assert rule4["farm"] == "al_zahra"
+    assert rule4["plot"] == "A-7"
+    # No climate model required for this evaluation path.
+    assert res.json()["skipped_components"].count("greenhouse_climate_model") >= 1
+
+
+def test_independent_rule4_open_field_network_source_blocks_closed(monkeypatch, tmp_path):
+    # M3-D: open-field with an unavailable network supply blocks the decision.
+    _patch_store(monkeypatch, tmp_path)
+    block = _irrigation_block(
+        medium="mineral_soil",
+        water_level=None,
+        moisture={"value": 25.0, "unit": "%VWC", "timestamp": NOW.isoformat(),
+                   "method": "capacitive_calibrated"},
+        water_source={"type": "network", "network": {"availability": "unavailable",
+                                                    "timestamp": NOW.isoformat(),
+                                                    "quality": "ok",
+                                                    "source": "supply_meter"}},
+        simulation=True, simulation_confirmed=True)
+    block.pop("water_level", None)
+    payload = _monitor_payload(environment="open_field", crop="tomato",
+                               irrigation=block)
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    rule4 = res.json()["rule4_independent"]
+    assert rule4["evaluated"] is True
+    assert rule4["details"]["decision"] == "blocked_tank"
+    assert rule4["details"]["water_source_status"] == "unavailable"
+
+
+def test_independent_rule4_open_field_unknown_water_source_fails_closed(monkeypatch, tmp_path):
+    # M3-D: an unknown water source fails closed — never assumed sufficient.
+    _patch_store(monkeypatch, tmp_path)
+    block = _irrigation_block(
+        medium="mineral_soil",
+        moisture={"value": 25.0, "unit": "%VWC", "timestamp": NOW.isoformat(),
+                   "method": "capacitive_calibrated"},
+        water_source={"type": "alternative", "alternative": {"name": "unknown_supply",
+                                                           "availability": "available",
+                                                           "timestamp": NOW.isoformat()}},
+        simulation=True, simulation_confirmed=True)
+    block.pop("water_level", None)
+    payload = _monitor_payload(environment="open_field", crop="tomato",
+                               irrigation=block)
+    res = client.post("/api/v1/workflow/evaluate", json=payload)
+    assert res.status_code == 200, res.text
+    rule4 = res.json()["rule4_independent"]
+    assert rule4["evaluated"] is True
+    assert rule4["details"]["decision"] == "blocked_tank"
+    assert rule4["details"]["water_source_status"] == "unknown"
 
 
 def test_weather_provenance_present_in_monitor_payload(monkeypatch, tmp_path):

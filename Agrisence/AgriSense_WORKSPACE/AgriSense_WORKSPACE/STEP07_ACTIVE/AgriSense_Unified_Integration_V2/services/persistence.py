@@ -157,6 +157,55 @@ class GreenhouseStore:
                 payload TEXT NOT NULL,
                 FOREIGN KEY(state_key) REFERENCES irrigation_states(state_key)
             )""")
+            self._ensure_pump_simulation_tables(conn)
+
+    def _ensure_pump_simulation_tables(self, conn):
+        """Create (or verify) the M3-D pump-simulation ledger tables.
+
+        Backward-compatible, additive-only migration: databases created by the
+        accepted M3-C version gain these new tables on open. No destructive
+        migration is performed and existing tables are never touched.
+
+        The ledger is a SEPARATE software-only simulation accounting boundary.
+        It is never the confirmed-delivery ledger: simulated deliveries are
+        permanently marked simulated and are never written to irrigation_events
+        (which records measured physically-delivered water).
+        """
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_operations (
+            operation_id TEXT PRIMARY KEY,
+            resource_key TEXT NOT NULL,
+            farm TEXT,
+            plot TEXT,
+            crop TEXT NOT NULL,
+            medium TEXT NOT NULL,
+            method TEXT NOT NULL,
+            environment TEXT NOT NULL,
+            status TEXT NOT NULL,
+            version INTEGER NOT NULL DEFAULT 0,
+            proposed_dose_ml REAL NOT NULL,
+            estimated_run_s REAL NOT NULL,
+            nominal_flow_ml_per_min REAL NOT NULL,
+            reservation_ml REAL NOT NULL DEFAULT 0,
+            delivered_ml REAL NOT NULL DEFAULT 0,
+            uncertain_ml REAL NOT NULL DEFAULT 0,
+            created_by_event_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_events (
+            event_id TEXT PRIMARY KEY,
+            operation_id TEXT NOT NULL,
+            resource_key TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            expected_version INTEGER NOT NULL,
+            timestamp_utc TEXT NOT NULL,
+            outcome TEXT NOT NULL,
+            payload TEXT NOT NULL,
+            FOREIGN KEY(operation_id) REFERENCES pump_simulation_operations(operation_id)
+        )""")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_pump_ops_resource ON pump_simulation_operations(resource_key, status)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_pump_ops_created ON pump_simulation_operations(created_at)")
 
     @staticmethod
     def _aware_timestamp(value: Any, field: str) -> datetime:
