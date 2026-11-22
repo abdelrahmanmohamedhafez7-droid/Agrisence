@@ -1,0 +1,126 @@
+{
+  "timestamp_utc": "2026-11-22T02:08:26.143998+00:00",
+  "sections": {
+    "tomato_climate": {
+      "gru_loaded": true,
+      "catboost_loaded": true,
+      "predicted_tair": 23.6,
+      "predicted_rhair": 79.34280899167061,
+      "predicted_tair_catboost": 23.63269347838821,
+      "temperature_forecast_method": "persistence_fallback",
+      "current_tair": 23.6,
+      "current_rhair": 78.9,
+      "input_diagnostics": {
+        "out_of_training_range": {},
+        "has_distribution_shift_warning": false
+      },
+      "note": "persistence_fallback: CatBoost temperature is diagnostics-only, NOT a validated future forecast"
+    },
+    "cucumber_climate": {
+      "loaded": true,
+      "predicted_tair": 19.917275375609464,
+      "predicted_rhair": 83.91680405100635,
+      "current_tair": 19.9,
+      "current_rhair": 83.8,
+      "feature_count": 122,
+      "note": "delta-style semantics: predicted_* = current_* + ensemble_mean_prediction"
+    },
+    "disease": {
+      "tomato": {
+        "status": "classified",
+        "predicted_class": "Tomato___Leaf_Mold",
+        "confidence": 0.464331,
+        "model_version": "tomato-model-v1.0.0-integration",
+        "release_note": "validation_blocked_development_only"
+      },
+      "cucumber": {
+        "status": "classified",
+        "predicted_class": "Powdery_Mildew",
+        "confidence": 0.2145,
+        "model_version": "cucumber-model-v1.0.0",
+        "release_note": "development_only_external_validation_pending"
+      },
+      "note": "Synthetic test images - repository ships no real leaf photographs. Real inference on repo weights."
+    }
+  },
+  "environment": {
+    "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "system": "Linux",
+    "release": "6.1.158+",
+    "machine": "x86_64",
+    "versions": {
+      "numpy": "2.4.6",
+      "pandas": "3.1.1",
+      "catboost": "1.2.10",
+      "lightgbm": "4.7.0",
+      "xgboost": "3.2.0",
+      "torch": "2.15.0+cu132",
+      "keras": "3.13.2",
+      "tensorflow": "2.20.0",
+      "ultralytics": "8.4.192",
+      "opencv-python-headless": "5.1.0.95",
+      "fastapi": "0.165.0",
+      "pytest": "9.2.0"
+    },
+    "backend_selection": {
+      "catboost_backend": "default (CPU)",
+      "lightgbm_backend": "default (CPU)",
+      "xgboost_backend": "default (CPU)",
+      "keras_backend": "tensorflow",
+      "torch_device": "cpu"
+    }
+  },
+  "artifacts": {
+    "artifacts/catboost_tair.cbm": {
+      "exists": true,
+      "sha256": "1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8"
+    },
+    "artifacts/gru_model.keras": {
+      "exists": true,
+      "sha256": "b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142"
+    },
+    "artifacts/feature_scaler.json": {
+      "exists": true,
+      "sha256": "b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5"
+    },
+    "artifacts/target_scaler.json": {
+      "exists": true,
+      "sha256": "1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b"
+    },
+    "artifacts/metadata.json": {
+      "exists": true,
+      "sha256": "92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b"
+    },
+    "artifacts/cucumber_ensemble_manifest.json": {
+      "exists": true,
+      "sha256": "fa65479d182fb740f4ec5b7365c1ab0c8ad912d7083567edafad20ec159898e4"
+    },
+    "models/tomato/v1/best_finetuned_model.pth": {
+      "exists": true,
+      "sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"
+    },
+    "models/cucumber/v1/bestmodel.pt": {
+      "exists": true,
+      "sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"
+    },
+    "models/cucumber/v1/lesion_detector_yolo11n.pt": {
+      "exists": true,
+      "sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2"
+    }
+  },
+  "metadata": {
+    "schema_version": "1.0",
+    "milestone": "M3-B",
+    "generated_utc": "2026-11-22T02:08:26.143998+00:00",
+    "branch": "arena/m3-b-ai-integration",
+    "base_branch": "arena/m3-a-audit",
+    "repo_head_at_capture": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+    "evidence_type": "REAL inference on committed scientific artifacts (no mocks). Synthetic test images labelled as synthetic; the repository ships no real leaf photographs.",
+    "never_claimed": [
+      "field validation",
+      "external accuracy",
+      "actuation",
+      "production approval"
+    ]
+  }
+}
