@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "milestone": "M3-D",
+  "milestone_title": "Common Irrigation Decision Architecture + Persistent Pump Simulation",
+  "evidence_date": "2026-11-22",
+  "tested_source_commit": "249913360cba06c552955cd10464c2c47c7d9b05",
+  "branch": "arena/m3-d-irrigation-simulation",
+  "evidence_pack_path": "docs/M3/evidence/m3-d-2026-11-22/",
+  "docs_path": "docs/M3/M3_D_IRRIGATION_ARCHITECTURE.md",
+  "verification": {
+    "full_regression": {
+      "command": "python -m pytest tests tests_disease -q",
+      "result": "1044 passed, 1 skipped, 1 warning",
+      "duration": "45.70s",
+      "raw_log": "docs/M3/evidence/m3-d-2026-11-22/full-regression-raw.log"
+    },
+    "focused_m3d_tests": {
+      "command": "python -m pytest tests/test_m3_d_water_source.py tests/test_m3_d_pump_simulation.py tests/test_m3_d_api_integration.py -q",
+      "result": "75 passed",
+      "raw_log": "docs/M3/evidence/m3-d-2026-11-22/focused-m3d-raw.log"
+    },
+    "inherited_m3c_tests": {
+      "command": "python -m pytest tests/test_m3_c_workflow.py tests/test_m3_c_api_integration.py tests/test_m3_c_nutrition_texture.py tests/test_m3_c_reference_and_criteria.py -q",
+      "result": "157 passed",
+      "raw_log": "docs/M3/evidence/m3-d-2026-11-22/inherited-m3c-raw.log"
+    },
+    "inherited_m3b_tests": {
+      "command": "python -m pytest tests/test_m3_b_feature_unit_validation.py tests/test_m3_b_hardware_limited_inputs.py tests/test_m3_b_multipart_rule5.py tests/test_m3_b_real_models.py tests/test_m3_b_rule3_end_to_end.py tests/test_m3_b_startup.py -q",
+      "result": "74 passed",
+      "duration": "34.42s",
+      "raw_log": "docs/M3/evidence/m3-d-2026-11-22/inherited-m3b-raw.log"
+    },
+    "source_hashes": {
+      "note": "sha256sum of services/pump_simulation.py, services/water_source.py, services/persistence.py, services/rule4_simulation.py, api/app.py, api/unified_workflow.py per the tested source commit",
+      "raw_log": "docs/M3/evidence/m3-d-2026-11-22/00_source_hashes.txt"
+    }
+  },
+  "boundaries": {
+    "physical_actuation": "none — no GPIO/serial/Modbus/MQTT/ESP32 firmware/relay/valve/pump command anywhere",
+    "production_thresholds": "none — TRUSTED_PRODUCTION_CRITERIA remains EMPTY; irrigation_simulation_thresholds.json remains provisional_unverified",
+    "crop_profiles": "18 open-field + 9 greenhouse preserved",
+    "coco_tensiometer_profile": "disabled (preserved)",
+    "owner_hardware_inventory": "preserved",
+    "frozen_rule_artifacts": "preserved (rule1/rule2/rule4 hashes verified)",
+    "m3_b_runtime_exception": "OPEN — preserved, not closed or expanded",
+    "pre_planting_journeys": "never actuate; irrigation blocks rejected in pre-planting",
+    "m3_c_branch_changes": "none — this is a stacked branch",
+    "m3_e_m3_f_m3_g_m4": "deferred / out of scope"
+  },
+  "new_files": [
+    "services/water_source.py",
+    "services/pump_simulation.py",
+    "tests/test_m3_d_water_source.py",
+    "tests/test_m3_d_pump_simulation.py",
+    "tests/test_m3_d_api_integration.py",
+    "docs/M3/M3_D_IRRIGATION_ARCHITECTURE.md",
+    "docs/M3/M3_D_IRRIGATION_INPUT_CONTRACT.md",
+    "docs/M3/M3_D_PUMP_SIMULATION_STATE_MACHINE.md",
+    "docs/M3/M3_D_WATER_SOURCE_AND_FLOW_CONTRACT.md",
+    "docs/M3/M3_D_PERSISTENCE_AND_ACCOUNTING.md",
+    "docs/M3/M3_D_HARDWARE_COMPATIBILITY.md",
+    "docs/M3/M3_D_ACCEPTANCE_REPORT.md",
+    "docs/M3/M3_D_EVIDENCE_MANIFEST.json"
+  ],
+  "modified_files": [
+    "services/persistence.py",
+    "services/rule4_simulation.py",
+    "api/app.py",
+    "api/unified_workflow.py",
+    "tests/test_p1_regression_weather_rule4_simulation.py"
+  ],
+  "acceptance_recommendation": "PASS within bounded scope (software-only simulation; no production authorization; no physical actuation)",
+  "independent_review": "required before any merge"
+}
