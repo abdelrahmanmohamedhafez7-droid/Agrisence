@@ -1,0 +1,83 @@
+{
+  "milestone": "M3-C",
+  "capture_utc": "2026-11-22T17:26:02.620547+00:00",
+  "base_sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+  "branch": "arena/m3-c-soil-nutrition",
+  "scope": "Optional NPK Participation, Soil Texture and Evidence-Bounded Nutrition Assessment",
+  "source_files_sha256": {
+    "rules/nutrition_assessment.py": "7d4caf3f67800a7026b2db5488d9e2922be6ebd51bc2bb84adc5519789d4f443",
+    "rules/soil_texture.py": "7899e46f1f3cbae925c87fdd6c532c93a542d7684d2d9ab30c4f81a6b030795a",
+    "tests/test_m3_c_nutrition_texture.py": "a91339938080f0bc4b09dc054479075415a8435144c78222ffe8b841801c2e31",
+    "tests/test_m3_c_workflow.py": "3ba8b6aac8a034ac277376bdfbadb9f8751613dea249821323bddcb3eb9bd5dd",
+    "docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md": "c31072ec0a18cb60e2053c1b8c73ab1c0ad9005545a2b819bbb5c134f9724e71",
+    "docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md": "4dcd845605743abefe5ee468686707de64281593063151a5b956e366d52d82c5",
+    "docs/M3/M3_C_SOIL_TEXTURE_AND_MEDIUM.md": "a886d2374179780e7d8f336b047e418c65166e489dc7aa3f5daf8ca825424035",
+    "docs/M3/M3_C_SCIENTIFIC_EVIDENCE_AND_GAPS.md": "e466a9c66c4d25c90d749475009d9e2628430289b2cfcb0fe90b700e9862108a",
+    "docs/M3/M3_C_ACCEPTANCE_REPORT.md": "1fd97f220c515b3303b3ffe2ce57691b0b76e533368a2b8e827507ea1594e0a8",
+    "docs/M3/evidence/m3-c-2026-11-21/examples.json": "00f14e74109fdd9992132441ecf5ec4a2a2d2ad7582ef37b054ed2b5e72e2ffa"
+  },
+  "registry_state": {
+    "active": {
+      "rule1": "team_v1_2_4",
+      "rule2": "rule2_comprehensive_v3",
+      "rule3": "team_v1_2_4",
+      "rule4": "team_v1_2_4"
+    },
+    "registry_note": "Registry entries unchanged; no rule added; no hash validation disabled.",
+    "rule1_artifact_sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089",
+    "rule2_wrapper_artifact_sha256": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473"
+  },
+  "test_results": {
+    "baseline_before_m3c": {
+      "passed": 808,
+      "skipped": 1,
+      "warning": 1,
+      "seconds": 86.78
+    },
+    "m3c_targeted": {
+      "passed": 64,
+      "skipped": 0,
+      "warning": 0,
+      "files": [
+        "tests/test_m3_c_nutrition_texture.py",
+        "tests/test_m3_c_workflow.py"
+      ]
+    },
+    "m3c_full_suite": {
+      "passed": 872,
+      "skipped": 1,
+      "warning": 1,
+      "seconds": 87.09
+    },
+    "note": "Baseline was captured BEFORE M3-C changes and is preserved as evidence. Full suite post-implementation recorded here."
+  },
+  "hardware_inventory": {
+    "file": "docs/M3/OWNER_HARDWARE_INVENTORY_V1.json",
+    "note": "13 components preserved; no hardware touched by M3-C.",
+    "unverified_claims": [
+      "ZTS-3002 sensor capabilities",
+      "NPK register semantics",
+      "Modbus communication"
+    ]
+  },
+  "runtime_exception": {
+    "id": "M3-B-RUNTIME-EXCEPTION-001",
+    "status": "OPEN",
+    "note": "Not resolved by M3-C. Closure gate: resolve dependency conflict, establish supported env, verify fresh install from clean env, obtain pip check, verify backend startup, re-run real-model tests, re-run full suite, record exact tested source/environment, obtain independent review + owner approval."
+  },
+  "safety": {
+    "actuation": "No actuation, no pump, no hardware write. Rule 3/4 evaluated False in pre-planting. Rule 4 independent only when irrigation block supplied.",
+    "ml_inference": "Preserved as False.",
+    "rule3_rule4_independence": "Preserved.",
+    "rule5_disease_status": "Unchanged.",
+    "persistence_fallback": "Preserved."
+  },
+  "no_actuation_claim": "M3-C never performs or claims hardware actuation, pump control, or real device reads.",
+  "limitations": [
+    "No crop-specific/Egypt-specific NPK criteria published in this repository.",
+    "Texture advisory is qualitative, not calibrated thresholds.",
+    "Runtime exception OPEN; production deployment not authorized.",
+    "ZTS-3002 capabilities unverified.",
+    "M3-C code not independently reviewed by a human reviewer."
+  ]
+}

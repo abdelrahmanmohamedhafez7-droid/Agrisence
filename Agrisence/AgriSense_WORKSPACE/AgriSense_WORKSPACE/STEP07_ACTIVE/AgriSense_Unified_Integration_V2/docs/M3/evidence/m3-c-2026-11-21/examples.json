@@ -1,0 +1,97 @@
+{
+  "1_ordinary_preplanting_no_optional": {
+    "status": "insufficient_data",
+    "nutrition_status": "not_applicable",
+    "texture_status": "recognized",
+    "texture_recognized": "sandy_loam",
+    "planting_clearance_authorized": false
+  },
+  "2_ec_derived_npk": {
+    "nutrition_status": "assessment_unavailable_ineligible",
+    "supplied": [
+      "nitrogen",
+      "phosphorus",
+      "potassium"
+    ],
+    "ineligible": [
+      {
+        "nutrient": "nitrogen",
+        "eligibility": "ec_derived_placeholder",
+        "errors": [
+          "bare reading; no structured provenance block"
+        ],
+        "semantics": "ec_derived_placeholder",
+        "method": "ec_derived_placeholder"
+      },
+      {
+        "nutrient": "phosphorus",
+        "eligibility": "ec_derived_placeholder",
+        "errors": [
+          "bare reading; no structured provenance block"
+        ],
+        "semantics": "ec_derived_placeholder",
+        "method": "ec_derived_placeholder"
+      },
+      {
+        "nutrient": "potassium",
+        "eligibility": "ec_derived_placeholder",
+        "errors": [
+          "bare reading; no structured provenance block"
+        ],
+        "semantics": "ec_derived_placeholder",
+        "method": "ec_derived_placeholder"
+      }
+    ]
+  },
+  "3_independent_unsupported_criteria": {
+    "nutrition_status": "assessment_available_bounded",
+    "supplied": [
+      "nitrogen"
+    ],
+    "eligible": [
+      "nitrogen"
+    ],
+    "research_gap": {
+      "research_gap": true,
+      "reason": "No crop-specific/Egypt-specific plant-available NPK criterion or threshold for this crop/stage/medium is published in this repository. A scientifically defensible bounded interpretation is not available without independent source evidence.",
+      "what_is_reportable": "Eligibility classification, provenance and supplied nutrient values with their units/methods/verification status only.",
+      "what_is_not_reportable": "Nutrient deficiency diagnosis, planting-safe target rates, fertilizer dosing, treatment schedules, or any crop-specific nutrient recommendation."
+    }
+  },
+  "4_compatible_criterion": {
+    "note": "No compatible criterion exists in this schema; bounded interpretation via eligibility + research gap (same as example 3)",
+    "nutrition_status": "assessment_available_bounded"
+  },
+  "5_known_texture_natural": {
+    "texture_status": "recognized",
+    "recognized": "loam",
+    "advisory": {
+      "class": "loam",
+      "family": "medium",
+      "water_retention": "moderate",
+      "drainage": "moderate",
+      "aeration": "moderate",
+      "workability": "good",
+      "basis": "qualitative FAO/NRCS qualitative family descriptors; not a calibrated threshold or moisture percentage",
+      "no_fabricated_thresholds": true
+    }
+  },
+  "6_texture_soilless": {
+    "texture_status": "recognized",
+    "separation": "not_applicable",
+    "advisory": null,
+    "medium": {
+      "medium": "coco",
+      "kind": "substrate_not_natural_mineral_soil",
+      "note": "Growing medium is a substrate/soilless medium; USDA/NRCS natural mineral texture does NOT apply. Texture advisory is not applicable."
+    }
+  },
+  "7_existing_crop_nutrition": {
+    "status": "monitoring_partial_without_image",
+    "nutrition_status": "assessment_available_bounded",
+    "supplied": [
+      "nitrogen"
+    ],
+    "texture_status": "recognized"
+  }
+}
