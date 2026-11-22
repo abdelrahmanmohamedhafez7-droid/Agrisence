@@ -19,6 +19,8 @@ from services.weather_provider import resolve_weather, WeatherProviderError
 from rules.common import Reading
 from services.core_component_registry import invoke
 from rules.rule1_soil_analysis import analyze_soil
+from rules.nutrition_assessment import assess_nutrition
+from rules.soil_texture import analyze_texture
 from services.preplanting_service import evaluate_preplanting
 from services.profile_service import ProfileService
 from services.workflow_graph import plan_for, WorkflowGraphError
@@ -653,6 +655,10 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             # Qualitative stress-screening remains separate and unscientifically
             # uncalibrated; it is NOT a certified soil+weather suitability score.
             result["recommendation_limit"] = "Weather screening is qualitative and not a certified suitability score; Rule2's advisory score does not authorize planting"
+        # M3-C: separate bounded nutrition assessment + texture advisory, exposed
+        # honestly. Neither affects Rule 2 scoring; both are absent-by-default.
+        result["nutrition_assessment"] = output.get("nutrition_assessment")
+        result["soil_texture"] = output.get("soil_texture")
         # There are no verified crop-specific outdoor weather criteria in the
         # supplied profiles. Do not treat a partial score as planting clearance.
         result["planting_clearance"] = {
@@ -731,6 +737,22 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                        growing_medium=item.growing_medium or payload.get("growing_medium"))
         result["soil_monitoring"] = analyze_soil(payload)
         result["executed_components"].append("rule1_team_soil_analysis")
+        # M3-C: structured per-nutrient provenance/eligibility + bounded nutrition
+        # assessment (separate from Rule 2 suitability) and texture advisory.
+        # Monitoring never re-runs pre-planting Rule 2 ranking; it only exposes
+        # the optional bounded nutrition assessment and texture context.
+        result["nutrition_assessment"] = assess_nutrition(
+            result["soil_monitoring"],
+            structured_nutrients=item.soil.get("nutrients"),
+            crop=item.crop,
+            stage=item.stage,
+            medium=(item.growing_medium or (item.soil or {}).get("growing_medium")),
+        ).get("nutrition_assessment")
+        result["soil_texture"] = analyze_texture({
+            "soil_type": item.soil_type or payload.get("soil_type"),
+            "growing_medium": item.growing_medium or payload.get("growing_medium"),
+            "particle_size": (item.soil or {}).get("particle_size"),
+        })
     else:
         result["soil_monitoring"] = {"status":"awaiting_7in1_soil_sensor_data"}
         result["skipped_components"].append("rule1_missing_soil_data")

@@ -18,6 +18,8 @@ def evaluate_crops(*args, **kwargs):
 from rules.profile_validator import validate_profile_file
 from rules.backend_adapter import _load_profile_data
 from rules.rule2_comprehensive import _season_region_block as _engine_season_region_block
+from rules.nutrition_assessment import assess_nutrition
+from rules.soil_texture import analyze_texture
 
 # Required core fields determine pre-planting completeness; optional fields
 # (salinity/TDS and nutrient registers) never force "partial" on their own.
@@ -529,6 +531,22 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                                      "planting_intent": season_context.get("planting_intent"),
                                      "planting_date_source": season_context.get("planting_date_source"),
                                      "planting_intent_validation": season_context.get("planting_intent_validation")})
+    # --- M3-C: structured nutrient provenance/eligibility + bounded nutrition assessment ---
+    # (structured nutrient entries live on the soil payload; Rule 1 never re-enters them)
+    # Soil texture advisory is optional context; absence never blocks evaluation.
+    nutrition_assessment = assess_nutrition(
+        soil_result,
+        structured_nutrients=soil_payload.get("nutrients"),
+        crop=payload.get("target_crop"),
+        stage=payload.get("stage"),
+        medium=medium,
+    )
+    soil_texture = analyze_texture({
+        "soil_type": soil_payload.get("soil_type"),
+        "growing_medium": soil_payload.get("growing_medium"),
+        "particle_size": soil_payload.get("particle_size"),
+    })
+
     # --- required vs optional completeness semantics (never force partial) ---
     rule1_missing = soil_result.get("missing") or []
     missing_required = [f for f in _REQUIRED_CORE_FIELDS if f in rule1_missing]
@@ -615,6 +633,8 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                         "weather_exposure": _exposure_block_record(rule2, environment),
                     },
                 },
+        "nutrition_assessment": nutrition_assessment.get("nutrition_assessment"),
+        "soil_texture": soil_texture,
         "scope": {
             "farm": payload.get("farm") or payload.get("farm_name"),
             "plot": payload.get("plot") or payload.get("plot_name"),
