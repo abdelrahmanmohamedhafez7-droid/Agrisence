@@ -239,7 +239,7 @@ M3-B (disease/climate/rules + light integration)
 
 ## 15. Evidence manifest
 
-**Documentation commit:** `0735d3d` (this doc set; see git log)
+**Documentation commit:** `0735d3d` (doc set); `abcf426` (SHA-manifest amendment)
 **Source SHA (baseline):** `a7393fbbf0e1d61daf8b308d69836b8fe2d71b92` (M2 evidence commit)
 **Code SHA at baseline:** `51247481abc37719d0bb2b9b4f6c46141b2a4c39` (M2 final)
 **Audit branch:** `arena/m3-a-audit` (docs/evidence only; no production code modified)
