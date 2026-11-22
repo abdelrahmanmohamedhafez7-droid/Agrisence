@@ -12,6 +12,8 @@ No journey grants planting clearance or any actuation.
 **Result at baseline:** all 6 journeys HTTP 200; full raw capture in the
 acceptance report (`M3_A_ACCEPTANCE_REPORT.md`).
 
+> **M3-G correction (2026-11-22, independent review):** six HTTP 200 responses establish route availability only — they do NOT constitute full-system integration. M3-G acceptance must exceed HTTP 200 checks: correct components execute in all six journeys; correct decision/advisory inputs; unsupported inputs cannot silently influence decisions; real model inference wherever artifacts are actually available; missing-artifact and missing-dependency failure modes; disease prediction → Rule5; climate forecast → Rule3; independent Rule4 in both environments; optional NPK and soil-type scenarios; pump and vent simulation lifecycle; device disconnect/reconnect and fault recovery; farm/plot isolation; persistent state across restart; safety properties and no physical actuation; backward compatibility and M2 regression tests. Offline TestClient smoke captures remain supplemental evidence only.
+
 ## The matrix
 
 | # | Journey | Rule 1 | Rule 2 | Weather / obs | Climate model | Rule 3 | Rule 4 | Disease model + Rule 5 | Status / honesty |

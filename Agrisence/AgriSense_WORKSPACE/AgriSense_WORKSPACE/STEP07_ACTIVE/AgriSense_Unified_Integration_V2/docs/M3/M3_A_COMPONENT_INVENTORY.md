@@ -56,7 +56,7 @@ every claim is honest about what is and is not proven.
 | Component | Evidence | Status | Notes |
 |---|---|---|---|
 | Tomato climate: CatBoost Tair | `artifacts/catboost_tair.cbm` (120 features) | `IMPLEMENTED_AND_TESTED` | Loads in this environment (torch/numpy present); **deployment policy = `persistence_fallback`** — CatBoost output is diagnostics-only, not used for production forecast |
-| Tomato climate: Keras/GRU Rhair | `artifacts/gru_model.keras` (3.13.2; 6×10 input) | `EXTERNAL_DEPENDENCY_MISSING` | Cannot load here: no TensorFlow and no Keras in the venv; tests exercise the artifact contract (zip structure) and the pipeline logic with mocks |
+| Tomato climate: Keras/GRU Rhair | `artifacts/gru_model.keras` (3.13.2; 6×10 input) | `EXTERNAL_DEPENDENCY_MISSING` | Cannot load here: no TensorFlow and no Keras in the venv; tests exercise the artifact contract (zip structure) and the pipeline logic with mocks — **mocks prove contracts, not loadability**. Corrected M3-B: real loading + inference attempt in a suitable isolated environment (documented dependencies); explicit blocker report + reproducible acceptance path if unavailable; no silent retraining/replacement |
 | Cucumber climate: LightGBM+XGBoost+ExtraTrees | `artifacts/cucumber_ensemble_manifest.json` + `artifacts/cucumber_models/*` (122 features, Tair/Rhair) | `IMPLEMENTED_AND_TESTED` | Loads and predicts in this environment (`lightgbm 4.7.0`, `xgboost 3.2.0`, native portable ExtraTrees NPZ); 735 tests collected |
 | Crop-model router | `models/crop_model_router.py` | `IMPLEMENTED_AND_TESTED` | Lazy load; registry contract enforced; unknown/missing crops rejected |
 | Native portable ExtraTrees | `models/portable_estimators.py` | `IMPLEMENTED_AND_TESTED` | Non-pickle NPZ decision-tree inference; unit-tested |
@@ -112,15 +112,15 @@ every claim is honest about what is and is not proven.
 
 | # | Item | Category | Why |
 |---|---|---|---|
-| 1 | Keras/GRU climate model load in THIS environment | `EXTERNAL_DEPENDENCY_MISSING` | No TensorFlow, no Keras in venv |
+| 1 | Keras/GRU climate model load in THIS environment | `EXTERNAL_DEPENDENCY_MISSING` | No TensorFlow, no Keras in venv. Corrected M3-B plan: real isolated-environment load + inference attempt; explicit blocker report + reproducible acceptance path; mocks are not a loadability proof |
 | 2 | Live IoT transport (MQTT / Modbus / ESP32) | `EXTERNAL_DEPENDENCY_MISSING` | No physical device or transport is commissioned; by design |
 | 3 | Real actuation (pump / vent) | `EXTERNAL_DEPENDENCY_MISSING` | No hardware; `control_enabled` never set true in profiles; pump_on always False |
 | 4 | Verified irrigation thresholds | `RESEARCH_CRITERION_MISSING` | Only provisional unverified profiles exist; production path is blocked |
 | 5 | Scientific/agronomic validation of disease models | `RESEARCH_CRITERION_MISSING` | Tomato validation blocked, cucumber external validation pending |
 | 6 | Crop threshold verification | `RESEARCH_CRITERION_MISSING` | Profiles marked `research` / `unverified` throughout (`schema_status: research_supported_draft`) |
 | 7 | Live weather (Open-Meteo HTTP) | `EXTERNAL_DEPENDENCY_MISSING` | Not exercised in this environment; fixture path tested |
-| 8 | NPK independent-measurement profiles | `NOT_IMPLEMENTED` | ZTS-3002 default is EC-derived placeholder; Rule 1 never treats it as independent |
-| 9 | Soil type verification | `NOT_IMPLEMENTED` | `soil_type` is recorded as context but never compared to a per-texture criterion |
+| 8 | NPK independent-measurement profiles | `NOT_IMPLEMENTED` | ZTS-3002 default is EC-derived placeholder; Rule 1 never treats it as independent. Corrected M3-C (owner-approved 2026-11-22): NPK optional; missing NPK never blocks evaluation; EC-derived/unverified/incompatible never affects a decision; valid independent NPK MAY participate in a scientifically defensible nutrition assessment when method/units/crop-stage applicability + evidence-backed criteria are available; bounded effect only; no invented thresholds/doses; nutrition assessment distinguished from pre-planting crop suitability |
+| 9 | Soil type verification | `NOT_IMPLEMENTED` | `soil_type` is recorded as context but never compared to a per-texture criterion. Corrected M3-C (owner-approved 2026-11-22): soil type optional; absent → workflows continue normally; present+valid → defensible texture-specific interpretations where supported (moisture, water-holding, crop/root-zone); no arbitrary penalties/bonuses; texture distinguished from growing medium; counterfactual tests required; advisory-only + research limitation where criteria unavailable |
 | 10 | Multi-day/forecast weather suitability | `NOT_IMPLEMENTED` | Outdoor screening is single-reading qualitative only |
 
 ## 9. INTENTIONALLY_OUT_OF_SCOPE (for this milestone)

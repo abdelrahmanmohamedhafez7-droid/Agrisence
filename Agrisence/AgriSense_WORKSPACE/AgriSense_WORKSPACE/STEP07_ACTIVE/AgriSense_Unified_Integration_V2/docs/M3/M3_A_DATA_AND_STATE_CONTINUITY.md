@@ -41,7 +41,7 @@
 | Selected-crop identity | Not persisted | Monitoring scenarios (`monitor_existing_crop`) |
 | Climate/irrigation decision history | Not persisted | Continuous embedded layer (desired-vs-reported) |
 | Vent decision history | Not persisted | Continuous embedded layer |
-| NPK / soil-type measurements | Not persisted | Current crop-suite — Rule 2 uses per-request soil payload |
+| NPK / soil-type measurements | Not persisted | Current crop-suite — Rule 2 uses per-request soil payload. **Corrected M3-C (owner-approved 2026-11-22):** NPK/soil-type are optional; durability of these values is required only when the owner approves persistence — absent optional fields must preserve baseline behavior. |
 | Disease decision history | Not persisted | Rule 5 advisory is request-scoped |
 
 ## 2. Minimum lifecycle / state model — selection-start journey
@@ -116,12 +116,15 @@ For a continuous embedded layer, the owner must persist at minimum:
 |---|---|---|
 | Planting record | (farm, plot, crop, stage) | Permanent |
 | Crop-lifecycle state | (farm, plot, crop) | Permanent |
+| NPK / soil-type observation | (farm, plot, crop) | Optional, schema-versioned — only where owner-approved |
 | Climate series | (farm, plot, crop, ts) | Until re-evaluation or TTL |
 | Confirmed dose history | (farm, plot, crop, medium, method) | 30 days (current design) |
 | Vent decision history | (farm, plot) | Rolling 24h |
 | Command outbox | (farm, plot, command_id) | Until acked or TTL |
 | Telemetry heartbeat | (farm, plot) | TTL (heartbeat timeout) |
 | Manual override record | (farm, plot, command_id) | Until manual release |
+| Desired/reported device state | (farm, plot) | Until reconciled or TTL |
+| Command/event ledger | (farm, plot, command_id) | Until acked or TTL |
 
 ## 7. Continuity contract (what is IMPLEMENTED and VERIFIED TODAY)
 
@@ -134,3 +137,8 @@ For a continuous embedded layer, the owner must persist at minimum:
 
 **What is NOT verified:** restart-survival of climate series; durable planting
 records; vent history; desired-vs-reported reconciliation.
+
+**Correction reference (2026-11-22, independent review):**
+- M3-G acceptance is explicitly **not** HTTP 200 captures alone — it includes farm/plot isolation, persistent state across restart, device disconnect/reconnect + fault recovery, safety (no physical actuation), backward compatibility + M2 regression (see M3_A_EXECUTION_PLAN.md, M3-G section).
+- M3-F required durability: periodic telemetry/heartbeat with monotonic sequence, durable command/event ledger (idempotent), desired-vs-reported reconciliation, process restart + lost-communication tests — with real hardware deferred to a separately approved integration stage.
+- Optional NPK / soil-type: no durable record today; absent optional fields must preserve baseline behavior; durable records are NOT invented where criteria are unavailable (see M3-C correction in M3_A_EXECUTION_PLAN.md).

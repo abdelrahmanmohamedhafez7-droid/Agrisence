@@ -66,6 +66,8 @@ action = {"device": "vent", "desired_state": "open", "reason": ...,
 No hardware path is wired; the vent is never physically moved. `control_enabled`
 is never set true in profiles.
 
+**M3-E corrected target (owner-approved 2026-11-22):** a testable **software-only vent controller** — not only advisory wording — with: desired open/closed state; simulated reported state; temperature/humidity logic; outdoor conditions + safety gating; hysteresis; minimum dwell/transition intervals; anti-chatter; manual override precedence; command expiry, acknowledgment and result; fault handling + **hazard-dependent** safe-state policy; all hardware interfaces disabled. Hazard-dependent fail-safe means closing the vent is NOT always assumed safe (e.g., a critical high indoor temperature failure should fail toward cooling, not into a blind vent-close).
+
 ## 3. Pump / irrigation architecture (Rule 4)
 
 **Greenhouse decision path** (`greenhouse_irrigation_decision`):
@@ -86,6 +88,8 @@ is never set true in profiles.
   `gross_liters = net_depth × area / efficiency`.
 - Advisory only; **not wired into the unified workflow** (open-field monitor journey skips `rule4_irrigation`).
 - No dose cycle, no tank interlocks, no flow feedback.
+
+**M3-D corrected target (owner-approved 2026-11-22):** a **common Rule4-based irrigation decision architecture** usable in BOTH environments (greenhouse + open field) — not a standalone FAO-style estimate. Design includes: independence from successful climate-model execution; validated soil moisture, methods and crop/stage context; water-source abstraction (tank / network / supported alternative); tank interlocks only when applicable; last irrigation + authoritative persisted state; maximum dose / duration / daily-cycle limits + wait times; flow feedback + delivery confirmation when available; weather and rain effects only with appropriate evidence and validated rules; pump simulation with actual software state transitions; command acknowledgment + confirmation concepts; explicit distinction among recommendation / simulated command / receipt / execution / verified delivery; no physical actuation. The confirmed-dose ledger records an accepted dose — it is **not** proof that a future pump was physically controlled.
 
 **Confirmed-dose ledger** (trusted adapter):
 - `POST /api/v1/irrigation/confirmed-dose` (trusted-tokened) — records confirmed
@@ -116,17 +120,21 @@ is never set true in profiles.
 - The `SimulatedESP32Adapter.simulate_ack(command_id)` returns
   `simulated_only` ack — test correlation only, not actuator acknowledgment.
 
-**Required for an M3-F continuous embedded bidirectional communication layer** (see Execution Plan):
-- Command ledger with IDs, sequence numbers, idempotency.
-- Desired state (rule) vs reported state (device) reconciliation.
-- Ack/retry/timeout semantics.
-- Stale-state rejection, replay/duplicate detection.
-- Health/heartbeat (liveness, freshness).
-- Manual override precedence.
-- Watchdog + safe-state.
-- Pump-on limits, vent limits.
-- Durable history (event log).
+**Required for the M3-F continuous embedded bidirectional communication layer** (owner-approved 2026-11-22 correction — a **working software simulation**, not a design document or empty transport gate; see Execution Plan):
+- Periodic telemetry + heartbeat.
+- Authenticated/scoped device identity design (mTLS or equivalent; farm/plot binding).
+- Durable command/event ledger — idempotent by command_id; scope-keyed; immutable on conflict.
+- Desired-vs-reported device state machine — rule output (desired) vs device (reported), reconciled by a watchdog.
+- Command IDs + idempotency — duplicate command IDs return the cached outcome (no double-execution).
+- Ack + execution feedback; retry, expiry and timeout.
+- Duplicate + stale message rejection; stale-state rejection (>600s freshness window).
+- Reconnect reconciliation + explicit safe-state.
+- Watchdog + hazard-dependent safe-state (NOT blindly stopping the pump or closing the vent).
+- Manual override precedence (human override blocks automatic commands).
+- Pump + vent integration (desired-vs-reported across both).
+- Process restart + lost-communication tests (heartbeat loss, reconnect, safe-state recovery).
 - Simulation adapter for commissioning without hardware.
+- **Real hardware connectivity remains deferred** until a separately approved integration stage.
 
 ## 5. Vent/actuation interlocks (what is NOT enforced)
 
@@ -136,10 +144,12 @@ a runtime check**. Required but absent:
 
 - Independent hardware interlock verification (e.g., physical pressure switch,
   tank sensor fault state, manual emergency stop).
-- Failsafe safe-state on comms interruption (vent closes, pump stops).
+- Failsafe safe-state on comms interruption — **hazard-dependent**: NOT blindly
+  closing the vent or stopping the pump (e.g., a critical high indoor
+  temperature failure should fail toward cooling, not into vent-close).
 - Manual override precedence (a human-selected override that blocks
   automatic commands).
-- Watchdog timer that forces safe state on heartbeat loss.
+- Watchdog timer that forces the hazard-dependent safe state on heartbeat loss.
 
 ## 6. Summary
 

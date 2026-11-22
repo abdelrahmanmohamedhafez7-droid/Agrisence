@@ -14,7 +14,7 @@
 |---|---|
 | Repo | `abdelrahmanmohamedhafez7-droid/Agrisence` |
 | Local branch | `arena/m3-a-audit` (docs-only branch, created from `a7393fb`) |
-| HEAD (audit branch) | `a7393fbbf0e1d61daf8b308d69836b8fe2d71b92` (M2 evidence commit) |
+| HEAD (audit branch) | Docs-only branch; exact head SHA is in PR #2 (draft) body — not pre-baked in-document |
 | Code SHA at this baseline | `51247481abc37719d0bb2b9b4f6c46141b2a4c39` |
 | PR #1 | **OPEN unmerged** (head `a7393fb`, base `d80f903`) |
 | Byte-identity vs accepted M2 evidence | **1042 files, 0 mismatches, 0 extras, 0 missing** |
@@ -43,6 +43,11 @@
 
 **Temperature forecast policy (unchanged since M2):**
 `persistence_fallback` — the CatBoost forecast is retained for diagnostics only; `Predicted_Tair` = `Current_Tair`. Retain until retraining on a representative dataset.
+
+**CatBoost / GRU reality (independent-review correction, 2026-11-22):**
+- The CatBoost temperature output is **diagnostics-only** under `persistence_fallback` — it is **not** a validated future temperature forecast.
+- The tomato **GRU/Keras humidity path was NOT loaded** in this environment (no TensorFlow, no Keras). Contract-level testing is in place, but **mocks prove contracts, not loadability**.
+- M3-B (corrected plan): a real loading + inference attempt is planned in a suitable isolated environment with documented dependencies. If dependencies remain unavailable, the blocker is reported explicitly and a reproducible acceptance path is defined. **No silent retraining or replacement of scientific artifacts.** Disease models remain research-only labeled.
 
 ---
 
@@ -83,6 +88,8 @@
 - Open-field NEVER invokes greenhouse nodes (enforced by validator).
 - Greenhouse pre-planting NEVER invokes climate/rule3/rule4/disease (enforced by validator).
 
+**M3-G acceptance correction (2026-11-22, independent review):** Six successful HTTP responses establish route availability only — they do **not** constitute full-system integration. M3-G acceptance must **exceed** HTTP 200 checks: correct components execute in all six journeys; correct decision/advisory inputs are used; unsupported inputs cannot silently influence decisions; real model inference wherever artifacts are actually available; missing-artifact and missing-dependency failure modes; disease prediction → Rule5; climate forecast → Rule3; independent Rule4 in both environments; optional NPK and soil-type scenarios; pump and vent simulation lifecycle; device disconnect/reconnect and fault recovery; farm/plot isolation; persistent state across restart; safety properties and no physical actuation; backward compatibility and M2 regression tests. Offline TestClient smoke captures remain **supplemental evidence only**.
+
 ---
 
 ## 5. Embedded / simulation capabilities
@@ -108,6 +115,8 @@
 - **No independent irrigation path:** journey 3 (open-field monitor) executes `rule4_irrigation` as `skipped`.
 - **No live flow meter or tank telemetry** in open field.
 
+**M3-D corrected target architecture (owner-approved 2026-11-22):** a **common Rule4-based irrigation decision architecture** usable in BOTH environments (greenhouse + open field) — not a standalone FAO-style estimate. Design includes: independence from successful climate-model execution; validated soil moisture/methods/crop-stage context; water-source abstraction (tank / network / supported alternative) with tank interlocks only when applicable; last irrigation + authoritative persisted state; maximum dose / duration / daily-cycle limits + wait times; flow feedback + delivery confirmation when available; weather and rain effects only with appropriate evidence and validated rules; pump simulation with actual software state transitions; command acknowledgment and confirmation concepts; explicit distinction among recommendation / simulated command / receipt / execution / verified delivery; no physical actuation. The existing confirmed-dose ledger records an accepted dose — it is **not** proof that a future pump was physically controlled.
+
 ---
 
 ## 7. Vent control gaps
@@ -123,38 +132,48 @@
 | Vent limits (max-on-time, min-off-time) | **Missing** |
 | `control_enabled` never configured true | **Confirmed** — every action `executable=false` |
 
+**M3-E corrected target (owner-approved 2026-11-22):** a testable **software-only vent controller** — not only advisory wording: desired open/closed state; simulated reported state; temperature and humidity logic; outdoor conditions + safety gating; hysteresis; minimum dwell/transition intervals; anti-chatter; manual override precedence; command expiry, acknowledgment and result; fault handling + **hazard-dependent** safe-state policy (NOT always-closing the vent on fault); all hardware interfaces stay disabled.
+
 ---
 
 ## 8. Continuous embedded comms requirements (M3-F, NOT YET IMPLEMENTED)
 
-**Required for M3-F:**
-- MQTT/protocol (mTLS, device identity per farm/plot scope)
-- Device identity / auth
-- Cadence / timestamps (existing schema, extended)
-- Desired-vs-reported state machine (rule output vs device report)
-- Command IDs / sequence / idempotency
-- Ack / retry / timeout
-- Duplicate / late event handling
-- Stale-state rejection (>600s)
-- Reconnect with explicit safe-state
-- Watchdog + safe-state on heartbeat loss
-- Pump-on limits (duration, frequency)
-- Vent limits (duration, frequency)
-- Manual override precedence
-- Durable history (event log)
-- Simulation adapter for commissioning
+**Required for M3-F — owner-approved 2026-11-22 correction (working software simulation):**
+- Periodic telemetry + heartbeat.
+- Authenticated/scoped device identity design (e.g. MQTT 5.0 with TLS, mTLS device identity, farm/plot binding).
+- Durable command/event ledger — idempotent by command_id; scope-keyed; immutable on conflict.
+- Desired-vs-reported device state machine — rule output (desired) vs device (reported), reconciled by a watchdog.
+- Command IDs + idempotency — duplicate command IDs return the cached outcome; no double-execution.
+- Ack + execution feedback (retry, expiry, timeout).
+- Duplicate + stale message rejection; stale-state rejection (>600s freshness window).
+- Reconnect reconciliation + explicit safe-state on reconnect.
+- Watchdog + **hazard-dependent** safe-state (NOT blindly stopping the pump or closing the vent).
+- Manual override precedence (human override blocks automatic commands).
+- Pump + vent integration (desired-vs-reported across both).
+- Tests for process restart and lost communication (heartbeat loss, reconnect, safe-state recovery).
+- Simulation adapter for commissioning (offline).
+- **Real hardware connectivity remains deferred** until a separately approved integration stage.
 
 ---
 
 ## 9. NPK / soil-type requirements (owner-approved optional)
 
-**A. Optional NPK participation (M3-C):**
-- NPK must remain informational-only; bounded defensible influence only; no invented thresholds; EC-derived placeholder must NEVER score.
-- Tests: NPK independent-vs-EC-derived-placeholder distinction; informational-only contract.
+**A. Optional NPK participation (M3-C — owner-approved 2026-11-22 correction):**
+- NPK inputs remain **optional**. Missing NPK must **never** prevent ordinary crop evaluation.
+- Unverified, EC-derived, device-reported-unverified or incompatible measurements must **never** affect a decision.
+- Valid independent NPK measurements MAY participate in a **scientifically defensible nutritional assessment** when measurement method, units, crop-stage applicability and evidence-backed criteria are available.
+- A bounded effect on the appropriate recommendation/assessment may be implemented **only** where scientifically justified.
+- **No** invented numerical weights, thresholds, nutrient adequacy or fertilizer doses.
+- Nutritional assessment is distinguished from pre-planting crop suitability (Rule 2 remains soil + weather + observations).
+- Where criteria are unavailable, the research gap is documented — not a fabricated decision effect.
 
-**B. Optional soil type (M3-C):**
-- Soil type recorded as context; NOT compared against a fabricated criterion.
-- Texture-specific narrative (not a score); texture ≠ growing_medium; no arbitrary penalties.
+**B. Optional soil type (M3-C — owner-approved 2026-11-22 correction):**
+- Soil type is **optional**. If absent, existing workflows continue normally.
+- If present and valid, use defensible texture-specific interpretations where supported (moisture interpretation, water-holding behavior, crop/root-zone requirements).
+- **No** arbitrary suitability penalties or bonuses.
+- Distinguish soil type/texture from growing medium.
+- Counterfactual tests must prove when the optional field genuinely changes an eligible assessment.
+- Where criteria are unavailable, report advisory-only behavior and the research limitation honestly.
 
 ---
 
@@ -235,31 +254,34 @@ M3-B (disease/climate/rules + light integration)
         M3-G (six-journey integration + acceptance)
 ```
 
-**Dependency summary:** M3-B → (C, D, E) → F → G. No milestone merges PR #1 or changes M1/M2 files.
+**Dependency summary:** M3-B → (C, D, E) → F → G.
+
+**M2 preservation (owner-approved 2026-11-22 correction):** the accepted M2 baseline branch (`arena/38ada4cb-agrisence`) and M2 PR #1 are never modified; historical M2 evidence (`M2_verification/`, the M2 closeout chain) is never rewritten. Future M3 feature branches **may** modify existing source files inherited from M2 where necessary to implement an owner-approved new behavior — every such change requires focused tests, full regression checks, a versioned behavior/evidence record and an explicit scope note identifying any accepted-baseline behavior intentionally changed. Optional fields absent (e.g. NPK, soil type) must preserve the accepted baseline behavior.
 
 ---
 
 ## 14. Unresolved decisions / owner follow-ups
 
-1. **Tomato climate CatBoost temperature forecast:** `persistence_fallback` retained. Owner should confirm whether to retain as diagnostics-only or commission retraining.
+1. **Tomato climate CatBoost temperature forecast:** `persistence_fallback` retained — diagnostics-only, **not** a validated future temperature forecast. Owner must commission retraining on a representative dataset (or formally retain diagnostics-only) — no silent retraining or artifact replacement.
 2. **Cucumber disease release status:** external validation pending. Owner must decide whether to keep `development_only_external_validation_pending` or commission external validation.
 3. **Tomato disease release status:** validation blocked. Owner must decide whether to unblock scientific validation.
-4. **NPK independent-measurement policy:** owner must decide whether the optional M3-C NPK path should remain informational-only or escalate to bounded recommendation.
-5. **Soil-type:** owner must decide whether texture-specific criteria should be included (advisory) or kept as context only.
-6. **Open-field irrigation:** owner must confirm wiring open-field Rule 4 into the flow (or keep advisory-only).
-7. **Vent priorities:** owner must decide whether hysteresis/anti-chatter/expiration/ack/failsafe/manual-override precedence are M3-E must-haves.
-8. **Continuous embedded comms:** owner must decide on protocol (MQTT vs Modbus vs vendor-specific), auth (mTLS vs API token), cadence/timestamps, and durable-history retention.
-9. **Confirmation of "M3-B→G" gate:** M3-A is audit/docs only; M3-B only after final owner review of this report.
+4. **Tomato GRU/Keras humidity path (independent-review correction, 2026-11-22):** NOT loaded in the M3-A environment. M3-B must plan a real loading + inference attempt in a suitable isolated environment with documented dependencies; if dependencies remain unavailable, report the blocker explicitly and define a reproducible acceptance path. **Mocks do not prove loadability.** (Replaces prior "informational-only" framing.)
+5. **NPK independent-measurement policy:** RESOLVED — owner-approved 2026-11-22 correction: optional; missing NPK never blocks evaluation; unverified/EC-derived/incompatible never affects a decision; valid independent NPK MAY participate in a scientifically defensible nutrition assessment when method/units/crop-stage applicability and evidence-backed criteria are available; bounded effect only; nutrition assessment distinguished from pre-planting crop suitability. Actual measurement-verification policy remains an open research gap.
+6. **Soil-type:** RESOLVED — owner-approved 2026-11-22 correction: optional; texture-specific advisory where supported; no arbitrary penalties; counterfactual tests required; advisory-only where criteria unavailable; texture distinguished from growing medium.
+7. **Open-field irrigation:** RESOLVED — owner-approved 2026-11-22 correction: common Rule4-based irrigation decision architecture for BOTH environments (not a standalone FAO-style estimate), with water-source abstraction, authoritative persisted state, limits/wait times, flow feedback/delivery confirmation, weather/rain evidence requirements, pump simulation with actual state transitions, explicit recommendation/command/receipt/execution/delivery distinction, and no physical actuation.
+8. **Vent priorities:** RESOLVED — owner-approved 2026-11-22 correction: testable software-only vent controller (desired/reported state, temp/humidity logic, outdoor safety gating, hysteresis, dwell/transition intervals, anti-chatter, manual override precedence, command expiry/ack/result, fault handling + hazard-dependent safe-state, hardware disabled).
+9. **Continuous embedded comms:** RESOLVED — owner-approved 2026-11-22 correction: working SOFTWARE SIMULATION of ongoing bidirectional communication (periodic telemetry/heartbeat, authenticated/scoped identity, durable command/event ledger, desired-vs-reported states, idempotency, ack/retry/expiry/timeout, dup/stale rejection, reconnect reconciliation, watchdog + hazard-dependent safe-state, manual overrides, pump/vent integration, restart + lost-communication tests). Real hardware deferred to a separately approved integration stage.
+10. **Confirmation of "M3-B→G" gate:** M3-A is audit/docs only; M3-B only after final owner review of this report.
 
 ---
 
 ## 15. Evidence manifest
 
-**Documentation commits (branch `arena/m3-a-audit`):** `0735d3d` (doc set), `abcf426`, `0e3f86a` (manifest SHA amendments). See PR #2 (draft) for the exact head SHA at review time — the final commit contains this report, so an in-document hash cannot be pre-baked honestly.
+**Documentation commits (branch `arena/m3-a-audit`):** `0735d3d` (doc set), `abcf426` (manifest SHA), `0e3f86a` (manifest SHA amendment), `7a506f3` (test-run consistency), plus the correction commit(s) — see PR #2 (draft) for the exact head SHA at review time. The final commit contains this report, so an in-document hash cannot be pre-baked honestly.
 **Source SHA (baseline):** `a7393fbbf0e1d61daf8b308d69836b8fe2d71b92` (M2 evidence commit; identical to PR #1 head)
 **Code SHA at baseline:** `51247481abc37719d0bb2b9b4f6c46141b2a4c39` (M2 final)
 **Audit branch:** `arena/m3-a-audit` (docs/evidence only; no production code modified; verified below)
-**Diff vs baseline:** ONLY `docs/M3/` files — `M3_A_COMPONENT_INVENTORY.md`, `M3_A_SIX_JOURNEY_MATRIX.md`, `M3_A_AI_AND_RULE_DEPENDENCIES.md`, `M3_A_EMBEDDED_CONTROL_ARCHITECTURE.md`, `M3_A_DATA_AND_STATE_CONTINUITY.md`, `M3_A_EXECUTION_PLAN.md`, `M3_A_ACCEPTANCE_REPORT.md`, `m3_a_journey_capture_summary.json`. Production code / models / configs / tests / M1/M2 files: **zero modifications** (`git diff a7393fb..HEAD --name-only` = only docs/M3/ files).
+**Diff vs baseline:** ONLY `docs/M3/` files — `M3_A_COMPONENT_INVENTORY.md`, `M3_A_SIX_JOURNEY_MATRIX.md`, `M3_A_AI_AND_RULE_DEPENDENCIES.md`, `M3_A_EMBEDDED_CONTROL_ARCHITECTURE.md`, `M3_A_DATA_AND_STATE_CONTINUITY.md`, `M3_A_EXECUTION_PLAN.md`, `M3_A_ACCEPTANCE_REPORT.md`, `m3_a_journey_capture_summary.json`. Production code / models / configs / tests / M1/M2 files: **zero modifications in this branch** (`git diff a7393fb..HEAD --name-only` = only docs/M3/ files). Future M3 feature branches may modify M2-inherited source files under the corrected standing rule (section 13) — see the preservation rule there and in M3_A_EXECUTION_PLAN.md.
 **Tests run (see section 11 for run-by-run logs):**
 - Run A (baseline, pre-install): `735 passed, 1 warning in 16.21s`
 - Run B (post-install): `734 passed, 1 skipped, 1 warning in 13.02s`

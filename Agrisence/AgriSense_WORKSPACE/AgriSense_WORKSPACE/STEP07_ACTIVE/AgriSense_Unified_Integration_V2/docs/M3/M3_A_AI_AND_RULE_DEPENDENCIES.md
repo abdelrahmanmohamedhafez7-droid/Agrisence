@@ -26,6 +26,7 @@ findings below are for the disease/climate/rules models as they are wired.
 - Output envelope: Tair ∈ [-50, 60] °C, Rhair ∈ [0, 100] %RH.
 - **Temperature forecast policy:** `persistence_fallback` (configured in `config/model_config.json`; status `experimental_test_underperformance`, "Historical chronological Test evaluation did not beat the persistence baseline; CatBoost output is retained for diagnostics only until retraining on a representative dataset").
   - Effect: `predicted_tair = current_tair`; the CatBoost/GRU path is retained for diagnostics only.
+  - **Independent-review correction (2026-11-22):** the CatBoost temperature output is **diagnostics-only under `persistence_fallback`** — it is **not** a validated future temperature forecast, and it must not be described as one. A real loading + inference attempt of the GRU/Keras humidity path is planned for a suitable isolated environment (documented dependencies); if dependencies remain unavailable the blocker is reported explicitly and a reproducible acceptance path is defined. **Mocks prove contracts, not loadability**; no silent retraining or replacement of scientific artifacts is permitted.
 
 **Loadability / routing**
 - Lazy, config-driven `CropModelRouter` (`config/crop_models.json`): `tomato` → `PredictionPipeline` (catboost_gru), `cucumber` → `CucumberPredictionPipeline` (lightgbm_xgboost_extra_trees).
@@ -60,7 +61,7 @@ findings below are for the disease/climate/rules models as they are wired.
 | Gap | Severity | Evidence |
 |---|---|---|
 | Tomato CatBoost temperature forecast is diagnostic-only (persistence fallback) | **High** | `config/model_config.json` (`deployment_policy`), `models/prediction_pipeline.py` (`select_temperature_forecast`) |
-| Tomato GRU Rhair cannot load in this environment (no Keras/TensorFlow) | **High** | `models/model_adapters.py` (`_load_keras` → `RuntimeError: Keras 3 is required`) |
+| Tomato GRU Rhair cannot load in this environment (no Keras/TensorFlow) | **High** | `models/model_adapters.py` (`_load_keras` → `RuntimeError: Keras 3 is required`) — corrected plan: real isolated-environment load attempt in M3-B; explicit blocker report if dependencies unavailable; mocks are NOT a loadability proof |
 | No crop-specific output-contract parity check between tomato and cucumber beyond ad-hoc envelope validation | Medium | Both pipelines validate envelope but tomato has `temperature_forecast_method` extra key |
 | Climate model is NOT gated by Rule 3; climate model does NOT require Rule 1 soil readings | Low (by design) | `config/workflow_graph.json` (climate_model → rule3 edge only) |
 | Climate model uses `Rain` feature but does not emit rainfall-dependent advisory | Low | frozen feature contract |
@@ -130,8 +131,8 @@ findings below are for the disease/climate/rules models as they are wired.
 - **Limitations:**
   - Thresholds are provisional/unverified for most crops — `schema_status: research_supported_draft`.
   - Weather screening is single-reading qualitative; not a multi-day score.
-  - NPK is never scored (no validated crop-specific nutrient thresholds).
-  - Soil type / texture is recorded as context, never compared against a texture-specific criterion.
+  - NPK is never scored today (no validated crop-specific nutrient thresholds). **Independent-review correction (owner-approved 2026-11-22):** NPK remains optional; missing NPK never blocks ordinary crop evaluation; unverified/EC-derived/incompatible NPK never affects a decision; valid independent NPK MAY participate in a scientifically defensible nutrition assessment when method/units/crop-stage applicability and evidence-backed criteria are available; nutrition assessment is distinguished from pre-planting crop suitability; bounded effect only where scientifically justified; no invented weights/thresholds/adequacy/fertilizer doses; where criteria are unavailable, the research gap is documented.
+  - Soil type / texture is recorded as context, never compared against a texture-specific criterion today. **Independent-review correction (owner-approved 2026-11-22):** soil type is optional; if absent, workflows continue normally; if present and valid, defensible texture-specific interpretations are used where supported (moisture interpretation, water-holding behavior, crop/root-zone requirements); no arbitrary penalties/bonuses; soil type/texture is distinguished from growing medium; counterfactual tests must prove when the optional field genuinely changes an eligible assessment; where criteria are unavailable, advisory-only behavior + research limitation is reported honestly.
   - Greenhouse observations: advisory partial score; unknown stage/period selectors → `insufficient_data`.
 
 ### 3.3 Rule 3 — Greenhouse environment assessment (`rules/rule3_dynamic.py`)
@@ -148,6 +149,7 @@ findings below are for the disease/climate/rules models as they are wired.
   - **`control_enabled` is never configured `true`** in `profiles_dynamic_draft.json` — every command is blocked by `automatic_control_disabled`.
   - **No hysteresis/anti-chatter lock-out beyond min-state-change interval** (`min_state_change_s=300` default). No expiration/acknowledgment/interlock/failsafe beyond device health + unknown-state rejection.
   - **No vent interlocks**: no independent physical-interlock verification, no manual-override precedence, no watchdog. The rule documents that hardware safety is external.
+  - **Independent-review correction (M3-E, owner-approved 2026-11-22):** a testable software-only vent controller is required as an M3-E deliverable — desired/reported state machine, temp/humidity logic, outdoor safety gating, hysteresis, dwell/transition intervals, anti-chatter, manual override precedence, command expiry/ack/result, fault handling + hazard-dependent safe-state (NOT always-close on fault), hardware disabled.
   - **`rh_vent_max_outside_warmer_c=5`** + `min_humidity_ratio_delta_gkg=0.5` + `min_cooling_delta_c=1.0` — all tunable but not calibrated.
   - **PPFD**: Lux→PPFD conversion uses `daylight_sunlight` spectrum (0.0185 factor, estimated, uncalibrated); PPFD-only if explicit metadata supplied. DLI computed trapezoidally from PPFD series.
 
@@ -163,6 +165,7 @@ findings below are for the disease/climate/rules models as they are wired.
 - **Tests:** Rule 4 tests in suite; simulation double-opt-in contract; confirmed-dose ledger.
 - **Limitations / gaps:**
   - **Open-field irrigation is FAO-style advisory-only** — no dose cycle, no tank interlocks, no independent irrigation evaluation path in open field monitoring. `open_field_advice` is present but **not wired into the unified workflow** (verified by journey capture: open-field monitor skips `rule4_irrigation`).
+  - **Independent-review correction (M3-D, owner-approved 2026-11-22):** M3-D must deliver a **common Rule4-based irrigation decision architecture** usable in BOTH environments — not a standalone FAO-style estimate — with water-source abstraction (tank/network/alternative), interlocks only when applicable, last irrigation + authoritative persisted state, dose/duration/daily-cycle limits + wait times, flow feedback + delivery confirmation when available, weather/rain effects only with evidence + validated rules, pump simulation with actual software state transitions, command ack + confirmation concepts, an explicit recommendation/simulated-command/receipt/execution/verified-delivery distinction, and no physical actuation. The confirmed-dose ledger records an accepted dose — it is NOT proof that a future pump was physically controlled.
   - Verified thresholds are `RESEARCH_CRITERION_MISSING` — production path always blocked unless a verified threshold profile is configured; simulation path uses provisional thresholds explicitly labelled unverified.
   - No closed-loop flow/delivery verification beyond `actual_flow_ml` + tolerance (15% default).
   - No pump runtime measurement / tank-level feedback beyond static check; no pump-on limits / vent limits in the rule logic (the rule never sets pump_on).
