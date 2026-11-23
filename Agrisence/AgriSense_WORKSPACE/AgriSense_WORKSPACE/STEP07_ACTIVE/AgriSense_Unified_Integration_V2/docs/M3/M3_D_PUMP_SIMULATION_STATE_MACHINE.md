@@ -76,7 +76,7 @@ advance or query**:
 |---|---|
 | command_created | 300s |
 | command_acknowledged | 300s |
-| simulated_running | 600s |
+| simulated_running | **op-specific `authorized_runtime_s` deadline (started_at + authorized runtime) — never a fixed 600s value** |
 | awaiting_confirmation | 900s |
 
 On detection, an append-only `fail`/`timeout` event is recorded (deterministic id

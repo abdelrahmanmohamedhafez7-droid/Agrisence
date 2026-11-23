@@ -40,11 +40,16 @@ One row per lifecycle event. Carries: `event_id` (PK), `operation_id`, `resource
 
 | Quantity | Source |
 |---|---|
-| Reserved/intended | Sum of `reservation_ml` for non-terminal ops (today's calendar day + unconfirmed) |
-| Delivered (simulated) | Sum of `delivered_ml` for confirmed ops (today's day only) |
-| Uncertain | Sum of `uncertain_ml` for failed/cancelled/timeout ops (never disappears) |
-| Cycle budget | All sim quantities (confirmed delivered + reservations + uncertain) |
-| Daily budget | Today's sim quantities + persisted daily from `irrigation_states` |
+| Reserved/intended (today) | Sum of `reservation_ml` for non-terminal ops (today's calendar day + unconfirmed) |
+| Delivered (today) | Sum of `delivered_ml` for confirmed ops confirmed today only |
+| Uncertain (today / lifetime) | Sum of `uncertain_ml` for failed/cancelled/timeout ops (never disappears); lifetime = today + earlier days |
+| Current-cycle quantities | Reserved + delivered + uncertain scoped to the ACTIVE persisted cycle record (never conflated with lifetime) |
+| Lifetime quantities | Sum across ALL cycles (reserved + delivered + uncertain across every op) |
+| Daily budget | Today's sim quantities (+ reservations/unconfirmed), never lifetime-as-cycle |
+
+Note: cycle quantities are NEVER conflated with lifetime quantities — budget
+checks run against the persisted ACTIVE cycle; lifetime is a reporting
+view only.
 
 Conservative discipline:
 - A failed/cancelled/timed-out operation never disappears from accounting;
@@ -54,10 +59,10 @@ Conservative discipline:
 
 ## 4. Scope isolation and identity
 
-- `resource_key` = `(farm, plot, crop, medium, method, environment)` (lowercased).
-- Descriptive metadata (stage, comments, request identity) is NOT in the identity.
+- `resource_key` = `(farm, plot)` (lowercased, canonical JSON, never delimiter-joined).
+- Crop/medium/method/environment are descriptive metadata, NOT part of the identity —
+  switching medium or environment is not a reset boundary or a new resource.
 - Different farm/plot → different resource keys → independent budgets and operations.
-- Switching `environment` between open_field/greenhouse yields different keys.
 - Same resource + one active operation allowed; second is rejected (409) until
   the first reaches a terminal state.
 
@@ -70,9 +75,11 @@ Conservative discipline:
 
 ## 6. Idempotency / replay
 
-- `event_id` is the global key. Same id + same scope + same payload → duplicate (200).
-- Same id + same scope + different payload → conflict (409, nothing mutated).
+- `event_id` is the global key. Same id + same canonical intent → duplicate (200).
+- Same id + different canonical intent (different payload, values, types, configs or resource) → conflict (409, nothing mutated).
 - Same id + different scope → conflict (409).
+- Canonical intent EXCLUDES transient reading timestamps and quality qualifiers —
+  a timestamp advance is evidence, not intent.
 - The operation's scope (farm/plot) is pinned at create time; later transitions
   with different farm/plot are rejected.
 
