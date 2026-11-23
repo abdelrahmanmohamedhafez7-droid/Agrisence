@@ -81,8 +81,10 @@ persistent SG90 simulation without enabling any physical actuation:
 
 - **Stable vent resource:** one logical vent per farm/plot scope. Canonical identity is
   the JSON-encoded `(farm, plot)` scope (collision-safe, never delimiter-joined), prefixed
-  `vent_v1:`. Crop/stage/environment/device labels are descriptive metadata, never part of
-  identity — this mirrors M3-D irrigation resource identity.
+  `vent_v1:`. Crop/stage/environment/device labels are never part of identity, but their
+  eligibility and applicability are validated for automatic vent decisions — an unknown,
+  unsupported or disabled crop/stage/environment never authorizes a movement. This mirrors
+  M3-D irrigation resource identity (identity is farm/plot; decision context is separate).
 - **Server-defined vent identity:** `"vent"` (single intended SG90 window actuator per the
   owner inventory HW-623). No physical register/channel/position feedback is implied.
 - **Policy version:** `1.0.0` — provisional, software-only; never production-approved,

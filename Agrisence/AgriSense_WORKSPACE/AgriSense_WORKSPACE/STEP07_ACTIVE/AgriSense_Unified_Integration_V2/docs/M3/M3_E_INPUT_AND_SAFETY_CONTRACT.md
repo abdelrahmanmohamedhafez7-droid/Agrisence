@@ -37,7 +37,7 @@ result_pending | confirmed | expired | failed | cancelled`.
 | `simulation_confirmed` | required, literal boolean `true` (double opt-in; literal `True` only; never strings/ints) |
 | `control_enabled` | must be literal boolean `false` (M3-E never enables production control; never caller-supplied) |
 | `requested_at` | ISO-8601 timestamp with timezone offset (naive timestamps rejected) |
-| crop/stage/environment | descriptive metadata only; never part of identity, never used for authorization |
+| crop/stage/environment | never part of identity; their eligibility and applicability must be validated for automatic vent decisions (unsupported profile/stage/environment blocks the decision) |
 
 ### 3.2 Outputs / projection
 
@@ -53,22 +53,43 @@ result_pending | confirmed | expired | failed | cancelled`.
 | `simulation` | literal `true` (always) |
 | `simulation_confirmed` | literal `true` (always) |
 
-## 4. Policy validation (version 1.0.0)
+## 4. Policy validation (version 1.0.0) — COMPLETE, effective, server-governed
 
 - `version` must equal `"1.0.0"`.
 - `control_enabled` must be literal `false`. `simulation`/`simulation_confirmed` must be
   literal `true`.
-- Any of `acknowledgment_deadline_s`, `movement_deadline_s`, `result_deadline_s` when
-  present must be a finite, positive number (strict).
-- Any of `min_open_dwell_s`, `min_closed_dwell_s`, `min_transition_interval_s`,
-  `anti_chatter_interval_s` when present must be a finite, non-negative number.
-- Any of `hysteresis_band_c`, `open_temperature_c`, `close_temperature_c` when present
-  must be a finite number (zero allowed).
-- `states_supported` may only be `["open", "closed"]`.
+- `states_supported` must be exactly `["open", "closed"]`.
+- `status_allowed` must be literal `true` when present (never numeric `1`).
+- **Completeness is required.** All of the following are REQUIRED before any active
+  decision can be produced (missing fields are never read as zero):
+  - `acknowledgment_deadline_s`, `movement_deadline_s`, `result_deadline_s` — finite, positive.
+  - `min_open_dwell_s`, `min_closed_dwell_s`, `min_transition_interval_s`,
+    `anti_chatter_interval_s` — finite, non-negative.
+  - `open_temperature_c`, `close_temperature_c` — absolute celsius (any finite value,
+    negative allowed).
+  - `hysteresis_band_c` — finite, non-negative.
+- **Threshold ordering** must be coherent: `open_temperature_c` strictly greater than
+  `close_temperature_c`; `hysteresis_band_c` must not exceed the gap between them.
+- Numeric overflow/underflow (OverflowError, inf, nan, non-numeric) are rejected.
 - Nested dict/list values are never accepted for scalar fields.
-- Any extra unlisted field is ignored for output (the returned policy is keyed only by
+- Extra unlisted fields are ignored for output (the returned policy is keyed only by
   the documented allowlist).
 - Every policy returned by `validate_policy` is marked `provisional: true`.
+- `open_temperature_c`/`close_temperature_c` come from the crop/stage/daypart profile
+  through the controller (never arbitrary global defaults); only timing/hysteresis are
+  provisional server-governed defaults (see below).
+
+**Explicit server defaults (provisional, synthetic — never production):**
+- Deadlines (`acknowledgment_deadline_s=30.0`, `movement_deadline_s=120.0`,
+  `result_deadline_s=300.0`).
+- Dwell/interval (`min_open_dwell_s=300.0`, `min_closed_dwell_s=300.0`,
+  `min_transition_interval_s=120.0`, `anti_chatter_interval_s=30.0`).
+- Hysteresis width (`hysteresis_band_c=2.0`), capped at the profile open/close gap.
+- `status_allowed=true`.
+
+**Absolute temperatures (open/close thresholds) are deliberately NOT defaulted** —
+they must come from the actual crop/stage/daypart profile (`build_effective_policy`).
+An invalid operational policy must never produce a positive movement authorization.
 
 Units are explicit: `seconds` for deadlines/dwells/intervals, `celsius` for
 temperatures/bands. The simulation never infers units from values.

@@ -143,40 +143,43 @@ class TestTimestamps:
 
 
 class TestPolicy:
-    def test_valid_policy_accepted(self):
+    def _full_policy(self, **overrides):
         policy = {
             "version": VENT_SIMULATION_POLICY_VERSION,
             "acknowledgment_deadline_s": 30,
             "movement_deadline_s": 60,
             "result_deadline_s": 120,
             "min_open_dwell_s": 300,
-            "min_closed_dwell_s": 60,
+            "min_closed_dwell_s": 300,
             "min_transition_interval_s": 120,
-            "anti_chatter_interval_s": 60,
-            "hysteresis_band_c": 1.0,
+            "anti_chatter_interval_s": 30,
+            "hysteresis_band_c": 2.0,
             "open_temperature_c": 28.0,
             "close_temperature_c": 22.0,
+            "states_supported": ["open", "closed"],
             "control_enabled": False,
             "simulation": True,
             "simulation_confirmed": True,
         }
-        out = validate_policy(policy)
+        policy.update(overrides)
+        return policy
+
+    def test_valid_policy_accepted(self):
+        out = validate_policy(self._full_policy())
         assert out["version"] == VENT_SIMULATION_POLICY_VERSION
         assert out["control_enabled"] is False
         assert out["simulation"] is True
         assert out["simulation_confirmed"] is True
         assert out["provisional"] is True
+        assert out["states_supported"] == ["open", "closed"]
 
     def test_policy_wrong_version_rejected(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": "2.0.0", "control_enabled": False,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(version="2.0.0"))
 
     def test_policy_control_enabled_must_be_false(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                             "control_enabled": True,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(control_enabled=True))
 
     def test_policy_missing_simulation_flags_rejected(self):
         with pytest.raises(VentContractError):
@@ -185,47 +188,96 @@ class TestPolicy:
 
     def test_policy_non_finite_rejected(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                             "acknowledgment_deadline_s": float("inf"),
-                             "control_enabled": False,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(acknowledgment_deadline_s=float("inf")))
 
     def test_policy_bools_rejected(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                             "min_open_dwell_s": True,
-                             "control_enabled": False,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(min_open_dwell_s=True))
 
     def test_policy_negative_duration_rejected(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                             "result_deadline_s": -1,
-                             "control_enabled": False,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(result_deadline_s=-1))
 
     def test_policy_states_supported_must_be_open_closed(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                             "states_supported": ["open", "closed", "unknown"],
-                             "control_enabled": False,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(states_supported=["open", "closed", "unknown"]))
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(states_supported=["closed", "open"]))
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(states_supported="open"))
 
     def test_policy_nested_values_rejected(self):
         with pytest.raises(VentContractError):
-            validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                             "min_transition_interval_s": {"value": 60},
-                             "control_enabled": False,
-                             "simulation": True, "simulation_confirmed": True})
+            validate_policy(self._full_policy(min_transition_interval_s={"value": 60}))
 
-    def test_policy_scale_unknown_fields_rejected(self):
-        # Fields are extracted by allowlist; unknown numeric fields are not
-        # forwarded into the returned policy
-        out = validate_policy({"version": VENT_SIMULATION_POLICY_VERSION,
-                               "something_else": 1,
-                               "control_enabled": False,
-                               "simulation": True, "simulation_confirmed": True})
+    def test_policy_extra_fields_not_forwarded(self):
+        out = validate_policy(self._full_policy(something_else=1))
         assert "something_else" not in out
+
+    def test_missing_required_fields_rejected(self):
+        policy = self._full_policy()
+        for key in ("acknowledgment_deadline_s", "min_open_dwell_s", "hysteresis_band_c",
+                    "open_temperature_c", "close_temperature_c"):
+            p = dict(policy)
+            del p[key]
+            with pytest.raises(VentContractError):
+                validate_policy(p)
+
+    def test_incompatible_threshold_ordering_rejected(self):
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(open_temperature_c=20.0, close_temperature_c=25.0))
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(open_temperature_c=22.0, close_temperature_c=22.0))
+
+    def test_hysteresis_band_cannot_exceed_gap(self):
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(hysteresis_band_c=10.0))
+
+    def test_absolute_temperature_may_be_negative(self):
+        out = validate_policy(self._full_policy(close_temperature_c=-5.0))
+        assert out["close_temperature_c"] == -5.0
+
+    def test_states_supported_accepted(self):
+        out = validate_policy(self._full_policy(states_supported=["open", "closed"]))
+        assert out["states_supported"] == ["open", "closed"]
+
+    def test_status_allowed_must_be_literal_true(self):
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(status_allowed=1))
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(status_allowed="true"))
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(status_allowed=False))
+
+    def test_policy_huge_integer_rejected(self):
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(acknowledgment_deadline_s=10**400))
+
+    def test_policy_absolute_temperature_overflow_rejected(self):
+        with pytest.raises(VentContractError):
+            validate_policy(self._full_policy(open_temperature_c=10**400))
+
+
+class TestMalformedResourceIdentity:
+    def test_garbage_key_rejected(self):
+        with pytest.raises(VentContractError):
+            scope_of("vent_v1: not json at all")
+
+    def test_wrong_prefix_rejected(self):
+        with pytest.raises(VentContractError):
+            scope_of("irrigation_v1:[\"al_zahra\",\"a-7\"]")
+
+    def test_wrong_arity_rejected(self):
+        with pytest.raises(VentContractError):
+            scope_of("vent_v1:[\"al_zahra\"]")
+
+    def test_noncanonical_scope_rejected(self):
+        with pytest.raises(VentContractError):
+            scope_of("vent_v1:[\"Al_Zahra\",\"a-7\"]")
+
+    def test_valid_legacy_unscoped_key_accepted(self):
+        assert scope_of("vent_v1:[null,null]") == {"farm": None, "plot": None}
+        assert scope_of(vent_resource_key(None, None)) == {"farm": None, "plot": None}
 
 
 class TestScopeValidation:
