@@ -158,6 +158,20 @@ def _provenance_ok(reading, name):
     return True, "ok"
 
 
+def _validate_quality_when_required(reading, name):
+    """Explicit quality validation for simulation-movement evidence.
+
+    The shared check_reading() accepts quality=None, so the controller adds its
+    own explicit eligibility check — never silently accepting a missing quality.
+    """
+    if not isinstance(reading, Reading):
+        return False, f"{name}: missing"
+    quality = getattr(reading, "quality", None)
+    if quality not in ("ok", "good"):
+        return False, f"{name}: quality {quality!r} is not explicitly acceptable"
+    return True, "ok"
+
+
 def _validate_indoor_reading(reading, now, name):
     """Validate indoor evidence: actual frozen Rule 3 bounds + simulation-boundary
     quality/provenance. Never weakens the inherited shared contract."""
@@ -169,6 +183,9 @@ def _validate_indoor_reading(reading, now, name):
     )
     if not ok:
         return False, why
+    quality_ok, quality_why = _validate_quality_when_required(reading, name)
+    if not quality_ok:
+        return False, quality_why
     prov_ok, prov_why = _provenance_ok(reading, name)
     if not prov_ok:
         return False, prov_why
@@ -184,6 +201,9 @@ def _validate_outdoor_reading(reading, now, name):
     )
     if not ok:
         return False, why
+    quality_ok, quality_why = _validate_quality_when_required(reading, name)
+    if not quality_ok:
+        return False, quality_why
     prov_ok, prov_why = _provenance_ok(reading, name)
     if not prov_ok:
         return False, prov_why
@@ -376,7 +396,7 @@ def _validate_reported_projection(projection, now):
     except VentContractError as exc:
         return None, {"reason": str(exc), "blocked": True}
     last_at = projection.get("last_transition_at")
-    initialization_confirmed = projection.get("initialization_confirmed") is True
+    initialization_confirmed = False
     if last_at is not None:
         try:
             parsed = validate_timestamp(last_at, "last_transition_at")
@@ -397,6 +417,16 @@ def _validate_reported_projection(projection, now):
             "state_age_s": None,
         }, {"reason": "transition history is missing (last_transition_at not provided and initialization_confirmed not set)",
              "blocked": False, "missing_history": True}
+    reasons_in = projection.get("active_ventilation_reasons")
+    if reasons_in is None:
+        reasons_normalized = None
+    elif isinstance(reasons_in, list) and all(isinstance(r, str) for r in reasons_in):
+        unsupported = [r for r in reasons_in if r not in ("temperature_cooling", "humidity_dehumidification")]
+        if unsupported:
+            return None, {"reason": f"active_ventilation_reasons contains unsupported reasons: {unsupported!r}", "blocked": True}
+        reasons_normalized = sorted(set(reasons_in))
+    else:
+        return None, {"reason": "active_ventilation_reasons must be a list of strings", "blocked": True}
     active = projection.get("active_command")
     active_identity = None
     if active is not None:
@@ -421,6 +451,7 @@ def _validate_reported_projection(projection, now):
         "last_transition_at": last_at,
         "initialization_confirmed": initialization_confirmed,
         "active_command": active_identity,
+        "active_ventilation_reasons": reasons_normalized,
         "state_age_s": None,
     }, ({"reason": blocked_reason, "blocked": bool(blocked_reason)} if blocked_reason else {"reason": None, "blocked": False})
 
@@ -1086,8 +1117,13 @@ def evaluate_vent_decision(
     else:
         # --- Demand-based state evaluation (holds may proceed) ---
         if vent_currently_open:
-            # Continuation while any valid demand remains
-            if temperature_demand_active or humidity_demand_active:
+            # Continuation while a valid applicable demand remains (both a
+            # genuine demand AND a compatible opportunity/safety context).
+            continued_demand = (
+                (temperature_demand_active and temperature_opportunity)
+                or (humidity_demand_active and humidity_opportunity)
+            )
+            if continued_demand:
                 status = "hold"
                 reasons_out.append("ventilation demand persists — hold current open position")
             elif heat_loss_active and indoor_temp_value is not None and indoor_temp_value <= close_t:
@@ -1097,9 +1133,16 @@ def evaluate_vent_decision(
                     f"temperature_low_heat_loss: indoor {indoor_temp_value:.1f}°C <= {close_t:.1f}°C — close for heat-loss protection"
                 )
             else:
-                # Demand cleared — release only once boundaries are crossed
-                temp_released = indoor_temp_value is not None and indoor_temp_value <= open_t - band
-                humidity_released = humidity_release_crossed
+                # Demand cleared — release only once the relevant boundaries
+                # (the ones established for the previously active demands)
+                # are crossed. No unrelated release boundary is imposed.
+                previous_reasons = (projection or {}).get("active_ventilation_reasons")
+                previous_reasons = [r for r in previous_reasons if isinstance(r, str)] if isinstance(previous_reasons, list) else None
+                cooling_prev = previous_reasons is None or "temperature_cooling" in previous_reasons
+                humidity_prev = previous_reasons is None or "humidity_dehumidification" in previous_reasons
+                temp_released = (not cooling_prev) or (indoor_temp_value is not None and indoor_temp_value <= open_t - band)
+                humidity_released = (not humidity_prev) or humidity_release_crossed
+
                 if temp_released and humidity_released:
                     status = "recommend_close"
                     hysteresis["boundary"] = "release-boundary-crossed"

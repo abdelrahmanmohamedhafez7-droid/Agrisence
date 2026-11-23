@@ -588,10 +588,19 @@ def test_missing_transition_history_blocks_movement():
     assert decision["safety_gating"]["transition_history_available"] is False
 
 
-def test_initialization_confirmed_allows_first_observation_movement():
-    decision = _decide(reported_state=_projection("closed", last_transition_at=None, initialization_confirmed=True))
-    assert decision["status"] == "hold"  # no demand → hold, but not blocked by history
-    assert decision["dwell_transition"]["missing_transition_history"] is False
+def test_missing_history_blocks_movement_but_allows_hold():
+    # CP-03A: known reported state without transition history — steady-state
+    # hold is allowed, movement is NOT authorized by a bare missing/boolean flag.
+    decision = _decide(reported_state=_projection("closed", last_transition_at=None))
+    assert decision["status"] == "hold"
+    assert decision["dwell_transition"]["missing_transition_history"] is True
+    decision_hot = _decide(
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        air_rh=_mk_read(50.0, "%RH"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        reported_state=_projection("closed", last_transition_at=None),
+    )
+    assert decision_hot["status"] == "blocked"
 
 
 def test_repeated_read_only_evaluations_do_not_mutate():
@@ -789,4 +798,52 @@ def test_forecast_and_outside_inputs_nonfinite_fail_safe():
         outside_t=_mk_read(TARGET_T_HI - 2.5, "°C", age_s=7200),
     )
     assert decision["forecast"]["available"] is False
+    assert decision["status"] == "blocked"
+
+
+def test_heat_loss_conflicts_with_humidity_demand_closes():
+    # CP-03A targeted correction: open vent + below-low-target temp + high humidity
+    # (opportunity blocked by the temp interlock) must close, not hold open.
+    decision = _decide(
+        air_t=_mk_read(TARGET_T_LO - 3.0, "°C"),
+        air_rh=_mk_read(85.0, "%RH"),  # humidity demand exists but physically blocked
+        outside_t=_mk_read(TARGET_T_LO - 1.0, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
+        reported_state=_history("open", age_s=900),
+    )
+    assert decision["status"] == "recommend_close"
+    assert decision["proposed_movement"]["reason"].startswith("temperature_low_heat_loss")
+    assert "humidity_dehumidification" not in decision["active_ventilation_reasons"]
+
+
+def test_cooling_only_release_ignores_unrelated_humidity_boundary():
+    # CP-03A: vent open previously on cooling-only demand; current humidity demand
+    # is ineligible (opportunity fails) and was never active previously → release
+    # must permit close purely on temperature boundary.
+    decision_no_ctx = _decide(
+        air_t=_mk_read(26.0, "°C"),  # <= open_t - band (27): released
+        air_rh=_mk_read(85.0, "%RH"),  # high now, but physically ineligible
+        outside_t=_mk_read(34.0, "°C"),  # overheat/unrelated: outside far hotter than indoor
+        outside_rh=_mk_read(70.0, "%RH"),
+        reported_state=_history("open", age_s=900),
+    )
+    # Without stored context, release requires BOTH boundaries (conservative) → hold
+    assert decision_no_ctx["status"] == "hold"
+
+    report_state = _history("open", age_s=900)
+    report_state["active_ventilation_reasons"] = ["temperature_cooling"]
+    decision_prev = _decide(
+        air_t=_mk_read(26.0, "°C"),
+        air_rh=_mk_read(85.0, "%RH"),
+        outside_t=_mk_read(34.0, "°C"),
+        outside_rh=_mk_read(70.0, "%RH"),
+        reported_state=report_state,
+    )
+    assert decision_prev["status"] == "recommend_close"
+    assert decision_prev["proposed_movement"]["to"] == "closed"
+
+
+def test_quality_must_be_explicitly_acceptable():
+    # Inherited check_reading accepts quality=None; simulation eligibility may not.
+    decision = _decide(air_t=_mk_read(30.0, "°C", quality=None))
     assert decision["status"] == "blocked"
