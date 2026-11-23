@@ -53,6 +53,11 @@ from services.rule4_simulation import (
     simulation_irrigation_decision,
     Rule4SimulationError,
 )
+from services.pump_simulation import (PumpSimulation, PumpSimulationError, resource_key,
+                                       DEFAULT_LOW_TANK_PCT, DEFAULT_TANK_MAX_AGE_S,
+                                       DEFAULT_WAIT_S, DEFAULT_MIN_RESPONSE_PCT,
+                                       DEFAULT_FLOW_TOLERANCE_PCT,
+                                       resolve_effective_policy)
 
 router = APIRouter(prefix="/api/v1/workflow", tags=["Unified Workflow"])
 
@@ -170,15 +175,49 @@ class WorkflowRequest(BaseModel):
             raise ValueError("weather_source must be 'fixture' or 'http'")
         if self.irrigation is not None:
             if self.scenario != "monitor_existing_crop":
-                raise ValueError("Independent irrigation evaluation is available during greenhouse monitoring only")
-            if self.environment != "greenhouse":
-                raise ValueError("Independent irrigation evaluation is available for greenhouse monitoring only")
+                raise ValueError("Independent irrigation evaluation is available during monitoring only")
             if not isinstance(self.irrigation, dict):
                 raise ValueError("irrigation must be an object")
             for key in ("farm", "plot"):
                 if self.irrigation.get(key) is not None:
                     if not isinstance(self.irrigation.get(key), str) or not self.irrigation.get(key).strip():
                         raise ValueError(f"irrigation.{key} must be a non-empty string when provided")
+            # M3-D: water-source contract — a structured water_source is the
+            # versioned M3-D contract; a legacy water_level reading remains
+            # accepted for backward compatibility (greenhouse tank compatibility).
+            # Exactly one of the two is required.
+            ws = self.irrigation.get("water_source")
+            wl = self.irrigation.get("water_level")
+            if ws is not None and wl is not None:
+                raise ValueError(
+                    "irrigation: supply exactly one of water_source or water_level; both together are not allowed"
+                )
+            if ws is not None:
+                if not isinstance(ws, dict):
+                    raise ValueError("irrigation.water_source must be an object")
+                ws_type = ws.get("type")
+                if ws_type not in ("tank", "network", "alternative"):
+                    raise ValueError(
+                        "irrigation.water_source.type must be one of tank|network|alternative"
+                    )
+                if ws_type == "tank":
+                    tank = ws.get("tank")
+                    if not isinstance(tank, dict):
+                        raise ValueError("irrigation.water_source.tank must be an object")
+                    if "float_switch" in tank and "level_pct" in tank:
+                        raise ValueError("irrigation.water_source.tank must supply exactly one of float_switch or level_pct")
+                    if "float_switch" not in tank and "level_pct" not in tank:
+                        raise ValueError("irrigation.water_source.tank must supply float_switch or level_pct")
+                if ws_type == "network":
+                    if not isinstance(ws.get("network"), dict):
+                        raise ValueError("irrigation.water_source.network must be an object")
+                if ws_type == "alternative":
+                    if not isinstance(ws.get("alternative"), dict):
+                        raise ValueError("irrigation.water_source.alternative must be an object")
+            if ws is None and wl is not None:
+                # legacy tank reading path (greenhouse compatibility)
+                if not isinstance(wl, dict):
+                    raise ValueError("irrigation.water_level must be an object")
             # Simulation opt-in is strict: only literal booleans are accepted.
             # Strings ("yes", "true", "false"), integers, null and similar
             # ambiguous values are always rejected, even when simulation is
@@ -302,11 +341,29 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     moisture_method = block.get("moisture_method")
     moisture_in = block.get("moisture")
     water_level_in = block.get("water_level")
+    water_source_in = block.get("water_source")
     dose = block.get("dose")
     farm = block.get("farm") or None
     plot = block.get("plot") or None
     tank_unit = block.get("tank_unit", "%")
-    low_tank_pct = block.get("low_tank_pct", 5.0)
+    # Hard safety constraints are server-governed, never caller-overridable:
+    # low_tank_pct, tank_max_age_s, wait_s and min_response_pct for the decision
+    # come from the server-persisted policy (or the documented first-operation
+    # defaults), never from the caller's block. A caller-supplied different
+    # value is reported as an ignored claim and ignored.
+    caller_low_tank_pct = block.get("low_tank_pct")
+    caller_tank_max_age_s = block.get("tank_max_age_s")
+    caller_wait_s = dose.get("wait_s") if isinstance(dose, dict) else None
+    caller_min_response_pct = dose.get("min_response_pct") if isinstance(dose, dict) else None
+    caller_max_daily_ml = dose.get("max_daily_ml") if isinstance(dose, dict) else None
+    caller_max_cycle_ml = dose.get("max_cycle_ml") if isinstance(dose, dict) else None
+    caller_max_run_s = dose.get("max_run_s") if isinstance(dose, dict) else None
+    caller_flow_ml_per_min = dose.get("flow_ml_per_min") if isinstance(dose, dict) else None
+    low_tank_pct = DEFAULT_LOW_TANK_PCT
+    tank_max_age_s = DEFAULT_TANK_MAX_AGE_S
+    wait_s = DEFAULT_WAIT_S
+    min_response_pct = DEFAULT_MIN_RESPONSE_PCT
+    tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
     actual_flow_ml = block.get("actual_flow_ml")
     require_flow_feedback = block.get("require_flow_feedback", False)
 
@@ -318,14 +375,21 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         missing.append("dose")
     if not isinstance(moisture_in, dict) or not isinstance(moisture_in.get("value"), (int, float)):
         missing.append("moisture")
-    if not isinstance(water_level_in, dict) or not isinstance(water_level_in.get("value"), (int, float)):
+    # M3-D: a structured water_source (preferred, both environments) OR the
+    # legacy continuous-tank water_level reading for greenhouse compatibility.
+    if water_source_in is not None:
+        if not isinstance(water_source_in, dict):
+            missing.append("water_source")
+    elif not isinstance(water_level_in, dict) or not isinstance(water_level_in.get("value"), (int, float)):
         missing.append("water_level")
     if missing:
         return {
             "evaluated": False,
             "status": "insufficient_data",
             "missing": missing,
-            "reason": "Independent irrigation decision requires its own inputs; none fabricated here",
+            "reason": "Independent irrigation decision requires a medium, moisture, dose, and a water source "
+                       "(water_source for the common architecture, or a legacy water_level tank reading); "
+                       "none fabricated here",
             "pump_command_sent": False,
             "farm": farm,
             "plot": plot,
@@ -349,7 +413,20 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         )
 
     moisture_reading = _reading(moisture_in, "moisture")
-    water_level_reading = _reading(water_level_in, "water_level")
+    water_level_reading = None
+    if water_source_in is None:
+        water_level_reading = _reading(water_level_in, "water_level")
+
+    # --- Determine the software-only simulation opt-in first; the authoritative
+    # state source differs when simulation is requested. ---
+    simulation = bool(block.get("simulation"))
+    simulation_profiles = None
+    sim_error = None
+    if simulation:
+        try:
+            simulation_profiles = load_simulation_thresholds()
+        except Rule4SimulationError as exc:
+            sim_error = str(exc)
 
     # --- Load the authoritative scoped state from persistent storage ---
     import api.app as api_module
@@ -384,34 +461,176 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     now_local = now.astimezone(effective_tz)
     local_date = now_local.date()
     persisted = None
-    try:
-        persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
-                                              farm=farm, plot=plot, timezone=farm_tz)
-    except Exception as exc:
-        return {
-            "evaluated": False,
-            "status": "insufficient_data",
-            "missing": ["state"],
-            "reason": f"Persisted irrigation state unavailable: {exc}",
-            "pump_command_sent": False,
-            "farm": farm,
-            "plot": plot,
-        }
-    if persisted is not None:
-        persisted = _decode_state(persisted, "persisted_state")
-        effective_state = persisted
-        state_source = "persisted"
-    else:
-        # No persisted state: use an empty honest baseline. A client-supplied
-        # `state` is never allowed to bootstrap itself into "low usage" — it is
-        # reported as a claim, not used for the decision.
+    sim_projection = None
+    effective_policy = None
+    policy_source = None
+    if simulation:
+        # P0-9: the authoritative simulated-history projection is used for the
+        # simulation path — never the production irrigation ledger. Read-only:
+        # the evaluate-only workflow never mutates simulation lifecycle state.
+        try:
+            pump_sim = PumpSimulation(store)
+            sim_projection = pump_sim.project_simulation_state(farm, plot, now=now)
+        except Exception as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["state"],
+                "reason": f"Simulation ledger unavailable: {exc}",
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+                "simulated": True,
+            }
+        last_dose_ts = None
+        if sim_projection.get("last_dose_time"):
+            try:
+                from datetime import datetime as _dt
+                ts = sim_projection["last_dose_time"]
+                if isinstance(ts, str):
+                    ts = _dt.fromisoformat(ts.replace("Z", "+00:00"))
+                if ts.tzinfo is None:
+                    ts = ts.replace(tzinfo=timezone.utc)
+                last_dose_ts = ts
+            except (ValueError, TypeError):
+                return {
+                    "evaluated": False,
+                    "status": "insufficient_data",
+                    "missing": ["state"],
+                    "reason": "Simulation ledger last_dose_time is unreadable; refusing to decide",
+                    "pump_command_sent": False,
+                    "farm": farm,
+                    "plot": plot,
+                    "simulated": True,
+                }
         effective_state = {
-            "daily_used_ml": 0.0,
-            "cycle_used_ml": 0.0,
-            "irrigating": False,
-            "daily_date": local_date.isoformat(),
+            "daily_used_ml": float(sim_projection["daily_used_ml"]),
+            "cycle_used_ml": float(sim_projection["cycle_used_ml"]),
+            "irrigating": bool(sim_projection.get("irrigating")),
+            "daily_date": sim_projection.get("irrigation_day"),
+            "last_dose_time": last_dose_ts,
+            "last_dose_ml": sim_projection.get("last_dose_ml"),
+            "prev_moisture_vwc_pct": sim_projection.get("prev_moisture_vwc_pct"),
+            # Explicit persisted cycle-state semantics — never inferred from
+            # the pump running or from a historical dose.
+            "cycle_active": bool(sim_projection.get("cycle_active")),
+            "carried_unresolved_uncertainty_ml": float(sim_projection.get("carried_unresolved_uncertainty_ml") or 0.0),
         }
-        state_source = "empty_baseline"
+        state_source = "simulation_ledger"
+        # One shared, small policy-resolution mechanism — the same effective
+        # constraints the lifecycle create path binds into its authorization.
+        # Genuinely absent → documented first-operation defaults (validated
+        # dose). Malformed/unreadable persisted policy → fail closed (never a
+        # positive recommendation based on more permissive defaults).
+        try:
+            with store._lock, store._connect() as conn:
+                effective_policy, policy_source = resolve_effective_policy(
+                    conn,
+                    resource_key(
+                        (farm or "").strip().lower() or None,
+                        (plot or "").strip().lower() or None,
+                    ),
+                    dose=dose,
+                )
+        except Exception as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["policy"],
+                "reason": f"Effective simulation policy unavailable: {exc}",
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+                "simulated": True,
+                "state_source": state_source,
+            }
+        low_tank_pct = float(effective_policy["low_tank_pct"])
+        tank_max_age_s = float(effective_policy["tank_max_age_s"])
+        wait_s = float(effective_policy["wait_s"])
+        min_response_pct = float(effective_policy["min_response_pct"])
+        tolerance_pct = float(effective_policy.get("tolerance_pct", DEFAULT_FLOW_TOLERANCE_PCT))
+        # Claim conflicts: caller-supplied constraint values that differ from
+        # the effective server-governed policy — reported as ignored claims,
+        # never used for decision semantics.
+        if caller_low_tank_pct is not None and abs(float(caller_low_tank_pct) - float(low_tank_pct)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied low_tank_pct={caller_low_tank_pct} is server-governed ({low_tank_pct}); ignored"
+            )
+        if caller_tank_max_age_s is not None and abs(float(caller_tank_max_age_s) - float(tank_max_age_s)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied tank_max_age_s={caller_tank_max_age_s} is server-governed ({tank_max_age_s}); ignored"
+            )
+        if caller_wait_s is not None and abs(float(caller_wait_s) - float(wait_s)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied wait_s={caller_wait_s} is server-governed ({wait_s}); ignored"
+            )
+        if caller_min_response_pct is not None and abs(float(caller_min_response_pct) - float(min_response_pct)) > 1e-9:
+            claim_conflicts.append(
+                f"caller-supplied min_response_pct={caller_min_response_pct} is server-governed ({min_response_pct}); ignored"
+            )
+        if policy_source == "persisted":
+            if caller_max_daily_ml is not None and abs(float(caller_max_daily_ml) - float(effective_policy["max_daily_ml"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied max_daily_ml={caller_max_daily_ml} is server-governed ({effective_policy['max_daily_ml']}); ignored"
+                )
+            if caller_max_cycle_ml is not None and abs(float(caller_max_cycle_ml) - float(effective_policy["max_cycle_ml"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied max_cycle_ml={caller_max_cycle_ml} is server-governed ({effective_policy['max_cycle_ml']}); ignored"
+                )
+            if caller_max_run_s is not None and abs(float(caller_max_run_s) - float(effective_policy["max_run_s"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied max_run_s={caller_max_run_s} is server-governed ({effective_policy['max_run_s']}); ignored"
+                )
+            if caller_flow_ml_per_min is not None and abs(float(caller_flow_ml_per_min) - float(effective_policy["nominal_flow_ml_per_min"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied flow_ml_per_min={caller_flow_ml_per_min} is server-governed ({effective_policy['nominal_flow_ml_per_min']}); ignored"
+                )
+        # Bind the decision to the effective server-governed constraints:
+        # the caller's values are never authoritative for decision semantics.
+        # The ACTIVE cycle budget is immutable — never widened to a later
+        # policy value. Genuinely absent policy → documented first-operation
+        # establishment (validated dose); hard safety constraints stay server-
+        # document defaults.
+        dose = dict(dose)
+        dose["max_daily_ml"] = float(effective_policy["max_daily_ml"])
+        dose["max_run_s"] = float(effective_policy["max_run_s"])
+        dose["flow_ml_per_min"] = float(effective_policy["nominal_flow_ml_per_min"])
+        dose["wait_s"] = float(effective_policy["wait_s"])
+        dose["min_response_pct"] = float(effective_policy["min_response_pct"])
+        active_budget = sim_projection.get("current_cycle_budget_ml")
+        if active_budget is not None:
+            dose["max_cycle_ml"] = float(active_budget)
+        else:
+            dose["max_cycle_ml"] = float(effective_policy["max_cycle_ml"])
+    else:
+        try:
+            persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
+                                                  farm=farm, plot=plot, timezone=farm_tz)
+        except Exception as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["state"],
+                "reason": f"Persisted irrigation state unavailable: {exc}",
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+            }
+        if persisted is not None:
+            persisted = _decode_state(persisted, "persisted_state")
+            effective_state = persisted
+            state_source = "persisted"
+        else:
+            # No persisted state: use an empty honest baseline. A client-supplied
+            # `state` is never allowed to bootstrap itself into "low usage" — it is
+            # reported as a claim, not used for the decision.
+            effective_state = {
+                "daily_used_ml": 0.0,
+                "cycle_used_ml": 0.0,
+                "irrigating": False,
+                "daily_date": local_date.isoformat(),
+            }
+            state_source = "empty_baseline"
     if client_claim is not None:
         # Compare what the client claimed against what the server persists.
         for key in ("daily_used_ml", "cycle_used_ml"):
@@ -428,16 +647,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         if "last_dose_time" in client_claim and client_claim.get("last_dose_time") != effective_state.get("last_dose_time"):
             claim_conflicts.append("client-state last_dose_time differs from authoritative state; ignored")
 
-    # --- Optional explicit software-only simulation opt-in ---
-    simulation = bool(block.get("simulation"))
-    simulation_profiles = None
-    sim_error = None
-    if simulation:
-        try:
-            simulation_profiles = load_simulation_thresholds()
-        except Rule4SimulationError as exc:
-            sim_error = str(exc)
-
+    # --- Optional explicit software-only simulation opt-in (loaded above) ---
     if sim_error is not None:
         return {
             "evaluated": False,
@@ -452,6 +662,32 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "client_state_claim": {"provided": True, "ignored_conflicts": claim_conflicts},
         }
 
+    # M3-D open-field honest gate: the production Rule 4 path does not accept
+    # open-field crops (verified thresholds exist only for the greenhouse path).
+    # Open-field independent evaluation requires the software-only simulation
+    # opt-in and is honestly marked.
+    if item.environment == "open_field" and not simulation:
+        return {
+            "evaluated": False,
+            "status": "insufficient_data",
+            "missing": ["simulation"],
+            "reason": "Open-field irrigation evaluation requires the explicit software-only simulation opt-in "
+                       "(simulation=true and simulation_confirmed=true). Production irrigation thresholds are "
+                       "not trusted or verified for open-field monitoring; this path never actuates.",
+            "pump_command_sent": False,
+            "independent_of_climate_model": True,
+            "farm": farm,
+            "plot": plot,
+            "state_source": state_source,
+            "simulation_requested": False,
+            "simulated": False,
+            "client_state_claim": {
+                "provided": client_claim is not None,
+                "ignored_conflicts": claim_conflicts,
+                "authoritative_state_used": state_source,
+            },
+        }
+
     try:
         if simulation:
             # Explicit software-only simulation opt-in: provisional thresholds,
@@ -463,13 +699,22 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
                 require_flow_feedback=bool(require_flow_feedback),
                 simulation_profiles=simulation_profiles,
+                environment=item.environment,
+                water_source=water_source_in,
+                tank_max_age_s=tank_max_age_s,
+                flow_tolerance_pct=tolerance_pct,
             )
         else:
+            # Production path: the production rule's caller-supplied threshold
+            # is unchanged (production contract, not the M3-D simulation gate).
+            prod_low_tank_pct = (float(caller_low_tank_pct)
+                                 if caller_low_tank_pct is not None
+                                 else DEFAULT_LOW_TANK_PCT)
             result = invoke(
                 "rule4", item.crop, item.stage, medium, moisture_reading, water_level_reading,
                 dose, effective_state,
                 method=moisture_method, now=now, tank_unit=tank_unit,
-                low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
+                low_tank_pct=prod_low_tank_pct, actual_flow_ml=actual_flow_ml,
                 require_flow_feedback=bool(require_flow_feedback),
             )
     except Rule4SimulationError as exc:
@@ -486,6 +731,33 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "client_state_claim": {"provided": client_claim is not None, "ignored_conflicts": claim_conflicts},
         }
     output = result.to_dict() if hasattr(result, "to_dict") else result
+    # Explicit inspection-required gate for carried unresolved uncertainty:
+    # a positive decision when NO active cycle exists would open a NEW cycle —
+    # and the carried uncertainty is operational evidence. Never an
+    # unrestricted fresh budget; block with an explicit inspection-required
+    # outcome (never a silent reconciliation).
+    if simulation:
+        carried = float(sim_projection.get("carried_unresolved_uncertainty_ml") or 0.0)
+        cycle_active = bool(sim_projection.get("cycle_active"))
+        decision_name = ((output.get("details") or {}) or {}).get("decision")
+        if decision_name == "irrigate_recommended" and not cycle_active and carried > 0.0:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["unresolved_uncertainty"],
+                "reason": (
+                    f"unresolved simulated uncertainty of {carried:.1f} ml carried on closed "
+                    "cycle(s); operator inspection is required before a new cycle can be opened "
+                    "(no reconciliation mechanism exists in this path; the uncertainty is preserved, "
+                    "never reset)"
+                ),
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+                "simulated": True,
+                "state_source": state_source,
+                "client_state_claim": {"provided": client_claim is not None, "ignored_conflicts": claim_conflicts},
+            }
     output["evaluated"] = True
     output["pump_command_sent"] = False
     output["independent_of_climate_model"] = True
@@ -494,16 +766,76 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     output["state_source"] = state_source
     output["simulation_requested"] = simulation
     output["simulated"] = bool(simulation)
+    output["environment"] = item.environment
+    output["irrigation_architecture"] = "common_simulation_decision_v1"
     output["client_state_claim"] = {
         "provided": client_claim is not None,
         "ignored_conflicts": claim_conflicts,
         "authoritative_state_used": state_source,
     }
     output["idempotent_repeated_calls"] = True
-    output["replay_note"] = (
-        "Evaluate-only; no delivery confirmation is recorded here. "
-        "Use /api/v1/irrigation/confirmed-dose for idempotent confirmed-delivery recording."
-    )
+    if simulation:
+        # P0-9 (projection): the simulation-specific authoritative projection is
+        # reported alongside the decision. It is NOT a production-delivery record;
+        # it is the simulated-history view used to gate the next decision.
+        output["simulation_projection"] = sim_projection
+        output["simulation_projection_note"] = (
+            "Simulated-history projection (active operation, reservation, delivered, "
+            "uncertain, last dose, previous moisture, cooldown, cycle state). "
+            "Never written to the production irrigation ledger."
+        )
+        if effective_policy is not None:
+            # Advisory report of the ONE shared, server-governed effective
+            # constraint set — the same numbers the lifecycle create binds
+            # into its authorization. Informational, never production advice.
+            output["effective_policy"] = {
+                "source": policy_source,
+                "max_daily_ml": effective_policy["max_daily_ml"],
+                "max_cycle_ml": effective_policy["max_cycle_ml"],
+                "max_run_s": effective_policy["max_run_s"],
+                "nominal_flow_ml_per_min": effective_policy["nominal_flow_ml_per_min"],
+                "tolerance_pct": effective_policy["tolerance_pct"],
+                "low_tank_pct": effective_policy["low_tank_pct"],
+                "tank_max_age_s": effective_policy["tank_max_age_s"],
+                "wait_s": effective_policy["wait_s"],
+                "min_response_pct": effective_policy["min_response_pct"],
+                "active_cycle_budget_ml": (
+                    float(sim_projection.get("current_cycle_budget_ml"))
+                    if sim_projection.get("current_cycle_budget_ml") is not None else None
+                ),
+                "carried_unresolved_uncertainty_ml": float(sim_projection.get("carried_unresolved_uncertainty_ml") or 0.0),
+            }
+        # P0-3: the evaluate path is decision-only; it never creates, acknowledges,
+        # starts or confirms a simulation lifecycle operation. The honest next
+        # step is explicit: authorize + create through the lifecycle endpoint,
+        # with the software-only simulation double opt-in. This block carries the
+        # contract machine-readably so a caller cannot fabricate a lifecycle here.
+        output["lifecycle_authorization"] = {
+            "endpoint": "/api/v1/pump-simulation/operations",
+            "method": "POST",
+            "required_flags": ["simulation", "simulation_confirmed"],
+            "flags_must_be_true": True,
+            "note": (
+                "Decision-only evaluation. The lifecycle operation is NOT created by this "
+                "response; the caller must explicitly authorize it via POST "
+                "/api/v1/pump-simulation/operations with the double opt-in "
+                "(simulation=true and simulation_confirmed=true). The recommendation is "
+                "advisory; it is never a physical actuation or an execution receipt."
+            ),
+            "recommended_dose_ml": ((output.get("details") or {}) or {}).get("dose_ml"),
+            "wait_s": ((output.get("details") or {}) or {}).get("wait_s"),
+        }
+        output["replay_note"] = (
+            "Evaluate-only; no delivery confirmation is recorded here and no simulation "
+            "lifecycle operation is created here. To authorize a lifecycle operation, "
+            "POST to /api/v1/pump-simulation/operations with the software-only simulation "
+            "double opt-in (simulation=true and simulation_confirmed=true)."
+        )
+    else:
+        output["replay_note"] = (
+            "Evaluate-only; no delivery confirmation is recorded here. "
+            "Use /api/v1/irrigation/confirmed-dose for idempotent confirmed-delivery recording."
+        )
     return output
 
 
@@ -846,7 +1178,11 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             "weather_received": item.weather is not None,
             "reason": "Monitoring does not re-score crop suitability; the weather advisory is informational only. Use the pre-planting workflow for suitability advisory.",
         }
-        result["skipped_components"].extend(["greenhouse_climate_model", "rule3_greenhouse", "rule4_irrigation"])
+        # Rule 4 is an independent declared branch: it is reported only via the
+        # independent-rule4 block below (executed when irrigation inputs are
+        # supplied, skipped_not_requested otherwise) — never declared in the
+        # graph and simultaneously reported as unexecuted.
+        result["skipped_components"].extend(["greenhouse_climate_model", "rule3_greenhouse"])
     elif item.run_climate_cycle:
         from api import app as api_module
         from api.app import CycleContext
@@ -883,28 +1219,30 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         result["skipped_components"].extend(["climate_model", "rule3"])
 
     # --- independent Rule 4 evaluation (when its own inputs are supplied) ---
-    if item.environment == "greenhouse":
-        if item.irrigation is None:
-            # Independent Rule 4 was not requested. This is NOT a climate-model gate.
-            if "rule4_irrigation_not_requested" not in result.get("skipped_components", []):
-                result["skipped_components"].append("rule4_irrigation_not_requested")
-            result["rule4_independent"] = {"evaluated": False, "status": "not_requested",
-                                           "reason": "No independent irrigation block was supplied; Rule 4 is independent of the climate model and Rule 3",
-                                           "independent_of_climate_model": True,
-                                           "pump_command_sent": False}
+    # M3-D: the same common independent-Rule-4 entry point runs for open-field
+    # and greenhouse monitoring. Open-field remains gated by simulation opt-in
+    # (software-only); greenhouse retains the accepted production path.
+    if item.irrigation is None:
+        # Independent Rule 4 was not requested. This is NOT a climate-model gate.
+        if "rule4_irrigation_not_requested" not in result.get("skipped_components", []):
+            result["skipped_components"].append("rule4_irrigation_not_requested")
+        result["rule4_independent"] = {"evaluated": False, "status": "not_requested",
+                                       "reason": "No independent irrigation block was supplied; Rule 4 is independent of the climate model and Rule 3",
+                                       "independent_of_climate_model": True,
+                                       "pump_command_sent": False}
+    else:
+        try:
+            rule4_out = _independent_rule4(item)
+        except ValueError as exc:
+            rule4_out = {"evaluated": False, "status": "insufficient_data",
+                         "reason": str(exc), "pump_command_sent": False,
+                         "independent_of_climate_model": True}
+        result["rule4_independent"] = rule4_out
+        if rule4_out.get("evaluated"):
+            if "rule4_team_irrigation" not in result["executed_components"]:
+                result["executed_components"].append("rule4_team_irrigation")
         else:
-            try:
-                rule4_out = _independent_rule4(item)
-            except ValueError as exc:
-                rule4_out = {"evaluated": False, "status": "insufficient_data",
-                             "reason": str(exc), "pump_command_sent": False,
-                             "independent_of_climate_model": True}
-            result["rule4_independent"] = rule4_out
-            if rule4_out.get("evaluated"):
-                if "rule4_team_irrigation" not in result["executed_components"]:
-                    result["executed_components"].append("rule4_team_irrigation")
-            else:
-                result["skipped_components"].append("rule4_irrigation_insufficient_inputs")
+            result["skipped_components"].append("rule4_irrigation_insufficient_inputs")
 
     # Monitoring climate inference consumes the 6-sample validated /readings
     # buffer. Optional one-off pre-planting observations are NOT a substitute;

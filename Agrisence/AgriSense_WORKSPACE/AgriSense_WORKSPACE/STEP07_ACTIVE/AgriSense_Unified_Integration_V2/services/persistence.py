@@ -157,6 +157,133 @@ class GreenhouseStore:
                 payload TEXT NOT NULL,
                 FOREIGN KEY(state_key) REFERENCES irrigation_states(state_key)
             )""")
+            self._ensure_pump_simulation_tables(conn)
+
+    def _ensure_pump_simulation_tables(self, conn):
+        """Create (or verify) the M3-D pump-simulation ledger tables.
+
+        Backward-compatible, additive-only migration: databases created by the
+        accepted M3-C version gain these new tables on open. No destructive
+        migration is performed and existing tables are never touched.
+
+        The ledger is a SEPARATE software-only simulation accounting boundary.
+        It is never the confirmed-delivery ledger: simulated deliveries are
+        permanently marked simulated and are never written to irrigation_events
+        (which records measured physically-delivered water).
+        """
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_operations (
+            operation_id TEXT PRIMARY KEY,
+            resource_key TEXT NOT NULL,
+            farm TEXT,
+            plot TEXT,
+            crop TEXT NOT NULL,
+            medium TEXT NOT NULL,
+            method TEXT NOT NULL,
+            environment TEXT NOT NULL,
+            status TEXT NOT NULL,
+            version INTEGER NOT NULL DEFAULT 0,
+            proposed_dose_ml REAL NOT NULL,
+            estimated_run_s REAL NOT NULL,
+            nominal_flow_ml_per_min REAL NOT NULL,
+            reservation_ml REAL NOT NULL DEFAULT 0,
+            delivered_ml REAL NOT NULL DEFAULT 0,
+            uncertain_ml REAL NOT NULL DEFAULT 0,
+            created_by_event_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            cycle_number INTEGER NOT NULL DEFAULT 1,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_events (
+            event_id TEXT PRIMARY KEY,
+            operation_id TEXT NOT NULL,
+            resource_key TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            expected_version INTEGER NOT NULL,
+            timestamp_utc TEXT NOT NULL,
+            outcome TEXT NOT NULL,
+            cycle_number INTEGER NOT NULL DEFAULT 1,
+            payload TEXT NOT NULL,
+            FOREIGN KEY(operation_id) REFERENCES pump_simulation_operations(operation_id)
+        )""")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_pump_ops_resource ON pump_simulation_operations(resource_key, status)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_pump_ops_created ON pump_simulation_operations(created_at)")
+        # Server-governed simulated-resource limit policy (M3-D hardening, P0-6).
+        # Limits are synthetic software parameters, never production
+        # agricultural recommendations. One policy per stable farm/plot resource.
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_policies (
+            resource_key TEXT PRIMARY KEY,
+            max_daily_ml REAL NOT NULL,
+            max_cycle_ml REAL NOT NULL,
+            max_run_s REAL NOT NULL,
+            nominal_flow_ml_per_min REAL NOT NULL,
+            tolerance_pct REAL NOT NULL DEFAULT 15.0,
+            configured_by_event_id TEXT NOT NULL,
+            configured_at TEXT NOT NULL,
+            changes_audit TEXT NOT NULL DEFAULT '[]'
+        )""")
+        self._ensure_policy_columns(conn)
+        self._ensure_operation_cycle_column(conn)
+        self._ensure_events_cycle_column(conn)
+        # M3-D irrigation-cycle lifecycle (P0-5): one persisted record per
+        # (resource, cycle_number). The cycle is the coherent accounting unit
+        # distinguishing lifetime quantities from the current cycle budget:
+        # budget/identity/usage/completion/unresolved uncertainty are never
+        # conflated.
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_simulation_cycles (
+            resource_key TEXT NOT NULL,
+            cycle_number INTEGER NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active',
+            budget_ml REAL NOT NULL,
+            wait_s REAL NOT NULL DEFAULT 0,
+            opened_at TEXT NOT NULL,
+            closed_at TEXT,
+            completion_reason TEXT,
+            unresolved_uncertainty_ml REAL NOT NULL DEFAULT 0,
+            notes TEXT,
+            PRIMARY KEY (resource_key, cycle_number)
+        )""")
+
+    def _ensure_policy_columns(self, conn):
+        """Additive policy-column migration: the original policy table gains the
+        authorized-safety-constraint columns without touching existing data.
+        Every new column is NOT NULL-defaulted from its fail-closed value so
+        existing rows remain valid."""
+        rows = conn.execute("PRAGMA table_info(pump_simulation_policies)").fetchall()
+        cols = [row[1] for row in rows]
+        additions = (
+            ("low_tank_pct", "REAL NOT NULL DEFAULT 5.0"),
+            ("tank_max_age_s", "REAL NOT NULL DEFAULT 600"),
+            ("wait_s", "REAL NOT NULL DEFAULT 300"),
+            ("min_response_pct", "REAL NOT NULL DEFAULT 0.5"),
+        )
+        for name, coldef in additions:
+            if name not in cols:
+                conn.execute(f"ALTER TABLE pump_simulation_policies ADD COLUMN {name} {coldef}")
+
+    def _ensure_operation_cycle_column(self, conn):
+        """Additive-only cycle_number backfill migration.
+
+        databases created by the accepted M3-D schema gain the cycle_number
+        column; existing rows are backfilled from their stored payload so the
+        column always mirrors the authoritative ledger record.
+        """
+        rows = conn.execute("PRAGMA table_info(pump_simulation_operations)").fetchall()
+        cols = [row[1] for row in rows]
+        if "cycle_number" not in cols:
+            conn.execute("ALTER TABLE pump_simulation_operations ADD COLUMN cycle_number INTEGER NOT NULL DEFAULT 1")
+        for row in conn.execute(
+            "SELECT operation_id, payload FROM pump_simulation_operations"
+        ).fetchall():
+            try:
+                payload = json.loads(row["payload"] or "{}")
+                cn = int(payload.get("cycle_number", 1)) if isinstance(payload, dict) else 1
+            except Exception:
+                cn = 1
+            conn.execute(
+                "UPDATE pump_simulation_operations SET cycle_number=? WHERE operation_id=?",
+                (cn, row["operation_id"]),
+            )
 
     @staticmethod
     def _aware_timestamp(value: Any, field: str) -> datetime:
@@ -168,6 +295,22 @@ class GreenhouseStore:
         if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
             raise ValueError(f"{field} must include timezone information")
         return value
+
+    def _ensure_events_cycle_column(self, conn):
+        """Additive-only cycle_number backfill migration for events.
+
+        Existing event rows carry no reliable cycle provenance (transition
+        payloads predate the column), so they default to 1; new inserts always
+        carry the binding cycle. Because the column carries a NOT NULL default,
+        the ledger remains complete without rewriting historical meaning.
+        """
+        rows = conn.execute("PRAGMA table_info(pump_simulation_events)").fetchall()
+        cols = [row[1] for row in rows]
+        if "cycle_number" not in cols:
+            conn.execute("ALTER TABLE pump_simulation_events ADD COLUMN cycle_number INTEGER NOT NULL DEFAULT 1")
+        conn.execute(
+            "UPDATE pump_simulation_events SET cycle_number = 1 WHERE cycle_number IS NULL OR cycle_number < 1"
+        )
 
     def _ensure_light_samples_table(self, conn):
         """Create or migrate the light_samples table.
