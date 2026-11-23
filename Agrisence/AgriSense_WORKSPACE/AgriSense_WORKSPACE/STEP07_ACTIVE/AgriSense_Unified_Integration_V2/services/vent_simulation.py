@@ -1,4 +1,4 @@
-"""M3-E — Persistent software-only vent simulation lifecycle (CP-03A).
+"""M3-E — Persistent software-only vent simulation lifecycle (CP-03B).
 
 This module implements the durable simulated vent state and lifecycle service.
 It is the persistent counterpart of the read-only vent decision controller
@@ -25,9 +25,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import os
 from datetime import datetime, timezone
 
-from services.vent_controller import evaluate_vent_decision
+from services.vent_controller import evaluate_vent_decision, READING_PROVENANCE_ALLOWED
 from services.vent_contracts import (
     VentContractError,
     vent_resource_key,
@@ -35,6 +37,41 @@ from services.vent_contracts import (
     validate_reported_quality,
     validate_reported_state,
 )
+
+
+def _trusted_farm_timezone(farm):
+    """Resolve the trusted per-farm timezone from the trusted farm-location
+    config (the same trusted configuration the weather resolver uses).
+
+    Returns None when the farm has no trusted timezone configured; the caller
+    then falls back to the server-local UTC convention (documented) rather
+    than silently guessing.
+    """
+    if farm is None or not isinstance(farm, str) or not farm.strip():
+        return None
+    try:
+        from services.weather_provider import load_farm_locations
+        from services.persistence import GreenhouseStore
+        loc_path = os.environ.get("AGRISENCE_FARM_LOCATIONS") or None
+        entry = load_farm_locations(loc_path).get(farm.strip().lower())
+    except Exception:
+        return None
+    if not isinstance(entry, dict):
+        return None
+    tz = entry.get("timezone")
+    if not isinstance(tz, str) or not tz.strip():
+        return None
+    try:
+        return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
+    except ValueError:
+        return None
+
+
+def _local_daypart_dt(at, farm):
+    """Server-authoritative, farm-timezone-aware local datetime for Rule 3
+    day/night targets derived from a single consistent server time."""
+    tz = _trusted_farm_timezone(farm)
+    return at.astimezone(tz) if tz is not None else at
 
 
 class VentSimulationError(ValueError):
@@ -97,6 +134,17 @@ MOVEMENT_DEADLINE_S = 120.0
 RESULT_DEADLINE_S = 300.0
 
 
+def _compute_authorization_snapshot_fingerprint(snapshot):
+    """Canonical fingerprint of the immutable authorization snapshot.
+
+    The snapshot is the immutable record of what was authorized for an
+    operation. Any tampering with the stored snapshot (deadline widening,
+    intended-state changes, policy changes) must be detectable — the op
+    record stores this fingerprint at creation time and every load re-verifies it.
+    """
+    return _fingerprint({"authorization_snapshot": snapshot})
+
+
 def _utc_iso(dt):
     return dt.astimezone(timezone.utc).isoformat()
 
@@ -117,9 +165,54 @@ def _parse_time(value, field):
 
 
 def _norm_scope(farm, plot):
-    farm_n = farm.strip().lower() if isinstance(farm, str) and farm.strip() else None
-    plot_n = plot.strip().lower() if isinstance(plot, str) and plot.strip() else None
+    """Canonical (lowercased, trimmed) scope parts with strict validation.
+
+    Malformed parts (non-string or empty after trim) are REJECTED up front
+    instead of silently coercing into the legacy unscoped identity. The
+    genuinely-unscoped request (both parts omitted/None) stays valid.
+    Duplicate identity from alternate textual encodings is prevented by
+    canonicalization (strip + lower) and by the contract-level canonical
+    check in vent_resource_key.
+    """
+    farm_n = None
+    if farm is not None:
+        if not isinstance(farm, str):
+            raise VentSimulationError("farm must be a string when provided")
+        if not farm.strip():
+            raise VentSimulationError("farm must be a non-empty string when provided")
+        farm_n = farm.strip().lower()
+    plot_n = None
+    if plot is not None:
+        if not isinstance(plot, str):
+            raise VentSimulationError("plot must be a string when provided")
+        if not plot.strip():
+            raise VentSimulationError("plot must be a non-empty string when provided")
+        plot_n = plot.strip().lower()
     return farm_n, plot_n
+
+
+# Reserved server-internal timeout-event namespace ("timeout:{op_id}:{version}").
+# Client event identities may never claim this namespace — an internal
+# reconciliation event could otherwise be shadowed/overwritten by a client.
+RESERVED_EVENT_NAMESPACE = "timeout:"
+
+
+def _require_client_event_id(event_id):
+    if not isinstance(event_id, str) or not event_id.strip():
+        raise VentSimulationError("event_id is required")
+    event_id = event_id.strip()
+    if event_id.startswith(RESERVED_EVENT_NAMESPACE):
+        raise VentSimulationError(
+            "event_id in the reserved internal timeout-event namespace is not permitted"
+        )
+    return event_id
+
+
+def _strict_version(value, field="expected_version"):
+    """Strict positive integer identity — bools rejected, strings rejected."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise VentSimulationError(f"{field} is required and must be a positive integer")
+    return value
 
 
 def _fingerprint(payload):
@@ -253,7 +346,27 @@ class VentSimulation:
             raise VentSimulationError(
                 f"stored vent operation payload for {operation_id!r} must be an object"
             )
+        self._verify_authorization_snapshot(record)
         return record
+
+    def _verify_authorization_snapshot(self, record):
+        """Fail-closed immutability check on the stored authorization snapshot."""
+        op_id = record.get("operation_id")
+        snap = record.get("authorization_snapshot")
+        if not isinstance(snap, dict):
+            raise VentSimulationError(
+                f"operation {op_id!r} is missing its immutable authorization snapshot"
+            )
+        expected_fp = record.get("authorization_snapshot_fingerprint")
+        if not isinstance(expected_fp, str) or not expected_fp:
+            raise VentSimulationError(
+                f"operation {op_id!r} is missing its immutable authorization snapshot fingerprint"
+            )
+        if expected_fp != _compute_authorization_snapshot_fingerprint(snap):
+            raise VentSimulationError(
+                f"operation {op_id!r} authorization snapshot fingerprint mismatch; "
+                "the stored snapshot has been tampered with or corrupted — refusing to use it"
+            )
 
     def _row_for_resource(self, conn, resource_key):
         rows = conn.execute(
@@ -273,36 +386,71 @@ class VentSimulation:
                 raise VentSimulationError(
                     f"stored vent operation payload for resource {resource_key!r} must be an object"
                 )
+            self._verify_authorization_snapshot(record)
             records.append(record)
         return records
 
     def _active_operations(self, conn, resource_key):
         return [r for r in self._row_for_resource(conn, resource_key) if r["status"] in NON_TERMINAL_STATES]
 
+    def _deadline_contract(self, op):
+        """The immutable deadline contract pinned in the authorization snapshot.
+
+        Fail-closed: a missing or malformed contract is a stored-state defect,
+        never a reason to silently fall back to provisional constants.
+        """
+        snap = op.get("authorization_snapshot")
+        if not isinstance(snap, dict):
+            raise VentSimulationError("operation is missing its authorization snapshot")
+        contract = snap.get("expiry_constraints")
+        if not isinstance(contract, dict):
+            raise VentSimulationError(
+                "operation authorization snapshot is missing its immutable deadline contract"
+            )
+        out = {}
+        for field in ("acknowledgment_deadline_s", "movement_start_deadline_s",
+                      "movement_deadline_s", "result_deadline_s"):
+            value = contract.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise VentSimulationError(
+                    f"operation deadline contract entry {field!r} is not a finite number"
+                )
+            if not math.isfinite(float(value)) or float(value) <= 0:
+                raise VentSimulationError(
+                    f"operation deadline contract entry {field!r} must be a positive finite number"
+                )
+            out[field] = float(value)
+        return out
+
     def _policy_deadlines(self, op):
-        snap = op.get("authorization_snapshot") or {}
-        policy = snap.get("effective_policy") or {}
+        contract = self._deadline_contract(op)
         return {
-            "movement_deadline_s": float(policy.get("movement_deadline_s") or MOVEMENT_DEADLINE_S),
-            "result_deadline_s": float(policy.get("result_deadline_s") or RESULT_DEADLINE_S),
+            "movement_deadline_s": contract["movement_deadline_s"],
+            "result_deadline_s": contract["result_deadline_s"],
         }
 
     def _op_deadline_exceeded(self, op, now):
-        """True only for evidenced, due timeouts. Fail-closed for junk."""
+        """True only for evidenced, due timeouts. Fail-closed for junk.
+
+        A malformed immutable deadline contract raises (never silently
+        reinterpreted); an unparseable/missing lifecycle timestamp is treated
+        as unevidenced (not due).
+        """
         status = op.get("status")
+        contract = self._deadline_contract(op)
         try:
             if status == "awaiting_ack":
                 created_at = _parse_time(op["created_at"], "created_at")
-                return (now - created_at).total_seconds() > ACK_DEADLINE_S
+                return (now - created_at).total_seconds() > contract["acknowledgment_deadline_s"]
             if status == "acknowledged":
                 ack_at = _parse_time(op["ack_at"], "ack_at")
-                return (now - ack_at).total_seconds() > MOVEMENT_START_DEADLINE_S
+                return (now - ack_at).total_seconds() > contract["movement_start_deadline_s"]
             if status == "moving":
                 started_at = _parse_time(op["movement_started_at"], "movement_started_at")
-                return (now - started_at).total_seconds() > self._policy_deadlines(op)["movement_deadline_s"]
+                return (now - started_at).total_seconds() > contract["movement_deadline_s"]
             if status == "result_pending":
                 pending_at = _parse_time(op["result_pending_at"], "result_pending_at")
-                return (now - pending_at).total_seconds() > self._policy_deadlines(op)["result_deadline_s"]
+                return (now - pending_at).total_seconds() > contract["result_deadline_s"]
         except VentSimulationError:
             return False
         return False
@@ -523,9 +671,7 @@ class VentSimulation:
             raise VentSimulationError(str(exc)) from exc
         if quality == "unknown":
             raise VentSimulationError("initialization quality must be 'ok' or 'uncertain'")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(initialization_evidence, dict):
             raise VentSimulationError("explicit synthetic initial-state evidence is required (object)")
         evidence = _canonical_evidence(initialization_evidence)
@@ -611,6 +757,7 @@ class VentSimulation:
                 "plot": plot_n,
                 "reported_state": state,
                 "reported_quality": quality,
+                "last_confirmed_reported_state": state,
                 "initialization_timestamp": ts,
                 "last_confirmed_transition_at": None,
                 "desired_state": None,
@@ -653,12 +800,26 @@ class VentSimulation:
             }
 
     # ---- read-only projections -----------------------------------------
-    def project_state(self, farm=None, plot=None, *, now=None):
+    def project_state(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
         """Authoritative simulated-state projection for one resource scope.
 
-        Read-only (no lazy reconciliation, no mutation). Fail-closed: malformed
-        stored state raises VentSimulationError. Reflects the actual persisted
-        state — never caller claims.
+        Read-only (no lazy reconciliation, no mutation, no fabricated timing).
+        Fail-closed: malformed stored state raises VentSimulationError.
+        Reflects the actual persisted state — never caller claims.
+
+        Distinguishes, honestly and explicitly:
+          - the last confirmed historical state (``last_confirmed_reported_state``)
+            plus its marker (``last_confirmed_transition_at``),
+          - the current simulated confidence (``reported_quality``),
+          - the active operation (``active_command`` / ``active_operations``),
+          - a computed-timeout awaiting reconciliation (``awaiting_reconciliation``)
+            for an operation past its computed deadline (lazy reconciliation is
+            event-driven on mutation; reads never mutate),
+          - the most recent persisted terminal operation (``last_terminal_operation``).
+
+        ``exclude_operation_id`` removes one operation's own timestamps from
+        the attempted-command history (used for the start revalidation, where
+        an operation must not be gated by its own attempt).
         """
         now = self._now(now)
         key, farm_n, plot_n = self._key(farm, plot)
@@ -672,6 +833,7 @@ class VentSimulation:
                     "state": "uninitialized",
                     "reported_state": "unknown",
                     "reported_quality": "unknown",
+                    "last_confirmed_reported_state": None,
                     "initialization_confirmed": False,
                     "initialization_timestamp": None,
                     "last_confirmed_transition_at": None,
@@ -679,16 +841,20 @@ class VentSimulation:
                     "desired_state": None,
                     "active_command": None,
                     "active_command_stale": False,
+                    "awaiting_reconciliation": False,
                     "active_ventilation_reasons": None,
                     "state_version": 0,
                     "policy_identity": None,
                     "active_operations": [],
+                    "last_terminal_operation": None,
                     "initialization_evidence": None,
                 }
             ops = self._row_for_resource(conn, key)
             active = [r for r in ops if r["status"] in NON_TERMINAL_STATES]
             all_ts = []
             for op in ops:
+                if exclude_operation_id is not None and op["operation_id"] == exclude_operation_id:
+                    continue
                 all_ts.append(op.get("created_at"))
                 for ev in (op.get("events") or []):
                     all_ts.append(ev.get("timestamp_utc"))
@@ -706,7 +872,8 @@ class VentSimulation:
                     "created_at": op["created_at"],
                     "due_timeout": due,
                 })
-            if active and not computed_active[-1]["due_timeout"] and not any(a["due_timeout"] for a in computed_active):
+            any_due = bool(computed_active and any(a["due_timeout"] for a in computed_active))
+            if active and not any_due:
                 op = active[-1]
                 active_command = {
                     "command_id": op["operation_id"],
@@ -718,6 +885,23 @@ class VentSimulation:
                     "created_at": op.get("created_at"),
                     "position_before": op.get("previous_reported_state"),
                 }
+            terminal = [r for r in ops if r["status"] in TERMINAL_STATES]
+            last_terminal = None
+            if terminal:
+                def _terminal_ts(r):
+                    for key in ("confirmed_at", "expired_at", "failed_at", "cancelled_at"):
+                        if r.get(key):
+                            try:
+                                return _parse_time(r[key], key)
+                            except VentSimulationError:
+                                pass
+                    return _parse_time(r.get("created_at"), "created_at") if r.get("created_at") else None
+                latest = max(terminal, key=lambda r: (_terminal_ts(r) or datetime.fromtimestamp(0, timezone.utc)))
+                last_terminal = {
+                    "operation_id": latest["operation_id"],
+                    "status": latest["status"],
+                    "timestamp": _utc_iso(_terminal_ts(latest)) if _terminal_ts(latest) else None,
+                }
             return {
                 "resource_key": key,
                 "farm": farm_n,
@@ -725,27 +909,32 @@ class VentSimulation:
                 "state": "initialized",
                 "reported_state": state["reported_state"],
                 "reported_quality": state["reported_quality"],
+                "last_confirmed_reported_state": state.get("last_confirmed_reported_state"),
                 "initialization_confirmed": True,
                 "initialization_timestamp": state.get("initialization_timestamp"),
                 "last_confirmed_transition_at": state.get("last_confirmed_transition_at"),
                 "last_command_attempt_at": last_command_attempt_at,
                 "desired_state": state.get("desired_state"),
                 "active_command": active_command,
-                "active_command_stale": bool(computed_active and any(a["due_timeout"] for a in computed_active)),
+                "active_command_stale": any_due,
+                "awaiting_reconciliation": any_due,
                 "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
                 "state_version": int(state.get("state_version") or 1),
                 "policy_identity": state.get("policy_identity"),
                 "active_operations": computed_active,
+                "last_terminal_operation": last_terminal,
                 "initialization_evidence": state.get("initialization_evidence"),
             }
 
-    def controller_input_projection(self, farm=None, plot=None, *, now=None):
+    def controller_input_projection(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
         """Read-only authoritative projection consumed by evaluate_vent_decision.
 
-        Reflects the actual persisted state including active command and
-        timing history — never caller claims, never fabricated state.
+        Reflects the actual persisted state including active command, timing
+        history and attempted-command history — never caller claims, never
+        fabricated state. Explicitly propagates the computed-timeout
+        awaiting-reconciliation condition (read-only; never mutates).
         """
-        report = self.project_state(farm, plot, now=now)
+        report = self.project_state(farm, plot, now=now, exclude_operation_id=exclude_operation_id)
         if report["state"] != "initialized":
             return {
                 "reported_state": "unknown",
@@ -753,6 +942,9 @@ class VentSimulation:
                 "last_transition_at": None,
                 "initialization_confirmed": False,
                 "active_command": None,
+                "awaiting_reconciliation": False,
+                "active_command_stale": False,
+                "last_command_attempt_at": None,
                 "active_ventilation_reasons": None,
             }
         projection = {
@@ -761,6 +953,9 @@ class VentSimulation:
             "initialization_confirmed": True,
             "active_ventilation_reasons": report["active_ventilation_reasons"] or None,
             "active_command": None,
+            "awaiting_reconciliation": bool(report.get("awaiting_reconciliation")),
+            "active_command_stale": bool(report.get("active_command_stale")),
+            "last_command_attempt_at": report.get("last_command_attempt_at"),
         }
         # Timing history: confirmed movement if any; otherwise the
         # conservative initialization basis (initialization is NOT a confirmed
@@ -809,9 +1004,7 @@ class VentSimulation:
         creation time and expiry constraints. Never a public endpoint.
         """
         _require_opt_in(simulation, simulation_confirmed, field="create_operation")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(crop, str) or not crop.strip():
             raise VentSimulationError("crop is required")
         crop = crop.strip()
@@ -904,10 +1097,14 @@ class VentSimulation:
                 )
 
             # Server-authoritative recomputation — no caller claims.
+            # Rule 3 day/night targets use the trusted farm timezone (UTC as
+            # documented fallback), derived from the same server time as the
+            # reference_now passed to the controller — one consistent clock.
             projection = self.controller_input_projection(farm_n, plot_n, now=at)
+            local_dt = _local_daypart_dt(at, farm_n)
             try:
                 decision = evaluate_vent_decision(
-                    crop=crop, stage=stage, local_dt=at, environment=environment,
+                    crop=crop, stage=stage, local_dt=local_dt, environment=environment,
                     air_t=air_t, air_rh=air_rh,
                     outside_t=outside_t, outside_rh=outside_rh,
                     reported_state=projection,
@@ -941,6 +1138,21 @@ class VentSimulation:
                 )
 
             effective_policy = decision.get("policy") or {}
+            timing = effective_policy.get("timing") if isinstance(effective_policy, dict) else None
+            if not isinstance(timing, dict):
+                raise VentSimulationError(
+                    "validated effective policy has no nested timing contract; refusing to pin deadlines"
+                )
+            def _require_timing(key):
+                value = timing.get(key)
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise VentSimulationError(f"validated timing contract entry {key!r} is missing or not a number")
+                if not math.isfinite(float(value)) or float(value) <= 0:
+                    raise VentSimulationError(f"validated timing contract entry {key!r} must be a positive finite number")
+                return float(value)
+            pinned_acknowledgment = _require_timing("acknowledgment_deadline_s")
+            pinned_movement = _require_timing("movement_deadline_s")
+            pinned_result = _require_timing("result_deadline_s")
             evidence_snapshot = {
                 "measurement_safety": _canonical_evidence(decision.get("measurement_safety")),
                 "humidity_diagnostics": _canonical_evidence(decision.get("humidity_diagnostics")),
@@ -975,10 +1187,10 @@ class VentSimulation:
                 }),
                 "created_at": ts,
                 "expiry_constraints": {
-                    "acknowledgment_deadline_s": ACK_DEADLINE_S,
+                    "acknowledgment_deadline_s": pinned_acknowledgment,
                     "movement_start_deadline_s": MOVEMENT_START_DEADLINE_S,
-                    "movement_deadline_s": float(effective_policy.get("movement_deadline_s") or MOVEMENT_DEADLINE_S),
-                    "result_deadline_s": float(effective_policy.get("result_deadline_s") or RESULT_DEADLINE_S),
+                    "movement_deadline_s": pinned_movement,
+                    "result_deadline_s": pinned_result,
                 },
                 "authoring": "server_recomputed_vent_decision",
                 "simulation": True,
@@ -1031,6 +1243,7 @@ class VentSimulation:
                     "weather_safety": _canonical_evidence(weather_safety),
                 },
             }
+            op["authorization_snapshot_fingerprint"] = _compute_authorization_snapshot_fingerprint(snapshot)
             op["events"].append(create_event)
             self._persist_op(conn, op)
             self._persist_event(conn, create_event)
@@ -1039,6 +1252,7 @@ class VentSimulation:
             state_payload.update({
                 "reported_state": state["reported_state"],
                 "reported_quality": state["reported_quality"],
+                "last_confirmed_reported_state": state.get("last_confirmed_reported_state") or state["reported_state"],
                 "initialization_timestamp": state.get("initialization_timestamp"),
                 "last_confirmed_transition_at": state.get("last_confirmed_transition_at"),
                 "desired_state": server_desired,
@@ -1048,7 +1262,11 @@ class VentSimulation:
                     "version": 1,
                     "status": "awaiting_ack",
                 },
-                "active_ventilation_reasons": list(decision.get("active_ventilation_reasons") or []),
+                # Reasons represent the SUCCESSFULLY ESTABLISHED state — never
+                # a pending intent. The pending decision is recorded in the
+                # authorization snapshot (relevant_climate_evidence); it becomes
+                # the established record only on a successful confirmation.
+                "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
                 "state_version": int(state["state_version"]) + 1,
                 "policy_identity": effective_policy.get("version"),
                 "updated_at": ts,
@@ -1061,6 +1279,72 @@ class VentSimulation:
                 "duplicate": False,
                 "event_recorded": {"duplicate": False, "note": "operation created"},
             }
+
+    # ---- start-time authorization + state/command-identity verification ---
+    def _verify_movement_start_authorization(self, conn, key, op, projection):
+        """Fail-closed verification at movement start.
+
+        Authorization snapshot is immutable and bound to resource identity,
+        crop/stage context, intended desired state, previous reported state,
+        and previous state version. At movement start the persisted state must
+        still match that binding, the recorded active command identity must be
+        this operation's own identity, and the last recorded transition event
+        must be the acknowledgement that preceded this movement.
+        """
+        snap = op.get("authorization_snapshot")
+        if not isinstance(snap, dict):
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} is missing its authorization snapshot"
+            )
+        if snap.get("resource_key") != key:
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} authorization snapshot references a different resource"
+            )
+        if snap.get("intended_desired_state") != op.get("desired_state"):
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} desired state does not match the authorization snapshot"
+            )
+        state = self._state_row(conn, key)
+        if state is None:
+            raise VentSimulationError(
+                f"vent state for {key!r} is not initialized; cannot start movement"
+            )
+        if state.get("reported_state") != snap.get("previous_reported_state"):
+            raise VentSimulationError(
+                f"resource state changed since authorization "
+                f"(authorized previous_reported_state={snap.get('previous_reported_state')!r} "
+                f"vs current {state.get('reported_state')!r}); refusing to start movement"
+            )
+        active_cmd = state.get("active_command_identity")
+        if not isinstance(active_cmd, dict):
+            raise VentSimulationError(
+                f"state for {key!r} records no active command identity; "
+                "cannot start movement"
+            )
+        if active_cmd.get("command_id") != op["operation_id"]:
+            raise VentSimulationError(
+                f"state active command identity does not match operation "
+                f"{op['operation_id']!r}; refusing to start movement"
+            )
+        try:
+            identity_version = int(active_cmd.get("version"))
+        except (TypeError, ValueError) as exc:
+            raise VentSimulationError("state active command identity version is not an integer") from exc
+        if identity_version != int(op["version"]):
+            raise VentSimulationError(
+                f"state active command identity version ({identity_version}) does not match "
+                f"operation version ({op['version']}); refusing to start movement"
+            )
+        # Transition history: the last recorded transition event must be the
+        # acknowledgment that preceded this movement start.
+        events = op.get("events") or []
+        last_event_type = events[-1].get("event_type") if events else None
+        if last_event_type != "acknowledge":
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} transition history does not end with the "
+                f"acknowledgement prior to this movement start (last event_type={last_event_type!r}); "
+                f"refusing to start movement"
+            )
 
     # ---- lifecycle transitions -------------------------------------------
     def _transition_common(
@@ -1089,16 +1373,21 @@ class VentSimulation:
             raise VentSimulationError(
                 f"operation {operation_id!r} does not belong to this resource scope"
             )
+        # Strict positive integer version identity — booleans and strings rejected.
+        expected_version_int = _strict_version(expected_version_int)
 
-        # Idempotent replay — full canonical semantic intent.
+        # Idempotent replay. Canonical REQUEST identity (event type, resource,
+        # operation, expected version, intent) is fingerprinted — server-derived
+        # outcome diagnostics are never part of the request identity.
         canonical_intent = _fingerprint({
             "event_type": event_type,
             "resource_key": key,
             "operation_id": operation_id,
+            "expected_version": expected_version_int,
             "intent": _canonical_evidence(intent_payload),
         })
         existing = conn.execute(
-            "SELECT event_id, operation_id, payload FROM vent_simulation_events WHERE event_id=?",
+            "SELECT event_id, event_type, operation_id, expected_version, payload FROM vent_simulation_events WHERE event_id=?",
             (event_id,),
         ).fetchone()
         if existing is not None:
@@ -1108,10 +1397,13 @@ class VentSimulation:
                     f"event_id {event_id!r} is already recorded for a different operation; "
                     "refusing to reuse it"
                 )
+            # The canonical stored intent is reconstructed from the STORED event
+            # identity and version — never from the requested ones.
             stored_intent = _fingerprint({
-                "event_type": event_type,
+                "event_type": existing["event_type"],
                 "resource_key": key,
                 "operation_id": operation_id,
+                "expected_version": int(existing["expected_version"]),
                 "intent": _canonical_evidence(stored.get("intent") or {}),
             })
             if stored_intent == canonical_intent:
@@ -1128,14 +1420,11 @@ class VentSimulation:
                 "no further transitions are allowed"
             )
 
-        if expected_version_int is not None:
-            if not isinstance(expected_version_int, int) or expected_version_int < 1:
-                raise VentSimulationError("expected_version is required and must be a positive integer")
-            if expected_version_int != int(op["version"]):
-                raise VentSimulationError(
-                    f"expected_version {expected_version_int} does not match the current operation version "
-                    f"{op['version']}; refusing to mutate a stale operation"
-                )
+        if expected_version_int != int(op["version"]):
+            raise VentSimulationError(
+                f"expected_version {expected_version_int} does not match the current operation version "
+                f"{op['version']}; refusing to mutate a stale operation"
+            )
 
         allowed = TRANSITION_RULES.get((op["status"], event_type))
         if allowed is None:
@@ -1217,12 +1506,11 @@ class VentSimulation:
     ):
         """Record the acknowledgement of an awaiting_ack operation."""
         _require_opt_in(simulation, simulation_confirmed, field="acknowledge_operation")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise VentSimulationError("operation_id is required")
         operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
         farm_n, plot_n = _norm_scope(farm, plot)
         key = vent_resource_key(farm_n, plot_n)
         at = self._now(now)
@@ -1296,12 +1584,11 @@ class VentSimulation:
         hazard-dependent fault policy.
         """
         _require_opt_in(simulation, simulation_confirmed, field="start_operation")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise VentSimulationError("operation_id is required")
         operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
         if not isinstance(weather_safety, dict) or not weather_safety:
             raise VentSimulationError("explicit weather_safety evidence is required")
         farm_n, plot_n = _norm_scope(farm, plot)
@@ -1335,17 +1622,30 @@ class VentSimulation:
                         "event_recorded": {"duplicate": True, "note": "identical replay"}}
 
             # Safety revalidation for the CURRENT operation. Mask only THIS
-            # operation's active-command marker from the projection (the op
-            # being started is the one authorized); every other condition is
-            # recomputed fresh and authoritative.
-            projection = self.controller_input_projection(farm_n, plot_n, now=at)
+            # operation's own attempt from the attempted-command history (the
+            # op being started is the one authorized) and the active-command
+            # marker; every other condition is recomputed fresh and authoritative.
+            # Revalidation failures BLOCK movement until the movement-start
+            # deadline expires the operation (the timeout is persisted); they
+            # do NOT fail or invalidate the operation.
+            projection = self.controller_input_projection(
+                farm_n, plot_n, now=at, exclude_operation_id=op["operation_id"]
+            )
             active_cmd = projection.get("active_command")
             if active_cmd and active_cmd.get("command_id") == operation_id:
                 projection["active_command"] = None
+
+            # Authorization + state/command-identity verification against the
+            # immutable authorization snapshot and transition history.
+            self._verify_movement_start_authorization(conn, key, op, projection)
+
             revalidation_ok = False
+            # Farm-timezone-aware Rule 3 day/night targeting (UTC fallback) —
+            # the same consistent server time and farm scope as creation.
+            local_dt = _local_daypart_dt(at, farm_n)
             try:
                 revalidation = evaluate_vent_decision(
-                    crop=op["crop"], stage=op["stage"], local_dt=at,
+                    crop=op["crop"], stage=op["stage"], local_dt=local_dt,
                     environment=op["environment"],
                     air_t=air_t, air_rh=air_rh,
                     outside_t=outside_t, outside_rh=outside_rh,
@@ -1413,12 +1713,11 @@ class VentSimulation:
     ):
         """Record that movement completed and the result is pending."""
         _require_opt_in(simulation, simulation_confirmed, field="mark_result_pending")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
+        event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise VentSimulationError("operation_id is required")
-        event_id = event_id.strip()
         operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
         farm_n, plot_n = _norm_scope(farm, plot)
         key = vent_resource_key(farm_n, plot_n)
         at = self._now(now)
@@ -1491,12 +1790,11 @@ class VentSimulation:
         successful position.
         """
         _require_opt_in(simulation, simulation_confirmed, field="confirm_result")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise VentSimulationError("operation_id is required")
         operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
         try:
             reported_state = validate_reported_state(reported_state, field="reported_state")
         except VentContractError as exc:
@@ -1549,9 +1847,37 @@ class VentSimulation:
             mismatch = reported_state != intended
             quality_unsafe = reported_quality != "ok"
 
-            if mismatch or quality_unsafe:
+            # Fresh, compatible, EXPLICIT simulated evidence only. Invalid or
+            # contradictory evidence is preserved as audit evidence and fails
+            # the operation — it is never treated as a successful confirmation.
+            evidence_invalid = []
+            if provenance not in READING_PROVENANCE_ALLOWED:
+                evidence_invalid.append(f"provenance {provenance!r} is not an explicitly labeled simulation context")
+            if evidence_ts > at:
+                evidence_invalid.append("evidence timestamp is in the future")
+            if isinstance(op.get("movement_started_at"), str) and op["movement_started_at"].strip():
+                try:
+                    started_at = _parse_time(op["movement_started_at"], "movement_started_at")
+                    if evidence_ts < started_at:
+                        evidence_invalid.append("evidence timestamp precedes the recorded movement start")
+                except VentSimulationError:
+                    evidence_invalid.append("movement start timestamp is unreadable")
+            evidence_invalid_outcome = None
+            if evidence_invalid:
+                evidence_invalid_outcome = "evidence_invalid"
+
+            if evidence_invalid_outcome or mismatch or quality_unsafe:
                 # Compatible-position confirmation failed: preserve mismatch
                 # evidence, mark the position uncertain/unknown, fail the op.
+                if evidence_invalid_outcome:
+                    fail_reason = "; ".join(evidence_invalid)
+                    outcome = "result_evidence_invalid"
+                elif mismatch:
+                    fail_reason = "position_mismatch"
+                    outcome = "position_mismatch"
+                else:
+                    fail_reason = "result_not_ok"
+                    outcome = "result_not_ok"
                 op, event, ts_ = self._commit_transition(
                     conn,
                     op=op,
@@ -1562,17 +1888,20 @@ class VentSimulation:
                     event_type="confirm",
                     at=at,
                     updates={"failed_at": ts,
-                             "mismatch_evidence": evidence, "mismatch_reason": "position_mismatch" if mismatch else "result_not_ok"},
+                             "mismatch_evidence": evidence, "mismatch_reason": fail_reason},
                     state_updates={
                         "reported_state": "unknown",
                         "reported_quality": "uncertain",
-                        "last_confirmed_transition_at": None,
+                        # Keep the last confirmed historical timestamp as
+                        # historical evidence even though the position is
+                        # now uncertain.
                         "desired_state": None,
                         "active_command_identity": None,
+                        "active_ventilation_reasons": [],
                         "state_version": state_version_for(conn, key) + 1,
                     },
-                    intent_payload={"evidence": evidence, "mismatch": mismatch},
-                    outcome="position_mismatch" if mismatch else "result_not_ok",
+                    intent_payload={"evidence": evidence},
+                    outcome=outcome,
                 )
                 return {**op, "duplicate": False, "outcome": "failed",
                         "event_recorded": {"duplicate": False, "note": "mismatch evidence preserved"}}
@@ -1590,9 +1919,13 @@ class VentSimulation:
                 state_updates={
                     "reported_state": reported_state,
                     "reported_quality": reported_quality,
+                    "last_confirmed_reported_state": reported_state,
                     "last_confirmed_transition_at": ts,
                     "desired_state": reported_state,
                     "active_command_identity": None,
+                    "active_ventilation_reasons": list((op.get("authorization_snapshot") or {})
+                                                       .get("relevant_climate_evidence", {})
+                                                       .get("active_ventilation_reasons") or []),
                     "state_version": state_version_for(conn, key) + 1,
                 },
                 intent_payload={"evidence": evidence},
@@ -1621,12 +1954,11 @@ class VentSimulation:
         Post-movement failure marks the position uncertain/unknown (lost result).
         """
         _require_opt_in(simulation, simulation_confirmed, field="fail_operation")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise VentSimulationError("operation_id is required")
         operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
         if not isinstance(reason, str) or not reason.strip():
             raise VentSimulationError("reason is required")
         reason = reason.strip()
@@ -1660,15 +1992,20 @@ class VentSimulation:
                 state_updates = {
                     "reported_state": "unknown",
                     "reported_quality": "uncertain",
-                    "last_confirmed_transition_at": None,
+                    # Retain the previous confirmed-transition timestamp as
+                    # historical evidence even though the position is
+                    # now uncertain.
                     "desired_state": None,
                     "active_command_identity": None,
+                    "active_ventilation_reasons": [],
                     "state_version": state_version_for(conn, key) + 1,
                 }
             else:
                 state_updates = {
                     "active_command_identity": None,
                     "desired_state": None,
+                    # Established position/reasons survive a pre-movement
+                    # failure untouched — the confirmed position is preserved.
                     "state_version": state_version_for(conn, key) + 1,
                 }
 
@@ -1706,12 +2043,11 @@ class VentSimulation:
     ):
         """Cancel a pre-movement operation (preserves the previous position)."""
         _require_opt_in(simulation, simulation_confirmed, field="cancel_operation")
-        if not isinstance(event_id, str) or not event_id.strip():
-            raise VentSimulationError("event_id is required")
-        event_id = event_id.strip()
+        event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise VentSimulationError("operation_id is required")
         operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
         if reason is not None and not isinstance(reason, str):
             raise VentSimulationError("reason must be a string")
         farm_n, plot_n = _norm_scope(farm, plot)
@@ -1752,6 +2088,8 @@ class VentSimulation:
                 state_updates={
                     "active_command_identity": None,
                     "desired_state": None,
+                    # Established position/reasons survive a pre-movement
+                    # cancellation untouched — the position is preserved.
                     "state_version": state_version_for(conn, key) + 1,
                 },
                 intent_payload={"reason": reason},

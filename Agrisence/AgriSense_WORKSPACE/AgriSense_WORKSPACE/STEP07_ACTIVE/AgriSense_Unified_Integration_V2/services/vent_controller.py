@@ -396,7 +396,10 @@ def _validate_reported_projection(projection, now):
     except VentContractError as exc:
         return None, {"reason": str(exc), "blocked": True}
     last_at = projection.get("last_transition_at")
-    initialization_confirmed = False
+    initialization_confirmed = projection.get("initialization_confirmed")
+    if initialization_confirmed is not None and not isinstance(initialization_confirmed, bool):
+        return None, {"reason": "initialization_confirmed must be a boolean when provided", "blocked": True}
+    initialization_confirmed = bool(initialization_confirmed)
     if last_at is not None:
         try:
             parsed = validate_timestamp(last_at, "last_transition_at")
@@ -414,9 +417,28 @@ def _validate_reported_projection(projection, now):
             "last_transition_at": None,
             "initialization_confirmed": False,
             "active_command": None,
+            "awaiting_reconciliation": False,
+            "active_command_stale": False,
+            "last_command_attempt_at": None,
             "state_age_s": None,
         }, {"reason": "transition history is missing (last_transition_at not provided and initialization_confirmed not set)",
              "blocked": False, "missing_history": True}
+    attempt_raw = projection.get("last_command_attempt_at")
+    attempt_at = None
+    if attempt_raw is not None:
+        try:
+            attempt_at = validate_timestamp(attempt_raw, "last_command_attempt_at")
+            if attempt_at.astimezone(timezone.utc) > now.astimezone(timezone.utc):
+                return None, {"reason": "last_command_attempt_at is in the future", "blocked": True}
+        except VentContractError as exc:
+            return None, {"reason": str(exc), "blocked": True}
+    awaiting_reconciliation = projection.get("awaiting_reconciliation")
+    active_command_stale = projection.get("active_command_stale")
+    for label, value in (("awaiting_reconciliation", awaiting_reconciliation),
+                         ("active_command_stale", active_command_stale)):
+        if value is not None and not isinstance(value, bool):
+            return None, {"reason": f"{label} must be a boolean when provided", "blocked": True}
+    awaiting_reconciliation = bool(awaiting_reconciliation or active_command_stale)
     reasons_in = projection.get("active_ventilation_reasons")
     if reasons_in is None:
         reasons_normalized = None
@@ -451,6 +473,9 @@ def _validate_reported_projection(projection, now):
         "last_transition_at": last_at,
         "initialization_confirmed": initialization_confirmed,
         "active_command": active_identity,
+        "awaiting_reconciliation": awaiting_reconciliation,
+        "active_command_stale": bool(active_command_stale),
+        "last_command_attempt_at": attempt_at,
         "active_ventilation_reasons": reasons_normalized,
         "state_age_s": None,
     }, ({"reason": blocked_reason, "blocked": bool(blocked_reason)} if blocked_reason else {"reason": None, "blocked": False})
@@ -1031,7 +1056,12 @@ def evaluate_vent_decision(
     )
 
     # --- Dwell / transition / anti-chatter (internal projection) ---------------
+    # Dwell gates are based on legitimately confirmed movement/initialization
+    # (last_transition_at). The min-transition-interval/anti-chatter gates are
+    # based on persisted attempted-command history (last_command_attempt_at),
+    # so a failed/cancelled pre-movement operation still blocks new movement.
     elapsed_s = _timestamp_age_s(projection.get("last_transition_at"), reference_now) if (projection and projection.get("last_transition_at") is not None) else None
+    attempt_s = _timestamp_age_s(projection.get("last_command_attempt_at"), reference_now) if (projection and projection.get("last_command_attempt_at") is not None) else None
     missing_history = bool(projection_block and projection_block.get("missing_history") and not projection_block.get("blocked"))
     dwell_reasons = []
     initialization_confirmed = bool(projection and projection.get("initialization_confirmed"))
@@ -1043,6 +1073,14 @@ def evaluate_vent_decision(
         dwell_reasons.append("transition history missing — dwell/anti-chatter restrictions cannot be evaluated")
     if projection is not None and projection.get("active_command") is not None:
         dwell_reasons.append("active simulated operation in progress")
+    if projection is not None and (projection.get("awaiting_reconciliation") or projection.get("active_command_stale")):
+        # An in-flight operation past its computed deadline, awaiting
+        # reconciliation — read-only evaluation must not authorize new
+        # ordinary movement on expired/uncertain state.
+        dwell_reasons.append(
+            "active simulated operation is past its deadline — awaiting reconciliation; "
+            "not authorizing new ordinary movement"
+        )
     if elapsed_s is not None:
         if vent_currently_open and elapsed_s < effective_policy["min_open_dwell_s"]:
             dwell_reasons.append(
@@ -1052,6 +1090,18 @@ def evaluate_vent_decision(
             dwell_reasons.append(
                 f"minimum closed dwell not met (elapsed {elapsed_s:.1f}s < {effective_policy['min_closed_dwell_s']:.0f}s)"
             )
+    if attempt_s is not None:
+        if attempt_s < effective_policy["min_transition_interval_s"]:
+            dwell_reasons.append(
+                f"minimum transition interval not met (elapsed {attempt_s:.1f}s < {effective_policy['min_transition_interval_s']:.0f}s)"
+            )
+        if attempt_s < effective_policy["anti_chatter_interval_s"]:
+            dwell_reasons.append(
+                f"anti-chatter interval not met (elapsed {attempt_s:.1f}s < {effective_policy['anti_chatter_interval_s']:.0f}s)"
+            )
+    elif elapsed_s is not None:
+        # Fallback for legacy projections without attempt history: keep the
+        # conservative confirmed-transition basis.
         if elapsed_s < effective_policy["min_transition_interval_s"]:
             dwell_reasons.append(
                 f"minimum transition interval not met (elapsed {elapsed_s:.1f}s < {effective_policy['min_transition_interval_s']:.0f}s)"
@@ -1067,6 +1117,7 @@ def evaluate_vent_decision(
         "min_transition_interval_s": effective_policy["min_transition_interval_s"],
         "anti_chatter_interval_s": effective_policy["anti_chatter_interval_s"],
         "last_transition_elapsed_s": elapsed_s,
+        "last_command_attempt_elapsed_s": attempt_s,
         "initialization_confirmed": initialization_confirmed,
         "missing_transition_history": missing_history,
         "blocked_reason": "; ".join(dwell_reasons) if dwell_reasons else None,
