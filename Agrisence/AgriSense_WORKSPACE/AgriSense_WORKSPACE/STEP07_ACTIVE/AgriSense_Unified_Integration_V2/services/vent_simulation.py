@@ -1,0 +1,2157 @@
+"""M3-E — Persistent software-only vent simulation lifecycle (CP-03B).
+
+This module implements the durable simulated vent state and lifecycle service.
+It is the persistent counterpart of the read-only vent decision controller
+(services/vent_controller.py), built on the software-only simulation contract
+foundation (services/vent_contracts.py).
+
+Boundaries (CP-03A — do not widen in this milestone):
+- Simulation is software-only. ``simulation`` and ``simulation_confirmed``
+  are literal booleans and both must be True for every lifecycle mutation;
+  they are explicit double opt-in, never coerced strings/ints.
+- Identity is (farm, plot) ONLY — never crop/stage/environment/device labels.
+  Crop/stage/environment context is persisted for evidence and eligibility
+  validation only, never for identity.
+- No physical window, actuator, GPIO/PWM/ESP32/MQTT/serial/Modbus control is
+  performed under any circumstance. control_enabled/automatic control flags
+  remain False everywhere.
+- No public HTTP routes, no workflow integration, no manual override API,
+  no complete hazard-dependent fault policy, no hardware communication.
+- Lifecycle is serialized server-side through SQLite (BEGIN IMMEDIATE +
+  WAL + busy_timeout + unique event identities + version checks) — never
+  in-process locks alone.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+from datetime import datetime, timezone
+
+from services.vent_controller import evaluate_vent_decision, READING_PROVENANCE_ALLOWED
+from services.vent_contracts import (
+    VentContractError,
+    vent_resource_key,
+    validate_desired_state,
+    validate_reported_quality,
+    validate_reported_state,
+)
+
+
+def _trusted_farm_timezone(farm):
+    """Resolve the trusted per-farm timezone from the trusted farm-location
+    config (the same trusted configuration the weather resolver uses).
+
+    Returns None when the farm has no trusted timezone configured; the caller
+    then falls back to the server-local UTC convention (documented) rather
+    than silently guessing.
+    """
+    if farm is None or not isinstance(farm, str) or not farm.strip():
+        return None
+    try:
+        from services.weather_provider import load_farm_locations
+        from services.persistence import GreenhouseStore
+        loc_path = os.environ.get("AGRISENCE_FARM_LOCATIONS") or None
+        entry = load_farm_locations(loc_path).get(farm.strip().lower())
+    except Exception:
+        return None
+    if not isinstance(entry, dict):
+        return None
+    tz = entry.get("timezone")
+    if not isinstance(tz, str) or not tz.strip():
+        return None
+    try:
+        return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
+    except ValueError:
+        return None
+
+
+def _local_daypart_dt(at, farm):
+    """Server-authoritative, farm-timezone-aware local datetime for Rule 3
+    day/night targets derived from a single consistent server time."""
+    tz = _trusted_farm_timezone(farm)
+    return at.astimezone(tz) if tz is not None else at
+
+
+class VentSimulationError(ValueError):
+    """Hard validation error for the vent simulation lifecycle."""
+    pass
+
+
+VENT_SIMULATION_SCHEMA_VERSION = 1
+
+# Canonical lifecycle vocabulary for the software-only vent simulation.
+# Forward-only progression; confirmation is terminal and may not be reopened.
+VENT_COMMAND_STATUSES = (
+    "awaiting_ack",
+    "acknowledged",
+    "moving",
+    "result_pending",
+    "confirmed",
+    "expired",
+    "failed",
+    "cancelled",
+)
+NON_TERMINAL_STATES = ("awaiting_ack", "acknowledged", "moving", "result_pending")
+TERMINAL_STATES = ("confirmed", "expired", "failed", "cancelled")
+
+VENT_EVENT_TYPES = (
+    "initialize",
+    "create",
+    "acknowledge",
+    "movement_start",
+    "result_pending",
+    "confirm",
+    "fail",
+    "cancel",
+    "expire",
+)
+
+# (status_before, event_type) -> status_after
+TRANSITION_RULES = {
+    ("awaiting_ack", "acknowledge"): "acknowledged",
+    ("acknowledged", "movement_start"): "moving",
+    ("moving", "result_pending"): "result_pending",
+    ("result_pending", "confirm"): "confirmed",
+    ("awaiting_ack", "fail"): "failed",
+    ("acknowledged", "fail"): "failed",
+    ("moving", "fail"): "failed",
+    ("result_pending", "fail"): "failed",
+    ("awaiting_ack", "cancel"): "cancelled",
+    ("acknowledged", "cancel"): "cancelled",
+}
+
+# Provisional, synthetic software-only timing boundaries (not agronomic
+# thresholds). Each deadline starts at a precisely defined recorded event:
+#   acknowledgment  deadline: from creation (awaiting_ack), 30s
+#   movement start  deadline: from acknowledgment (acknowledged), 30s, bounded
+#   movement        deadline: from movement start (moving), 120s (policy)
+#   result          deadline: from result pending (result_pending), 300s (policy)
+ACK_DEADLINE_S = 30.0
+MOVEMENT_START_DEADLINE_S = 30.0
+MOVEMENT_DEADLINE_S = 120.0
+RESULT_DEADLINE_S = 300.0
+
+
+def _compute_authorization_snapshot_fingerprint(snapshot):
+    """Canonical fingerprint of the immutable authorization snapshot.
+
+    The snapshot is the immutable record of what was authorized for an
+    operation. Any tampering with the stored snapshot (deadline widening,
+    intended-state changes, policy changes) must be detectable — the op
+    record stores this fingerprint at creation time and every load re-verifies it.
+    """
+    return _fingerprint({"authorization_snapshot": snapshot})
+
+
+def _utc_iso(dt):
+    return dt.astimezone(timezone.utc).isoformat()
+
+
+def _parse_time(value, field):
+    if isinstance(value, datetime):
+        ts = value
+    elif isinstance(value, str):
+        try:
+            ts = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise VentSimulationError(f"{field} must be ISO-8601") from exc
+    else:
+        raise VentSimulationError(f"{field} must be an ISO-8601 timestamp or datetime")
+    if ts.tzinfo is None or ts.utcoffset() is None:
+        raise VentSimulationError(f"{field} must include timezone information")
+    return ts
+
+
+def _norm_scope(farm, plot):
+    """Canonical (lowercased, trimmed) scope parts with strict validation.
+
+    Malformed parts (non-string or empty after trim) are REJECTED up front
+    instead of silently coercing into the legacy unscoped identity. The
+    genuinely-unscoped request (both parts omitted/None) stays valid.
+    Duplicate identity from alternate textual encodings is prevented by
+    canonicalization (strip + lower) and by the contract-level canonical
+    check in vent_resource_key.
+    """
+    farm_n = None
+    if farm is not None:
+        if not isinstance(farm, str):
+            raise VentSimulationError("farm must be a string when provided")
+        if not farm.strip():
+            raise VentSimulationError("farm must be a non-empty string when provided")
+        farm_n = farm.strip().lower()
+    plot_n = None
+    if plot is not None:
+        if not isinstance(plot, str):
+            raise VentSimulationError("plot must be a string when provided")
+        if not plot.strip():
+            raise VentSimulationError("plot must be a non-empty string when provided")
+        plot_n = plot.strip().lower()
+    return farm_n, plot_n
+
+
+# Reserved server-internal timeout-event namespace ("timeout:{op_id}:{version}").
+# Client event identities may never claim this namespace — an internal
+# reconciliation event could otherwise be shadowed/overwritten by a client.
+RESERVED_EVENT_NAMESPACE = "timeout:"
+
+
+def _require_client_event_id(event_id):
+    if not isinstance(event_id, str) or not event_id.strip():
+        raise VentSimulationError("event_id is required")
+    event_id = event_id.strip()
+    if event_id.startswith(RESERVED_EVENT_NAMESPACE):
+        raise VentSimulationError(
+            "event_id in the reserved internal timeout-event namespace is not permitted"
+        )
+    return event_id
+
+
+def _strict_version(value, field="expected_version"):
+    """Strict positive integer identity — bools rejected, strings rejected."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise VentSimulationError(f"{field} is required and must be a positive integer")
+    return value
+
+
+def _fingerprint(payload):
+    return json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str, allow_nan=False)
+
+
+def _canonical_evidence(raw):
+    """Canonicalize a measurement/evidence payload for replay identity.
+
+    Only server-computed, non-semantic derived metadata is excluded
+    (``freshness_seconds``, a server-computed value recomputed at read time).
+    Measurement facts are NEVER dropped: values, units, types, modes, quality,
+    provenance and timestamps are safety-relevant observations. A replay that
+    carries a different measurement time/quality/value/provenance is a new
+    safety-relevant observation and must not compare equal to the recorded
+    event (it needs a fresh event identity).
+    """
+    if isinstance(raw, dict):
+        return {k: _canonical_evidence(v) for k, v in raw.items() if k != "freshness_seconds"}
+    if isinstance(raw, list):
+        return [_canonical_evidence(v) for v in raw]
+    return raw
+
+
+def _reading_to_dict(reading):
+    """Project a Reading-like object into a canonical plain dict."""
+    if reading is None:
+        return None
+    if isinstance(reading, dict):
+        return {k: v for k, v in reading.items() if v is not None}
+    out = {
+        "value": getattr(reading, "value", None),
+        "unit": getattr(reading, "unit", None),
+        "timestamp": _utc_iso(reading.timestamp) if isinstance(getattr(reading, "timestamp", None), datetime) else getattr(reading, "timestamp", None),
+        "quality": getattr(reading, "quality", None),
+        "source": getattr(reading, "source", None),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def _confirm_evidence_invalid(op, evidence_ts, now):
+    """Fail-closed validation of evidence for a result-pending confirmation.
+
+    Required lifecycle timestamps (movement_started_at and result_pending_at)
+    must be present and parseable; missing or malformed values — and evidence
+    that precedes them — are already part of the fail-closed outcome. Never
+    silently reinterpreted.
+    """
+    invalid = []
+    started_raw = op.get("movement_started_at")
+    started_at = None
+    if isinstance(started_raw, str) and started_raw.strip():
+        try:
+            started_at = _parse_time(started_raw, "movement_started_at")
+        except VentSimulationError:
+            started_at = None
+            invalid.append("movement start timestamp is unreadable")
+    else:
+        invalid.append("movement_started_at is missing or malformed")
+    pending_raw = op.get("result_pending_at")
+    pending_at = None
+    if isinstance(pending_raw, str) and pending_raw.strip():
+        try:
+            pending_at = _parse_time(pending_raw, "result_pending_at")
+        except VentSimulationError:
+            pending_at = None
+            invalid.append("result pending timestamp is unreadable")
+    else:
+        invalid.append("result_pending_at is missing or malformed")
+    if started_at is not None and pending_at is not None and pending_at < started_at:
+        invalid.append("result_pending_at precedes movement_started_at")
+    if started_at is not None and evidence_ts < started_at:
+        invalid.append("evidence timestamp precedes the recorded movement start")
+    if pending_at is not None and evidence_ts < pending_at:
+        invalid.append("evidence timestamp precedes the recorded result-pending event")
+    return invalid
+
+
+def _require_opt_in(simulation, simulation_confirmed, *, field="operation"):
+    """Strict literal double opt-in — never a truthy coercion."""
+    if simulation is not True or simulation_confirmed is not True:
+        raise VentSimulationError(
+            "both simulation=true and simulation_confirmed=true are required "
+            "(literal booleans) for every software-only vent simulation lifecycle action"
+        )
+
+
+class VentSimulation:
+    """Persistent software-only vent simulation lifecycle.
+
+    ``store`` is a services.persistence.GreenhouseStore (ledger schema).
+    No physical window/actuator is involved. All mutations require strict
+    double opt-in (simulation=True and simulation_confirmed=True).
+    """
+
+    def __init__(self, store):
+        self.store = store
+
+    # ---- helpers --------------------------------------------------------
+    def _now(self, now=None):
+        if now is None:
+            return datetime.now(timezone.utc)
+        return _parse_time(now, "now")
+
+    def _key(self, farm, plot):
+        farm_n, plot_n = _norm_scope(farm, plot)
+        try:
+            return vent_resource_key(farm_n, plot_n), farm_n, plot_n
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
+
+    def _state_row(self, conn, resource_key):
+        row = conn.execute(
+            "SELECT * FROM vent_simulation_states WHERE resource_key=?",
+            (resource_key,),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            payload = json.loads(row["payload"])
+        except Exception as exc:
+            raise VentSimulationError(
+                f"stored vent state payload for {resource_key!r} is unreadable ({exc}); "
+                "refusing to silently reinterpret it"
+            ) from exc
+        if not isinstance(payload, dict):
+            raise VentSimulationError(
+                f"stored vent state payload for {resource_key!r} must be an object; "
+                "refusing to silently reinterpret it"
+            )
+        # Re-derive the projection-critical columns from the authoritative row.
+        payload["reported_state"] = row["reported_state"]
+        payload["reported_quality"] = row["reported_quality"]
+        payload["desired_state"] = row["desired_state"]
+        payload["state_version"] = int(row["state_version"])
+        payload["policy_identity"] = row["policy_identity"]
+        payload["updated_at"] = row["updated_at"]
+        payload["initialization_timestamp"] = row["initialization_timestamp"]
+        payload["last_confirmed_transition_at"] = row["last_confirmed_transition_at"]
+        try:
+            payload["active_command_identity"] = json.loads(row["active_command_identity"]) if row["active_command_identity"] else None
+        except Exception as exc:
+            raise VentSimulationError(
+                f"stored active command identity for {resource_key!r} is unreadable ({exc})"
+            ) from exc
+        try:
+            payload["active_ventilation_reasons"] = json.loads(row["active_ventilation_reasons"]) if row["active_ventilation_reasons"] else []
+        except Exception as exc:
+            raise VentSimulationError(
+                f"stored active ventilation reasons for {resource_key!r} are unreadable ({exc})"
+            ) from exc
+        return payload
+
+    def _row(self, conn, operation_id):
+        row = conn.execute(
+            "SELECT payload FROM vent_simulation_operations WHERE operation_id=?",
+            (operation_id,),
+        ).fetchone()
+        if row is None:
+            return None
+        try:
+            record = json.loads(row["payload"])
+        except Exception as exc:
+            raise VentSimulationError(
+                f"stored vent operation payload for {operation_id!r} is unreadable ({exc}); "
+                "refusing to silently reinterpret it"
+            ) from exc
+        if not isinstance(record, dict):
+            raise VentSimulationError(
+                f"stored vent operation payload for {operation_id!r} must be an object"
+            )
+        self._verify_authorization_snapshot(record)
+        return record
+
+    def _verify_authorization_snapshot(self, record):
+        """Fail-closed immutability check on the stored authorization snapshot."""
+        op_id = record.get("operation_id")
+        snap = record.get("authorization_snapshot")
+        if not isinstance(snap, dict):
+            raise VentSimulationError(
+                f"operation {op_id!r} is missing its immutable authorization snapshot"
+            )
+        expected_fp = record.get("authorization_snapshot_fingerprint")
+        if not isinstance(expected_fp, str) or not expected_fp:
+            raise VentSimulationError(
+                f"operation {op_id!r} is missing its immutable authorization snapshot fingerprint"
+            )
+        if expected_fp != _compute_authorization_snapshot_fingerprint(snap):
+            raise VentSimulationError(
+                f"operation {op_id!r} authorization snapshot fingerprint mismatch; "
+                "the stored snapshot has been tampered with or corrupted — refusing to use it"
+            )
+
+    def _row_for_resource(self, conn, resource_key):
+        rows = conn.execute(
+            "SELECT payload FROM vent_simulation_operations WHERE resource_key=? ORDER BY created_at ASC",
+            (resource_key,),
+        ).fetchall()
+        records = []
+        for row in rows:
+            try:
+                record = json.loads(row["payload"])
+            except Exception as exc:
+                raise VentSimulationError(
+                    f"stored vent operation payload for resource {resource_key!r} is unreadable ({exc}); "
+                    "refusing to silently reinterpret it"
+                ) from exc
+            if not isinstance(record, dict):
+                raise VentSimulationError(
+                    f"stored vent operation payload for resource {resource_key!r} must be an object"
+                )
+            self._verify_authorization_snapshot(record)
+            records.append(record)
+        return records
+
+    def _active_operations(self, conn, resource_key):
+        return [r for r in self._row_for_resource(conn, resource_key) if r["status"] in NON_TERMINAL_STATES]
+
+    def _deadline_contract(self, op):
+        """The immutable deadline contract pinned in the authorization snapshot.
+
+        Fail-closed: a missing or malformed contract is a stored-state defect,
+        never a reason to silently fall back to provisional constants.
+        """
+        snap = op.get("authorization_snapshot")
+        if not isinstance(snap, dict):
+            raise VentSimulationError("operation is missing its authorization snapshot")
+        contract = snap.get("expiry_constraints")
+        if not isinstance(contract, dict):
+            raise VentSimulationError(
+                "operation authorization snapshot is missing its immutable deadline contract"
+            )
+        out = {}
+        for field in ("acknowledgment_deadline_s", "movement_start_deadline_s",
+                      "movement_deadline_s", "result_deadline_s"):
+            value = contract.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise VentSimulationError(
+                    f"operation deadline contract entry {field!r} is not a finite number"
+                )
+            if not math.isfinite(float(value)) or float(value) <= 0:
+                raise VentSimulationError(
+                    f"operation deadline contract entry {field!r} must be a positive finite number"
+                )
+            out[field] = float(value)
+        return out
+
+    def _policy_deadlines(self, op):
+        contract = self._deadline_contract(op)
+        return {
+            "movement_deadline_s": contract["movement_deadline_s"],
+            "result_deadline_s": contract["result_deadline_s"],
+        }
+
+    def _op_deadline_exceeded(self, op, now):
+        """True only for evidenced, due timeouts. Fail-closed for junk.
+
+        A malformed immutable deadline contract raises (never silently
+        reinterpreted); an unparseable/missing lifecycle timestamp is treated
+        as unevidenced (not due).
+        """
+        status = op.get("status")
+        contract = self._deadline_contract(op)
+        try:
+            if status == "awaiting_ack":
+                created_at = _parse_time(op["created_at"], "created_at")
+                return (now - created_at).total_seconds() > contract["acknowledgment_deadline_s"]
+            if status == "acknowledged":
+                ack_at = _parse_time(op["ack_at"], "ack_at")
+                return (now - ack_at).total_seconds() > contract["movement_start_deadline_s"]
+            if status == "moving":
+                started_at = _parse_time(op["movement_started_at"], "movement_started_at")
+                return (now - started_at).total_seconds() > contract["movement_deadline_s"]
+            if status == "result_pending":
+                pending_at = _parse_time(op["result_pending_at"], "result_pending_at")
+                return (now - pending_at).total_seconds() > contract["result_deadline_s"]
+        except VentSimulationError:
+            return False
+        return False
+
+    def _reconcile_resource(self, conn, resource_key, now):
+        for record in self._row_for_resource(conn, resource_key):
+            if record["status"] in TERMINAL_STATES:
+                continue
+            self._reconcile_operation(conn, record, now)
+
+    def _reconcile_persisted(self, resource_key, now):
+        """Lazy reconciliation in its OWN transaction.
+
+        Per §12 of the CP-03A spec, a due timeout is persisted even when the
+        subsequent requested mutation is rejected. Reconciliation is therefore
+        committed BEFORE the mutation transaction runs (and before any
+        validation that may raise). Expired operations are then excluded from
+        the active-operation checks by the caller's fresh reads.
+        """
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            self._reconcile_resource(conn, resource_key, now)
+
+    def _reconcile_operation(self, conn, op, now):
+        """Expire an operation whose evidenced deadline has passed.
+
+        Idempotent: the timeout event is keyed by (operation_id, version).
+        Expiry persists even when any later mutation is rejected.
+        """
+        if op["status"] in TERMINAL_STATES:
+            return op
+        if not self._op_deadline_exceeded(op, now):
+            return op
+        version = int(op["version"])
+        status_before = op["status"]
+        timeout_event_id = f"timeout:{op['operation_id']}:{version}"
+        ts = _utc_iso(now)
+        op["previous_status"] = status_before
+        op["status"] = "expired"
+        op["expired_at"] = ts
+        op["version"] = version + 1
+        event = {
+            "event_id": timeout_event_id,
+            "event_type": "expire",
+            "operation_id": op["operation_id"],
+            "resource_key": op["resource_key"],
+            "expected_version": version,
+            "timestamp_utc": ts,
+            "outcome": "deadline_exceeded",
+            "payload": {
+                "operation_id": op["operation_id"],
+                "resource_key": op["resource_key"],
+                "expired_status": status_before,
+                "timeout_at": ts,
+            },
+        }
+        op.setdefault("events", []).append(event)
+        self._persist_op(conn, op)
+        self._persist_event(conn, event)
+        # Position semantics after expiry:
+        #   pre-movement expiry (awaiting_ack/acknowledged) preserves position.
+        #   post-movement expiry marks position unknown/uncertain.
+        if status_before in ("moving", "result_pending"):
+            state = self._state_row(conn, op["resource_key"])
+            if state is not None:
+                state_payload = dict(state)
+                state_payload["reported_state"] = "unknown"
+                state_payload["reported_quality"] = "uncertain"
+                state_payload["active_command_identity"] = None
+                state_payload["desired_state"] = None
+                state_payload["state_version"] = int(state.get("state_version") or 1) + 1
+                state_payload["updated_at"] = ts
+                self._persist_state(conn, op["resource_key"], state_payload)
+        else:
+            # Pre-movement expiry: clear the active command identity only.
+            state = self._state_row(conn, op["resource_key"])
+            if state is not None:
+                state_payload = dict(state)
+                state_payload["active_command_identity"] = None
+                state_payload["desired_state"] = None
+                state_payload["state_version"] = int(state.get("state_version") or 1) + 1
+                state_payload["updated_at"] = ts
+                self._persist_state(conn, op["resource_key"], state_payload)
+        return op
+
+    # ---- persistence ------------------------------------------------------
+    def _persist_state(self, conn, resource_key, payload):
+        active_cmd = payload.get("active_command_identity")
+        active_reasons = payload.get("active_ventilation_reasons")
+        reasons_json = json.dumps(list(active_reasons), ensure_ascii=False, separators=(",", ":")) if active_reasons else None
+        conn.execute(
+            """INSERT INTO vent_simulation_states (
+                resource_key, farm, plot, reported_state, reported_quality,
+                initialization_timestamp, last_confirmed_transition_at, desired_state,
+                active_command_identity, active_ventilation_reasons, state_version,
+                policy_identity, updated_at, payload)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(resource_key) DO UPDATE SET
+                reported_state=excluded.reported_state,
+                reported_quality=excluded.reported_quality,
+                initialization_timestamp=excluded.initialization_timestamp,
+                last_confirmed_transition_at=excluded.last_confirmed_transition_at,
+                desired_state=excluded.desired_state,
+                active_command_identity=excluded.active_command_identity,
+                active_ventilation_reasons=excluded.active_ventilation_reasons,
+                state_version=excluded.state_version,
+                policy_identity=excluded.policy_identity,
+                updated_at=excluded.updated_at,
+                payload=excluded.payload""",
+            (
+                resource_key,
+                payload.get("farm"),
+                payload.get("plot"),
+                payload.get("reported_state"),
+                payload.get("reported_quality"),
+                payload.get("initialization_timestamp"),
+                payload.get("last_confirmed_transition_at"),
+                payload.get("desired_state"),
+                json.dumps(active_cmd, ensure_ascii=False, allow_nan=False) if isinstance(active_cmd, dict) else None,
+                reasons_json,
+                int(payload.get("state_version") or 1),
+                payload.get("policy_identity"),
+                payload.get("updated_at") or _utc_iso(datetime.now(timezone.utc)),
+                json.dumps(payload, ensure_ascii=False, allow_nan=False),
+            ),
+        )
+
+    def _persist_op(self, conn, op):
+        conn.execute(
+            """INSERT INTO vent_simulation_operations (
+                operation_id, resource_key, farm, plot, status, version, desired_state,
+                previous_reported_state, created_by_event_id, created_at, ack_at,
+                movement_started_at, result_pending_at, confirmed_at, expired_at,
+                failed_at, cancelled_at, payload)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(operation_id) DO UPDATE SET
+                status=excluded.status, version=excluded.version,
+                ack_at=excluded.ack_at, movement_started_at=excluded.movement_started_at,
+                result_pending_at=excluded.result_pending_at, confirmed_at=excluded.confirmed_at,
+                expired_at=excluded.expired_at, failed_at=excluded.failed_at,
+                cancelled_at=excluded.cancelled_at, payload=excluded.payload""",
+            (
+                op["operation_id"],
+                op["resource_key"],
+                op.get("farm"),
+                op.get("plot"),
+                op["status"],
+                int(op["version"]),
+                op["desired_state"],
+                op["previous_reported_state"],
+                op["created_by_event_id"],
+                op["created_at"],
+                op.get("ack_at"),
+                op.get("movement_started_at"),
+                op.get("result_pending_at"),
+                op.get("confirmed_at"),
+                op.get("expired_at"),
+                op.get("failed_at"),
+                op.get("cancelled_at"),
+                json.dumps(op, ensure_ascii=False, allow_nan=False),
+            ),
+        )
+
+    def _persist_event(self, conn, event):
+        conn.execute(
+            """INSERT INTO vent_simulation_events (
+                event_id, operation_id, resource_key, event_type, expected_version,
+                timestamp_utc, outcome, payload)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                event["event_id"],
+                event.get("operation_id"),
+                event["resource_key"],
+                event["event_type"],
+                int(event.get("expected_version", 0)),
+                event["timestamp_utc"],
+                event.get("outcome", "committed"),
+                json.dumps(event.get("payload", {}), ensure_ascii=False, allow_nan=False),
+            ),
+        )
+
+    # ---- initialization -----------------------------------------------
+    def initialize_state(
+        self,
+        farm=None,
+        plot=None,
+        *,
+        state,
+        quality="ok",
+        initialization_evidence,
+        event_id,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Narrow internal initialization of the persisted vent state.
+
+        Explicit synthetic initial-state evidence, strict double opt-in, stable
+        (farm, plot) resource identity, server-owned initialization timestamp
+        and an audited event. Idempotent: an identical replay returns the
+        recorded result with duplicate=True. Re-initialization/reset of an
+        already initialized state is rejected. Never clears unresolved
+        failure evidence or overwrites an active operation.
+
+        Initialization is NOT a previous confirmed movement; it provides a
+        conservative timing basis (the controller treats it as the only
+        timing evidence until a confirmed transition occurs).
+        """
+        _require_opt_in(simulation, simulation_confirmed, field="initialize_state")
+        if not isinstance(state, str):
+            raise VentSimulationError("state is required and must be 'open' or 'closed'")
+        state = validate_reported_state(state, field="initialization state")
+        if state == "unknown":
+            raise VentSimulationError("initialization state must be 'open' or 'closed'")
+        try:
+            quality = validate_reported_quality(quality)
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
+        if quality == "unknown":
+            raise VentSimulationError("initialization quality must be 'ok' or 'uncertain'")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(initialization_evidence, dict):
+            raise VentSimulationError("explicit synthetic initial-state evidence is required (object)")
+        evidence = _canonical_evidence(initialization_evidence)
+        provenance = evidence.get("provenance")
+        synthetic = evidence.get("synthetic") is True or evidence.get("synthetic_fixture") is True
+        if not (isinstance(provenance, str) and provenance.strip() and synthetic):
+            raise VentSimulationError(
+                "explicit synthetic initial-state evidence is required "
+                "(object with non-empty provenance and synthetic=true)"
+            )
+
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+
+            canonical_intent = _fingerprint({
+                "event_type": "initialize",
+                "resource_key": key,
+                "farm": farm_n, "plot": plot_n,
+                "state": state, "quality": quality,
+                "evidence": evidence,
+                "simulation": True, "simulation_confirmed": True,
+            })
+            existing = conn.execute(
+                "SELECT event_id, operation_id, payload FROM vent_simulation_events WHERE event_id=?",
+                (event_id,),
+            ).fetchone()
+            if existing is not None:
+                if existing["operation_id"] is not None:
+                    raise VentSimulationError(
+                        f"event_id {event_id!r} is already recorded for an operation; refusing to reuse it"
+                    )
+                stored_payload = json.loads(existing["payload"] or "{}")
+                stored_intent = _fingerprint({
+                    "event_type": "initialize",
+                    "resource_key": key,
+                    "farm": stored_payload.get("farm"), "plot": stored_payload.get("plot"),
+                    "state": stored_payload.get("state"),
+                    "quality": stored_payload.get("quality"),
+                    "evidence": _canonical_evidence(stored_payload.get("evidence")),
+                    "simulation": True, "simulation_confirmed": True,
+                })
+                if stored_intent != canonical_intent:
+                    raise VentSimulationError(
+                        f"event_id {event_id!r} is already recorded with a different initialization intent; "
+                        "refusing to overwrite inconsistent initialization data"
+                    )
+                state = self._state_row(conn, key)
+                return {
+                    "resource_key": key,
+                    "farm": farm_n,
+                    "plot": plot_n,
+                    "reported_state": state["reported_state"],
+                    "reported_quality": state["reported_quality"],
+                    "initialization_timestamp": state.get("initialization_timestamp"),
+                    "state_version": int(state["state_version"]),
+                    "policy_identity": state.get("policy_identity"),
+                    "duplicate": True,
+                    "event_recorded": {"duplicate": True, "note": "identical initialization replay"},
+                }
+
+            active = self._active_operations(conn, key)
+            if active:
+                raise VentSimulationError(
+                    f"cannot initialize vent state while operation {active[0]['operation_id']!r} "
+                    f"(status={active[0]['status']!r}) is active; fail or cancel the operation first"
+                )
+            existing_state = self._state_row(conn, key)
+            if existing_state is not None:
+                raise VentSimulationError(
+                    f"vent state for {key!r} is already initialized; re-initialization/reset is not supported"
+                )
+
+            payload = {
+                "resource_key": key,
+                "farm": farm_n,
+                "plot": plot_n,
+                "reported_state": state,
+                "reported_quality": quality,
+                "last_confirmed_reported_state": state,
+                "initialization_timestamp": ts,
+                "last_confirmed_transition_at": None,
+                "desired_state": None,
+                "active_command_identity": None,
+                "active_ventilation_reasons": [],
+                "state_version": 1,
+                "policy_identity": None,
+                "updated_at": ts,
+                "initialization_evidence": evidence,
+                "schema_version": VENT_SIMULATION_SCHEMA_VERSION,
+            }
+            self._persist_state(conn, key, payload)
+            event = {
+                "event_id": event_id,
+                "event_type": "initialize",
+                "resource_key": key,
+                "operation_id": None,
+                "expected_version": 1,
+                "timestamp_utc": ts,
+                "outcome": "initialized",
+                "payload": {
+                    "farm": farm_n, "plot": plot_n,
+                    "state": state,
+                    "quality": quality,
+                    "evidence": evidence,
+                },
+            }
+            self._persist_event(conn, event)
+            return {
+                "resource_key": key,
+                "farm": farm_n,
+                "plot": plot_n,
+                "reported_state": state,
+                "reported_quality": quality,
+                "initialization_timestamp": ts,
+                "state_version": 1,
+                "policy_identity": None,
+                "duplicate": False,
+                "event_recorded": {"duplicate": False, "note": "initialization recorded"},
+            }
+
+    # ---- read-only projections -----------------------------------------
+    def project_state(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
+        """Authoritative simulated-state projection for one resource scope.
+
+        Read-only (no lazy reconciliation, no mutation, no fabricated timing).
+        Fail-closed: malformed stored state raises VentSimulationError.
+        Reflects the actual persisted state — never caller claims.
+
+        Distinguishes, honestly and explicitly:
+          - the last confirmed historical state (``last_confirmed_reported_state``)
+            plus its marker (``last_confirmed_transition_at``),
+          - the current simulated confidence (``reported_quality``),
+          - the active operation (``active_command`` / ``active_operations``),
+          - a computed-timeout awaiting reconciliation (``awaiting_reconciliation``)
+            for an operation past its computed deadline (lazy reconciliation is
+            event-driven on mutation; reads never mutate),
+          - the most recent persisted terminal operation (``last_terminal_operation``).
+
+        ``exclude_operation_id`` removes one operation's own timestamps from
+        the attempted-command history (used for the start revalidation, where
+        an operation must not be gated by its own attempt).
+        """
+        now = self._now(now)
+        key, farm_n, plot_n = self._key(farm, plot)
+        with self.store._lock, self.store._connect() as conn:
+            state = self._state_row(conn, key)
+            if state is None:
+                return {
+                    "resource_key": key,
+                    "farm": farm_n,
+                    "plot": plot_n,
+                    "state": "uninitialized",
+                    "reported_state": "unknown",
+                    "reported_quality": "unknown",
+                    "last_confirmed_reported_state": None,
+                    "initialization_confirmed": False,
+                    "initialization_timestamp": None,
+                    "last_confirmed_transition_at": None,
+                    "last_command_attempt_at": None,
+                    "desired_state": None,
+                    "active_command": None,
+                    "active_command_stale": False,
+                    "awaiting_reconciliation": False,
+                    "position_trusted": False,
+                    "position_unknown_pending_reconciliation": False,
+                    "active_ventilation_reasons": None,
+                    "state_version": 0,
+                    "policy_identity": None,
+                    "active_operations": [],
+                    "last_terminal_operation": None,
+                    "initialization_evidence": None,
+                }
+            ops = self._row_for_resource(conn, key)
+            active = [r for r in ops if r["status"] in NON_TERMINAL_STATES]
+            all_ts = []
+            for op in ops:
+                if exclude_operation_id is not None and op["operation_id"] == exclude_operation_id:
+                    continue
+                all_ts.append(op.get("created_at"))
+                for ev in (op.get("events") or []):
+                    all_ts.append(ev.get("timestamp_utc"))
+            candidates = [t for t in all_ts if isinstance(t, str)]
+            last_command_attempt_at = max(candidates, key=lambda s: _parse_time(s, "ts")) if candidates else None
+            active_command = None
+            computed_active = []
+            for op in active:
+                due = self._op_deadline_exceeded(op, now)
+                computed_active.append({
+                    "operation_id": op["operation_id"],
+                    "persisted_status": op["status"],
+                    "status": "expired" if due else op["status"],
+                    "version": int(op["version"]),
+                    "desired_state": op["desired_state"],
+                    "created_at": op["created_at"],
+                    "due_timeout": due,
+                })
+            any_due = bool(computed_active and any(a["due_timeout"] for a in computed_active))
+            # Position trust (computed, read-only): a persisted reported position
+            # must not be presented as currently trusted while any in-flight
+            # operation is past its computed deadline — the movement it was
+            # authorized to attempt has not completed and reconciliation is
+            # pending. Post-movement timeout additionally leaves the simulated
+            # position genuinely uncertain (never confirmed).
+            overdue_ops = [a for a in computed_active if a["due_timeout"]]
+            post_movement_overdue = [a for a in overdue_ops if a["persisted_status"] in ("moving", "result_pending")]
+            position_trusted = not overdue_ops
+            position_unknown_pending_reconciliation = bool(post_movement_overdue)
+            if active and not any_due:
+                op = active[-1]
+                active_command = {
+                    "command_id": op["operation_id"],
+                    "event_id": op.get("created_by_event_id"),
+                    "version": int(op["version"]),
+                    "version_valid": True,
+                    "status": op["status"],
+                    "desired_state": op["desired_state"],
+                    "created_at": op.get("created_at"),
+                    "position_before": op.get("previous_reported_state"),
+                }
+            terminal = [r for r in ops if r["status"] in TERMINAL_STATES]
+            last_terminal = None
+            if terminal:
+                def _terminal_ts(r):
+                    for key in ("confirmed_at", "expired_at", "failed_at", "cancelled_at"):
+                        if r.get(key):
+                            try:
+                                return _parse_time(r[key], key)
+                            except VentSimulationError:
+                                pass
+                    return _parse_time(r.get("created_at"), "created_at") if r.get("created_at") else None
+                latest = max(terminal, key=lambda r: (_terminal_ts(r) or datetime.fromtimestamp(0, timezone.utc)))
+                last_terminal = {
+                    "operation_id": latest["operation_id"],
+                    "status": latest["status"],
+                    "timestamp": _utc_iso(_terminal_ts(latest)) if _terminal_ts(latest) else None,
+                }
+            return {
+                "resource_key": key,
+                "farm": farm_n,
+                "plot": plot_n,
+                "state": "initialized",
+                "reported_state": state["reported_state"],
+                "reported_quality": state["reported_quality"],
+                "last_confirmed_reported_state": state.get("last_confirmed_reported_state"),
+                "initialization_confirmed": True,
+                "initialization_timestamp": state.get("initialization_timestamp"),
+                "last_confirmed_transition_at": state.get("last_confirmed_transition_at"),
+                "last_command_attempt_at": last_command_attempt_at,
+                "desired_state": state.get("desired_state"),
+                "active_command": active_command,
+                "active_command_stale": any_due,
+                "awaiting_reconciliation": any_due,
+                "position_trusted": position_trusted,
+                "position_unknown_pending_reconciliation": position_unknown_pending_reconciliation,
+                "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
+                "state_version": int(state.get("state_version") or 1),
+                "policy_identity": state.get("policy_identity"),
+                "active_operations": computed_active,
+                "last_terminal_operation": last_terminal,
+                "initialization_evidence": state.get("initialization_evidence"),
+            }
+
+    def controller_input_projection(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
+        """Read-only authoritative projection consumed by evaluate_vent_decision.
+
+        Reflects the actual persisted state including active command, timing
+        history and attempted-command history — never caller claims, never
+        fabricated state. Explicitly propagates the computed-timeout
+        awaiting-reconciliation condition (read-only; never mutates).
+        """
+        report = self.project_state(farm, plot, now=now, exclude_operation_id=exclude_operation_id)
+        if report["state"] != "initialized":
+            return {
+                "reported_state": "unknown",
+                "reported_quality": "unknown",
+                "last_transition_at": None,
+                "initialization_confirmed": False,
+                "active_command": None,
+                "awaiting_reconciliation": False,
+                "active_command_stale": False,
+                "last_command_attempt_at": None,
+                "active_ventilation_reasons": None,
+            }
+        projection = {
+            "reported_state": report["reported_state"],
+            "reported_quality": report["reported_quality"],
+            "initialization_confirmed": True,
+            "active_ventilation_reasons": report["active_ventilation_reasons"] or None,
+            "active_command": None,
+            "awaiting_reconciliation": bool(report.get("awaiting_reconciliation")),
+            "active_command_stale": bool(report.get("active_command_stale")),
+            "last_command_attempt_at": report.get("last_command_attempt_at"),
+        }
+        # Timing history: confirmed movement if any; otherwise the
+        # conservative initialization basis (initialization is NOT a confirmed
+        # movement — it is only fuel for dwell/anti-chatter).
+        timing_basis = report["last_confirmed_transition_at"] or report["initialization_timestamp"]
+        projection["last_transition_at"] = timing_basis
+        if report["active_command"] is not None and not report["active_command_stale"]:
+            projection["active_command"] = {
+                "command_id": report["active_command"]["command_id"],
+                "event_id": report["active_command"].get("event_id"),
+                "version": report["active_command"].get("version"),
+                "version_valid": True,
+            }
+        return projection
+
+    # ---- server-authoritative creation ---------------------------------
+    def create_operation(
+        self,
+        *,
+        event_id,
+        farm,
+        plot,
+        crop,
+        stage,
+        environment,
+        air_t,
+        air_rh,
+        outside_t=None,
+        outside_rh=None,
+        weather_safety,
+        desired_state=None,
+        now=None,
+        simulation=None,
+        simulation_confirmed=None,
+    ):
+        """Create a persistent simulated vent operation.
+
+        Server-authoritative recomputation through the actual Rule 3 controller
+        and persisted authoritative state. No caller-supplied Rule 3 result,
+        authoritative state, profile files, or safety-approval flags may grant
+        eligibility. Callers may express a requested desired state; it must
+        match the server-derived recommendation. Immutable authorization
+        snapshot is bound to the resource, crop/stage context, intended
+        desired state, previous reported state/version, relevant climate
+        evidence, effective policy, weather safety context, decision identity,
+        creation time and expiry constraints. Never a public endpoint.
+        """
+        _require_opt_in(simulation, simulation_confirmed, field="create_operation")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(crop, str) or not crop.strip():
+            raise VentSimulationError("crop is required")
+        crop = crop.strip()
+        if not isinstance(stage, str) or not stage.strip():
+            raise VentSimulationError("stage is required")
+        stage = stage.strip()
+        if not isinstance(environment, str) or environment not in ("open_field", "greenhouse"):
+            raise VentSimulationError("environment must be 'open_field' or 'greenhouse'")
+        if desired_state is not None:
+            try:
+                desired_state = validate_desired_state(desired_state, field="desired_state")
+            except VentContractError as exc:
+                raise VentSimulationError(str(exc)) from exc
+        if not isinstance(weather_safety, dict) or not weather_safety:
+            raise VentSimulationError("explicit weather_safety evidence is required")
+
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+
+            intent = {
+                "event_type": "create",
+                "resource_key": key,
+                "farm": farm_n, "plot": plot_n,
+                "crop": crop.lower(), "stage": stage.lower(), "environment": environment,
+                "desired_state": desired_state,
+                "simulation": True, "simulation_confirmed": True,
+                "evidence": {
+                    "air_t": _canonical_evidence(_reading_to_dict(air_t)),
+                    "air_rh": _canonical_evidence(_reading_to_dict(air_rh)),
+                    "outside_t": _canonical_evidence(_reading_to_dict(outside_t)),
+                    "outside_rh": _canonical_evidence(_reading_to_dict(outside_rh)),
+                },
+                "weather_safety": _canonical_evidence(weather_safety),
+            }
+            create_fingerprint = _fingerprint(intent)
+
+            existing = conn.execute(
+                "SELECT event_id, operation_id, payload FROM vent_simulation_events WHERE event_id=?",
+                (event_id,),
+            ).fetchone()
+            if existing is not None:
+                stored = json.loads(existing["payload"] or "{}")
+                stored_intent = {
+                    "event_type": "create",
+                    "resource_key": key,
+                    "farm": stored.get("farm"), "plot": stored.get("plot"),
+                    "crop": stored.get("crop"), "stage": stored.get("stage"),
+                    "environment": stored.get("environment"),
+                    "desired_state": stored.get("requested_desired_state"),
+                    "simulation": True, "simulation_confirmed": True,
+                    "evidence": stored.get("evidence"),
+                    "weather_safety": stored.get("weather_safety"),
+                }
+                if _fingerprint(stored_intent) == create_fingerprint:
+                    op = self._row(conn, existing["operation_id"]) if existing["operation_id"] else None
+                    if op is not None:
+                        return {**op, "duplicate": True,
+                                "event_recorded": {"duplicate": True, "note": "identical create replay"}}
+                    raise VentSimulationError("stored create event references a missing operation")
+                raise VentSimulationError(
+                    f"event_id {event_id!r} is already recorded with a different create payload; "
+                    "refusing to overwrite inconsistent create data"
+                )
+
+            active = self._active_operations(conn, key)
+            if active:
+                raise VentSimulationError(
+                    f"an incompatible active vent simulation operation {active[0]['operation_id']!r} "
+                    f"already exists for this resource (status={active[0]['status']!r}); "
+                    "fail or cancel it first"
+                )
+
+            state = self._state_row(conn, key)
+            if state is None:
+                raise VentSimulationError(
+                    f"vent state for {key!r} is not initialized; no lifecycle operation may be created"
+                )
+            reported_state = state["reported_state"]
+            if reported_state not in ("open", "closed"):
+                raise VentSimulationError(
+                    f"vent state for {key!r} is not initialized to a known position "
+                    f"(reported_state={reported_state!r}); no lifecycle operation may be created"
+                )
+
+            # Server-authoritative recomputation — no caller claims.
+            # Rule 3 day/night targets use the trusted farm timezone (UTC as
+            # documented fallback), derived from the same server time as the
+            # reference_now passed to the controller — one consistent clock.
+            projection = self.controller_input_projection(farm_n, plot_n, now=at)
+            local_dt = _local_daypart_dt(at, farm_n)
+            try:
+                decision = evaluate_vent_decision(
+                    crop=crop, stage=stage, local_dt=local_dt, environment=environment,
+                    air_t=air_t, air_rh=air_rh,
+                    outside_t=outside_t, outside_rh=outside_rh,
+                    reported_state=projection,
+                    weather_safety=weather_safety,
+                    farm=farm_n, plot=plot_n, reference_now=at,
+                )
+            except VentContractError as exc:
+                raise VentSimulationError(str(exc)) from exc
+            except Exception as exc:
+                raise VentSimulationError(f"vent decision evaluation failed: {exc}") from exc
+
+            status = decision.get("status")
+            if status not in ("recommend_open", "recommend_close"):
+                raise VentSimulationError(
+                    f"vent decision is not an eligible movement recommendation "
+                    f"(status={status!r}); cannot authorize a lifecycle operation"
+                )
+            proposed = decision.get("proposed_movement") or {}
+            server_desired = proposed.get("to")
+            if server_desired not in ("open", "closed"):
+                raise VentSimulationError("vent decision has no valid movement recommendation")
+            if desired_state is not None and desired_state != server_desired:
+                raise VentSimulationError(
+                    f"requested desired_state {desired_state!r} does not match the server-derived "
+                    f"recommendation {server_desired!r}"
+                )
+            if server_desired == reported_state:
+                raise VentSimulationError(
+                    f"server-derived recommendation {server_desired!r} is already the confirmed reported "
+                    "position; no movement is authorized"
+                )
+
+            effective_policy = decision.get("policy") or {}
+            timing = effective_policy.get("timing") if isinstance(effective_policy, dict) else None
+            if not isinstance(timing, dict):
+                raise VentSimulationError(
+                    "validated effective policy has no nested timing contract; refusing to pin deadlines"
+                )
+            def _require_timing(key):
+                value = timing.get(key)
+                if isinstance(value, bool) or not isinstance(value, (int, float)):
+                    raise VentSimulationError(f"validated timing contract entry {key!r} is missing or not a number")
+                if not math.isfinite(float(value)) or float(value) <= 0:
+                    raise VentSimulationError(f"validated timing contract entry {key!r} must be a positive finite number")
+                return float(value)
+            pinned_acknowledgment = _require_timing("acknowledgment_deadline_s")
+            pinned_movement = _require_timing("movement_deadline_s")
+            pinned_result = _require_timing("result_deadline_s")
+            evidence_snapshot = {
+                "measurement_safety": _canonical_evidence(decision.get("measurement_safety")),
+                "humidity_diagnostics": _canonical_evidence(decision.get("humidity_diagnostics")),
+                "weather_safety": _canonical_evidence(weather_safety),
+                "active_ventilation_reasons": list(decision.get("active_ventilation_reasons") or []),
+                "rule3_factors": _canonical_evidence(decision.get("rule3_factors")),
+                "humidity_demand": bool(decision.get("humidity_demand")),
+                "temperature_demand": bool(decision.get("temperature_demand")),
+            }
+            snapshot = {
+                "schema_version": VENT_SIMULATION_SCHEMA_VERSION,
+                "resource_key": key,
+                "farm": farm_n,
+                "plot": plot_n,
+                "crop": crop.lower(),
+                "stage": stage.lower(),
+                "environment": environment,
+                "intended_desired_state": server_desired,
+                "previous_reported_state": reported_state,
+                "previous_state_version": int(state["state_version"]),
+                "relevant_climate_evidence": evidence_snapshot,
+                "effective_policy": _canonical_evidence(effective_policy),
+                "weather_safety": _canonical_evidence(weather_safety),
+                "decision_identity": _fingerprint({
+                    "resource_key": key,
+                    "crop": crop.lower(),
+                    "stage": stage.lower(),
+                    "desired_state": server_desired,
+                    "active_ventilation_reasons": decision.get("active_ventilation_reasons"),
+                    "previous_state_version": int(state["state_version"]),
+                    "policy_version": effective_policy.get("version"),
+                }),
+                "created_at": ts,
+                "expiry_constraints": {
+                    "acknowledgment_deadline_s": pinned_acknowledgment,
+                    "movement_start_deadline_s": MOVEMENT_START_DEADLINE_S,
+                    "movement_deadline_s": pinned_movement,
+                    "result_deadline_s": pinned_result,
+                },
+                "authoring": "server_recomputed_vent_decision",
+                "simulation": True,
+                "simulation_confirmed": True,
+            }
+
+            op = {
+                "operation_id": f"vent-op-{event_id}",
+                "resource_key": key,
+                "farm": farm_n,
+                "plot": plot_n,
+                "crop": crop.lower(),
+                "stage": stage.lower(),
+                "environment": environment,
+                "status": "awaiting_ack",
+                "version": 1,
+                "desired_state": server_desired,
+                "previous_reported_state": reported_state,
+                "created_by_event_id": event_id,
+                "created_at": ts,
+                "ack_at": None,
+                "movement_started_at": None,
+                "result_pending_at": None,
+                "confirmed_at": None,
+                "expired_at": None,
+                "failed_at": None,
+                "cancelled_at": None,
+                "authorization_snapshot": snapshot,
+                "evidence": intent.get("evidence"),
+                "events": [],
+            }
+            create_event = {
+                "event_id": event_id,
+                "event_type": "create",
+                "operation_id": op["operation_id"],
+                "resource_key": key,
+                "expected_version": 1,
+                "timestamp_utc": ts,
+                "outcome": "created",
+                "payload": {
+                    "operation_id": op["operation_id"],
+                    "resource_key": key,
+                    "farm": farm_n, "plot": plot_n,
+                    "crop": op["crop"], "stage": op["stage"],
+                    "environment": environment,
+                    "desired_state": server_desired,
+                    "requested_desired_state": desired_state,
+                    "simulation": True, "simulation_confirmed": True,
+                    "evidence": intent["evidence"],
+                    "weather_safety": _canonical_evidence(weather_safety),
+                },
+            }
+            op["authorization_snapshot_fingerprint"] = _compute_authorization_snapshot_fingerprint(snapshot)
+            op["events"].append(create_event)
+            self._persist_op(conn, op)
+            self._persist_event(conn, create_event)
+
+            state_payload = dict(state)
+            state_payload.update({
+                "reported_state": state["reported_state"],
+                "reported_quality": state["reported_quality"],
+                "last_confirmed_reported_state": state.get("last_confirmed_reported_state") or state["reported_state"],
+                "initialization_timestamp": state.get("initialization_timestamp"),
+                "last_confirmed_transition_at": state.get("last_confirmed_transition_at"),
+                "desired_state": server_desired,
+                "active_command_identity": {
+                    "command_id": op["operation_id"],
+                    "event_id": event_id,
+                    "version": 1,
+                    "status": "awaiting_ack",
+                },
+                # Reasons represent the SUCCESSFULLY ESTABLISHED state — never
+                # a pending intent. The pending decision is recorded in the
+                # authorization snapshot (relevant_climate_evidence); it becomes
+                # the established record only on a successful confirmation.
+                "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
+                "state_version": int(state["state_version"]) + 1,
+                "policy_identity": effective_policy.get("version"),
+                "updated_at": ts,
+                "initialization_evidence": state.get("initialization_evidence"),
+                "schema_version": VENT_SIMULATION_SCHEMA_VERSION,
+            })
+            self._persist_state(conn, key, state_payload)
+            return {
+                **op,
+                "duplicate": False,
+                "event_recorded": {"duplicate": False, "note": "operation created"},
+            }
+
+    # ---- start-time authorization + state/command-identity verification ---
+    def _verify_movement_start_authorization(self, conn, key, op, projection):
+        """Fail-closed verification at movement start.
+
+        Authorization snapshot is immutable and bound to resource identity,
+        crop/stage context, intended desired state, previous reported state,
+        and previous state version. At movement start the persisted state must
+        still match that binding, the recorded active command identity must be
+        this operation's own identity, and the last recorded transition event
+        must be the acknowledgement that preceded this movement.
+        """
+        snap = op.get("authorization_snapshot")
+        if not isinstance(snap, dict):
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} is missing its authorization snapshot"
+            )
+        if snap.get("resource_key") != key:
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} authorization snapshot references a different resource"
+            )
+        if snap.get("intended_desired_state") != op.get("desired_state"):
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} desired state does not match the authorization snapshot"
+            )
+        state = self._state_row(conn, key)
+        if state is None:
+            raise VentSimulationError(
+                f"vent state for {key!r} is not initialized; cannot start movement"
+            )
+        if state.get("reported_state") != snap.get("previous_reported_state"):
+            raise VentSimulationError(
+                f"resource state changed since authorization "
+                f"(authorized previous_reported_state={snap.get('previous_reported_state')!r} "
+                f"vs current {state.get('reported_state')!r}); refusing to start movement"
+            )
+        active_cmd = state.get("active_command_identity")
+        if not isinstance(active_cmd, dict):
+            raise VentSimulationError(
+                f"state for {key!r} records no active command identity; "
+                "cannot start movement"
+            )
+        if active_cmd.get("command_id") != op["operation_id"]:
+            raise VentSimulationError(
+                f"state active command identity does not match operation "
+                f"{op['operation_id']!r}; refusing to start movement"
+            )
+        try:
+            identity_version = int(active_cmd.get("version"))
+        except (TypeError, ValueError) as exc:
+            raise VentSimulationError("state active command identity version is not an integer") from exc
+        if identity_version != int(op["version"]):
+            raise VentSimulationError(
+                f"state active command identity version ({identity_version}) does not match "
+                f"operation version ({op['version']}); refusing to start movement"
+            )
+        # Transition history: the last recorded transition event must be the
+        # acknowledgment that preceded this movement start.
+        events = op.get("events") or []
+        last_event_type = events[-1].get("event_type") if events else None
+        if last_event_type != "acknowledge":
+            raise VentSimulationError(
+                f"operation {op['operation_id']!r} transition history does not end with the "
+                f"acknowledgement prior to this movement start (last event_type={last_event_type!r}); "
+                f"refusing to start movement"
+            )
+
+    # ---- lifecycle transitions -------------------------------------------
+    def _transition_common(
+        self,
+        conn,
+        *,
+        farm_n,
+        plot_n,
+        key,
+        at,
+        event_id,
+        operation_id,
+        event_type,
+        intent_payload,
+        expected_version_int=None,
+    ):
+        """Shared atomic transition context.
+
+        Returns the current op record after lazy-reconcile and validation, or
+        raises. The transaction is left open for the caller to mutate.
+        """
+        op = self._row(conn, operation_id)
+        if op is None:
+            raise VentSimulationError(f"unknown vent simulation operation {operation_id!r}")
+        if op.get("resource_key") != key:
+            raise VentSimulationError(
+                f"operation {operation_id!r} does not belong to this resource scope"
+            )
+        # Strict positive integer version identity — booleans and strings rejected.
+        expected_version_int = _strict_version(expected_version_int)
+
+        # Idempotent replay. Canonical REQUEST identity (event type, resource,
+        # operation, expected version, intent) is fingerprinted — server-derived
+        # outcome diagnostics are never part of the request identity.
+        canonical_intent = _fingerprint({
+            "event_type": event_type,
+            "resource_key": key,
+            "operation_id": operation_id,
+            "expected_version": expected_version_int,
+            "intent": _canonical_evidence(intent_payload),
+        })
+        existing = conn.execute(
+            "SELECT event_id, event_type, operation_id, expected_version, payload FROM vent_simulation_events WHERE event_id=?",
+            (event_id,),
+        ).fetchone()
+        if existing is not None:
+            stored = json.loads(existing["payload"] or "{}")
+            if existing["operation_id"] != operation_id:
+                raise VentSimulationError(
+                    f"event_id {event_id!r} is already recorded for a different operation; "
+                    "refusing to reuse it"
+                )
+            # The canonical stored intent is reconstructed from the STORED event
+            # identity and version — never from the requested ones.
+            stored_intent = _fingerprint({
+                "event_type": existing["event_type"],
+                "resource_key": key,
+                "operation_id": operation_id,
+                "expected_version": int(existing["expected_version"]),
+                "intent": _canonical_evidence(stored.get("intent") or {}),
+            })
+            if stored_intent == canonical_intent:
+                # Exact retry — idempotent replay, no state mutation.
+                return op, True
+            raise VentSimulationError(
+                f"event_id {event_id!r} is already recorded with a different intent; "
+                "refusing to overwrite inconsistent lifecycle data"
+            )
+
+        if op["status"] in TERMINAL_STATES:
+            raise VentSimulationError(
+                f"operation {operation_id!r} is already terminal (status={op['status']!r}); "
+                "no further transitions are allowed"
+            )
+
+        if expected_version_int != int(op["version"]):
+            raise VentSimulationError(
+                f"expected_version {expected_version_int} does not match the current operation version "
+                f"{op['version']}; refusing to mutate a stale operation"
+            )
+
+        allowed = TRANSITION_RULES.get((op["status"], event_type))
+        if allowed is None:
+            raise VentSimulationError(
+                f"cannot transition operation {operation_id!r} from {op['status']!r} via "
+                f"{event_type!r}"
+            )
+        return op, False
+
+    def _commit_transition(
+        self,
+        conn,
+        *,
+        op,
+        status_before,
+        to_status,
+        expected_version,
+        event_id,
+        event_type,
+        at,
+        updates,
+        state_updates,
+        intent_payload,
+        outcome="committed",
+    ):
+        """Persist the transition atomically (op + state + event)."""
+        farm_n = op.get("farm")
+        plot_n = op.get("plot")
+        key = op["resource_key"]
+        ts = _utc_iso(at)
+        op["status"] = to_status
+        op["version"] = int(op["version"]) + 1
+        op["updated_at"] = ts
+        op.update(updates)
+        intent = dict(intent_payload or {})
+        event = {
+            "event_id": event_id,
+            "event_type": event_type,
+            "operation_id": op["operation_id"],
+            "resource_key": key,
+            "expected_version": int(op["version"]) - 1,
+            "timestamp_utc": ts,
+            "outcome": outcome,
+            "payload": {
+                "operation_id": op["operation_id"],
+                "resource_key": key,
+                "intent": _canonical_evidence(intent),
+                "status_before": status_before,
+                "status_after": to_status,
+                "recorded_at": ts,
+            },
+        }
+        # Recording the transition event verbatim in the operation keeps the
+        # immutable event record self-describing.
+        op.setdefault("events", []).append(event)
+
+        state = self._state_row(conn, key)
+        if state is not None:
+            state_payload = dict(state)
+            state_payload.update(state_updates)
+            state_payload["updated_at"] = ts
+            self._persist_state(conn, key, state_payload)
+
+        self._persist_op(conn, op)
+        self._persist_event(conn, event)
+        return op, event, ts
+
+    def acknowledge_operation(
+        self,
+        *,
+        event_id,
+        operation_id,
+        farm=None,
+        plot=None,
+        expected_version,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Record the acknowledgement of an awaiting_ack operation."""
+        _require_opt_in(simulation, simulation_confirmed, field="acknowledge_operation")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise VentSimulationError("operation_id is required")
+        operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            op, duplicate = self._transition_common(
+                conn, farm_n=farm_n, plot_n=plot_n, key=key, at=at,
+                event_id=event_id, operation_id=operation_id,
+                event_type="acknowledge",
+                intent_payload={},
+                expected_version_int=expected_version,
+            )
+            if duplicate:
+                return {**op, "duplicate": True,
+                        "event_recorded": {"duplicate": True, "note": "identical replay"}}
+
+            status_before = op["status"]
+            op, event, ts = self._commit_transition(
+                conn,
+                op=op,
+                status_before=status_before,
+                to_status="acknowledged",
+                expected_version=expected_version,
+                event_id=event_id,
+                event_type="acknowledge",
+                at=at,
+                updates={"ack_at": ts},
+                state_updates={
+                    "active_command_identity": {
+                        "command_id": op["operation_id"],
+                        "event_id": op.get("created_by_event_id"),
+                        "version": int(op["version"]) + 1,
+                        "status": "acknowledged",
+                    },
+                    "state_version": state_version_for(conn, key) + 1,
+                },
+                intent_payload={},
+            )
+            return {**op, "duplicate": False,
+                    "event_recorded": {"duplicate": False, "note": "ack recorded"}}
+
+    # ---- movement start (with narrow revalidation) ---------------------
+    def start_operation(
+        self,
+        *,
+        event_id,
+        operation_id,
+        farm=None,
+        plot=None,
+        expected_version,
+        air_t,
+        air_rh,
+        outside_t=None,
+        outside_rh=None,
+        weather_safety,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Start (begin simulated movement) for an acknowledged operation.
+
+        Revalidates the current ordinary evidence and weather safety context
+        for THIS operation before advancing. Narrowly scoped: the revalidation
+        protects this operation's movement only, never creates a blanket
+        hazard-dependent fault policy.
+        """
+        _require_opt_in(simulation, simulation_confirmed, field="start_operation")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise VentSimulationError("operation_id is required")
+        operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
+        if not isinstance(weather_safety, dict) or not weather_safety:
+            raise VentSimulationError("explicit weather_safety evidence is required")
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            op, duplicate = self._transition_common(
+                conn, farm_n=farm_n, plot_n=plot_n, key=key, at=at,
+                event_id=event_id, operation_id=operation_id,
+                event_type="movement_start",
+                intent_payload={
+                    "evidence": {
+                        "air_t": _canonical_evidence(_reading_to_dict(air_t)),
+                        "air_rh": _canonical_evidence(_reading_to_dict(air_rh)),
+                        "outside_t": _canonical_evidence(_reading_to_dict(outside_t)),
+                        "outside_rh": _canonical_evidence(_reading_to_dict(outside_rh)),
+                    },
+                    "weather_safety": _canonical_evidence(weather_safety),
+                },
+                expected_version_int=expected_version,
+            )
+            if duplicate:
+                return {**op, "duplicate": True,
+                        "event_recorded": {"duplicate": True, "note": "identical replay"}}
+
+            # Safety revalidation for the CURRENT operation. Mask only THIS
+            # operation's own attempt from the attempted-command history (the
+            # op being started is the one authorized) and the active-command
+            # marker; every other condition is recomputed fresh and authoritative.
+            # Revalidation failures BLOCK movement until the movement-start
+            # deadline expires the operation (the timeout is persisted); they
+            # do NOT fail or invalidate the operation.
+            projection = self.controller_input_projection(
+                farm_n, plot_n, now=at, exclude_operation_id=op["operation_id"]
+            )
+            active_cmd = projection.get("active_command")
+            if active_cmd and active_cmd.get("command_id") == operation_id:
+                projection["active_command"] = None
+
+            # Authorization + state/command-identity verification against the
+            # immutable authorization snapshot and transition history.
+            self._verify_movement_start_authorization(conn, key, op, projection)
+
+            revalidation_ok = False
+            # Farm-timezone-aware Rule 3 day/night targeting (UTC fallback) —
+            # the same consistent server time and farm scope as creation.
+            local_dt = _local_daypart_dt(at, farm_n)
+            try:
+                revalidation = evaluate_vent_decision(
+                    crop=op["crop"], stage=op["stage"], local_dt=local_dt,
+                    environment=op["environment"],
+                    air_t=air_t, air_rh=air_rh,
+                    outside_t=outside_t, outside_rh=outside_rh,
+                    reported_state=projection,
+                    weather_safety=weather_safety,
+                    farm=farm_n, plot=plot_n, reference_now=at,
+                )
+                if revalidation.get("status") in ("recommend_open", "recommend_close"):
+                    revalidation_ok = (revalidation.get("proposed_movement") or {}).get("to") == op["desired_state"]
+            except VentContractError:
+                revalidation_ok = False
+            if not revalidation_ok:
+                # The timeout/reconciliation persists; the start is rejected.
+                conn.commit()
+                raise VentSimulationError(
+                    f"safety revalidation failed for operation {operation_id!r}: "
+                    "current evidence no longer supports the requested movement"
+                )
+
+            status_before = op["status"]
+            op, event, ts = self._commit_transition(
+                conn,
+                op=op,
+                status_before=status_before,
+                to_status="moving",
+                expected_version=expected_version,
+                event_id=event_id,
+                event_type="movement_start",
+                at=at,
+                updates={"movement_started_at": ts},
+                state_updates={
+                    "active_command_identity": {
+                        "command_id": op["operation_id"],
+                        "event_id": op.get("created_by_event_id"),
+                        "version": int(op["version"]) + 1,
+                        "status": "moving",
+                    },
+                    "state_version": state_version_for(conn, key) + 1,
+                },
+                intent_payload={
+                    "evidence": {
+                        "air_t": _canonical_evidence(_reading_to_dict(air_t)),
+                        "air_rh": _canonical_evidence(_reading_to_dict(air_rh)),
+                        "outside_t": _canonical_evidence(_reading_to_dict(outside_t)),
+                        "outside_rh": _canonical_evidence(_reading_to_dict(outside_rh)),
+                    },
+                    "weather_safety": _canonical_evidence(weather_safety),
+                },
+            )
+            return {**op, "duplicate": False,
+                    "event_recorded": {"duplicate": False, "note": "movement started"}}
+
+    # ---- result pending --------------------------------------------------
+    def mark_result_pending(
+        self,
+        *,
+        event_id,
+        operation_id,
+        farm=None,
+        plot=None,
+        expected_version,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Record that movement completed and the result is pending."""
+        _require_opt_in(simulation, simulation_confirmed, field="mark_result_pending")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise VentSimulationError("operation_id is required")
+        operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            op, duplicate = self._transition_common(
+                conn, farm_n=farm_n, plot_n=plot_n, key=key, at=at,
+                event_id=event_id, operation_id=operation_id,
+                event_type="result_pending",
+                intent_payload={},
+                expected_version_int=expected_version,
+            )
+            if duplicate:
+                return {**op, "duplicate": True,
+                        "event_recorded": {"duplicate": True, "note": "identical replay"}}
+
+            status_before = op["status"]
+            op, event, ts = self._commit_transition(
+                conn,
+                op=op,
+                status_before=status_before,
+                to_status="result_pending",
+                expected_version=expected_version,
+                event_id=event_id,
+                event_type="result_pending",
+                at=at,
+                updates={"result_pending_at": ts},
+                state_updates={
+                    "active_command_identity": {
+                        "command_id": op["operation_id"],
+                        "event_id": op.get("created_by_event_id"),
+                        "version": int(op["version"]) + 1,
+                        "status": "result_pending",
+                    },
+                    "state_version": state_version_for(conn, key) + 1,
+                },
+                intent_payload={},
+            )
+            return {**op, "duplicate": False,
+                    "event_recorded": {"duplicate": False, "note": "result pending recorded"}}
+
+    # ---- result confirmation ---------------------------------------------
+    def confirm_result(
+        self,
+        *,
+        event_id,
+        operation_id,
+        farm=None,
+        plot=None,
+        expected_version,
+        reported_state,
+        reported_quality,
+        evidence_timestamp,
+        provenance,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Confirm an explicit simulated result.
+
+        Only a compatible, valid explicit simulated result confirms the
+        requested state. A mismatch/failure/lost result preserves mismatch
+        evidence and marks the position uncertain/unknown — never a false
+        successful position.
+        """
+        _require_opt_in(simulation, simulation_confirmed, field="confirm_result")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise VentSimulationError("operation_id is required")
+        operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
+        try:
+            reported_state = validate_reported_state(reported_state, field="reported_state")
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
+        try:
+            reported_quality = validate_reported_quality(reported_quality)
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
+        if reported_state == "unknown":
+            raise VentSimulationError(
+                "reported_state unknown is not a valid confirmation; "
+                "use fail_result with evidence instead"
+            )
+        if not isinstance(provenance, str) or not provenance.strip():
+            raise VentSimulationError("explicit result provenance is required")
+        provenance = provenance.strip()
+        try:
+            evidence_ts = _parse_time(evidence_timestamp, "evidence_timestamp")
+        except VentSimulationError as exc:
+            raise VentSimulationError(str(exc)) from exc
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        evidence = {
+            "reported_state": reported_state,
+            "reported_quality": reported_quality,
+            "evidence_timestamp": _utc_iso(evidence_ts),
+            "provenance": provenance,
+        }
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            op, duplicate = self._transition_common(
+                conn, farm_n=farm_n, plot_n=plot_n, key=key, at=at,
+                event_id=event_id, operation_id=operation_id,
+                event_type="confirm",
+                intent_payload={"evidence": evidence},
+                expected_version_int=expected_version,
+            )
+            if duplicate:
+                return {**op, "duplicate": True,
+                        "event_recorded": {"duplicate": True, "note": "identical replay"}}
+
+            status_before = op["status"]
+            intended = op["desired_state"]
+            mismatch = reported_state != intended
+            quality_unsafe = reported_quality != "ok"
+
+            # Fresh, compatible, EXPLICIT simulated evidence only. Invalid or
+            # contradictory evidence is preserved as audit evidence and fails
+            # the operation — it is never treated as a successful confirmation.
+            evidence_invalid = []
+            if provenance not in READING_PROVENANCE_ALLOWED:
+                evidence_invalid.append(f"provenance {provenance!r} is not an explicitly labeled simulation context")
+            if evidence_ts > at:
+                evidence_invalid.append("evidence timestamp is in the future")
+            evidence_invalid.extend(_confirm_evidence_invalid(op, evidence_ts, at))
+            evidence_invalid_outcome = None
+            if evidence_invalid:
+                evidence_invalid_outcome = "evidence_invalid"
+
+            if evidence_invalid_outcome or mismatch or quality_unsafe:
+                # Compatible-position confirmation failed: preserve mismatch
+                # evidence, mark the position uncertain/unknown, fail the op.
+                if evidence_invalid_outcome:
+                    fail_reason = "; ".join(evidence_invalid)
+                    outcome = "result_evidence_invalid"
+                elif mismatch:
+                    fail_reason = "position_mismatch"
+                    outcome = "position_mismatch"
+                else:
+                    fail_reason = "result_not_ok"
+                    outcome = "result_not_ok"
+                op, event, ts_ = self._commit_transition(
+                    conn,
+                    op=op,
+                    status_before=status_before,
+                    to_status="failed",
+                    expected_version=expected_version,
+                    event_id=event_id,
+                    event_type="confirm",
+                    at=at,
+                    updates={"failed_at": ts,
+                             "mismatch_evidence": evidence, "mismatch_reason": fail_reason},
+                    state_updates={
+                        "reported_state": "unknown",
+                        "reported_quality": "uncertain",
+                        # Keep the last confirmed historical timestamp as
+                        # historical evidence even though the position is
+                        # now uncertain.
+                        "desired_state": None,
+                        "active_command_identity": None,
+                        "active_ventilation_reasons": [],
+                        "state_version": state_version_for(conn, key) + 1,
+                    },
+                    intent_payload={"evidence": evidence},
+                    outcome=outcome,
+                )
+                return {**op, "duplicate": False, "outcome": "failed",
+                        "event_recorded": {"duplicate": False, "note": "mismatch evidence preserved"}}
+
+            op, event, ts_ = self._commit_transition(
+                conn,
+                op=op,
+                status_before=status_before,
+                to_status="confirmed",
+                expected_version=expected_version,
+                event_id=event_id,
+                event_type="confirm",
+                at=at,
+                updates={"confirmed_at": ts},
+                state_updates={
+                    "reported_state": reported_state,
+                    "reported_quality": reported_quality,
+                    "last_confirmed_reported_state": reported_state,
+                    "last_confirmed_transition_at": ts,
+                    "desired_state": reported_state,
+                    "active_command_identity": None,
+                    "active_ventilation_reasons": list((op.get("authorization_snapshot") or {})
+                                                       .get("relevant_climate_evidence", {})
+                                                       .get("active_ventilation_reasons") or []),
+                    "state_version": state_version_for(conn, key) + 1,
+                },
+                intent_payload={"evidence": evidence},
+            )
+            return {**op, "duplicate": False,
+                    "event_recorded": {"duplicate": False, "note": "result confirmed"}}
+
+    # ---- failure ----------------------------------------------------------
+    def fail_operation(
+        self,
+        *,
+        event_id,
+        operation_id,
+        farm=None,
+        plot=None,
+        expected_version,
+        reason,
+        evidence=None,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Record an explicit failure.
+
+        Pre-movement failure preserves the previously confirmed position.
+        Post-movement failure marks the position uncertain/unknown (lost result).
+        """
+        _require_opt_in(simulation, simulation_confirmed, field="fail_operation")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise VentSimulationError("operation_id is required")
+        operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
+        if not isinstance(reason, str) or not reason.strip():
+            raise VentSimulationError("reason is required")
+        reason = reason.strip()
+        evidence = _canonical_evidence(evidence or {}) if evidence is not None else {}
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            op, duplicate = self._transition_common(
+                conn, farm_n=farm_n, plot_n=plot_n, key=key, at=at,
+                event_id=event_id, operation_id=operation_id,
+                event_type="fail",
+                intent_payload={"reason": reason, "evidence": evidence},
+                expected_version_int=expected_version,
+            )
+            if duplicate:
+                return {**op, "duplicate": True,
+                        "event_recorded": {"duplicate": True, "note": "identical replay"}}
+
+            status_before = op["status"]
+            motion_happened = op["status"] in ("moving", "result_pending")
+
+            if motion_happened:
+                state_updates = {
+                    "reported_state": "unknown",
+                    "reported_quality": "uncertain",
+                    # Retain the previous confirmed-transition timestamp as
+                    # historical evidence even though the position is
+                    # now uncertain.
+                    "desired_state": None,
+                    "active_command_identity": None,
+                    "active_ventilation_reasons": [],
+                    "state_version": state_version_for(conn, key) + 1,
+                }
+            else:
+                state_updates = {
+                    "active_command_identity": None,
+                    "desired_state": None,
+                    # Established position/reasons survive a pre-movement
+                    # failure untouched — the confirmed position is preserved.
+                    "state_version": state_version_for(conn, key) + 1,
+                }
+
+            op, event, ts = self._commit_transition(
+                conn,
+                op=op,
+                status_before=status_before,
+                to_status="failed",
+                expected_version=expected_version,
+                event_id=event_id,
+                event_type="fail",
+                at=at,
+                updates={"failed_at": ts,
+                         "failure_reason": reason, "failure_evidence": evidence},
+                state_updates=state_updates,
+                intent_payload={"reason": reason, "evidence": evidence},
+                outcome="failed",
+            )
+            return {**op, "duplicate": False,
+                    "event_recorded": {"duplicate": False, "note": "failure recorded"}}
+
+    # ---- cancellation -----------------------------------------------------
+    def cancel_operation(
+        self,
+        *,
+        event_id,
+        operation_id,
+        farm=None,
+        plot=None,
+        expected_version,
+        reason=None,
+        simulation=None,
+        simulation_confirmed=None,
+        now=None,
+    ):
+        """Cancel a pre-movement operation (preserves the previous position)."""
+        _require_opt_in(simulation, simulation_confirmed, field="cancel_operation")
+        event_id = _require_client_event_id(event_id)
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise VentSimulationError("operation_id is required")
+        operation_id = operation_id.strip()
+        expected_version = _strict_version(expected_version)
+        if reason is not None and not isinstance(reason, str):
+            raise VentSimulationError("reason must be a string")
+        farm_n, plot_n = _norm_scope(farm, plot)
+        key = vent_resource_key(farm_n, plot_n)
+        at = self._now(now)
+        ts = _utc_iso(at)
+
+        self._reconcile_persisted(key, at)
+
+        self._reconcile_persisted(key, at)
+
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            op, duplicate = self._transition_common(
+                conn, farm_n=farm_n, plot_n=plot_n, key=key, at=at,
+                event_id=event_id, operation_id=operation_id,
+                event_type="cancel",
+                intent_payload={"reason": reason},
+                expected_version_int=expected_version,
+            )
+            if duplicate:
+                return {**op, "duplicate": True,
+                        "event_recorded": {"duplicate": True, "note": "identical replay"}}
+
+            status_before = op["status"]
+
+            op, event, ts = self._commit_transition(
+                conn,
+                op=op,
+                status_before=status_before,
+                to_status="cancelled",
+                expected_version=expected_version,
+                event_id=event_id,
+                event_type="cancel",
+                at=at,
+                updates={"cancelled_at": ts,
+                         "cancellation_reason": reason},
+                state_updates={
+                    "active_command_identity": None,
+                    "desired_state": None,
+                    # Established position/reasons survive a pre-movement
+                    # cancellation untouched — the position is preserved.
+                    "state_version": state_version_for(conn, key) + 1,
+                },
+                intent_payload={"reason": reason},
+                outcome="cancelled",
+            )
+            return {**op, "duplicate": False,
+                    "event_recorded": {"duplicate": False, "note": "cancellation recorded"}}
+
+
+def state_version_for(conn, resource_key):
+    """Read the current persisted state version (helper for state updates)."""
+    row = conn.execute(
+        "SELECT state_version FROM vent_simulation_states WHERE resource_key=?",
+        (resource_key,),
+    ).fetchone()
+    if row is None:
+        return 0
+    return int(row["state_version"])

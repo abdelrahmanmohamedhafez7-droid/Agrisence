@@ -158,6 +158,68 @@ class GreenhouseStore:
                 FOREIGN KEY(state_key) REFERENCES irrigation_states(state_key)
             )""")
             self._ensure_pump_simulation_tables(conn)
+            self._ensure_vent_simulation_tables(conn)
+
+    def _ensure_vent_simulation_tables(self, conn):
+        """Create (or verify) the M3-E vent-simulation ledger tables.
+
+        Backward-compatible, additive-only migration: databases created by the
+        accepted M3-D version gain these new tables on open. No destructive
+        migration is performed and existing tables are never touched.
+
+        The vent ledger is a SEPARATE software-only simulation accounting
+        boundary. It is never the confirmed-delivery ledger and never grants
+        hardware control. Identity is (farm, plot)-scoped only.
+        """
+        conn.execute("""CREATE TABLE IF NOT EXISTS vent_simulation_states (
+            resource_key TEXT PRIMARY KEY,
+            farm TEXT,
+            plot TEXT,
+            reported_state TEXT NOT NULL,
+            reported_quality TEXT NOT NULL,
+            initialization_timestamp TEXT NOT NULL,
+            last_confirmed_transition_at TEXT,
+            desired_state TEXT,
+            active_command_identity TEXT,
+            active_ventilation_reasons TEXT,
+            state_version INTEGER NOT NULL DEFAULT 1,
+            policy_identity TEXT,
+            updated_at TEXT NOT NULL,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS vent_simulation_operations (
+            operation_id TEXT PRIMARY KEY,
+            resource_key TEXT NOT NULL,
+            farm TEXT,
+            plot TEXT,
+            status TEXT NOT NULL,
+            version INTEGER NOT NULL DEFAULT 0,
+            desired_state TEXT NOT NULL,
+            previous_reported_state TEXT NOT NULL,
+            created_by_event_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            ack_at TEXT,
+            movement_started_at TEXT,
+            result_pending_at TEXT,
+            confirmed_at TEXT,
+            expired_at TEXT,
+            failed_at TEXT,
+            cancelled_at TEXT,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS vent_simulation_events (
+            event_id TEXT PRIMARY KEY,
+            operation_id TEXT,
+            resource_key TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            expected_version INTEGER NOT NULL,
+            timestamp_utc TEXT NOT NULL,
+            outcome TEXT NOT NULL,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_vent_ops_resource ON vent_simulation_operations(resource_key, status)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_vent_ops_created ON vent_simulation_operations(created_at)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_vent_events_op ON vent_simulation_events(operation_id)")
 
     def _ensure_pump_simulation_tables(self, conn):
         """Create (or verify) the M3-D pump-simulation ledger tables.

@@ -37,6 +37,16 @@ from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
 from models.model_adapters import registered_model_types
 from services.persistence import GreenhouseStore
 from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
+from rules.common import Reading
+from services.vent_simulation import (
+    VentSimulation,
+    VentSimulationError,
+    _local_daypart_dt,
+)
+from services.vent_controller import evaluate_vent_decision
+from services.vent_contracts import vent_resource_key
+from services.persistence import GreenhouseStore as _VentGreenhouseStore
+import math
 
 import logging
 
@@ -404,6 +414,16 @@ _db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisens
 _irrigation_tz = os.getenv("AGRISENSE_IRRIGATION_TZ", "").strip() or None
 store = GreenhouseStore(_db_path, timezone=_irrigation_tz)
 pump_sim = PumpSimulation(store)
+vent_sim = VentSimulation(store)
+
+def _now_utc():
+    """Single server-clock source for the vent-simulation lane.
+
+    Routes read it explicitly so tests can substitute a deterministic clock
+    while production always uses the real server clock.
+    """
+    return datetime.now(timezone.utc)
+
 
 
 def _trusted_farm_timezone(farm: str | None):
@@ -979,6 +999,651 @@ def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = N
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"accounting": accounting,
             "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
+
+
+
+
+# ---------------------------------------------------------------------------
+# Vent Simulation (M3-E CP-03B) — software-only HTTP contract.
+#
+# Every mutation requires the strict literal simulation double opt-in
+# (simulation=true and simulation_confirmed=true) and the correct farm/plot
+# resource scope match. The server recomputes the common Rule 3 decision at
+# creation and movement start; no caller-supplied decision, approval, policy,
+# profile path, server time, state or hardware knob is accepted. The service
+# is the single authority and the service itself enforces every rule.
+# ---------------------------------------------------------------------------
+
+class VentMeasurementIn(BaseModel):
+    """One measurement in a vent-simulation request.
+
+    Explicit value/unit/timestamp/quality/source — never inferred; units and
+    quality are preserved verbatim into the service. Outside units and bad
+    timestamps/qualities fail fast at the HTTP boundary.
+    """
+    model_config = ConfigDict(extra="forbid")
+    value: float
+    unit: str
+    timestamp: datetime
+    quality: str
+    source: str
+
+    @field_validator("value")
+    @classmethod
+    def _validate_value(cls, value):
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError("value must be a finite number")
+        return float(value)
+
+    @field_validator("unit")
+    @classmethod
+    def _validate_unit(cls, value):
+        if value not in ("°C", "%RH"):
+            raise ValueError("unit must be '°C' or '%RH'")
+        return value
+
+    @field_validator("timestamp")
+    @classmethod
+    def _validate_timestamp(cls, value):
+        if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("timestamp must be a timezone-aware datetime")
+        return value
+
+    @field_validator("quality")
+    @classmethod
+    def _validate_quality(cls, value):
+        if value not in ("ok", "good"):
+            raise ValueError("quality must be 'ok' or 'good'")
+        return value
+
+    @field_validator("source")
+    @classmethod
+    def _validate_source(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("source (provenance) is required")
+        return value.strip()
+
+
+class VentWeatherSafetyIn(BaseModel):
+    """Explicit weather-safety evidence for one scope.
+
+    Hazard state is an explicit label, never a numeric threshold. Scope and
+    evidence are bound to the request's farm/plot scope (never inferred).
+    """
+    model_config = ConfigDict(extra="forbid")
+    provenance: str
+    hazard_state: str
+    quality: str
+    timestamp: datetime
+    scope: dict[str, Any]
+    wind_speed_m_s: float | None = None
+    rain_mm: float | None = None
+
+    @field_validator("provenance")
+    @classmethod
+    def _validate_provenance(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("provenance is required")
+        return value.strip()
+
+    @field_validator("hazard_state")
+    @classmethod
+    def _validate_hazard(cls, value):
+        if value not in ("clear", "adverse", "unknown"):
+            raise ValueError("hazard_state must be 'clear', 'adverse' or 'unknown'")
+        return value
+
+    @field_validator("quality")
+    @classmethod
+    def _validate_quality(cls, value):
+        if value not in ("ok", "good"):
+            raise ValueError("quality must be 'ok' or 'good'")
+        return value
+
+    @field_validator("timestamp")
+    @classmethod
+    def _validate_timestamp(cls, value):
+        if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("timestamp must be a timezone-aware datetime")
+        return value
+
+    @field_validator("scope")
+    @classmethod
+    def _validate_scope_dict(cls, value):
+        if not isinstance(value, dict):
+            raise ValueError("scope must be an object with farm and plot")
+        for label, part in (("farm", value.get("farm")), ("plot", value.get("plot"))):
+            if not isinstance(part, str) or not part.strip():
+                raise ValueError(f"scope must carry a non-empty {label}")
+        return {"farm": value["farm"].strip(), "plot": value["plot"].strip()}
+
+
+def _scope_parts(farm, plot):
+    if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
+        raise ValueError("farm and plot are required non-empty strings (scope required)")
+    return farm.strip(), plot.strip()
+
+
+class InitializeVentIn(BaseModel):
+    """Explicit synthetic-state initialization request."""
+    model_config = ConfigDict(extra="forbid")
+    event_id: str
+    farm: str
+    plot: str
+    state: str
+    quality: str = "ok"
+    initialization_evidence: dict[str, Any]
+    simulation: bool
+    simulation_confirmed: bool
+
+    @field_validator("event_id")
+    @classmethod
+    def _validate_event_id(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("event_id is required")
+        return value.strip()
+
+    @field_validator("state")
+    @classmethod
+    def _validate_state(cls, value):
+        if value not in ("open", "closed"):
+            raise ValueError("state must be 'open' or 'closed'")
+        return value
+
+    @field_validator("quality")
+    @classmethod
+    def _validate_quality(cls, value):
+        if value not in ("ok", "uncertain"):
+            raise ValueError("quality must be 'ok' or 'uncertain'")
+        return value
+
+    @field_validator("initialization_evidence")
+    @classmethod
+    def _validate_evidence(cls, value):
+        if not isinstance(value, dict) or not value:
+            raise ValueError("explicit synthetic initial-state evidence is required (object)")
+        if not any(isinstance(v, bool) and v for v in value.values()) and not value.get("provenance"):
+            pass
+        return value
+
+    @field_validator("simulation", "simulation_confirmed", mode="before")
+    @classmethod
+    def _validate_opt_in(cls, value):
+        # Literal booleans only — before-validators receive the raw JSON value,
+        # so strings/ints/truthy values are rejected rather than coerced.
+        if value is not True:
+            raise ValueError("simulation and simulation_confirmed must both be literal true")
+        return value
+
+
+class EvaluateVentIn(BaseModel):
+    """Read-only Rule 3 evaluation request (never a mutation)."""
+    model_config = ConfigDict(extra="forbid")
+    farm: str
+    plot: str
+    crop: str
+    stage: str
+    environment: str = "greenhouse"
+    air_t: VentMeasurementIn
+    air_rh: VentMeasurementIn
+    outside_t: VentMeasurementIn | None = None
+    outside_rh: VentMeasurementIn | None = None
+    weather_safety: VentWeatherSafetyIn
+
+    @field_validator("environment")
+    @classmethod
+    def _validate_environment(cls, value):
+        if value != "greenhouse":
+            raise ValueError("the vent simulation lane requires 'greenhouse' environment")
+        return value
+
+    @field_validator("crop", "stage")
+    @classmethod
+    def _validate_required_string(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("crop and stage are required non-empty strings")
+        return value.strip()
+
+
+class CreateVentOperationIn(BaseModel):
+    """Create a movement-authority operation from server-recomputed evidence."""
+    model_config = ConfigDict(extra="forbid")
+    event_id: str
+    farm: str
+    plot: str
+    crop: str
+    stage: str
+    environment: str = "greenhouse"
+    air_t: VentMeasurementIn
+    air_rh: VentMeasurementIn
+    outside_t: VentMeasurementIn | None = None
+    outside_rh: VentMeasurementIn | None = None
+    weather_safety: VentWeatherSafetyIn
+    desired_state: str | None = None
+    simulation: bool
+    simulation_confirmed: bool
+
+    @field_validator("event_id")
+    @classmethod
+    def _validate_event_id(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("event_id is required")
+        return value.strip()
+
+    @field_validator("environment")
+    @classmethod
+    def _validate_environment(cls, value):
+        if value != "greenhouse":
+            raise ValueError("the vent simulation lane requires 'greenhouse' environment")
+        return value
+
+    @field_validator("desired_state")
+    @classmethod
+    def _validate_desired_state(cls, value):
+        if value is not None and value not in ("open", "closed"):
+            raise ValueError("desired_state must be 'open' or 'closed' when provided")
+        return value
+
+    @field_validator("simulation", "simulation_confirmed", mode="before")
+    @classmethod
+    def _validate_opt_in(cls, value):
+        # Literal booleans only — before-validators receive the raw JSON value,
+        # so strings/ints/truthy values are rejected rather than coerced.
+        if value is not True:
+            raise ValueError("simulation and simulation_confirmed must both be literal true")
+        return value
+
+    @field_validator("crop", "stage")
+    @classmethod
+    def _validate_required_string(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("crop and stage are required non-empty strings")
+        return value.strip()
+
+
+class TransitionVentIn(BaseModel):
+    """One lifecycle transition for a simulated vent operation.
+
+    Event-specific allowlist: acknowledge/movement_start/result_pending/
+    confirm/fail/cancel — nothing else. Unsupported lifecycle events and
+    unexpected fields are rejected at the HTTP boundary.
+    """
+    model_config = ConfigDict(extra="forbid")
+    event_id: str
+    event_type: str
+    expected_version: int
+    farm: str
+    plot: str
+    simulation: bool
+    simulation_confirmed: bool
+    # movement_start evidence
+    air_t: VentMeasurementIn | None = None
+    air_rh: VentMeasurementIn | None = None
+    outside_t: VentMeasurementIn | None = None
+    outside_rh: VentMeasurementIn | None = None
+    weather_safety: VentWeatherSafetyIn | None = None
+    # confirm evidence
+    reported_state: str | None = None
+    reported_quality: str | None = None
+    evidence_timestamp: datetime | None = None
+    provenance: str | None = None
+    # fail
+    reason: str | None = None
+    evidence: dict[str, Any] | None = None
+
+    @field_validator("event_id")
+    @classmethod
+    def _validate_event_id(cls, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("event_id is required")
+        return value.strip()
+
+    @field_validator("event_type")
+    @classmethod
+    def _validate_event_type(cls, value):
+        if value not in ("acknowledge", "movement_start", "result_pending", "confirm", "fail", "cancel"):
+            raise ValueError("event_type must be one of acknowledge|movement_start|result_pending|confirm|fail|cancel")
+        return value
+
+    @field_validator("expected_version")
+    @classmethod
+    def _validate_expected_version(cls, value):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError("expected_version must be a positive integer")
+        return value
+
+    @field_validator("reported_state")
+    @classmethod
+    def _validate_reported_state(cls, value):
+        if value is not None and value not in ("open", "closed"):
+            raise ValueError("reported_state must be 'open' or 'closed' when provided")
+        return value
+
+    @field_validator("reported_quality")
+    @classmethod
+    def _validate_reported_quality(cls, value):
+        if value is not None and value != "ok":
+            raise ValueError("reported_quality must be 'ok' when provided")
+        return value
+
+    @field_validator("evidence_timestamp")
+    @classmethod
+    def _validate_evidence_timestamp(cls, value):
+        if value is not None and (not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None):
+            raise ValueError("evidence_timestamp must be a timezone-aware datetime when provided")
+        return value
+
+    @field_validator("provenance")
+    @classmethod
+    def _validate_provenance(cls, value):
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError("provenance must be a non-empty string when provided")
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("reason")
+    @classmethod
+    def _validate_reason(cls, value):
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ValueError("reason must be a non-empty string when provided")
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("simulation", "simulation_confirmed", mode="before")
+    @classmethod
+    def _validate_opt_in(cls, value):
+        # Literal booleans only — before-validators receive the raw JSON value,
+        # so strings/ints/truthy values are rejected rather than coerced.
+        if value is not True:
+            raise ValueError("simulation and simulation_confirmed must both be literal true")
+        return value
+
+    @model_validator(mode="after")
+    def _validate_event_fields(self):
+        ev = self.event_type
+        if ev in ("acknowledge", "result_pending"):
+            for field in ("air_t", "air_rh", "outside_t", "outside_rh", "weather_safety",
+                          "reported_state", "reported_quality", "evidence_timestamp",
+                          "provenance", "reason", "evidence"):
+                if getattr(self, field) is not None:
+                    raise ValueError(f"{field} is not allowed for event_type={ev!r}")
+        elif ev == "movement_start":
+            for field in ("air_t", "air_rh", "weather_safety"):
+                if getattr(self, field) is None:
+                    raise ValueError(f"{field} is required for event_type='movement_start'")
+            for field in ("reported_state", "reported_quality", "evidence_timestamp",
+                          "provenance", "reason", "evidence"):
+                if getattr(self, field) is not None:
+                    raise ValueError(f"{field} is not allowed for event_type='movement_start'")
+        elif ev == "confirm":
+            for field in ("reported_state", "reported_quality", "evidence_timestamp", "provenance"):
+                if getattr(self, field) is None:
+                    raise ValueError(f"{field} is required for event_type='confirm'")
+            for field in ("air_t", "air_rh", "outside_t", "outside_rh", "weather_safety",
+                          "reason", "evidence"):
+                if getattr(self, field) is not None:
+                    raise ValueError(f"{field} is not allowed for event_type='confirm'")
+        elif ev == "fail":
+            if not self.reason:
+                raise ValueError("reason is required for event_type='fail'")
+            for field in ("air_t", "air_rh", "outside_t", "outside_rh", "weather_safety",
+                          "reported_state", "reported_quality", "evidence_timestamp",
+                          "provenance"):
+                if getattr(self, field) is not None:
+                    raise ValueError(f"{field} is not allowed for event_type='fail'")
+        elif ev == "cancel":
+            for field in ("air_t", "air_rh", "outside_t", "outside_rh", "weather_safety",
+                          "reported_state", "reported_quality", "evidence_timestamp",
+                          "provenance", "evidence"):
+                if getattr(self, field) is not None:
+                    raise ValueError(f"{field} is not allowed for event_type='cancel'")
+        return self
+
+
+def _vent_readings(item):
+    """Convert the HTTP measurement models into Reading objects, preserving
+    value, unit, timestamp, quality and provenance verbatim."""
+    if item is None:
+        return None
+    return Reading(value=item.value, unit=item.unit, timestamp=item.timestamp,
+                   quality=item.quality, source=item.source)
+
+
+def _vent_weather_dict(item):
+    return {
+        "provenance": item.provenance,
+        "hazard_state": item.hazard_state,
+        "quality": item.quality,
+        "timestamp": item.timestamp.isoformat(),
+        "scope": {"farm": item.scope["farm"], "plot": item.scope["plot"]},
+        "wind_speed_m_s": item.wind_speed_m_s,
+        "rain_mm": item.rain_mm,
+    }
+
+
+def _vent_world_out(payload, *, status, scope):
+    out = {
+        "status": status,
+        "scope": {"farm": scope[0], "plot": scope[1]},
+        **payload,
+        "simulated": True,
+        "physical_vent_command": False,
+        "actuation_enabled": False,
+    }
+    return out
+
+
+def _scope_for(item, where):
+    farm, plot = item.farm, item.plot
+    if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
+        raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
+    return farm.strip(), plot.strip()
+
+
+def _vent_service_error(exc, *, operation_id=None):
+    """Controlled client-error mapping; unexpected errors fail closed."""
+    msg = str(exc)
+    low = msg.lower()
+    if operation_id is not None and "unknown vent simulation operation" in low:
+        raise HTTPException(status_code=404, detail=msg) from exc
+    if "already recorded" in low or "active simulated operation" in low or "already exists" in low \
+       or "already used" in low or "terminal" in low or "other resource" in low \
+       or "does not match the current operation version" in low:
+        raise HTTPException(status_code=409, detail=msg) from exc
+    if isinstance(exc, VentSimulationError):
+        raise HTTPException(status_code=422, detail=msg) from exc
+    # Genuine storage/read failure — fail CLOSED with a controlled outcome.
+    raise HTTPException(status_code=500, detail=f"Simulation lifecycle operation unavailable: {msg}") from exc
+
+
+@app.post("/api/v1/vent-simulation/initialize", tags=["Vent Simulation"])
+def initialize_vent_simulation(item: InitializeVentIn):
+    farm, plot = _scope_for(item, "initialize")
+    try:
+        out = vent_sim.initialize_state(
+            farm=farm, plot=plot,
+            state=item.state, quality=item.quality,
+            initialization_evidence=item.initialization_evidence,
+            event_id=item.event_id,
+            simulation=item.simulation,
+            simulation_confirmed=item.simulation_confirmed,
+            now=_now_utc(),
+        )
+        return _vent_world_out(
+            {"state": out},
+            status="already_exists" if out.get("duplicate") else "initialized",
+            scope=(farm, plot),
+        )
+    except Exception as exc:
+        _vent_service_error(exc)
+
+
+@app.post("/api/v1/vent-simulation/evaluate", tags=["Vent Simulation"])
+def evaluate_vent_simulation(item: EvaluateVentIn):
+    farm, plot = _scope_for(item, "evaluate")
+    weather = _vent_weather_dict(item.weather_safety)
+    wscope = weather["scope"]
+    if (wscope["farm"] or "").lower() != farm.lower() or (wscope["plot"] or "").lower() != plot.lower():
+        raise HTTPException(status_code=422, detail="weather_safety scope does not match the request scope")
+    try:
+        projection = vent_sim.controller_input_projection(farm, plot, now=_now_utc())
+        local_dt = _local_daypart_dt(_now_utc(), farm)
+        decision = evaluate_vent_decision(
+            crop=item.crop, stage=item.stage,
+            local_dt=local_dt,
+            environment=item.environment,
+            air_t=_vent_readings(item.air_t),
+            air_rh=_vent_readings(item.air_rh),
+            outside_t=_vent_readings(item.outside_t) if item.outside_t is not None else None,
+            outside_rh=_vent_readings(item.outside_rh) if item.outside_rh is not None else None,
+            reported_state=projection,
+            weather_safety=weather,
+            farm=farm, plot=plot,
+            reference_now=_now_utc(),
+        )
+        return _vent_world_out(
+            {"decision": decision},
+            status="evaluated",
+            scope=(farm, plot),
+        )
+    except Exception as exc:
+        _vent_service_error(exc)
+
+
+@app.post("/api/v1/vent-simulation/operations", tags=["Vent Simulation"])
+def create_vent_simulation_operation(item: CreateVentOperationIn):
+    farm, plot = _scope_for(item, "operations")
+    weather = _vent_weather_dict(item.weather_safety)
+    wscope = weather["scope"]
+    if (wscope["farm"] or "").lower() != farm.lower() or (wscope["plot"] or "").lower() != plot.lower():
+        raise HTTPException(status_code=422, detail="weather_safety scope does not match the request scope")
+    try:
+        op = vent_sim.create_operation(
+            event_id=item.event_id,
+            farm=farm, plot=plot,
+            crop=item.crop, stage=item.stage, environment=item.environment,
+            air_t=_vent_readings(item.air_t),
+            air_rh=_vent_readings(item.air_rh),
+            outside_t=_vent_readings(item.outside_t) if item.outside_t is not None else None,
+            outside_rh=_vent_readings(item.outside_rh) if item.outside_rh is not None else None,
+            weather_safety=weather,
+            desired_state=item.desired_state,
+            simulation=item.simulation,
+            simulation_confirmed=item.simulation_confirmed,
+            now=_now_utc(),
+        )
+        return _vent_world_out(
+            {"operation": op},
+            status="already_exists" if op.get("duplicate") else "created",
+            scope=(farm, plot),
+        )
+    except Exception as exc:
+        _vent_service_error(exc)
+
+
+@app.post("/api/v1/vent-simulation/operations/{operation_id}/transitions", tags=["Vent Simulation"])
+def transition_vent_simulation_operation(operation_id: str, item: TransitionVentIn):
+    farm, plot = _scope_for(item, "transitions")
+    weather = _vent_weather_dict(item.weather_safety) if item.weather_safety is not None else None
+    if weather is not None:
+        wscope = weather["scope"]
+        if (wscope["farm"] or "").lower() != farm.lower() or (wscope["plot"] or "").lower() != plot.lower():
+            raise HTTPException(status_code=422, detail="weather_safety scope does not match the request scope")
+    try:
+        if item.event_type == "acknowledge":
+            out = vent_sim.acknowledge_operation(
+                event_id=item.event_id, operation_id=operation_id,
+                farm=farm, plot=plot, expected_version=item.expected_version,
+                simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
+                now=_now_utc())
+        elif item.event_type == "movement_start":
+            out = vent_sim.start_operation(
+                event_id=item.event_id, operation_id=operation_id,
+                farm=farm, plot=plot, expected_version=item.expected_version,
+                air_t=_vent_readings(item.air_t),
+                air_rh=_vent_readings(item.air_rh),
+                outside_t=_vent_readings(item.outside_t) if item.outside_t is not None else None,
+                outside_rh=_vent_readings(item.outside_rh) if item.outside_rh is not None else None,
+                weather_safety=weather,
+                simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
+                now=_now_utc())
+        elif item.event_type == "result_pending":
+            out = vent_sim.mark_result_pending(
+                event_id=item.event_id, operation_id=operation_id,
+                farm=farm, plot=plot, expected_version=item.expected_version,
+                simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
+                now=_now_utc())
+        elif item.event_type == "confirm":
+            out = vent_sim.confirm_result(
+                event_id=item.event_id, operation_id=operation_id,
+                farm=farm, plot=plot, expected_version=item.expected_version,
+                reported_state=item.reported_state, reported_quality=item.reported_quality,
+                evidence_timestamp=item.evidence_timestamp, provenance=item.provenance,
+                simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
+                now=_now_utc())
+        elif item.event_type == "fail":
+            out = vent_sim.fail_operation(
+                event_id=item.event_id, operation_id=operation_id,
+                farm=farm, plot=plot, expected_version=item.expected_version,
+                reason=item.reason, evidence=item.evidence,
+                simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
+                now=_now_utc())
+        else:  # cancel
+            out = vent_sim.cancel_operation(
+                event_id=item.event_id, operation_id=operation_id,
+                farm=farm, plot=plot, expected_version=item.expected_version,
+                reason=item.reason,
+                simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
+                now=_now_utc())
+        status = "duplicate" if out.get("duplicate") else (out.get("status") or "transition_recorded")
+        return _vent_world_out(
+            {"operation": out},
+            status=status,
+            scope=(farm, plot),
+        )
+    except Exception as exc:
+        _vent_service_error(exc, operation_id=operation_id)
+
+
+@app.get("/api/v1/vent-simulation/operations/{operation_id}", tags=["Vent Simulation"])
+def get_vent_simulation_operation(operation_id: str, farm: str | None = None, plot: str | None = None):
+    if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
+        raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
+    farm, plot = farm.strip(), plot.strip()
+    try:
+        # The operation is read through the same service that owns the state —
+        # a caller can never read another scope's operation (404, no leak).
+        with vent_sim.store._lock, vent_sim.store._connect() as conn:
+            op = vent_sim._row(conn, operation_id)
+        if op is None:
+            raise HTTPException(status_code=404, detail=f"unknown vent simulation operation {operation_id!r}")
+        if op.get("resource_key") != vent_resource_key(farm, plot):
+            raise HTTPException(status_code=404, detail=f"unknown vent simulation operation {operation_id!r}")
+        return _vent_world_out(
+            {"operation": op},
+            status="read",
+            scope=(farm, plot),
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _vent_service_error(exc, operation_id=operation_id)
+
+
+@app.get("/api/v1/vent-simulation/state", tags=["Vent Simulation"])
+def get_vent_simulation_state(farm: str | None = None, plot: str | None = None):
+    if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
+        raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
+    farm, plot = farm.strip(), plot.strip()
+    try:
+        out = vent_sim.project_state(farm, plot, now=_now_utc())
+        return _vent_world_out(
+            {"state": out},
+            status="read",
+            scope=(farm, plot),
+        )
+    except Exception as exc:
+        _vent_service_error(exc)
+
+
 
 
 def _ingest_reading(item: ReadingIn) -> dict:

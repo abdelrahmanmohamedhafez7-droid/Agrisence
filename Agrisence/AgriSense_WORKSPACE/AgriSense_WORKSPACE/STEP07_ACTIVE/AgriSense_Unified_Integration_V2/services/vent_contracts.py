@@ -1,0 +1,336 @@
+"""M3-E — Versioned vent simulation contract foundation (CP-01/CP-02).
+
+This module defines the stable simulated vent resource identity, the explicit
+field set, the versioned provisional policy validation rules and the
+complete effective policy for the software-only greenhouse vent controller.
+
+It does NOT implement control logic (CP-02), lifecycle persistence (CP-03),
+movement, ack, results, manual override or hazard handling — those belong to
+the later checkpoints.
+
+Contract boundaries (do not widen in this milestone):
+- Simulation is software-only. ``simulation`` and ``simulation_confirmed`` are
+  literal booleans and both must be ``True`` for any simulated-op action;
+  they are explicit double opt-in, never strings/ints.
+- ``control_enabled`` is ALWAYS ``False`` with this contract: hardware
+  interfaces remain disabled. M3-E never enables automatic physical control.
+- Logical states are open/closed/unknown. A requested open/closed state is NOT
+  a measured window position; no physical calibration is inferred.
+- Resource identity is stable farm/plot scope ONLY. Crop/stage/environment/
+  device labels never affect identity; they are validated for eligibility and
+  applicability and used for decisions.
+"""
+from __future__ import annotations
+
+import json
+import math
+from datetime import datetime, timezone
+
+
+VENT_SIMULATION_POLICY_VERSION = "1.0.0"
+
+VENT_DESIRED_STATES = ("open", "closed")
+VENTED_REPORTED_STATES = ("open", "closed", "unknown")
+VENT_COMMAND_STATUSES = (
+    "not_requested",
+    "proposed",
+    "blocked",
+    "awaiting_ack",
+    "acknowledged",
+    "moving",
+    "result_pending",
+    "confirmed",
+    "expired",
+    "failed",
+    "cancelled",
+)
+VENT_REPORTED_QUALITY = ("ok", "uncertain", "unknown")
+
+# Server-defined logical vent identity inside a plot. One intended actuator
+# (owner inventory HW-623 SG90 micro servo motor). Logical names only; no
+# physical register/channel/position feedback is implied.
+VENT_ID = "vent"
+
+# Stable simulation-resource identity prefix for vent simulation.
+VENT_RESOURCE_KEY_PREFIX = "vent_v1:"
+
+# Explicit field set required when a simulation authorization or command is
+# projected. Controllers/simulators must report every one of these fields.
+VENT_SIMULATION_FIELDS = (
+    "desired_state",
+    "simulated_reported_state",
+    "reported_state_quality",
+    "simulated_command_status",
+    "last_simulated_transition_at",
+    "active_command_identity",
+    "control_enabled",
+    "simulation",
+    "simulation_confirmed",
+)
+
+# Units (explicit; the simulation never infers units).
+VENT_SIMULATION_UNITS = {
+    "deadline_s": "seconds",
+    "dwell_s": "seconds",
+    "interval_s": "seconds",
+    "temperature_c": "celsius",
+    "hysteresis_c": "celsius",
+}
+
+
+class VentContractError(Exception):
+    """Raised on any vent contract validation failure."""
+
+
+def _norm_scope_part(value, name):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise VentContractError(f"{name} must be a non-empty string when provided")
+    return value.strip().lower()
+
+
+def vent_resource_key(farm=None, plot=None):
+    """Collision-safe, stable vent-resource identity for a farm/plot scope.
+
+    Farm/plot ONLY — never crop/stage/environment/device labels, never
+    delimiter-joined identity. Structured (JSON-encoded) to avoid delimiter
+    collisions. Mirrors the M3-D irrigation resource convention.
+    """
+    farm_n = _norm_scope_part(farm, "farm")
+    plot_n = _norm_scope_part(plot, "plot")
+    return VENT_RESOURCE_KEY_PREFIX + json.dumps([farm_n, plot_n], ensure_ascii=False, separators=(",", ":"))
+
+
+def scope_of(resource_key):
+    """Parse and validate a vent resource key.
+
+    Strict: a malformed resource identity raises VentContractError rather
+    than silently becoming the legacy unscoped resource. The genuinely valid
+    legacy unscoped key ([null, null]) returns {"farm": None, "plot": None}.
+    """
+    if not isinstance(resource_key, str):
+        raise VentContractError("resource_key must be a string")
+    if not resource_key.startswith(VENT_RESOURCE_KEY_PREFIX):
+        raise VentContractError("resource_key has an unknown prefix")
+    payload = resource_key[len(VENT_RESOURCE_KEY_PREFIX):]
+    try:
+        parts = json.loads(payload)
+    except Exception as exc:
+        raise VentContractError("resource_key is not valid JSON") from exc
+    if not isinstance(parts, list) or len(parts) != 2:
+        raise VentContractError("resource_key payload must be a [farm, plot] JSON array")
+    farm, plot = parts
+    for label, value in (("farm", farm), ("plot", plot)):
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise VentContractError(f"resource_key {label} must be a non-empty string or null")
+    if farm is not None and farm != farm.lower().strip():
+        raise VentContractError("resource_key farm is not canonical")
+    if plot is not None and plot != plot.lower().strip():
+        raise VentContractError("resource_key plot is not canonical")
+    return {"farm": farm, "plot": plot}
+
+
+def _finite_number(value, name, *, allow_zero=False, absolute=False):
+    """A finite number. Absolute temperatures are any finite value; durations,
+    intervals and hysteresis widths are non-negative."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise VentContractError(f"{name} must be a finite number")
+    try:
+        v = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise VentContractError(f"{name} must be a finite number") from exc
+    if not math.isfinite(v):
+        raise VentContractError(f"{name} must be finite")
+    if absolute:
+        return v
+    if v < 0 or (v == 0 and not allow_zero):
+        raise VentContractError(f"{name} must be positive" if not allow_zero else f"{name} must be non-negative")
+    return v
+
+
+def validate_desired_state(value, *, field="desired_state"):
+    if not isinstance(value, str) or value not in VENT_DESIRED_STATES:
+        raise VentContractError(f"{field} must be one of {VENT_DESIRED_STATES}")
+    return value
+
+
+def validate_reported_state(value, *, field="simulated_reported_state"):
+    if not isinstance(value, str) or value not in VENTED_REPORTED_STATES:
+        raise VentContractError(f"{field} must be one of {VENTED_REPORTED_STATES}")
+    return value
+
+
+def validate_reported_quality(value, *, field="reported_state_quality"):
+    if not isinstance(value, str) or value not in VENT_REPORTED_QUALITY:
+        raise VentContractError(f"{field} must be one of {VENT_REPORTED_QUALITY}")
+    return value
+
+
+def validate_command_status(value, *, field="simulated_command_status"):
+    if not isinstance(value, str) or value not in VENT_COMMAND_STATUSES:
+        raise VentContractError(f"{field} must be one of {VENT_COMMAND_STATUSES}")
+    return value
+
+
+def validate_double_opt_in(value, *, field="simulation_confirmed"):
+    """Strict boolean: literal True only."""
+    if value is not True:
+        raise VentContractError(f"{field} must be literal boolean true")
+    return True
+
+
+def validate_control_enabled(value, *, field="control_enabled"):
+    if value is not False:
+        raise VentContractError(f"{field} must remain literal boolean false")
+    return False
+
+
+def canonical_timestamp(value, name, *, allow_future=True):
+    """Parse an ISO-8601 timestamp; reject naive datetimes and non-datetimes."""
+    if isinstance(value, datetime):
+        dt = value
+    elif isinstance(value, str):
+        try:
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise VentContractError(f"{name} must be an ISO-8601 datetime") from exc
+    else:
+        raise VentContractError(f"{name} must be an ISO-8601 datetime")
+    if dt.tzinfo is None or dt.utcoffset() is None:
+        raise VentContractError(f"{name} must include a timezone offset")
+    if not allow_future:
+        now = datetime.now(timezone.utc)
+        if dt.astimezone(timezone.utc) > now:
+            raise VentContractError(f"{name} is in the future")
+    return dt
+
+
+def validate_timestamp(value, field, *, allow_future=True):
+    return canonical_timestamp(value, field, allow_future=allow_future)
+
+
+# Fields of an effective policy (complete). Values are validated by tier:
+# durations are positive (strict), dwells/intervals non-negative, temperatures
+# are absolute (any finite value), hysteresis width non-negative.
+_DEADLINE_FIELDS = ("acknowledgment_deadline_s", "movement_deadline_s", "result_deadline_s")
+_DWELL_FIELDS = ("min_open_dwell_s", "min_closed_dwell_s", "min_transition_interval_s",
+                 "anti_chatter_interval_s")
+_ABSOLUTE_TEMP_FIELDS = ("open_temperature_c", "close_temperature_c")
+_REQUIRED_POLICY_FIELDS = _DEADLINE_FIELDS + _DWELL_FIELDS + _ABSOLUTE_TEMP_FIELDS + ("hysteresis_band_c",)
+
+
+def validate_policy(policy, *, field="policy"):
+    """Validate a complete, coherent versioned vent-simulation effective policy.
+
+    For an active decision the policy must be complete: all timing, dwell and
+    hysteresis fields are required. Missing fields are never interpreted as zero.
+    """
+    if not isinstance(policy, dict):
+        raise VentContractError(f"{field} must be an object")
+
+    version = policy.get("version")
+    if not isinstance(version, str) or version != VENT_SIMULATION_POLICY_VERSION:
+        raise VentContractError(f"{field}.version must equal {VENT_SIMULATION_POLICY_VERSION!r}")
+    if policy.get("control_enabled") is not False:
+        raise VentContractError(f"{field}.control_enabled must remain literal boolean false")
+    if policy.get("simulation") is not True:
+        raise VentContractError(f"{field}.simulation must be literal boolean true")
+    if policy.get("simulation_confirmed") is not True:
+        raise VentContractError(f"{field}.simulation_confirmed must be literal boolean true")
+    if "status_allowed" in policy and policy.get("status_allowed") is not True:
+        raise VentContractError(f"{field}.status_allowed must be literal boolean true or absent")
+
+    states = policy.get("states_supported")
+    if states != ["open", "closed"]:
+        raise VentContractError(f"{field}.states_supported must be exactly [\"open\", \"closed\"]")
+
+    missing = [k for k in _REQUIRED_POLICY_FIELDS if k not in policy]
+    if missing:
+        raise VentContractError(f"{field} is missing required fields: {missing}")
+
+    for key in _DEADLINE_FIELDS:
+        _finite_number(policy[key], f"{field}.{key}")
+    for key in _DWELL_FIELDS:
+        _finite_number(policy[key], f"{field}.{key}", allow_zero=True)
+    for key in _ABSOLUTE_TEMP_FIELDS:
+        _finite_number(policy[key], f"{field}.{key}", allow_zero=True, absolute=True)
+    _finite_number(policy["hysteresis_band_c"], f"{field}.hysteresis_band_c", allow_zero=True)
+
+    open_t = float(policy["open_temperature_c"])
+    close_t = float(policy["close_temperature_c"])
+    band = float(policy["hysteresis_band_c"])
+    if not open_t > close_t:
+        raise VentContractError(
+            f"{field} threshold ordering invalid: open_temperature_c ({open_t}) must be strictly greater than "
+            f"close_temperature_c ({close_t})"
+        )
+    if band > (open_t - close_t):
+        raise VentContractError(
+            f"{field} hysteresis_band_c ({band}) cannot exceed the open/close gap ({open_t - close_t})"
+        )
+
+    # Unknown fields are never forwarded into the returned policy; nested
+    # values are rejected entirely.
+    for key, value in policy.items():
+        if isinstance(value, dict) or isinstance(value, list):
+            if key == "states_supported":
+                continue
+            raise VentContractError(f"{field}.{key}: nested structures are not permitted")
+
+    return {
+        "version": version,
+        "acknowledgment_deadline_s": float(policy["acknowledgment_deadline_s"]),
+        "movement_deadline_s": float(policy["movement_deadline_s"]),
+        "result_deadline_s": float(policy["result_deadline_s"]),
+        "min_open_dwell_s": float(policy["min_open_dwell_s"]),
+        "min_closed_dwell_s": float(policy["min_closed_dwell_s"]),
+        "min_transition_interval_s": float(policy["min_transition_interval_s"]),
+        "anti_chatter_interval_s": float(policy["anti_chatter_interval_s"]),
+        "hysteresis_band_c": band,
+        "open_temperature_c": open_t,
+        "close_temperature_c": close_t,
+        "states_supported": ["open", "closed"],
+        "control_enabled": False,
+        "simulation": True,
+        "simulation_confirmed": True,
+        "provisional": True,
+    }
+
+
+def default_vent_policy():
+    """Documented server-governed provisional defaults (all synthetic).
+
+    Sources:
+    - Deadlines/dwell/interval/hysteresis: M3-E provisional simulation
+      settings — explicitly synthetic, not production agronomic thresholds.
+    - open/close temperature thresholds are INTENTIONALLY NOT fixed here:
+      they must come from the actual crop/stage/daypart profile targets
+      (see services/vent_controller.py), never from arbitrary global numbers.
+    - User-supplied policies must satisfy validate_policy(); the controller
+      refuses to authorize a decision from an invalid policy.
+    """
+    return {
+        "version": VENT_SIMULATION_POLICY_VERSION,
+        "acknowledgment_deadline_s": 30.0,
+        "movement_deadline_s": 120.0,
+        "result_deadline_s": 300.0,
+        "min_open_dwell_s": 300.0,
+        "min_closed_dwell_s": 300.0,
+        "min_transition_interval_s": 120.0,
+        "anti_chatter_interval_s": 30.0,
+        # Absolute temperature thresholds are deliberately left out; the
+        # controller MUST supply them from the crop profile.
+        "hysteresis_band_c": 2.0,
+        "control_enabled": False,
+        "simulation": True,
+        "simulation_confirmed": True,
+        "status_allowed": True,
+        "states_supported": ["open", "closed"],
+    }
+
+
+def validate_scope(farm=None, plot=None):
+    farm_n = _norm_scope_part(farm, "farm")
+    plot_n = _norm_scope_part(plot, "plot")
+    return {"farm": farm_n, "plot": plot_n}

@@ -1,0 +1,239 @@
+# M3-E CP-03B — Public Vent Simulation HTTP API (Software-Only)
+
+**Scope:** CP-03B, public read/command surface over the persistent, simulated
+vent lifecycle established in CP-03A. Software-only. No physical window,
+actuator, GPIO/PWM/ESP32/MQTT/serial/Modbus control is performed under any
+circumstance. `physical_vent_command` is never `True`; every route response
+carries `physical_vent_command: false` and `actuation_enabled: false`.
+
+**Identity:** stable `vent_resource_key(farm, plot)` (never crop/stage/
+environment/device labels). Crop/stage/environment context is persisted for
+evidence and eligibility only, never for identity.
+
+**Storage:** SQLite/WAL in the existing `GreenhouseStore` lane
+(`vent_simulation_states`, `vent_simulation_operations`,
+`vent_simulation_events`). A new service instance over the same store reads
+the same persisted state — restart persistence is genuine, not in-memory.
+
+---
+
+## 1. Safety contract (applies to every route)
+
+1. **Double opt-in**: every *mutation* requires both `simulation: true` and
+   `simulation_confirmed: true` as literal JSON booleans. Strings, ints, `1`,
+   `"true"`, or any other truthy value are rejected at the boundary
+   (`422`). The service re-verifies the opt-in independently; it is not
+   trusted from the request alone.
+2. **Scope required and matched**: every route requires a non-empty
+   `farm` and `plot`. The weather-safety evidence block, when present, must
+   carry a scope that matches the request scope; mismatches are rejected.
+3. **Server-authoritative decisions**: the server recomputes the Rule 3
+   decision itself at operation creation and movement start. Callers may
+   never supply or widen: the decision, the desired state authority, a policy,
+   a profile file, an approval flag, a system time, or an authoritative
+   position. `desired_state` in a create request must match the
+   server-derived recommendation when supplied.
+4. **Server clock only**: timestamps are server-owned. The public contract
+   exposes no way to set the clock. Boundary tests inject the clock at the
+   module boundary — production always uses the real server clock.
+5. **Read-only paths never mutate**: `GET` routes and `/evaluate` create
+   nothing and never persist a reconciliation event. The projected state
+   distinguishes persisted status from the lazily-computed status (expiry is
+   reported honestly but nothing is written by a read).
+6. **No physical-actuation language anywhere**: no `actuation_enabled`, no
+   `hardware_connected`, no `esp32_connected`, no `actuator_execution_performed`,
+   no `pump_command_sent` field exists in the vent-simulation contract — every
+   response carries the three-property world marker
+   (`simulated: true`, `physical_vent_command: false`,
+   `actuation_enabled: false`).
+
+## 2. Endpoint set
+
+Base path: `/api/v1/vent-simulation`. All endpoints accept and emit JSON.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/initialize` | Explicitly initialize the simulated state for a farm/plot |
+| POST | `/evaluate` | Read-only Rule 3 evaluation (creates no operation) |
+| POST | `/operations` | Create a movement-authority operation |
+| POST | `/operations/{operation_id}/transitions` | One lifecycle transition |
+| GET | `/operations/{operation_id}` | Read one operation (read-only) |
+| GET | `/state` | Project persisted state (read-only) |
+
+### 2.1 `POST /initialize`
+
+Request:
+
+```json
+{
+  "event_id": "init-1",
+  "farm": "al_zahra",
+  "plot": "A-7",
+  "state": "closed",
+  "quality": "ok",
+  "initialization_evidence": {"provenance": "synthetic_fixture", "synthetic": true},
+  "simulation": true,
+  "simulation_confirmed": true
+}
+```
+
+- `state` ∈ `open | closed`; `quality` ∈ `ok | uncertain`.
+- `initialization_evidence` must be a non-empty object with a provenance hint.
+- Idempotent replay: the same `event_id` initializes nothing twice; the
+  response returns `status: "already_exists"`. Re-initialization with a new
+  event ID is rejected.
+- Response: `{status, scope, state, simulated, physical_vent_command, actuation_enabled}`
+  where `state.reported_state` is the initialized position.
+- Errors: `422` (invalid/missing evidence, malformed scope, missing opt-in),
+  `409` (event-id reuse with different intent).
+
+### 2.2 `POST /evaluate`
+
+Request: `{farm, plot, crop, stage, environment, air_t, air_rh, outside_t?, outside_rh?, weather_safety}` —
+all times timezone-aware ISO-8601. Strictly forbidden: `desired_state`,
+`simulation`, `simulation_confirmed`, any decision/approval/time/state field.
+
+- Server re-evaluates Rule 3 with the authoritative projection
+  (`controller_input_projection`), computes the local-daypart instant from
+  the trusted farm timezone (see §5), and returns the decision
+  verbatim: `decision {status, desired_state, active_ventilation_reasons, ...}`.
+- Never creates an operation; never mutates persisted state.
+- Response: `{status: "evaluated", scope, decision, simulated, physical_vent_command, actuation_enabled}`.
+- Errors: `422` (bad/blank scope, environment, measurement, untrusted
+  weather safety, stale weather), `409`+`422` (decision evidence unusable).
+
+### 2.3 `POST /operations`
+
+Request: like `/evaluate` plus `event_id`, `desired_state` (optional), and
+`simulation` + `simulation_confirmed` (required literals). When
+`desired_state` is supplied it must match the server-derived recommendation.
+
+- The service re-derives the decision from the same controller path,
+  validates eligibility, and persists an immutable authorization snapshot
+  bound to the resource, climate evidence, weather safety context, effective
+  policy, creation time, and expiry constraints.
+- `status: "created"` on the first call; `status: "already_exists"` on an
+  exact event-id replay (idempotent). Duplicate create under the same
+  `event_id` with changed intent → `409`.
+- Response: `{status, scope, operation, simulated, physical_vent_command, actuation_enabled}`.
+- Errors: `422` (invalid scope/evidence/policy-boundary/environment/weather,
+  missing opt-in), `409` (active-op conflict, terminal-op collision,
+  event-id reuse with changed intent, unauthorized movement recommendation).
+- No caller-supplied decision/approval state/policy/clock/profile is accepted.
+
+### 2.4 `POST /operations/{operation_id}/transitions`
+
+Request: `{event_id, event_type, expected_version, farm, plot, simulation, simulation_confirmed, ...}`
+where `event_type` ∈ `acknowledge | movement_start | result_pending |
+confirm | fail | cancel` and the remaining fields are event-specific
+(§3). The scalar version check is strict (positive integer; no bools, no
+numeric strings). Event-specific field allowlists reject unexpected fields at
+the boundary (`422`).
+
+- **acknowledge**: `awaiting_ack` → `acknowledged`. No extra evidence fields.
+- **movement_start**: `acknowledged` → `moving`. Requires fresh `air_t`,
+  `air_rh`, `weather_safety` (+ optional `outside_t`/`outside_rh`); the
+  operation is revalidated against the same controller path with the
+  authoritative projection — a rejected revalidation fails closed (`409`/`422`)
+  and no movement is authorized.
+- **result_pending**: `moving` → `result_pending` (no evidence fields).
+- **confirm**: `result_pending` → `confirmed`. Requires `reported_state`,
+  `reported_quality: "ok"`, `evidence_timestamp`, and `provenance`; the
+  evidence timestamp must not predate the recorded movement start or the
+  recorded result-pending event. Mismatch or unacceptable quality → `failed`
+  (never a false success) and the position stays honestly unreported.
+- **fail**: any non-terminal status → `failed`. Requires `reason` (and
+  optional `evidence`); no measurement fields.
+- **cancel**: `awaiting_ack`/`acknowledged` → `cancelled` (pre-movement only).
+  No measurement fields.
+- Idempotency: canonical event-intent fingerprint per `event_id`; an exact
+  replay returns `status: "duplicate"` with the recorded operation; changed
+  intent under the same `event_id` → `409`.
+- Response: `{status, scope, operation, simulated, physical_vent_command, actuation_enabled}`.
+- Errors: `422` (bad event body, malformed evidence/state, unknown event
+  type), `409` (stale version, terminal state, changed intent under event ID,
+  active/terminal conflict), `404` (unknown operation), `500` (storage failure).
+
+### 2.5 `GET /operations/{operation_id}`
+
+- Query parameters `farm` and `plot` are required.
+- Returns the persisted operation record with `persisted_status`,
+  `position_trusted`, and `position_unknown_pending_reconciliation` fields
+  (see §4). A caller never reads another scope's operation — cross-scope
+  lookups return `404`.
+- Read-only: never persists a reconciliation event.
+- Errors: `404` (unknown or foreign operation), `422` (missing scope).
+
+### 2.6 `GET /state`
+
+- Query parameters `farm` and `plot` are required.
+- Returns the projected state: current reported position, initialization
+  evidence, last confirmed position, active operation identity, pending
+  expiry honesty (persisted vs computed), `position_trusted`, and
+  `position_unknown_pending_reconciliation`.
+- Read-only. Errors: `422` (missing scope), `500` (storage failure).
+
+## 3. Evidence semantics
+
+- Measurement objects preserve `value`, `unit` (`°C` / `%RH`), timezone-aware
+  ISO-8601 `timestamp`, `quality` (`ok` / `good`), and `source` (provenance)
+  verbatim from the caller. No inference is made from any field; missing
+  fields fail closed.
+- Weather-safety evidence requires `provenance`, `hazard_state: "clear"`,
+  `quality: "ok"` (or `"good"`), a timezone-aware `timestamp` within the
+  freshness window, a scope that matches the request, `wind_speed_m_s`, and
+  `rain_mm`. Stale, absent, or adverse weather fails closed.
+- Timestamps must be timezone-aware; naive timestamps are rejected.
+
+## 4. Confirmed vs desired vs reported positions
+
+- Only `confirm` changes the confirmed position — and only when the explicit
+  result matches the authorization snapshot's intended desired state.
+- Expiry/mismatch never manufactures a confirmed position; the projection
+  reports `position_trusted=false`, `position_unknown_pending_reconciliation=true`,
+  and `awaiting_reconciliation=true` honestly rather than pretending the
+  position is known.
+- The operation's `persisted_status` is the stored value (e.g. `moving`)
+  while the lazily-recomputed `status` may honestely show `expired` —
+  both are reported side by side so nothing is silently rewritten by a read.
+
+## 5. Time and daypart
+
+- The server computes the local daypart instant from the trusted farm
+  timezone: explicit farm config (`AGRISENCE_FARM_LOCATIONS` /
+  `config/farm_locations.json`), else the trusted store timezone, else UTC.
+  Unknown farms fall back to UTC, never to caller-supplied timezone data.
+- The day/night open threshold is read from the effective profile for the
+  crop/stage/environment (e.g. day-profile °C targets), not from arbitrary
+  server constants.
+
+## 6. Error model
+
+| HTTP | Meaning | Example causes |
+|---|---|---|
+| `422` | Contract/evidence validation failure | missing scope, malformed ISO-8601, non-literal opt-in, missing evidence fields, stale weather, mismatched scope, invalid event fields |
+| `404` | Unknown or foreign operation | operation ID not found or belongs to a different farm/plot |
+| `409` | Conflict | stale/wrong-version transition, terminal state, duplicate `event_id` with changed intent, active-op conflict, event-id reuse |
+| `500` | Uncontrolled storage/read failure | database write failure mid-transaction (the operation and its event are rolled back; no half-written state) |
+
+All responses carry `scope`, `simulated`, `physical_vent_command` and
+`actuation_enabled`. No physical command or actuation is performed by any
+route.
+
+## 7. Non-goals (CP-03B)
+
+- No physical hardware control, no actuator, no calibration claims.
+- No manual override API; no workflow integration; no M3-F transport.
+- No hazard-dependent fault policy (CP-04); no caller-defined clocks; no
+  caller-widened policies.
+- No mutation of the scientific model, no retraining, no new production
+  thresholds.
+
+## 8. Restart persistence and verification
+
+- A new service instance over the same store reads the same persisted state —
+  the full trace survives an in-process restart.
+- Integration tests exercise the real HTTP path (TestClient + real FastAPI
+  routes + temporary SQLite databases + a deterministic injected test-boundary
+  clock). No real-time sleeps, no fabricated timestamps, no physical
+  actuator.
