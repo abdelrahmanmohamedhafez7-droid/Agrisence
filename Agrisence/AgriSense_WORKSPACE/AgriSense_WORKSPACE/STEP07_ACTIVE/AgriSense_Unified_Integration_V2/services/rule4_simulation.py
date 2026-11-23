@@ -379,6 +379,13 @@ def _simulation_decision_body(
         return result
 
     irrigating = state.get("irrigating", False)
+    # Explicit persisted cycle state — never inferred from the pump running or
+    # from a historical dose. `irrigating` is the simulated pump running state;
+    # `cycle_active` is whether a persisted active cycle exists;
+    # `last_dose_at` is the historical last dose (never a signal of an active
+    # cycle). A legitimately completed cycle closes the cycle record — it does
+    # NOT keep a "continue" implicit through a stale last-dose timestamp.
+    cycle_active = bool(state.get("cycle_active", False))
     last_dose_at = state.get("last_dose_time")
 
     # Hysteresis: start below the lower limit, continue only until the target
@@ -397,9 +404,10 @@ def _simulation_decision_body(
         result.reasons.append(f"Moisture reached target {target:.1f}% VWC; stop the irrigation cycle.")
         return result
 
-    if vwc >= start and not irrigating and last_dose_at is None:
-        # No previous dose in the ledger: soil above the start threshold and
-        # never irrigated — no irrigation is recommended.
+    if vwc >= start and not irrigating and (not cycle_active or last_dose_at is None):
+        # Soil above the start threshold with no persisted active cycle (or
+        # no dose yet): no irrigation is recommended. A legitimately closed
+        # cycle must not silently resume on a historical last_dose_time.
         result.details.update(decision="no_action", irrigating_next=False)
         result.reasons.append(f"Moisture is above the start threshold ({start:.1f}% VWC); no irrigation is recommended.")
         return result

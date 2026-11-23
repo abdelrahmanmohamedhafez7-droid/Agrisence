@@ -1529,18 +1529,16 @@ def test_events_ledger_carries_cycle_number(sim):
     """Every persisted event entry carries the cycle it belongs to."""
     import json
     now = datetime.now(timezone.utc)
-    op1 = _create(sim, now=now)
-    op1 = sim.transition(op1["operation_id"], event_type="cancel",
-                         event_id="evt-cycle-1-cancel", expected_version=1,
-                         now=now + timedelta(seconds=5), farm=FARM, plot=PLOT,
-                         evidence={"reason": "test"},
-                         simulation=True, simulation_confirmed=True)
-    op2 = _create(sim, now=now + timedelta(seconds=10), event_id="evt-cycle-2")
-    op2 = sim.transition(op2["operation_id"], event_type="cancel",
-                         event_id="evt-cycle-2-cancel", expected_version=1,
-                         now=now + timedelta(seconds=15), farm=FARM, plot=PLOT,
-                         evidence={"reason": "test"},
-                         simulation=True, simulation_confirmed=True)
+    # Happy-path lifecycle with a full confirm (no unresolved uncertainty):
+    # the closed cycle is legitimately completed and the next cycle opens.
+    op1 = _create(sim, now=now, event_id="evt-cycle-1")
+    op1 = _ack(sim, op1, now=now + timedelta(seconds=1))
+    op1 = _start(sim, op1, now=now + timedelta(seconds=2))
+    op1 = _stop(sim, op1, now=now + timedelta(seconds=84))
+    op1 = _confirm(sim, op1, now=now + timedelta(seconds=85),
+                   evidence=_good_confirm_evidence(now + timedelta(seconds=84),
+                                                   execution_duration_s=82.0))
+    assert op1["cycle_number"] == 1
     # Fresh evidence: soil at/above the stop threshold legitimately closes
     # cycle 1 (never via budget exhaustion).
     fresh_block = _irrigation_block(now + timedelta(seconds=400),
@@ -1549,7 +1547,7 @@ def test_events_ledger_carries_cycle_number(sim):
                                               "timestamp": _iso(now + timedelta(seconds=400)),
                                               "quality": "ok"})
     with pytest.raises(PumpSimulationError, match="legitimately completed"):
-        _create(sim, now=now + timedelta(seconds=400), event_id="evt-cycle-3",
+        _create(sim, now=now + timedelta(seconds=400), event_id="evt-cycle-2",
                 irrigation=fresh_block)
     # Soil below start again: fresh evidence opens cycle 2 legitimately.
     dried_block = _irrigation_block(now + timedelta(seconds=600),
@@ -1557,9 +1555,9 @@ def test_events_ledger_carries_cycle_number(sim):
                                               "method": "capacitive_calibrated",
                                               "timestamp": _iso(now + timedelta(seconds=600)),
                                               "quality": "ok"})
-    op3 = _create(sim, now=now + timedelta(seconds=600), event_id="evt-cycle-4",
+    op2 = _create(sim, now=now + timedelta(seconds=600), event_id="evt-cycle-3",
                   irrigation=dried_block)
-    cycle2 = op3["cycle_number"]
+    cycle2 = op2["cycle_number"]
 
     with sim.store._connect() as conn:
         rows = conn.execute(
@@ -1572,10 +1570,9 @@ def test_events_ledger_carries_cycle_number(sim):
 
     assert by_op[op1["operation_id"]][0]["cycle_number"] == 1
     assert by_op[op1["operation_id"]][1]["cycle_number"] == 1
-    assert by_op[op2["operation_id"]][1]["cycle_number"] == 1
-    assert by_op[op3["operation_id"]][0]["cycle_number"] == cycle2
+    assert by_op[op2["operation_id"]][0]["cycle_number"] == cycle2
     # And the event payload mirrors the binding cycle.
-    payload = json.loads(by_op[op3["operation_id"]][0]["payload"])
+    payload = json.loads(by_op[op2["operation_id"]][0]["payload"])
     assert payload["cycle_number"] == cycle2
 
 

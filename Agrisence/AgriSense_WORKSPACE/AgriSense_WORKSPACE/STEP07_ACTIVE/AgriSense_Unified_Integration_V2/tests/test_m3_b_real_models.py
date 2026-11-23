@@ -367,7 +367,8 @@ def _irrigation_block():
         "simulation_confirmed": True,
         "moisture": {"value": 30.0, "unit": "vwc_pct", "timestamp": "2026-06-01T10:00:00+00:00"},
         "water_level": {"value": 60.0, "unit": "%", "timestamp": "2026-06-01T10:00:00+00:00"},
-        "dose": {"ml": 50.0, "max_run_s": 30},
+        "dose": {"dose_ml": 50.0, "wait_s": 300, "max_cycle_ml": 300,
+                 "max_daily_ml": 400, "max_run_s": 30, "flow_ml_per_min": 105},
         "tank_unit": "%",
         "low_tank_pct": 5.0,
     }

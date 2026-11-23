@@ -55,7 +55,9 @@ from services.rule4_simulation import (
 )
 from services.pump_simulation import (PumpSimulation, PumpSimulationError, resource_key,
                                        DEFAULT_LOW_TANK_PCT, DEFAULT_TANK_MAX_AGE_S,
-                                       DEFAULT_WAIT_S, DEFAULT_MIN_RESPONSE_PCT)
+                                       DEFAULT_WAIT_S, DEFAULT_MIN_RESPONSE_PCT,
+                                       DEFAULT_FLOW_TOLERANCE_PCT,
+                                       resolve_effective_policy)
 
 router = APIRouter(prefix="/api/v1/workflow", tags=["Unified Workflow"])
 
@@ -346,17 +348,22 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     tank_unit = block.get("tank_unit", "%")
     # Hard safety constraints are server-governed, never caller-overridable:
     # low_tank_pct, tank_max_age_s, wait_s and min_response_pct for the decision
-    # come from the server-persisted policy (or the server defaults), never
-    # from the caller's block. A caller-supplied different value is reported
-    # as an ignored claim and ignored.
+    # come from the server-persisted policy (or the documented first-operation
+    # defaults), never from the caller's block. A caller-supplied different
+    # value is reported as an ignored claim and ignored.
     caller_low_tank_pct = block.get("low_tank_pct")
     caller_tank_max_age_s = block.get("tank_max_age_s")
     caller_wait_s = dose.get("wait_s") if isinstance(dose, dict) else None
     caller_min_response_pct = dose.get("min_response_pct") if isinstance(dose, dict) else None
+    caller_max_daily_ml = dose.get("max_daily_ml") if isinstance(dose, dict) else None
+    caller_max_cycle_ml = dose.get("max_cycle_ml") if isinstance(dose, dict) else None
+    caller_max_run_s = dose.get("max_run_s") if isinstance(dose, dict) else None
+    caller_flow_ml_per_min = dose.get("flow_ml_per_min") if isinstance(dose, dict) else None
     low_tank_pct = DEFAULT_LOW_TANK_PCT
     tank_max_age_s = DEFAULT_TANK_MAX_AGE_S
     wait_s = DEFAULT_WAIT_S
     min_response_pct = DEFAULT_MIN_RESPONSE_PCT
+    tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
     actual_flow_ml = block.get("actual_flow_ml")
     require_flow_feedback = block.get("require_flow_feedback", False)
 
@@ -455,6 +462,8 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     local_date = now_local.date()
     persisted = None
     sim_projection = None
+    effective_policy = None
+    policy_source = None
     if simulation:
         # P0-9: the authoritative simulated-history projection is used for the
         # simulation path — never the production irrigation ledger. Read-only:
@@ -502,26 +511,47 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "last_dose_time": last_dose_ts,
             "last_dose_ml": sim_projection.get("last_dose_ml"),
             "prev_moisture_vwc_pct": sim_projection.get("prev_moisture_vwc_pct"),
+            # Explicit persisted cycle-state semantics — never inferred from
+            # the pump running or from a historical dose.
+            "cycle_active": bool(sim_projection.get("cycle_active")),
+            "carried_unresolved_uncertainty_ml": float(sim_projection.get("carried_unresolved_uncertainty_ml") or 0.0),
         }
         state_source = "simulation_ledger"
-        # Resolve the hard safety constraints server-side from the persisted
-        # policy (fail closed to the server default) — the same mechanism the
-        # lifecycle create re-uses. Never read the caller's value for these.
+        # One shared, small policy-resolution mechanism — the same effective
+        # constraints the lifecycle create path binds into its authorization.
+        # Genuinely absent → documented first-operation defaults (validated
+        # dose). Malformed/unreadable persisted policy → fail closed (never a
+        # positive recommendation based on more permissive defaults).
         try:
-            _pol = PumpSimulation(store).get_policy(
-                resource_key(
-                    (farm or "").strip().lower() or None,
-                    (plot or "").strip().lower() or None,
-                ),
-                now=now,
-            )
-            if _pol is not None:
-                low_tank_pct = float(_pol["low_tank_pct"])
-                tank_max_age_s = float(_pol["tank_max_age_s"])
-                wait_s = float(_pol["wait_s"])
-                min_response_pct = float(_pol["min_response_pct"])
-        except Exception:
-            pass
+            with store._lock, store._connect() as conn:
+                effective_policy, policy_source = resolve_effective_policy(
+                    conn,
+                    resource_key(
+                        (farm or "").strip().lower() or None,
+                        (plot or "").strip().lower() or None,
+                    ),
+                    dose=dose,
+                )
+        except Exception as exc:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["policy"],
+                "reason": f"Effective simulation policy unavailable: {exc}",
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+                "simulated": True,
+                "state_source": state_source,
+            }
+        low_tank_pct = float(effective_policy["low_tank_pct"])
+        tank_max_age_s = float(effective_policy["tank_max_age_s"])
+        wait_s = float(effective_policy["wait_s"])
+        min_response_pct = float(effective_policy["min_response_pct"])
+        tolerance_pct = float(effective_policy.get("tolerance_pct", DEFAULT_FLOW_TOLERANCE_PCT))
+        # Claim conflicts: caller-supplied constraint values that differ from
+        # the effective server-governed policy — reported as ignored claims,
+        # never used for decision semantics.
         if caller_low_tank_pct is not None and abs(float(caller_low_tank_pct) - float(low_tank_pct)) > 1e-9:
             claim_conflicts.append(
                 f"caller-supplied low_tank_pct={caller_low_tank_pct} is server-governed ({low_tank_pct}); ignored"
@@ -538,11 +568,40 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             claim_conflicts.append(
                 f"caller-supplied min_response_pct={caller_min_response_pct} is server-governed ({min_response_pct}); ignored"
             )
-        # Bind the decision to the effective server-governed safety constraints:
+        if policy_source == "persisted":
+            if caller_max_daily_ml is not None and abs(float(caller_max_daily_ml) - float(effective_policy["max_daily_ml"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied max_daily_ml={caller_max_daily_ml} is server-governed ({effective_policy['max_daily_ml']}); ignored"
+                )
+            if caller_max_cycle_ml is not None and abs(float(caller_max_cycle_ml) - float(effective_policy["max_cycle_ml"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied max_cycle_ml={caller_max_cycle_ml} is server-governed ({effective_policy['max_cycle_ml']}); ignored"
+                )
+            if caller_max_run_s is not None and abs(float(caller_max_run_s) - float(effective_policy["max_run_s"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied max_run_s={caller_max_run_s} is server-governed ({effective_policy['max_run_s']}); ignored"
+                )
+            if caller_flow_ml_per_min is not None and abs(float(caller_flow_ml_per_min) - float(effective_policy["nominal_flow_ml_per_min"])) > 1e-9:
+                claim_conflicts.append(
+                    f"caller-supplied flow_ml_per_min={caller_flow_ml_per_min} is server-governed ({effective_policy['nominal_flow_ml_per_min']}); ignored"
+                )
+        # Bind the decision to the effective server-governed constraints:
         # the caller's values are never authoritative for decision semantics.
+        # The ACTIVE cycle budget is immutable — never widened to a later
+        # policy value. Genuinely absent policy → documented first-operation
+        # establishment (validated dose); hard safety constraints stay server-
+        # document defaults.
         dose = dict(dose)
-        dose["wait_s"] = wait_s
-        dose["min_response_pct"] = min_response_pct
+        dose["max_daily_ml"] = float(effective_policy["max_daily_ml"])
+        dose["max_run_s"] = float(effective_policy["max_run_s"])
+        dose["flow_ml_per_min"] = float(effective_policy["nominal_flow_ml_per_min"])
+        dose["wait_s"] = float(effective_policy["wait_s"])
+        dose["min_response_pct"] = float(effective_policy["min_response_pct"])
+        active_budget = sim_projection.get("current_cycle_budget_ml")
+        if active_budget is not None:
+            dose["max_cycle_ml"] = float(active_budget)
+        else:
+            dose["max_cycle_ml"] = float(effective_policy["max_cycle_ml"])
     else:
         try:
             persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
@@ -643,6 +702,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 environment=item.environment,
                 water_source=water_source_in,
                 tank_max_age_s=tank_max_age_s,
+                flow_tolerance_pct=tolerance_pct,
             )
         else:
             # Production path: the production rule's caller-supplied threshold
@@ -671,6 +731,33 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "client_state_claim": {"provided": client_claim is not None, "ignored_conflicts": claim_conflicts},
         }
     output = result.to_dict() if hasattr(result, "to_dict") else result
+    # Explicit inspection-required gate for carried unresolved uncertainty:
+    # a positive decision when NO active cycle exists would open a NEW cycle —
+    # and the carried uncertainty is operational evidence. Never an
+    # unrestricted fresh budget; block with an explicit inspection-required
+    # outcome (never a silent reconciliation).
+    if simulation:
+        carried = float(sim_projection.get("carried_unresolved_uncertainty_ml") or 0.0)
+        cycle_active = bool(sim_projection.get("cycle_active"))
+        decision_name = ((output.get("details") or {}) or {}).get("decision")
+        if decision_name == "irrigate_recommended" and not cycle_active and carried > 0.0:
+            return {
+                "evaluated": False,
+                "status": "insufficient_data",
+                "missing": ["unresolved_uncertainty"],
+                "reason": (
+                    f"unresolved simulated uncertainty of {carried:.1f} ml carried on closed "
+                    "cycle(s); operator inspection is required before a new cycle can be opened "
+                    "(no reconciliation mechanism exists in this path; the uncertainty is preserved, "
+                    "never reset)"
+                ),
+                "pump_command_sent": False,
+                "farm": farm,
+                "plot": plot,
+                "simulated": True,
+                "state_source": state_source,
+                "client_state_claim": {"provided": client_claim is not None, "ignored_conflicts": claim_conflicts},
+            }
     output["evaluated"] = True
     output["pump_command_sent"] = False
     output["independent_of_climate_model"] = True
@@ -697,6 +784,27 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "uncertain, last dose, previous moisture, cooldown, cycle state). "
             "Never written to the production irrigation ledger."
         )
+        if effective_policy is not None:
+            # Advisory report of the ONE shared, server-governed effective
+            # constraint set — the same numbers the lifecycle create binds
+            # into its authorization. Informational, never production advice.
+            output["effective_policy"] = {
+                "source": policy_source,
+                "max_daily_ml": effective_policy["max_daily_ml"],
+                "max_cycle_ml": effective_policy["max_cycle_ml"],
+                "max_run_s": effective_policy["max_run_s"],
+                "nominal_flow_ml_per_min": effective_policy["nominal_flow_ml_per_min"],
+                "tolerance_pct": effective_policy["tolerance_pct"],
+                "low_tank_pct": effective_policy["low_tank_pct"],
+                "tank_max_age_s": effective_policy["tank_max_age_s"],
+                "wait_s": effective_policy["wait_s"],
+                "min_response_pct": effective_policy["min_response_pct"],
+                "active_cycle_budget_ml": (
+                    float(sim_projection.get("current_cycle_budget_ml"))
+                    if sim_projection.get("current_cycle_budget_ml") is not None else None
+                ),
+                "carried_unresolved_uncertainty_ml": float(sim_projection.get("carried_unresolved_uncertainty_ml") or 0.0),
+            }
         # P0-3: the evaluate path is decision-only; it never creates, acknowledges,
         # starts or confirms a simulation lifecycle operation. The honest next
         # step is explicit: authorize + create through the lifecycle endpoint,

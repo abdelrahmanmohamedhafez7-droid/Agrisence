@@ -378,6 +378,101 @@ def _source_identity_mismatch(auth, evidence):
     return None
 
 
+def _first_operation_policy(resource_key, dose):
+    """Documented first-operation effective policy.
+
+    The FIRST policy for a resource is established from the validated
+    decision-input dose (operational limits only — max_daily_ml,
+    max_cycle_ml, max_run_s, nominal_flow_ml_per_min). These remain synthetic
+    (research) values: they are NOT agronomist-verified. The hard safety
+    constraints (low_tank_pct, tank_max_age_s, wait_s, min_response_pct) and
+    the flow tolerance are always server-document defaults, never caller-
+    supplied.
+    """
+    return {
+        "resource_key": resource_key,
+        "max_daily_ml": float(dose["max_daily_ml"]),
+        "max_cycle_ml": float(dose["max_cycle_ml"]),
+        "max_run_s": float(dose["max_run_s"]),
+        "nominal_flow_ml_per_min": float(dose["flow_ml_per_min"]),
+        "tolerance_pct": DEFAULT_FLOW_TOLERANCE_PCT,
+        "low_tank_pct": DEFAULT_LOW_TANK_PCT,
+        "tank_max_age_s": DEFAULT_TANK_MAX_AGE_S,
+        "wait_s": DEFAULT_WAIT_S,
+        "min_response_pct": DEFAULT_MIN_RESPONSE_PCT,
+        "configured_by_event_id": None,
+        "configured_at": None,
+        "changes_audit": [],
+        "source": "first_operation",
+    }
+
+
+def resolve_effective_policy(conn, resource_key, dose=None):
+    """One shared, small policy-resolution mechanism.
+
+    Returns ``(effective_policy, source)`` where source is ``"persisted"``
+    (the server-governed per-resource policy — never caller-widened) or
+    ``"first_operation"`` (documented first-operation defaults — operational
+    limits from the validated dose; hard safety constraints and tolerance are
+    server-document defaults).
+
+    * Policy genuinely absent  → first-operation effective policy (requires a
+      validated dose from the decision inputs).
+    * Policy read failure      → exception propagates (fail closed).
+    * Malformed persisted policy → PumpSimulationError (fail closed — never a
+      more permissive default is substituted).
+    """
+    try:
+        row = conn.execute(
+            "SELECT * FROM pump_simulation_policies WHERE resource_key=?",
+            (resource_key,),
+        ).fetchone()
+    except Exception as exc:
+        raise PumpSimulationError(
+            f"persisted policy for resource {resource_key!r} is unreadable: {exc}"
+        ) from exc
+    if row is not None:
+        try:
+            audit = json.loads(row["changes_audit"] or "[]")
+            if not isinstance(audit, list):
+                raise ValueError("audit payload is not a list")
+            policy = {
+                "resource_key": row["resource_key"],
+                "max_daily_ml": float(row["max_daily_ml"]),
+                "max_cycle_ml": float(row["max_cycle_ml"]),
+                "max_run_s": float(row["max_run_s"]),
+                "nominal_flow_ml_per_min": float(row["nominal_flow_ml_per_min"]),
+                "tolerance_pct": float(row["tolerance_pct"]),
+                "low_tank_pct": float(row["low_tank_pct"] if row["low_tank_pct"] is not None else DEFAULT_LOW_TANK_PCT),
+                "tank_max_age_s": float(row["tank_max_age_s"] if row["tank_max_age_s"] is not None else DEFAULT_TANK_MAX_AGE_S),
+                "wait_s": float(row["wait_s"] if row["wait_s"] is not None else DEFAULT_WAIT_S),
+                "min_response_pct": float(row["min_response_pct"] if row["min_response_pct"] is not None else DEFAULT_MIN_RESPONSE_PCT),
+                "configured_by_event_id": row["configured_by_event_id"],
+                "configured_at": row["configured_at"],
+                "changes_audit": audit,
+                "source": "persisted",
+            }
+        except Exception as exc:
+            raise PumpSimulationError(
+                f"persisted policy for resource {resource_key!r} is unreadable or malformed: {exc}"
+            ) from exc
+        return policy, "persisted"
+    # Genuinely absent: documented first-operation establishment — requires a
+    # validated dose from the decision inputs. Caller-supplied operational
+    # limits are the ONLY documented first-operation establishment path; the
+    # hard safety constraints always come from the server document defaults.
+    if not isinstance(dose, dict):
+        raise PumpSimulationError(
+            "no persisted policy exists for this resource; a validated decision-input "
+            "dose is required to establish the first-operation policy"
+        )
+    for label in ("max_daily_ml", "max_cycle_ml", "max_run_s", "flow_ml_per_min"):
+        v = dose.get(label)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)) or float(v) <= 0:
+            raise PumpSimulationError(f"dose.{label} must be a finite positive number")
+    return _first_operation_policy(resource_key, dose), "first_operation"
+
+
 def _resource_farm(resource_key):
     """Parse the farm from a "v1:" resource_key (for timezone resolution)."""
     try:
@@ -472,35 +567,19 @@ class PumpSimulation:
 
     # ---- policy ------------------------------------------------------------
     def _load_policy(self, conn, resource_key):
+        """Read the PERSISTED policy only (None when genuinely absent).
+
+        Malformed/unreadable persisted policy → fail closed (never fall back to
+        more permissive defaults). Hard safety constraints are never accepted
+        from the caller.
+        """
         row = conn.execute(
-            "SELECT * FROM pump_simulation_policies WHERE resource_key=?",
+            "SELECT 1 FROM pump_simulation_policies WHERE resource_key=?",
             (resource_key,),
         ).fetchone()
         if row is None:
             return None
-        try:
-            audit = json.loads(row["changes_audit"] or "[]")
-            if not isinstance(audit, list):
-                raise ValueError("audit payload is not a list")
-        except Exception as exc:
-            raise PumpSimulationError(
-                f"policy audit payload is unreadable for resource {resource_key!r}: {exc}"
-            ) from exc
-        return {
-            "resource_key": row["resource_key"],
-            "max_daily_ml": float(row["max_daily_ml"]),
-            "max_cycle_ml": float(row["max_cycle_ml"]),
-            "max_run_s": float(row["max_run_s"]),
-            "nominal_flow_ml_per_min": float(row["nominal_flow_ml_per_min"]),
-            "tolerance_pct": float(row["tolerance_pct"]),
-            "low_tank_pct": float(row["low_tank_pct"] if row["low_tank_pct"] is not None else DEFAULT_LOW_TANK_PCT),
-            "tank_max_age_s": float(row["tank_max_age_s"] if row["tank_max_age_s"] is not None else DEFAULT_TANK_MAX_AGE_S),
-            "wait_s": float(row["wait_s"] if row["wait_s"] is not None else DEFAULT_WAIT_S),
-            "min_response_pct": float(row["min_response_pct"] if row["min_response_pct"] is not None else DEFAULT_MIN_RESPONSE_PCT),
-            "configured_by_event_id": row["configured_by_event_id"],
-            "configured_at": row["configured_at"],
-            "changes_audit": audit,
-        }
+        return resolve_effective_policy(conn, resource_key)[0]
 
     def _persist_policy(self, conn, policy):
         conn.execute("""INSERT INTO pump_simulation_policies (
@@ -671,6 +750,29 @@ class PumpSimulation:
             timestamp_utc, outcome, cycle_number,
             json.dumps(payload, ensure_ascii=False, allow_nan=False),
         ))
+
+    # ---- carried unresolved uncertainty (closed cycles) -----------------
+    def _carried_unresolved_uncertainty(self, conn, resource_key):
+        """Unresolved uncertainty carried on CLOSED cycles for the resource.
+
+        Lifetime-level, never reconciled or reset by this code: the record is
+        carried on the closed-cycle record and must be treated as operational
+        evidence — an operator inspection, never an automatic reconciliation,
+        is required before a new cycle can be opened.
+        """
+        rows = conn.execute(
+            "SELECT unresolved_uncertainty_ml FROM pump_simulation_cycles "
+            "WHERE resource_key=? AND status='closed'",
+            (resource_key,),
+        ).fetchall()
+        return float(sum((float(r["unresolved_uncertainty_ml"] or 0.0) for r in rows)))
+
+    def carried_unresolved_uncertainty_ml(self, resource_key, *, now=None):
+        """Public helper: carried unresolved uncertainty across CLOSED cycles."""
+        now = self._now(now)
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            return self._carried_unresolved_uncertainty(conn, resource_key)
 
     # ---- cycle lifecycle (P0-5) --------------------------------------
     def _current_cycle(self, conn, resource_key):
@@ -902,6 +1004,15 @@ class PumpSimulation:
             events_by_op = self._events_by_op(conn, [r["operation_id"] for r in rows])
             today = self._local_day(now, tz)
             active = [r for r in rows if r["status"] in NON_TERMINAL_STATES]
+            cycle_rows = conn.execute(
+                "SELECT * FROM pump_simulation_cycles WHERE resource_key=?",
+                (key,),
+            ).fetchall()
+            closed_cycles = [r for r in cycle_rows if r["status"] == "closed"]
+            active_cycle_row = next((r for r in cycle_rows if r["status"] == "active"), None)
+            carried_uncertain = float(sum(
+                (float(r["unresolved_uncertainty_ml"] or 0.0) for r in closed_cycles)
+            ))
             last_dose_ts = None
             last_dose_ml = None
             prev_moisture_vwc_pct = None
@@ -950,6 +1061,11 @@ class PumpSimulation:
                 "daily_used_ml": usage["daily_used_ml"],
                 "current_cycle_number": usage["current_cycle_number"],
                 "current_cycle_status": usage["current_cycle_status"],
+                # Explicit persisted cycle-state semantics (never inferred from
+                # the pump running or from a historical dose):
+                "cycle_active": active_cycle_row is not None,
+                "closed_cycle_count": len(closed_cycles),
+                "carried_unresolved_uncertainty_ml": carried_uncertain,
                 "current_cycle_budget_ml": usage["current_cycle_budget_ml"],
                 "current_cycle_usage_ml": usage["current_cycle_usage_ml"],
                 "current_cycle_remaining_ml": (
@@ -1035,26 +1151,6 @@ class PumpSimulation:
             # intentionally ignored — the authoritative projection is used instead.
             pass
 
-        # Authoritative server-persisted policy (created by the server via the
-        # decision path, never caller-supplied): the hard safety constraints
-        # below come from it — caller-supplied values are ignored, never
-        # trusted, never used to widen or shorten. When no policy exists yet
-        # (first operation for this resource) the server default applies;
-        # the policy is established from the validated dose below.
-        farm_n, plot_n = _norm_scope(farm, plot)
-        policy = self._load_policy(conn, resource_key(farm_n, plot_n))
-        low_tank_pct = (float(policy["low_tank_pct"]) if policy is not None
-                        else DEFAULT_LOW_TANK_PCT)
-        tank_max_age_s = (float(policy["tank_max_age_s"]) if policy is not None
-                          else DEFAULT_TANK_MAX_AGE_S)
-        # Server-governed cooldown and post-dose hysteresis: the safety
-        # constraints come from the persisted policy (or the server default
-        # for the very first operation), never from the caller. This keeps the
-        # decision and the policy it establishes in agreement.
-        dose = dict(dose)
-        dose["wait_s"] = float(policy["wait_s"]) if policy is not None else DEFAULT_WAIT_S
-        dose["min_response_pct"] = float(policy["min_response_pct"]) if policy is not None else DEFAULT_MIN_RESPONSE_PCT
-
         # Authoritative simulated-history projection (pure read; no mutation).
         # Runs against the caller's transaction so any lazy reconciliation in
         # this transaction is visible.
@@ -1064,6 +1160,34 @@ class PumpSimulation:
                 f"an active simulated operation {projection['active_operation_id']!r} is already running for this resource; "
                 "fail or cancel it first"
             )
+
+        farm_n, plot_n = _norm_scope(farm, plot)
+        # One shared, small effective-policy resolution mechanism — consumed
+        # identically by the workflow evaluate path and the lifecycle recompute.
+        # Persisted policy → authoritative, never caller-widenable. Genuinely
+        # absent → documented first-operation defaults (validated dose).
+        # Malformed/unreadable persisted policy → raise (fail closed).
+        effective_policy, policy_source = resolve_effective_policy(
+            conn, resource_key(farm_n, plot_n), dose=dose,
+        )
+        low_tank_pct = float(effective_policy["low_tank_pct"])
+        tank_max_age_s = float(effective_policy["tank_max_age_s"])
+        flow_tolerance_pct = float(effective_policy.get("tolerance_pct", DEFAULT_FLOW_TOLERANCE_PCT))
+        # Server-governed constraints: caller-supplied values are never trusted.
+        dose = dict(dose)
+        dose["max_daily_ml"] = float(effective_policy["max_daily_ml"])
+        dose["max_run_s"] = float(effective_policy["max_run_s"])
+        dose["flow_ml_per_min"] = float(effective_policy["nominal_flow_ml_per_min"])
+        dose["wait_s"] = float(effective_policy["wait_s"])
+        dose["min_response_pct"] = float(effective_policy["min_response_pct"])
+        # The ACTIVE cycle budget is immutable (fixed at cycle open) — never
+        # widened to a later policy value. When an active cycle exists the
+        # decision must compute against the persisted cycle budget.
+        active_budget = projection.get("current_cycle_budget_ml")
+        if active_budget is not None:
+            dose["max_cycle_ml"] = float(active_budget)
+        else:
+            dose["max_cycle_ml"] = float(effective_policy["max_cycle_ml"])
 
         last_dose_ts = projection.get("last_dose_time")
         last_dose_time = _parse_time(last_dose_ts, "last_dose_time") if last_dose_ts else None
@@ -1076,6 +1200,9 @@ class PumpSimulation:
             "last_dose_time": last_dose_time,
             "last_dose_ml": last_dose_ml,
             "prev_moisture_vwc_pct": projection.get("prev_moisture_vwc_pct"),
+            # Explicit persisted cycle-state semantics (never inferred):
+            "cycle_active": bool(projection.get("cycle_active")),
+            "carried_unresolved_uncertainty_ml": float(projection.get("carried_unresolved_uncertainty_ml") or 0.0),
         }
         if last_dose_time is not None and (not isinstance(last_dose_ml, (int, float)) or float(last_dose_ml) <= 0):
             raise PumpSimulationError(
@@ -1102,6 +1229,7 @@ class PumpSimulation:
                 simulation_profiles=simulation_profiles,
                 environment=environment,
                 water_source=water_source_in,
+                flow_tolerance_pct=flow_tolerance_pct,
             )
         except Rule4SimulationError as exc:
             raise PumpSimulationError(str(exc)) from exc
@@ -1325,6 +1453,20 @@ class PumpSimulation:
                         "automatically — budget exhaustion is NOT evidence of completion; "
                         "legitimate completion requires fresh moisture evidence and an "
                         "accepted Rule 4 completion condition"
+                    )
+            # A new cycle can be opened ONLY when no active cycle exists.
+            # Unresolved uncertainty carried on CLOSED cycles is operational
+            # evidence — never an unrestricted fresh budget. The carried
+            # uncertainty is never silently reconciled or reset here; an
+            # operator is required to inspect and reconcile it first.
+            if current_cycle is None:
+                carried = self._carried_unresolved_uncertainty(conn, key)
+                if carried > 0.0:
+                    raise PumpSimulationError(
+                        f"unresolved simulated uncertainty of {carried:.1f} ml carried on closed "
+                        f"cycle(s); operator inspection is required before a new cycle can be opened "
+                        "(no reconciliation mechanism exists in this path; the uncertainty is preserved, "
+                        "never reset)"
                     )
             current_cycle = self._ensure_current_cycle(
                 conn, key, now,

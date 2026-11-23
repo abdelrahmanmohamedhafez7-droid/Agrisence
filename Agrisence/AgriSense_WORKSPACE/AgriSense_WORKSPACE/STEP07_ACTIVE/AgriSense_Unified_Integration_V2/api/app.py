@@ -887,6 +887,11 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
         raise HTTPException(status_code=status, detail=msg) from exc
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        # Genuine storage/read failure on the create path: fail CLOSED with an
+        # explicit, non-actuating outcome — never a positive recommendation.
+        raise HTTPException(status_code=422,
+                            detail=f"Simulation lifecycle operation unavailable: {exc}") from exc
 
 
 @app.post("/api/v1/pump-simulation/operations/{operation_id}/transitions", tags=["Pump Simulation"])
