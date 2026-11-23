@@ -1,6 +1,7 @@
 # M3-E CP-03A — Software-Only Simulated Vent Lifecycle
 
-**Scope:** CP-03A (persistent vent state + lifecycle service). Software-only. No
+**Scope:** CP-03A (persistent vent state + lifecycle service) and CP-03B (public
+software-only vent-simulation HTTP API — see `docs/M3/M3_E_VENT_SIMULATION_API.md`). Software-only. No
 physical window, actuator, GPIO/PWM/ESP32/MQTT/serial/Modbus control is performed
 under any circumstance. `control_enabled`, `automatic_control_enabled`,
 `physical_window_command`, `hardware_connected`, `esp32_connected`,
@@ -40,7 +41,9 @@ awaiting_ack / acknowledged / moving / result_pending
 ```
 
 No transition is permitted out of a terminal state; terminal states are
-terminal. No public route is exposed; this is the internal service only.
+terminal. CP-03A exposed no public route; CP-03B adds the public software-only HTTP
+API documented in `docs/M3/M3_E_VENT_SIMULATION_API.md`. All routes are
+simulation-only and never actuate physical vent hardware.
 
 ## 2. State record (authoritative)
 
@@ -194,19 +197,25 @@ event records `event_id`, `operation_id`, `expected_version`, `timestamp_utc`,
 - Freeze Rule 3: this checkpoint wires the rule-3 decision to a persistence
   layer, does not retrain, and does not change the Rule 3 artifact.
 
-## 10. No public API
+## 10. Public API (CP-03B)
 
-No public HTTP routes, workflow integration, public manual override API, or
-workflow integration is exposed by CP-03A. The service is the internal
-decision/lifecycle authority for the M3-E simulation stack. CP-03B owns any
-public lifecycle routes.
+CP-03B exposes the following public software-only vent-simulation HTTP routes
+(`docs/M3/M3_E_VENT_SIMULATION_API.md`): initialize, evaluate (read-only),
+operation creation, transition, and the two read-only projections. Every
+*mutation* re-verifies the strict literal double opt-in (`simulation=true` and
+`simulation_confirmed=true`) and the farm/plot resource scope; evaluation is
+read-only and creates no operation; state reads never mutate anything. Every
+response carries `physical_vent_command: false` and `actuation_enabled: false`
+— no physical window/actuator command is ever sent, and there is no manual
+override API, no workflow integration, no double opt-out, and no
+caller-supplied policy, profile file, clock, or state.
 
 ## 11. Non-goals / explicit exclusions
 
 - No physical window control, no GPIO/PWM/ESP32/MQTT/serial/Modbus, no real
   servo angles, no calibration claims, no `_build_action` connections.
 - No new crops, no new production thresholds, no retraining, no hazard
-  policy, no workflow integration, no M3-F transport, no public lifecycle
-  HTTP routes.
+  policy, no workflow integration, no M3-F transport.
 - No new public thresholds, no time-based public clocks, no initialization
-  bypass, no caller-authoritative state.
+  bypass, no caller-authoritative state, no real hardware control. CP-03B
+  adds the public HTTP surface; it never adds physical-actuator capability.

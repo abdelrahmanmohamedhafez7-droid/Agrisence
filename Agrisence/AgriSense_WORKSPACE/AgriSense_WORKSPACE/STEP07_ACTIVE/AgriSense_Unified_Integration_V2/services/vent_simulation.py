@@ -253,6 +253,44 @@ def _reading_to_dict(reading):
     return {k: v for k, v in out.items() if v is not None}
 
 
+def _confirm_evidence_invalid(op, evidence_ts, now):
+    """Fail-closed validation of evidence for a result-pending confirmation.
+
+    Required lifecycle timestamps (movement_started_at and result_pending_at)
+    must be present and parseable; missing or malformed values — and evidence
+    that precedes them — are already part of the fail-closed outcome. Never
+    silently reinterpreted.
+    """
+    invalid = []
+    started_raw = op.get("movement_started_at")
+    started_at = None
+    if isinstance(started_raw, str) and started_raw.strip():
+        try:
+            started_at = _parse_time(started_raw, "movement_started_at")
+        except VentSimulationError:
+            started_at = None
+            invalid.append("movement start timestamp is unreadable")
+    else:
+        invalid.append("movement_started_at is missing or malformed")
+    pending_raw = op.get("result_pending_at")
+    pending_at = None
+    if isinstance(pending_raw, str) and pending_raw.strip():
+        try:
+            pending_at = _parse_time(pending_raw, "result_pending_at")
+        except VentSimulationError:
+            pending_at = None
+            invalid.append("result pending timestamp is unreadable")
+    else:
+        invalid.append("result_pending_at is missing or malformed")
+    if started_at is not None and pending_at is not None and pending_at < started_at:
+        invalid.append("result_pending_at precedes movement_started_at")
+    if started_at is not None and evidence_ts < started_at:
+        invalid.append("evidence timestamp precedes the recorded movement start")
+    if pending_at is not None and evidence_ts < pending_at:
+        invalid.append("evidence timestamp precedes the recorded result-pending event")
+    return invalid
+
+
 def _require_opt_in(simulation, simulation_confirmed, *, field="operation"):
     """Strict literal double opt-in — never a truthy coercion."""
     if simulation is not True or simulation_confirmed is not True:
@@ -842,6 +880,8 @@ class VentSimulation:
                     "active_command": None,
                     "active_command_stale": False,
                     "awaiting_reconciliation": False,
+                    "position_trusted": False,
+                    "position_unknown_pending_reconciliation": False,
                     "active_ventilation_reasons": None,
                     "state_version": 0,
                     "policy_identity": None,
@@ -866,6 +906,7 @@ class VentSimulation:
                 due = self._op_deadline_exceeded(op, now)
                 computed_active.append({
                     "operation_id": op["operation_id"],
+                    "persisted_status": op["status"],
                     "status": "expired" if due else op["status"],
                     "version": int(op["version"]),
                     "desired_state": op["desired_state"],
@@ -873,6 +914,16 @@ class VentSimulation:
                     "due_timeout": due,
                 })
             any_due = bool(computed_active and any(a["due_timeout"] for a in computed_active))
+            # Position trust (computed, read-only): a persisted reported position
+            # must not be presented as currently trusted while any in-flight
+            # operation is past its computed deadline — the movement it was
+            # authorized to attempt has not completed and reconciliation is
+            # pending. Post-movement timeout additionally leaves the simulated
+            # position genuinely uncertain (never confirmed).
+            overdue_ops = [a for a in computed_active if a["due_timeout"]]
+            post_movement_overdue = [a for a in overdue_ops if a["persisted_status"] in ("moving", "result_pending")]
+            position_trusted = not overdue_ops
+            position_unknown_pending_reconciliation = bool(post_movement_overdue)
             if active and not any_due:
                 op = active[-1]
                 active_command = {
@@ -918,6 +969,8 @@ class VentSimulation:
                 "active_command": active_command,
                 "active_command_stale": any_due,
                 "awaiting_reconciliation": any_due,
+                "position_trusted": position_trusted,
+                "position_unknown_pending_reconciliation": position_unknown_pending_reconciliation,
                 "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
                 "state_version": int(state.get("state_version") or 1),
                 "policy_identity": state.get("policy_identity"),
@@ -1855,13 +1908,7 @@ class VentSimulation:
                 evidence_invalid.append(f"provenance {provenance!r} is not an explicitly labeled simulation context")
             if evidence_ts > at:
                 evidence_invalid.append("evidence timestamp is in the future")
-            if isinstance(op.get("movement_started_at"), str) and op["movement_started_at"].strip():
-                try:
-                    started_at = _parse_time(op["movement_started_at"], "movement_started_at")
-                    if evidence_ts < started_at:
-                        evidence_invalid.append("evidence timestamp precedes the recorded movement start")
-                except VentSimulationError:
-                    evidence_invalid.append("movement start timestamp is unreadable")
+            evidence_invalid.extend(_confirm_evidence_invalid(op, evidence_ts, at))
             evidence_invalid_outcome = None
             if evidence_invalid:
                 evidence_invalid_outcome = "evidence_invalid"
