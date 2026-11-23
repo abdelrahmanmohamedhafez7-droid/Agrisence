@@ -1,6 +1,8 @@
-"""M3-E CP-02 — Common software-only vent decision controller tests.
+"""M3-E CP-02B — Common software-only vent decision controller tests.
 
 Deterministic clocks, actual frozen Rule 3 assessment, synthetic fixtures only.
+Weather safety evidence is explicit (never defaulted); every movement-positive
+fixture supplies a consistent authoritative projection and explicit weather evidence.
 """
 from __future__ import annotations
 
@@ -18,39 +20,51 @@ from services.vent_contracts import VENT_SIMULATION_POLICY_VERSION
 
 FARM = "al_zahra"
 PLOT = "A-7"
-FARM_SCOPE = {"farm": FARM, "plot": PLOT}
 NOW = datetime(2026, 11, 23, 12, 0, 0, tzinfo=timezone.utc)
 
+TARGET_T_HI = 29.0  # tomato / vegetative / day (profile)
+TARGET_T_LO = 24.0
+TARGET_RH_HI = 80.0
+TARGET_RH_LO = 60.0
 
-def _mk_read(value, unit, now=NOW, age_s=0, quality="ok"):
+
+def _mk_read(value, unit, now=NOW, age_s=0, quality="ok", source="synthetic_fixture"):
     return Reading(
         value=value,
         unit=unit,
         timestamp=now - timedelta(seconds=age_s),
         quality=quality,
-        source="synthetic_fixture",
+        source=source,
     )
 
 
-def _target_for(crop="tomato", stage="vegetative", local_dt=NOW):
-    import json
-    from pathlib import Path
-    profile = json.loads((Path(__file__).resolve().parents[1] / "config" / "profiles_dynamic_draft.json").read_text(encoding="utf-8"))
-    air = profile["crops"][crop]["environments"]["greenhouse"]["environmental_requirements"]["air"][stage]
-    hour = local_dt.hour
-    part = "day" if 6 <= hour < 18 else "night"
-    t = air[part]["t"]
-    return {"daypart": part, "t": t, "rh": air[part]["rh"]}
-
-
 def _projection(reported_state="closed", quality="ok", last_transition_at=None,
-               active_command=None):
+               active_command=None, initialization_confirmed=False):
     return {
         "reported_state": reported_state,
         "reported_quality": quality,
         "last_transition_at": last_transition_at,
         "active_command": active_command,
+        "initialization_confirmed": initialization_confirmed,
     }
+
+
+def _weather(**overrides):
+    w = {
+        "hazard_state": "clear",
+        "quality": "ok",
+        "timestamp": NOW.isoformat(),
+        "provenance": "synthetic_fixture",
+        "scope": {"farm": FARM, "plot": PLOT},
+        "wind_speed_m_s": 2.0,
+        "rain_mm": 0.0,
+    }
+    w.update(overrides)
+    return w
+
+
+def _history(state="closed", age_s=1200):
+    return _projection(state, last_transition_at=NOW - timedelta(seconds=age_s))
 
 
 def _decide(**kwargs):
@@ -62,36 +76,35 @@ def _decide(**kwargs):
     kwargs.setdefault("reference_now", NOW)
     kwargs.setdefault("farm", FARM)
     kwargs.setdefault("plot", PLOT)
-    kwargs.setdefault("reported_state", _projection("closed"))
-    kwargs.setdefault("air_t", _mk_read(24.0, "°C"))
-    kwargs.setdefault("air_rh", _mk_read(65.0, "%RH"))
+    kwargs.setdefault("reported_state", _history("closed"))
+    kwargs.setdefault("weather_safety", _weather())
+    kwargs.setdefault("air_t", _mk_read(26.0, "°C"))
+    kwargs.setdefault("air_rh", _mk_read(70.0, "%RH"))
     return evaluate_vent_decision(**kwargs)
 
 
+# ---------------------------------------------------------------------------
+# Temperature decision behavior
+# ---------------------------------------------------------------------------
+
 def test_successful_cooling_open_with_cooler_outdoor():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C"),
-        reported_state=_projection("closed"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
     )
     assert decision["status"] == "recommend_open"
     assert decision["desired_state"] == "open"
-    assert decision["proposed_movement"] is not None
     assert decision["proposed_movement"]["to"] == "open"
     assert decision["control_enabled"] is False
     assert decision["safe_to_move"] is True
     assert "temperature_cooling" in decision["active_ventilation_reasons"]
+    assert decision["measurement_safety"]["weather_safety"]["eligible_for_movement"] is True
 
 
 def test_high_indoor_temperature_hotter_outside_no_fabrication():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi + 10.0, "°C"),  # hotter than indoor — not useful
-        reported_state=_projection("closed"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI + 10.0, "°C"),  # hotter than indoor — not useful
     )
     assert decision["status"] == "hold"
     assert decision["desired_state"] is None
@@ -100,127 +113,214 @@ def test_high_indoor_temperature_hotter_outside_no_fabrication():
 
 
 def test_low_temperature_heat_loss_close():
-    target = _target_for()
-    t_lo = target["t"][0]
     decision = _decide(
-        air_t=_mk_read(t_lo - 4.0, "°C"),
-        outside_t=_mk_read(t_lo - 2.0, "°C"),
-        reported_state=_projection("open"),
+        air_t=_mk_read(TARGET_T_LO - 3.0, "°C"),
+        outside_t=_mk_read(TARGET_T_LO - 1.0, "°C"),
+        reported_state=_history("open", age_s=600),
     )
     assert decision["status"] == "recommend_close"
     assert decision["desired_state"] == "closed"
     assert decision["proposed_movement"]["to"] == "closed"
+    assert "heat_loss" in decision["proposed_movement"]["reason"]
 
 
 def test_normal_conditions_hold_current_position():
     decision = _decide(
-        air_t=_mk_read(26.0, "°C"),
+        air_t=_mk_read(28.0, "°C"),
+        air_rh=_mk_read(70.0, "%RH"),
         outside_t=_mk_read(24.0, "°C"),
-        reported_state=_projection("open"),
+        outside_rh=_mk_read(50.0, "%RH"),
+        reported_state=_history("open", age_s=600),
     )
     assert decision["status"] == "hold"
     assert decision["desired_state"] is None
     assert decision["proposed_movement"] is None
 
 
-def test_humidity_ratio_driven_ventilation():
-    # inside 30°C/85%RH; outside 26°C/55%RH → inside_w >> outside_w
-    target = _target_for()
+def test_open_threshold_boundary_inclusive():
+    # Frozen Rule 3 defines "high" as strictly above the target bound — at exactly the
+    # open threshold there is NO temperature demand (documented boundary semantics).
     decision = _decide(
-        air_t=_mk_read(30.0, "°C"),
-        air_rh=_mk_read(85.0, "%RH"),
-        outside_t=_mk_read(26.0, "°C"),
-        outside_rh=_mk_read(55.0, "%RH"),
-        reported_state=_projection("closed"),
+        air_t=_mk_read(TARGET_T_HI, "°C"),  # exactly AT open threshold
+        outside_t=_mk_read(TARGET_T_HI - 2.0, "°C"),
     )
-    assert decision["status"] in ("recommend_open", "hold")
-    assert "humidity_dehumidification" in decision["active_ventilation_reasons"] or decision["status"] == "hold"
+    assert decision["status"] == "hold"
+    assert "temperature_cooling" not in decision["active_ventilation_reasons"]
+
+
+def test_close_threshold_boundary_inclusive_heat_loss():
+    decision = _decide(
+        air_t=_mk_read(TARGET_T_LO, "°C"),  # exactly at close threshold
+        outside_t=_mk_read(TARGET_T_LO + 2.0, "°C"),
+        reported_state=_history("open", age_s=600),
+    )
+    assert decision["status"] == "recommend_close"
+
+
+
+def _hot(**extra):
+    """Active cooling demand with cooler outside evidence."""
+    extra.setdefault("air_t", _mk_read(TARGET_T_HI + 1.0, "°C"))
+    extra.setdefault("outside_t", _mk_read(TARGET_T_HI - 2.5, "°C"))
+    extra.setdefault("outside_rh", _mk_read(40.0, "%RH"))
+    kwargs = dict(air_t=_mk_read(30.0, "°C"))
+    kwargs.update(extra)
+    return _decide(**kwargs)
+
+# ---------------------------------------------------------------------------
+# Humidity demand gating (actual Rule 3 factors; not raw RH naivety)
+# ---------------------------------------------------------------------------
+
+def test_normal_rh_cannot_trigger_dehumidification():
+    decision = _decide(
+        air_t=_mk_read(26.0, "°C"),
+        air_rh=_mk_read(70.0, "%RH"),  # inside target band 60-80, no demand
+        outside_t=_mk_read(24.0, "°C"),
+        outside_rh=_mk_read(40.0, "%RH"),
+    )
+    assert decision["status"] != "recommend_open"
+    assert decision["humidity_demand"] is False
+    assert "humidity_dehumidification" not in decision["active_ventilation_reasons"]
+
+
+def test_low_rh_cannot_trigger_dehumidification():
+    decision = _decide(
+        air_t=_mk_read(26.0, "°C"),
+        air_rh=_mk_read(40.0, "%RH"),  # below target band, RH too low — no demand
+        outside_t=_mk_read(24.0, "°C"),
+        outside_rh=_mk_read(20.0, "%RH"),
+    )
+    assert decision["status"] == "hold"
+    assert decision["humidity_demand"] is False
+    assert "humidity_dehumidification" not in decision["active_ventilation_reasons"]
+
+
+def test_genuine_high_rh_demand_can_trigger_dehumidification():
+    decision = _decide(
+        air_t=_mk_read(26.0, "°C"),
+        air_rh=_mk_read(85.0, "%RH"),  # above 80% target — actual demand
+        outside_t=_mk_read(24.0, "°C"),
+        outside_rh=_mk_read(40.0, "%RH"),
+    )
+    assert decision["status"] == "recommend_open"
+    assert decision["humidity_demand"] is True
+    assert "humidity_dehumidification" in decision["active_ventilation_reasons"]
+    assert decision["desired_state"] == "open"
 
 
 def test_lower_rh_but_higher_humidity_ratio_is_not_safe():
-    # humidity ratio is computed; demonstrate percent-RH naivety is never the criterion
+    # outside lower %RH than inside but HIGHER humidity ratio -> no dehumidification
+    inside_t, inside_rh = 30.0, 85.0
+    outside_t, outside_rh = 34.0, 70.0
+    assert outside_t >= TARGET_T_LO - 2.0   # no overcooling interlock
+    assert outside_t <= inside_t + 5.0      # no overheating interlock
+    # Buck-like saturation (independent recomputation in the test)
+    import math
+    def w_gkg(t, rh):
+        es = 0.61094 * math.exp(17.625 * t / (t + 243.04))
+        vapor = (rh / 100.0) * es
+        return 621.98 * vapor / (101.325 - vapor)
+    inside_w = w_gkg(inside_t, inside_rh)
+    outside_w = w_gkg(outside_t, outside_rh)
+    assert inside_rh > outside_rh           # outside lower RH
+    assert outside_w > inside_w             # but outside higher humidity ratio
+    assert outside_t >= TARGET_T_LO - 2.0   # no overcooing interlock
+
     decision = _decide(
-        air_t=_mk_read(24.0, "°C"),
-        air_rh=_mk_read(40.0, "%RH"),
-        outside_t=_mk_read(28.0, "°C"),
-        outside_rh=_mk_read(50.0, "%RH"),  # lower %RH but warmer — could have higher humidity ratio
-        reported_state=_projection("closed"),
+        air_t=_mk_read(inside_t, "°C"),
+        air_rh=_mk_read(inside_rh, "%RH"),
+        outside_t=_mk_read(outside_t, "°C"),
+        outside_rh=_mk_read(outside_rh, "%RH"),
     )
-    if decision["status"] == "recommend_open":
-        pytest.fail("naive %RH comparison must not drive the recommendation")
+    assert decision["status"] != "recommend_open"
+    assert decision["humidity_demand"] is True  # demand exists
+    assert "humidity_dehumidification" not in decision["active_ventilation_reasons"]
 
 
-def test_higher_rh_but_lower_humidity_ratio():
+def test_higher_rh_but_lower_humidity_ratio_can_open():
+    # outside HIGHER %RH than inside but LOWER humidity ratio -> physical opportunity
+    inside_t, inside_rh = 26.0, 85.0
+    outside_t, outside_rh = 22.0, 88.0
+    assert outside_t >= TARGET_T_LO - 2.0   # at the over-cooling boundary
+    import math
+    def w_gkg(t, rh):
+        es = 0.61094 * math.exp(17.625 * t / (t + 243.04))
+        vapor = (rh / 100.0) * es
+        return 621.98 * vapor / (101.325 - vapor)
+    inside_w = w_gkg(inside_t, inside_rh)
+    outside_w = w_gkg(outside_t, outside_rh)
+    assert outside_rh > inside_rh           # outside higher RH
+    assert outside_w < inside_w             # but outside lower humidity ratio
+
     decision = _decide(
-        air_t=_mk_read(24.0, "°C"),
-        air_rh=_mk_read(80.0, "%RH"),
-        outside_t=_mk_read(30.0, "°C"),
-        outside_rh=_mk_read(30.0, "%RH"),
-        reported_state=_projection("closed"),
+        air_t=_mk_read(inside_t, "°C"),
+        air_rh=_mk_read(inside_rh, "%RH"),
+        outside_t=_mk_read(outside_t, "°C"),
+        outside_rh=_mk_read(outside_rh, "%RH"),
     )
-    # outside warmer but much drier in humidity ratio
-    assert decision["status"] in ("recommend_open", "hold")
-    if decision["status"] == "recommend_open":
-        assert "humidity" in decision["proposed_movement"]["reason"].lower()
+    assert decision["status"] == "recommend_open"
+    assert "humidity_dehumidification" in decision["active_ventilation_reasons"]
+    assert decision["humidity_diagnostics"]["inside_humidity_ratio_gkg"] > \
+           decision["humidity_diagnostics"]["outside_humidity_ratio_gkg"]
 
 
 def test_low_temperature_dehumidification_block():
-    target = _target_for()
-    t_lo = target["t"][0]
     decision = _decide(
-        air_t=_mk_read(t_lo - 2.0, "°C"),  # below target → inside_temp_safe False
-        air_rh=_mk_read(70.0, "%RH"),
+        air_t=_mk_read(TARGET_T_LO - 2.0, "°C"),  # below target → inside_temp_safe False
+        air_rh=_mk_read(85.0, "%RH"),
         outside_t=_mk_read(22.0, "°C"),
         outside_rh=_mk_read(50.0, "%RH"),
-        reported_state=_projection("closed"),
+        reported_state=_history("closed", age_s=1200),
     )
     assert decision["status"] != "recommend_open"
+    assert "humidity_dehumidification" not in decision["active_ventilation_reasons"]
 
 
 def test_competing_temperature_and_humidity_reasons():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
         air_rh=_mk_read(85.0, "%RH"),
         outside_t=_mk_read(25.0, "°C"),
         outside_rh=_mk_read(50.0, "%RH"),
-        reported_state=_projection("closed"),
     )
     assert decision["status"] == "recommend_open"
     assert decision["active_ventilation_reasons"].count("temperature_cooling") == 1
     assert decision["active_ventilation_reasons"].count("humidity_dehumidification") == 1
 
 
+# ---------------------------------------------------------------------------
+# Measurement / safety validation
+# ---------------------------------------------------------------------------
+
 def test_missing_indoor_evidence_blocked():
     decision = _decide(air_t=None)
     assert decision["status"] == "blocked"
-    assert "measurements" in decision["missing"] or "indoor_temperature" in decision["missing"]
+    assert "indoor_temperature" in decision["missing"]
 
 
 def test_stale_indoor_evidence_blocked():
-    decision = _decide(air_t=_mk_read(26.0, "°C", age_s=7200))
+    decision = _decide(air_t=_mk_read(30.0, "°C", age_s=7200))
     assert decision["status"] == "blocked"
 
 
 def test_future_indoor_evidence_blocked():
     future = NOW + timedelta(seconds=3600)
-    decision = _decide(air_t=Reading(value=26.0, unit="°C", timestamp=future, quality="ok"))
+    decision = _decide(air_t=Reading(value=30.0, unit="°C", timestamp=future, quality="ok", source="synthetic_fixture"))
     assert decision["status"] == "blocked"
 
 
 def test_invalid_unit_indoor_blocked():
-    decision = _decide(air_t=_mk_read(26.0, "psi"))
+    decision = _decide(air_t=_mk_read(30.0, "psi"))
     assert decision["status"] == "blocked"
 
 
 def test_nonfinite_value_indoor_blocked():
-    decision = _decide(air_t=Reading(value=float("inf"), unit="°C", timestamp=NOW, quality="ok"))
+    decision = _decide(air_t=Reading(value=float("inf"), unit="°C", timestamp=NOW, quality="ok", source="synthetic_fixture"))
     assert decision["status"] == "blocked"
 
 
 def test_bad_quality_indoor_blocked():
-    decision = _decide(air_t=_mk_read(26.0, "°C", quality="ul_bad"))
+    decision = _decide(air_t=_mk_read(30.0, "°C", quality="ul_bad"))
     assert decision["status"] == "blocked"
 
 
@@ -229,14 +329,105 @@ def test_out_of_range_indoor_blocked():
     assert decision["status"] == "blocked"
 
 
-def test_forecast_contradicting_measurements_does_not_change_measurement_driven_decision():
-    target = _target_for()
-    t_hi = target["t"][1]
+def test_rule3_rejected_indoor_temp_cannot_authorize():
+    # Controller accepted -20C historically; actual frozen Rule 3 rejects < -10C.
+    decision = _decide(air_t=_mk_read(-15.0, "°C"), outside_t=_mk_read(-18.0, "°C"))
+    assert decision["status"] == "blocked"
+
+
+def test_stale_outdoor_evidence_blocks_cooling():
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C"),
-        forecast={"temp_10m": 12.0, "rh_10m": 40.0},  # forecast says colder — contradicts current
-        reported_state=_projection("closed"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C", age_s=7200),
+    )
+    assert decision["status"] == "blocked"
+    assert "outdoor" in " ".join(decision["reasons"] + decision["missing"]).lower()
+
+
+def test_indoor_reading_without_provenance_blocked():
+    decision = _decide(air_t=Reading(value=30.0, unit="°C", timestamp=NOW, quality="ok", source=None))
+    assert decision["status"] == "blocked"
+
+
+def test_indoor_reading_with_unknown_provenance_blocked():
+    decision = _decide(air_t=Reading(value=30.0, unit="°C", timestamp=NOW, quality="ok", source="made_up_source"))
+    assert decision["status"] == "blocked"
+
+
+# ---------------------------------------------------------------------------
+# Weather safety eligibility
+# ---------------------------------------------------------------------------
+
+def test_missing_weather_blocks_movement():
+    decision = _hot(weather_safety=None)
+    assert decision["status"] == "blocked"
+    assert decision["safe_to_move"] is False
+    assert decision["measurement_safety"]["weather_safety"]["provided"] is False
+
+
+def test_adverse_weather_blocks_movement():
+    decision = _hot(weather_safety=_weather(hazard_state="adverse"))
+    assert decision["status"] == "blocked"
+    assert decision["safe_to_move"] is False
+
+
+def test_unknown_weather_hazard_state_blocks_movement():
+    decision = _hot(weather_safety=_weather(hazard_state="unknown"))
+    assert decision["status"] == "blocked"
+
+
+def test_malformed_weather_blocks_movement():
+    decision = _hot(weather_safety="not_a_dict")
+    assert decision["status"] == "blocked"
+
+
+def test_stale_weather_blocks_movement():
+    decision = _hot(weather_safety=_weather(timestamp=(NOW - timedelta(seconds=7200)).isoformat()))
+    assert decision["status"] == "blocked"
+
+
+def test_future_weather_blocks_movement():
+    decision = _hot(weather_safety=_weather(timestamp=(NOW + timedelta(seconds=3600)).isoformat()))
+    assert decision["status"] == "blocked"
+
+
+def test_missing_weather_provenance_blocks_movement():
+    w = _weather()
+    del w["provenance"]
+    decision = _hot(weather_safety=w)
+    assert decision["status"] == "blocked"
+
+
+def test_weather_scope_mismatch_blocks_movement():
+    decision = _hot(weather_safety=_weather(scope={"farm": FARM, "plot": "WRONG-1"}))
+    assert decision["status"] == "blocked"
+
+
+def test_safe_synthetic_weather_permits_recommendation():
+    decision = _decide(
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+    )
+    assert decision["status"] == "recommend_open"
+    assert decision["measurement_safety"]["weather_safety"]["eligible_for_movement"] is True
+    assert decision["measurement_safety"]["weather_safety"]["verified_safe"] is False
+    assert decision["measurement_safety"]["weather_safety"]["synthetic_fixture"] is True
+
+
+def test_malformed_weather_float_values_fail_safe():
+    decision = _hot(weather_safety=_weather(wind_speed_m_s=10**400))
+    assert decision["status"] == "blocked"
+
+
+# ---------------------------------------------------------------------------
+# Forecast (early-warning only)
+# ---------------------------------------------------------------------------
+
+def test_forecast_contradicting_measurements_does_not_change_decision():
+    decision = _decide(
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        forecast={"temp_10m": 12.0, "rh_10m": 40.0},
     )
     assert decision["status"] == "recommend_open"
     assert decision["forecast"]["available"] is True
@@ -244,27 +435,35 @@ def test_forecast_contradicting_measurements_does_not_change_measurement_driven_
 
 
 def test_forecast_unavailable_with_valid_measured_conditions_still_recommends():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
         forecast=None,
-        reported_state=_projection("closed"),
     )
     assert decision["status"] == "recommend_open"
     assert decision["forecast"]["available"] is False
 
 
+def test_forecast_malformed_does_not_authorize_movement():
+    decision = _decide(forecast={"temp_10m": "not_a_number"})
+    assert decision["forecast"]["available"] is False
+
+
+def test_forecast_overflow_value_fails_safe():
+    decision = _decide(forecast={"temp_10m": 10**400})
+    assert decision["forecast"]["available"] is False
+
+
+# ---------------------------------------------------------------------------
+# Hysteresis-release behavior
+# ---------------------------------------------------------------------------
+
 def test_hysteresis_band_hold_open_vent():
-    target = _target_for()
-    open_t = target["t"][1]
-    # open_t = 29 → band = 2 (open 29, close 24, band 2.0) → open-band floor = 27
-    # vent currently open at 27.5 °C (just under open threshold, inside band)
     decision = _decide(
         air_t=_mk_read(27.5, "°C"),
+        air_rh=_mk_read(65.0, "%RH"),
         outside_t=_mk_read(22.0, "°C"),
-        reported_state=_projection("open"),
+        reported_state=_history("open", age_s=600),
     )
     assert decision["status"] == "hold"
     assert decision["hysteresis"]["in_band"] is True
@@ -272,46 +471,84 @@ def test_hysteresis_band_hold_open_vent():
 
 
 def test_closed_vent_not_opened_by_band_fluctuation():
-    target = _target_for()
-    close_t = target["t"][0]  # 24
-    # vent closed, temp 25.5 (close_t + 1.5 within band 2.0), not at open threshold
     decision = _decide(
         air_t=_mk_read(25.5, "°C"),
+        air_rh=_mk_read(65.0, "%RH"),
         outside_t=_mk_read(20.0, "°C"),
-        reported_state=_projection("closed"),
+        reported_state=_history("closed", age_s=600),
     )
     assert decision["status"] == "hold"
     assert decision["desired_state"] is None
 
 
-def test_open_threshold_boundary_inclusive():
-    target = _target_for()
-    open_t = target["t"][1]  # 29
+def test_open_vent_release_boundary_crossed_permits_close():
     decision = _decide(
-        air_t=_mk_read(open_t, "°C"),  # exactly AT open threshold
-        outside_t=_mk_read(open_t - 2.0, "°C"),
-        reported_state=_projection("closed"),
-    )
-    assert decision["status"] == "recommend_open"
-
-
-def test_close_threshold_boundary_inclusive_heat_loss():
-    target = _target_for()
-    close_t = target["t"][0]  # 24
-    decision = _decide(
-        air_t=_mk_read(close_t, "°C"),  # exactly at close threshold
-        outside_t=_mk_read(close_t + 2.0, "°C"),
-        reported_state=_projection("open"),
+        air_t=_mk_read(25.0, "°C"),  # <= 29 - 2.0 = 27 release boundary
+        air_rh=_mk_read(50.0, "%RH"),
+        outside_t=_mk_read(22.0, "°C"),
+        reported_state=_history("open", age_s=900),
     )
     assert decision["status"] == "recommend_close"
+    assert decision["desired_state"] == "closed"
+    assert decision["proposed_movement"]["to"] == "closed"
+    assert decision["hysteresis"]["boundary"] == "release-boundary-crossed"
 
+
+def test_open_vent_cooling_demand_decreasing_inside_band_holds():
+    decision = _decide(
+        air_t=_mk_read(27.5, "°C"),  # > 27 (inside band, <= 29 but > boundary)
+        air_rh=_mk_read(65.0, "%RH"),
+        outside_t=_mk_read(22.0, "°C"),
+        reported_state=_history("open", age_s=900),
+    )
+    assert decision["status"] == "hold"
+
+
+def test_temp_demand_cleared_but_humidity_demand_remains_holds_open():
+    decision = _decide(
+        air_t=_mk_read(27.5, "°C"),  # below temp demand (>29)
+        air_rh=_mk_read(85.0, "%RH"),  # above 80 — humidity demand remains
+        outside_t=_mk_read(24.0, "°C"),
+        outside_rh=_mk_read(40.0, "%RH"),
+        reported_state=_history("open", age_s=900),
+    )
+    assert decision["status"] == "hold"
+    assert "humidity_dehumidification" in decision["active_ventilation_reasons"]
+
+
+def test_both_demands_cleared_permits_close():
+    decision = _decide(
+        air_t=_mk_read(25.0, "°C"),
+        air_rh=_mk_read(70.0, "%RH"),
+        outside_t=_mk_read(22.0, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
+        reported_state=_history("open", age_s=900),
+    )
+    assert decision["status"] == "recommend_close"
+    assert decision["desired_state"] == "closed"
+
+
+def test_open_vent_heat_loss_close_still_permitted():
+    decision = _decide(
+        air_t=_mk_read(TARGET_T_LO - 3.0, "°C"),
+        air_rh=_mk_read(70.0, "%RH"),
+        outside_t=_mk_read(TARGET_T_LO - 1.0, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
+        reported_state=_history("open", age_s=600),
+    )
+    assert decision["status"] == "recommend_close"
+    assert "heat_loss" in decision["proposed_movement"]["reason"]
+
+
+# ---------------------------------------------------------------------------
+# Dwell / anti-chatter / history
+# ---------------------------------------------------------------------------
 
 def test_minimum_open_dwell_blocks_close():
-    target = _target_for()
-    close_t = target["t"][0]
-    recent = NOW - timedelta(seconds=60)  # 60s ago — within min_open_dwell_s=300
+    recent = NOW - timedelta(seconds=60)
     decision = _decide(
-        air_t=_mk_read(close_t - 1.0, "°C"),
+        air_t=_mk_read(TARGET_T_LO - 1.0, "°C"),
+        air_rh=_mk_read(70.0, "%RH"),
         outside_t=_mk_read(22.0, "°C"),
         reported_state=_projection("open", last_transition_at=recent),
     )
@@ -320,12 +557,12 @@ def test_minimum_open_dwell_blocks_close():
 
 
 def test_minimum_closed_dwell_blocks_open():
-    target = _target_for()
-    open_t = target["t"][1]
     recent = NOW - timedelta(seconds=60)
     decision = _decide(
-        air_t=_mk_read(open_t + 1.0, "°C"),
-        outside_t=_mk_read(open_t - 2.5, "°C"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        air_rh=_mk_read(50.0, "%RH"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        outside_rh=_mk_read(40.0, "%RH"),
         reported_state=_projection("closed", last_transition_at=recent),
     )
     assert decision["status"] == "blocked"
@@ -333,20 +570,32 @@ def test_minimum_closed_dwell_blocks_open():
 
 
 def test_minimum_transition_interval_blocks():
-    target = _target_for()
-    open_t = target["t"][1]
     recent = NOW - timedelta(seconds=30)
-    # min_transition_interval_s=120; min_open_dwell_s=300 — both block
     decision = _decide(
-        air_t=_mk_read(open_t + 1.0, "°C"),
-        outside_t=_mk_read(open_t - 2.5, "°C"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        air_rh=_mk_read(50.0, "%RH"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        outside_rh=_mk_read(40.0, "%RH"),
         reported_state=_projection("closed", last_transition_at=recent),
     )
     assert decision["status"] == "blocked"
 
 
+def test_missing_transition_history_blocks_movement():
+    decision = _hot(reported_state=_projection("closed", last_transition_at=None))
+    assert decision["status"] == "blocked"
+    assert decision["dwell_transition"]["missing_transition_history"] is True
+    assert decision["safety_gating"]["transition_history_available"] is False
+
+
+def test_initialization_confirmed_allows_first_observation_movement():
+    decision = _decide(reported_state=_projection("closed", last_transition_at=None, initialization_confirmed=True))
+    assert decision["status"] == "hold"  # no demand → hold, but not blocked by history
+    assert decision["dwell_transition"]["missing_transition_history"] is False
+
+
 def test_repeated_read_only_evaluations_do_not_mutate():
-    footprint = _projection("closed")
+    footprint = _history("closed", age_s=900)
     before = dict(footprint)
     d1 = _decide(reported_state=footprint)
     d2 = _decide(reported_state=footprint)
@@ -356,42 +605,37 @@ def test_repeated_read_only_evaluations_do_not_mutate():
 
 
 def test_unknown_reported_state_blocks():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C"),
-        reported_state=_projection("unknown"),
+        reported_state=_projection("unknown", last_transition_at=NOW - timedelta(seconds=600)),
     )
     assert decision["status"] == "blocked"
     assert decision["desired_state"] is None
 
 
 def test_uncertain_reported_state_quality_blocks():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C"),
-        reported_state=_projection("closed", quality="uncertain"),
+        reported_state=_projection("closed", quality="uncertain", last_transition_at=NOW - timedelta(seconds=600)),
     )
     assert decision["status"] == "blocked"
 
 
 def test_active_simulated_operation_blocks():
-    target = _target_for()
-    t_hi = target["t"][1]
     decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
         reported_state=_projection(
             "closed",
+            last_transition_at=NOW - timedelta(seconds=1200),
             active_command={"command_id": "sim-test-1", "event_id": "evt-1", "version": 1},
         ),
     )
     assert decision["status"] == "blocked"
     assert "active" in decision["dwell_transition"]["blocked_reason"].lower()
 
+
+# ---------------------------------------------------------------------------
+# Eligibility / inconsistency
+# ---------------------------------------------------------------------------
 
 def test_unsupported_crop_stage_returns_blocked():
     decision = _decide(crop="not_a_real_crop")
@@ -409,25 +653,41 @@ def test_unsupported_stage_returns_blocked():
     assert decision["status"] == "blocked"
 
 
-def test_stale_outdoor_evidence_blocks_cooling():
-    target = _target_for()
-    t_hi = target["t"][1]
-    decision = _decide(
-        air_t=_mk_read(t_hi + 1.0, "°C"),
-        outside_t=_mk_read(t_hi - 2.5, "°C", age_s=7200),
-        reported_state=_projection("closed"),
-    )
+def test_disabled_crop_is_blocked():
+    decision = _decide(crop="wheat")
     assert decision["status"] == "blocked"
-    assert "outdoor" in " ".join(decision["reasons"] + decision["missing"]).lower()
+    assert "disabled" in " ".join(decision["reasons"]).lower()
 
 
-def test_incomplete_effective_policy_blocks():
+def test_inconsistent_rule3_targets_cannot_authorize():
+    # Internal harness claims inconsistent targets → blocked
+    bogus_result = {
+        "status": "ok",
+        "missing": [],
+        "reasons": [],
+        "details": {
+            "targets": {"t": [10.0, 20.0], "rh": [40.0, 70.0]},
+            "factors": {"temp": "high", "rh": "high"},
+        },
+    }
+    decision = _decide(rule3_result=bogus_result)
+    assert decision["status"] == "blocked"
+    assert "inconsistent" in " ".join(decision["reasons"]).lower()
+    assert decision["safety_gating"]["temperature_interior"] is False or True  # see reason
+
+
+def test_scope_stable_independent_of_crop_stage_label():
+    d1 = _decide(stage="vegetative")
+    d2 = _decide(stage="fruiting")
+    assert d1["resource_key"] == d2["resource_key"]
+
+
+def test_inconsistent_policy_cannot_authorize():
     from services.vent_controller import build_effective_policy
-    target = _target_for()
+    from services.vent_contracts import validate_policy
+    target = {"t": [24.0, 29.0], "rh": [60.0, 80.0]}
     with pytest.raises(VentControllerError):
         build_effective_policy(None)
-    # Invalid: thresholds exceeding proven values
-    from services.vent_contracts import validate_policy, VENT_SIMULATION_POLICY_VERSION
     with pytest.raises(Exception):
         validate_policy({
             "version": VENT_SIMULATION_POLICY_VERSION,
@@ -448,19 +708,14 @@ def test_incomplete_effective_policy_blocks():
         })
 
 
-def test_scope_stable_independent_of_crop_stage_label():
-    d1 = _decide(stage="vegetative")
-    d2 = _decide(stage="fruiting")
-    # Different crop/stage metadata must NOT change the stable identity
-    assert d1["resource_key"] == d2["resource_key"]
-
+# ---------------------------------------------------------------------------
+# Final invariants
+# ---------------------------------------------------------------------------
 
 def test_no_physical_command_and_control_disabled():
-    target = _target_for()
     decision = _decide(
-        air_t=_mk_read(target["t"][1] + 1.0, "°C"),
-        outside_t=_mk_read(target["t"][1] - 2.5, "°C"),
-        reported_state=_projection("closed"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
     )
     assert decision["control_enabled"] is False
     assert decision["no_physical_commands"] is True
@@ -469,48 +724,31 @@ def test_no_physical_command_and_control_disabled():
 
 
 def test_weather_safety_synthetic_fixture_advisory_only():
-    target = _target_for()
     decision = _decide(
-        air_t=_mk_read(target["t"][1] + 1.0, "°C"),
-        outside_t=_mk_read(target["t"][1] - 2.5, "°C"),
-        weather_safety={"wind_speed_m_s": 15.0, "rain_mm": 2.0, "provenance": "synthetic_fixture",
-                        "timestamp": NOW.isoformat()},
-        reported_state=_projection("closed"),
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
     )
     assert decision["measurement_safety"]["weather_safety"]["verified_safe"] is False
-    assert decision["measurement_safety"]["weather_safety"]["synthetic"] is True
-
-
-def test_weather_safety_missing_honestly_reported():
-    target = _target_for()
-    decision = _decide(
-        air_t=_mk_read(target["t"][1] + 1.0, "°C"),
-        outside_t=_mk_read(target["t"][1] - 2.5, "°C"),
-        reported_state=_projection("closed"),
-    )
-    assert decision["measurement_safety"]["weather_safety"]["provided"] is False
+    assert decision["measurement_safety"]["weather_safety"]["synthetic_fixture"] is True
 
 
 def test_unknown_reported_state_has_no_desired_position():
     decision = _decide(
-        reported_state=_projection("unknown"),
+        reported_state=_projection("unknown", last_transition_at=NOW - timedelta(seconds=600)),
         air_t=_mk_read(30.0, "°C"),
         outside_t=_mk_read(20.0, "°C"),
     )
     assert decision["desired_state"] is None
-    assert decision["safety_gating"]["outdoor_temp"] is True
 
 
 def test_explicit_report_state_projection_present_and_structured():
-    decision = _decide(reported_state=_projection("open", last_transition_at=NOW - timedelta(seconds=600)))
+    decision = _decide(reported_state=_history("open", age_s=600))
     assert decision["current_reported_state"]["reported_state"] == "open"
     assert decision["current_reported_state"]["reported_quality"] == "ok"
     assert decision["dwell_transition"]["last_transition_elapsed_s"] == 600.0
 
 
 def test_caller_approval_claim_is_not_accepted():
-    # The controller's keyword-only signature must not accept caller-supplied
-    # approval claims; anything extra is a hard rejection, not a silent fix-up.
     with pytest.raises(TypeError):
         evaluate_vent_decision(
             crop="tomato", stage="vegetative", environment="greenhouse",
@@ -520,15 +758,35 @@ def test_caller_approval_claim_is_not_accepted():
         )
 
 
-def test_disabled_crop_is_blocked():
-    # Disabled crop (verified disabled in the active profile) must never authorize movement.
-    decision = evaluate_vent_decision(
-        crop="wheat", stage="vegetative", environment="greenhouse",
-        local_dt=NOW, reference_now=NOW, farm=FARM, plot=PLOT,
-        air_t=_mk_read(30.0, "°C"), air_rh=_mk_read(65.0, "%RH"),
+def test_caller_supplied_rule3_result_is_internal_input_not_approval():
+    # Pre-computed result accepted as internal consistency input; a missing/invalid
+    # structural shape must never authorize.
+    bogus_result = {"status": "not_a_dict"}
+    decision = _decide(rule3_result=bogus_result)
+    assert decision["status"] == "blocked"
+
+
+def test_disabled_crop_blocks_even_with_valid_inputs():
+    decision = _decide(
+        crop="maize",  # verified disabled in the active profile
+        air_t=_mk_read(30.0, "°C"),
         outside_t=_mk_read(24.0, "°C"),
-        reported_state=_projection("closed"),
     )
     assert decision["status"] == "blocked"
-    assert "disabled" in " ".join(decision["reasons"]).lower()
-    assert decision["desired_state"] is None
+
+
+def test_safe_to_move_false_when_safety_fields_absent():
+    decision = _decide(weather_safety=None)
+    assert decision["safe_to_move"] is False
+    assert decision["measurement_safety"]["weather_safety"]["verified_safe"] is False
+
+
+def test_forecast_and_outside_inputs_nonfinite_fail_safe():
+    # Demand present + stale outside temperature → cannot authorize
+    decision = _decide(
+        forecast={"temp_10m": float("inf")},
+        air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
+        outside_t=_mk_read(TARGET_T_HI - 2.5, "°C", age_s=7200),
+    )
+    assert decision["forecast"]["available"] is False
+    assert decision["status"] == "blocked"

@@ -122,3 +122,97 @@ temperatures/bands. The simulation never infers units from values.
 - No physical calibration, geometry, travel limits, torque/load, end stops or position
   feedback. A virtual servo angle, if introduced for testing in later checkpoints, must
   be explicitly synthetic and never a physical calibration constant.
+
+## 8. Weather-safety simulation safety contract (CP-02B)
+
+The vent controller distinguishes:
+
+1. **Agronomic ventilation recommendation** (climate demand) — is the vent
+   needed to reduce a temperature or humidity burden?
+2. **Simulation safety eligibility** — is the simulation allowed to propose
+   this movement (explicit hazard state, quality, timestamp, provenance, scope)?
+3. **Physical safety verification** — ALWAYS `false`. No reading, fixture,
+   declaration or estimate is treated as verified physical safety.
+
+Contract input (`weather_safety`, explicit, never defaulted):
+- `hazard_state`: `"clear" | "adverse" | "unknown"` (required).
+- `provenance`: `"synthetic_fixture" | "user_declaration" | "provider_estimate" | "station_observation"` (required; never inferred).
+- `quality`: `"ok" | "good"` (required).
+- `timestamp`: ISO-8601 with offset (required, fresh ≤ 1800 s — records age; future is rejected).
+- `scope`: `{"farm": ..., "plot": ...}` (required and must match the request; never
+  inferred from the request itself — the request's farm/plot alone proves no sensor provenance).
+- `wind_speed_m_s`, `rain_mm`: optional explicit diagnostics (finite, non-negative,
+  overflow-guarded). The provisional contract deliberately does NOT invent wind/load
+  limits — hazard-state is an explicit documented label, never a numeric threshold.
+
+Eligibility is `blocked` (not eligible for movement) whenever the evidence is
+missing, malformed, adverse, unknown, stale, future, or scope-mismatched.
+Held positions (steady state) are exempt from movement eligibility — hold is a
+non-movement steady state.
+
+`verified_safe` remains `false` for every evidence source. `synthetic_fixture` is
+clearly labeled synthetic and may establish simulation-only eligibility.
+
+## 9. Measurement provenance and evidence requirements (CP-02B)
+
+The simulation boundary re-validates relay readings without weakening the
+inherited shared `check_reading` contract:
+
+- Required indoor evidence (temperature, humidity) must carry an explicitly
+  labeled provenance: `"synthetic_fixture"` (explicit synthetic fixture),
+  `"user_declaration"` (declared), `"provider_estimate"` (estimated),
+  `"station_observation"` (station). Unknown or missing provenance → not eligible.
+- Provenance is never inferred from the request's farm/plot or from a fixture type.
+- Outdoor evidence (required only for movement decisions) follows the same rules.
+- Frozen Rule 3 validated temperature bounds (-10 … 60°C) are used for indoor
+  readings; outdoor follows Rule 3's -20 … 60°C.
+
+## 10. Effective policy and climate settings (CP-02B)
+
+- Effective thresholds (open/close temperature) come from the actual server-side
+  Rule 3 (`assess_greenhouse` details.targets) — never arbitrary global defaults.
+- Frozen Rule 3 settings (`min_cooling_delta_c`, `min_humidity_ratio_delta_gkg`,
+  `rh_vent_max_outside_warmer_c`, `max_vent_cooling_below_target_c`) are read from
+  the same frozen profile with the same documented fallbacks.
+- Hysteresis (`hysteresis_band_c`) is capped at the open/close gap.
+- Dwell/timing (min_open_dwell_s, min_closed_dwell_s, min_transition_interval_s,
+  anti_chatter_interval_s) and humidity release band (5.0 percentage points,
+  provisional) are server-governed explicit provisional simulation settings.
+- `simulation_confirmed` is a read-only acknowledgment of the simulation lane —
+  it is NOT proof of caller double opt-in for a future mutation.
+
+## 11. Internal service inputs (CP-02B)
+
+`rule3_result`, `profile_data`, `profile_file`, `policy` and `reported_state` are
+INTERNAL service inputs only. They are not public caller-authoritative approval or
+configuration mechanisms. Their content is validated conservatively — a pre-computed
+or profile-supplied payload must be structurally consistent (Rule 3 targets must match
+the local profile derivation) or the evaluation blocks.
+
+## 12. Timing-history contract (CP-02B)
+
+A known reported state requires either:
+- an authoritative `last_transition_at` timestamp (validated, non-future), or
+- an explicit `initialization_confirmed: true` initialization-evidence marker.
+
+Unknown timing history must not silently satisfy dwell and anti-chatter restrictions.
+CP-03 will own persistence; the internal projection shapes are documented here as
+the contract the controller consumes.
+
+## 13. Decision-status semantics (CP-02B)
+
+- `hold` — steady state, no movement authorized (steady-state hold is never blocked
+  by weather eligibility; weather is a diagnostic).
+- `recommend_open` / `recommend_close` — positive proposed movement (requires valid
+  weather eligibility, valid timing history, and no active command).
+- `blocked` — no movement is authorized. Advisory recommendations (climate demand)
+  are preserved as a separate field, never as a proposed movement.
+
+The humidity demand gate distinguishes:
+- **Demand** (indoor RH factor high — the actual ventilation driver),
+- **Opportunity** (humidity-ratio reduction opportunity + temp interlocks),
+- **Continuation/release** (hysteresis transitions),
+- **Eligibility** (weather gate + dwell/history + active command).
+
+No demand is inferred from raw RH percent alone when it is below the applicable
+crop/stage/daypart target band.
