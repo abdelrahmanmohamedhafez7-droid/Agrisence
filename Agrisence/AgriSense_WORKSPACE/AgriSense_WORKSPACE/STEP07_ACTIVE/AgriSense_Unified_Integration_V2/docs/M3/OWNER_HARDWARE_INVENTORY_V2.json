@@ -1,0 +1,547 @@
+{
+  "schema_version": "2.0.0",
+  "artifact_type": "owner_hardware_inventory",
+  "milestone": "M3-E",
+  "version": 2,
+  "status": "RECORDED_NOT_COMMISSIONED",
+  "owner_supplied": true,
+  "supersedes": {
+    "file": "OWNER_HARDWARE_INVENTORY_V1.json",
+    "v1_sha256": "41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409",
+    "preservation": "V1 is preserved byte-for-byte and remains the M3-B record. V2 is an additive, versioned record of the updated intended BOM; it does not modify, replace or invalidate V1."
+  },
+  "description": "Updated owner/team-provided INTENDED hardware inventory (BOM) recorded at the M3-E E-PLAN checkpoint. This is a documentation manifest, NOT an active hardware configuration. It records quantity and intended role only: it is NOT a datasheet, an installed inventory, an electrical review, a calibration certificate or evidence that any component is purchased, connected, powered or validated. Internal IDs (HW-6xx) are this repository's stable inventory identifiers carried forward from V1; they are NOT manufacturer model identifiers.",
+  "source": "AgriSense Master Engineering & Delivery Plan v3.0 (Revision 3.0, November 2026), Section 4 'Hardware baseline v2 (owner/team-provided intended BOM)'",
+  "source_document": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md",
+  "recorded_utc": "2026-11-26T00:00:00+00:00",
+  "components": [
+    {
+      "id": "HW-620",
+      "carried_from_v1": true,
+      "name": "ESP32-WROOM-32 DevKit V1 38-pin",
+      "quantity": 1,
+      "intended_role": "Main sensor/control node (sensors, pump, two windows, indicators, safety)",
+      "capabilities": ["controller"],
+      "limitations": [
+        "Requires future electrical, communication, isolation and load verification.",
+        "WiFi/Bluetooth, ADC, I2C, SPI and RS485 are NOT claimed enabled or wired.",
+        "Pin count, boot/strap behaviour, ADC-Wi-Fi coexistence and GPIO availability for dual-window + indicators must be reviewed before any pin map is frozen (gate A01/D4).",
+        "This is the intended commissioning boundary, NOT an installed asset."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-E", "M3-F", "M4-A"]
+    },
+    {
+      "id": "HW-624",
+      "carried_from_v1": false,
+      "name": "ESP32-CAM AI-Thinker + OV2640",
+      "quantity": 1,
+      "intended_role": "Color image node (automatic/embedded JPEG capture, status, HTTPS upload)",
+      "capabilities": ["camera_controller", "image_capture"],
+      "limitations": [
+        "Fixed camera observes only its field of view.",
+        "Color JPEG from OV2640; backend performs RGB conversion and per-model preprocessing.",
+        "No disease inference runs on the MCU.",
+        "Programming via FTDI (HW-628); logic level and power arrangement must be verified before connecting.",
+        "PSRAM/config, lighting and framing affect usable images; camera-domain model performance must be validated on independent labeled data, not assumed from model confidence."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-F", "M3-G", "M4-A"]
+    },
+    {
+      "id": "HW-611",
+      "carried_from_v1": true,
+      "name": "BME280 temperature/humidity/pressure sensor",
+      "quantity": 1,
+      "intended_role": "Indoor air temperature, relative humidity and pressure measurement",
+      "capabilities": ["temperature", "relative_humidity", "pressure"],
+      "units": ["°C", "%RH", "Pa", "hPa", "kPa"],
+      "limitations": [
+        "One BME280 cannot observe two locations: indoor AND outdoor context cannot be obtained simultaneously from this single device.",
+        "Pressure is NOT consumed by the current model contract.",
+        "No datasheet verification, calibration or range verification is performed; ranges assumed from the intended part class only.",
+        "Missing outdoor/second-location observations must remain explicit unavailable inputs, never fabricated."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-E", "M3-D", "M4"]
+    },
+    {
+      "id": "HW-615",
+      "carried_from_v1": true,
+      "name": "ZTS-3002 7-in-1 soil sensor, RS485",
+      "quantity": 1,
+      "intended_role": "Soil moisture, temperature, EC, pH and device-reported NPK measurement (RS485); NOT soil depth",
+      "capabilities": ["soil_moisture", "soil_temperature", "soil_ec", "soil_ph", "soil_nitrogen", "soil_phosphorus", "soil_potassium"],
+      "units": ["%VWC", "°C", "µS/cm", "pH", "mg/kg"],
+      "limitations": [
+        "Device-reported NPK registers are EC-derived placeholders unless measurement method and provenance are verified against the exact matching manual; NPK method distinction must stay visible in results.",
+        "Exact register map, electrical details and measurement method must be verified against the exact matching manual before any claim is made.",
+        "RS485 transport and register mapping are UNVERIFIED.",
+        "Depth is NOT a measured quantity; no IP68 rating verification is performed."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-C", "M3-D", "M4"]
+    },
+    {
+      "id": "HW-616",
+      "carried_from_v1": true,
+      "name": "BH1750 digital light intensity sensor (I2C)",
+      "quantity": 1,
+      "intended_role": "Light intensity (lux) measurement",
+      "capabilities": ["light_lux"],
+      "units": ["lux"],
+      "limitations": [
+        "BH1750 lux is NOT global solar irradiance (Iglob, W/m²) and NOT verified PPFD/DLI.",
+        "Lux must not be substituted for Iglob in model features without an explicit, documented and validated spectral conversion.",
+        "The existing daylight lux-to-PPFD estimate is estimated and uncalibrated.",
+        "NO dedicated PPFD/PAR or radiation sensor is in the inventory."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-C", "M4"]
+    },
+    {
+      "id": "HW-614",
+      "carried_from_v1": true,
+      "name": "MQ-135 air quality sensor",
+      "quantity": 1,
+      "intended_role": "Raw air-quality indicator ONLY — explicitly NOT a calibrated CO2 measurement",
+      "capabilities": ["air_quality_raw"],
+      "limitations": [
+        "MQ-135 is cross-sensitive (NH3, alcohol, benzene, smoke, etc.) — raw gas response ≠ CO2 ppm.",
+        "Its raw signal MUST NOT be treated as a trustworthy measured CO2 ppm value or fed into model CO2 features as if calibrated.",
+        "No datasheet-verified CO2 range or response curve is in scope.",
+        "A true CO2 sensor is an unconfirmed engineering addition, NOT part of the confirmed BOM (see engineering_additions_not_confirmed_purchased)."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-C", "M3-D", "M4"]
+    },
+    {
+      "id": "HW-612",
+      "carried_from_v1": true,
+      "name": "YF-S401 water flow sensor",
+      "quantity": 1,
+      "intended_role": "Flow pulses for irrigation flow/volume feedback (Rule 4) — calibrate actual flow/volume",
+      "capabilities": ["pulse_output_flow_rate"],
+      "limitations": [
+        "Pulse output requires a calibrated pulse-to-flow and pulse-to-volume conversion verified against the actual pump/flow setup.",
+        "No calibration constant or pulses-per-liter value is recorded in this milestone.",
+        "Actual pump compatibility and deliverability must be verified before any use."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M4"]
+    },
+    {
+      "id": "HW-613",
+      "carried_from_v1": true,
+      "name": "Float switch (tank level)",
+      "quantity": 2,
+      "quantity_qualifier": "low-level and high-level positions",
+      "intended_role": "Discrete low/high tank-level safety signals for irrigation — never an invented tank percentage",
+      "capabilities": ["tank_level_discrete"],
+      "limitations": [
+        "Provides discrete (on/off) level information ONLY; continuous tank percentage must NOT be fabricated from float switches.",
+        "Two floats support below-low / between / above-high / contradictory-unknown states only after commissioned polarity is known.",
+        "No calibration, switching point or dead-band verification is performed."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M4"]
+    },
+    {
+      "id": "HW-617",
+      "carried_from_v1": true,
+      "name": "R385 DC 12V pump",
+      "quantity": 1,
+      "intended_role": "Bounded irrigation water delivery (Rule 4)",
+      "capabilities": ["water_delivery"],
+      "limitations": [
+        "Requires future electrical verification and local safety interlocks (dry-run, flow mismatch, bounded dosing).",
+        "No command-state, flow or delivered-volume verification is performed.",
+        "V1 recorded this part class as 'DC 6-12V mini aquarium water pump R385'; the plan records 12V — exact operating voltage, head/flow curve and duty limits must be verified against the actual unit before commissioning."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M4"]
+    },
+    {
+      "id": "HW-619",
+      "carried_from_v1": true,
+      "name": "5V single-channel relay module",
+      "quantity": 1,
+      "intended_role": "Pump switching",
+      "capabilities": ["switched_output"],
+      "limitations": [
+        "V1 recorded an active-low JQC3F-05VDC-C variant; exact module and contact rating must be confirmed.",
+        "Intended for the pump path ONLY; vent actuation is via SG90 servos (HW-623).",
+        "Inductive-load suppression for the pump motor is not yet in the confirmed BOM (see engineering additions).",
+        "Requires future electrical verification and local safety interlocks; no switching-duration or load verification is performed."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M3-E", "M4"]
+    },
+    {
+      "id": "HW-623",
+      "carried_from_v1": true,
+      "name": "SG90 micro servo motor",
+      "quantity": 2,
+      "quantity_qualifier": "one per window (Window A and Window B)",
+      "intended_role": "Window A and Window B actuators (greenhouse dual-window ventilation)",
+      "capabilities": ["position_command"],
+      "units": ["degree_command"],
+      "limitations": [
+        "A commanded PWM angle is NOT a verified window position; no position feedback path is in the confirmed BOM.",
+        "Do NOT assume SG90 torque is adequate for the actual window load; mechanical load review required (gate D5/C04).",
+        "Two servos give each window independent identity; a single shared command must not be recorded as two confirmed results.",
+        "Requires future electrical verification, separate supply branch (HW-622) and local safety interlocks."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-E", "M4-A", "M4-C"]
+    },
+    {
+      "id": "HW-618",
+      "carried_from_v1": true,
+      "name": "MAX3485 RS485-TTL 3.3V interface module",
+      "quantity": 1,
+      "intended_role": "Soil bus interface (RS485 bridge for ZTS-3002)",
+      "capabilities": ["communication_bridge"],
+      "limitations": [
+        "3.3V TTL levels require correct level translation; no isolation is claimed.",
+        "V1 recorded this part class without a chip designation; MAX3485 is the plan's named candidate — exact module must be confirmed.",
+        "Requires future electrical, protocol and isolation verification; not wired in this milestone."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M4-A"]
+    },
+    {
+      "id": "HW-621",
+      "carried_from_v1": true,
+      "name": "12V 5A power supply",
+      "quantity": 1,
+      "intended_role": "Power candidate for actuators and converter input — load/peak verification required",
+      "capabilities": ["supply"],
+      "units": ["V", "A", "W"],
+      "limitations": [
+        "Sufficiency of 12V/5A for pump + two servos + control electronics simultaneously is NOT assumed; load/peak budget required (gate A01).",
+        "Requires future electrical, isolation and load verification; no supply, ripple or grounding verification is performed.",
+        "AC/DC input certification is NOT verified here; mains work only by a qualified person."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M3-E", "M4-A"]
+    },
+    {
+      "id": "HW-622",
+      "carried_from_v1": true,
+      "name": "XL4015 DC-DC buck converter",
+      "quantity": 2,
+      "quantity_qualifier": "separate 5V control and servo supply branches",
+      "intended_role": "Separate 5V control/servo supply branches",
+      "capabilities": ["regulated_output"],
+      "units": ["V", "A"],
+      "limitations": [
+        "No thermal, ripple or actual-output verification is performed.",
+        "No claim that the reported 5A continuous rating is achievable at high-voltage input.",
+        "Two converters are intended to isolate control and servo loads; branch loading must be budgeted (gate A01)."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-D", "M3-E", "M4-A"]
+    },
+    {
+      "id": "HW-625",
+      "carried_from_v1": false,
+      "name": "Red/green/yellow LED indicators",
+      "quantity": 3,
+      "quantity_qualifier": "1 each of red, green, yellow",
+      "intended_role": "Local indicators: red = fault/unsafe, green = healthy/fresh status, yellow = confirmed image upload receipt",
+      "capabilities": ["status_indicator"],
+      "limitations": [
+        "Yellow indicates durable backend upload receipt only — NOT model accuracy or disease correctness.",
+        "Colour semantics must not be redefined without an owner decision; green is required local healthy/fresh status only.",
+        "Current limiting via220 Ω candidates (HW-629); exact LED forward voltage must be checked."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-G", "M4-A"]
+    },
+    {
+      "id": "HW-626",
+      "carried_from_v1": false,
+      "name": "Active 5V buzzer",
+      "quantity": 1,
+      "intended_role": "Local critical alarm (fault/unsafe)",
+      "capabilities": ["audible_alarm"],
+      "limitations": [
+        "Mute must remain distinct from fault resolution.",
+        "Driven via 2N2222 candidate (HW-627); current draw must be budgeted against the 5V branch.",
+        "Requires inductive/transient review; suppression is an unconfirmed engineering addition."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M3-G", "M4-A"]
+    },
+    {
+      "id": "HW-627",
+      "carried_from_v1": false,
+      "name": "2N2222 NPN transistor",
+      "quantity": 1,
+      "intended_role": "Buzzer driver candidate",
+      "capabilities": ["switching_driver"],
+      "limitations": [
+        "Base drive via 1 kΩ candidate (HW-630) must be verified against actual buzzer current and MCU logic level.",
+        "No flyback/transient suppression component is yet in the confirmed BOM."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-A"]
+    },
+    {
+      "id": "HW-628",
+      "carried_from_v1": false,
+      "name": "FTDI USB-TTL adapter",
+      "quantity": 1,
+      "intended_role": "Camera (and controller) programming interface",
+      "capabilities": ["programming_interface"],
+      "limitations": [
+        "Logic level and power arrangement must be verified before connecting to ESP32-CAM; 5V vs 3.3V wiring errors can damage boards.",
+        "Programming tool only; not part of the deployed sensor/actuator path."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-A", "M4-C"]
+    },
+    {
+      "id": "HW-629",
+      "carried_from_v1": false,
+      "name": "220 Ω resistor",
+      "quantity": 3,
+      "intended_role": "LED current limiting candidate",
+      "capabilities": ["passive_component"],
+      "limitations": [
+        "Value is a candidate only; must be recomputed from actual LED forward voltage and desired current."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-A"]
+    },
+    {
+      "id": "HW-630",
+      "carried_from_v1": false,
+      "name": "1 kΩ resistor",
+      "quantity": 1,
+      "intended_role": "Transistor base drive candidate",
+      "capabilities": ["passive_component"],
+      "limitations": [
+        "Value is a candidate only; must be verified against buzzer current, transistor gain and MCU logic level."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-A"]
+    },
+    {
+      "id": "HW-631",
+      "carried_from_v1": false,
+      "name": "Jumper wires",
+      "quantity": 1,
+      "quantity_qualifier": "set (individual count not specified)",
+      "intended_role": "Low-current prototyping interconnect",
+      "capabilities": ["prototyping_interconnect"],
+      "limitations": [
+        "Low-current prototyping ONLY — no high-current loads (pump, servo supply) through breadboard/jumper wiring.",
+        "Not acceptable as permanent field wiring; safe terminals/wiring are an unconfirmed engineering addition."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-A", "M4-C"]
+    },
+    {
+      "id": "HW-632",
+      "carried_from_v1": false,
+      "name": "Breadboard",
+      "quantity": 1,
+      "intended_role": "Low-current prototyping only",
+      "capabilities": ["prototyping_platform"],
+      "limitations": [
+        "No high-current loads through breadboard (pump and servo power must not route through it).",
+        "Not acceptable inside a commissioned enclosure as final wiring."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-A", "M4-C"]
+    },
+    {
+      "id": "HW-633",
+      "carried_from_v1": false,
+      "name": "6 mm ID hose",
+      "quantity": 2,
+      "quantity_unit": "m",
+      "quantity_qualifier": "approximately 2 m",
+      "intended_role": "Irrigation water line",
+      "capabilities": ["water_conduit"],
+      "limitations": [
+        "Actual inner diameter, fittings and achievable flow must be verified against pump and sensor specs."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-C"]
+    },
+    {
+      "id": "HW-634",
+      "carried_from_v1": false,
+      "name": "Hose connectors",
+      "quantity": 4,
+      "quantity_qualifier": "range 2–4",
+      "intended_role": "Irrigation line fittings",
+      "capabilities": ["fitting"],
+      "limitations": [
+        "Exact thread/type and leak-free fit with YF-S401 (G1/8) and pump outlets must be verified; no leakage claim is made."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-C"]
+    },
+    {
+      "id": "HW-635",
+      "carried_from_v1": false,
+      "name": "IP65 enclosure",
+      "quantity": 1,
+      "intended_role": "Protection for main electronics",
+      "capabilities": ["housing"],
+      "limitations": [
+        "Ingress rating and internal heat rise must be validated for the actual assembly; IP65 rating itself is unverified.",
+        "Sensor openings (soil cable gland, camera window, vent paths) can defeat ingress protection if not designed."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-C"]
+    },
+    {
+      "id": "HW-636",
+      "carried_from_v1": false,
+      "name": "Camera mount",
+      "quantity": 1,
+      "intended_role": "Fixed mounting for the ESP32-CAM node",
+      "capabilities": ["mounting"],
+      "limitations": [
+        "Fixed camera observes only its field of view; framing/focus/lighting affect every downstream inference.",
+        "Framing and focus must be validated during camera setup (gate C03)."
+      ],
+      "verification_status": "UNVERIFIED_SPEC",
+      "relevant_milestones": ["M4-C"]
+    }
+  ],
+  "engineering_additions_not_confirmed_purchased": [
+    {
+      "id": "ADD-01",
+      "item": "Independent position feedback for each window (candidate: 4 limit switches)",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "A commanded PWM angle or limit label is not position feedback; confirmed-position automation is blocked without it (gates D5/C04). Two windows need independent feedback each.",
+      "relevant_milestone": "M4-A/M4-C"
+    },
+    {
+      "id": "ADD-02",
+      "item": "Appropriate white lighting for the camera zone",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Color JPEG inference quality depends on lighting; indoor/night captures without lighting are not domain-valid.",
+      "relevant_milestone": "M4-C"
+    },
+    {
+      "id": "ADD-03",
+      "item": "Fuses",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Overcurrent protection for pump/servo branches; required for electrical safety review.",
+      "relevant_milestone": "M4-A"
+    },
+    {
+      "id": "ADD-04",
+      "item": "Inductive-load suppression (e.g., flyback diodes for relay/buzzer)",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Relay coil and motor switching transients can reset or damage the controller.",
+      "relevant_milestone": "M4-A"
+    },
+    {
+      "id": "ADD-05",
+      "item": "Safe terminals and permanent wiring",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Breadboard/jumper wiring is prototyping-only; commissioned assemblies need proper terminals and wire gauges.",
+      "relevant_milestone": "M4-A/M4-C"
+    },
+    {
+      "id": "ADD-06",
+      "item": "Emergency disconnect",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Manual power isolation independent of software.",
+      "relevant_milestone": "M4-C"
+    },
+    {
+      "id": "ADD-07",
+      "item": "Mechanical stops for windows",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Prevents over-travel/mechanical binding independent of servo command.",
+      "relevant_milestone": "M4-C"
+    },
+    {
+      "id": "ADD-08",
+      "item": "GPIO expander or different actuator (after pin/power/load review)",
+      "status": "NOT_CONFIRMED_PURCHASED_CANDIDATE",
+      "rationale": "May be required if two servos + indicators + buzzer + sensors exceed safe GPIO/power budget; decision gated at A01.",
+      "relevant_milestone": "M4-A"
+    },
+    {
+      "id": "ADD-09",
+      "item": "True CO2 sensor (if required for a real climate contract)",
+      "status": "NOT_CONFIRMED_PURCHASED_CANDIDATE",
+      "rationale": "MQ-135 raw response is not CO2 ppm; cucumber model CO2 feature and Rule 3 CO2 factor cannot be honestly sourced from MQ-135.",
+      "relevant_milestone": "F01/C02 (D6)"
+    },
+    {
+      "id": "ADD-10",
+      "item": "External reference measurements (outdoor T/RH, radiation, wind, rain as needed)",
+      "status": "NOT_CONFIRMED_PURCHASED_CANDIDATE",
+      "rationale": "One BME280 cannot observe two locations; weather API freshness/units/location cannot prove local hazards. Needed only if the real climate contract requires it.",
+      "relevant_milestone": "F01/C02 (D6)"
+    }
+  ],
+  "deferred_requirements": [
+    {
+      "requirement": "Dedicated CO2 measurement (true CO2 sensor)",
+      "status": "NOT_IN_CONFIRMED_BOM_SEE_ADD-09",
+      "relevant_milestone": "F01/C02"
+    },
+    {
+      "requirement": "Dedicated PAR/PPFD or radiation sensor (for Iglob/DLI features)",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M3-C/F01"
+    },
+    {
+      "requirement": "Independent window-position feedback (limit switches or equivalent)",
+      "status": "NOT_IN_CONFIRMED_BOM_SEE_ADD-01",
+      "relevant_milestone": "M4-A/M4-C"
+    },
+    {
+      "requirement": "Simultaneous indoor/outdoor measurement pair",
+      "status": "NOT_IN_CONFIRMED_BOM_SEE_ADD-10",
+      "relevant_milestone": "F01/C02"
+    },
+    {
+      "requirement": "Open-field sensor placement, mounting and weatherproofing",
+      "status": "NOT_INSTALLED_FUTURE_OPTION",
+      "relevant_milestone": "M4-C"
+    },
+    {
+      "requirement": "Physical calibration, electrical verification, protocol verification, isolation and safety interlock sign-off",
+      "status": "NOT_VERIFIED",
+      "relevant_milestone": "M4-C"
+    }
+  ],
+  "feature_compatibility_gate": [
+    "Cucumber climate model expects ten raw features (Tair, Rhair, CO2air, VentLee, Ventwind, Tout, Rhout, Windsp, Rain, Iglob), six readings spaced five minutes, a 10-minute horizon, and the existing 122 engineered features — exact training definitions for vent/wind/rain/radiation semantics must be verified before any hardware-derived substitution.",
+    "MQ-135 raw gas response ≠ CO2 ppm; BH1750 lux ≠ Iglob W/m² or verified PPFD; one BME280 cannot observe two locations; a weather API needs freshness/location/units and cannot automatically prove local hazards.",
+    "Neither servo angle nor limit-switch label establishes training-feature encoding (VentLee/Ventwind). Preserve unknown/unsupported state with explicit fallback or blocked paths — never fabricated inputs.",
+    "Disease models: tomato EfficientNet-B0 10 classes (development/validation blocked); cucumber EfficientNet-B0 + YOLO11n selective fusion 6 classes (external validation pending). No retraining or silent weight replacement without a separate approved protocol."
+  ],
+  "safety_constraints": [
+    "No physical component is connected, installed, energized or operational as a result of this document.",
+    "This inventory is documentation only and is NOT an active hardware configuration, a datasheet or a calibration certificate.",
+    "Quantity and intended role only; not evidence of purchase, installation, electrical compatibility, operation or validation.",
+    "All Rule 3 commands remain advisory/non-executable; all Rule 4 commands remain advisory/non-actuating; hardware activation remains server-side privileged, fail-closed and disabled by default.",
+    "No assumption that SG90 torque is adequate or that the 12V/5A supply is sufficient; no high-current loads through breadboard; mains work only by a qualified person.",
+    "Milestone acceptance for M3-E remains software-only; physical commissioning requires the staged M4-C gates."
+  ],
+  "metadata": {
+    "schema_version": "2.0.0",
+    "source": "owner/team-provided intended BOM recorded in AgriSense Master Engineering Plan v3.0, Section 4",
+    "milestone": "M3-E",
+    "checkpoint": "E-PLAN",
+    "generated_utc": "2026-11-26T00:00:00+00:00",
+    "evidence_classification": "DOCUMENTATION_ONLY_NO_HARDWARE_VERIFICATION",
+    "internal_id_scheme": "HW-6xx (this repository's stable inventory IDs carried forward from V1; NOT manufacturer model identifiers)",
+    "id_continuity": "HW-611..HW-623 carried from V1 unchanged in meaning; HW-624..HW-636 and ADD-01..ADD-10 introduced in V2.",
+    "manufacturer_note": "Manufacturer not provided for most items; UNVERIFIED manufacturer fields are omitted or 'not_specified'. Named part designations (MAX3485, AI-Thinker, R385, YF-S401, ZTS-3002) are owner/plan-supplied model names, not verified manufacturer attributions."
+  }
+}

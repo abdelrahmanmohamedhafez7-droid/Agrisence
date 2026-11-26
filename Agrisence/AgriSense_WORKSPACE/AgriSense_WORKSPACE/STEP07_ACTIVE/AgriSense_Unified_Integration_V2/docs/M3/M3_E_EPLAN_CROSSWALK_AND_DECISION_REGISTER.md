@@ -1,0 +1,160 @@
+# M3-E E-PLAN — Checkpoint Crosswalk & Engineering Decision Register
+
+**Checkpoint:** E-PLAN (documentation-only) · **Milestone:** M3-E · **Date:** 2026-11-26 (UTC)
+**Base SHA:** `fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd` (clean worktree at start)
+**Companion documents:** `AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md` (verbatim owner plan, sha256 `46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc`), `OWNER_HARDWARE_INVENTORY_V2.json` (proposed intended BOM), `OWNER_HARDWARE_INVENTORY_V1.json` (preserved byte-for-byte, sha256 `41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409`)
+**Status:** PROPOSED — pending independent engineering review (ChatGPT) and owner ratification. No implementation, no runtime/flag/migration/test change is authorized by this document.
+
+---
+
+## 1. Purpose
+
+This single companion document provides (a) the E-PLAN architecture review of the master plan V3 against the actual implementation at the base SHA, (b) the old-to-new roadmap crosswalk (original `docs/M3/M3_A_EXECUTION_PLAN.md` and recorded M3-B…M3-E checkpoints → plan V3 checkpoint IDs), and (c) the engineering decision register (plan §9 decisions D1–D10, known baseline issues, and E-PLAN review observations). It does not duplicate any existing registry, acceptance record or evidence manifest; historical records remain authoritative for completed work.
+
+## 2. E-PLAN repository verification (starting state)
+
+| Item | Expected | Observed | Result |
+|---|---|---|---|
+| Repository | `abdelrahmanmohamedhafez7-droid/Agrisence` | `origin` = that repository | OK |
+| Assigned session branch | `arena/39adb68d-agrisence` (isolated M3-E workspace, branched from `arena/m3-e-ventilation-simulation`) | checked out, clean | OK — see finding F-01 |
+| Local HEAD at start | `fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd` | exact match | OK |
+| Remote `arena/m3-e-ventilation-simulation` | `fb77eb64…` | `git ls-remote` exact match; not advanced | OK |
+| PR #6 | OPEN / DRAFT / not merged, base `arena/m3-d-irrigation-simulation` @ `29defeb`, head `fb77eb64` | confirmed via `gh pr view 6` | OK |
+| Working tree | clean (`git status --porcelain` empty) | clean | OK |
+| Historical branches | main `d80f903`, M2 `a7393fb`, M3-A `22df2cd`, M3-B `ce12feb`, M3-C `687912b`, M3-D `29defeb`, notebook `c47f4a9` | all present on remote with exact SHAs from plan §1 | OK |
+| Last completed checkpoint | CP03B (Increment 2) | HEAD commit `M3-E CP-03B: public vent simulation HTTP API (Increment 2)`; PR body records CP-01…CP-03B | OK |
+| Active backend root | `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/` | exists; `docs/M3/` present with V1 inventory and M3-A…M3-E records | OK |
+
+Milestone history at base SHA: M3-B/C/D owner software acceptances recorded under `docs/M3/`; M3-E CP-01…CP-03B recorded in `docs/M3/M3_E_*.md` and PR #6; evidence directories exist for M3-B/C/D closures. No M3-E evidence directory exists yet in-repo (CP03B evidence lives in PR #6); E-PLAN does not create one beyond this document's validation section.
+
+## 3. Architecture review findings (plan V3 vs. actual implementation)
+
+### 3.1 Verified plan assumptions (all checked at `fb77eb64`)
+
+| # | Plan claim | Evidence | Result |
+|---|---|---|---|
+| A1 | Named building blocks exist (`model_registry.json`, `agrisense/registry.py`, `agrisense/model_lifecycle.py`, `component_registry.json`, `services/core_component_registry.py`, `config/core_component_registry.json`, `config/workflow_graph.json`, `services/workflow_graph.py`, `models/crop_model_router.py`, `api/app.py`, `api/unified_workflow.py`, `services/persistence.py`, `iot/contracts.py`, `iot/adapters.py`, `services/vent_controller.py`, `services/vent_simulation.py`, `ARCHITECTURE_AND_COMPONENT_REPLACEMENT_GUIDE.md`, `docs/M3/M3_A_EXECUTION_PLAN.md`) | all 19 paths present | CONFIRMED |
+| A2 | CP03B exposes initialize/evaluate/create/transition/get-operation/get-state routes | six `POST/GET /api/v1/vent-simulation/*` routes in `api/app.py` (L1457–L1631) | CONFIRMED |
+| A3 | `TRUSTED_PRODUCTION_CRITERIA` empty | `rules/nutrition_assessment.py:165` = `frozenset()` | CONFIRMED |
+| A4 | Catalog: 18 open-field + 9 greenhouse active crops; wheat/maize archived; climate/disease models tomato+cucumber only | `config/profiles_dynamic_draft.json` (18 active + archived wheat/maize; 9 with greenhouse environment — exact plan lists match); `config/crop_models.json` (tomato, cucumber only) | CONFIRMED |
+| A5 | Six canonical plans preserved | `config/workflow_graph.json` has exactly the six `open_field:*` / `greenhouse:*` plans | CONFIRMED |
+| A6 | `control_enabled` interlock intact | `rules/rule3_dynamic.py` gates on `control_enabled` default false; `services/vent_contracts.py` enforces literal `false` in the vent policy | CONFIRMED |
+| A7 | Trusted per-farm timezone in vent lane | `services/vent_simulation.py::_trusted_farm_timezone` + `AGRISENSE_FARM_LOCATIONS` override (Africa/Cairo) exercised by CP03B boundary tests | CONFIRMED |
+| A8 | CP03B evidence claims are qualified, not "green suite" | PR #6: 226 focused; full suite 1518/1/1 **with trusted-timezone test file excluded**; pre-existing failure `test_rule3_cucumber_end_to_end_strict` (also fails at CP-01 baseline `b290adc`) | CONFIRMED — plan §1 repeats this honestly |
+| A9 | M3-F components not yet present (F01–F05 future) | `iot/` = contracts+adapters only; no `services/embedded_comm.py`, `command_ledger.py`, `device_identity.py` | CONFIRMED (expected gap) |
+| A10 | No manual override API yet | `services/vent_controller.py` docstring: "Manual override and hazard-dependent fault policy are CP-04"; no override routes in `api/app.py` | CONFIRMED (expected gap) |
+
+### 3.2 Findings — conflicts, missing dependencies, incorrect assumptions
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| F-01 | Process | The Arena session for this checkpoint is bound to the isolated workspace branch `arena/39adb68d-agrisence`, which was created from `arena/m3-e-ventilation-simulation` at exactly `fb77eb64`. Direct push to `arena/m3-e-ventilation-simulation` is not available from this session. Per plan §1 ("if Arena's session is bound to another branch or cannot push, report the restriction; never circumvent it") the E-PLAN commit is pushed to the session branch only; `arena/m3-e-ventilation-simulation` remains untouched at `fb77eb64`. **Restriction reported, not bypassed.** Reviewer/owner decide whether to fast-forward the M3-E branch from this commit. |
+| F-02 | Architecture (real gap) | Vent identity is singular end-to-end: `VENT_ID`/`vent_resource_key` in `services/vent_contracts.py`, one row per resource in `vent_simulation_states`, no `window_a`/`window_b` anywhere in `services/` or `api/`. Dual-window work is a genuine additive migration, not a rename. | Matches plan CP03C-B exactly. Constraint applies: legacy single-window confirmation must map to an explicit legacy/unknown second-window state, never duplicated to both windows. |
+| F-03 | Roadmap re-sequencing | Original M3-A M3-E DoD requires "manual override precedence works" and "vent decision propagation to the embedded comm layer (M3-F)". V3 moves override to CP04A and propagation to F03, closing CP06 earlier than the original DoD wording. | Not a conflict **if ratified**: both items remain scheduled, just later. Reviewer must confirm CP06 can close M3-E software acceptance with override + propagation open, or re-require them before CP06. **Open — reviewer decision R-1.** |
+| F-04 | Dependency (evidence) | CP05 requires "tomato/cucumber real-inference six-sample traces", but `M3-B-RUNTIME-EXCEPTION-001` (OpenCV dependency mismatch in the isolated environment) is still OPEN. | Real-inference capability of the test environment must be confirmed at CP05 entry; if unavailable, CP05 evidence is blocked and escalated — never mocked as real inference, never closed by weakening tests. |
+| F-05 | Baseline defect (pre-existing) | `test_rule3_cucumber_end_to_end_strict` fails at base (and at CP-01 baseline); the trusted-timezone file `tests/test_p0_1_trusted_timezone.py` is excluded from the recorded full-suite runs. | CP06 gate correctly requires investigate/close-or-explicit-block. Neither may be skipped, xfailed or tolerance-broadened to manufacture a green suite. |
+| F-06 | Shared-file collision risk | CP03C-A/B, CP04A/B and CP05 all touch `services/persistence.py`, `services/vent_*.py` and `api/app.py`; F03/G01 later extend the same persistence layer for the command ledger and repository layer. | Sequential single-branch execution as planned; F01 ADR must land before G01 to avoid two authoritative state stores. No parallel writers to these files on unapproved branches. |
+| F-07 | Schema/migration risk | CP03C-B migrates `vent_simulation_states`/`vent_simulation_operations` which were created additive-only in CP-03A; pump/irrigation tables share the same SQLite file. | Plan requires migration proven against a real legacy schema with nonempty history plus rollback plan. Missing today: a reusable legacy-DB fixture — must be created inside the CP03C-B allowlist, not in E-PLAN. If migration cannot be proven: stop and request design decision (plan §5), never reset the database. |
+| F-08 | Hardware/feature gap (confirmed) | BOM vs. model features: MQ-135 ≠ CO2 ppm, BH1750 ≠ Iglob, single BME280 ≠ indoor+outdoor, servo angle ≠ VentLee/Ventwind encoding, no window position feedback. | Correctly recorded as gates D6/A01/C02 in plan §4. Unsupported inputs must surface as explicit unavailable/blocked — never fabricated. Feature-compatibility gate mirrored in `OWNER_HARDWARE_INVENTORY_V2.json`. |
+| F-09 | BOM delta V1→V2 | V2 adds quantities (2 floats, 2 servos, 2 buck converters, camera node, indicators, buzzer, passives, enclosure/mount, wiring) and engineering additions not confirmed purchased. V1 implied no quantities and lacked camera/indicator parts. | Not a conflict: V1 preserved byte-for-byte as M3-B record; V2 is additive and explicitly "not commissioned". Reviewer should confirm V2 quantity/role table matches the owner BOM screenshots (plan §11 source). |
+| F-10 | Status-flag accuracy (known debt) | `models_loaded` is a single global flag in `api/app.py` (plus `system_orchestrator._models_loaded`) used in health payloads — not model-specific. | Plan §6 already tracks this; fix only as a targeted later checkpoint with tests. E-PLAN changes nothing. |
+| F-11 | Assumption checked — no conflict | Plan §2 journey matrix (J1–J6), R1–R5 semantics, six canonical plans, "no Swagger needed for ordinary operation" goal (G02) vs. current state where routes exist but no scheduler/automation workers yet. | Consistent: G02 is correctly future work; nothing in plan assumes it exists today. |
+| F-12 | Assumption checked — no conflict | Plan's "existing provisional timing values are not hardware limits" matches vent contract (ack 30 s / movement 30 s / result 120 s / expiry 300 s provisional). | Consistent; CP04B/firmware A03 will define real bounds — provisional values must not be quoted as hardware limits. |
+
+No architectural conflict was found that blocks E-PLAN publication. No missing dependency prevents starting E-PLAN itself. Implementation checkpoints must not begin until the reviewer ratifies this plan (plan §5, §10).
+
+## 4. Old-to-new roadmap crosswalk
+
+### 4.1 Milestone level (original `M3_A_EXECUTION_PLAN.md` + recorded history → plan V3)
+
+| Original roadmap item | Status at `fb77eb64` | Plan V3 successor | Disposition |
+|---|---|---|---|
+| M3-B disease/climate/rules + light | Accepted (conditional); 808 passed/1 skipped/1 warning; runtime exception OPEN | §6 known debt + G05 hardening | Historical record preserved; debt tracked, not reopened |
+| M3-C NPK + soil type | Accepted; 965/1/1 | G05/G06 re-verification only | Preserved |
+| M3-D irrigation both environments + pump sim | Accepted; 1136/1/1 | F03 (pump through command ledger), G06 | Preserved; pump sim reused |
+| M3-E CP-01 foundation/contracts | Accepted (PR #6) | — (already inside M3-E) | Complete |
+| M3-E CP-02/CP-02B decision controller | Accepted; 70 tests | — | Complete |
+| M3-E CP-03A persistence + lifecycle | Accepted | — | Complete |
+| M3-E CP-03B boundary hardening + public HTTP API | Accepted at HEAD (226 focused; full-suite caveat) | — | Complete |
+| M3-E remaining: manual override, hazard/fault matrix, dual-window, workflow wiring, full regression | Not started (single-vent, no override API, no hazard matrix) | **CP03C-A, CP03C-B, CP04A, CP04B, CP05, CP06** | New V3 IDs; supersedes ad-hoc "CP-04/CP-05" placeholders in code docstrings |
+| M3-E DoD item: "vent decision propagation to M3-F" | Not started | **F03** (durable command ledger connects both vents) | Re-sequenced — reviewer ratification R-1 |
+| M3-F continuous embedded bidirectional comms (16 deliverables in original plan) | Not started | **F01–F05** (contract freeze/ADR → telemetry → command ledger → continuous simulator → integration gate) | Expanded: adds device registry/auth, persistence ADR, security/identity gates; original requirements map onto F02/F03/F04 |
+| M3-G six-journey integration + acceptance (original) | Not started | **G01–G06** | Expanded: adds central alert engine (G04), component-replacement hardening (G05), storage/automation (G01/G02), camera jobs (G03) |
+| M3 "honest milestones / non-goals" (no hardware in M3) | In force | **M4-A/M4-B/M4-C** and **M5** (new scope) | New milestones: firmware, Flutter/GUI, physical bench, release/UAT/dissertation evidence — previously deferred out of M3 |
+| M2 / STEP06 baselines | Historical | Preservation rules §1 | Untouched |
+| Notebook delivery branch | Separate | Preservation rules §1 | Untouched |
+
+### 4.2 M3-E checkpoint level (detail)
+
+| V3 checkpoint | Scope (plan §5) | Entry dependency | Exit evidence gate |
+|---|---|---|---|
+| **E-PLAN** (this commit) | Plan + inventory V2 + crosswalk/decision register; inspect architecture; docs-only | Assigned branch @ `fb77eb64`, clean tree | Reviewer ratifies plan; owner accepts; allowlist = 3 new docs |
+| CP03C-A | Boundary gaps: bool/string coercion, trust projection after unknown/failure, foreign-scope error mapping, time snapshot, read-only expiry semantics | E-PLAN ratified | Positive/negative boundary tests + old lifecycle/persistence regressions |
+| CP03C-B | Dual-window schema + additive migration (group demand, per-window identity, legacy mapping, per-resource locks) | CP03C-A | Migration from real legacy nonempty DB, restart, rollback plan, concurrency |
+| CP04A | Persistent manual override (actor/reason/scope/expiry/version, double opt-in) | CP03C-B | Activation/release/replay/restart/expiry/start interlock tests; window independence |
+| CP04B | Hazard/fault matrix; desired vs authorized vs reported; local protection requirements for firmware | CP04A (may pair with CP04A per plan) | Table-driven scenarios; unknown stays unknown; no blind retry |
+| CP05 | Wire shared controller into unified climate monitoring + cycle routes; expose group/per-window state | CP04A/B | Real-inference six-sample traces (see F-04), scope/expiry/manual tests, no preplant vent |
+| CP06 | Full regression + release integrity + M3-F handoff | CP05 | Exact tested SHA, raw logs, no excluded mandatory suites, known issues closed or explicitly blocked |
+
+Old DoD items from original M3-E (desired/reported state machine, temp/RH logic, outdoor gating, hysteresis, dwell/anti-chatter, expiry/ack/result, hazard-dependent fail-safe, history persistence, hardware disabled) are implemented at CP-02/CP-03A/B except: **manual override** (→CP04A), **hazard-dependent fault policy completeness** (→CP04B), **dual-window** (→CP03C-B, new V3 requirement), **workflow integration** (→CP05). CP06 is the only point where the original M3-E DoD can be declared fully met (modulo R-1).
+
+## 5. Engineering decision register
+
+### 5.1 Plan §9 decisions (owner/reviewer decisions; not blockers for E-PLAN)
+
+| ID | Decision | Proposed default / needed proof | Gate | State |
+|---|---|---|---|---|
+| D1 | Dual-window mapping/group strategy | Separate physical identity; conservative additive migration; shared group demand; independent state + partial failure | CP03C-B | OPEN — owner approves exact strategy |
+| D2 | Persistence engine | PostgreSQL candidate; SQLite preserved for dev/tests with proven parity; MySQL alternative | F01/G01 | OPEN |
+| D3 | Broker/provisioning/network | MQTT with TLS/ACL + HTTPS for JPEG; local LAN first; ADR before firmware | F01 | OPEN |
+| D4 | Firmware stack and pins | PlatformIO/Arduino-ESP32 candidate; exact board variants; electrical review | A01 | OPEN |
+| D5 | Actuator feedback/electrical additions | 4 limit switches or equivalent; lighting, fuses, suppression, terminals, e-stop, mechanical stops; owner approves purchases | A01/C04 | OPEN (ADD-01..ADD-10 in inventory V2) |
+| D6 | Model-feature measurement compatibility | True CO2/outside/radiation only if justified; otherwise explicit unavailable/fallback | F01/C02 | OPEN |
+| D7 | GUI framework, Flutter source, ownership | Discover actual sources; reuse; never overwrite teammate work | B01 | OPEN |
+| D8 | Operational thresholds/validation | Agronomist + local calibration + explicit policy approval; else simulation/advisory/supervised demo only | C04/C05 | OPEN |
+| D9 | Alerts/push/storage deployment | FCM candidate; protected image storage; tested local/cloud deployment | G03/G04/5.02 | OPEN |
+| D10 | Final branch/merge strategy | Existing stacked draft chain preserved; owner explicitly decides integration/release | 5.05 | OPEN — PR #6 stays draft |
+
+### 5.2 Baseline issues / technical debt (from plan §6; tracked, not fixed here)
+
+| ID | Issue | Earliest resolution gate |
+|---|---|---|
+| DEBT-1 | `M3-B-RUNTIME-EXCEPTION-001` OPEN (OpenCV dependency mismatch in isolated env) | Before deployment/physical commissioning; must be green for CP05 real-inference evidence (F-04) |
+| DEBT-2 | `test_rule3_cucumber_end_to_end_strict` pre-existing failure + `tests/test_p0_1_trusted_timezone.py` exclusion | CP06 — investigate/close or explicitly block; never weaken |
+| DEBT-3 | CRLF/line-ending sensitivity of rule checksums + native LightGBM; narrow `.gitattributes` policy needed (no mass rewrite) | 5.01 release engineering |
+| DEBT-4 | Stale release manifest vs development source; versioned manifest from exact tested packaging | 5.01 |
+| DEBT-5 | Global `models_loaded` flag not model-specific/device-specific | Targeted separate checkpoint if confirmed |
+| DEBT-6 | Provisional soil/profile/scientific thresholds; NPK method distinction; USDA texture; calibrated VWC; CO2/PPFD/Iglob/vent training semantics | Preserve in UI/report + automation eligibility (D6/C02) |
+
+### 5.3 E-PLAN review observations (new, for reviewer response)
+
+| ID | Observation | Proposed handling |
+|---|---|---|
+| R-1 | F-03: original M3-E DoD items (override, M3-F propagation) re-sequenced past CP06 | Reviewer explicitly ratifies CP06 exit criteria wording, or moves items back before CP06 |
+| R-2 | F-07: no reusable legacy vent-DB fixture exists yet | Create inside CP03C-B scope; E-PLAN must not add fixtures (allowlist) |
+| R-3 | F-01: E-PLAN commit lands on session branch `arena/39adb68d-agrisence`, not `arena/m3-e-ventilation-simulation` | Owner decides how to fast-forward M3-E branch after review; no force-push, no retarget, PR #6 remains draft @ `fb77eb64` until owner acts |
+| R-4 | Inventory V2 quantities/roles should be cross-checked against owner BOM screenshots (plan §11) | Reviewer/owner confirm at ratification; corrections = new inventory version, never edit V1 |
+| R-5 | Plan §5 CP04B "may pair" sequencing with CP04A is ambiguous in source text | Reviewer confirms strict serial CP04A→CP04B or allowed pairing under one prompt |
+
+## 6. E-PLAN changed-file allowlist and validation
+
+**Allowlist (exactly these three new files, nothing else):**
+
+1. `docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md` (new; byte-identical to owner attachment)
+2. `docs/M3/OWNER_HARDWARE_INVENTORY_V2.json` (new; V1 untouched)
+3. `docs/M3/M3_E_EPLAN_CROSSWALK_AND_DECISION_REGISTER.md` (this file, new)
+
+All paths are relative to the active backend root. No application source, migrations, tests, model weights, frozen rules, profiles, registries or dependency files are modified.
+
+**Validation evidence (recorded at commit time):**
+
+- Plan copy: `diff` against attachment empty; sha256 `46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc` = source file.
+- V1 inventory: sha256 `41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409` unchanged (pre- and post-commit).
+- V2 JSON: parses with `python3 -m json.tool` / `json.load`; contains all 23 owner-BOM rows (26 component records after row expansion), 10 engineering additions, 6 deferred requirements, safety constraints, feature-compatibility gate.
+- `git status --porcelain` shows only the three allowlisted paths; `git diff --stat` empty for tracked files; `git diff --name-only` against `fb77eb64` lists only the three new paths.
+- Runtime/flags/migrations/tests/deps: untouched (verified by the same name-only diff).
+- Full test suite is **not** re-run for a docs-only checkpoint; no test result is claimed beyond the historical PR #6 numbers cited in §3.1 A8.
+
+## 7. Stop criteria
+
+Stop after this publication. Do **not** begin CP03C-A, CP03C-B, CP04A or any implementation until (1) independent review confirms this plan, and (2) the owner accepts. Subsequent prompts address exactly one checkpoint ID each, with branch/base SHA, allowlist, prohibited changes, tests and stop criteria (plan §7). No merge, retarget, force-push, physical actuation or branch creation beyond the assigned session branch.
