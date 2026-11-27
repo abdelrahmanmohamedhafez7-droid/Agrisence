@@ -895,10 +895,30 @@ def _resolve_effective_scope(item: WorkflowRequest) -> tuple:
     return (None, None)
 
 
+def _unassessed_ventilation(status: str, reason: str) -> dict[str, Any]:
+    """No climate assessment: never imply state, faults, or movement authority."""
+    return {"device": "ventilation", "mode": "recommendation_only",
+            "status": status, "reason": reason, "decision": None,
+            "state": None, "fault_assessment": None, "windows": {},
+            "command": None, "executed": False, "simulation_only": True,
+            "physical_vent_command": False, "actuation_enabled": False}
+
+
+def _validate_climate_identity(item: WorkflowRequest) -> None:
+    # Validate even if the climate cycle is skipped or history is missing.
+    # A context is supplemental inputs, never a replacement for the selected
+    # workflow identity. Scope conflicts are handled by _resolve_effective_scope.
+    context = item.climate_context or {}
+    for field in ("crop", "stage", "environment"):
+        if field in context and context[field] != getattr(item, field):
+            raise ValueError(f"climate_context cannot override selected {field}")
+
+
 def _result(item: WorkflowRequest) -> dict[str, Any]:
     if item.crop is not None:
         _crop_is_supported(item.crop, item.environment)
     effective_scope = _resolve_effective_scope(item)
+    _validate_climate_identity(item)
     effective_farm, effective_plot = effective_scope
 
     scenario = item.scenario
@@ -920,6 +940,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "skipped_components": [],
     }
     if scenario in ("recommend_crop", "plant_selected_crop"):
+        result["ventilation"] = _unassessed_ventilation(
+            "not_applicable", "Ventilation is not evaluated during pre-planting.")
         payload = {"environment":item.environment, "soil": item.soil,
                    "target_crop":item.crop, "soil_type":item.soil_type,
                    "growing_medium":item.growing_medium,
@@ -1173,6 +1195,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     }
 
     if item.environment == "open_field":
+        result["ventilation"] = _unassessed_ventilation(
+            "not_applicable", "Greenhouse ventilation is not applicable to open-field monitoring.")
         result["environment_monitoring"] = {
             "status": "weather_context_only_not_scored",
             "weather_received": item.weather is not None,
@@ -1189,10 +1213,9 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         context = {"crop":item.crop, "stage":item.stage,"environment":"greenhouse",
                    "farm": effective_farm, "plot": effective_plot}
         context.update(item.climate_context or {})
-        context["farm"] = effective_farm
-        context["plot"] = effective_plot
-        if context.get("crop") != item.crop or context.get("environment") != "greenhouse":
-            raise ValueError("climate_context cannot override selected crop/environment")
+        context.update(crop=item.crop, stage=item.stage, environment=item.environment,
+                       farm=effective_farm, plot=effective_plot)
+        cycle_context = CycleContext.model_validate(context)
         climate_scope_farm = context.get("farm")
         climate_scope_plot = context.get("plot")
         scope_buffer = api_module._buffer_for(climate_scope_farm, climate_scope_plot)
@@ -1204,14 +1227,21 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                 "scope":{"farm":climate_scope_farm,"plot":climate_scope_plot},
                 "prediction_performed":False,
             }
+            result["ventilation"] = _unassessed_ventilation(
+                "awaiting_climate_history", "The climate cycle requires six cadenced readings; no ventilation assessment was performed.")
             result["skipped_components"].extend(["climate_model_missing_history", "rule3"])
         else:
-            cycle = api_module.run_cycle(CycleContext.model_validate(context))
+            cycle = api_module.run_cycle(cycle_context)
             result["environment_monitoring"] = cycle
+            vent = (cycle.get("controllers") or {}).get("ventilation")
+            result["ventilation"] = vent if isinstance(vent, dict) else _unassessed_ventilation(
+                "unavailable", "The cycle returned no ventilation assessment; no movement is authorized.")
             result["executed_components"].extend(["team_climate_model", "rule3_team_greenhouse"])
             if context.get("irrigation") is not None:
                 result["executed_components"].append("rule4_team_irrigation")
     else:
+        result["ventilation"] = _unassessed_ventilation(
+            "not_requested", "The climate cycle was not requested; no ventilation assessment was performed.")
         result["environment_monitoring"] = {
             "status":"climate_cycle_not_requested",
             "instructions":"Submit 6 valid five-minute readings using /api/v1/readings before requesting run_climate_cycle",

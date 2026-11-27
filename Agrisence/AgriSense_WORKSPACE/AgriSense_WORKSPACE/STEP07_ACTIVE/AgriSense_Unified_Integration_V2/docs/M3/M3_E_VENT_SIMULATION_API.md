@@ -592,3 +592,27 @@ the simulated lifecycle.
 If the ventilation assessment itself fails, `decision` is null, the envelope
 reports the assessment as unavailable, and the independently computed cycle
 and irrigation results remain available; no movement is authorized.
+
+## Unified workflow advisory (CP05-2)
+
+Both `POST /api/v1/workflow/evaluate` and the multipart
+`POST /api/v1/workflow/monitor` expose a top-level `ventilation` block. For a
+completed greenhouse monitoring cycle it is the existing
+`environment_monitoring.controllers.ventilation` result, unchanged: a single
+cycle prediction and Rule 3 assessment supply the same read-only group and
+per-window decisions, state, faults, and override context. Pass explicit cycle
+safety evidence as `climate_context.ventilation_safety` using the CP05-1
+contract above. The workflow's selected crop, stage, and environment cannot be
+overridden in `climate_context`. All component farm/plot declarations must
+agree with the workflow's effective scope; the existing component-scope
+fallback remains available when no request-level scope is supplied.
+
+Pre-planting and open-field journeys report ventilation `not_applicable`.
+Greenhouse monitoring without a requested cycle reports `not_requested`; a
+requested cycle without six ready readings reports `awaiting_climate_history`.
+In these cases no ventilation decision, state, fault assessment, or window
+claim is fabricated. A completed cycle with missing safety evidence exposes
+its controller's blocked decision rather than inferring evidence from weather
+advisories or model inputs. Independent irrigation and disease processing
+remain separate, and neither workflow endpoint creates a ventilation operation
+or issues physical commands.
