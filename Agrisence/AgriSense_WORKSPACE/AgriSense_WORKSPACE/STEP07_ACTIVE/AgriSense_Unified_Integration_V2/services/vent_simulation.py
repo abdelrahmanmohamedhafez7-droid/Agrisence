@@ -36,6 +36,7 @@ from services.vent_contracts import (
     validate_desired_state,
     validate_reported_quality,
     validate_reported_state,
+    validate_window,
 )
 
 
@@ -317,10 +318,19 @@ class VentSimulation:
             return datetime.now(timezone.utc)
         return _parse_time(now, "now")
 
-    def _key(self, farm, plot):
-        farm_n, plot_n = _norm_scope(farm, plot)
+    @staticmethod
+    def _norm_window(window):
+        """Canonical window identity or VentSimulationError (never coerced)."""
         try:
-            return vent_resource_key(farm_n, plot_n), farm_n, plot_n
+            return validate_window(window)
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
+
+    def _key(self, farm, plot, window=None):
+        farm_n, plot_n = _norm_scope(farm, plot)
+        window_n = self._norm_window(window)
+        try:
+            return vent_resource_key(farm_n, plot_n, window_n), farm_n, plot_n, window_n
         except VentContractError as exc:
             raise VentSimulationError(str(exc)) from exc
 
@@ -531,7 +541,23 @@ class VentSimulation:
             conn.execute("BEGIN IMMEDIATE")
             self._reconcile_resource(conn, resource_key, now)
 
+    @staticmethod
+    def _is_legacy_blocked(conn, operation_id):
+        """True when a pre-migration operation awaits explicit reconciliation."""
+        row = conn.execute(
+            "SELECT 1 FROM vent_legacy_reconciliation WHERE operation_id=?",
+            (operation_id,),
+        ).fetchone()
+        return row is not None
+
     def _reconcile_operation(self, conn, op, now):
+        # CP03C-B: an operation blocked pending legacy reconciliation is
+        # FROZEN — lazy deadline expiry must not silently advance or
+        # rewrite ambiguous pre-migration history. Reads still present the
+        # computed due_timeout honestly (read-only); only an explicit
+        # fail/cancel (allowed by the block rule) may terminalize it.
+        if self._is_legacy_blocked(conn, op["operation_id"]):
+            return op
         """Expire an operation whose evidenced deadline has passed.
 
         Idempotent: the timeout event is keyed by (operation_id, version).
@@ -701,16 +727,22 @@ class VentSimulation:
         event_id,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Narrow internal initialization of the persisted vent state.
 
         Explicit synthetic initial-state evidence, strict double opt-in, stable
-        (farm, plot) resource identity, server-owned initialization timestamp
-        and an audited event. Idempotent: an identical replay returns the
-        recorded result with duplicate=True. Re-initialization/reset of an
+        (farm, plot[, window]) resource identity, server-owned initialization
+        timestamp and an audited event. Idempotent: an identical replay returns
+        the recorded result with duplicate=True. Re-initialization/reset of an
         already initialized state is rejected. Never clears unresolved
         failure evidence or overwrites an active operation.
+
+        Dual-window (CP03C-B): ``window=None``/``'legacy'`` initializes the
+        legacy lane (the original window-less identity — never a physical
+        window); ``window='a'``/``'b'`` initializes exactly that physical
+        window. Windows are independent: initializing A says nothing about B.
 
         Initialization is NOT a previous confirmed movement; it provides a
         conservative timing basis (the controller treats it as the only
@@ -741,7 +773,8 @@ class VentSimulation:
             )
 
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -759,7 +792,7 @@ class VentSimulation:
                 "simulation": True, "simulation_confirmed": True,
             })
             existing = conn.execute(
-                "SELECT event_id, operation_id, payload FROM vent_simulation_events WHERE event_id=?",
+                "SELECT event_id, operation_id, resource_key, payload FROM vent_simulation_events WHERE event_id=?",
                 (event_id,),
             ).fetchone()
             if existing is not None:
@@ -770,7 +803,10 @@ class VentSimulation:
                 stored_payload = json.loads(existing["payload"] or "{}")
                 stored_intent = _fingerprint({
                     "event_type": "initialize",
-                    "resource_key": key,
+                    # STORED identity, never the requested one: replaying an
+                    # event id against a different window/scope must never
+                    # match (CP03C-B cross-window replay safety).
+                    "resource_key": existing["resource_key"],
                     "farm": stored_payload.get("farm"), "plot": stored_payload.get("plot"),
                     "state": stored_payload.get("state"),
                     "quality": stored_payload.get("quality"),
@@ -857,12 +893,22 @@ class VentSimulation:
             }
 
     # ---- read-only projections -----------------------------------------
-    def project_state(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
+    def project_state(self, farm=None, plot=None, *, window=None, now=None,
+                      exclude_operation_id=None):
         """Authoritative simulated-state projection for one resource scope.
 
         Read-only (no lazy reconciliation, no mutation, no fabricated timing).
         Fail-closed: malformed stored state raises VentSimulationError.
         Reflects the actual persisted state — never caller claims.
+
+        Dual-window (CP03C-B) read semantics for ``window``:
+          - ``None``: GROUP projection when any physical window (A/B) state
+            exists for the scope, otherwise the legacy lane (byte-identical
+            pre-dual-window behaviour for legacy-only databases);
+          - ``'legacy'``: the legacy lane explicitly;
+          - ``'a'``/``'b'``: exactly that physical window.
+        The group projection never fabricates a missing window and never
+        hides an unknown/failed one (see ``_project_group_conn``).
 
         Distinguishes, honestly and explicitly:
           - the last confirmed historical state (``last_confirmed_reported_state``)
@@ -879,20 +925,205 @@ class VentSimulation:
         an operation must not be gated by its own attempt).
         """
         now = self._now(now)
-        key, farm_n, plot_n = self._key(farm, plot)
+        key, farm_n, plot_n, window_n = self._key(farm, plot, window)
         with self.store._lock, self.store._connect() as conn:
             # One explicit read transaction pins a SINGLE consistent
             # snapshot across every read this projection performs (state
-            # row + operation rows), so concurrent transitions can never
-            # be observed halfway through (CP03C-A review, finding 1).
+            # row + operation rows + both windows of a group), so
+            # concurrent transitions can never be observed halfway through
+            # (CP03C-A review, finding 1).
             conn.execute("BEGIN")
+            if window_n is None:
+                # Group-when-windowed detection happens INSIDE the same
+                # snapshot so existence and content cannot disagree.
+                key_a = vent_resource_key(farm_n, plot_n, "a")
+                key_b = vent_resource_key(farm_n, plot_n, "b")
+                if (self._state_row(conn, key_a) is None
+                        and self._state_row(conn, key_b) is None):
+                    return self._project_state_conn(
+                        conn, key, farm_n, plot_n,
+                        now=now, window=None,
+                        exclude_operation_id=exclude_operation_id,
+                    )
+                return self._project_group_conn(
+                    conn, farm_n, plot_n,
+                    now=now, exclude_operation_id=exclude_operation_id,
+                )
             return self._project_state_conn(
                 conn, key, farm_n, plot_n,
-                now=now, exclude_operation_id=exclude_operation_id,
+                now=now, window=window_n,
+                exclude_operation_id=exclude_operation_id,
             )
 
-    def _project_state_conn(self, conn, key, farm_n, plot_n, *, now,
+    def _project_group_conn(self, conn, farm_n, plot_n, *, now,
                             exclude_operation_id=None):
+        """Consistent GROUP projection over windows A and B (one snapshot).
+
+        Shared greenhouse demand, independent window truth: each window is
+        projected with the exact single-window logic (no duplicated state
+        calculation), then combined conservatively — the aggregate NEVER
+        reports a trusted position unless BOTH windows are initialized,
+        trusted and in the same position. Partial success, partial failure
+        and uncertainty are explicit (``group_status``/``partial_*``/
+        ``uncertainty``), and every per-window detail is exposed under
+        ``windows`` so an unknown or failed window can never be hidden.
+        """
+        key_a = vent_resource_key(farm_n, plot_n, "a")
+        key_b = vent_resource_key(farm_n, plot_n, "b")
+        proj_a = self._project_state_conn(
+            conn, key_a, farm_n, plot_n, now=now, window="a",
+            exclude_operation_id=exclude_operation_id,
+        )
+        proj_b = self._project_state_conn(
+            conn, key_b, farm_n, plot_n, now=now, window="b",
+            exclude_operation_id=exclude_operation_id,
+        )
+        a_init = proj_a["state"] == "initialized"
+        b_init = proj_b["state"] == "initialized"
+        a_trusted = bool(a_init and proj_a["position_trusted"])
+        b_trusted = bool(b_init and proj_b["position_trusted"])
+        known_a = a_init and proj_a["reported_state"] in ("open", "closed")
+        known_b = b_init and proj_b["reported_state"] in ("open", "closed")
+        same_known = (
+            known_a and known_b
+            and proj_a["reported_state"] == proj_b["reported_state"]
+        )
+        aggregate_trusted = a_trusted and b_trusted and same_known
+
+        if not (a_init or b_init):
+            group_status = "uninitialized"
+        elif aggregate_trusted:
+            group_status = "consistent"
+        elif a_trusted and b_trusted:
+            # Both windows individually trusted but in different positions:
+            # a legitimate mixed state, never a single trusted aggregate.
+            group_status = "conflict"
+        elif a_trusted != b_trusted:
+            # Exactly one window holds a trusted position (the other is
+            # missing, unknown, uncertain or failed).
+            group_status = "partial"
+        elif not (a_init and b_init):
+            group_status = "partial"
+        else:
+            # Both initialized, neither trusted.
+            group_status = "uncertain"
+
+        if same_known:
+            reported_state = proj_a["reported_state"]
+        else:
+            reported_state = "unknown"
+        if same_known and proj_a["reported_quality"] == "ok" and proj_b["reported_quality"] == "ok":
+            reported_quality = "ok"
+        elif known_a or known_b:
+            reported_quality = "uncertain"
+        else:
+            reported_quality = "unknown"
+
+        active = [dict(entry, window="a") for entry in proj_a["active_operations"]]
+        active += [dict(entry, window="b") for entry in proj_b["active_operations"]]
+
+        def _pick(field):
+            va, vb = proj_a.get(field), proj_b.get(field)
+            if va == vb:
+                return va
+            return None
+
+        # active_command: unambiguous only when exactly one window has one.
+        cmd_a = proj_a.get("active_command") if a_init else None
+        cmd_b = proj_b.get("active_command") if b_init else None
+        if cmd_a and not cmd_b:
+            active_command = dict(cmd_a, window="a")
+        elif cmd_b and not cmd_a:
+            active_command = dict(cmd_b, window="b")
+        else:
+            active_command = None
+
+        # Attempt history: the later of the two windows.
+        attempts = [t for t in (proj_a.get("last_command_attempt_at"),
+                                proj_b.get("last_command_attempt_at")) if t]
+        last_command_attempt_at = max(attempts, key=lambda s: _parse_time(s, "ts")) if attempts else None
+        inits = [t for t in (proj_a.get("initialization_timestamp"),
+                             proj_b.get("initialization_timestamp")) if t]
+        initialization_timestamp = min(inits, key=lambda s: _parse_time(s, "ts")) if inits else None
+        confirms = [t for t in (proj_a.get("last_confirmed_transition_at"),
+                                proj_b.get("last_confirmed_transition_at")) if t]
+        last_confirmed_transition_at = max(confirms, key=lambda s: _parse_time(s, "ts")) if confirms else None
+
+        # Latest terminal operation across windows (with its window tagged).
+        terminals = []
+        for tag, proj in (("a", proj_a), ("b", proj_b)):
+            term = proj.get("last_terminal_operation")
+            if term:
+                terminals.append((tag, term))
+        if terminals:
+            def _term_ts(item):
+                ts = (item[1] or {}).get("timestamp")
+                try:
+                    return _parse_time(ts, "ts") if ts else datetime.fromtimestamp(0, timezone.utc)
+                except VentSimulationError:
+                    return datetime.fromtimestamp(0, timezone.utc)
+            wtag, latest = max(terminals, key=_term_ts)
+            last_terminal_operation = dict(latest, window=wtag)
+        else:
+            last_terminal_operation = None
+
+        # Shared-demand fields (identical climate/Rule 3 for both windows):
+        # keep the single value when they agree, otherwise expose NO single
+        # value (the per-window truth stays under `windows`).
+        reasons_a = list(proj_a.get("active_ventilation_reasons") or [])
+        reasons_b = list(proj_b.get("active_ventilation_reasons") or [])
+        if reasons_a == reasons_b:
+            active_ventilation_reasons = reasons_a
+        else:
+            merged = list(reasons_a)
+            for r in reasons_b:
+                if r not in merged:
+                    merged.append(r)
+            active_ventilation_reasons = merged
+
+        windows_out = {"a": proj_a, "b": proj_b}
+        return {
+            "resource_key": vent_resource_key(farm_n, plot_n),
+            "farm": farm_n,
+            "plot": plot_n,
+            "window": None,
+            "state": "initialized" if (a_init or b_init) else "uninitialized",
+            "group": True,
+            "windows": windows_out,
+            "group_status": group_status,
+            "partial_success": bool(a_trusted != b_trusted),
+            "partial_failure": bool(
+                (a_init and not a_trusted) or (b_init and not b_trusted)
+            ),
+            "uncertainty": bool(not aggregate_trusted),
+            "reported_state": reported_state,
+            "reported_quality": reported_quality,
+            "last_confirmed_reported_state": _pick("last_confirmed_reported_state")
+            if same_known else None,
+            "initialization_confirmed": bool(a_init or b_init),
+            "initialization_timestamp": initialization_timestamp,
+            "last_confirmed_transition_at": last_confirmed_transition_at,
+            "last_command_attempt_at": last_command_attempt_at,
+            "desired_state": _pick("desired_state") if (a_init and b_init) else None,
+            "active_command": active_command,
+            "active_command_stale": bool(proj_a["active_command_stale"] or proj_b["active_command_stale"]),
+            "awaiting_reconciliation": bool(proj_a["awaiting_reconciliation"] or proj_b["awaiting_reconciliation"]),
+            "position_trusted": aggregate_trusted,
+            "position_unknown_pending_reconciliation": bool(
+                proj_a["position_unknown_pending_reconciliation"]
+                or proj_b["position_unknown_pending_reconciliation"]
+            ),
+            "active_ventilation_reasons": active_ventilation_reasons,
+            "state_version": max(int(proj_a.get("state_version") or 0),
+                                 int(proj_b.get("state_version") or 0)),
+            "policy_identity": _pick("policy_identity") if (a_init and b_init) else None,
+            "active_operations": active,
+            "last_terminal_operation": last_terminal_operation,
+            "initialization_evidence": None,
+        }
+
+    def _project_state_conn(self, conn, key, farm_n, plot_n, *, now,
+                            window=None, exclude_operation_id=None):
         """Authoritative state projection over an ALREADY-OPEN snapshot.
 
         Shared by project_state (its own read transaction) and
@@ -906,6 +1137,7 @@ class VentSimulation:
                 "resource_key": key,
                 "farm": farm_n,
                 "plot": plot_n,
+                "window": window,
                 "state": "uninitialized",
                 "reported_state": "unknown",
                 "reported_quality": "unknown",
@@ -1012,6 +1244,7 @@ class VentSimulation:
             "resource_key": key,
             "farm": farm_n,
             "plot": plot_n,
+            "window": window,
             "state": "initialized",
             "reported_state": state["reported_state"],
             "reported_quality": state["reported_quality"],
@@ -1034,15 +1267,32 @@ class VentSimulation:
             "initialization_evidence": state.get("initialization_evidence"),
         }
 
-    def controller_input_projection(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
+    def controller_input_projection(self, farm=None, plot=None, *, window=None,
+                                   now=None, exclude_operation_id=None):
         """Read-only authoritative projection consumed by evaluate_vent_decision.
 
         Reflects the actual persisted state including active command, timing
         history and attempted-command history — never caller claims, never
         fabricated state. Explicitly propagates the computed-timeout
         awaiting-reconciliation condition (read-only; never mutates).
+
+        Window semantics follow project_state (CP03C-B): ``None`` is the
+        group-when-windowed read default; ``'legacy'``/``'a'``/``'b'`` are
+        explicit lanes. Lifecycle mutations always project their OWN lane
+        over their own transaction (see _controller_projection_from_report).
         """
-        report = self.project_state(farm, plot, now=now, exclude_operation_id=exclude_operation_id)
+        report = self.project_state(farm, plot, window=window, now=now,
+                                    exclude_operation_id=exclude_operation_id)
+        return self._controller_projection_from_report(report)
+
+    def _controller_projection_from_report(self, report):
+        """Build the controller input dict from ANY state report.
+
+        Shared by the read-only projection entry point, create_operation and
+        start_operation (each over its own snapshot) so no projection logic
+        is ever duplicated. Accepts single-window, legacy-lane and group
+        aggregate reports alike.
+        """
         if report["state"] != "initialized":
             return {
                 "reported_state": "unknown",
@@ -1089,7 +1339,8 @@ class VentSimulation:
             }
         return projection
 
-    def project_operation(self, operation_id, *, farm=None, plot=None, now=None):
+    def project_operation(self, operation_id, *, farm=None, plot=None,
+                          window=None, now=None):
         """Read-only single-operation projection for the owning scope (CP03C-A).
 
         Returns ``None`` when the operation is unknown or belongs to a
@@ -1112,7 +1363,7 @@ class VentSimulation:
         transaction on ONE connection while the store lock is held, so a
         concurrent transition can never be observed between the two reads.
         """
-        key, farm_n, plot_n = self._key(farm, plot)
+        key, farm_n, plot_n, window_n = self._key(farm, plot, window)
         now = self._now(now)
         with self.store._lock, self.store._connect() as conn:
             # One read transaction: operation row + resource-state projection
@@ -1134,7 +1385,9 @@ class VentSimulation:
             # Shared helper — the same state calculation project_state uses,
             # over the already-open snapshot (no second connection, no second
             # snapshot, no duplicated state logic).
-            state = self._project_state_conn(conn, key, farm_n, plot_n, now=now)
+            state = self._project_state_conn(conn, key, farm_n, plot_n,
+                                             now=now, window=window_n)
+            view["window"] = window_n
             view["position_trusted"] = bool(state.get("position_trusted"))
             view["position_unknown_pending_reconciliation"] = bool(
                 state.get("position_unknown_pending_reconciliation")
@@ -1157,11 +1410,19 @@ class VentSimulation:
         outside_rh=None,
         weather_safety,
         desired_state=None,
+        window=None,
         now=None,
         simulation=None,
         simulation_confirmed=None,
     ):
         """Create a persistent simulated vent operation.
+
+        Dual-window (CP03C-B): ``window`` targets ONE lane — None/'legacy'
+        is the legacy lane (authorizes NO physical window), 'a'/'b'
+        authorizes exactly that window. A legacy request can never authorize
+        movement of both windows; shared greenhouse demand comes from the
+        same Rule 3 evaluation, while position/dwell gates use the TARGET
+        lane's own state.
 
         Server-authoritative recomputation through the actual Rule 3 controller
         and persisted authoritative state. No caller-supplied Rule 3 result,
@@ -1192,7 +1453,8 @@ class VentSimulation:
             raise VentSimulationError("explicit weather_safety evidence is required")
 
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -1219,14 +1481,16 @@ class VentSimulation:
             create_fingerprint = _fingerprint(intent)
 
             existing = conn.execute(
-                "SELECT event_id, operation_id, payload FROM vent_simulation_events WHERE event_id=?",
+                "SELECT event_id, operation_id, resource_key, payload FROM vent_simulation_events WHERE event_id=?",
                 (event_id,),
             ).fetchone()
             if existing is not None:
                 stored = json.loads(existing["payload"] or "{}")
                 stored_intent = {
                     "event_type": "create",
-                    "resource_key": key,
+                    # STORED identity (CP03C-B): a create event id recorded
+                    # for window A can never replay-match window B.
+                    "resource_key": existing["resource_key"],
                     "farm": stored.get("farm"), "plot": stored.get("plot"),
                     "crop": stored.get("crop"), "stage": stored.get("stage"),
                     "environment": stored.get("environment"),
@@ -1270,7 +1534,15 @@ class VentSimulation:
             # Rule 3 day/night targets use the trusted farm timezone (UTC as
             # documented fallback), derived from the same server time as the
             # reference_now passed to the controller — one consistent clock.
-            projection = self.controller_input_projection(farm_n, plot_n, now=at)
+            # The state projection is read over THIS transaction's snapshot
+            # (same connection — single consistent read, CP03C-A finding 1
+            # carried into the dual-window lane), and the decision is
+            # evaluated for the TARGET lane's position/dwell gates while the
+            # climate/Rule 3 demand stays shared greenhouse demand.
+            projection = self._controller_projection_from_report(
+                self._project_state_conn(conn, key, farm_n, plot_n,
+                                         now=at, window=window_n)
+            )
             local_dt = _local_daypart_dt(at, farm_n)
             try:
                 decision = evaluate_vent_decision(
@@ -1279,7 +1551,8 @@ class VentSimulation:
                     outside_t=outside_t, outside_rh=outside_rh,
                     reported_state=projection,
                     weather_safety=weather_safety,
-                    farm=farm_n, plot=plot_n, reference_now=at,
+                    farm=farm_n, plot=plot_n, window=window_n,
+                    reference_now=at,
                 )
             except VentContractError as exc:
                 raise VentSimulationError(str(exc)) from exc
@@ -1590,6 +1863,23 @@ class VentSimulation:
                 "no further transitions are allowed"
             )
 
+        # CP03C-B: pre-migration active operations are ambiguous legacy
+        # movements — blocked pending explicit reconciliation. Only fail or
+        # cancel (honest terminal outcomes that authorize no movement and
+        # assert no position) may be recorded; acknowledge/advance/confirm
+        # attempts are rejected. Exact event replays were handled above.
+        if event_type not in ("fail", "cancel"):
+            blocked = conn.execute(
+                "SELECT reason FROM vent_legacy_reconciliation WHERE operation_id=?",
+                (operation_id,),
+            ).fetchone()
+            if blocked is not None:
+                raise VentSimulationError(
+                    f"operation {operation_id!r} is a pre-migration legacy "
+                    f"operation pending explicit reconciliation ({blocked['reason']}); "
+                    "only fail or cancel may be recorded until it is reconciled"
+                )
+
         if expected_version_int != int(op["version"]):
             raise VentSimulationError(
                 f"expected_version {expected_version_int} does not match the current operation version "
@@ -1672,6 +1962,7 @@ class VentSimulation:
         expected_version,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Record the acknowledgement of an awaiting_ack operation."""
@@ -1682,7 +1973,8 @@ class VentSimulation:
         operation_id = operation_id.strip()
         expected_version = _strict_version(expected_version)
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -1746,6 +2038,7 @@ class VentSimulation:
         weather_safety,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Start (begin simulated movement) for an acknowledged operation.
@@ -1764,7 +2057,8 @@ class VentSimulation:
         if not isinstance(weather_safety, dict) or not weather_safety:
             raise VentSimulationError("explicit weather_safety evidence is required")
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -1802,8 +2096,11 @@ class VentSimulation:
             # Revalidation failures BLOCK movement until the movement-start
             # deadline expires the operation (the timeout is persisted); they
             # do NOT fail or invalidate the operation.
-            projection = self.controller_input_projection(
-                farm_n, plot_n, now=at, exclude_operation_id=op["operation_id"]
+            projection = self._controller_projection_from_report(
+                self._project_state_conn(
+                    conn, key, farm_n, plot_n, now=at, window=window_n,
+                    exclude_operation_id=op["operation_id"],
+                )
             )
             active_cmd = projection.get("active_command")
             if active_cmd and active_cmd.get("command_id") == operation_id:
@@ -1825,7 +2122,8 @@ class VentSimulation:
                     outside_t=outside_t, outside_rh=outside_rh,
                     reported_state=projection,
                     weather_safety=weather_safety,
-                    farm=farm_n, plot=plot_n, reference_now=at,
+                    farm=farm_n, plot=plot_n, window=window_n,
+                    reference_now=at,
                 )
                 if revalidation.get("status") in ("recommend_open", "recommend_close"):
                     revalidation_ok = (revalidation.get("proposed_movement") or {}).get("to") == op["desired_state"]
@@ -1883,6 +2181,7 @@ class VentSimulation:
         expected_version,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Record that movement completed and the result is pending."""
@@ -1893,7 +2192,8 @@ class VentSimulation:
         operation_id = operation_id.strip()
         expected_version = _strict_version(expected_version)
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -1956,6 +2256,7 @@ class VentSimulation:
         provenance,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Confirm an explicit simulated result.
@@ -1992,7 +2293,8 @@ class VentSimulation:
         except VentSimulationError as exc:
             raise VentSimulationError(str(exc)) from exc
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -2118,6 +2420,7 @@ class VentSimulation:
         evidence=None,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Record an explicit failure.
@@ -2136,7 +2439,8 @@ class VentSimulation:
         reason = reason.strip()
         evidence = _canonical_evidence(evidence or {}) if evidence is not None else {}
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 
@@ -2213,6 +2517,7 @@ class VentSimulation:
         reason=None,
         simulation=None,
         simulation_confirmed=None,
+        window=None,
         now=None,
     ):
         """Cancel a pre-movement operation (preserves the previous position)."""
@@ -2225,7 +2530,8 @@ class VentSimulation:
         if reason is not None and not isinstance(reason, str):
             raise VentSimulationError("reason must be a string")
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = vent_resource_key(farm_n, plot_n)
+        window_n = self._norm_window(window)
+        key = vent_resource_key(farm_n, plot_n, window_n)
         at = self._now(now)
         ts = _utc_iso(at)
 

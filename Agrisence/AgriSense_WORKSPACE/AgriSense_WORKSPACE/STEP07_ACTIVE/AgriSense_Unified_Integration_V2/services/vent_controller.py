@@ -673,7 +673,8 @@ def _base_decision(*, resource_key, scope, crop, stage, environment, reference_n
         "schema_version": "1.0.0",
         "controller_version": VENT_CONTROLLER_VERSION,
         "resource_key": resource_key,
-        "scope": {"farm": scope["farm"], "plot": scope["plot"]},
+        "scope": {**{"farm": scope["farm"], "plot": scope["plot"]},
+                  **({"window": scope["window"]} if "window" in scope else {})},
         "crop": crop,
         "stage": stage,
         "environment": environment,
@@ -870,6 +871,7 @@ def evaluate_vent_decision(
     policy=None,
     farm=None,
     plot=None,
+    window=None,
     reference_now=None,
     rule3_result=None,
     co2=None,
@@ -895,6 +897,9 @@ def evaluate_vent_decision(
     - policy: INTERNAL service input — explicit effective policy override (timing
       only; thresholds always come from the validated server-side Rule 3 target).
     - farm/plot: scope (legacy-unscoped allowed).
+    - window: optional explicit window target ('a'/'b'/'legacy'); absent for
+      legacy/aggregate evaluations. Identity only — the demand (Rule 3) is
+      shared greenhouse demand and is never duplicated per window.
     - reference_now: injected deterministic clock; default is the real clock.
     - rule3_result: INTERNAL service input — pre-computed frozen registry result;
       the controller invokes it when not supplied. Never a public approval claim.
@@ -913,8 +918,9 @@ def evaluate_vent_decision(
     if not isinstance(local_dt_parsed, datetime) or local_dt_parsed.tzinfo is None or local_dt_parsed.utcoffset() is None:
         raise VentContractError("local_dt must be a timezone-aware datetime")
 
-    scope = validate_scope(farm, plot)
-    resource_key = vent_resource_key(scope["farm"], scope["plot"])
+    scope = validate_scope(farm, plot, window)
+    resource_key = vent_resource_key(scope["farm"], scope["plot"],
+                                     scope.get("window"))
 
     decision = _base_decision(resource_key=resource_key, scope=scope, crop=crop, stage=stage,
                               environment=environment, reference_now=reference_now)
