@@ -77,7 +77,20 @@ def _post_raw(client, url, payload):
 
 
 def _db_signature(db_path):
-    """Logical + physical signature of the database for read-only proofs."""
+    """Logical + physical signature of the database for read-only proofs.
+
+    The store uses WAL mode: a pure WAL checkpoint (flush of already-
+    committed data, no logical change) rewrites the main file bytes and
+    would otherwise make the physical hash flaky depending on when the
+    last connection closed. Checkpoint-normalize first so the physical
+    hash only moves when logical content actually changed; the dump
+    comparison remains the authoritative mutation proof.
+    """
+    norm = sqlite3.connect(str(db_path))
+    try:
+        norm.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    finally:
+        norm.close()
     raw = Path(db_path).read_bytes()
     conn = sqlite3.connect(str(db_path))
     dump = "\n".join(conn.iterdump())

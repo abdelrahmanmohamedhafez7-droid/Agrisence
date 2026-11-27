@@ -32,6 +32,7 @@ from datetime import datetime, timezone
 from services.vent_controller import evaluate_vent_decision, READING_PROVENANCE_ALLOWED
 from services.vent_contracts import (
     VentContractError,
+    scope_of,
     vent_resource_key,
     validate_desired_state,
     validate_reported_quality,
@@ -1372,8 +1373,23 @@ class VentSimulation:
             # in between (deterministic regression test pins this).
             conn.execute("BEGIN")
             op = self._row(conn, operation_id)
-            if op is None or op.get("resource_key") != key:
+            if op is None:
                 return None
+            try:
+                op_scope = scope_of(op["resource_key"])
+            except VentContractError:
+                return None
+            op_window = op_scope.get("window")
+            if op_scope.get("farm") != farm_n or op_scope.get("plot") != plot_n:
+                # Foreign scope: identical controlled 404 (no existence leak).
+                return None
+            if window_n is not None:
+                # An explicitly targeted window must match the operation's
+                # window (cross-window reads rejected like foreign scopes);
+                # a windowless READ is scope-only (read-only, no authority).
+                want = None if window_n == "legacy" else window_n
+                if op_window != want:
+                    return None
             persisted_status = op["status"]
             due = False
             if persisted_status not in TERMINAL_STATES:
@@ -1385,9 +1401,13 @@ class VentSimulation:
             # Shared helper — the same state calculation project_state uses,
             # over the already-open snapshot (no second connection, no second
             # snapshot, no duplicated state logic).
-            state = self._project_state_conn(conn, key, farm_n, plot_n,
-                                             now=now, window=window_n)
-            view["window"] = window_n
+            state = self._project_state_conn(
+                conn, key, farm_n, plot_n, now=now,
+                window=op_window if window_n is None else window_n,
+            )
+            # Echo the operation's OWN lane (a windowless read may observe a
+            # windowed operation; it never relabels it).
+            view["window"] = op_window
             view["position_trusted"] = bool(state.get("position_trusted"))
             view["position_unknown_pending_reconciliation"] = bool(
                 state.get("position_unknown_pending_reconciliation")

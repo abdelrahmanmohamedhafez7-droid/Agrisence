@@ -16,12 +16,20 @@ import tempfile
 import threading
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+import api.app as api_module
+from fastapi.testclient import TestClient
 from rules.common import Reading
 from services.persistence import GreenhouseStore
 from services.vent_simulation import VentSimulation, VentSimulationError
+
+from test_m3_e_vent_api_integration import (
+    _install_clock, _init_body, _create_body, _reading_body, _weather_body,
+    _init, _create as _http_create, _evaluate, _transition,
+)
 
 NOW = datetime(2026, 11, 23, 12, 0, 0, tzinfo=timezone.utc)
 FARM = "al_zahra"
@@ -135,6 +143,36 @@ def _lifecycle(sim, window, *, prefix, to_state, now):
         reported_state=to_state, reported_quality="ok",
         evidence_timestamp=now.isoformat(), provenance="synthetic_fixture")
     return op_id
+
+
+# ---------------------------------------------------------------------------
+# HTTP environment (CP03C-B API layer)
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def env(monkeypatch, tmp_path):
+    clock = _install_clock(monkeypatch)
+    store = GreenhouseStore(str(tmp_path / "vent_dw.sqlite3"))
+    sim = VentSimulation(store)
+    monkeypatch.setattr(api_module, "store", store)
+    monkeypatch.setattr(api_module, "vent_sim", sim)
+    client = TestClient(api_module.app)
+    return SimpleNamespace(client=client, clock=clock, store=store, sim=sim,
+                           tmp_path=tmp_path)
+
+
+def _http_init(env, *, window=None, event_id="init-1", **overrides):
+    res = env.client.post("/api/v1/vent-simulation/initialize",
+                          json=_init_body(event_id=event_id, window=window, **overrides))
+    assert res.status_code == 200, res.text
+    return res
+
+
+def _http_get_state(env, **params):
+    res = env.client.get("/api/v1/vent-simulation/state",
+                         params={"farm": FARM, "plot": PLOT, **params})
+    assert res.status_code == 200, res.text
+    return res.json()
 
 
 # ---------------------------------------------------------------------------
@@ -516,3 +554,232 @@ def test_group_read_never_hides_uninitialized_or_unknown_windows():
     # With B absent the aggregate position can never be trusted.
     assert g["position_trusted"] is False
     assert g["reported_state"] == "unknown"
+
+
+# ---------------------------------------------------------------------------
+# HTTP API: explicit window targeting + group projection (CP03C-B §6)
+# ---------------------------------------------------------------------------
+
+def test_api_windowed_lifecycle_evaluate_and_group_state(env):
+    _http_init(env, window="a", event_id="ia")
+    _http_init(env, window="b", event_id="ib")
+    env.clock.advance(AGE_OPEN)
+
+    # Explicit window targeting through the whole lifecycle on A.
+    now = env.clock.now()
+    res = _http_create(env, now=now, window="a", event_id="c-a")
+    assert res.status_code == 200, res.text
+    op_id = res.json()["operation"]["operation_id"]
+    assert res.json()["scope"] == {"farm": FARM, "plot": PLOT, "window": "a"}
+    assert res.json()["physical_vent_command"] is False
+    assert res.json()["actuation_enabled"] is False
+    assert _transition(env, op_id, "a-ack", "acknowledge", 1, window="a").status_code == 200
+    res = _transition(env, op_id, "a-start", "movement_start", 2, window="a",
+                      air_t=_reading_body(30.5, "°C", now),
+                      air_rh=_reading_body(70.0, "%RH", now),
+                      outside_t=_reading_body(25.0, "°C", now),
+                      outside_rh=_reading_body(55.0, "%RH", now),
+                      weather_safety=_weather_body(now))
+    assert res.status_code == 200, res.text
+    assert _transition(env, op_id, "a-rp", "result_pending", 3, window="a").status_code == 200
+    res = _transition(env, op_id, "a-conf", "confirm", 4, window="a",
+                      reported_state="open", reported_quality="ok",
+                      evidence_timestamp=now.isoformat(),
+                      provenance="synthetic_fixture")
+    assert res.status_code == 200, res.text
+
+    # Per-window reads and the group read.
+    st_a = _http_get_state(env, window="a")["state"]
+    st_b = _http_get_state(env, window="b")["state"]
+    assert st_a["window"] == "a" and st_a["reported_state"] == "open"
+    assert st_b["window"] == "b" and st_b["reported_state"] == "closed"
+    group = _http_get_state(env)["state"]
+    assert group["group"] is True
+    assert group["group_status"] == "conflict"
+    assert group["position_trusted"] is False
+    assert group["windows"]["a"]["reported_state"] == "open"
+    assert group["windows"]["b"]["reported_state"] == "closed"
+
+    # Windowed evaluation carries the window in scope/resource identity.
+    res = _evaluate(env, window="a")
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["scope"] == {"farm": FARM, "plot": PLOT, "window": "a"}
+    decision = body["decision"]
+    assert decision["scope"]["window"] == "a"
+    assert decision["resource_key"].endswith(',"a"]')
+    # Aggregate evaluation (no window) on a windowed database evaluates the
+    # group: an untrusted aggregate never yields an eligible movement.
+    res = _evaluate(env)
+    assert res.status_code == 200, res.text
+    gdec = res.json()["decision"]
+    assert "window" not in gdec["scope"]
+    assert gdec["position_trusted"] is False
+    assert gdec["status"] not in ("recommend_open", "recommend_close")
+
+
+def test_api_legacy_requests_never_authorize_both_windows(env):
+    _http_init(env, window="a", event_id="ia")
+    _http_init(env, window="b", event_id="ib")
+    env.clock.advance(AGE_OPEN)
+    now = env.clock.now()
+
+    # A legacy (windowless) create on a windowed-only database has NO
+    # legacy-lane state: it is rejected, never silently aimed at a window.
+    res = _http_create(env, now=now, event_id="legacy-c")
+    assert res.status_code == 422, res.text
+    assert "not initialized" in res.json()["detail"]
+
+    # Windowed operation: windowless or wrong-window transitions are 404
+    # (same controlled detail as unknown ids — no existence/window leak).
+    res = _http_create(env, now=now, window="a", event_id="c-a")
+    assert res.status_code == 200, res.text
+    op_id = res.json()["operation"]["operation_id"]
+    detail_no_window = env.client.post(
+        f"/api/v1/vent-simulation/operations/{op_id}/transitions",
+        json={"event_id": "t1", "event_type": "acknowledge", "expected_version": 1,
+              "farm": FARM, "plot": PLOT, "simulation": True,
+              "simulation_confirmed": True}).json()["detail"]
+    assert detail_no_window == f"unknown vent simulation operation {op_id!r}"
+    res = _transition(env, op_id, "t2", "acknowledge", 1, window="b")
+    assert res.status_code == 404
+    assert res.json()["detail"] == detail_no_window
+    # Correct explicit targeting works.
+    res = _transition(env, op_id, "t3", "acknowledge", 1, window="a")
+    assert res.status_code == 200, res.text
+
+
+def test_api_duplicate_stale_and_invalid_window_rejected(env):
+    _http_init(env, window="a", event_id="ia")
+    _http_init(env, window="b", event_id="ib")
+    env.clock.advance(AGE_OPEN)
+    now = env.clock.now()
+
+    res = _http_create(env, now=now, window="a", event_id="dup-e")
+    assert res.status_code == 200, res.text
+    op_a = res.json()["operation"]["operation_id"]
+    # Same event id against window B: replay identity mismatch -> 409.
+    res = _http_create(env, now=now, window="b", event_id="dup-e")
+    assert res.status_code == 409, res.text
+    assert "different create payload" in res.json()["detail"]
+    # Stale version on window A -> 409.
+    res = _transition(env, op_a, "stale", "acknowledge", 5, window="a")
+    assert res.status_code == 409, res.text
+    # Invalid window value -> controlled 422 at the schema boundary.
+    res = _http_create(env, now=now, window="c", event_id="bad-w")
+    assert res.status_code == 422, res.text
+    assert "window must be one of" in str(res.json()["detail"])
+    # Invalid window on a GET -> 422 as well.
+    res = env.client.get("/api/v1/vent-simulation/state",
+                         params={"farm": FARM, "plot": PLOT, "window": "zz"})
+    assert res.status_code == 422
+    assert "window must be one of" in res.json()["detail"]
+
+
+def test_api_group_never_hides_failed_window(env):
+    _http_init(env, window="a", event_id="ia")
+    _http_init(env, window="b", event_id="ib")
+    env.clock.advance(AGE_OPEN)
+    now = env.clock.now()
+
+    # A: full confirmed open movement.
+    res = _http_create(env, now=now, window="a", event_id="ok-c")
+    op_a = res.json()["operation"]["operation_id"]
+    _transition(env, op_a, "ok-ack", "acknowledge", 1, window="a")
+    _transition(env, op_a, "ok-start", "movement_start", 2, window="a",
+                air_t=_reading_body(30.5, "°C", now),
+                air_rh=_reading_body(70.0, "%RH", now),
+                outside_t=_reading_body(25.0, "°C", now),
+                outside_rh=_reading_body(55.0, "%RH", now),
+                weather_safety=_weather_body(now))
+    _transition(env, op_a, "ok-rp", "result_pending", 3, window="a")
+    res = _transition(env, op_a, "ok-conf", "confirm", 4, window="a",
+                      reported_state="open", reported_quality="ok",
+                      evidence_timestamp=now.isoformat(),
+                      provenance="synthetic_fixture")
+    assert res.status_code == 200, res.text
+
+    # B: post-movement failure.
+    res = _http_create(env, now=now, window="b", event_id="bad-c")
+    op_b = res.json()["operation"]["operation_id"]
+    _transition(env, op_b, "bad-ack", "acknowledge", 1, window="b")
+    _transition(env, op_b, "bad-start", "movement_start", 2, window="b",
+                air_t=_reading_body(30.5, "°C", now),
+                air_rh=_reading_body(70.0, "%RH", now),
+                outside_t=_reading_body(25.0, "°C", now),
+                outside_rh=_reading_body(55.0, "%RH", now),
+                weather_safety=_weather_body(now))
+    _transition(env, op_b, "bad-rp", "result_pending", 3, window="b")
+    res = _transition(env, op_b, "bad-fail", "fail", 4, window="b",
+                      reason="lost result")
+    assert res.status_code == 200, res.text
+
+    group = _http_get_state(env)["state"]
+    assert group["windows"]["a"]["position_trusted"] is True
+    assert group["windows"]["b"]["reported_state"] == "unknown"
+    assert group["group_status"] == "partial"
+    assert group["partial_success"] is True
+    assert group["partial_failure"] is True
+    assert group["uncertainty"] is True
+    assert group["position_trusted"] is False
+    # Envelope stays software-only for every windowed/group response.
+    res = env.client.get("/api/v1/vent-simulation/state",
+                         params={"farm": FARM, "plot": PLOT})
+    body = res.json()
+    assert body["simulated"] is True
+    assert body["physical_vent_command"] is False
+    assert body["actuation_enabled"] is False
+
+
+def test_api_migrated_fixture_blocking_and_legacy_compat(tmp_path):
+    # Genuine pre-migration fixture over HTTP.
+    clock_holder = {}
+    import pytest as _pytest
+    mp = _pytest.MonkeyPatch()
+    clock = _install_clock(mp)
+    db = Path(tmp_path) / "legacy.sqlite3"
+    shutil.copy(FIXTURES / "vent_legacy_v1_awaiting.sqlite3", db)
+    store = GreenhouseStore(db)
+    sim = VentSimulation(store)
+    mp.setattr(api_module, "store", store)
+    mp.setattr(api_module, "vent_sim", sim)
+    client = TestClient(api_module.app)
+    env = SimpleNamespace(client=client, clock=clock, store=store, sim=sim)
+    try:
+        # Legacy read shape preserved (no group keys, no window in scope).
+        res = client.get("/api/v1/vent-simulation/state",
+                         params={"farm": FARM, "plot": PLOT})
+        assert res.status_code == 200
+        assert res.json()["scope"] == {"farm": FARM, "plot": PLOT}
+        state = res.json()["state"]
+        assert state["reported_state"] == "closed"
+        assert "group" not in state and "windows" not in state
+
+        # Active legacy operation: advancing is 409 (pending reconciliation).
+        op_id = "vent-op-fy-c1"
+        res = client.post(
+            f"/api/v1/vent-simulation/operations/{op_id}/transitions",
+            json={"event_id": "blk", "event_type": "acknowledge",
+                  "expected_version": 1, "farm": FARM, "plot": PLOT,
+                  "simulation": True, "simulation_confirmed": True})
+        assert res.status_code == 409, res.text
+        assert "pending explicit reconciliation" in res.json()["detail"]
+        # History untouched: still awaiting_ack v1.
+        res = client.get(f"/api/v1/vent-simulation/operations/{op_id}",
+                         params={"farm": FARM, "plot": PLOT})
+        op = res.json()["operation"]
+        assert op["persisted_status"] == "awaiting_ack"
+        assert int(op["version"]) == 1
+        assert op["window"] is None
+
+        # Honest terminal reconciliation (fail) is allowed.
+        res = client.post(
+            f"/api/v1/vent-simulation/operations/{op_id}/transitions",
+            json={"event_id": "rec", "event_type": "fail",
+                  "expected_version": 1, "farm": FARM, "plot": PLOT,
+                  "reason": "explicit legacy reconciliation",
+                  "simulation": True, "simulation_confirmed": True})
+        assert res.status_code == 200, res.text
+        assert res.json()["operation"]["status"] == "failed"
+    finally:
+        mp.undo()

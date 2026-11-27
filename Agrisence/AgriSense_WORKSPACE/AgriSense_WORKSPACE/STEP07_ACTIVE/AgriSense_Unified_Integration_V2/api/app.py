@@ -1252,11 +1252,27 @@ class InitializeVentIn(BaseModel):
     event_id: str
     farm: str
     plot: str
+    window: str | None = None
     state: str
     quality: str = "ok"
     initialization_evidence: dict[str, Any]
     simulation: bool
     simulation_confirmed: bool
+
+    @field_validator("window")
+    @classmethod
+    def _validate_window_field(cls, value):
+        # CP03C-B: explicit window targeting — strict canonical identity,
+        # never silently defaulted (a wrong window would authorize the
+        # wrong physical actuator).
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("window must be a non-empty string when provided")
+        canonical = value.strip().lower()
+        if canonical not in ("a", "b", "legacy"):
+            raise ValueError("window must be one of a|b|legacy when provided")
+        return canonical
 
     @field_validator("event_id")
     @classmethod
@@ -1306,6 +1322,7 @@ class EvaluateVentIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     farm: str
     plot: str
+    window: str | None = None
     crop: str
     stage: str
     environment: str = "greenhouse"
@@ -1314,6 +1331,21 @@ class EvaluateVentIn(BaseModel):
     outside_t: VentMeasurementIn | None = None
     outside_rh: VentMeasurementIn | None = None
     weather_safety: VentWeatherSafetyIn
+
+    @field_validator("window")
+    @classmethod
+    def _validate_window_field(cls, value):
+        # CP03C-B: explicit window targeting — strict canonical identity,
+        # never silently defaulted (a wrong window would authorize the
+        # wrong physical actuator).
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("window must be a non-empty string when provided")
+        canonical = value.strip().lower()
+        if canonical not in ("a", "b", "legacy"):
+            raise ValueError("window must be one of a|b|legacy when provided")
+        return canonical
 
     @field_validator("environment")
     @classmethod
@@ -1336,6 +1368,7 @@ class CreateVentOperationIn(BaseModel):
     event_id: str
     farm: str
     plot: str
+    window: str | None = None
     crop: str
     stage: str
     environment: str = "greenhouse"
@@ -1347,6 +1380,21 @@ class CreateVentOperationIn(BaseModel):
     desired_state: str | None = None
     simulation: bool
     simulation_confirmed: bool
+
+    @field_validator("window")
+    @classmethod
+    def _validate_window_field(cls, value):
+        # CP03C-B: explicit window targeting — strict canonical identity,
+        # never silently defaulted (a wrong window would authorize the
+        # wrong physical actuator).
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("window must be a non-empty string when provided")
+        canonical = value.strip().lower()
+        if canonical not in ("a", "b", "legacy"):
+            raise ValueError("window must be one of a|b|legacy when provided")
+        return canonical
 
     @field_validator("event_id")
     @classmethod
@@ -1399,6 +1447,7 @@ class TransitionVentIn(BaseModel):
     expected_version: int
     farm: str
     plot: str
+    window: str | None = None
     simulation: bool
     simulation_confirmed: bool
     # movement_start evidence
@@ -1415,6 +1464,21 @@ class TransitionVentIn(BaseModel):
     # fail
     reason: str | None = None
     evidence: dict[str, Any] | None = None
+
+    @field_validator("window")
+    @classmethod
+    def _validate_window_field(cls, value):
+        # CP03C-B: explicit window targeting — strict canonical identity,
+        # never silently defaulted (a wrong window would authorize the
+        # wrong physical actuator).
+        if value is None:
+            return None
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("window must be a non-empty string when provided")
+        canonical = value.strip().lower()
+        if canonical not in ("a", "b", "legacy"):
+            raise ValueError("window must be one of a|b|legacy when provided")
+        return canonical
 
     @field_validator("event_id")
     @classmethod
@@ -1563,16 +1627,33 @@ def _vent_weather_dict(item):
     }
 
 
-def _vent_world_out(payload, *, status, scope):
+def _vent_world_out(payload, *, status, scope, window=None):
+    scope_out = {"farm": scope[0], "plot": scope[1]}
+    if window is not None:
+        # CP03C-B: the targeted window is echoed only when explicitly
+        # requested — legacy response shapes stay byte-identical.
+        scope_out["window"] = window
     out = {
         "status": status,
-        "scope": {"farm": scope[0], "plot": scope[1]},
+        "scope": scope_out,
         **payload,
         "simulated": True,
         "physical_vent_command": False,
         "actuation_enabled": False,
     }
     return out
+
+
+def _window_query(window):
+    """Validate an optional window query parameter (CP03C-B)."""
+    if window is None:
+        return None
+    if not isinstance(window, str) or not window.strip():
+        raise HTTPException(status_code=422, detail="window must be a non-empty string when provided")
+    canonical = window.strip().lower()
+    if canonical not in ("a", "b", "legacy"):
+        raise HTTPException(status_code=422, detail="window must be one of a|b|legacy when provided")
+    return canonical
 
 
 def _scope_for(item, where):
@@ -1600,7 +1681,8 @@ def _vent_service_error(exc, *, operation_id=None):
         raise HTTPException(status_code=404, detail=detail) from exc
     if "already recorded" in low or "active simulated operation" in low or "already exists" in low \
        or "already used" in low or "terminal" in low or "other resource" in low \
-       or "does not match the current operation version" in low:
+       or "does not match the current operation version" in low \
+       or "pending explicit reconciliation" in low:
         raise HTTPException(status_code=409, detail=msg) from exc
     if isinstance(exc, VentSimulationError):
         raise HTTPException(status_code=422, detail=msg) from exc
@@ -1613,7 +1695,7 @@ def initialize_vent_simulation(item: InitializeVentIn):
     farm, plot = _scope_for(item, "initialize")
     try:
         out = vent_sim.initialize_state(
-            farm=farm, plot=plot,
+            farm=farm, plot=plot, window=item.window,
             state=item.state, quality=item.quality,
             initialization_evidence=item.initialization_evidence,
             event_id=item.event_id,
@@ -1624,7 +1706,7 @@ def initialize_vent_simulation(item: InitializeVentIn):
         return _vent_world_out(
             {"state": out},
             status="already_exists" if out.get("duplicate") else "initialized",
-            scope=(farm, plot),
+            scope=(farm, plot), window=item.window,
         )
     except Exception as exc:
         _vent_service_error(exc)
@@ -1644,7 +1726,8 @@ def evaluate_vent_simulation(item: EvaluateVentIn):
         # server clock can never be observed inconsistently within one
         # evaluation.
         now = _now_utc()
-        projection = vent_sim.controller_input_projection(farm, plot, now=now)
+        projection = vent_sim.controller_input_projection(
+            farm, plot, window=item.window, now=now)
         local_dt = _local_daypart_dt(now, farm)
         decision = evaluate_vent_decision(
             crop=item.crop, stage=item.stage,
@@ -1656,13 +1739,13 @@ def evaluate_vent_simulation(item: EvaluateVentIn):
             outside_rh=_vent_readings(item.outside_rh) if item.outside_rh is not None else None,
             reported_state=projection,
             weather_safety=weather,
-            farm=farm, plot=plot,
+            farm=farm, plot=plot, window=item.window,
             reference_now=now,
         )
         return _vent_world_out(
             {"decision": decision},
             status="evaluated",
-            scope=(farm, plot),
+            scope=(farm, plot), window=item.window,
         )
     except Exception as exc:
         _vent_service_error(exc)
@@ -1678,7 +1761,7 @@ def create_vent_simulation_operation(item: CreateVentOperationIn):
     try:
         op = vent_sim.create_operation(
             event_id=item.event_id,
-            farm=farm, plot=plot,
+            farm=farm, plot=plot, window=item.window,
             crop=item.crop, stage=item.stage, environment=item.environment,
             air_t=_vent_readings(item.air_t),
             air_rh=_vent_readings(item.air_rh),
@@ -1693,7 +1776,7 @@ def create_vent_simulation_operation(item: CreateVentOperationIn):
         return _vent_world_out(
             {"operation": op},
             status="already_exists" if op.get("duplicate") else "created",
-            scope=(farm, plot),
+            scope=(farm, plot), window=item.window,
         )
     except Exception as exc:
         _vent_service_error(exc)
@@ -1711,13 +1794,15 @@ def transition_vent_simulation_operation(operation_id: str, item: TransitionVent
         if item.event_type == "acknowledge":
             out = vent_sim.acknowledge_operation(
                 event_id=item.event_id, operation_id=operation_id,
-                farm=farm, plot=plot, expected_version=item.expected_version,
+                farm=farm, plot=plot, window=item.window,
+                expected_version=item.expected_version,
                 simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
                 now=_now_utc())
         elif item.event_type == "movement_start":
             out = vent_sim.start_operation(
                 event_id=item.event_id, operation_id=operation_id,
-                farm=farm, plot=plot, expected_version=item.expected_version,
+                farm=farm, plot=plot, window=item.window,
+                expected_version=item.expected_version,
                 air_t=_vent_readings(item.air_t),
                 air_rh=_vent_readings(item.air_rh),
                 outside_t=_vent_readings(item.outside_t) if item.outside_t is not None else None,
@@ -1728,13 +1813,15 @@ def transition_vent_simulation_operation(operation_id: str, item: TransitionVent
         elif item.event_type == "result_pending":
             out = vent_sim.mark_result_pending(
                 event_id=item.event_id, operation_id=operation_id,
-                farm=farm, plot=plot, expected_version=item.expected_version,
+                farm=farm, plot=plot, window=item.window,
+                expected_version=item.expected_version,
                 simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
                 now=_now_utc())
         elif item.event_type == "confirm":
             out = vent_sim.confirm_result(
                 event_id=item.event_id, operation_id=operation_id,
-                farm=farm, plot=plot, expected_version=item.expected_version,
+                farm=farm, plot=plot, window=item.window,
+                expected_version=item.expected_version,
                 reported_state=item.reported_state, reported_quality=item.reported_quality,
                 evidence_timestamp=item.evidence_timestamp, provenance=item.provenance,
                 simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
@@ -1742,14 +1829,16 @@ def transition_vent_simulation_operation(operation_id: str, item: TransitionVent
         elif item.event_type == "fail":
             out = vent_sim.fail_operation(
                 event_id=item.event_id, operation_id=operation_id,
-                farm=farm, plot=plot, expected_version=item.expected_version,
+                farm=farm, plot=plot, window=item.window,
+                expected_version=item.expected_version,
                 reason=item.reason, evidence=item.evidence,
                 simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
                 now=_now_utc())
         else:  # cancel
             out = vent_sim.cancel_operation(
                 event_id=item.event_id, operation_id=operation_id,
-                farm=farm, plot=plot, expected_version=item.expected_version,
+                farm=farm, plot=plot, window=item.window,
+                expected_version=item.expected_version,
                 reason=item.reason,
                 simulation=item.simulation, simulation_confirmed=item.simulation_confirmed,
                 now=_now_utc())
@@ -1757,30 +1846,34 @@ def transition_vent_simulation_operation(operation_id: str, item: TransitionVent
         return _vent_world_out(
             {"operation": out},
             status=status,
-            scope=(farm, plot),
+            scope=(farm, plot), window=item.window,
         )
     except Exception as exc:
         _vent_service_error(exc, operation_id=operation_id)
 
 
 @app.get("/api/v1/vent-simulation/operations/{operation_id}", tags=["Vent Simulation"])
-def get_vent_simulation_operation(operation_id: str, farm: str | None = None, plot: str | None = None):
+def get_vent_simulation_operation(operation_id: str, farm: str | None = None, plot: str | None = None,
+                                  window: str | None = None):
     if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
         raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
     farm, plot = farm.strip(), plot.strip()
+    window = _window_query(window)
     try:
         # Read-only projection through the same service that owns the state
         # (CP03C-A): unknown and foreign-scope ids share one controlled 404
         # detail (no existence leak); a due deadline is presented side by side
         # with the persisted status (never silently rewritten); the read never
-        # mutates storage and never authorizes movement.
-        op = vent_sim.project_operation(operation_id, farm=farm, plot=plot, now=_now_utc())
+        # mutates storage and never authorizes movement. An explicitly
+        # targeted window must match the operation (CP03C-B).
+        op = vent_sim.project_operation(operation_id, farm=farm, plot=plot,
+                                        window=window, now=_now_utc())
         if op is None:
             raise HTTPException(status_code=404, detail=f"unknown vent simulation operation {operation_id!r}")
         return _vent_world_out(
             {"operation": op},
             status="read",
-            scope=(farm, plot),
+            scope=(farm, plot), window=window,
         )
     except HTTPException:
         raise
@@ -1789,16 +1882,20 @@ def get_vent_simulation_operation(operation_id: str, farm: str | None = None, pl
 
 
 @app.get("/api/v1/vent-simulation/state", tags=["Vent Simulation"])
-def get_vent_simulation_state(farm: str | None = None, plot: str | None = None):
+def get_vent_simulation_state(farm: str | None = None, plot: str | None = None,
+                              window: str | None = None):
     if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
         raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
     farm, plot = farm.strip(), plot.strip()
+    window = _window_query(window)
     try:
-        out = vent_sim.project_state(farm, plot, now=_now_utc())
+        # window absent => GROUP when any physical window exists, otherwise
+        # the legacy lane (CP03C-B read semantics).
+        out = vent_sim.project_state(farm, plot, window=window, now=_now_utc())
         return _vent_world_out(
             {"state": out},
             status="read",
-            scope=(farm, plot),
+            scope=(farm, plot), window=window,
         )
     except Exception as exc:
         _vent_service_error(exc)
