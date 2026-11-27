@@ -47,9 +47,11 @@ def _activate(sim, *, event_id="a1", window="a", plot=PLOT, position="open",
     return sim.activate_override(**kwargs)
 
 
-def _release(sim, override_id, *, event_id="r1", now=T):
+def _release(sim, override_id, *, event_id="r1", now=T, window="a",
+             plot=PLOT, farm=FARM):
     return sim.release_override(
         override_id=override_id, event_id=event_id, now=now,
+        farm=farm, plot=plot, window=window, expected_version=1,
         simulation=True, simulation_confirmed=True)
 
 
@@ -142,7 +144,7 @@ def test_override_scope_coverage_matrix():
     assert legacy_op["status"] == "awaiting_ack"
 
     # Window override: only its own window is blocked.
-    _release(sim, "vent-ovr-m-group", event_id="m-rel-group")
+    _release(sim, "vent-ovr-m-group", event_id="m-rel-group", window="group")
     _activate(sim, event_id="m-wa", window="a", plot=PLOT)
     with pytest.raises(VentSimulationError):
         _auto_create(sim, window="a", event_id="m-auto-a2")
@@ -589,3 +591,23 @@ def test_r1_verdict_includes_projection_active_operation_and_measurement_facts()
     with pytest.raises(VentSimulationError) as exc_conflict:
         _create(sim, now=T, window="a", event_id="r1v-dup")
     assert "already exists" in str(exc_conflict.value)
+
+
+def test_r3_manual_create_foreign_authority_matches_unknown_error():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="r3-init")
+    oid = "vent-ovr-r3-foreign"
+    with pytest.raises(VentSimulationError) as unknown:
+        _manual_create(sim, oid, event_id="r3-missing")
+    _activate(sim, event_id="r3-foreign", plot="foreign-secret")
+    with pytest.raises(VentSimulationError) as foreign:
+        _manual_create(sim, oid, event_id="r3-foreign-create")
+    assert str(foreign.value) == str(unknown.value)
+    assert "foreign-secret" not in str(foreign.value)
+    oid2 = "vent-ovr-r3-other-window"
+    with pytest.raises(VentSimulationError) as unknown_window:
+        _manual_create(sim, oid2, event_id="r3-missing-window")
+    _activate(sim, event_id="r3-other-window", window="b")
+    with pytest.raises(VentSimulationError) as foreign_window:
+        _manual_create(sim, oid2, event_id="r3-foreign-window")
+    assert str(foreign_window.value) == str(unknown_window.value)

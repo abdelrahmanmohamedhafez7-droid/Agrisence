@@ -242,12 +242,18 @@ def _override_activation_intent(request):
 
 
 def _override_release_intent(request):
-    """Canonical CLIENT intent for release fingerprinting (CP04A-R2) —
-    the server-generated released_at audit timestamp is excluded."""
+    """Canonical CLIENT intent for release fingerprinting (CP04A-R2/R3).
+
+    The server-generated released_at audit timestamp is excluded, and so
+    are farm/plot/scope: those are enforced as an exact-match gate
+    against the stored row inside the authoritative transaction BEFORE
+    any replay decision (CP04A-R3), so pre-R3 historical payloads —
+    which never recorded them — keep replaying idempotently.
+    """
     if not isinstance(request, dict):
         return None
     return {key: value for key, value in request.items()
-            if key != "released_at"}
+            if key not in ("released_at", "farm", "plot", "scope")}
 
 
 def _override_event_matches(stored, fingerprint, intent_fn):
@@ -1674,13 +1680,14 @@ class VentSimulation:
             raise VentSimulationError(
                 f"unknown override {override_id.strip()!r}")
         if row["farm"] != farm_n or row["plot"] != plot_n:
+            # CP04A-R3: unknown AND foreign-scope override ids are
+            # indistinguishable — ONE controlled detail, never foreign
+            # farm/plot data (manual operation creation included).
             raise VentSimulationError(
-                f"override {row['override_id']!r} belongs to a different "
-                f"scope (farm={row['farm']!r}, plot={row['plot']!r})")
+                f"unknown override {override_id.strip()!r}")
         if not self._override_covers_window(row["scope"], window_n):
             raise VentSimulationError(
-                f"override scope {row['scope']!r} does not cover target "
-                f"window {window_n!r}")
+                f"unknown override {override_id.strip()!r}")
         if (row["status"] != "active"
                 or at >= _parse_time(row["expires_at"], "expires_at")):
             effective = self._override_view(row, at)["status"]
@@ -1715,7 +1722,7 @@ class VentSimulation:
         carries changed intent; returns None when no prior event exists.
         """
         prior = conn.execute(
-            "SELECT payload FROM vent_override_events WHERE event_id=?",
+            "SELECT payload, version FROM vent_override_events WHERE event_id=?",
             (event_id,)).fetchone()
         if prior is None:
             return None
@@ -1725,7 +1732,18 @@ class VentSimulation:
             raise VentSimulationError(
                 f"stored override event payload for {event_id!r} "
                 "is unreadable") from exc
-        if _override_event_matches(stored, fingerprint, intent_fn):
+        matches = _override_event_matches(stored, fingerprint, intent_fn)
+        # Before R3 a release could omit expected_version. A retry now must
+        # provide the version consumed by that historical event. Compare
+        # against that version without changing the stored payload.
+        request = stored.get("request") if isinstance(stored, dict) else None
+        if (not matches and kind == "release" and isinstance(request, dict)
+                and not any(k in request for k in ("farm", "plot", "scope"))
+                and request.get("expected_version") is None):
+            legacy_intent = intent_fn(request)
+            legacy_intent["expected_version"] = prior["version"] - 1
+            matches = _fingerprint(legacy_intent) == fingerprint
+        if matches:
             row = conn.execute(
                 "SELECT * FROM vent_overrides WHERE override_id=?",
                 (override_id,)).fetchone()
@@ -1943,14 +1961,18 @@ class VentSimulation:
                 (override_id,)).fetchone()
             return {**self._override_view(row, at), "duplicate": False}
 
-    def release_override(self, *, override_id, event_id, now=None,
-                         operator=None, expected_version=None,
+    def release_override(self, *, override_id, event_id, farm, plot, window,
+                         expected_version, now=None, operator=None,
                          simulation=False, simulation_confirmed=False):
-        """Release an active override (CP04A) — versioned, idempotent.
+        """Release an active override (CP04A) — versioned, idempotent,
+        scope-isolated (CP04A-R3).
 
         Only an EFFECTIVELY ACTIVE override (stored active AND not past
         expires_at) may be released; expired authority permits no new
-        movement and is not pretend-released here. The transition bumps the
+        movement and is not pretend-released here. The declared farm,
+        plot and scope must EXACTLY match the stored row — checked
+        inside the authoritative transaction, with unknown and
+        foreign-scope ids indistinguishable. The transition bumps the
         version optimistically, records the audit event, and keeps the
         original activation payload forever.
         """
@@ -1959,6 +1981,11 @@ class VentSimulation:
         if not override_id:
             raise VentSimulationError("override_id must be a non-empty string")
         event_id = self._override_event_id(event_id)
+        try:
+            farm_n, plot_n = _norm_scope(farm, plot)
+            scope_n = normalize_override_scope(window)
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
         if operator is not None:
             try:
                 operator = validate_override_text(
@@ -1966,32 +1993,49 @@ class VentSimulation:
                     max_len=VENT_OVERRIDE_OPERATOR_MAX_LEN)
             except VentContractError as exc:
                 raise VentSimulationError(str(exc)) from exc
-        if expected_version is not None:
-            expected_version = _strict_version(expected_version)
+        expected_version = _strict_version(expected_version)
         at = self._now(now)
         ts = _utc_iso(at)
         request = {
             "event_id": event_id,
             "override_id": override_id,
+            "farm": farm_n,
+            "plot": plot_n,
+            "scope": scope_n,
             "operator": operator,
             "expected_version": expected_version,
             "released_at": ts,
             "simulation": True,
             "simulation_confirmed": True,
         }
-        # Canonical client intent only (CP04A-R2): the server-generated
-        # released_at audit timestamp is stored but never fingerprinted,
-        # so an identical release retried later — after restart or while
-        # the override is already released — replays idempotently with
-        # the ORIGINAL released_at preserved.
+        # Canonical client intent only (CP04A-R2/R3): server audit
+        # timestamps and the scope gate fields are stored but never
+        # fingerprinted, so an identical release retried later — after
+        # restart or while the override is already released — replays
+        # idempotently with the ORIGINAL released_at preserved (and
+        # pre-R3 historical payloads keep matching).
         fingerprint = _fingerprint(_override_release_intent(request))
         with self.store._lock, self.store._connect() as conn:
             if conn.in_transaction:
                 conn.commit()
             conn.execute("BEGIN IMMEDIATE")
             try:
-                # Idempotency decided first from the durable event record
-                # with the canonical-intent comparison (CP04A-R2).
+                # CP04A-R3: exact normalized farm/plot/scope matching is
+                # decided FIRST, inside this authoritative transaction —
+                # unknown and foreign-scope ids raise the SAME
+                # controlled detail, before any replay/status logic.
+                row = conn.execute(
+                    "SELECT * FROM vent_overrides WHERE override_id=?",
+                    (override_id,)).fetchone()
+                if row is None:
+                    raise VentSimulationError(
+                        f"unknown override {override_id!r}")
+                if (row["farm"] != farm_n or row["plot"] != plot_n
+                        or row["scope"] != scope_n):
+                    raise VentSimulationError(
+                        f"unknown override {override_id!r}")
+                # Idempotency from the durable event record with the
+                # canonical-intent comparison (CP04A-R2).
                 replay = self._override_replay_or_none(
                     conn, event_id=event_id, fingerprint=fingerprint,
                     intent_fn=_override_release_intent,
@@ -1999,12 +2043,6 @@ class VentSimulation:
                 if replay is not None:
                     conn.commit()
                     return replay
-                row = conn.execute(
-                    "SELECT * FROM vent_overrides WHERE override_id=?",
-                    (override_id,)).fetchone()
-                if row is None:
-                    raise VentSimulationError(
-                        f"unknown override {override_id!r}")
                 if row["status"] == "released":
                     raise VentSimulationError(
                         f"override {override_id!r} is already released "

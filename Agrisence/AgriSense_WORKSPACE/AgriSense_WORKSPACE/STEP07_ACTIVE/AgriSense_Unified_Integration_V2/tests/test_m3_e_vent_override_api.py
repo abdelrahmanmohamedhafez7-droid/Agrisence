@@ -53,7 +53,8 @@ def _activate_body(event_id="ov-1", **overrides):
 
 
 def _release_body(event_id="rel-1", **overrides):
-    body = {"event_id": event_id, "simulation": True,
+    body = {"event_id": event_id, "farm": FARM, "plot": PLOT,
+            "window": "a", "expected_version": 1, "simulation": True,
             "simulation_confirmed": True}
     body.update(overrides)
     return body
@@ -650,3 +651,117 @@ def test_delayed_http_retries_stay_idempotent_with_original_timestamps(env):
             "SELECT status FROM vent_overrides WHERE override_id=?",
             (b7["override"]["override_id"],)).fetchone()
     assert stored["status"] == "active"
+
+
+def test_r3_release_unknown_and_foreign_scope_indistinguishable(env):
+    oid = "vent-ovr-r3-http"
+    unknown = _release(env, oid, event_id="r3-http-release")
+    assert unknown.status_code == 404
+    assert _activate(env, event_id="r3-http").status_code == 200
+    for changes in ({"farm": "foreign"}, {"plot": "foreign"},
+                    {"window": "b"}, {"window": "group"}):
+        foreign = _release(env, oid, event_id="r3-http-release", **changes)
+        assert foreign.status_code == 404
+        assert foreign.json() == unknown.json()
+    good = _release(env, oid, event_id="r3-http-release", expected_version=1,
+                    farm=f" {FARM.upper()} ", plot=f" {PLOT.upper()} ", window=" A ")
+    assert good.status_code == 200, good.text
+    retry_foreign = _release(env, oid, event_id="r3-http-release",
+                             expected_version=1, window="b")
+    assert retry_foreign.status_code == 404
+    assert retry_foreign.json() == unknown.json()
+
+
+def test_r3_manual_create_foreign_matches_unknown_404(env):
+    _init_window(env)
+    _settle(env)
+    oid = "vent-ovr-r3-http-foreign"
+    unknown = _create(env, event_id="r3-http-missing", window="a", manual_override_id=oid)
+    assert unknown.status_code == 404, unknown.text
+    assert _activate(env, event_id="r3-http-foreign", plot="foreign-secret").status_code == 200
+    foreign = _create(env, event_id="r3-http-foreign-create", window="a", manual_override_id=oid)
+    assert foreign.status_code == 404
+    assert foreign.json() == unknown.json()
+    assert "foreign-secret" not in foreign.text
+    oid2 = "vent-ovr-r3-http-window"
+    unknown_window = _create(env, event_id="r3-http-missing-window", window="a", manual_override_id=oid2)
+    assert unknown_window.status_code == 404
+    assert _activate(env, event_id="r3-http-window", window="b").status_code == 200
+    foreign_window = _create(env, event_id="r3-http-foreign-window", window="a", manual_override_id=oid2)
+    assert foreign_window.status_code == 404
+    assert foreign_window.json() == unknown_window.json()
+
+
+@pytest.mark.parametrize("field,value", [
+    ("simulation", 1), ("simulation", "true"), ("simulation", 1.0),
+    ("simulation_confirmed", 1), ("simulation_confirmed", "true"),
+    ("duration_s", True), ("duration_s", "600"), ("duration_s", 10**400),
+])
+def test_r3_activation_rejects_raw_coercions(env, field, value):
+    response = _activate(env, **{field: value})
+    assert response.status_code == 422, response.text
+
+
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity", "1e400"])
+def test_r3_activation_rejects_raw_nonfinite(env, number):
+    import json
+    body = _activate_body()
+    body.pop("duration_s")
+    raw = json.dumps(body)[:-1] + ', "duration_s": ' + number + '}'
+    response = env.client.post(OVR, content=raw, headers={"content-type": "application/json"})
+    assert response.status_code == 422, response.text
+
+
+@pytest.mark.parametrize("field,value", [
+    ("simulation", 1), ("simulation", "true"), ("simulation", 1.0),
+    ("simulation_confirmed", 1), ("simulation_confirmed", "true"),
+    ("expected_version", True), ("expected_version", 1.0),
+    ("expected_version", 1.5), ("expected_version", "1"),
+    ("expected_version", 0), ("expected_version", -1),
+])
+def test_r3_release_rejects_raw_coercions(env, field, value):
+    response = _release(env, "vent-ovr-missing", **{field: value})
+    assert response.status_code == 422, response.text
+
+
+@pytest.mark.parametrize("field", ["farm", "plot", "window", "expected_version"])
+def test_r3_release_requires_scope_and_version(env, field):
+    body = _release_body()
+    del body[field]
+    response = env.client.post(f"{OVR}/vent-ovr-missing/release", json=body)
+    assert response.status_code == 422
+
+
+def test_r3_release_rejects_null_version(env):
+    assert _release(env, "vent-ovr-missing", expected_version=None).status_code == 422
+
+
+def test_r3_http_replays_legacy_release_without_version(env):
+    import json
+    from services.vent_simulation import _fingerprint
+
+    oid = _activate(env, event_id="r3-http-legacy").json()["override"]["override_id"]
+    first = _release(env, oid, event_id="r3-http-legacy-release")
+    assert first.status_code == 200
+    with env.store._connect() as conn:
+        payload = json.loads(conn.execute(
+            "SELECT payload FROM vent_override_events WHERE event_id=?",
+            ("r3-http-legacy-release",)).fetchone()[0])
+        for key in ("farm", "plot", "scope"):
+            assert key in payload["request"]
+            payload["request"].pop(key)
+        payload["request"]["expected_version"] = None
+        payload["fingerprint"] = _fingerprint(payload["request"])
+        legacy = json.dumps(payload, sort_keys=True, ensure_ascii=False, allow_nan=False)
+        conn.execute("UPDATE vent_override_events SET payload=? WHERE event_id=?",
+                     (legacy, "r3-http-legacy-release"))
+        conn.commit()
+    env.clock.advance(700)
+    retry = _release(env, oid, event_id="r3-http-legacy-release", expected_version=1)
+    assert retry.status_code == 200, retry.text
+    assert retry.json()["override"]["duplicate"] is True
+    assert retry.json()["override"]["released_at"] == first.json()["override"]["released_at"]
+    assert _release(env, oid, event_id="r3-http-legacy-release", expected_version=2).status_code == 409
+    with env.store._connect() as conn:
+        assert conn.execute("SELECT payload FROM vent_override_events WHERE event_id=?",
+                            ("r3-http-legacy-release",)).fetchone()[0] == legacy

@@ -1246,6 +1246,28 @@ def _scope_parts(farm, plot):
     return farm.strip(), plot.strip()
 
 
+def _strict_raw_bool(value, field):
+    """Raw JSON boolean only — never coerced from 1/0/'true'/1.0
+    (CP04A-R3: validated BEFORE Pydantic coercion)."""
+    if not isinstance(value, bool):
+        raise ValueError(f"{field} must be a JSON boolean (true/false)")
+    return value
+
+
+def _strict_raw_duration(value):
+    """Raw finite number only — never coerced from strings/booleans;
+    nonfinite values (NaN/Infinity) rejected (CP04A-R3)."""
+    return _raw_json_number(value, "duration_s")
+
+
+def _strict_raw_expected_version(value):
+    """Raw strict positive integer only — bools, floats (even 2.0) and
+    strings rejected (CP04A-R3)."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError("expected_version must be a positive integer")
+    return value
+
+
 class ActivateOverrideIn(BaseModel):
     """CP04A persistent manual override activation (simulation-only).
 
@@ -1266,15 +1288,40 @@ class ActivateOverrideIn(BaseModel):
     simulation: bool
     simulation_confirmed: bool
 
+    @field_validator("simulation", "simulation_confirmed", mode="before")
+    @classmethod
+    def _raw_bool_flags(cls, value):
+        return _strict_raw_bool(value, "simulation flags")
+
+    @field_validator("duration_s", mode="before")
+    @classmethod
+    def _raw_duration(cls, value):
+        return _strict_raw_duration(value)
+
 
 class ReleaseOverrideIn(BaseModel):
-    """CP04A override release — idempotent by event_id, version-checked."""
+    """CP04A override release — idempotent by event_id, version-checked,
+    scope-isolated (CP04A-R3): declared farm/plot/window must exactly
+    match the stored override."""
     model_config = ConfigDict(extra="forbid")
     event_id: str
+    farm: str
+    plot: str
+    window: str
     operator: str | None = None
-    expected_version: int | None = None
+    expected_version: int
     simulation: bool
     simulation_confirmed: bool
+
+    @field_validator("simulation", "simulation_confirmed", mode="before")
+    @classmethod
+    def _raw_bool_flags(cls, value):
+        return _strict_raw_bool(value, "simulation flags")
+
+    @field_validator("expected_version", mode="before")
+    @classmethod
+    def _raw_expected_version(cls, value):
+        return _strict_raw_expected_version(value)
 
 
 class InitializeVentIn(BaseModel):
@@ -1831,7 +1878,10 @@ def create_vent_simulation_operation(item: CreateVentOperationIn):
             scope=(farm, plot), window=item.window,
         )
     except Exception as exc:
-        _vent_service_error(exc)
+        # Unknown AND foreign-scope override ids share ONE controlled
+        # 404 detail on manual creation too (CP04A-R3) — no foreign
+        # farm/plot data is ever exposed.
+        _vent_service_error(exc, override_id=item.manual_override_id)
 
 
 @app.post("/api/v1/vent-simulation/operations/{operation_id}/transitions", tags=["Vent Simulation"])
@@ -1983,6 +2033,7 @@ def release_vent_override(override_id: str, item: ReleaseOverrideIn):
     try:
         out = vent_sim.release_override(
             override_id=override_id, event_id=item.event_id,
+            farm=item.farm, plot=item.plot, window=item.window,
             operator=item.operator, expected_version=item.expected_version,
             simulation=item.simulation,
             simulation_confirmed=item.simulation_confirmed,

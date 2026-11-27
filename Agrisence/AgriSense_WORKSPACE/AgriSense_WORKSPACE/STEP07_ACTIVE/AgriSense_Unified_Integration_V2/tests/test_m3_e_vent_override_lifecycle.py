@@ -37,9 +37,12 @@ def _activate(sim, *, event_id="ovr-1", window="a", plot=PLOT,
 
 
 def _release(sim, override_id, *, event_id="rel-1", now=NOW, operator=None,
+             farm=FARM, plot=PLOT, window="a", expected_version=1,
              simulation=True, simulation_confirmed=True):
     return sim.release_override(
         override_id=override_id, event_id=event_id, now=now, operator=operator,
+        farm=farm, plot=plot, window=window,
+        expected_version=expected_version,
         simulation=simulation, simulation_confirmed=simulation_confirmed)
 
 
@@ -471,3 +474,75 @@ def test_fractional_expiry_boundary_uses_chronological_selection():
             at=expires - timedelta(microseconds=1)) is not None
         assert sim._active_override_conn(
             conn, farm_n, plot_n, window_n="a", at=expires) is None
+
+
+def test_r3_release_scope_gate_precedes_replay_and_never_mutates():
+    store, sim = _setup()
+    oid = "vent-ovr-r3-scope"
+    with pytest.raises(VentSimulationError) as unknown:
+        _release(sim, oid, event_id="r3-release")
+    active = _activate(sim, event_id="r3-scope")
+    assert active["override_id"] == oid
+    for changes in ({"farm": "foreign"}, {"plot": "foreign"},
+                    {"window": "b"}, {"window": "group"}):
+        with pytest.raises(VentSimulationError) as foreign:
+            _release(sim, oid, event_id="r3-release", **changes)
+        assert str(foreign.value) == str(unknown.value)
+        assert sim.get_override(oid, now=NOW)["version"] == 1
+        assert len(_events(store, oid)) == 1
+    released = _release(sim, oid, event_id="r3-release", expected_version=1,
+                        farm=f" {FARM.upper()} ", plot=f" {PLOT.upper()} ",
+                        window=" A ")
+    assert released["version"] == 2
+    with pytest.raises(VentSimulationError) as foreign_replay:
+        _release(sim, oid, event_id="r3-release", expected_version=1,
+                 window="b")
+    assert str(foreign_replay.value) == str(unknown.value)
+    assert len(_events(store, oid)) == 2
+
+
+@pytest.mark.parametrize("version", [None, True, False, 1.0, 1.5, "1", 0, -1])
+def test_r3_release_service_expected_version_is_strict(version):
+    store, sim = _setup()
+    oid = _activate(sim)["override_id"]
+    with pytest.raises(VentSimulationError, match="expected_version"):
+        _release(sim, oid, expected_version=version)
+    assert sim.get_override(oid, now=NOW)["version"] == 1
+    assert len(_events(store, oid)) == 1
+
+
+@pytest.mark.parametrize("legacy_fingerprint", [False, True])
+@pytest.mark.parametrize("legacy_no_version", [False, True])
+def test_r3_historical_release_replays_without_rewriting(legacy_fingerprint, legacy_no_version):
+    import json
+    from services.vent_simulation import _fingerprint, _override_release_intent
+
+    store, sim = _setup()
+    oid = _activate(sim, event_id="r3-historical")["override_id"]
+    original = _release(sim, oid, event_id="r3-historical-release", expected_version=1)
+    with store._connect() as conn:
+        raw = conn.execute("SELECT payload FROM vent_override_events WHERE event_id=?",
+                           ("r3-historical-release",)).fetchone()[0]
+        payload = json.loads(raw)
+        for key in ("farm", "plot", "scope"):
+            payload["request"].pop(key)
+        if legacy_no_version:
+            payload["request"]["expected_version"] = None
+        intent = payload["request"] if legacy_fingerprint else _override_release_intent(payload["request"])
+        payload["fingerprint"] = _fingerprint(intent)
+        raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, allow_nan=False)
+        conn.execute("UPDATE vent_override_events SET payload=? WHERE event_id=?",
+                     (raw, "r3-historical-release"))
+        conn.commit()
+    sim2 = VentSimulation(store)
+    replay = _release(sim2, oid, event_id="r3-historical-release", expected_version=1,
+                      now=NOW + timedelta(seconds=700))
+    assert replay["duplicate"] is True
+    assert replay["released_at"] == original["released_at"]
+    with pytest.raises(VentSimulationError, match="different override release payload"):
+        _release(sim2, oid, event_id="r3-historical-release", expected_version=2,
+                 now=NOW + timedelta(seconds=700))
+    with store._connect() as conn:
+        assert conn.execute("SELECT payload FROM vent_override_events WHERE event_id=?",
+                            ("r3-historical-release",)).fetchone()[0] == raw
+    assert len(_events(store, oid)) == 2
