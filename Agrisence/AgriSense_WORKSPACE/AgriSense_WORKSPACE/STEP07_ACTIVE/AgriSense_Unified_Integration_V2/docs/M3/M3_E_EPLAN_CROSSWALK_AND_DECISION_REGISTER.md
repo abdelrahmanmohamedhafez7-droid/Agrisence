@@ -414,3 +414,77 @@ inherited cucumber-strict, broader trusted-timezone exclusion and
 Frozen SHA-256 values remain as in §15; historical remote refs remain at the
 same SHAs listed there, and PR #6 remains OPEN/DRAFT at `fb77eb64`. No CP05
 implementation, new thresholds, dependency changes, PR creation or merge.
+
+## 17. M3-E owner acceptance and CP05/CP06 final closure (append-only)
+
+### Owner disposition and scope
+
+The owner accepts **M3-E software simulation** following successful independent
+review of CP06-2. This acceptance covers the tested software-only ventilation
+and workflow integration, not physical operation. It records the owner's
+explicit disposition; earlier entries remain intact as historical evidence and
+must be read at their respective checkpoints. This entry supersedes their
+then-open cucumber-strict and trusted-timezone **regression obligations only
+within the verified runtime**; it does not retroactively rewrite earlier results
+or close the separate deployment and hardware gates below.
+
+### CP05 and CP06 evidence crosswalk
+
+| Checkpoint | Recorded outcome and evidence |
+| --- | --- |
+| CP05-1 | Authoritative ventilation advisory integrated into the climate cycle, preserving the existing Rule 3 result and non-actuating behavior; code `256c1acc4d09427f08e70a0d79577ec69d00f554`; focused regression **106 passed, 1 warning, exit 0**. A separate disease-inclusive run had **111 passed, 2 failed** due to the then-missing OpenCV `libGL.so.1`; that earlier result is not a full pass. |
+| CP05-2 | Bounded unified workflow integration with the shared advisory; code `f8d2ca569603b40884aa6557ab17365659c15b49`; focused regression **204 passed, 1 warning, exit 0**. The separate real-model module had **16 passed, 2 failed** for the same OpenCV import blocker. |
+| CP05-3 | Real tomato/cucumber climate artifacts, six-sample HTTP traces, and explicit simulated operation lifecycle; code and verification record `336b94a29812211c8033210805752b59f72aecc6`, `M3_E_CP05_3_REAL_MODEL_VERIFICATION.md`; focused set **176 passed, 1 warning, exit 0**. The tomato initialization/health defect was reproduced and corrected without replacing artifacts or actuating hardware. |
+| CP06-PRE | Reconstructed Python 3.12 runtime, real GLVND/OpenCV import and dependency check, two real cucumber disease tests and both clean-process model startup orders verified; evidence commit `54a69c118574b3ee5fb5f29bf1840759275d943b`, `M3_E_CP06_PRE_RUNTIME_VERIFICATION.md`. The environment and libraries are temporary, not a portable deployment. |
+| CP06-1 | Full suite on `54a69c118574b3ee5fb5f29bf1840759275d943b`: **1744 passed, 1 failed, 1 skipped, 1 warning, exit 1**. The failure was the obsolete ventilation-controller test seam; evidence commit `b2f79cde1ef8e8fc6d0c9faadc779f875433c616`, `M3_E_CP06_1_FULL_REGRESSION.md`. The test failed during setup and did not prove that the real controller's routing was wrong. The run also exposed an import-order-dependent zlib selection and an unexpected `pi_heif` installation; earlier evidence is retained. |
+| CP06-R1 | Owner-authorized routing-test correction forwards to the real authoritative ventilation controller with a genuine Rule 3 result and preserves routing/no-actuation assertions; missing safety evidence fails closed. Supported `YOLO_AUTOINSTALL=False`, explicitly provisioned `pi-heif`, the local library path and matching SQLite/zlib versions in both relevant import orders stabilized the temporary runtime. Corrected test **1 passed**; affected regression set **212 passed, 1 warning, exit 0**; correction/evidence commit `cddb1e5a6eac2ef53b4ba66297ce23f3b378b3c7`, `M3_E_CP06_R1_ROUTING_RUNTIME.md`. The exact earlier `pi_heif` trigger remained unproven. CP06-R1 was independently reviewed and accepted by the owner. |
+| CP06-2 | Full `tests tests_disease` regression, without excluded modules, on tested SHA **`cddb1e5a6eac2ef53b4ba66297ce23f3b378b3c7`**: **1745 passed, 0 failed, 1 existing conditional skip, 1 warning, exit 0**. Evidence commit **`adfa147e042ec5a87e473fa41eb4334234297826`** has that tested SHA as its parent; exact commands, environment, exit codes and raw logs are in `M3_E_CP06_2_FULL_REGRESSION.md` and `evidence/cp06-2/`. Package-version inventories were unchanged, `pip check` passed before/after, frozen scientific artifacts matched, and named historical refs were preserved. |
+
+The historical `test_rule3_cucumber_end_to_end_strict` and all 15 tests in
+`tests/test_p0_1_trusted_timezone.py` were included and passed in CP06-2; their
+regression obligations are resolved **for this verified runtime and tested
+SHA**, without weakening or excluding them. This does not establish a universal
+numerical/scientific explanation for every earlier cucumber failure. The one
+existing conditional skip is
+`tests_disease/test_integration_contracts.py::test_missing_ultralytics_never_silent_classifier_fallback`,
+which skips when ultralytics is installed; the absent-ultralytics branch was not
+exercised in CP06-2. Actual real cucumber disease inference and the both-crop
+endpoint passed separately in the full run. The warning is the existing
+Starlette/httpx deprecation. These qualifications are part of the acceptance,
+not omitted or relabeled as a zero-skip run.
+
+### Remaining gates and M3-F handoff
+
+- **Deployment reproducibility and `M3-B-RUNTIME-EXCEPTION-001` remain open.**
+  The verified Python/GLVND runtime, local library path, preloading plugin and
+  `pi-heif` provisioning are ephemeral. A clean, supported, reproducible target
+  environment, dependency verification, real inference and required deployment
+  validation are still needed before deployment or physical commissioning.
+  Package inventory equality is not a claim that every runtime file is immutable.
+- **Embedded transport remains open:** device identity/ownership, authentication,
+  delivery and ordering, acknowledgments, heartbeat/timeouts and reconciliation
+  need reviewed contracts and verification. M3-E simulation does not establish
+  a functioning embedded connection or trustworthy physical feedback.
+- **Firmware, physical safety and commissioning remain open:** independent
+  window position/feedback, local continuous interlocks and protection, failure
+  handling and recovery, hardware limits and qualified real-hardware evidence
+  require separate design, verification and owner approval. Simulated desired,
+  authorized and reported states do not prove movement, a stop or physical
+  safety; provisional simulation timings are not firmware safety limits.
+- **M3-F readiness:** M3-E software simulation is ready for handoff; **F01 is
+  the next checkpoint** for contract freeze v1+, device registry/ownership and
+  capabilities, enrollment/authentication, MQTT/HTTPS and persistence design,
+  versioned negative fixtures, and the broker/security/database decision or an
+  explicit local-simulation fallback. F01 work is not started or authorized by
+  this closure record and requires its own review and checkpoint evidence.
+
+At closure preparation, frozen inventory V1 SHA-256 was `41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409`,
+plan V3 was `46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc`,
+the moving fixture was `fe362152d5da8106918de2f0ad08dcecd83c26977eed50b594dcf54d8fa130d8`,
+and the awaiting fixture was `616c93acd0afdbe9b607aa45044d99b9bed9a90b534980fa99383cb6c749355c`;
+the 26 tracked scientific files matched the CP06-1 manifest. Historical refs
+remain as recorded in §15, and PR #6 remains OPEN/DRAFT at `fb77eb64`.
+Starting HEAD for this documentation-only record was
+`adfa147e042ec5a87e473fa41eb4334234297826`; the original dirty checkout was
+preserved. No successful tests were rerun, source code or frozen master plan
+changed, physical actuation performed, M3-F started, PR created or merge made.
