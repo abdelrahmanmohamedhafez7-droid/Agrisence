@@ -611,3 +611,97 @@ def test_r3_manual_create_foreign_authority_matches_unknown_error():
     with pytest.raises(VentSimulationError) as foreign_window:
         _manual_create(sim, oid2, event_id="r3-foreign-window")
     assert str(foreign_window.value) == str(unknown_window.value)
+
+
+@pytest.mark.parametrize("first", ["activation", "create"])
+def test_closure_concurrent_activation_and_auto_create_are_serialized(first, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from services.persistence import GreenhouseStore
+    from services.vent_simulation import VentSimulation
+
+    store, activation_sim = _setup()
+    _init(activation_sim, window="a", event_id="race-init")
+    with store._connect() as conn:
+        path = conn.execute("PRAGMA database_list").fetchone()[2]
+    create_sim = VentSimulation(GreenhouseStore(path))
+    locked, resume, competitor_started = Event(), Event(), Event()
+
+    if first == "activation":
+        original = activation_sim._override_replay_or_none
+
+        def hold(conn, **kwargs):
+            if conn.in_transaction:
+                locked.set()
+                assert resume.wait(10), "test timed out holding activation transaction"
+            return original(conn, **kwargs)
+
+        monkeypatch.setattr(activation_sim, "_override_replay_or_none", hold)
+    else:
+        original = create_sim._active_override_conn
+
+        def hold(conn, *args, **kwargs):
+            if conn.in_transaction and not locked.is_set():
+                locked.set()
+                assert resume.wait(10), "test timed out holding create transaction"
+            return original(conn, *args, **kwargs)
+
+        monkeypatch.setattr(create_sim, "_active_override_conn", hold)
+
+    def activate():
+        return _activate(activation_sim, event_id="race-override")
+
+    def create():
+        return _auto_create(create_sim, event_id="race-auto")
+
+    def competing(fn):
+        competitor_started.set()
+        return fn()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        leader = executor.submit(activate if first == "activation" else create)
+        try:
+            assert locked.wait(10), "leader never acquired its transaction"
+            follower = executor.submit(competing, create if first == "activation" else activate)
+            assert competitor_started.wait(10)
+        finally:
+            resume.set()
+        if first == "activation":
+            assert leader.result(timeout=15)["status"] == "active"
+            with pytest.raises(VentSimulationError, match="under manual override"):
+                follower.result(timeout=15)
+        else:
+            op = leader.result(timeout=15)
+            assert follower.result(timeout=15)["status"] == "active"
+            row = _op_row(store, op["operation_id"])
+            assert (row["status"], row["version"]) == ("cancelled", 2)
+
+    with store._connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM vent_overrides").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM vent_simulation_operations WHERE status IN ('awaiting_ack', 'acknowledged', 'moving', 'result_pending')").fetchone()[0] == 0
+        cancels = conn.execute("SELECT COUNT(*) FROM vent_simulation_events WHERE event_type='cancel'").fetchone()[0]
+        assert cancels == (1 if first == "create" else 0)
+
+
+def test_closure_activation_failure_rolls_back_operation_and_audit():
+    import sqlite3
+
+    store, sim = _setup()
+    _init(sim, window="a", event_id="rollback-init")
+    op = _auto_create(sim, event_id="rollback-auto")
+    tables = ("vent_simulation_states", "vent_simulation_operations",
+              "vent_simulation_events", "vent_overrides", "vent_override_events")
+    with store._connect() as conn:
+        conn.execute("""CREATE TRIGGER fail_override_audit BEFORE INSERT ON vent_override_events
+                        BEGIN SELECT RAISE(ABORT, 'injected audit failure'); END""")
+        conn.commit()
+        before = {table: [tuple(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
+                  for table in tables}
+    with pytest.raises(sqlite3.IntegrityError, match="injected audit failure"):
+        _activate(sim, event_id="rollback-override")
+    with store._connect() as conn:
+        after = {table: [tuple(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
+                 for table in tables}
+    assert after == before
+    row = _op_row(store, op["operation_id"])
+    assert (row["status"], row["version"]) == ("awaiting_ack", 1)

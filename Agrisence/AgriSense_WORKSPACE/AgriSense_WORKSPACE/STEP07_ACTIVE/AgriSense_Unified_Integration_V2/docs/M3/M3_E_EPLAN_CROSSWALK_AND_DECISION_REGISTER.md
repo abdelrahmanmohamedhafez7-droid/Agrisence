@@ -290,3 +290,29 @@ files, includes `test_api_smoke`, `test_api_persistence`,
 `test_p0_1_trusted_timezone`); M3-D 76 passed; plan V3 `46d4a1d4…` and
 frozen fixtures byte-identical. CP04A is complete and stops here for
 independent review (CP04B/CP05 not started).
+
+## 14. CP04A R1–R3 final closure (append-only)
+
+Reviewer accepted R1, R2 and R3 within their bounded scopes; no earlier
+register entries are revised.
+
+| Correction | Closure evidence |
+| --- | --- |
+| R1 `8b07d06` | Manual create/start hard-safety validation includes invalid/stale measurements; `test_r1_manual_movement_*` exercises rejection and valid movement. |
+| R2 `7490e82` | Delayed activation/release replays preserve original timestamps; expiry uses chronological comparisons. Lifecycle and HTTP replay and expiry-boundary regressions are included below. |
+| R3 `d5968d7` | Transactional normalized release scope gate, mandatory strict positive version, indistinguishable foreign/unknown 404s, pre-coercion validation and historical replay without rewriting are covered by service and HTTP tests. Historical unversioned release retry supplies its original consumed version. |
+| Final coverage | `test_closure_concurrent_activation_and_auto_create_are_serialized` exercises both transaction orderings using independent SQLite stores; `test_closure_activation_failure_rolls_back_operation_and_audit` injects an audit-write failure after pending-operation invalidation and checks all affected tables. `test_r3_historical_release_replays_without_rewriting` / `test_r3_http_replays_legacy_release_without_version` cover legacy replay; `test_manual_binding_revalidated_at_movement_start` checks expiry at start. |
+
+From the integration root, one combined run:
+`.venv/bin/python -m pytest tests/test_m3_e*.py tests/test_api_smoke.py tests/test_api_persistence.py tests/test_p0_1_trusted_timezone.py tests/test_m3_d_pump_simulation.py -q`
+→ **499 passed, 1 warning, exit 0**. This is CP04A-scoped verification, not
+full-repository acceptance. The inherited cucumber-strict, trusted-timezone
+exclusion and `M3-B-RUNTIME-EXCEPTION-001` / model-runtime obligations
+remain open; inclusion of the trusted-timezone module here does not close
+those broader obligations. Physical actuation remains disabled; CP04B was
+not started.
+
+Frozen hashes verified unchanged: V1 inventory `41d905d8…`, plan V3
+`46d4a1d4…`, moving fixture `fe362152…`, awaiting fixture `616c93ac…`.
+Historical branch `arena/m3-e-ventilation-simulation` remains `fb77eb64…`,
+`arena/38ada4cb-agrisence` remains `a7393fbb…`, and PR #6 remains OPEN/DRAFT.

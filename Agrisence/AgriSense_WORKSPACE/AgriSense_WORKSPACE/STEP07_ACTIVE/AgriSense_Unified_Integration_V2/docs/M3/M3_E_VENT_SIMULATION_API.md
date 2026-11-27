@@ -439,8 +439,8 @@ projection.
 | `window` | REQUIRED and explicit: `a`, `b` or `group` — a windowless request is rejected (422) and never silently expanded to both windows |
 | `requested_position` | `open` or `closed` |
 | `operator`, `reason` | non-empty declared simulation context (NOT authenticated authorization), length-bounded |
-| `duration_s` | `> 0` and `<= 3600` (provisional bounded override duration, CP04A) |
-| `simulation`, `simulation_confirmed` | literal `true` double opt-in |
+| `duration_s` | finite JSON number, `> 0` and `<= 3600` (provisional bound); booleans, strings and non-finite values are rejected before coercion (422) |
+| `simulation`, `simulation_confirmed` | literal JSON `true` double opt-in; numeric and string flags are rejected before coercion (422) |
 
 Behavior: at most one EFFECTIVE (non-expired, active) override per
 overlapping scope — `group` overlaps every window, `a`/`b` are disjoint;
@@ -453,11 +453,23 @@ never pretended stopped. Exact event replays return
 
 ### `POST /api/v1/vent-simulation/overrides/{override_id}/release`
 
-Body: `event_id`, optional `operator`, optional `expected_version`
-(strict mismatch → 409), `simulation`, `simulation_confirmed`. Only an
-effectively ACTIVE override may be released: already released → 409,
-expired → 409. Version bumps to `+1` with a `release` audit event;
-exact replays are idempotent (`status: "duplicate"`).
+Body: required `event_id`, `farm`, `plot`, `window`, `expected_version`,
+`simulation`, `simulation_confirmed`; optional `operator`. The normalized
+farm, plot, and exact override scope (`a`, `b`, or `group`) must match the
+stored override inside the release transaction. Unknown IDs and IDs outside
+that scope return the same controlled 404 detail. `expected_version` must
+be a positive JSON integer: booleans, floats (including `1.0`), strings,
+null and missing values are rejected before coercion (422); a valid but stale
+version returns 409. Both simulation flags must be literal JSON `true`;
+numeric and string flags are rejected (422).
+
+Only an effectively ACTIVE override may be released: already released →
+409, expired → 409. Version bumps to `+1` with a `release` audit event;
+exact delayed replays are idempotent (`status: "duplicate"`) and preserve
+original timestamps. For a historical release recorded without a version,
+retry using its original event ID and payload plus the required scope and the
+version consumed by that release (release event version minus one); historical
+records are not rewritten.
 
 ### `GET /api/v1/vent-simulation/overrides/{override_id}?farm=&plot=` — read-only status
 
@@ -483,6 +495,8 @@ row for the scope (history preserved).
   revalidates the binding — released/expired/version-changed authority →
   409, no new movement. Started operations complete honestly after
   release/expiry; fresh automatic evaluation resumes after termination.
+  Unknown and foreign-scope override IDs return the same controlled 404,
+  without disclosing another scope's override data.
 - Manual creation requires the additive hard-safety verdict
   (`safety_blocked is false`: position trust, weather eligibility,
   dwell/anti-chatter, same-scope legacy reconciliation). Climate demand
