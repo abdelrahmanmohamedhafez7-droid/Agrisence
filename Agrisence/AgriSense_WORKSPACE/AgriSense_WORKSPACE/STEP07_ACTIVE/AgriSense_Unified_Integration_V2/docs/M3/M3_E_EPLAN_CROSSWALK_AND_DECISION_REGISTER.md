@@ -316,3 +316,62 @@ Frozen hashes verified unchanged: V1 inventory `41d905d8…`, plan V3
 `46d4a1d4…`, moving fixture `fe362152…`, awaiting fixture `616c93ac…`.
 Historical branch `arena/m3-e-ventilation-simulation` remains `fb77eb64…`,
 `arena/38ada4cb-agrisence` remains `a7393fbb…`, and PR #6 remains OPEN/DRAFT.
+
+## 15. CP04B final verification — closure blocked (append-only)
+
+Tested code SHA `4f5724063bc0239872481dcd84102637f2ee4384`. The requested
+combined command, run once from the integration root,
+`.venv/bin/python -m pytest tests/test_m3_e*.py tests/test_api_smoke.py tests/test_api_persistence.py tests/test_p0_1_trusted_timezone.py tests/test_m3_d_pump_simulation.py -q`,
+returned **628 passed, 1 warning, exit 0**. This is a scoped regression, not
+full-repository acceptance. The warning is the existing Starlette/httpx
+TestClient deprecation. Coverage includes automatic opening and recovery
+closing, override/hazard precedence, independent lane faults and partial
+groups, read-only observations, validation, history and no actuation. The
+existing tests do **not** establish all cross-projection trust consistency.
+
+**Open closure blocker — operation trust differs from fault/state/controller.**
+A supplemental HTTP regression `test_cp04b_closure_operation_position_trust_matches_fault_and_state`
+was run with
+`.venv/bin/python -m pytest tests/test_m3_e_vent_safety_api.py::test_cp04b_closure_operation_position_trust_matches_fault_and_state -q`
+and returned **1 failed, 1 warning, exit 1**. After initialization and creation,
+acknowledge at T+10s and query at T+5s (injected server test clock): state and
+controller deny position trust and the fault assessment confirms no current
+position, but the operation GET reports `position_trusted: true`. Inspection:
+`project_operation` copies the raw `_project_state_conn` trust flag rather than
+using the same-snapshot fault alignment used by state/evaluate. The failure is
+a reported-trust inconsistency; this test does not establish physical
+actuation or an unsafe lifecycle authorization. The failing regression remains
+in the working tree for reproduction, uncommitted; no historical assertion was
+weakened. **CP04B is not closed** pending an authorized correction and
+verification. Accepted increment scopes are not retroactively revised.
+
+Intentional CP04B simulation policy: conflicting protective demands and
+missing, stale or untrusted required evidence fail closed; manual authority
+cannot bypass hard safety or move away from an already satisfied protective
+position. Neutral manual movement and normal automatic recovery remain subject
+to existing gates. A prior pre-movement failure or unavailable physical
+communication evidence is not itself a permanent simulated movement ban.
+Protective preference, authorized movement and confirmed position are distinct;
+observed in-flight hazards do not assert a stop or completion.
+
+M3-F and firmware handoff obligations remain open: define and validate
+communication identity, authenticated delivery, acknowledgments, ordering,
+health/heartbeat and timeout semantics; independent per-window position and
+movement feedback with provenance, timestamps and reconciliation; and a
+continuously operating local protection/interlock strategy for hazards and
+communication loss. Resolve safe recovery, arbitration and hardware limits
+with owners and real hardware evidence before deployment. This simulation has
+no continuous monitor, physical health/stop proof or actuation; its provisional
+simulation timings are not firmware safety limits. No new hardware thresholds
+or transport guarantees are established here.
+
+Frozen SHA-256 verification: inventory `41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409`,
+plan V3 `46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc`,
+moving fixture `fe362152d5da8106918de2f0ad08dcecd83c26977eed50b594dcf54d8fa130d8`,
+awaiting fixture `616c93acd0afdbe9b607aa45044d99b9bed9a90b534980fa99383cb6c749355c`.
+Remote historical refs match §1 (main `d80f903`, M2 `a7393fb`, M3-A `22df2cd`,
+M3-B `ce12feb`, M3-C `687912b`, M3-D `29defeb`, notebook `c47f4a9`, M3-E
+`fb77eb64`); PR #6 remains OPEN/DRAFT at `fb77eb64`. The inherited
+cucumber-strict failure, broader trusted-timezone exclusion and
+`M3-B-RUNTIME-EXCEPTION-001`/model-runtime obligations remain open; passing the
+included timezone module here does not resolve those full-suite obligations.
