@@ -329,10 +329,17 @@ are independent per window. Coverage:
   `group_status` (`consistent` | `partial` | `conflict` | `uncertain` |
   `uninitialized`), `partial_success`/`partial_failure`/`uncertainty` and
   the aggregate `position_trusted` (true only when both windows are
-  initialized, trusted and in the same position). A windowless read never
-  hides a failed or uninitialized window. On a migrated legacy database the
-  windowless read keeps the exact pre-CP03C-B shape (no group keys, no
-  `scope.window`).
+  initialized, trusted and in the same position). `partial_failure` means
+  ACTUAL failure only (an initialized window whose position is unknown
+  after a failed movement); normal in-flight movement is uncertainty and
+  never counted as failure. A windowless read never hides a failed or
+  uninitialized window. Every state projection (legacy, windowed and
+  group) additionally carries `legacy_reconciliation_pending` (bool) and
+  `legacy_blocked_operations` (ids of pre-migration operations still
+  awaiting explicit reconciliation) so blocked legacy history can never be
+  mistaken for resolved dual-window state. On a migrated legacy database
+  the windowless read keeps the exact pre-CP03C-B shape (no group keys,
+  no `scope.window`).
 - **Mutation authority**: windowless creates/transitions operate only on
   the legacy lane; on a windowed-only database they are rejected (`422`).
   On a windowed database an operation can only be read or transitioned
@@ -359,3 +366,57 @@ are independent per window. Coverage:
   by the tests and prove migration, restart, idempotency, historical
   preservation, blocked/ambiguous operations and rollback on injected
   failure; pump/irrigation rows are preserved untouched.
+
+## 11. CP03C-B independent review corrections (B-R1–B-R3)
+
+Corrections from the CP03C-B independent review, reproduced against the
+completion checkpoint `f785ec5` before fixing and pinned by
+`tests/test_m3_e_vent_cp03cb_review.py`.
+
+- **B-R1 — operation projection and API consistency.** `GET
+  /operations/{id}` on a windowed (A/B) operation now REQUIRES the
+  operation's own explicit `window`: a missing window, a wrong window or
+  an unknown id produce one indistinguishable controlled `404` (the
+  detail only echoes the requested id — no existence or window leak).
+  Previously a windowless read succeeded and projected the operation
+  through the legacy resource key, silently reporting the wrong lane's
+  position trust. The projection is now always keyed by the operation's
+  own stored resource identity. Legacy operations keep their windowless
+  and `legacy`-targeted read paths; single-snapshot reads (one
+  transaction, one connection, lock held) are unchanged.
+- **B-R2 — group state and safety.**
+  - The controller input now carries the full `active_operations` list;
+    simultaneous unresolved operations on BOTH windows can no longer
+    collapse the singular `active_command` to `None` and lose the
+    active-operation interlock (any unresolved operation blocks
+    positive movement, same controlled reason).
+  - An explicit `position_trusted: false` never yields
+    `recommend_open`/`recommend_close` — group or lane, even when the
+    reported state and quality look clean.
+  - Contradictory internal position-trust projections are REJECTED at
+    validation (trusted position coexisting with an unknown/uncertain
+    position, in-flight or overdue movement, or missing confirmation
+    history) instead of being consumed; non-overdue
+    `awaiting_ack`/`acknowledged` pending acknowledgements legitimately
+    coexist with a trusted position and stay allowed.
+  - `partial_failure` now means actual failure only; normal movement,
+    uninitialized state, divergent positions (`conflict`) and
+    uncertainty remain distinguishable via `group_status` and the
+    `partial_*`/`uncertainty` flags — untrusted is not failed.
+  - Blocked legacy reconciliation is exposed on every projection
+    (see §10) until honest terminal reconciliation clears the pending
+    set; the ledger row itself remains as historical record.
+  - Movement-start revalidation is preserved: only the operation being
+    started is masked from the interlock inputs; every other unresolved
+    operation still blocks.
+- **B-R3 — migration concurrency.** Schema-version verification lives
+  inside the migration transaction and is rechecked after the database
+  write lock is held: a concurrent store initialization that already
+  migrated makes this opener a complete no-op (no reseed of
+  already-migrated or newly created operations, no re-stamp). The seed
+  only ever records window-less legacy identities. Unsupported future
+  schema versions (`user_version > 2`) are rejected with
+  `PersistenceError` before any pragma, DDL or migration step — the
+  newer database is never modified. Frozen fixtures, historical
+  identities/fingerprints and pump/irrigation records stay byte-stable
+  (concurrency and restart proven in the review test module).

@@ -212,3 +212,23 @@ Open items that remain open after these dispositions: D1–D10 (§5.1),
 DEBT-1…DEBT-6 (§5.2), F-01…F-12 findings not otherwise closed here, and the
 known cucumber regression, trusted-timezone exclusion and
 `M3-B-RUNTIME-EXCEPTION-001` closure obligations (plan §6).
+
+## 9. CP03C-B independent review corrections (append-only)
+
+Recorded at the review-correction commits; no earlier row is rewritten.
+Each finding was reproduced against the CP03C-B completion checkpoint
+`f785ec5f5a1169b08a5613239b3e664ff9abce5c` first (failing tests in
+`tests/test_m3_e_vent_cp03cb_review.py`), then fixed and pinned.
+
+| ID | Finding | Correction | Evidence |
+|---|---|---|---|
+| B-R1 | `project_operation()` permitted windowless reads of windowed (A/B) operations and passed the legacy resource key into the state projection, misreporting the owning lane's position trust; the API doc already required an explicit window. | Windowed operation reads now require their own explicit canonical window; missing/wrong window and unknown id share one indistinguishable controlled 404 (detail echoes only the requested id); projection keyed by the operation's own stored resource key; legacy reads and single-snapshot reads unchanged. | commit `9dff47c`; review-module R1 tests; M3-E subset 316 passed. |
+| B-R2 | Simultaneous active operations collapsed the group `active_command` to `None` (interlock lost → eligible group movement mid-flight); `partial_failure` conflated untrusted with failed; contradictory trust projections consumed; blocked legacy reconciliation invisible outside the legacy lane. | Full `active_operations` list carried into the controller (any unresolved operation blocks; start masks only its own operation); explicit `position_trusted=false` gate on positive movement; contradictory trust claims rejected at validation; `partial_failure` = actual failure only (unknown position after failure); `legacy_reconciliation_pending` + `legacy_blocked_operations` on every projection until honest terminal reconciliation. | commit `a7a4780`; review-module R2 tests incl. simultaneous movement (service + HTTP); M3-E suite 322 passed. |
+| B-R3 | Schema-version verification ran only before the migration transaction (a concurrent loser reseeded migrated/newly created operations) and future versions were silently accepted. | Version rechecked inside `BEGIN IMMEDIATE` after the write lock (loser = complete no-op); seed restricted to window-less legacy identities; future `user_version` rejected via `PersistenceError` before any pragma/DDL. | commit `ae6d493`; review-module R3 tests (deterministic loser race + 4-thread concurrent initialization); M3-E suite 325 passed; M3-D pump 76 passed. |
+
+Corrections land only on the assigned session branch; frozen fixtures,
+V1 inventory (`41d905d8…`), plan V3 (`46d4a1d4…`), historical branches
+and PR #6 (OPEN/DRAFT at `fb77eb64`) remain untouched. Full-repository
+acceptance is still not claimed (model-runtime dependencies absent);
+cucumber-strict, trusted-timezone exclusion and
+`M3-B-RUNTIME-EXCEPTION-001` closure obligations stay open (plan §6).
