@@ -585,3 +585,241 @@ def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_
 def _copy_fixture(name, dest: Path):
     import shutil
     shutil.copy(FIXTURES / name, dest)
+
+
+# ---------------------------------------------------------------------------
+# Narrow final closure (review round 2): scope isolation, trust-output
+# consistency, structural migration identity — reproduced against aed36a1.
+# ---------------------------------------------------------------------------
+
+def test_c1_legacy_reconciliation_visibility_is_scope_isolated(tmp_path):
+    """Public legacy-reconciliation visibility is restricted to the exact
+    normalized farm/plot scope; a foreign scope never receives another
+    scope's operation ids, while honest same-scope pending stays visible."""
+    store, sim = _fixture("vent_legacy_v1_awaiting.sqlite3", tmp_path)
+
+    # Honest same-scope visibility preserved (both shapes).
+    same = sim.project_state(FARM, PLOT, now=NOW)
+    assert same["legacy_reconciliation_pending"] is True
+    assert same["legacy_blocked_operations"] == ["vent-op-fy-c1"]
+    same_group_or_lane = sim.project_state(FARM, PLOT, window="legacy", now=NOW)
+    assert same_group_or_lane["legacy_reconciliation_pending"] is True
+
+    # A different FARM never receives this scope's operation ids.
+    other_farm = sim.project_state("other_farm", PLOT, now=NOW)
+    assert other_farm["legacy_reconciliation_pending"] is False
+    assert other_farm["legacy_blocked_operations"] == []
+    # A different PLOT never receives them either.
+    other_plot = sim.project_state(FARM, "other-plot", now=NOW)
+    assert other_plot["legacy_reconciliation_pending"] is False
+    assert other_plot["legacy_blocked_operations"] == []
+
+    # Group + windowed reads on the foreign scope stay clean as well.
+    evidence = {"provenance": "synthetic_fixture", "synthetic": True}
+    for w in ("a", "b"):
+        sim.initialize_state("other_farm", "other-plot", window=w,
+                             state="closed", quality="ok",
+                             initialization_evidence=evidence,
+                             event_id=f"o-init-{w}",
+                             simulation=True, simulation_confirmed=True,
+                             now=NOW)
+    group_other = sim.project_state("other_farm", "other-plot", now=NOW)
+    assert group_other["group"] is True
+    assert group_other["legacy_reconciliation_pending"] is False
+    assert group_other["legacy_blocked_operations"] == []
+    lane_other = sim.project_state("other_farm", "other-plot",
+                                   window="a", now=NOW)
+    assert lane_other["legacy_reconciliation_pending"] is False
+    assert lane_other["legacy_blocked_operations"] == []
+
+    # The original scope is untouched by the foreign reads above.
+    again = sim.project_state(FARM, PLOT, now=NOW)
+    assert again["legacy_reconciliation_pending"] is True
+    assert again["legacy_blocked_operations"] == ["vent-op-fy-c1"]
+
+
+def test_c1_unexpected_operational_error_propagates():
+    """A real SQLite failure (locked/corrupt) must surface — it can never
+    be swallowed and presented as successful reconciliation (no pending)."""
+    store, sim = _setup()
+
+    class LockedConn:
+        def execute(self, sql, *args):
+            raise sqlite3.OperationalError("database is locked")
+
+    with pytest.raises(sqlite3.OperationalError, match="database is locked"):
+        sim._legacy_reconciliation_state(LockedConn(), FARM, PLOT)
+
+
+def test_c2_contradictory_trust_never_emits_trusted_position():
+    """Full controller output on a contradictory trust claim: never a
+    trusted current position — on the validated path AND on early-return
+    paths that run before projection validation. Historical evidence is
+    preserved."""
+    proj = _history("closed", age_s=1200)
+    proj["position_trusted"] = True          # contradictory claim
+    proj["active_command"] = {"command_id": "op-x", "event_id": "e",
+                              "version": 1, "status": "moving"}
+    proj["active_operations"] = [{"operation_id": "op-x", "status": "moving"}]
+    proj["awaiting_reconciliation"] = False
+    proj["active_command_stale"] = False
+
+    decision = _hot(reported_state=proj)
+    assert decision["status"] == "blocked"
+    assert decision["safe_to_move"] is False
+    assert decision["position_trusted"] is False
+    assert decision["trusted_current_position"] is None
+    assert decision["position_distinction"] == "historical_only_unresolved_movement"
+    assert decision["historical_reported_position"] == "closed"
+    assert "contradictory" in " ".join(decision["reasons"])
+
+    # Early-return path (invalid crop → returns before projection
+    # validation): the contradictory claim must not survive either.
+    early = _hot(reported_state=proj, crop="no-such-crop")
+    assert early["status"] == "blocked"
+    assert early["position_trusted"] is False
+    assert early["trusted_current_position"] is None
+
+    # Trust claimed over an unknown position: never trusted, history kept.
+    unknown_proj = dict(proj, reported_state="unknown",
+                        position_trusted=True, active_command=None,
+                        active_operations=[])
+    unknown_proj["last_confirmed_reported_state"] = "closed"
+    d3 = _hot(reported_state=unknown_proj)
+    assert d3["position_trusted"] is False
+    assert d3["trusted_current_position"] is None
+    assert d3["historical_reported_position"] == "closed"
+
+
+def test_c2_valid_pending_acknowledgment_stays_trusted():
+    """Pre-movement acknowledgments (awaiting_ack/acknowledged, non-overdue)
+    are NOT contradictory: the position stays trusted while the
+    active-operation interlock still blocks movement."""
+    proj = _history("closed", age_s=1200)
+    proj["position_trusted"] = True
+    proj["active_command"] = {"command_id": "op-a", "event_id": "e",
+                              "version": 1, "status": "awaiting_ack"}
+    proj["active_operations"] = [{"operation_id": "op-a",
+                                  "status": "awaiting_ack"}]
+    proj["awaiting_reconciliation"] = False
+    proj["active_command_stale"] = False
+
+    decision = _hot(reported_state=proj)
+    assert decision["position_trusted"] is True
+    assert decision["trusted_current_position"] == "closed"
+    assert decision["position_distinction"] == "trusted_current_position"
+    assert decision["status"] == "blocked"          # interlock intact
+    assert decision["safe_to_move"] is False
+    assert "contradictory" not in " ".join(decision["reasons"])
+
+    # Post-acknowledgment, pre-start is equally pre-movement.
+    proj["active_command"]["status"] = "acknowledged"
+    proj["active_operations"][0]["status"] = "acknowledged"
+    decision2 = _hot(reported_state=proj)
+    assert decision2["position_trusted"] is True
+    assert decision2["trusted_current_position"] == "closed"
+    assert decision2["position_distinction"] == "trusted_current_position"
+    assert "contradictory" not in " ".join(decision2["reasons"])
+
+
+def test_c2_service_projection_carries_active_command_status():
+    """The service controller projection carries the ACTUAL active-command
+    status so pre-movement acknowledgments are never mistaken for
+    unresolved movement downstream."""
+    from services.vent_controller import _validate_reported_projection
+
+    store, sim = _setup()
+    _init(sim, window="a", event_id="ia")
+    t = NOW + timedelta(seconds=AGE_OPEN)
+    op = _create(sim, t, window="a", event_id="c-st")
+    _tr(sim, op["operation_id"], "ack-st", "acknowledge", 1, window="a", now=t)
+
+    proj = sim.controller_input_projection(FARM, PLOT, window="a", now=t)
+    assert proj["active_command"] is not None
+    # The operation was acknowledged after creation: the ACTUAL persisted
+    # status travels with the projection (pre-movement, not unresolved).
+    assert proj["active_command"]["status"] == "acknowledged"
+    assert proj["position_trusted"] is True
+
+    validated, block = _validate_reported_projection(proj, t)
+    assert validated is not None, block
+    assert block["blocked"] is True                 # interlock, not contradiction
+    assert "contradictory" not in block["reason"]
+    assert validated["active_command"]["status"] == "acknowledged"
+
+    decision = evaluate_vent_decision(
+        crop="tomato", stage="vegetative",
+        local_dt=t.astimezone(timezone.utc),
+        environment="greenhouse",
+        air_t=_mk_read(30.5, "°C", now=t),
+        air_rh=_mk_read(70.0, "%RH", now=t),
+        outside_t=_mk_read(25.0, "°C", now=t),
+        outside_rh=_mk_read(55.0, "%RH", now=t),
+        reported_state=proj,
+        weather_safety={
+            "hazard_state": "clear", "quality": "ok",
+            "timestamp": t.isoformat(), "provenance": "synthetic_fixture",
+            "scope": {"farm": FARM, "plot": PLOT},
+            "wind_speed_m_s": 2.0, "rain_mm": 0.0,
+        },
+        farm=FARM, plot=PLOT, reference_now=t,
+    )
+    assert "contradictory" not in " ".join(decision["reasons"])
+    assert decision["position_trusted"] is True
+    assert decision["trusted_current_position"] == "closed"
+    assert decision["status"] == "blocked"          # active-op interlock
+    assert decision["safe_to_move"] is False
+
+
+def test_c3_seed_uses_structural_identity_for_legacy_plot_names(tmp_path):
+    """Suffix LIKE exclusions wrongly dropped genuine two-element legacy
+    keys whose PLOT is named 'a'/'b'. Structural identity validation must
+    keep them (blocked as ambiguous legacy) while still excluding genuine
+    windowed A/B identities — inside the same transactional migration."""
+    import services.persistence as persistence_mod
+    from services.vent_contracts import VENT_RESOURCE_KEY_PREFIX
+    # Frozen-copy discipline: persistence must mirror the contract prefix.
+    assert persistence_mod.VENT_RESOURCE_KEY_PREFIX == VENT_RESOURCE_KEY_PREFIX
+
+    db = tmp_path / "plot_named_a_b.sqlite3"
+    GreenhouseStore(str(db))                      # fresh schema (v2, empty ledger)
+
+    legacy_key_plot_a = vent_resource_key("farm-x", "a")     # 2 elements
+    legacy_key_plot_b = vent_resource_key("farm-x", "b")     # 2 elements
+    windowed_key = vent_resource_key("farm-x", "a", "a")     # plot a + window a
+    assert len(legacy_key_plot_a.split(":")[-1].strip("[]").split(",")) == 2
+
+    with sqlite3.connect(str(db)) as conn:
+        conn.execute("PRAGMA user_version=0")     # rewind: legacy-era database
+        for op_id, key, status in (
+            ("op-legacy-plot-a", legacy_key_plot_a, "moving"),
+            ("op-legacy-plot-b", legacy_key_plot_b, "result_pending"),
+            ("op-windowed-a", windowed_key, "awaiting_ack"),
+        ):
+            conn.execute(
+                """INSERT INTO vent_simulation_operations
+                   (operation_id, resource_key, farm, plot, status, version,
+                    desired_state, previous_reported_state,
+                    created_by_event_id, created_at, payload)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                (op_id, key, "farm-x", "a", status, 1, "open", "closed",
+                 f"evt-{op_id}", NOW.isoformat(), "{}"),
+            )
+        conn.commit()
+
+    GreenhouseStore(str(db))                      # concurrent-safe reopen migrates
+
+    with sqlite3.connect(str(db)) as conn:
+        assert int(conn.execute("PRAGMA user_version").fetchone()[0]) == 2
+        ledger = {r[0] for r in conn.execute(
+            "SELECT operation_id FROM vent_legacy_reconciliation")}
+        # Genuine legacy identities with plot names a/b are BLOCKED ...
+        assert ledger == {"op-legacy-plot-a", "op-legacy-plot-b"}
+        # ... while the genuine windowed identity is never legacy-blocked.
+        assert "op-windowed-a" not in ledger
+        # Historical rows untouched.
+        rows = {r[0]: (r[1], r[2]) for r in conn.execute(
+            "SELECT operation_id, resource_key, status FROM vent_simulation_operations")}
+    assert rows["op-legacy-plot-a"] == (legacy_key_plot_a, "moving")
+    assert rows["op-legacy-plot-b"] == (legacy_key_plot_b, "result_pending")
+    assert rows["op-windowed-a"] == (windowed_key, "awaiting_ack")

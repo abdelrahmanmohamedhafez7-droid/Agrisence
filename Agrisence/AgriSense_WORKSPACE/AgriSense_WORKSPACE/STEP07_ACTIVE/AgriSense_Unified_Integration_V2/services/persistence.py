@@ -81,6 +81,14 @@ VENT_SCHEMA_VERSION = 2
 # with services.vent_simulation.NON_TERMINAL_STATES.
 VENT_NON_TERMINAL_STATES = ("awaiting_ack", "acknowledged", "moving", "result_pending")
 
+# Frozen copy of vent_contracts' resource-key prefix — persistence may not
+# import the service/contract layer. Used ONLY for STRUCTURAL identity
+# validation in the migration seed (never suffix matching: a genuine
+# two-element legacy key whose PLOT is named 'a'/'b' ends with `,"a"]`
+# too). tests/test_m3_e_vent_cp03cb_review.py pins equality with
+# services.vent_contracts.VENT_RESOURCE_KEY_PREFIX.
+VENT_RESOURCE_KEY_PREFIX = "vent_v1:"
+
 
 class PersistenceError(RuntimeError):
     pass
@@ -265,36 +273,77 @@ class GreenhouseStore:
         return {"migrated": True, "version": VENT_SCHEMA_VERSION,
                 "blocked_active_operations": int(seeded)}
 
+    @staticmethod
+    def _is_windowed_vent_identity(resource_key):
+        """STRUCTURAL check: is this a genuine windowed (A/B) identity?
+
+        True only for a well-formed three-element key whose third element
+        is 'a' or 'b'. Everything else — including genuine two-element
+        legacy keys whose PLOT itself is named 'a' or 'b' — is NOT a
+        windowed identity. Suffix/LIKE matching is wrong here because
+        `vent_v1:["farm","a"]` (legacy, plot 'a') and
+        `vent_v1:["farm","a","a"]` (windowed) are distinguishable only
+        structurally (CP03C-B closure finding 3).
+        """
+        if not isinstance(resource_key, str):
+            return False
+        if not resource_key.startswith(VENT_RESOURCE_KEY_PREFIX):
+            return False
+        try:
+            parts = json.loads(resource_key[len(VENT_RESOURCE_KEY_PREFIX):])
+        except Exception:
+            return False
+        if not isinstance(parts, list) or len(parts) != 3:
+            return False
+        farm, plot, window = parts
+        return (
+            isinstance(farm, str) and bool(farm)
+            and isinstance(plot, str) and bool(plot)
+            and window in ("a", "b")
+        )
+
     def _seed_legacy_reconciliation(self, conn):
-        """Record every non-terminal pre-migration operation as blocked.
+        """Record every non-terminal pre-migration LEGACY operation as blocked.
 
         Active legacy movement (awaiting_ack/acknowledged/moving/
         result_pending) is ambiguous physical history: it must remain
         blocked pending explicit reconciliation and must never be silently
         advanced, mapped onto a window, or discarded. Terminal operations
         (confirmed/expired/failed/cancelled) are untouched history.
+        Identities are classified STRUCTURALLY (see
+        _is_windowed_vent_identity): only operations that are NOT genuine
+        windowed A/B identities are seeded, so legacy plots named 'a'/'b'
+        stay blocked while windowed operations created around a concurrent
+        migration are never recorded as legacy. Runs inside the migration
+        transaction (atomic, INSERT OR IGNORE idempotent).
         Injectable seam: migration-failure tests monkeypatch this method.
         """
         now = datetime.now(timezone.utc).isoformat()
+        reason = ("active operation present at dual-window migration; "
+                  "advancing it requires explicit legacy reconciliation")
         placeholders = ",".join("?" * len(VENT_NON_TERMINAL_STATES))
-        cur = conn.execute(
-            f"""INSERT OR IGNORE INTO vent_legacy_reconciliation
-                (operation_id, blocked_at, reason)
-                SELECT operation_id, ?, ? FROM vent_simulation_operations
-                WHERE status IN ({placeholders})
-                  AND resource_key NOT LIKE '%,"a"]'
-                  AND resource_key NOT LIKE '%,"b"]'""",
-            (
-                now,
-                "active operation present at dual-window migration; "
-                "advancing it requires explicit legacy reconciliation",
-                *VENT_NON_TERMINAL_STATES,
-            ),
+        rows = conn.execute(
+            f"""SELECT operation_id, resource_key
+                FROM vent_simulation_operations
+                WHERE status IN ({placeholders})""",
+            tuple(VENT_NON_TERMINAL_STATES),
+        ).fetchall()
+        candidates = [
+            (row[0], now, reason)
+            for row in rows
+            if not self._is_windowed_vent_identity(row[1])
+        ]
+        if not candidates:
+            return 0
+        before = conn.total_changes
+        conn.executemany(
+            """INSERT OR IGNORE INTO vent_legacy_reconciliation
+               (operation_id, blocked_at, reason) VALUES (?,?,?)""",
+            candidates,
         )
-        # Only genuine window-less (legacy) identities are ever blocked;
-        # windowed A/B operations created around a concurrent migration
-        # are new dual-window state, never ambiguous legacy history.
-        return int(cur.rowcount or 0)
+        # total_changes counts only rows actually inserted (IGNOREd
+        # duplicates do not count) — the honest seed count.
+        return int(conn.total_changes - before)
 
     def _ensure_vent_simulation_tables(self, conn):
         """Create (or verify) the M3-E vent-simulation ledger tables.

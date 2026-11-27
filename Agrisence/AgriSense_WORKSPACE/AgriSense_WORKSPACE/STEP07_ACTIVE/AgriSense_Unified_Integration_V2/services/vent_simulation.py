@@ -27,7 +27,6 @@ import hashlib
 import json
 import math
 import os
-import sqlite3
 from datetime import datetime, timezone
 
 from services.vent_controller import evaluate_vent_decision, READING_PROVENANCE_ALLOWED
@@ -957,31 +956,48 @@ class VentSimulation:
                 exclude_operation_id=exclude_operation_id,
             )
 
-    def _legacy_reconciliation_state(self, conn):
-        """Database-level visibility of blocked legacy reconciliation.
+    def _legacy_reconciliation_state(self, conn, farm_n, plot_n):
+        """Scope-restricted visibility of blocked legacy reconciliation.
 
         Returns ``(pending, operation_ids)`` for pre-migration operations
-        still awaiting explicit reconciliation (non-terminal ledger rows).
-        The ledger row itself is kept forever as historical record; PENDING
-        clears as soon as the operation is honestly terminalized. Surfaced
-        on every state projection (legacy, windowed and group) so blocked
-        legacy history can never be mistaken for resolved dual-window
-        state (CP03C-B review B-R2).
+        still awaiting explicit reconciliation (non-terminal ledger rows)
+        THAT BELONG TO THE EXACT NORMALIZED (farm, plot) SCOPE — a
+        different farm or plot never receives another scope's operation
+        ids (CP03C-B closure finding 1). The ledger row itself is kept
+        forever as historical record; PENDING clears as soon as the
+        operation is honestly terminalized. Surfaced on every state
+        projection (legacy, windowed and group) so blocked legacy history
+        can never be mistaken for resolved dual-window state.
+
+        Absence of the ledger table (store never ran the migration) is
+        detected explicitly; ANY other SQLite error propagates — a real
+        failure is never swallowed and presented as successful
+        reconciliation (no pending).
         """
-        try:
-            rows = conn.execute(
-                """SELECT r.operation_id FROM vent_legacy_reconciliation r
-                   JOIN vent_simulation_operations o
-                     ON o.operation_id = r.operation_id
-                   WHERE o.status NOT IN (?,?,?,?)
-                   ORDER BY r.operation_id""",
-                tuple(TERMINAL_STATES),
-            ).fetchall()
-        except sqlite3.OperationalError:
-            # Ledger table absent (store never ran the migration) —
-            # nothing can be pending.
+        table = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' "
+            "AND name='vent_legacy_reconciliation'"
+        ).fetchone()
+        if table is None:
             return False, []
-        ids = [row[0] for row in rows]
+        rows = conn.execute(
+            """SELECT r.operation_id, o.resource_key
+               FROM vent_legacy_reconciliation r
+               JOIN vent_simulation_operations o
+                 ON o.operation_id = r.operation_id
+               WHERE o.status NOT IN (?,?,?,?)
+               ORDER BY r.operation_id""",
+            tuple(TERMINAL_STATES),
+        ).fetchall()
+        ids = []
+        for row in rows:
+            try:
+                op_scope = scope_of(row["resource_key"])
+            except VentContractError:
+                # A malformed identity can never claim this scope.
+                continue
+            if op_scope.get("farm") == farm_n and op_scope.get("plot") == plot_n:
+                ids.append(row[0])
         return bool(ids), ids
 
     def _project_group_conn(self, conn, farm_n, plot_n, *, now,
@@ -1118,7 +1134,8 @@ class VentSimulation:
             active_ventilation_reasons = merged
 
         windows_out = {"a": proj_a, "b": proj_b}
-        legacy_pending, legacy_ids = self._legacy_reconciliation_state(conn)
+        legacy_pending, legacy_ids = self._legacy_reconciliation_state(
+            conn, farm_n, plot_n)
         return {
             "resource_key": vent_resource_key(farm_n, plot_n),
             "farm": farm_n,
@@ -1173,7 +1190,8 @@ class VentSimulation:
         Read-only: never mutates storage, never reconciles.
         """
         state = self._state_row(conn, key)
-        legacy_pending, legacy_ids = self._legacy_reconciliation_state(conn)
+        legacy_pending, legacy_ids = self._legacy_reconciliation_state(
+            conn, farm_n, plot_n)
         if state is None:
             return {
                 "resource_key": key,
@@ -1388,6 +1406,11 @@ class VentSimulation:
                 "event_id": report["active_command"].get("event_id"),
                 "version": report["active_command"].get("version"),
                 "version_valid": True,
+                # The ACTUAL persisted status travels with the projection so
+                # pre-movement acknowledgments (awaiting_ack/acknowledged)
+                # are never mistaken for unresolved movement downstream
+                # (CP03C-B closure finding 2).
+                "status": report["active_command"].get("status"),
             }
         return projection
 

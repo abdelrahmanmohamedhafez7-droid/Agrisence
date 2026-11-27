@@ -831,7 +831,49 @@ def _advisory_target(vent_currently_open, heat_loss_active, temp_demand_active, 
             "eligible": False}
 
 
-def _apply_position_distinction(decision, reported_state):
+def _trust_claim_supported(reported_state, *, raw_state, raw_quality,
+                           active_command, awaiting_reconciliation,
+                           active_command_stale, now=None):
+    """Cross-check a raw position_trusted=True claim against the facts.
+
+    The raw service flag is honored ONLY when every fact that projection
+    validation checks supports it. Contradictory or malformed projections
+    (unknown/uncertain position, in-flight or overdue movement, missing
+    confirmation history, unparseable/future timestamps) fail closed so
+    no trusted current position is ever emitted for them (CP03C-B
+    closure finding 2). Pre-movement acknowledgments (awaiting_ack /
+    acknowledged, non-overdue) legitimately support a trusted position.
+    """
+    if raw_state not in ("open", "closed"):
+        return False
+    if raw_quality != "ok":
+        return False
+    if isinstance(active_command, dict):
+        if active_command.get("status") not in ("awaiting_ack", "acknowledged"):
+            return False
+    elif active_command is not None:
+        return False
+    if awaiting_reconciliation or active_command_stale:
+        return False
+    last_at = reported_state.get("last_transition_at")
+    initialization_confirmed = bool(reported_state.get("initialization_confirmed"))
+    if last_at is None and not initialization_confirmed:
+        return False
+    for field in ("last_transition_at", "last_command_attempt_at"):
+        value = reported_state.get(field)
+        if value is None:
+            continue
+        try:
+            parsed = validate_timestamp(value, field)
+        except VentContractError:
+            return False
+        if (now is not None
+                and parsed.astimezone(timezone.utc) > now.astimezone(timezone.utc)):
+            return False
+    return True
+
+
+def _apply_position_distinction(decision, reported_state, *, now=None):
     """Explicit trusted-current vs historical-reported position context.
 
     CP03C-A review finding 2: evaluation results must explicitly distinguish
@@ -842,6 +884,10 @@ def _apply_position_distinction(decision, reported_state):
     Reads ONLY the internal service projection (never caller claims); sets
     four additive output fields and touches nothing else: no gates, no
     status, no authorization, no movement-start revalidation semantics.
+    A raw trust claim over contradictory or malformed facts is never
+    emitted as a trusted current position (historical evidence survives);
+    this runs before every early return, so early-return paths inherit the
+    same guarantee (CP03C-B closure finding 2).
     """
     if not isinstance(reported_state, dict):
         # No projection supplied: the _base_decision defaults stand
@@ -855,15 +901,19 @@ def _apply_position_distinction(decision, reported_state):
 
     # Trust: the server-computed flag when supplied (service projections
     # always carry it: position known AND no unresolved movement AND no
-    # pending expiry); otherwise the conservative rules recomputed here so
+    # pending expiry) — but only after the claim is cross-checked against
+    # the facts; otherwise the conservative rules recomputed here so
     # direct controller callers get the same semantics.
     trusted = reported_state.get("position_trusted")
     if not isinstance(trusted, bool):
         position_known = raw_state in ("open", "closed") and raw_quality == "ok"
         if isinstance(active_command, dict):
-            # Only a pending acknowledgment is not an unresolved movement;
-            # any other command status (moving/result_pending/unknown) is.
-            unresolved_movement = active_command.get("status") != "awaiting_ack"
+            # Pre-movement pending states (awaiting_ack/acknowledged) are
+            # not unresolved movement; any other command status
+            # (moving/result_pending/unknown) is.
+            unresolved_movement = (
+                active_command.get("status") not in ("awaiting_ack", "acknowledged")
+            )
         else:
             unresolved_movement = active_command is not None
         trusted = (
@@ -872,6 +922,15 @@ def _apply_position_distinction(decision, reported_state):
             and not awaiting_reconciliation
             and not active_command_stale
         )
+    elif trusted and not _trust_claim_supported(
+            reported_state, raw_state=raw_state, raw_quality=raw_quality,
+            active_command=active_command,
+            awaiting_reconciliation=awaiting_reconciliation,
+            active_command_stale=active_command_stale, now=now):
+        # Contradictory or malformed raw claim: fail closed (never a
+        # trusted current position) while historical evidence below is
+        # preserved untouched.
+        trusted = False
 
     # Historical reported position: the last confirmed persisted position;
     # direct callers that omit the history marker fall back to the known
@@ -978,7 +1037,9 @@ def evaluate_vent_decision(
     # Position distinction (CP03C-A review finding 2): computed BEFORE any
     # early return so every evaluation result — blocked or full — explicitly
     # separates trusted current position from historical reported position.
-    _apply_position_distinction(decision, reported_state)
+    # The authoritative clock lets the cross-check reject future/malformed
+    # trust claims even on early-return paths (CP03C-B closure finding 2).
+    _apply_position_distinction(decision, reported_state, now=reference_now)
 
     # Eligibility/applicability (never identity)
     try:
