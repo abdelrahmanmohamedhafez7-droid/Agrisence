@@ -153,6 +153,11 @@ class GreenhouseStore:
 
     def _initialize(self):
         with self._lock, self._connect() as conn:
+            # CP03C-B review B-R3: an unsupported FUTURE schema version is
+            # rejected before any pragma, DDL or migration step runs — a
+            # newer database is never modified and never silently treated
+            # as already migrated.
+            self._reject_future_vent_schema(conn)
             conn.execute("PRAGMA journal_mode=WAL")
             self._ensure_light_samples_table(conn)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_light_timestamp ON light_samples(timestamp_utc)")
@@ -175,16 +180,40 @@ class GreenhouseStore:
             self._ensure_vent_simulation_tables(conn)
             self._migrate_vent_dual_window(conn)
 
+    @staticmethod
+    def _reject_future_vent_schema(conn):
+        """Refuse to open a database from a NEWER vent schema version.
+
+        Fails closed with PersistenceError before touching anything: the
+        data belongs to a future migration we do not know, so it must stay
+        byte-identical for whatever newer code owns it (CP03C-B review
+        B-R3).
+        """
+        version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+        if version > VENT_SCHEMA_VERSION:
+            raise PersistenceError(
+                f"unsupported vent schema version {version} "
+                f"(supported up to {VENT_SCHEMA_VERSION}); refusing to open "
+                "the database so a newer schema is never modified or "
+                "silently treated as migrated"
+            )
+        return version
+
     def _migrate_vent_dual_window(self, conn):
         """Conservative, versioned, transactional dual-window migration.
 
         CP03C-B / owner decision D1. On every open:
           - schema v2 databases are a no-op (idempotent restart);
+          - FUTURE schema versions (> 2) are rejected with
+            PersistenceError before anything is touched;
           - pre-dual-window (v0/v1) databases are migrated inside ONE
-            ``BEGIN IMMEDIATE`` transaction: create the additive
-            ``vent_legacy_reconciliation`` ledger, block every non-terminal
-            (ambiguous) legacy operation by recording it there, stamp
-            ``user_version=2``.
+            ``BEGIN IMMEDIATE`` transaction: the schema version is
+            rechecked AFTER the write lock is held (a concurrent opener
+            that already migrated makes this one a complete no-op — no
+            reseed of migrated or newly created operations), then the
+            additive ``vent_legacy_reconciliation`` ledger is created,
+            every non-terminal legacy (window-less) operation is blocked
+            by recording it there, and ``user_version=2`` is stamped.
         Existing vent tables/rows/payloads and all pump/irrigation data are
         never modified — migrated records keep their exact historical
         identities and fingerprints. Nothing is ever assigned to window A or
@@ -193,7 +222,11 @@ class GreenhouseStore:
         rolls the whole migration back (the database stays pre-migration
         with history intact) and is retried on the next open.
         """
-        version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+        # Fast path outside the transaction (idempotent restart): an
+        # already-current database needs no write lock at all. FUTURE
+        # versions are rejected here too — and again, authoritatively,
+        # inside the transaction below.
+        version = self._reject_future_vent_schema(conn)
         if version >= VENT_SCHEMA_VERSION:
             return {"migrated": False, "version": version,
                     "blocked_active_operations": 0}
@@ -204,6 +237,19 @@ class GreenhouseStore:
             conn.commit()
         conn.execute("BEGIN IMMEDIATE")
         try:
+            # CP03C-B review B-R3: schema-version verification lives INSIDE
+            # the migration transaction and is RECHECKED after the database
+            # write lock is held. A concurrent store initialization may
+            # have migrated (or the schema may have advanced) while this
+            # transaction waited for the lock — in that case this opener
+            # must do NOTHING: no reseed of already-migrated operations,
+            # no reseed of operations created after the migration, no
+            # re-stamping.
+            version_in_txn = self._reject_future_vent_schema(conn)
+            if version_in_txn >= VENT_SCHEMA_VERSION:
+                conn.execute("COMMIT")
+                return {"migrated": False, "version": version_in_txn,
+                        "blocked_active_operations": 0}
             conn.execute("""CREATE TABLE IF NOT EXISTS vent_legacy_reconciliation (
                 operation_id TEXT PRIMARY KEY,
                 blocked_at TEXT NOT NULL,
@@ -235,7 +281,9 @@ class GreenhouseStore:
             f"""INSERT OR IGNORE INTO vent_legacy_reconciliation
                 (operation_id, blocked_at, reason)
                 SELECT operation_id, ?, ? FROM vent_simulation_operations
-                WHERE status IN ({placeholders})""",
+                WHERE status IN ({placeholders})
+                  AND resource_key NOT LIKE '%,"a"]'
+                  AND resource_key NOT LIKE '%,"b"]'""",
             (
                 now,
                 "active operation present at dual-window migration; "
@@ -243,6 +291,9 @@ class GreenhouseStore:
                 *VENT_NON_TERMINAL_STATES,
             ),
         )
+        # Only genuine window-less (legacy) identities are ever blocked;
+        # windowed A/B operations created around a concurrent migration
+        # are new dual-window state, never ambiguous legacy history.
         return int(cur.rowcount or 0)
 
     def _ensure_vent_simulation_tables(self, conn):

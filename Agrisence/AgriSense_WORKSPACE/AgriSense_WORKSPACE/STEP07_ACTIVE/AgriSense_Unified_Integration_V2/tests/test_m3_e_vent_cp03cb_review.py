@@ -391,3 +391,197 @@ def test_b_r2_simultaneous_window_movement_over_http(monkeypatch, tmp_path):
     assert decision["safe_to_move"] is False
 
 
+# ---------------------------------------------------------------------------
+# B-R3 — migration concurrency
+# ---------------------------------------------------------------------------
+
+def test_b_r3_future_schema_version_rejected_before_any_ddl(tmp_path):
+    """A database from a NEWER schema must be refused, not silently
+    treated as already migrated, and must not be modified at all."""
+    db = tmp_path / "future.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", db)
+    with sqlite3.connect(str(db)) as conn:
+        conn.execute("PRAGMA user_version=3")
+        conn.commit()
+        before_tables = {
+            r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        before_ops = conn.execute(
+            "SELECT COUNT(*) FROM vent_simulation_operations").fetchone()[0]
+
+    with pytest.raises(PersistenceError, match="unsupported vent schema version"):
+        GreenhouseStore(str(db))
+
+    with sqlite3.connect(str(db)) as conn:
+        assert int(conn.execute("PRAGMA user_version").fetchone()[0]) == 3
+        after_tables = {
+            r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        after_ops = conn.execute(
+            "SELECT COUNT(*) FROM vent_simulation_operations").fetchone()[0]
+        # No migration ledger was created: rejection happened before DDL.
+        assert after_tables == before_tables
+        assert "vent_legacy_reconciliation" not in after_tables
+        assert after_ops == before_ops
+
+
+def test_b_r3_migration_recheck_inside_txn_no_reseed_of_new_operations(tmp_path):
+    """Deterministic loser race: another store migrates (and a new
+    operation is created) between this connection's version read and its
+    write lock — the migration transaction must recheck and skip."""
+    db = tmp_path / "race.sqlite3"
+    _copy_fixture("vent_legacy_v1_awaiting.sqlite3", db)
+
+    loser = GreenhouseStore.__new__(GreenhouseStore)  # bypass __init__
+    seed_calls = []
+    real_seed = GreenhouseStore._seed_legacy_reconciliation
+
+    def spy_seed(conn):
+        seed_calls.append(1)
+        return real_seed(loser, conn)
+
+    loser._seed_legacy_reconciliation = spy_seed
+
+    winner_state = {"migrated": None}
+
+    def win_race():
+        # Winner: full store open (migrates), then a NEW windowed operation
+        # is created after the migration — must never be reseeded.
+        winner = GreenhouseStore(str(db))
+        winner_state["migrated"] = True
+        with sqlite3.connect(str(db)) as conn:
+            conn.execute(
+                """INSERT INTO vent_simulation_operations
+                   (operation_id, resource_key, farm, plot, status, version,
+                    desired_state, previous_reported_state,
+                    created_by_event_id, created_at, payload)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                ("op-created-after-migration",
+                 vent_resource_key(FARM, PLOT, "a"), FARM, PLOT,
+                 "awaiting_ack", 1, "open", "closed",
+                 "evt-after", NOW.isoformat(), "{}"),
+            )
+            conn.commit()
+
+    class RacingConn:
+        """Delegates to a real connection; fires the winner exactly once,
+        after the loser's stale outside version read, before its BEGIN."""
+
+        def __init__(self, conn, on_begin):
+            self._conn = conn
+            self._on_begin = on_begin
+            self._fired = False
+
+        def execute(self, sql, *args):
+            if (not self._fired
+                    and sql.strip().upper().startswith("BEGIN IMMEDIATE")):
+                self._fired = True
+                self._on_begin()
+            return self._conn.execute(sql, *args)
+
+        @property
+        def in_transaction(self):
+            return self._conn.in_transaction
+
+        def commit(self):
+            return self._conn.commit()
+
+    raw = sqlite3.connect(str(db))
+    raw.row_factory = sqlite3.Row
+    try:
+        result = loser._migrate_vent_dual_window(RacingConn(raw, win_race))
+    finally:
+        raw.close()
+
+    assert winner_state["migrated"] is True
+    # The loser must NOT have migrated again nor reseeded anything.
+    assert seed_calls == []
+    assert result["migrated"] is False
+    with sqlite3.connect(str(db)) as conn:
+        assert int(conn.execute("PRAGMA user_version").fetchone()[0]) == 2
+        ledger = {r[0] for r in conn.execute(
+            "SELECT operation_id FROM vent_legacy_reconciliation")}
+    # Only the genuine pre-migration blocked operation is in the ledger —
+    # neither reseeded duplicates nor the newly created operation.
+    assert ledger == {"vent-op-fy-c1"}
+    assert "op-created-after-migration" not in ledger
+
+
+def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_path):
+    """Real thread race: several stores open the same legacy database at
+    once; history, fingerprints and pump/irrigation records survive, the
+    ledger holds exactly the pre-migration blocked set, and later opens
+    never reseed newly created operations."""
+    db = tmp_path / "concurrent.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", db)
+
+    pristine = sqlite3.connect(str(FIXTURES / "vent_legacy_v1_moving.sqlite3"))
+    pristine_op = pristine.execute(
+        "SELECT payload FROM vent_simulation_operations WHERE operation_id='vent-op-fx-c1'"
+    ).fetchone()[0]
+    pristine_pump_tables = sorted(
+        r[0] for r in pristine.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'pump%'"))
+    pristine.close()
+
+    n = 4
+    barrier = threading.Barrier(n)
+    errors = []
+
+    def open_store():
+        try:
+            barrier.wait(timeout=10)
+            GreenhouseStore(str(db))
+        except Exception as exc:  # pragma: no cover - failure reporting
+            errors.append(exc)
+
+    threads = [threading.Thread(target=open_store) for _ in range(n)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join(timeout=30)
+    assert errors == []
+
+    with sqlite3.connect(str(db)) as conn:
+        assert int(conn.execute("PRAGMA user_version").fetchone()[0]) == 2
+        ledger = {r[0] for r in conn.execute(
+            "SELECT operation_id FROM vent_legacy_reconciliation")}
+        payload = conn.execute(
+            "SELECT payload FROM vent_simulation_operations WHERE operation_id='vent-op-fx-c1'"
+        ).fetchone()[0]
+        pump_tables = sorted(
+            r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'pump%'"))
+        # A NEW operation created after the settled migration...
+        conn.execute(
+            """INSERT INTO vent_simulation_operations
+               (operation_id, resource_key, farm, plot, status, version,
+                desired_state, previous_reported_state,
+                created_by_event_id, created_at, payload)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            ("op-late", vent_resource_key(FARM, PLOT, "b"), FARM, PLOT,
+             "awaiting_ack", 1, "closed", "open",
+             "evt-late", NOW.isoformat(), "{}"),
+        )
+        conn.commit()
+
+    # Exactly the fixture's pre-migration non-terminal operation — nothing
+    # reseeded, nothing duplicated, the late operation never added.
+    assert ledger == {"vent-op-fx-c3"}
+    # Historical payload byte-identical; pump tables untouched.
+    assert payload == pristine_op
+    assert pump_tables == pristine_pump_tables
+
+    # A further store open (restart) must not reseed the late operation.
+    GreenhouseStore(str(db))
+    with sqlite3.connect(str(db)) as conn:
+        ledger2 = {r[0] for r in conn.execute(
+            "SELECT operation_id FROM vent_legacy_reconciliation")}
+    assert ledger2 == {"vent-op-fx-c3"}
+
+
+def _copy_fixture(name, dest: Path):
+    import shutil
+    shutil.copy(FIXTURES / name, dest)
