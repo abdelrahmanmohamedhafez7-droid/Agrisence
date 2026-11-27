@@ -15,9 +15,11 @@ from pathlib import Path
 
 import hmac as _hmac
 from fastapi import FastAPI, HTTPException, Body, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator, ValidationInfo
 
 from config.settings import (
     SELECTED_FEATURES, REQUIRED_READINGS, BASE_DIR,
@@ -44,7 +46,6 @@ from services.vent_simulation import (
     _local_daypart_dt,
 )
 from services.vent_controller import evaluate_vent_decision
-from services.vent_contracts import vent_resource_key
 from services.persistence import GreenhouseStore as _VentGreenhouseStore
 import math
 
@@ -1014,6 +1015,89 @@ def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = N
 # is the single authority and the service itself enforces every rule.
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# CP03C-A raw HTTP validation helpers (checked BEFORE Pydantic coercion).
+#
+# Numeric evidence and scalar versions must arrive as actual finite JSON
+# numbers / JSON integers. Booleans, numeric strings, NaN and ±Infinity are
+# invalid at the boundary and are rejected with a controlled 422 — never
+# coerced into plausible-looking values and never allowed to crash response
+# serialization.
+# ---------------------------------------------------------------------------
+
+def _raw_json_number(value, field):
+    """Validate a raw JSON number before Pydantic coercion.
+
+    Rejects booleans (JSON true/false), strings (even numeric ones) and
+    non-finite values (NaN/±Infinity, including integers too large to
+    represent finitely). Returns the value as a finite float.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(
+            f"{field} must be a finite JSON number (not a string or boolean)"
+        )
+    try:
+        finite = math.isfinite(value)
+    except OverflowError:
+        finite = False
+    if not finite:
+        raise ValueError(
+            f"{field} must be a finite number (NaN and Infinity are not valid evidence)"
+        )
+    return float(value)
+
+
+def _reject_nonfinite_numbers(value, field):
+    """Recursively reject NaN/±Infinity anywhere inside an evidence object."""
+    if isinstance(value, float):
+        try:
+            finite = math.isfinite(value)
+        except OverflowError:
+            finite = False
+        if not finite:
+            raise ValueError(
+                f"{field} must not contain non-finite numbers (NaN/Infinity)"
+            )
+    elif isinstance(value, dict):
+        for item in value.values():
+            _reject_nonfinite_numbers(item, field)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_nonfinite_numbers(item, field)
+
+
+def _json_safe(value):
+    """Replace non-finite floats so validation-error payloads serialize under
+    Starlette's allow_nan=False JSONResponse (a bare NaN in `input` would
+    otherwise crash the 422 response into a 500)."""
+    if isinstance(value, float):
+        try:
+            if not math.isfinite(value):
+                return repr(value)
+        except OverflowError:
+            return repr(value)
+        return value
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    return value
+
+
+@app.exception_handler(RequestValidationError)
+async def _controlled_validation_error_handler(request, exc):
+    """Controlled 422 for every schema/validation failure on this app.
+
+    Same payload shape as the FastAPI default handler, with non-finite float
+    inputs rendered as literal strings so invalid numeric evidence (NaN,
+    Infinity) is rejected as a clean 422 instead of a serialization crash.
+    """
+    return JSONResponse(
+        status_code=422,
+        content=jsonable_encoder({"detail": _json_safe(exc.errors())}),
+    )
+
+
 class VentMeasurementIn(BaseModel):
     """One measurement in a vent-simulation request.
 
@@ -1028,12 +1112,12 @@ class VentMeasurementIn(BaseModel):
     quality: str
     source: str
 
-    @field_validator("value")
+    @field_validator("value", mode="before")
     @classmethod
     def _validate_value(cls, value):
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-            raise ValueError("value must be a finite number")
-        return float(value)
+        # Raw check BEFORE coercion: booleans, numeric strings and non-finite
+        # values are invalid numeric evidence (CP03C-A).
+        return _raw_json_number(value, "value")
 
     @field_validator("unit")
     @classmethod
@@ -1117,6 +1201,16 @@ class VentWeatherSafetyIn(BaseModel):
                 raise ValueError(f"scope must carry a non-empty {label}")
         return {"farm": value["farm"].strip(), "plot": value["plot"].strip()}
 
+    @field_validator("wind_speed_m_s", "rain_mm", mode="before")
+    @classmethod
+    def _validate_weather_numbers(cls, value, info: ValidationInfo):
+        # Raw check BEFORE coercion: absent/null stays allowed, but any
+        # provided value must be an actual finite JSON number — booleans,
+        # numeric strings, NaN and Infinity are rejected (CP03C-A).
+        if value is None:
+            return None
+        return _raw_json_number(value, info.field_name)
+
 
 def _scope_parts(farm, plot):
     if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
@@ -1162,6 +1256,9 @@ class InitializeVentIn(BaseModel):
     def _validate_evidence(cls, value):
         if not isinstance(value, dict) or not value:
             raise ValueError("explicit synthetic initial-state evidence is required (object)")
+        # Non-finite numbers inside evidence would later crash persisted
+        # reads/fingerprints — reject them at the boundary (CP03C-A).
+        _reject_nonfinite_numbers(value, "initialization_evidence")
         if not any(isinstance(v, bool) and v for v in value.values()) and not value.get("provenance"):
             pass
         return value
@@ -1305,10 +1402,18 @@ class TransitionVentIn(BaseModel):
             raise ValueError("event_type must be one of acknowledge|movement_start|result_pending|confirm|fail|cancel")
         return value
 
-    @field_validator("expected_version")
+    @field_validator("expected_version", mode="before")
     @classmethod
     def _validate_expected_version(cls, value):
-        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        # Raw check BEFORE coercion: the documented contract is a positive
+        # JSON integer — no booleans, no numeric strings, no floats
+        # (M3_E_VENT_SIMULATION_API.md §2.4; CP03C-A).
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(
+                "expected_version must be a positive JSON integer "
+                "(not a string, boolean or float)"
+            )
+        if value < 1:
             raise ValueError("expected_version must be a positive integer")
         return value
 
@@ -1346,6 +1451,17 @@ class TransitionVentIn(BaseModel):
         if value is not None and (not isinstance(value, str) or not value.strip()):
             raise ValueError("reason must be a non-empty string when provided")
         return value.strip() if isinstance(value, str) else value
+
+    @field_validator("evidence", mode="before")
+    @classmethod
+    def _validate_evidence(cls, value):
+        # Free-form evidence object: non-dict values are rejected by the field
+        # type; non-finite numbers inside would crash intent fingerprinting —
+        # reject them at the boundary (CP03C-A).
+        if value is None or not isinstance(value, dict):
+            return value
+        _reject_nonfinite_numbers(value, "evidence")
+        return value
 
     @field_validator("simulation", "simulation_confirmed", mode="before")
     @classmethod
@@ -1442,8 +1558,18 @@ def _vent_service_error(exc, *, operation_id=None):
     """Controlled client-error mapping; unexpected errors fail closed."""
     msg = str(exc)
     low = msg.lower()
-    if operation_id is not None and "unknown vent simulation operation" in low:
-        raise HTTPException(status_code=404, detail=msg) from exc
+    if operation_id is not None and (
+        "unknown vent simulation operation" in low
+        or "does not belong to this resource scope" in low
+    ):
+        # Unknown AND foreign-scope operation ids share ONE controlled 404
+        # detail (CP03C-A): the response is byte-identical for both, so a
+        # caller can never learn whether another resource's operation exists.
+        detail = (
+            msg if "unknown vent simulation operation" in low
+            else f"unknown vent simulation operation {operation_id!r}"
+        )
+        raise HTTPException(status_code=404, detail=detail) from exc
     if "already recorded" in low or "active simulated operation" in low or "already exists" in low \
        or "already used" in low or "terminal" in low or "other resource" in low \
        or "does not match the current operation version" in low:
@@ -1484,8 +1610,14 @@ def evaluate_vent_simulation(item: EvaluateVentIn):
     if (wscope["farm"] or "").lower() != farm.lower() or (wscope["plot"] or "").lower() != plot.lower():
         raise HTTPException(status_code=422, detail="weather_safety scope does not match the request scope")
     try:
-        projection = vent_sim.controller_input_projection(farm, plot, now=_now_utc())
-        local_dt = _local_daypart_dt(_now_utc(), farm)
+        # One authoritative server timestamp per evaluation (CP03C-A): the
+        # same instant drives the state projection, the trusted-timezone
+        # local daypart and the controller reference clock, so a tick of the
+        # server clock can never be observed inconsistently within one
+        # evaluation.
+        now = _now_utc()
+        projection = vent_sim.controller_input_projection(farm, plot, now=now)
+        local_dt = _local_daypart_dt(now, farm)
         decision = evaluate_vent_decision(
             crop=item.crop, stage=item.stage,
             local_dt=local_dt,
@@ -1497,7 +1629,7 @@ def evaluate_vent_simulation(item: EvaluateVentIn):
             reported_state=projection,
             weather_safety=weather,
             farm=farm, plot=plot,
-            reference_now=_now_utc(),
+            reference_now=now,
         )
         return _vent_world_out(
             {"decision": decision},
@@ -1609,13 +1741,13 @@ def get_vent_simulation_operation(operation_id: str, farm: str | None = None, pl
         raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
     farm, plot = farm.strip(), plot.strip()
     try:
-        # The operation is read through the same service that owns the state —
-        # a caller can never read another scope's operation (404, no leak).
-        with vent_sim.store._lock, vent_sim.store._connect() as conn:
-            op = vent_sim._row(conn, operation_id)
+        # Read-only projection through the same service that owns the state
+        # (CP03C-A): unknown and foreign-scope ids share one controlled 404
+        # detail (no existence leak); a due deadline is presented side by side
+        # with the persisted status (never silently rewritten); the read never
+        # mutates storage and never authorizes movement.
+        op = vent_sim.project_operation(operation_id, farm=farm, plot=plot, now=_now_utc())
         if op is None:
-            raise HTTPException(status_code=404, detail=f"unknown vent simulation operation {operation_id!r}")
-        if op.get("resource_key") != vent_resource_key(farm, plot):
             raise HTTPException(status_code=404, detail=f"unknown vent simulation operation {operation_id!r}")
         return _vent_world_out(
             {"operation": op},

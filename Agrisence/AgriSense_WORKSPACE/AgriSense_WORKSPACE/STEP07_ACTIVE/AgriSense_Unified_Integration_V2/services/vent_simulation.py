@@ -493,6 +493,25 @@ class VentSimulation:
             return False
         return False
 
+    def _require_owned_operation(self, operation_id, key):
+        """Read-only ownership gate run BEFORE any reconciliation (CP03C-A).
+
+        An unknown or foreign-scope operation id must not trigger the lazy
+        reconcile mutation: the caller's request is rejected first with the
+        same controlled error the in-transaction check raises, so a rejected
+        cross-scope/unknown transition leaves storage byte-identical and never
+        exposes whether another resource's operation exists.
+        """
+        with self.store._lock, self.store._connect() as conn:
+            op = self._row(conn, operation_id)
+        if op is None:
+            raise VentSimulationError(f"unknown vent simulation operation {operation_id!r}")
+        if op.get("resource_key") != key:
+            raise VentSimulationError(
+                f"operation {operation_id!r} does not belong to this resource scope"
+            )
+        return op
+
     def _reconcile_resource(self, conn, resource_key, now):
         for record in self._row_for_resource(conn, resource_key):
             if record["status"] in TERMINAL_STATES:
@@ -915,14 +934,31 @@ class VentSimulation:
                 })
             any_due = bool(computed_active and any(a["due_timeout"] for a in computed_active))
             # Position trust (computed, read-only): a persisted reported position
-            # must not be presented as currently trusted while any in-flight
-            # operation is past its computed deadline — the movement it was
-            # authorized to attempt has not completed and reconciliation is
-            # pending. Post-movement timeout additionally leaves the simulated
-            # position genuinely uncertain (never confirmed).
+            # may be presented as the trusted CURRENT position only when it is
+            # a known state with confirmed quality AND no movement is
+            # unresolved. Therefore:
+            #   - unknown/uncertain reported position or invalid quality is
+            #     never trusted (initialization, lost result, post-movement
+            #     failure),
+            #   - an in-flight movement (moving/result_pending) is an
+            #     unresolved movement and is never trusted until confirmed,
+            #   - any overdue operation (computed timeout) is never trusted —
+            #     reconciliation is pending.
+            # The historical confirmed evidence (last_confirmed_*) is carried
+            # separately and is never rewritten by this computation.
             overdue_ops = [a for a in computed_active if a["due_timeout"]]
             post_movement_overdue = [a for a in overdue_ops if a["persisted_status"] in ("moving", "result_pending")]
-            position_trusted = not overdue_ops
+            position_known = (
+                state["reported_state"] in ("open", "closed")
+                and state["reported_quality"] == "ok"
+            )
+            unresolved_movement = any(
+                a["persisted_status"] in ("moving", "result_pending")
+                for a in computed_active
+            )
+            position_trusted = (
+                position_known and not overdue_ops and not unresolved_movement
+            )
             position_unknown_pending_reconciliation = bool(post_movement_overdue)
             if active and not any_due:
                 op = active[-1]
@@ -1023,6 +1059,45 @@ class VentSimulation:
                 "version_valid": True,
             }
         return projection
+
+    def project_operation(self, operation_id, *, farm=None, plot=None, now=None):
+        """Read-only single-operation projection for the owning scope (CP03C-A).
+
+        Returns ``None`` when the operation is unknown or belongs to a
+        different resource scope — the HTTP boundary turns that into ONE
+        controlled 404 detail so a caller can never learn whether another
+        resource's operation exists.
+
+        Consistency with :meth:`project_state` without any mutation:
+          - the stored record is returned verbatim with ``persisted_status``
+            (the stored value) alongside a lazily-computed ``status`` (which
+            honestly shows ``expired`` once the evidenced deadline has passed)
+            and ``due_timeout`` — nothing is silently rewritten by a read,
+            no reconciliation event is fabricated,
+          - ``position_trusted`` / ``position_unknown_pending_reconciliation``
+            are the owning scope's computed state-projection values,
+          - reading never persists anything and never authorizes movement.
+        """
+        key, farm_n, plot_n = self._key(farm, plot)
+        now = self._now(now)
+        with self.store._lock, self.store._connect() as conn:
+            op = self._row(conn, operation_id)
+        if op is None or op.get("resource_key") != key:
+            return None
+        persisted_status = op["status"]
+        due = False
+        if persisted_status not in TERMINAL_STATES:
+            due = self._op_deadline_exceeded(op, now)
+        view = dict(op)
+        view["persisted_status"] = persisted_status
+        view["status"] = "expired" if due else persisted_status
+        view["due_timeout"] = due
+        state = self.project_state(farm_n, plot_n, now=now)
+        view["position_trusted"] = bool(state.get("position_trusted"))
+        view["position_unknown_pending_reconciliation"] = bool(
+            state.get("position_unknown_pending_reconciliation")
+        )
+        return view
 
     # ---- server-authoritative creation ---------------------------------
     def create_operation(
@@ -1569,6 +1644,8 @@ class VentSimulation:
         at = self._now(now)
         ts = _utc_iso(at)
 
+        self._require_owned_operation(operation_id, key)
+
         self._reconcile_persisted(key, at)
 
         self._reconcile_persisted(key, at)
@@ -1648,6 +1725,8 @@ class VentSimulation:
         key = vent_resource_key(farm_n, plot_n)
         at = self._now(now)
         ts = _utc_iso(at)
+
+        self._require_owned_operation(operation_id, key)
 
         self._reconcile_persisted(key, at)
 
@@ -1776,6 +1855,8 @@ class VentSimulation:
         at = self._now(now)
         ts = _utc_iso(at)
 
+        self._require_owned_operation(operation_id, key)
+
         self._reconcile_persisted(key, at)
 
         self._reconcile_persisted(key, at)
@@ -1879,6 +1960,8 @@ class VentSimulation:
             "evidence_timestamp": _utc_iso(evidence_ts),
             "provenance": provenance,
         }
+
+        self._require_owned_operation(operation_id, key)
 
         self._reconcile_persisted(key, at)
 
@@ -2015,6 +2098,8 @@ class VentSimulation:
         at = self._now(now)
         ts = _utc_iso(at)
 
+        self._require_owned_operation(operation_id, key)
+
         self._reconcile_persisted(key, at)
 
         self._reconcile_persisted(key, at)
@@ -2101,6 +2186,8 @@ class VentSimulation:
         key = vent_resource_key(farm_n, plot_n)
         at = self._now(now)
         ts = _utc_iso(at)
+
+        self._require_owned_operation(operation_id, key)
 
         self._reconcile_persisted(key, at)
 

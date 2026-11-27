@@ -152,7 +152,8 @@ the boundary (`422`).
 - Response: `{status, scope, operation, simulated, physical_vent_command, actuation_enabled}`.
 - Errors: `422` (bad event body, malformed evidence/state, unknown event
   type), `409` (stale version, terminal state, changed intent under event ID,
-  active/terminal conflict), `404` (unknown operation), `500` (storage failure).
+  active/terminal conflict), `404` (unknown **or foreign-scope** operation —
+  one identical controlled detail, CP03C-A), `500` (storage failure).
 
 ### 2.5 `GET /operations/{operation_id}`
 
@@ -237,3 +238,47 @@ route.
   routes + temporary SQLite databases + a deterministic injected test-boundary
   clock). No real-time sleeps, no fabricated timestamps, no physical
   actuator.
+
+## 9. CP03C-A amendments (boundary hardening)
+
+CP03C-A hardens the boundary without changing any success-path contract.
+All items below were reproduced against the CP03B baseline (`fb77eb6`) before
+fixing and are covered by
+`tests/test_m3_e_vent_boundary_hardening_cp03c_a.py`.
+
+- **Raw numeric validation before coercion (§2.3/§2.4).** Numeric evidence
+  (`value`, `wind_speed_m_s`, `rain_mm`) must be an actual finite JSON
+  number; booleans, numeric strings, `NaN` and `±Infinity` are rejected at
+  the boundary with a controlled `422` (previously a boolean measurement was
+  coerced to `1.0`, non-finite weather numbers passed through, and a `NaN`
+  measurement crashed the 422 response into a `500`). `expected_version`
+  must be a positive JSON integer — no booleans, no numeric strings, no
+  floats (§2.4 already specified this; the implementation now enforces it at
+  the raw layer). Optional `wind_speed_m_s`/`rain_mm` may still be absent or
+  `null` (legitimate contract preserved). Non-finite numbers anywhere inside
+  `initialization_evidence`/`evidence` objects are rejected the same way.
+- **`position_trusted` semantics (§4).** The current position is presented
+  as trusted only when the persisted position is a known state with
+  confirmed quality **and** no movement is unresolved: unknown/uncertain
+  reported position, invalid quality, in-flight (`moving`/`result_pending`)
+  movement, post-movement failure and any overdue operation are never
+  trusted. Historical confirmed evidence (`last_confirmed_*`) is carried
+  separately and is never rewritten.
+- **Foreign-scope error mapping (§2.4/§6).** A transition on another
+  resource's operation now returns the same controlled `404` detail as an
+  unknown id — the previous `422 "… does not belong to this resource scope"`
+  leaked operation existence. Unknown/foreign rejections happen BEFORE lazy
+  reconciliation, so a rejected request mutates no storage. Owned
+  operations keep CP-03A §12 behaviour: a due timeout is still persisted
+  even when the subsequent mutation is rejected.
+- **One server timestamp per evaluate (§5).** `POST /evaluate` captures one
+  authoritative server instant and uses it for the state projection, the
+  trusted-timezone local daypart and the controller reference clock (three
+  separate clock reads before).
+- **Read-only operation projection (§2.5/§4).** `GET /operations/{id}`
+  now returns the documented view: the stored record with
+  `persisted_status`, the lazily-computed `status` (honest `expired` when
+  due), `due_timeout`, and the scope's `position_trusted` /
+  `position_unknown_pending_reconciliation` — side by side, exactly like the
+  state projection. Reads and `evaluate` never persist reconciliation,
+  never fabricate state and never authorize movement.

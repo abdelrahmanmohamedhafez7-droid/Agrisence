@@ -40,7 +40,7 @@ Milestone history at base SHA: M3-B/C/D owner software acceptances recorded unde
 | A5 | Six canonical plans preserved | `config/workflow_graph.json` has exactly the six `open_field:*` / `greenhouse:*` plans | CONFIRMED |
 | A6 | `control_enabled` interlock intact | `rules/rule3_dynamic.py` gates on `control_enabled` default false; `services/vent_contracts.py` enforces literal `false` in the vent policy | CONFIRMED |
 | A7 | Trusted per-farm timezone in vent lane | `services/vent_simulation.py::_trusted_farm_timezone` + `AGRISENSE_FARM_LOCATIONS` override (Africa/Cairo) exercised by CP03B boundary tests | CONFIRMED |
-| A8 | CP03B evidence claims are qualified, not "green suite" | PR #6: 226 focused; full suite 1518/1/1 **with trusted-timezone test file excluded**; pre-existing failure `test_rule3_cucumber_end_to_end_strict` (also fails at CP-01 baseline `b290adc`) | CONFIRMED — plan §1 repeats this honestly |
+| A8 | CP03B evidence claims are qualified, not "green suite" | PR #6: 226 focused; full suite 1518/1/1 **with trusted-timezone test file excluded**; pre-existing failure `test_rule3_cucumber_end_to_end_strict` (also fails at CP-01 baseline `46bf82ed22aaeb9875c3ad792747f8be30b913b4` — corrected per E-PLAN reviewer; the earlier `b290adc` reference was wrong) | CONFIRMED — plan §1 repeats this honestly |
 | A9 | M3-F components not yet present (F01–F05 future) | `iot/` = contracts+adapters only; no `services/embedded_comm.py`, `command_ledger.py`, `device_identity.py` | CONFIRMED (expected gap) |
 | A10 | No manual override API yet | `services/vent_controller.py` docstring: "Manual override and hazard-dependent fault policy are CP-04"; no override routes in `api/app.py` | CONFIRMED (expected gap) |
 
@@ -59,7 +59,7 @@ Milestone history at base SHA: M3-B/C/D owner software acceptances recorded unde
 | F-09 | BOM delta V1→V2 | V2 adds quantities (2 floats, 2 servos, 2 buck converters, camera node, indicators, buzzer, passives, enclosure/mount, wiring) and engineering additions not confirmed purchased. V1 implied no quantities and lacked camera/indicator parts. | Not a conflict: V1 preserved byte-for-byte as M3-B record; V2 is additive and explicitly "not commissioned". Reviewer should confirm V2 quantity/role table matches the owner BOM screenshots (plan §11 source). |
 | F-10 | Status-flag accuracy (known debt) | `models_loaded` is a single global flag in `api/app.py` (plus `system_orchestrator._models_loaded`) used in health payloads — not model-specific. | Plan §6 already tracks this; fix only as a targeted later checkpoint with tests. E-PLAN changes nothing. |
 | F-11 | Assumption checked — no conflict | Plan §2 journey matrix (J1–J6), R1–R5 semantics, six canonical plans, "no Swagger needed for ordinary operation" goal (G02) vs. current state where routes exist but no scheduler/automation workers yet. | Consistent: G02 is correctly future work; nothing in plan assumes it exists today. |
-| F-12 | Assumption checked — no conflict | Plan's "existing provisional timing values are not hardware limits" matches vent contract (ack 30 s / movement 30 s / result 120 s / expiry 300 s provisional). | Consistent; CP04B/firmware A03 will define real bounds — provisional values must not be quoted as hardware limits. |
+| F-12 | Assumption checked — no conflict | Plan's "existing provisional timing values are not hardware limits" matches the actual provisional simulation deadlines: **acknowledgment 30 s, movement-start 30 s, movement 120 s, result 300 s** (corrected per E-PLAN reviewer; the earlier mislabelled wording in this row was wrong). | Consistent; CP04B/firmware A03 will define real bounds — provisional values must not be quoted as hardware limits. |
 
 No architectural conflict was found that blocks E-PLAN publication. No missing dependency prevents starting E-PLAN itself. Implementation checkpoints must not begin until the reviewer ratifies this plan (plan §5, §10).
 
@@ -158,3 +158,37 @@ All paths are relative to the active backend root. No application source, migrat
 ## 7. Stop criteria
 
 Stop after this publication. Do **not** begin CP03C-A, CP03C-B, CP04A or any implementation until (1) independent review confirms this plan, and (2) the owner accepts. Subsequent prompts address exactly one checkpoint ID each, with branch/base SHA, allowlist, prohibited changes, tests and stop criteria (plan §7). No merge, retarget, force-push, physical actuation or branch creation beyond the assigned session branch.
+
+---
+
+## 8. E-PLAN reviewer dispositions (append-only, recorded at CP03C-A)
+
+The independent reviewer verified E-PLAN commit `1d9a7cf3558b02adb9163d0d525c699ccf871bc1`
+(direct ancestry from CP03B `fb77eb64`, the three documentation-only additions,
+hardware inventory quantities and the master-plan Git blob identity) and the
+owner accepted Master Engineering Plan V3 as the engineering roadmap. The
+dispositions below close items R-1…R-5 of §5.3 and correct two register facts.
+This section is append-only: earlier rows stay as written.
+
+| ID | Reviewer disposition (verbatim intent) | Effect on register |
+|---|---|---|
+| R-1 | Manual override (CP04A) and hazard policy (CP04B) are **mandatory before CP06** software acceptance. Embedded transport propagation remains an explicit **pending F03 obligation**, not an already satisfied original DoD item. | Closes §5.3 R-1: CP06 exit criteria require CP04A + CP04B; F-03's re-sequencing of propagation to F03 is ratified as pending, never "done". §4.1/§4.2 rows marked "reviewer ratification R-1" are now ratified on these terms. |
+| R-2 | Create and test the **nonempty legacy database migration fixture during CP03C-B**, not now. | Closes §5.3 R-2: fixture work stays out of CP03C-A scope and belongs to CP03C-B's allowlist (F-07 unchanged). |
+| R-3 | **Continue on the assigned session branch** `arena/39adb68d-agrisence`. Final canonical-branch integration requires separate owner authorization. | Closes §5.3 R-3: push target for every checkpoint is the session branch; `arena/m3-e-ventilation-simulation` and PR #6 stay untouched at `fb77eb64` until the owner authorizes integration. |
+| R-4 | **V2 inventory quantities and intended roles are accepted.** Proposed engineering additions remain unconfirmed and no hardware is commissioned. | Closes §5.3 R-4: `OWNER_HARDWARE_INVENTORY_V2.json` quantities/roles ratified; `engineering_additions_not_confirmed_purchased` stays unconfirmed; V1 stays byte-for-byte. |
+| R-5 | **Strict serial execution: CP04A before CP04B.** | Closes §5.3 R-5: the §5 CP04B ambiguity resolves to strict serial CP04A → CP04B (no pairing under one prompt). |
+
+Corrections applied to earlier rows of this register (authorized by the
+reviewer with these dispositions):
+
+- **A8 / CP-01 baseline reference**: corrected to
+  `46bf82ed22aaeb9875c3ad792747f8be30b913b4` (replacing the erroneous
+  `b290adc`).
+- **F-12 provisional deadlines**: corrected to the actual provisional
+  simulation deadlines — acknowledgment **30 s**, movement-start **30 s**,
+  movement **120 s**, result **300 s**.
+
+Open items that remain open after these dispositions: D1–D10 (§5.1),
+DEBT-1…DEBT-6 (§5.2), F-01…F-12 findings not otherwise closed here, and the
+known cucumber regression, trusted-timezone exclusion and
+`M3-B-RUNTIME-EXCEPTION-001` closure obligations (plan §6).
