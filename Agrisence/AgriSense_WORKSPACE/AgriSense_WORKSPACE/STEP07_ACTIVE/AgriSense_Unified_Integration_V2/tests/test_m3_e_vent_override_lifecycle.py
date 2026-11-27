@@ -182,7 +182,7 @@ def test_idempotent_replay_and_changed_intent_conflicts():
     # failed attempt leaves no partial rows behind).
     with pytest.raises(VentSimulationError) as exc:
         _activate(sim, event_id="conflict-1", window="a")
-    assert "already exists for scope" in str(exc.value)
+    assert "overlapping manual override" in str(exc.value)
     assert _counts(store, "vent_overrides") == 1
     assert _counts(store, "vent_override_events") == 1
 

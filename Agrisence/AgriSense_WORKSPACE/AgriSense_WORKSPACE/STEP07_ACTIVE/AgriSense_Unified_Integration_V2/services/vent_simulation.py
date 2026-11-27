@@ -1147,6 +1147,10 @@ class VentSimulation:
         windows_out = {"a": proj_a, "b": proj_b}
         legacy_pending, legacy_ids = self._legacy_reconciliation_state(
             conn, farm_n, plot_n)
+        ovr_a = self._active_override_conn(conn, farm_n, plot_n,
+                                           window_n="a", at=now)
+        ovr_b = self._active_override_conn(conn, farm_n, plot_n,
+                                           window_n="b", at=now)
         return {
             "resource_key": vent_resource_key(farm_n, plot_n),
             "farm": farm_n,
@@ -1189,6 +1193,12 @@ class VentSimulation:
             # while a pre-migration operation still awaits reconciliation.
             "legacy_reconciliation_pending": legacy_pending,
             "legacy_blocked_operations": legacy_ids,
+            # CP04A additive: effective manual override per window (None
+            # when that window has no covering active override).
+            "manual_override": {
+                "a": (self._override_view(ovr_a, now) if ovr_a else None),
+                "b": (self._override_view(ovr_b, now) if ovr_b else None),
+            },
         }
 
     def _project_state_conn(self, conn, key, farm_n, plot_n, *, now,
@@ -1203,6 +1213,8 @@ class VentSimulation:
         state = self._state_row(conn, key)
         legacy_pending, legacy_ids = self._legacy_reconciliation_state(
             conn, farm_n, plot_n)
+        ovr_row = self._active_override_conn(conn, farm_n, plot_n,
+                                             window_n=window, at=now)
         if state is None:
             return {
                 "resource_key": key,
@@ -1231,6 +1243,10 @@ class VentSimulation:
                 "initialization_evidence": None,
                 "legacy_reconciliation_pending": legacy_pending,
                 "legacy_blocked_operations": legacy_ids,
+                # CP04A additive: effective covering manual override for
+                # this lane (legacy lane: always None — outside coverage).
+                "manual_override": (
+                    self._override_view(ovr_row, now) if ovr_row else None),
             }
         ops = self._row_for_resource(conn, key)
         active = [r for r in ops if r["status"] in NON_TERMINAL_STATES]
@@ -1340,6 +1356,10 @@ class VentSimulation:
             "initialization_evidence": state.get("initialization_evidence"),
             "legacy_reconciliation_pending": legacy_pending,
             "legacy_blocked_operations": legacy_ids,
+            # CP04A additive: effective covering manual override for this
+            # lane (legacy lane: always None — outside coverage).
+            "manual_override": (
+                self._override_view(ovr_row, now) if ovr_row else None),
         }
 
     def controller_input_projection(self, farm=None, plot=None, *, window=None,
@@ -1566,6 +1586,76 @@ class VentSimulation:
             raise VentSimulationError("event_id must be a non-empty string")
         return event_id.strip()
 
+    @staticmethod
+    def _override_covers_window(scope, window_n):
+        """Does an override scope cover a windowed target lane?
+
+        'group' covers both A and B; a window override covers exactly its
+        window. The legacy lane is deliberately outside override coverage
+        (documented CP04A scope rule).
+        """
+        if window_n not in ("a", "b"):
+            return False
+        return scope == "group" or scope == window_n
+
+    def _active_override_conn(self, conn, farm_n, plot_n, *, window_n, at):
+        """Effective (stored-active AND not expired) override covering the
+        window target, or None. Overlapping activations are rejected, so
+        any covering row is authoritative."""
+        ts = _utc_iso(at)
+        rows = conn.execute(
+            """SELECT * FROM vent_overrides
+               WHERE farm=? AND plot=? AND status='active' AND expires_at > ?""",
+            (farm_n, plot_n, ts)).fetchall()
+        for row in rows:
+            if self._override_covers_window(row["scope"], window_n):
+                return row
+        return None
+
+    def _require_authorizing_override(self, conn, *, override_id, farm_n,
+                                      plot_n, window_n, at):
+        """Resolve and validate the override binding for a manual movement."""
+        if not isinstance(override_id, str) or not override_id.strip():
+            raise VentSimulationError(
+                "manual_override_id must be a non-empty string")
+        row = conn.execute(
+            "SELECT * FROM vent_overrides WHERE override_id=?",
+            (override_id.strip(),)).fetchone()
+        if row is None:
+            raise VentSimulationError(
+                f"unknown override {override_id.strip()!r}")
+        if row["farm"] != farm_n or row["plot"] != plot_n:
+            raise VentSimulationError(
+                f"override {row['override_id']!r} belongs to a different "
+                f"scope (farm={row['farm']!r}, plot={row['plot']!r})")
+        if not self._override_covers_window(row["scope"], window_n):
+            raise VentSimulationError(
+                f"override scope {row['scope']!r} does not cover target "
+                f"window {window_n!r}")
+        if (row["status"] != "active"
+                or at >= _parse_time(row["expires_at"], "expires_at")):
+            effective = self._override_view(row, at)["status"]
+            raise VentSimulationError(
+                f"override {row['override_id']!r} is {effective} — expired or "
+                "released authority permits no new movement")
+        return row
+
+    def _override_scope_state_keys(self, farm_n, plot_n, covered):
+        """State keys of the overlapped windowed lanes (scope-exact)."""
+        keys = []
+        with self.store._connect() as conn:
+            rows = conn.execute(
+                "SELECT resource_key FROM vent_simulation_states").fetchall()
+        for row in rows:
+            try:
+                sc = scope_of(row["resource_key"])
+            except VentContractError:
+                continue
+            if (sc.get("farm") == farm_n and sc.get("plot") == plot_n
+                    and sc.get("window") in covered):
+                keys.append(row["resource_key"])
+        return keys
+
     def activate_override(self, *, farm, plot, window, requested_position,
                           operator, reason, duration_s, event_id,
                           now=None, simulation=False,
@@ -1614,6 +1704,13 @@ class VentSimulation:
             "simulation_confirmed": True,
         }
         fingerprint = _fingerprint(request)
+        # Reconcile deadlines in the overlapped lanes first (cancel's
+        # pattern): overdue pre-movement operations terminalize honestly
+        # BEFORE the activation transaction classifies them.
+        covered = ("a", "b") if scope_n == "group" else (scope_n,)
+        for state_key in self._override_scope_state_keys(farm_n, plot_n,
+                                                         covered):
+            self._reconcile_persisted(state_key, at)
         with self.store._lock, self.store._connect() as conn:
             if conn.in_transaction:
                 conn.commit()
@@ -1644,17 +1741,89 @@ class VentSimulation:
                         f"event_id {event_id!r} is already recorded with a "
                         "different override activation payload; refusing to "
                         "overwrite inconsistent activation data")
-                active = conn.execute(
-                    """SELECT override_id FROM vent_overrides
-                       WHERE farm=? AND plot=? AND scope=?
-                         AND status='active' AND expires_at > ?""",
-                    (farm_n, plot_n, scope_n, ts)).fetchall()
-                if active:
+                # Deterministic overlap rule (CP04A): 'group' overlaps
+                # everything on the plot; 'a' and 'b' are disjoint windows.
+                overlapping = conn.execute(
+                    """SELECT override_id, scope FROM vent_overrides
+                       WHERE farm=? AND plot=? AND status='active'
+                         AND expires_at > ?
+                         AND (scope=? OR scope='group' OR ?='group')""",
+                    (farm_n, plot_n, ts, scope_n, scope_n)).fetchall()
+                if overlapping:
+                    other = overlapping[0]
                     raise VentSimulationError(
-                        f"an active manual override {active[0]['override_id']!r} "
-                        f"already exists for scope (farm={farm_n!r}, "
-                        f"plot={plot_n!r}, scope={scope_n!r}); release it or "
-                        "wait for expiry first")
+                        f"overlapping manual override {other['override_id']!r} "
+                        f"(scope={other['scope']!r}) is active for "
+                        f"(farm={farm_n!r}, plot={plot_n!r}); incompatible "
+                        "scopes cannot coexist (group overlaps every window; "
+                        "windows a and b are disjoint)")
+
+                # Classify pre-existing operations in the overlapped lanes.
+                covered = ("a", "b") if scope_n == "group" else (scope_n,)
+                candidates = conn.execute(
+                    """SELECT operation_id, resource_key, status
+                       FROM vent_simulation_operations
+                       WHERE status IN (?,?,?,?)""",
+                    NON_TERMINAL_STATES).fetchall()
+                in_flight, pre_movement = [], []
+                for row in candidates:
+                    try:
+                        op_scope = scope_of(row["resource_key"])
+                    except VentContractError:
+                        continue
+                    if (op_scope.get("farm") != farm_n
+                            or op_scope.get("plot") != plot_n
+                            or op_scope.get("window") not in covered):
+                        continue
+                    if row["status"] in ("moving", "result_pending"):
+                        in_flight.append(row["operation_id"])
+                    else:
+                        pre_movement.append(row["operation_id"])
+                if in_flight:
+                    # Never pretend to stop a moving operation: activation
+                    # is honestly DEFERRED until it terminalizes.
+                    raise VentSimulationError(
+                        "override activation deferred: operation(s) "
+                        + ", ".join(repr(op_id)
+                                    for op_id in sorted(in_flight))
+                        + " are in-flight (moving/result_pending) in the "
+                        "overlapped scope; their movement must terminalize "
+                        "honestly first — no movement is ever pretended "
+                        "stopped")
+                # Atomically invalidate conflicting PRE-movement automatic
+                # ops (awaiting_ack/acknowledged) inside this transaction.
+                for op_id in sorted(pre_movement):
+                    op_rec = self._row(conn, op_id)
+                    op_key = op_rec["resource_key"]
+                    op_sc = scope_of(op_key)
+                    op_version = int(op_rec["version"])
+                    sup_event = f"{event_id}:supersede:{op_id}"
+                    intent_payload = {
+                        "reason": "superseded by manual override activation",
+                        "override_id": override_id,
+                    }
+                    op_rec, sup_dup = self._transition_common(
+                        conn, farm_n=op_sc["farm"], plot_n=op_sc["plot"],
+                        key=op_key, at=at, event_id=sup_event,
+                        operation_id=op_id, event_type="cancel",
+                        intent_payload=intent_payload,
+                        expected_version_int=op_version)
+                    if sup_dup:
+                        raise VentSimulationError(
+                            f"supersede event for {op_id!r} already recorded "
+                            "with different semantics")
+                    self._commit_transition(
+                        conn, op=op_rec, status_before=op_rec["status"],
+                        to_status="cancelled", expected_version=op_version,
+                        event_id=sup_event, event_type="cancel", at=at,
+                        updates={"cancelled_at": ts,
+                                 "cancellation_reason": intent_payload["reason"]},
+                        state_updates={
+                            "active_command_identity": None,
+                            "desired_state": None,
+                            "state_version": state_version_for(conn, op_key) + 1,
+                        },
+                        intent_payload=intent_payload, outcome="cancelled")
                 payload = {"fingerprint": fingerprint, "request": request}
                 payload_json = json.dumps(payload, sort_keys=True,
                                           ensure_ascii=False, allow_nan=False)
@@ -1848,6 +2017,7 @@ class VentSimulation:
         weather_safety,
         desired_state=None,
         window=None,
+        manual_override_id=None,
         now=None,
         simulation=None,
         simulation_confirmed=None,
@@ -1906,6 +2076,7 @@ class VentSimulation:
                 "farm": farm_n, "plot": plot_n,
                 "crop": crop.lower(), "stage": stage.lower(), "environment": environment,
                 "desired_state": desired_state,
+                "manual_override_id": manual_override_id,
                 "simulation": True, "simulation_confirmed": True,
                 "evidence": {
                     "air_t": _canonical_evidence(_reading_to_dict(air_t)),
@@ -1932,6 +2103,7 @@ class VentSimulation:
                     "crop": stored.get("crop"), "stage": stored.get("stage"),
                     "environment": stored.get("environment"),
                     "desired_state": stored.get("requested_desired_state"),
+                    "manual_override_id": stored.get("manual_override_id"),
                     "simulation": True, "simulation_confirmed": True,
                     "evidence": stored.get("evidence"),
                     "weather_safety": stored.get("weather_safety"),
@@ -1983,6 +2155,27 @@ class VentSimulation:
                     "terminalized (fail or cancel)"
                 )
 
+            # CP04A authority: automatic movement is refused while an
+            # effective manual override covers this target lane; a manual
+            # operation instead REQUIRES its binding override (id + version,
+            # effective status, exact scope coverage).
+            override_row = None
+            if manual_override_id is None:
+                covering = self._active_override_conn(
+                    conn, farm_n, plot_n, window_n=window_n, at=at)
+                if covering is not None:
+                    raise VentSimulationError(
+                        f"scope (farm={farm_n!r}, plot={plot_n!r}, "
+                        f"window={window_n!r}) is under manual override "
+                        f"{covering['override_id']!r} until "
+                        f"{covering['expires_at']}; automatic movement is not "
+                        "authorized in this scope (the automatic advisory "
+                        "remains available)")
+            else:
+                override_row = self._require_authorizing_override(
+                    conn, override_id=manual_override_id, farm_n=farm_n,
+                    plot_n=plot_n, window_n=window_n, at=at)
+
             # Server-authoritative recomputation — no caller claims.
             # Rule 3 day/night targets use the trusted farm timezone (UTC as
             # documented fallback), derived from the same server time as the
@@ -2013,25 +2206,45 @@ class VentSimulation:
                 raise VentSimulationError(f"vent decision evaluation failed: {exc}") from exc
 
             status = decision.get("status")
-            if status not in ("recommend_open", "recommend_close"):
-                raise VentSimulationError(
-                    f"vent decision is not an eligible movement recommendation "
-                    f"(status={status!r}); cannot authorize a lifecycle operation"
-                )
-            proposed = decision.get("proposed_movement") or {}
-            server_desired = proposed.get("to")
-            if server_desired not in ("open", "closed"):
-                raise VentSimulationError("vent decision has no valid movement recommendation")
-            if desired_state is not None and desired_state != server_desired:
-                raise VentSimulationError(
-                    f"requested desired_state {desired_state!r} does not match the server-derived "
-                    f"recommendation {server_desired!r}"
-                )
-            if server_desired == reported_state:
-                raise VentSimulationError(
-                    f"server-derived recommendation {server_desired!r} is already the confirmed reported "
-                    "position; no movement is authorized"
-                )
+            if override_row is None:
+                if status not in ("recommend_open", "recommend_close"):
+                    raise VentSimulationError(
+                        f"vent decision is not an eligible movement recommendation "
+                        f"(status={status!r}); cannot authorize a lifecycle operation"
+                    )
+                proposed = decision.get("proposed_movement") or {}
+                server_desired = proposed.get("to")
+                if server_desired not in ("open", "closed"):
+                    raise VentSimulationError("vent decision has no valid movement recommendation")
+                if desired_state is not None and desired_state != server_desired:
+                    raise VentSimulationError(
+                        f"requested desired_state {desired_state!r} does not match the server-derived "
+                        f"recommendation {server_desired!r}"
+                    )
+                if server_desired == reported_state:
+                    raise VentSimulationError(
+                        f"server-derived recommendation {server_desired!r} is already the confirmed reported "
+                        "position; no movement is authorized"
+                    )
+            else:
+                # Manual (CP04A): the override supersedes the automatic
+                # recommendation/demand, but NEVER hard safety.
+                if decision.get("safety_blocked") is not False:
+                    raise VentSimulationError(
+                        "manual movement refused — hard safety not satisfied: "
+                        + ("; ".join(decision.get("safety_reasons") or [])
+                           or "safety verdict unavailable"))
+                server_desired = override_row["requested_position"]
+                if desired_state is not None and desired_state != server_desired:
+                    raise VentSimulationError(
+                        f"requested desired_state {desired_state!r} does not match the "
+                        f"override's requested position {server_desired!r}"
+                    )
+                if server_desired == reported_state:
+                    raise VentSimulationError(
+                        f"override's requested position {server_desired!r} is already "
+                        "the confirmed reported position; no movement is authorized"
+                    )
 
             effective_policy = decision.get("policy") or {}
             timing = effective_policy.get("timing") if isinstance(effective_policy, dict) else None
@@ -2092,6 +2305,13 @@ class VentSimulation:
                 "simulation": True,
                 "simulation_confirmed": True,
             }
+            if override_row is not None:
+                snapshot["manual_override"] = {
+                    "override_id": override_row["override_id"],
+                    "override_version": int(override_row["version"]),
+                    "scope": override_row["scope"],
+                    "requested_position": override_row["requested_position"],
+                }
 
             op = {
                 "operation_id": f"vent-op-{event_id}",
@@ -2118,6 +2338,10 @@ class VentSimulation:
                 "evidence": intent.get("evidence"),
                 "events": [],
             }
+            if override_row is not None:
+                op["manual"] = True
+                op["override_id"] = override_row["override_id"]
+                op["override_version"] = int(override_row["version"])
             create_event = {
                 "event_id": event_id,
                 "event_type": "create",
@@ -2129,6 +2353,9 @@ class VentSimulation:
                 "payload": {
                     "operation_id": op["operation_id"],
                     "resource_key": key,
+                    "manual_override_id": (
+                        override_row["override_id"]
+                        if override_row is not None else None),
                     "farm": farm_n, "plot": plot_n,
                     "crop": op["crop"], "stage": op["stage"],
                     "environment": environment,
@@ -2583,6 +2810,21 @@ class VentSimulation:
                     "they are terminalized (fail or cancel)"
                 )
 
+            # CP04A binding (manual ops): revalidate the authorizing
+            # override AT MOVEMENT START — expired/released authority or a
+            # changed override version permits no new movement.
+            manual_op = bool(op.get("manual"))
+            if manual_op:
+                bound_row = self._require_authorizing_override(
+                    conn, override_id=op.get("override_id"), farm_n=farm_n,
+                    plot_n=plot_n, window_n=window_n, at=at)
+                if int(bound_row["version"]) != int(op.get("override_version") or -1):
+                    raise VentSimulationError(
+                        f"override {bound_row['override_id']!r} version changed "
+                        f"(bound {op.get('override_version')}, current "
+                        f"{bound_row['version']}); the binding no longer "
+                        "authorizes this operation")
+
             revalidation_ok = False
             # Farm-timezone-aware Rule 3 day/night targeting (UTC fallback) —
             # the same consistent server time and farm scope as creation.
@@ -2598,7 +2840,11 @@ class VentSimulation:
                     farm=farm_n, plot=plot_n, window=window_n,
                     reference_now=at,
                 )
-                if revalidation.get("status") in ("recommend_open", "recommend_close"):
+                if manual_op:
+                    # Manual: hard safety only — the automatic
+                    # recommendation/demand is superseded by the override.
+                    revalidation_ok = revalidation.get("safety_blocked") is False
+                elif revalidation.get("status") in ("recommend_open", "recommend_close"):
                     revalidation_ok = (revalidation.get("proposed_movement") or {}).get("to") == op["desired_state"]
             except VentContractError:
                 revalidation_ok = False

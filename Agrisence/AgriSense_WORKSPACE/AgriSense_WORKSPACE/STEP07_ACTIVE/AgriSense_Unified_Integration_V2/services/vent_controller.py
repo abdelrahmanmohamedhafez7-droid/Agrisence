@@ -850,6 +850,11 @@ def _base_decision(*, resource_key, scope, crop, stage, environment, reference_n
         "status": "blocked",
         "proposed_movement": None,
         "reasons": [],
+        # CP04A hard-safety verdict: None/[] until the full path evaluates
+        # it (early returns never claim a safety verdict); manual override
+        # authorization requires an explicit False.
+        "safety_blocked": None,
+        "safety_reasons": [],
     }
 
 
@@ -1667,7 +1672,35 @@ def evaluate_vent_decision(
         "min_delta_gkg": effective_settings["min_humidity_ratio_delta_gkg"],
         "approximation": "buck-like saturation estimate (Rule 3-consistent); not calibrated",
     }
+    # --- Hard-safety verdict (CP04A) -----------------------------------------
+    # Facts that gate ANY movement — automatic or manual — computed for
+    # every full evaluation regardless of climate demand, so a manual
+    # override can supersede the recommendation but never hard safety
+    # (trust, weather eligibility, dwell/anti-chatter, same-scope legacy
+    # reconciliation). Demand/hold/block status is intentionally NOT part
+    # of this verdict. Outer scope: reached by every full-path execution.
+    safety_reasons = []
+    if (isinstance(reported_state, dict)
+            and reported_state.get("legacy_reconciliation_pending")):
+        safety_reasons.append(
+            "same-scope legacy reconciliation pending explicit resolution")
+    raw_trusted_for_safety = (
+        reported_state.get("position_trusted")
+        if isinstance(reported_state, dict) else None
+    )
+    if raw_trusted_for_safety is False:
+        safety_reasons.append("current position is not trusted")
+    if not weather["eligible_for_movement"]:
+        safety_reasons.append(
+            f"weather safety is not eligible: {weather['reason']}")
+    if dwell_reasons:
+        safety_reasons.append(dwell_details["blocked_reason"])
+    safety_blocked = bool(safety_reasons)
+
     decision["unsafe"] = status == "blocked"
     decision["safe_to_move"] = status in ("recommend_open", "recommend_close")
+    # CP04A hard-safety verdict (additive): independent of demand status.
+    decision["safety_blocked"] = safety_blocked
+    decision["safety_reasons"] = list(safety_reasons)
     decision["assessment_status"] = "insufficient_data" if (not indoor_temp_ok or not indoor_rh_ok or status == "blocked") else "ok"
     return decision

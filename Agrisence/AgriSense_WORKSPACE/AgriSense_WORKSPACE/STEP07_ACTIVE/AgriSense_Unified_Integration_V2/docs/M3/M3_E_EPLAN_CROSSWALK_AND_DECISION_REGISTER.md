@@ -262,3 +262,17 @@ future-schema rejection, so `VENT_SCHEMA_VERSION` stays 2 and the accepted
 CP03C-B migration tests remain untouched and green). Verification: override
 module 9/9; M3-E suite 344 passed exit 0; M3-D 76 passed; plan V3
 `46d4a1d4…` and frozen fixtures byte-identical.
+
+## 12. CP04A increment 3 — authority and interlocks (append-only)
+
+| # | Check | Evidence |
+| --- | --- | --- |
+| A-1 | Manual supersedes automatic recommendations but NEVER hard safety: `evaluate_vent_decision` now emits an additive `safety_blocked`/`safety_reasons` verdict (position trust, weather eligibility, dwell/anti-chatter, same-scope legacy reconciliation) computed on every full path independent of demand; manual create/start require an explicit `safety_blocked is False`, while automatic demand gating is untouched | `test_manual_supersedes_recommendation_but_never_hard_safety` (cool-evidence supersession + dwell/trust/weather refusals), controller suite unchanged |
+| A-2 | Covered scopes refuse new automatic movement (create raises with the advisory-availability note) while the advisory evaluation itself stays fully visible; after release the same automatic create succeeds under fresh evidence (no stale replay) | `test_automatic_create_blocked_under_override_advisory_stays_visible`, `test_fresh_automatic_evaluation_after_release_no_stale_replay` |
+| A-3 | Deterministic scope coverage and overlap: `group` covers windows A+B (legacy lane documented outside coverage), windows a/b are disjoint; overlapping activations (group↔window, same scope) are rejected with the precedence rule stated in the error, a∥b coexist | `test_override_scope_coverage_matrix`, `test_overlapping_scopes_rejected_windows_disjoint` |
+| A-4 | Activation interlocks: pre-movement automatic ops (awaiting_ack/acknowledged) in the overlapped scope are invalidated atomically inside the activation transaction (cancel + reason + version + event); in-flight (moving/result_pending) operations DEFER activation with an honest "never pretended stopped" error and no override row is written | `test_activation_atomically_invalidates_pending_automatic_ops`, `test_activation_defers_in_flight_movement_honestly` |
+| A-5 | Manual operations bind override id+version in the authorization snapshot and operation record; movement start revalidates effective authority (released/expired/version-changed → refused); started operations complete honestly after release; expired/released authority permits no new movement; window feedback independent with per-window `manual_override` group/lane views | `test_manual_binding_revalidated_at_movement_start`, `test_started_manual_op_completes_honestly_after_release`, `test_window_independence_and_group_override_views` |
+| A-6 | No physical command on any manual-authority path (`control_enabled`/`hardware_actuated` false through activation, lifecycle, reads and release) | `test_no_physical_actuation_on_manual_authority_paths` |
+
+Verification: authority module 11/11; full M3-E suite 355 passed exit 0
+(16 files); M3-D 76 passed; plan V3 and frozen fixtures byte-identical.
