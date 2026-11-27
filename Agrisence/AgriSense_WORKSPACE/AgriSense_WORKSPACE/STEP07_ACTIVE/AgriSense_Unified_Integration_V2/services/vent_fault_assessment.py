@@ -65,10 +65,14 @@ def _confirmed_mismatch(conn, op, event, now):
         return False
 
 
-def _assess_lane(sim, conn, projection, now):
-    active = projection.get("active_operations") or []
+def _assess_lane(sim, conn, projection, now, *, exclude_operation_id=None):
+    # Keep the excluded operation in timestamp validation; it is omitted only
+    # from interlocks when revalidating its own pre-movement start.
+    all_active = projection.get("active_operations") or []
+    active = [entry for entry in all_active
+              if entry.get("operation_id") != exclude_operation_id]
     terminal = projection.get("last_terminal_operation")
-    ids = [op["operation_id"] for op in active]
+    ids = [op["operation_id"] for op in all_active]
     if isinstance(terminal, dict) and terminal.get("operation_id") not in ids:
         ids.append(terminal["operation_id"])
     records = [sim._row(conn, op_id) for op_id in ids]

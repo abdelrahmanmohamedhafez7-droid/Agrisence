@@ -5,7 +5,7 @@ import pytest
 
 from services.vent_fault_assessment import assess_vent_faults
 from services.vent_simulation import (ACK_DEADLINE_S, MOVEMENT_START_DEADLINE_S,
-                                      MOVEMENT_DEADLINE_S, RESULT_DEADLINE_S)
+                                      MOVEMENT_DEADLINE_S, RESULT_DEADLINE_S, VentSimulationError)
 from test_m3_e_vent_dual_window import (
     FARM, PLOT, NOW, AGE_OPEN, _setup, _init, _create, _tr, _start_evidence,
     _lifecycle, _fixture,
@@ -296,3 +296,144 @@ def test_assessment_uses_one_snapshot_across_concurrent_transition(monkeypatch):
     assert result["active_operations"][0]["persisted_status"] == "awaiting_ack"
     assert _assess(other)["active_operations"][0]["persisted_status"] == "acknowledged"
     assert result["physical_fault_confirmed"] is None
+
+
+def test_cp04b3b_start_rejects_future_acknowledgment():
+    store, sim, op = _operation("awaiting_ack")
+    _tr(sim, op["operation_id"], "future-ack", "acknowledge", 1,
+        window="a", now=T + timedelta(seconds=10))
+    at = T + timedelta(seconds=5)
+    before = _snapshot(store)
+    with pytest.raises(VentSimulationError, match="fault|reconciliation|safety"):
+        _tr(sim, op["operation_id"], "early-start", "movement_start", 2,
+            window="a", now=at, **_start_evidence(at))
+    assert _snapshot(store) == before
+
+
+def test_cp04b3b_inflight_hazard_observation_never_fakes_stop():
+    store, sim, op = _operation("moving")
+    before = _snapshot(store)
+    evidence = _start_evidence(T)
+    evidence["weather_safety"]["hazard_state"] = "adverse"
+    result = sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                         plot=PLOT, window="a", now=T, **evidence)
+    assert result["persisted_status"] == "moving"
+    assert result["movement_may_still_be_in_progress"] is True
+    assert result["confirmed_reported_position"] is None
+    assert result["authorized_movement"] is None
+    assert result["hazard_assessment"]["weather_state"] == "adverse"
+    assert result["physical_stop_confirmed"] is None
+    assert _snapshot(store) == before
+
+
+def test_cp04b3b_hazard_observation_preserves_confirmation_and_recovery():
+    store, sim, op = _operation("moving")
+    evidence = _start_evidence(T)
+    evidence["weather_safety"]["hazard_state"] = "adverse"
+    observed = sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                            plot=PLOT, window="a", now=T, **evidence)
+    assert observed["preferred_protective_position"] == "open"
+    _tr(sim, op["operation_id"], "observed-pending", "result_pending", 3, window="a", now=T)
+    confirmed = _tr(sim, op["operation_id"], "observed-confirm", "confirm", 4,
+                    window="a", now=T, reported_state="open", reported_quality="ok",
+                    evidence_timestamp=T.isoformat(), provenance="synthetic_fixture")
+    assert confirmed["status"] == "confirmed"
+    assert _assess(sim)["confirmed_simulated_position"] == "open"
+    # Ordinary climate recovery can still close after the existing dwell.
+    later = T + timedelta(seconds=600)
+    recovery = _create(sim, later, window="a", event_id="recovery", hot=False)
+    assert recovery["desired_state"] == "closed"
+
+
+def test_cp04b3b_inflight_failure_blocks_only_affected_lane():
+    store, sim, op = _operation("moving")
+    _init(sim, window="b", event_id="other-init")
+    evidence = _start_evidence(T)
+    evidence["weather_safety"]["hazard_state"] = "adverse"
+    sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                plot=PLOT, window="a", now=T, **evidence)
+    _tr(sim, op["operation_id"], "observed-fail", "fail", 3, window="a", now=T,
+        reason="result unknown")
+    with pytest.raises(VentSimulationError):
+        _create(sim, T + timedelta(seconds=600), window="a", event_id="blocked")
+    other = _create(sim, T + timedelta(seconds=600), window="b", event_id="other")
+    assert other["desired_state"] == "open"
+    assert _assess(sim, T + timedelta(seconds=600))["confirmed_simulated_position"] is None
+
+
+def test_cp04b3b_premovement_failure_is_not_a_permanent_fault():
+    store, sim, op = _operation("awaiting_ack")
+    _tr(sim, op["operation_id"], "before-motion-fail", "fail", 1, window="a", now=T,
+        reason="no movement started")
+    later = T + timedelta(seconds=600)
+    assert "operation_failed" in _assess(sim, later)["issues"]
+    retry = _create(sim, later, window="a", event_id="later-create")
+    assert retry["desired_state"] == "open"
+
+
+def test_cp04b3b_fault_and_controller_share_transaction_without_reevaluation(monkeypatch):
+    import services.vent_fault_assessment as faults
+    import services.vent_simulation as simulation
+    original_fault, original_decision = faults._assess_lane, simulation.evaluate_vent_decision
+    calls = []
+
+    def fault(sim, conn, projection, now, **kwargs):
+        assert conn.in_transaction
+        calls.append(("fault", projection["window"], kwargs.get("exclude_operation_id")))
+        return original_fault(sim, conn, projection, now, **kwargs)
+
+    def decision(**kwargs):
+        calls.append(("controller", kwargs["window"]))
+        return original_decision(**kwargs)
+
+    monkeypatch.setattr(faults, "_assess_lane", fault)
+    monkeypatch.setattr(simulation, "evaluate_vent_decision", decision)
+    _, sim = _setup()
+    _init(sim, window="a")
+    op = _create(sim, T, window="a")
+    assert calls == [("controller", "a"), ("fault", "a", None)]
+    _tr(sim, op["operation_id"], "ack", "acknowledge", 1, window="a", now=T)
+    calls.clear()
+    _tr(sim, op["operation_id"], "start", "movement_start", 2, window="a", now=T,
+        **_start_evidence(T))
+    assert calls == [("controller", "a"), ("fault", "a", op["operation_id"])]
+    calls.clear()
+    sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                plot=PLOT, window="a", now=T, **_start_evidence(T))
+    assert calls == [("fault", "a", None), ("controller", "a")]
+
+
+def test_cp04b3b_observation_is_scope_bound_and_timeout_is_not_stop():
+    store, sim, op = _operation("moving")
+    before = _snapshot(store)
+    with pytest.raises(VentSimulationError, match="resource"):
+        sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                    plot=PLOT, window="b", now=T, **_start_evidence(T))
+    at = T + timedelta(seconds=MOVEMENT_DEADLINE_S + 1)
+    result = sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                         plot=PLOT, window="a", now=at,
+                                         **_start_evidence(at))
+    assert result["persisted_status"] == "moving"
+    assert "movement_timeout" in result["fault_assessment"]["issues"]
+    assert result["fault_assessment"]["awaiting_reconciliation"] is True
+    assert result["movement_may_still_be_in_progress"] is True
+    assert result["physical_stop_confirmed"] is None
+    assert result["confirmed_reported_position"] is None
+    assert _snapshot(store) == before
+
+
+def test_cp04b3b_new_conflicting_climate_during_motion_is_advisory():
+    from test_m3_e_vent_dual_window import _mk_read
+    store, sim, op = _operation("moving")
+    before = _snapshot(store)
+    evidence = _start_evidence(T)
+    evidence["air_t"] = _mk_read(10.0, "°C", T)
+    evidence["air_rh"] = _mk_read(95.0, "%RH", T)
+    result = sim.assess_operation_safety(operation_id=op["operation_id"], farm=FARM,
+                                         plot=PLOT, window="a", now=T, **evidence)
+    assert result["hazard_assessment"]["conflicting_requirements"] is True
+    assert result["preferred_protective_position"] is None
+    assert result["authorized_movement"] is None
+    assert result["confirmed_reported_position"] is None
+    assert result["movement_may_still_be_in_progress"] is True
+    assert _snapshot(store) == before

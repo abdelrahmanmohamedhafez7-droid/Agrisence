@@ -2311,10 +2311,9 @@ class VentSimulation:
             # carried into the dual-window lane), and the decision is
             # evaluated for the TARGET lane's position/dwell gates while the
             # climate/Rule 3 demand stays shared greenhouse demand.
-            projection = self._controller_projection_from_report(
-                self._project_state_conn(conn, key, farm_n, plot_n,
-                                         now=at, window=window_n)
-            )
+            report = self._project_state_conn(conn, key, farm_n, plot_n,
+                                              now=at, window=window_n)
+            projection = self._controller_projection_from_report(report)
             local_dt = _local_daypart_dt(at, farm_n)
             try:
                 decision = evaluate_vent_decision(
@@ -2372,6 +2371,7 @@ class VentSimulation:
                         "the confirmed reported position; no movement is authorized"
                     )
 
+            self._require_fault_safe_position(conn, report, at)
             effective_policy = decision.get("policy") or {}
             timing = effective_policy.get("timing") if isinstance(effective_policy, dict) else None
             if not isinstance(timing, dict):
@@ -2528,6 +2528,55 @@ class VentSimulation:
                 "duplicate": False,
                 "event_recorded": {"duplicate": False, "note": "operation created"},
             }
+
+    def _require_fault_safe_position(self, conn, report, at, *, exclude_operation_id=None):
+        # Local import avoids a module cycle; assessment shares this transaction.
+        from services.vent_fault_assessment import _assess_lane
+        fault = _assess_lane(self, conn, report, at,
+                             exclude_operation_id=exclude_operation_id)
+        if (fault["confirmed_simulated_position"] is None
+                or fault["awaiting_reconciliation"]
+                or "lifecycle_evidence_future_or_invalid" in fault["issues"]):
+            raise VentSimulationError(
+                "fault safety requires a trusted position and consistent lifecycle "
+                "evidence or reconciliation before movement")
+        return fault
+
+    def assess_operation_safety(self, *, operation_id, farm, plot, window,
+                                air_t, air_rh, outside_t=None, outside_rh=None,
+                                weather_safety, now=None):
+        """Observe current safety for an in-flight simulation, without transitions.
+
+        This is not a stop command or evidence of a physical stop. It reads the
+        operation, lane, fault and controller assessment from one snapshot.
+        """
+        from services.vent_fault_assessment import _assess_lane
+        key, farm_n, plot_n, window_n = self._key(farm, plot, window)
+        at = self._now(now)
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN")
+            op = self._row(conn, operation_id)
+            if op is None or op.get("resource_key") != key:
+                raise VentSimulationError("operation not found for this resource")
+            if op.get("status") not in ("moving", "result_pending"):
+                raise VentSimulationError("operation is not in flight")
+            report = self._project_state_conn(conn, key, farm_n, plot_n,
+                                              now=at, window=window_n)
+            fault = _assess_lane(self, conn, report, at)
+            decision = evaluate_vent_decision(
+                crop=op["crop"], stage=op["stage"], environment=op["environment"],
+                local_dt=_local_daypart_dt(at, farm_n), air_t=air_t, air_rh=air_rh,
+                outside_t=outside_t, outside_rh=outside_rh,
+                weather_safety=weather_safety,
+                reported_state=self._controller_projection_from_report(report),
+                farm=farm_n, plot=plot_n, window=window_n, reference_now=at)
+            return {"operation_id": operation_id, "persisted_status": op["status"],
+                    "hazard_assessment": decision["hazard_assessment"],
+                    "preferred_protective_position": decision["preferred_protective_position"],
+                    "confirmed_reported_position": decision["confirmed_reported_position"],
+                    "authorized_movement": None, "physical_stop_confirmed": None,
+                    "movement_may_still_be_in_progress": fault["movement_may_still_be_in_progress"],
+                    "fault_assessment": fault}
 
     # ---- start-time authorization + state/command-identity verification ---
     def _verify_movement_start_authorization(self, conn, key, op, projection):
@@ -2902,12 +2951,11 @@ class VentSimulation:
             # Revalidation failures BLOCK movement until the movement-start
             # deadline expires the operation (the timeout is persisted); they
             # do NOT fail or invalidate the operation.
-            projection = self._controller_projection_from_report(
-                self._project_state_conn(
-                    conn, key, farm_n, plot_n, now=at, window=window_n,
-                    exclude_operation_id=op["operation_id"],
-                )
+            report = self._project_state_conn(
+                conn, key, farm_n, plot_n, now=at, window=window_n,
+                exclude_operation_id=op["operation_id"],
             )
+            projection = self._controller_projection_from_report(report)
             active_cmd = projection.get("active_command")
             if active_cmd and active_cmd.get("command_id") == operation_id:
                 projection["active_command"] = None
@@ -2982,6 +3030,8 @@ class VentSimulation:
                     "current evidence no longer supports the requested movement"
                 )
 
+            self._require_fault_safe_position(conn, report, at,
+                                              exclude_operation_id=operation_id)
             status_before = op["status"]
             op, event, ts = self._commit_transition(
                 conn,

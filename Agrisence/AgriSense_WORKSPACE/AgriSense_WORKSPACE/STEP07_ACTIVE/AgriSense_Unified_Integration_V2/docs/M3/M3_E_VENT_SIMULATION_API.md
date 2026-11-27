@@ -224,6 +224,24 @@ All responses carry `scope`, `simulated`, `physical_vent_command` and
 `actuation_enabled`. No physical command or actuation is performed by any
 route.
 
+## CP04B-3B: lifecycle safety (simulation service)
+
+Creation and movement start combine the existing controller/hazard decision
+with the fault assessment over the same authoritative lane transaction.
+Untrusted positions, unresolved reconciliation and inconsistent lifecycle
+timestamps cannot authorize movement. A past pre-movement failure and the
+absence of a physical communication contract do not themselves prevent a
+later simulated movement.
+
+For an already moving or result-pending operation, the internal
+`assess_operation_safety` service method can assess newly supplied evidence in
+a read-only snapshot. It exposes protective preference separately from
+confirmed position and authorizes no further movement. It does **not** run
+continuously, issue a stop, persist a hazard event, or prove that movement has
+stopped. Existing result confirmation, failure and timeout reconciliation
+remain the only lifecycle paths. There is no new HTTP endpoint or physical
+actuation; monitoring requires a caller to request an observation.
+
 ## 7. Non-goals (CP-03B)
 
 - No physical hardware control, no actuator, no calibration claims.
