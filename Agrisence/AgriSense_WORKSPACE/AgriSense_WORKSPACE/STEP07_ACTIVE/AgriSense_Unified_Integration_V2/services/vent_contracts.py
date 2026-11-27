@@ -239,6 +239,61 @@ def validate_double_opt_in(value, *, field="simulation_confirmed"):
     return True
 
 
+# --- CP04A persistent manual override contract -------------------------------
+# Explicit override scope: window A, window B, or the greenhouse group. A
+# windowless request is NEVER silently expanded to "both windows" — the
+# caller must declare the scope. The operator identity is DECLARED
+# simulation context, never authenticated authorization (provisional
+# simulation policy; hardware actuation remains disabled).
+VENT_OVERRIDE_SCOPES = ("a", "b", "group")
+VENT_OVERRIDE_STATUSES = ("active", "released", "expired")
+VENT_OVERRIDE_EVENT_TYPES = ("activate", "release")
+# Provisional bounded duration for a persistent manual override: at most
+# one hour per activation (documented simulation policy, CP04A).
+VENT_OVERRIDE_MAX_DURATION_S = 3600.0
+VENT_OVERRIDE_OPERATOR_MAX_LEN = 128
+VENT_OVERRIDE_REASON_MAX_LEN = 512
+
+
+def normalize_override_scope(window):
+    """Explicit override scope: 'a' | 'b' | 'group' — never defaulted."""
+    if not isinstance(window, str):
+        raise VentContractError(
+            "override scope must be explicitly one of 'a', 'b' or 'group' "
+            "(a windowless request is never silently expanded to both windows)")
+    scope = window.strip().lower()
+    if scope not in VENT_OVERRIDE_SCOPES:
+        raise VentContractError(
+            "override scope must be explicitly one of 'a', 'b' or 'group' "
+            "(a windowless request is never silently expanded to both windows)")
+    return scope
+
+
+def validate_override_duration(duration_s, *, field="duration_s"):
+    """Bounded duration under the documented provisional simulation policy."""
+    if isinstance(duration_s, bool) or not isinstance(duration_s, (int, float)):
+        raise VentContractError(f"{field} must be a number")
+    value = float(duration_s)
+    if (not math.isfinite(value) or value <= 0.0
+            or value > VENT_OVERRIDE_MAX_DURATION_S):
+        raise VentContractError(
+            f"{field} must be a finite number > 0 and <= "
+            f"{VENT_OVERRIDE_MAX_DURATION_S:.0f} seconds (provisional bounded "
+            "override duration, CP04A)")
+    return value
+
+
+def validate_override_text(value, *, field, max_len):
+    """Non-empty declared override text (operator/reason), bounded."""
+    if not isinstance(value, str) or not value.strip():
+        raise VentContractError(f"{field} must be a non-empty string")
+    normalized = value.strip()
+    if len(normalized) > max_len:
+        raise VentContractError(
+            f"{field} must be at most {max_len} characters")
+    return normalized
+
+
 def validate_control_enabled(value, *, field="control_enabled"):
     if value is not False:
         raise VentContractError(f"{field} must remain literal boolean false")

@@ -27,7 +27,7 @@ import hashlib
 import json
 import math
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from services.vent_controller import evaluate_vent_decision, READING_PROVENANCE_ALLOWED
 from services.vent_contracts import (
@@ -35,9 +35,14 @@ from services.vent_contracts import (
     scope_of,
     vent_resource_key,
     validate_desired_state,
+    validate_override_duration,
+    validate_override_text,
     validate_reported_quality,
     validate_reported_state,
     validate_window,
+    normalize_override_scope,
+    VENT_OVERRIDE_OPERATOR_MAX_LEN,
+    VENT_OVERRIDE_REASON_MAX_LEN,
 )
 
 
@@ -1510,6 +1515,323 @@ class VentSimulation:
             return view
 
     # ---- server-authoritative creation ---------------------------------
+    # ------------------------------------------------------------------
+    # CP04A — persistent manual override lifecycle (increment 2)
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _override_view(row, now):
+        """Read-only override projection with clock-derived effective status.
+
+        Stored status is 'active' or 'released' (audit-preserved); the
+        effective 'expired' state is derived from the durable expires_at
+        against the caller's clock, so restart recovery needs no sweeper
+        and no row is ever rewritten to learn that time passed.
+        """
+        status = row["status"]
+        if status == "active" and now >= _parse_time(row["expires_at"],
+                                                     "expires_at"):
+            status = "expired"
+        return {
+            "override_id": row["override_id"],
+            "farm": row["farm"],
+            "plot": row["plot"],
+            "scope": row["scope"],
+            "requested_position": row["requested_position"],
+            "operator": row["operator"],
+            "reason": row["reason"],
+            "status": status,
+            "version": row["version"],
+            "duration_s": row["duration_s"],
+            "activated_at": row["activated_at"],
+            "expires_at": row["expires_at"],
+            "released_at": row["released_at"],
+            "created_by_event_id": row["created_by_event_id"],
+            # Provisional simulation policy: declared context only — an
+            # override NEVER enables hardware actuation.
+            "control_enabled": False,
+            "hardware_actuated": False,
+        }
+
+    @staticmethod
+    def _override_opt_in(simulation, simulation_confirmed, action):
+        if simulation is not True or simulation_confirmed is not True:
+            raise VentSimulationError(
+                f"override {action} requires explicit simulation=True and "
+                "simulation_confirmed=True double opt-in")
+
+    @staticmethod
+    def _override_event_id(event_id):
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise VentSimulationError("event_id must be a non-empty string")
+        return event_id.strip()
+
+    def activate_override(self, *, farm, plot, window, requested_position,
+                          operator, reason, duration_s, event_id,
+                          now=None, simulation=False,
+                          simulation_confirmed=False):
+        """Activate a persistent manual override (CP04A).
+
+        Explicit double opt-in, EXPLICIT scope ('a'/'b'/'group' — a
+        windowless request is rejected, never silently expanded to both
+        windows), bounded duration (provisional simulation policy),
+        declared operator identity (simulation context, NOT authenticated
+        authorization), idempotent replay by event_id, at most one active
+        override per normalized scope, and one transactional insert of
+        state + audit event. Never issues any physical command.
+        """
+        self._override_opt_in(simulation, simulation_confirmed, "activation")
+        try:
+            scope_n = normalize_override_scope(window)
+            position = validate_desired_state(requested_position,
+                                              field="requested_position")
+            operator_n = validate_override_text(
+                operator, field="operator",
+                max_len=VENT_OVERRIDE_OPERATOR_MAX_LEN)
+            reason_n = validate_override_text(
+                reason, field="reason", max_len=VENT_OVERRIDE_REASON_MAX_LEN)
+            duration = validate_override_duration(duration_s)
+        except VentContractError as exc:
+            raise VentSimulationError(str(exc)) from exc
+        event_id = self._override_event_id(event_id)
+        farm_n, plot_n = _norm_scope(farm, plot)
+        at = self._now(now)
+        ts = _utc_iso(at)
+        expires_ts = _utc_iso(at + timedelta(seconds=duration))
+        override_id = f"vent-ovr-{event_id}"
+        request = {
+            "event_id": event_id,
+            "farm": farm_n,
+            "plot": plot_n,
+            "scope": scope_n,
+            "requested_position": position,
+            "operator": operator_n,
+            "reason": reason_n,
+            "duration_s": duration,
+            "activated_at": ts,
+            "expires_at": expires_ts,
+            "simulation": True,
+            "simulation_confirmed": True,
+        }
+        fingerprint = _fingerprint(request)
+        with self.store._lock, self.store._connect() as conn:
+            if conn.in_transaction:
+                conn.commit()
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                prior = conn.execute(
+                    "SELECT payload FROM vent_override_events "
+                    "WHERE event_id=?", (event_id,)).fetchone()
+                if prior is not None:
+                    try:
+                        stored = json.loads(prior["payload"])
+                    except Exception as exc:
+                        raise VentSimulationError(
+                            f"stored override event payload for {event_id!r} "
+                            "is unreadable") from exc
+                    if stored.get("fingerprint") == fingerprint:
+                        row = conn.execute(
+                            "SELECT * FROM vent_overrides "
+                            "WHERE override_id=?", (override_id,)).fetchone()
+                        if row is None:
+                            raise VentSimulationError(
+                                "stored override activation event references "
+                                "a missing override")
+                        conn.commit()
+                        return {**self._override_view(row, at),
+                                "duplicate": True}
+                    raise VentSimulationError(
+                        f"event_id {event_id!r} is already recorded with a "
+                        "different override activation payload; refusing to "
+                        "overwrite inconsistent activation data")
+                active = conn.execute(
+                    """SELECT override_id FROM vent_overrides
+                       WHERE farm=? AND plot=? AND scope=?
+                         AND status='active' AND expires_at > ?""",
+                    (farm_n, plot_n, scope_n, ts)).fetchall()
+                if active:
+                    raise VentSimulationError(
+                        f"an active manual override {active[0]['override_id']!r} "
+                        f"already exists for scope (farm={farm_n!r}, "
+                        f"plot={plot_n!r}, scope={scope_n!r}); release it or "
+                        "wait for expiry first")
+                payload = {"fingerprint": fingerprint, "request": request}
+                payload_json = json.dumps(payload, sort_keys=True,
+                                          ensure_ascii=False, allow_nan=False)
+                conn.execute(
+                    """INSERT INTO vent_overrides
+                       (override_id, farm, plot, scope, requested_position,
+                        operator, reason, status, version, duration_s,
+                        activated_at, expires_at, released_at,
+                        created_by_event_id, payload)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (override_id, farm_n, plot_n, scope_n, position,
+                     operator_n, reason_n, "active", 1, duration,
+                     ts, expires_ts, None, event_id, payload_json))
+                conn.execute(
+                    """INSERT INTO vent_override_events
+                       (event_id, override_id, event_type, version, at,
+                        payload)
+                       VALUES (?,?,?,?,?,?)""",
+                    (event_id, override_id, "activate", 1, ts, payload_json))
+                conn.execute("COMMIT")
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+            row = conn.execute(
+                "SELECT * FROM vent_overrides WHERE override_id=?",
+                (override_id,)).fetchone()
+            return {**self._override_view(row, at), "duplicate": False}
+
+    def release_override(self, *, override_id, event_id, now=None,
+                         operator=None, simulation=False,
+                         simulation_confirmed=False):
+        """Release an active override (CP04A) — versioned, idempotent.
+
+        Only an EFFECTIVELY ACTIVE override (stored active AND not past
+        expires_at) may be released; expired authority permits no new
+        movement and is not pretend-released here. The transition bumps the
+        version optimistically, records the audit event, and keeps the
+        original activation payload forever.
+        """
+        self._override_opt_in(simulation, simulation_confirmed, "release")
+        override_id = override_id.strip() if isinstance(override_id, str) else ""
+        if not override_id:
+            raise VentSimulationError("override_id must be a non-empty string")
+        event_id = self._override_event_id(event_id)
+        if operator is not None:
+            try:
+                operator = validate_override_text(
+                    operator, field="operator",
+                    max_len=VENT_OVERRIDE_OPERATOR_MAX_LEN)
+            except VentContractError as exc:
+                raise VentSimulationError(str(exc)) from exc
+        at = self._now(now)
+        ts = _utc_iso(at)
+        request = {
+            "event_id": event_id,
+            "override_id": override_id,
+            "operator": operator,
+            "released_at": ts,
+            "simulation": True,
+            "simulation_confirmed": True,
+        }
+        fingerprint = _fingerprint(request)
+        with self.store._lock, self.store._connect() as conn:
+            if conn.in_transaction:
+                conn.commit()
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                prior = conn.execute(
+                    "SELECT payload FROM vent_override_events "
+                    "WHERE event_id=?", (event_id,)).fetchone()
+                if prior is not None:
+                    try:
+                        stored = json.loads(prior["payload"])
+                    except Exception as exc:
+                        raise VentSimulationError(
+                            f"stored override event payload for {event_id!r} "
+                            "is unreadable") from exc
+                    if stored.get("fingerprint") == fingerprint:
+                        row = conn.execute(
+                            "SELECT * FROM vent_overrides "
+                            "WHERE override_id=?", (override_id,)).fetchone()
+                        if row is None:
+                            raise VentSimulationError(
+                                "stored override release event references a "
+                                "missing override")
+                        conn.commit()
+                        return {**self._override_view(row, at),
+                                "duplicate": True}
+                    raise VentSimulationError(
+                        f"event_id {event_id!r} is already recorded with a "
+                        "different override release payload; refusing to "
+                        "overwrite inconsistent release data")
+                row = conn.execute(
+                    "SELECT * FROM vent_overrides WHERE override_id=?",
+                    (override_id,)).fetchone()
+                if row is None:
+                    raise VentSimulationError(
+                        f"unknown override {override_id!r}")
+                if row["status"] == "released":
+                    raise VentSimulationError(
+                        f"override {override_id!r} is already released "
+                        "(released_at={row['released_at']!r})")
+                if at >= _parse_time(row["expires_at"], "expires_at"):
+                    raise VentSimulationError(
+                        f"override {override_id!r} expired at "
+                        f"{row['expires_at']!r}; expired authority cannot "
+                        "be released or used for new movement")
+                expected_version = int(row["version"])
+                new_version = expected_version + 1
+                updated = conn.execute(
+                    """UPDATE vent_overrides
+                       SET status='released', version=?, released_at=?
+                       WHERE override_id=? AND version=? AND status='active'""",
+                    (new_version, ts, override_id, expected_version))
+                if updated.rowcount != 1:
+                    raise VentSimulationError(
+                        f"override {override_id!r} was modified concurrently "
+                        "(version mismatch); retry with the current version")
+                payload = {"fingerprint": fingerprint, "request": request}
+                payload_json = json.dumps(payload, sort_keys=True,
+                                          ensure_ascii=False, allow_nan=False)
+                conn.execute(
+                    """INSERT INTO vent_override_events
+                       (event_id, override_id, event_type, version, at,
+                        payload)
+                       VALUES (?,?,?,?,?,?)""",
+                    (event_id, override_id, "release", new_version, ts,
+                     payload_json))
+                conn.execute("COMMIT")
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+            row = conn.execute(
+                "SELECT * FROM vent_overrides WHERE override_id=?",
+                (override_id,)).fetchone()
+            return {**self._override_view(row, at), "duplicate": False}
+
+    def get_override(self, override_id, *, now=None):
+        """Read-only single override projection (restart-safe derivation)."""
+        if not isinstance(override_id, str) or not override_id.strip():
+            raise VentSimulationError("override_id must be a non-empty string")
+        at = self._now(now)
+        with self.store._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM vent_overrides WHERE override_id=?",
+                (override_id.strip(),)).fetchone()
+            if row is None:
+                raise VentSimulationError(
+                    f"unknown override {override_id.strip()!r}")
+            return self._override_view(row, at)
+
+    def list_overrides(self, *, farm=None, plot=None, scope=None, now=None):
+        """Read-only override listing filtered by normalized scope."""
+        at = self._now(now)
+        clauses = []
+        params = []
+        if farm is not None or plot is not None:
+            farm_n, plot_n = _norm_scope(farm, plot)
+            clauses.append("farm=? AND plot=?")
+            params.extend([farm_n, plot_n])
+        if scope is not None:
+            try:
+                scope_n = normalize_override_scope(scope)
+            except VentContractError as exc:
+                raise VentSimulationError(str(exc)) from exc
+            clauses.append("scope=?")
+            params.append(scope_n)
+        where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
+        with self.store._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM vent_overrides" + where
+                + " ORDER BY activated_at, override_id",
+                tuple(params)).fetchall()
+            return [self._override_view(row, at) for row in rows]
+
     def create_operation(
         self,
         *,

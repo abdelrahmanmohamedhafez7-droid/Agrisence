@@ -247,3 +247,18 @@ at `c17e634`); nothing above this line was edited.
 Verification: review module 22/22; M3-E suite 335 passed (exit 0). CP04A
 entries 2–4 (override lifecycle, authority/interlocks, HTTP API) follow in
 subsequent increments.
+
+## 11. CP04A increment 2 — persistent override lifecycle (append-only)
+
+| # | Check | Evidence |
+| --- | --- | --- |
+| L-1 | Durable activation contract: unique identity (`vent-ovr-<event_id>`), explicit normalized scope (`a`/`b`/`group` — windowless/legacy/unknown rejected, never silently expanded to both windows), requested position, declared operator (simulation context, NOT authenticated authorization), reason, activation/expiry timestamps, lifecycle status, version, bounded duration (`VENT_OVERRIDE_MAX_DURATION_S = 3600` provisional simulation policy), literal double opt-in | `test_activation_persists_full_contract_and_audit`, `test_activation_requires_explicit_double_opt_in`, `test_scope_is_explicit_and_never_defaulted`, `test_strict_request_validation` |
+| L-2 | Idempotent replay + changed-intent refusal + one-active-per-scope conflict, all transactional (failed attempts leave zero partial rows); release is version-optimistic with audit events; expiry is clock-derived (stored audit row never rewritten), blocks release honestly, and frees the scope; restart recovery reopens state + full event history | `test_idempotent_replay_and_changed_intent_conflicts`, `test_release_lifecycle_versioning_and_replay`, `test_expiry_is_derived_and_blocks_release_but_frees_scope`, `test_restart_recovery_preserves_state_and_history` |
+| L-3 | Scope isolation across farms/plots/windows; `control_enabled`/`hardware_actuated` false on every read/write path (no physical command anywhere in the override lifecycle) | `test_scope_isolation_across_farms_plots_and_windows`, actuation counters in `test_activation_persists_full_contract_and_audit` |
+
+Storage: additive `vent_overrides` + `vent_override_events` tables created
+`IF NOT EXISTS` at open (pump-table convention — runs only AFTER the
+future-schema rejection, so `VENT_SCHEMA_VERSION` stays 2 and the accepted
+CP03C-B migration tests remain untouched and green). Verification: override
+module 9/9; M3-E suite 344 passed exit 0; M3-D 76 passed; plan V3
+`46d4a1d4…` and frozen fixtures byte-identical.

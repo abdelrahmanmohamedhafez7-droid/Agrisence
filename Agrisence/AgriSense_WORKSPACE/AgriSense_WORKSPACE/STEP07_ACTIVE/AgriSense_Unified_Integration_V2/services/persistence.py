@@ -72,6 +72,10 @@ _UTC = timezone.utc
 #   2   = dual-window resource identity + legacy reconciliation ledger
 # The migration is additive-only: existing vent tables, columns, rows,
 # payloads, operation/event ids and fingerprints are NEVER rewritten.
+# v1: initial vent schema (legacy lane). v2: CP03C-B dual-window additive
+# migration (vent_legacy_reconciliation). The CP04A override tables are
+# additive CREATE IF NOT EXISTS at open (same convention as the pump
+# simulation tables), so the data-migration version stays 2.
 VENT_SCHEMA_VERSION = 2
 
 # Frozen copy of vent_simulation's non-terminal statuses — active operations
@@ -405,6 +409,37 @@ class GreenhouseStore:
         conn.execute("CREATE INDEX IF NOT EXISTS idx_vent_ops_resource ON vent_simulation_operations(resource_key, status)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_vent_ops_created ON vent_simulation_operations(created_at)")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_vent_events_op ON vent_simulation_events(operation_id)")
+        # CP04A persistent manual override: additive empty tables ensured at
+        # open (pump-table convention; runs only AFTER the future-schema
+        # rejection, so a newer database is never touched). Existing rows
+        # are never rewritten; created only if absent.
+        conn.execute("""CREATE TABLE IF NOT EXISTS vent_overrides (
+            override_id TEXT PRIMARY KEY,
+            farm TEXT NOT NULL,
+            plot TEXT NOT NULL,
+            scope TEXT NOT NULL,
+            requested_position TEXT NOT NULL,
+            operator TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            status TEXT NOT NULL,
+            version INTEGER NOT NULL,
+            duration_s REAL NOT NULL,
+            activated_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            released_at TEXT,
+            created_by_event_id TEXT NOT NULL,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("""CREATE TABLE IF NOT EXISTS vent_override_events (
+            event_id TEXT PRIMARY KEY,
+            override_id TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            version INTEGER NOT NULL,
+            at TEXT NOT NULL,
+            payload TEXT NOT NULL
+        )""")
+        conn.execute("""CREATE INDEX IF NOT EXISTS idx_vent_override_events_by_override
+            ON vent_override_events (override_id, version)""")
 
     def _ensure_pump_simulation_tables(self, conn):
         """Create (or verify) the M3-D pump-simulation ledger tables.
