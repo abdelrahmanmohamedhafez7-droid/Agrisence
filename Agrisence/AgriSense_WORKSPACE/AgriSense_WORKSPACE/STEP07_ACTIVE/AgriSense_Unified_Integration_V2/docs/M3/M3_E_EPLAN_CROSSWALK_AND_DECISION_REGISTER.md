@@ -375,3 +375,42 @@ M3-B `ce12feb`, M3-C `687912b`, M3-D `29defeb`, notebook `c47f4a9`, M3-E
 cucumber-strict failure, broader trusted-timezone exclusion and
 `M3-B-RUNTIME-EXCEPTION-001`/model-runtime obligations remain open; passing the
 included timezone module here does not resolve those full-suite obligations.
+
+## 16. CP04B-R1 correction and closure evidence (append-only)
+
+The owner authorized the narrow correction to the §15 blocker. Code commit
+`14e72293698eb9059fb56f936764a3e2a2ea8881` aligns `project_operation`'s
+position trust with the existing lane fault assessment and state alignment on
+the operation read's own connection and snapshot, after scope ownership is
+checked. It does not alter stored history, reconcile expiry, authorize
+movement or perform physical actuation. The original failing HTTP regression
+is preserved and committed; additional regressions cover normal lifecycle
+reads, future-dated confirmation, immutable records, foreign scopes and a
+concurrent transition between projection and assessment.
+
+From the integration root:
+
+- Before correction, the three focused regressions returned **3 failed,
+  1 warning, exit 1** (the original future-acknowledgment discrepancy, future
+  confirmation, and missing same-snapshot fault-assessment hook).
+- The same three focused regressions after correction returned **3 passed,
+  1 warning, exit 0**.
+- `.venv/bin/python -m pytest tests/test_m3_e_vent_safety_api.py tests/test_m3_e_vent_api_integration.py tests/test_m3_e_vent_fault_assessment.py tests/test_m3_e_vent_dual_window.py tests/test_m3_e_vent_simulation.py -q --tb=short`
+  returned **128 passed, 1 warning, exit 0**.
+- On the pushed code commit, the combined suite was run once:
+  `.venv/bin/python -m pytest tests/test_m3_e*.py tests/test_api_smoke.py tests/test_api_persistence.py tests/test_p0_1_trusted_timezone.py tests/test_m3_d_pump_simulation.py -q`
+  returned **631 passed, 1 warning, exit 0**. The warning is the existing
+  Starlette/httpx TestClient deprecation. The subsequent closure commit changes
+  only this register; it is not a new tested code SHA.
+
+The §15 trust blocker is corrected within this tested simulation scope. CP04B
+verification is complete for independent review; no full-repository acceptance,
+physical safety/health, continuous monitoring or hardware control is claimed.
+The M3-F and firmware communication, feedback, monitoring, local protection,
+reconciliation and hardware-evidence obligations in §15 remain open. The
+inherited cucumber-strict, broader trusted-timezone exclusion and
+`M3-B-RUNTIME-EXCEPTION-001`/model-runtime obligations remain open.
+
+Frozen SHA-256 values remain as in §15; historical remote refs remain at the
+same SHAs listed there, and PR #6 remains OPEN/DRAFT at `fb77eb64`. No CP05
+implementation, new thresholds, dependency changes, PR creation or merge.
