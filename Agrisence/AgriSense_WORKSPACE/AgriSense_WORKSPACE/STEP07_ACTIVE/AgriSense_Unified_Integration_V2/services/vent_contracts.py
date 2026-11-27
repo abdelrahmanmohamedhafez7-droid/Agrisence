@@ -51,6 +51,16 @@ VENT_REPORTED_QUALITY = ("ok", "uncertain", "unknown")
 # physical register/channel/position feedback is implied.
 VENT_ID = "vent"
 
+# Dual-window identities (CP03C-B, owner decision D1): one shared greenhouse
+# demand with two INDEPENDENT physical windows. Window identity is an
+# explicit, canonical dimension of the resource key — never inferred, never
+# silently defaulted. "legacy" is the explicit pre-dual-window lane (it maps
+# to the original window-less resource key, so migrated records keep their
+# exact historical identity).
+VENT_WINDOW_IDS = ("a", "b")
+VENT_LEGACY_WINDOW = "legacy"
+VENT_WINDOWS = ("a", "b", "legacy")
+
 # Stable simulation-resource identity prefix for vent simulation.
 VENT_RESOURCE_KEY_PREFIX = "vent_v1:"
 
@@ -90,16 +100,48 @@ def _norm_scope_part(value, name):
     return value.strip().lower()
 
 
-def vent_resource_key(farm=None, plot=None):
+def validate_window(window):
+    """Canonical window identity: None (legacy lane), 'a', 'b' or 'legacy'.
+
+    Strict: unknown, empty or non-string values are rejected — window
+    identity is never silently defaulted, because a wrong window would
+    authorize movement of the wrong physical actuator.
+    """
+    if window is None:
+        return None
+    if not isinstance(window, str):
+        raise VentContractError("window must be a string when provided")
+    canonical = window.strip().lower()
+    if not canonical:
+        raise VentContractError("window must be a non-empty string when provided")
+    if canonical not in VENT_WINDOWS:
+        raise VentContractError(
+            f"window must be one of {'|'.join(VENT_WINDOWS)} when provided"
+        )
+    return canonical
+
+
+def vent_resource_key(farm=None, plot=None, window=None):
     """Collision-safe, stable vent-resource identity for a farm/plot scope.
 
     Farm/plot ONLY — never crop/stage/environment/device labels, never
     delimiter-joined identity. Structured (JSON-encoded) to avoid delimiter
     collisions. Mirrors the M3-D irrigation resource convention.
+
+    Dual-window extension (CP03C-B): an explicit ``window`` appends a THIRD
+    JSON element ('a'/'b'), so windowed and legacy identities can never
+    collide (different array lengths). ``window=None`` and ``window='legacy'``
+    both denote the ORIGINAL window-less identity — migrated records keep
+    their exact historical key, and the legacy lane never claims a physical
+    window.
     """
     farm_n = _norm_scope_part(farm, "farm")
     plot_n = _norm_scope_part(plot, "plot")
-    return VENT_RESOURCE_KEY_PREFIX + json.dumps([farm_n, plot_n], ensure_ascii=False, separators=(",", ":"))
+    window_n = validate_window(window)
+    parts: list = [farm_n, plot_n]
+    if window_n is not None and window_n != VENT_LEGACY_WINDOW:
+        parts.append(window_n)
+    return VENT_RESOURCE_KEY_PREFIX + json.dumps(parts, ensure_ascii=False, separators=(",", ":"))
 
 
 def scope_of(resource_key):
@@ -118,9 +160,21 @@ def scope_of(resource_key):
         parts = json.loads(payload)
     except Exception as exc:
         raise VentContractError("resource_key is not valid JSON") from exc
-    if not isinstance(parts, list) or len(parts) != 2:
-        raise VentContractError("resource_key payload must be a [farm, plot] JSON array")
-    farm, plot = parts
+    if not isinstance(parts, list) or len(parts) not in (2, 3):
+        raise VentContractError(
+            "resource_key payload must be a [farm, plot] or [farm, plot, window] JSON array"
+        )
+    if len(parts) == 3:
+        farm, plot, window = parts
+        # Windowed identities carry an explicit physical window; the legacy
+        # lane is always the 2-element key, so 'legacy' here is malformed.
+        if not isinstance(window, str) or window not in VENT_WINDOW_IDS:
+            raise VentContractError(
+                f"resource_key window must be one of {'|'.join(VENT_WINDOW_IDS)}"
+            )
+    else:
+        farm, plot = parts
+        window = None
     for label, value in (("farm", farm), ("plot", plot)):
         if value is not None and (not isinstance(value, str) or not value.strip()):
             raise VentContractError(f"resource_key {label} must be a non-empty string or null")
@@ -128,7 +182,12 @@ def scope_of(resource_key):
         raise VentContractError("resource_key farm is not canonical")
     if plot is not None and plot != plot.lower().strip():
         raise VentContractError("resource_key plot is not canonical")
-    return {"farm": farm, "plot": plot}
+    scope = {"farm": farm, "plot": plot}
+    if window is not None:
+        # Windowed identities expose their window; legacy (2-element) keys
+        # keep the exact historical {farm, plot} shape.
+        scope["window"] = window
+    return scope
 
 
 def _finite_number(value, name, *, allow_zero=False, absolute=False):
@@ -330,7 +389,13 @@ def default_vent_policy():
     }
 
 
-def validate_scope(farm=None, plot=None):
+def validate_scope(farm=None, plot=None, window=None):
     farm_n = _norm_scope_part(farm, "farm")
     plot_n = _norm_scope_part(plot, "plot")
-    return {"farm": farm_n, "plot": plot_n}
+    window_n = validate_window(window)
+    scope = {"farm": farm_n, "plot": plot_n}
+    if window_n is not None:
+        # The window key appears ONLY when explicitly targeted, so legacy
+        # scope shapes stay byte-identical to the pre-dual-window contract.
+        scope["window"] = window_n
+    return scope

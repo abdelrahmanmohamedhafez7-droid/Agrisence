@@ -67,6 +67,20 @@ from typing import Any
 
 _UTC = timezone.utc
 
+# CP03C-B dual-window schema version (PRAGMA user_version):
+#   0/1 = pre-dual-window single-vent databases (never stamped historically)
+#   2   = dual-window resource identity + legacy reconciliation ledger
+# The migration is additive-only: existing vent tables, columns, rows,
+# payloads, operation/event ids and fingerprints are NEVER rewritten.
+VENT_SCHEMA_VERSION = 2
+
+# Frozen copy of vent_simulation's non-terminal statuses — active operations
+# present at migration time are ambiguous legacy movements and must be
+# blocked pending explicit reconciliation. persistence.py may not import the
+# service layer; tests/test_m3_e_vent_dual_window_migration.py pins equality
+# with services.vent_simulation.NON_TERMINAL_STATES.
+VENT_NON_TERMINAL_STATES = ("awaiting_ack", "acknowledged", "moving", "result_pending")
+
 
 class PersistenceError(RuntimeError):
     pass
@@ -159,6 +173,77 @@ class GreenhouseStore:
             )""")
             self._ensure_pump_simulation_tables(conn)
             self._ensure_vent_simulation_tables(conn)
+            self._migrate_vent_dual_window(conn)
+
+    def _migrate_vent_dual_window(self, conn):
+        """Conservative, versioned, transactional dual-window migration.
+
+        CP03C-B / owner decision D1. On every open:
+          - schema v2 databases are a no-op (idempotent restart);
+          - pre-dual-window (v0/v1) databases are migrated inside ONE
+            ``BEGIN IMMEDIATE`` transaction: create the additive
+            ``vent_legacy_reconciliation`` ledger, block every non-terminal
+            (ambiguous) legacy operation by recording it there, stamp
+            ``user_version=2``.
+        Existing vent tables/rows/payloads and all pump/irrigation data are
+        never modified — migrated records keep their exact historical
+        identities and fingerprints. Nothing is ever assigned to window A or
+        window B: the legacy lane keeps its original window-less resource
+        key, and no second-window state is fabricated. Any injected failure
+        rolls the whole migration back (the database stays pre-migration
+        with history intact) and is retried on the next open.
+        """
+        version = int(conn.execute("PRAGMA user_version").fetchone()[0])
+        if version >= VENT_SCHEMA_VERSION:
+            return {"migrated": False, "version": version,
+                    "blocked_active_operations": 0}
+        if conn.in_transaction:
+            # Finalize the idempotent table-ensure steps (they may have
+            # opened an implicit transaction); the migration itself always
+            # runs in its OWN transaction so it can roll back atomically.
+            conn.commit()
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.execute("""CREATE TABLE IF NOT EXISTS vent_legacy_reconciliation (
+                operation_id TEXT PRIMARY KEY,
+                blocked_at TEXT NOT NULL,
+                reason TEXT NOT NULL
+            )""")
+            seeded = self._seed_legacy_reconciliation(conn)
+            conn.execute(f"PRAGMA user_version={VENT_SCHEMA_VERSION}")
+            conn.execute("COMMIT")
+        except BaseException:
+            if conn.in_transaction:
+                conn.execute("ROLLBACK")
+            raise
+        return {"migrated": True, "version": VENT_SCHEMA_VERSION,
+                "blocked_active_operations": int(seeded)}
+
+    def _seed_legacy_reconciliation(self, conn):
+        """Record every non-terminal pre-migration operation as blocked.
+
+        Active legacy movement (awaiting_ack/acknowledged/moving/
+        result_pending) is ambiguous physical history: it must remain
+        blocked pending explicit reconciliation and must never be silently
+        advanced, mapped onto a window, or discarded. Terminal operations
+        (confirmed/expired/failed/cancelled) are untouched history.
+        Injectable seam: migration-failure tests monkeypatch this method.
+        """
+        now = datetime.now(timezone.utc).isoformat()
+        placeholders = ",".join("?" * len(VENT_NON_TERMINAL_STATES))
+        cur = conn.execute(
+            f"""INSERT OR IGNORE INTO vent_legacy_reconciliation
+                (operation_id, blocked_at, reason)
+                SELECT operation_id, ?, ? FROM vent_simulation_operations
+                WHERE status IN ({placeholders})""",
+            (
+                now,
+                "active operation present at dual-window migration; "
+                "advancing it requires explicit legacy reconciliation",
+                *VENT_NON_TERMINAL_STATES,
+            ),
+        )
+        return int(cur.rowcount or 0)
 
     def _ensure_vent_simulation_tables(self, conn):
         """Create (or verify) the M3-E vent-simulation ledger tables.

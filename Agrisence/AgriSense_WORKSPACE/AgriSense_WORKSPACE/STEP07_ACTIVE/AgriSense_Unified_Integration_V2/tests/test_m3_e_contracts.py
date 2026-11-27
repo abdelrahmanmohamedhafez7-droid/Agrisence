@@ -12,6 +12,8 @@ import pytest
 
 from services.vent_contracts import (
     VENT_SIMULATION_POLICY_VERSION,
+    VENT_WINDOW_IDS,
+    VENT_LEGACY_WINDOW,
     VENT_DESIRED_STATES,
     VENTED_REPORTED_STATES,
     VENT_COMMAND_STATUSES,
@@ -23,6 +25,7 @@ from services.vent_contracts import (
     VentContractError,
     vent_resource_key,
     scope_of,
+    validate_window,
     canonical_timestamp,
     validate_desired_state,
     validate_reported_state,
@@ -303,3 +306,59 @@ class TestDoubleOptInInvariants:
         assert VENT_ID == "vent"
         assert VENT_DESIRED_STATES == ("open", "closed")
         assert VENTED_REPORTED_STATES == ("open", "closed", "unknown")
+
+
+# ---------------------------------------------------------------------------
+# CP03C-B dual-window resource identity (owner decision D1)
+# ---------------------------------------------------------------------------
+
+class TestDualWindowIdentity:
+    def test_window_constants_pinned(self):
+        assert VENT_WINDOW_IDS == ("a", "b")
+        assert VENT_LEGACY_WINDOW == "legacy"
+
+    def test_windowed_keys_are_distinct_and_collision_safe(self):
+        legacy = vent_resource_key("al_zahra", "a-7")
+        win_a = vent_resource_key("al_zahra", "a-7", "a")
+        win_b = vent_resource_key("al_zahra", "a-7", "b")
+        assert legacy != win_a != win_b != legacy
+        # A plot literally named like a window can never collide with a
+        # windowed identity (2-element vs 3-element JSON arrays).
+        assert vent_resource_key("f", "a") != vent_resource_key("f", None, "a")
+        assert vent_resource_key("f", None, "a") != vent_resource_key("f", None, "b")
+
+    def test_legacy_window_alias_keeps_the_original_key(self):
+        # Migrated/legacy-lane records keep their exact historical identity.
+        assert vent_resource_key("al_zahra", "a-7", "legacy") == vent_resource_key("al_zahra", "a-7")
+        assert vent_resource_key(None, None, "legacy") == vent_resource_key(None, None)
+
+    def test_scope_of_windowed_key_exposes_window(self):
+        scope = scope_of(vent_resource_key("al_zahra", "a-7", "b"))
+        assert scope == {"farm": "al_zahra", "plot": "a-7", "window": "b"}
+
+    def test_scope_of_legacy_key_shape_unchanged(self):
+        # Byte-identical legacy shape: no window key appears.
+        assert scope_of(vent_resource_key("al_zahra", "a-7")) == {"farm": "al_zahra", "plot": "a-7"}
+
+    def test_scope_of_rejects_malformed_window_payloads(self):
+        with pytest.raises(VentContractError):
+            scope_of('vent_v1:["al_zahra","a-7","c"]')
+        with pytest.raises(VentContractError):
+            scope_of('vent_v1:["al_zahra","a-7","legacy"]')
+        with pytest.raises(VentContractError):
+            scope_of('vent_v1:["al_zahra","a-7","a","extra"]')
+
+    def test_validate_window_is_strict_and_canonical(self):
+        assert validate_window(None) is None
+        assert validate_window("A") == "a"
+        assert validate_window(" legacy ") == "legacy"
+        for bad in ("", "   ", "c", "window_a", 1, 2.0, b"a"):
+            with pytest.raises(VentContractError):
+                validate_window(bad)
+
+    def test_validate_scope_window_key_only_when_targeted(self):
+        assert validate_scope("f", "p") == {"farm": "f", "plot": "p"}
+        assert validate_scope("f", "p", "a") == {"farm": "f", "plot": "p", "window": "a"}
+        assert validate_scope("f", "p", "legacy") == {"farm": "f", "plot": "p", "window": "legacy"}
+        with pytest.raises(VentContractError):
+            validate_scope("f", "p", "c")

@@ -1,0 +1,77 @@
+{
+  "moving": {
+    "fixture": "vent_legacy_v1_moving",
+    "generated_at_sha": "1b94b2c0d34063d8dabab373bf7d172e015a8d46",
+    "farm": "al_zahra",
+    "plot": "A-7",
+    "init_event": "fx-init",
+    "op1_confirmed": {
+      "id": "vent-op-fx-c1",
+      "final_version": 5,
+      "events": [
+        "fx-c1",
+        "fx-a1",
+        "fx-s1",
+        "fx-r1",
+        "fx-f1"
+      ]
+    },
+    "op2_failed": {
+      "id": "vent-op-fx-c2",
+      "final_version": 3,
+      "events": [
+        "fx-c2",
+        "fx-a2",
+        "fx-x2"
+      ]
+    },
+    "op3_moving": {
+      "id": "vent-op-fx-c3",
+      "final_version": 3,
+      "events": [
+        "fx-c3",
+        "fx-a3",
+        "fx-s3"
+      ]
+    },
+    "pump_operation_id": "sim-fx-pump-1",
+    "pump_version": 1,
+    "reported_state": "open"
+  },
+  "awaiting": {
+    "fixture": "vent_legacy_v1_awaiting",
+    "generated_at_sha": "1b94b2c0d34063d8dabab373bf7d172e015a8d46",
+    "farm": "al_zahra",
+    "plot": "A-7",
+    "op_awaiting_ack": {
+      "id": "vent-op-fy-c1",
+      "version": 1,
+      "events": [
+        "fy-c1"
+      ]
+    },
+    "reported_state": "closed"
+  },
+  "moving_sha256": "fe362152d5da8106918de2f0ad08dcecd83c26977eed50b594dcf54d8fa130d8",
+  "awaiting_sha256": "616c93acd0afdbe9b607aa45044d99b9bed9a90b534980fa99383cb6c749355c",
+  "moving_counts": {
+    "vent_simulation_states": 1,
+    "vent_simulation_operations": 3,
+    "vent_simulation_events": 12,
+    "pump_simulation_operations": 1,
+    "pump_simulation_events": 1,
+    "irrigation_states": 1,
+    "irrigation_events": 0,
+    "user_version": 0
+  },
+  "awaiting_counts": {
+    "vent_simulation_states": 1,
+    "vent_simulation_operations": 1,
+    "vent_simulation_events": 2,
+    "pump_simulation_operations": 0,
+    "pump_simulation_events": 0,
+    "irrigation_states": 0,
+    "irrigation_events": 0,
+    "user_version": 0
+  }
+}
