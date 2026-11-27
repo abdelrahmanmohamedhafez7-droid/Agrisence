@@ -1246,6 +1246,37 @@ def _scope_parts(farm, plot):
     return farm.strip(), plot.strip()
 
 
+class ActivateOverrideIn(BaseModel):
+    """CP04A persistent manual override activation (simulation-only).
+
+    ``window`` is REQUIRED and explicit — 'a', 'b' or 'group'; a
+    windowless request is rejected by validation and never silently
+    expanded to both windows. ``operator`` is DECLARED simulation
+    context, never authenticated authorization.
+    """
+    model_config = ConfigDict(extra="forbid")
+    event_id: str
+    farm: str
+    plot: str
+    window: str
+    requested_position: str
+    operator: str
+    reason: str
+    duration_s: float
+    simulation: bool
+    simulation_confirmed: bool
+
+
+class ReleaseOverrideIn(BaseModel):
+    """CP04A override release — idempotent by event_id, version-checked."""
+    model_config = ConfigDict(extra="forbid")
+    event_id: str
+    operator: str | None = None
+    expected_version: int | None = None
+    simulation: bool
+    simulation_confirmed: bool
+
+
 class InitializeVentIn(BaseModel):
     """Explicit synthetic-state initialization request."""
     model_config = ConfigDict(extra="forbid")
@@ -1378,6 +1409,9 @@ class CreateVentOperationIn(BaseModel):
     outside_rh: VentMeasurementIn | None = None
     weather_safety: VentWeatherSafetyIn
     desired_state: str | None = None
+    # CP04A: manual operations are bound to their authorizing override;
+    # omitted/None keeps the automatic authorization path.
+    manual_override_id: str | None = None
     simulation: bool
     simulation_confirmed: bool
 
@@ -1663,10 +1697,21 @@ def _scope_for(item, where):
     return farm.strip(), plot.strip()
 
 
-def _vent_service_error(exc, *, operation_id=None):
+def _vent_service_error(exc, *, operation_id=None, override_id=None):
     """Controlled client-error mapping; unexpected errors fail closed."""
     msg = str(exc)
     low = msg.lower()
+    if override_id is not None and (
+        "unknown override" in low
+        or "belongs to a different scope" in low
+    ):
+        # Unknown AND foreign-scope override ids share ONE controlled 404
+        # detail (same no-existence-leak rule as operations).
+        detail = (
+            msg if "unknown override" in low
+            else f"unknown override {override_id!r}"
+        )
+        raise HTTPException(status_code=404, detail=detail) from exc
     if operation_id is not None and (
         "unknown vent simulation operation" in low
         or "does not belong to this resource scope" in low
@@ -1682,7 +1727,13 @@ def _vent_service_error(exc, *, operation_id=None):
     if "already recorded" in low or "active simulated operation" in low or "already exists" in low \
        or "already used" in low or "terminal" in low or "other resource" in low \
        or "does not match the current operation version" in low \
-       or "pending explicit reconciliation" in low:
+       or "pending explicit reconciliation" in low \
+       or "overlapping manual override" in low or "under manual override" in low \
+       or "already released" in low or "activation deferred" in low \
+       or "permits no new movement" in low or "version changed" in low \
+       or "binding no longer" in low or "no longer authorizes" in low \
+       or "expired authority" in low or "does not cover target window" in low \
+       or "does not match expected_version" in low:
         raise HTTPException(status_code=409, detail=msg) from exc
     if isinstance(exc, VentSimulationError):
         raise HTTPException(status_code=422, detail=msg) from exc
@@ -1769,6 +1820,7 @@ def create_vent_simulation_operation(item: CreateVentOperationIn):
             outside_rh=_vent_readings(item.outside_rh) if item.outside_rh is not None else None,
             weather_safety=weather,
             desired_state=item.desired_state,
+            manual_override_id=item.manual_override_id,
             simulation=item.simulation,
             simulation_confirmed=item.simulation_confirmed,
             now=_now_utc(),
@@ -1896,6 +1948,97 @@ def get_vent_simulation_state(farm: str | None = None, plot: str | None = None,
             {"state": out},
             status="read",
             scope=(farm, plot), window=window,
+        )
+    except Exception as exc:
+        _vent_service_error(exc)
+
+
+@app.post("/api/v1/vent-simulation/overrides", tags=["Vent Simulation"])
+def activate_vent_override(item: ActivateOverrideIn):
+    """Activate a persistent manual override (CP04A, simulation-only)."""
+    farm, plot = _scope_for(item, "overrides")
+    try:
+        out = vent_sim.activate_override(
+            farm=farm, plot=plot, window=item.window,
+            requested_position=item.requested_position,
+            operator=item.operator, reason=item.reason,
+            duration_s=item.duration_s, event_id=item.event_id,
+            simulation=item.simulation,
+            simulation_confirmed=item.simulation_confirmed,
+            now=_now_utc(),
+        )
+        return _vent_world_out(
+            {"override": out},
+            status="duplicate" if out.get("duplicate") else "activated",
+            scope=(farm, plot), window=item.window,
+        )
+    except Exception as exc:
+        _vent_service_error(exc)
+
+
+@app.post("/api/v1/vent-simulation/overrides/{override_id}/release",
+          tags=["Vent Simulation"])
+def release_vent_override(override_id: str, item: ReleaseOverrideIn):
+    """Release an active override — idempotent, version-checked (CP04A)."""
+    try:
+        out = vent_sim.release_override(
+            override_id=override_id, event_id=item.event_id,
+            operator=item.operator, expected_version=item.expected_version,
+            simulation=item.simulation,
+            simulation_confirmed=item.simulation_confirmed,
+            now=_now_utc(),
+        )
+        return _vent_world_out(
+            {"override": out},
+            status="duplicate" if out.get("duplicate") else "released",
+            scope=(out["farm"], out["plot"]), window=out["scope"],
+        )
+    except Exception as exc:
+        _vent_service_error(exc, override_id=override_id)
+
+
+@app.get("/api/v1/vent-simulation/overrides/{override_id}",
+         tags=["Vent Simulation"])
+def get_vent_override(override_id: str, farm: str | None = None,
+                      plot: str | None = None):
+    """Read-only override status — never mutates storage (CP04A)."""
+    if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
+        raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
+    farm, plot = farm.strip(), plot.strip()
+    try:
+        view = vent_sim.get_override(override_id, now=_now_utc())
+        # Compare against the NORMALIZED stored scope (same normalization
+        # the service applies on writes).
+        if (view["farm"] != farm.strip().lower()
+                or view["plot"] != plot.strip().lower()):
+            # Unknown AND foreign-scope ids share ONE controlled 404.
+            raise HTTPException(status_code=404,
+                                detail=f"unknown override {override_id!r}")
+        return _vent_world_out(
+            {"override": view},
+            status=view["status"],
+            scope=(farm, plot), window=view["scope"],
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        _vent_service_error(exc, override_id=override_id)
+
+
+@app.get("/api/v1/vent-simulation/overrides", tags=["Vent Simulation"])
+def list_vent_overrides(farm: str | None = None, plot: str | None = None,
+                        scope: str | None = None):
+    """Read-only override listing filtered by normalized scope (CP04A)."""
+    if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
+        raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
+    farm, plot = farm.strip(), plot.strip()
+    try:
+        views = vent_sim.list_overrides(farm=farm, plot=plot, scope=scope,
+                                        now=_now_utc())
+        return _vent_world_out(
+            {"overrides": views},
+            status="read",
+            scope=(farm, plot), window=scope,
         )
     except Exception as exc:
         _vent_service_error(exc)

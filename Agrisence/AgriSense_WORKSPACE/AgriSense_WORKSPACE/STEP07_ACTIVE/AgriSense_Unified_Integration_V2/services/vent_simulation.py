@@ -1854,8 +1854,8 @@ class VentSimulation:
             return {**self._override_view(row, at), "duplicate": False}
 
     def release_override(self, *, override_id, event_id, now=None,
-                         operator=None, simulation=False,
-                         simulation_confirmed=False):
+                         operator=None, expected_version=None,
+                         simulation=False, simulation_confirmed=False):
         """Release an active override (CP04A) — versioned, idempotent.
 
         Only an EFFECTIVELY ACTIVE override (stored active AND not past
@@ -1876,12 +1876,15 @@ class VentSimulation:
                     max_len=VENT_OVERRIDE_OPERATOR_MAX_LEN)
             except VentContractError as exc:
                 raise VentSimulationError(str(exc)) from exc
+        if expected_version is not None:
+            expected_version = _strict_version(expected_version)
         at = self._now(now)
         ts = _utc_iso(at)
         request = {
             "event_id": event_id,
             "override_id": override_id,
             "operator": operator,
+            "expected_version": expected_version,
             "released_at": ts,
             "simulation": True,
             "simulation_confirmed": True,
@@ -1932,6 +1935,12 @@ class VentSimulation:
                         f"override {override_id!r} expired at "
                         f"{row['expires_at']!r}; expired authority cannot "
                         "be released or used for new movement")
+                if (expected_version is not None
+                        and int(row["version"]) != expected_version):
+                    raise VentSimulationError(
+                        f"override {override_id!r} version "
+                        f"{row['version']} does not match expected_version "
+                        f"{expected_version}")
                 expected_version = int(row["version"])
                 new_version = expected_version + 1
                 updated = conn.execute(

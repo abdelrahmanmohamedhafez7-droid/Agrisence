@@ -276,3 +276,17 @@ module 9/9; M3-E suite 344 passed exit 0; M3-D 76 passed; plan V3
 
 Verification: authority module 11/11; full M3-E suite 355 passed exit 0
 (16 files); M3-D 76 passed; plan V3 and frozen fixtures byte-identical.
+
+## 13. CP04A increment 4 — HTTP API and end-to-end verification (append-only)
+
+| # | Check | Evidence |
+| --- | --- | --- |
+| H-1 | Documented simulation endpoints with existing API conventions: `POST /overrides` (activate), `POST /overrides/{id}/release`, `GET /overrides/{id}` and `GET /overrides` (read-only), strict `extra="forbid"` models (windowless activation never defaults), world envelope with `physical_vent_command=false`/`actuation_enabled=false`, controlled 404 (unknown≡foreign, no existence leak) / 409 (conflicts, overlaps, deferral, expiry, release, strict `expected_version`) / 422 (contract + hard-safety) mapping; `CreateVentOperationIn.manual_override_id` passes the binding through | `tests/test_m3_e_vent_override_api.py` 13 tests: roundtrip + disabled actuation, duplicate/changed-intent, 13 malformed-input cases, version check + 404 privacy, clock-driven expiry |
+| H-2 | Authority over HTTP: automatic create 409 under override with advisory evaluate intact and fresh evaluation after release; pending auto op cancelled atomically; in-flight deferral; group/window overlap 409 with disjoint a∥b allowed; manual happy path binds id+version; weather + uncertain-position hard-safety 422; release between create and start refuses the start | `test_auto_vs_manual_race_and_fresh_evaluation_after_release`, `test_pending_auto_op_invalidated_and_in_flight_defers`, `test_group_vs_window_overlap_conflicts`, `test_manual_create_hard_safety_interlocks_over_http`, `test_release_between_create_and_start_refuses_start` |
+| H-3 | Read-only projections never mutate (status/version/event counts identical across repeated GETs); failed overlapping activation rolls back to a single row; restart recovery on the same database preserves released state + both audit events; frozen v0 fixture still migrates to `user_version=2` with empty override tables (no fabricated history) and blocked legacy ops intact | `test_cross_scope_isolation_and_read_only_projections`, `test_restart_recovery_and_history_preserved`, `test_migration_safety_with_override_tables` |
+
+Verification: API module 13/13; full M3-E suite 368 passed exit 0 (17
+files, includes `test_api_smoke`, `test_api_persistence`,
+`test_p0_1_trusted_timezone`); M3-D 76 passed; plan V3 `46d4a1d4…` and
+frozen fixtures byte-identical. CP04A is complete and stops here for
+independent review (CP04B/CP05 not started).

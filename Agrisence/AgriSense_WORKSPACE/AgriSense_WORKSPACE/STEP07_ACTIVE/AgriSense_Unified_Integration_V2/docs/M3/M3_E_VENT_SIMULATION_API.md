@@ -420,3 +420,71 @@ completion checkpoint `f785ec5` before fixing and pinned by
   newer database is never modified. Frozen fixtures, historical
   identities/fingerprints and pump/irrigation records stay byte-stable
   (concurrency and restart proven in the review test module).
+
+## 12. CP04A persistent manual override endpoints
+
+Simulation-only authority endpoints under the same conventions (strict
+`extra="forbid"` bodies, the world envelope with
+`physical_vent_command: false` / `actuation_enabled: false`, controlled
+404/409/422 mapping, single `_now_utc()` clock). No endpoint ever issues
+a physical command; `control_enabled` stays `false` on every override
+projection.
+
+### `POST /api/v1/vent-simulation/overrides` — activate
+
+| Field | Rules |
+| --- | --- |
+| `event_id` | required, non-empty; idempotency key (`override_id = vent-ovr-<event_id>`) |
+| `farm`, `plot` | required non-empty scope (normalized server-side) |
+| `window` | REQUIRED and explicit: `a`, `b` or `group` — a windowless request is rejected (422) and never silently expanded to both windows |
+| `requested_position` | `open` or `closed` |
+| `operator`, `reason` | non-empty declared simulation context (NOT authenticated authorization), length-bounded |
+| `duration_s` | `> 0` and `<= 3600` (provisional bounded override duration, CP04A) |
+| `simulation`, `simulation_confirmed` | literal `true` double opt-in |
+
+Behavior: at most one EFFECTIVE (non-expired, active) override per
+overlapping scope — `group` overlaps every window, `a`/`b` are disjoint;
+overlaps → **409**. Pre-movement automatic operations (awaiting/ack) in
+the overlapped scope are invalidated atomically inside the activation
+transaction (cancel + reason + version + event); in-flight
+(moving/result_pending) operations **defer activation** (409) and are
+never pretended stopped. Exact event replays return
+`status: "duplicate"`; a changed payload under the same `event_id` → 409.
+
+### `POST /api/v1/vent-simulation/overrides/{override_id}/release`
+
+Body: `event_id`, optional `operator`, optional `expected_version`
+(strict mismatch → 409), `simulation`, `simulation_confirmed`. Only an
+effectively ACTIVE override may be released: already released → 409,
+expired → 409. Version bumps to `+1` with a `release` audit event;
+exact replays are idempotent (`status: "duplicate"`).
+
+### `GET /api/v1/vent-simulation/overrides/{override_id}?farm=&plot=` — read-only status
+
+Never mutates storage. Effective `status` (`active`/`released`/`expired`)
+is derived from the durable `expires_at` against the server clock, so
+restart recovery needs no sweeper and audit rows are never rewritten.
+Unknown and foreign-scope ids share one controlled 404 detail (no
+existence leak).
+
+### `GET /api/v1/vent-simulation/overrides?farm=&plot=&scope=` — read-only listing
+
+Scope-normalized filter (`scope` ∈ `a|b|group`); returns every override
+row for the scope (history preserved).
+
+### Authority semantics (service-enforced, HTTP-visible)
+
+- Automatic creation in a covered scope while an override is effective →
+  **409** ("under manual override … advisory remains available"); the
+  read-only `evaluate` advisory keeps recommending normally.
+- Manual creation passes `manual_override_id` on
+  `POST …/operations`: the operation binds `override_id` +
+  `override_version` in its authorization snapshot. Movement start
+  revalidates the binding — released/expired/version-changed authority →
+  409, no new movement. Started operations complete honestly after
+  release/expiry; fresh automatic evaluation resumes after termination.
+- Manual creation requires the additive hard-safety verdict
+  (`safety_blocked is false`: position trust, weather eligibility,
+  dwell/anti-chatter, same-scope legacy reconciliation). Climate demand
+  is superseded by the override; hard safety never is.
+- Legacy lane: outside override coverage (documented scope rule).
