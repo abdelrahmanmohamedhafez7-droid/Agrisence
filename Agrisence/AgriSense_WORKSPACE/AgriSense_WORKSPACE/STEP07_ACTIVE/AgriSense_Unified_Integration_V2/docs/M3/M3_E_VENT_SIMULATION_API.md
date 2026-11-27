@@ -52,7 +52,7 @@ the same persisted state — restart persistence is genuine, not in-memory.
 Base path: `/api/v1/vent-simulation`. All endpoints accept and emit JSON.
 Since CP03C-B every route also understands an optional **window** target
 (`a`, `b` or `legacy`) — see §10; requests without a window keep the exact
-legacy behaviour and response shapes.
+legacy scope behaviour; CP04B-3C adds safety fields to read responses.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -61,6 +61,7 @@ legacy behaviour and response shapes.
 | POST | `/operations` | Create a movement-authority operation |
 | POST | `/operations/{operation_id}/transitions` | One lifecycle transition |
 | GET | `/operations/{operation_id}` | Read one operation (read-only) |
+| POST | `/operations/{operation_id}/safety` | Read-only in-flight safety observation |
 | GET | `/state` | Project persisted state (read-only) |
 
 ### 2.1 `POST /initialize`
@@ -101,7 +102,10 @@ all times timezone-aware ISO-8601. Strictly forbidden: `desired_state`,
   the trusted farm timezone (see §5), and returns the decision
   verbatim: `decision {status, desired_state, active_ventilation_reasons, ...}`.
 - Never creates an operation; never mutates persisted state.
-- Response: `{status: "evaluated", scope, decision, simulated, physical_vent_command, actuation_enabled}`.
+- Response adds `fault_assessment` and server `assessed_at` alongside `decision`.
+  The decision contains the shared `hazard_assessment`, protective preference,
+  confirmed position and simulation movement proposal. State and faults use
+  one authoritative snapshot and the same server instant.
 - Errors: `422` (bad/blank scope, environment, measurement, untrusted
   weather safety, stale weather), `409`+`422` (decision evidence unusable).
 
@@ -175,7 +179,34 @@ the boundary (`422`).
   evidence, last confirmed position, active operation identity, pending
   expiry honesty (persisted vs computed), `position_trusted`, and
   `position_unknown_pending_reconciliation`.
+- Response also includes `fault_assessment` and server `assessed_at`. Omitted
+  window returns separate A/B fault assessments and partial group outcomes when
+  windowed state exists. A trusted position is suppressed whenever its fault
+  assessment cannot confirm it.
 - Read-only. Errors: `422` (missing scope), `500` (storage failure).
+
+### 2.7 `POST /operations/{operation_id}/safety`
+
+Request: `{farm, plot, window?, air_t, air_rh, outside_t?, outside_rh?,
+weather_safety}` using the same evidence objects as `/evaluate`; operation
+crop, stage and environment are taken from the stored operation. A/B operations
+require their explicit window. Unexpected fields or query parameters, numeric timestamps, wrong units, invalid
+windows and mismatched weather scope are rejected with `422`. Evaluation also
+rejects unexpected query parameters; state accepts only one each of `farm`,
+`plot` and `window`.
+Unknown and foreign-scope/window IDs return indistinguishable `404` responses;
+an operation not in `moving` or `result_pending` returns `422`.
+
+Response: `observation` with `assessed_at`, persisted status, shared hazard and
+fault assessments, protective preference, confirmed position and no authorized
+movement; the envelope also carries `assessed_at` and simulation-only flags.
+Stale or adverse evidence is assessed conservatively, not treated as safety
+approval. This read-only, on-demand observation does not monitor continuously,
+change the lifecycle, stop motion, establish physical health or actuate hardware.
+Missing confirmation and unavailable communications do not establish a physical
+fault or stop. `automatic_retry_allowed: false` means no fault retry is
+authorized by the assessment; it is not a permanent ban on a later ordinary
+simulation decision after the existing lifecycle gates are satisfied.
 
 ## 3. Evidence semantics
 
@@ -239,8 +270,9 @@ a read-only snapshot. It exposes protective preference separately from
 confirmed position and authorizes no further movement. It does **not** run
 continuously, issue a stop, persist a hazard event, or prove that movement has
 stopped. Existing result confirmation, failure and timeout reconciliation
-remain the only lifecycle paths. There is no new HTTP endpoint or physical
-actuation; monitoring requires a caller to request an observation.
+remain the only lifecycle paths. CP04B-3C exposes this on-demand observation
+through the read-only HTTP endpoint described in §2.7; it adds no monitoring or
+physical actuation.
 
 ## 7. Non-goals (CP-03B)
 

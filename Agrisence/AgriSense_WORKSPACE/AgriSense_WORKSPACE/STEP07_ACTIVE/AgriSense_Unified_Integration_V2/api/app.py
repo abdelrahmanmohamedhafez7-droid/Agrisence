@@ -1126,6 +1126,16 @@ async def _controlled_validation_error_handler(request, exc):
     )
 
 
+def _vent_iso_timestamp(value):
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be a timezone-aware ISO datetime string")
+    try:
+        datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("timestamp must be a timezone-aware ISO datetime string") from exc
+    return value
+
+
 class VentMeasurementIn(BaseModel):
     """One measurement in a vent-simulation request.
 
@@ -1153,6 +1163,11 @@ class VentMeasurementIn(BaseModel):
         if value not in ("°C", "%RH"):
             raise ValueError("unit must be '°C' or '%RH'")
         return value
+
+    @field_validator("timestamp", mode="before")
+    @classmethod
+    def _raw_timestamp(cls, value):
+        return _vent_iso_timestamp(value)
 
     @field_validator("timestamp")
     @classmethod
@@ -1212,6 +1227,11 @@ class VentWeatherSafetyIn(BaseModel):
             raise ValueError("quality must be 'ok' or 'good'")
         return value
 
+    @field_validator("timestamp", mode="before")
+    @classmethod
+    def _raw_timestamp(cls, value):
+        return _vent_iso_timestamp(value)
+
     @field_validator("timestamp")
     @classmethod
     def _validate_timestamp(cls, value):
@@ -1222,8 +1242,8 @@ class VentWeatherSafetyIn(BaseModel):
     @field_validator("scope")
     @classmethod
     def _validate_scope_dict(cls, value):
-        if not isinstance(value, dict):
-            raise ValueError("scope must be an object with farm and plot")
+        if not isinstance(value, dict) or set(value) != {"farm", "plot"}:
+            raise ValueError("scope must contain exactly farm and plot")
         for label, part in (("farm", value.get("farm")), ("plot", value.get("plot"))):
             if not isinstance(part, str) or not part.strip():
                 raise ValueError(f"scope must carry a non-empty {label}")
@@ -1438,6 +1458,45 @@ class EvaluateVentIn(BaseModel):
         if not isinstance(value, str) or not value.strip():
             raise ValueError("crop and stage are required non-empty strings")
         return value.strip()
+
+
+class ObserveVentSafetyIn(BaseModel):
+    """Read-only observation; operation context comes from the server."""
+    model_config = ConfigDict(extra="forbid")
+    farm: str
+    plot: str
+    window: str | None = None
+    air_t: VentMeasurementIn
+    air_rh: VentMeasurementIn
+    outside_t: VentMeasurementIn | None = None
+    outside_rh: VentMeasurementIn | None = None
+    weather_safety: VentWeatherSafetyIn
+
+    @field_validator("farm", "plot")
+    @classmethod
+    def _scope_required(cls, value):
+        if not value.strip():
+            raise ValueError("scope requires non-empty farm and plot")
+        return value.strip()
+
+    @field_validator("window")
+    @classmethod
+    def _window(cls, value):
+        if value is None:
+            return None
+        value = value.strip().lower()
+        if value not in ("a", "b", "legacy"):
+            raise ValueError("window must be one of a|b|legacy")
+        return value
+
+    @model_validator(mode="after")
+    def _units(self):
+        for name, unit in (("air_t", "°C"), ("air_rh", "%RH"),
+                           ("outside_t", "°C"), ("outside_rh", "%RH")):
+            reading = getattr(self, name)
+            if reading is not None and reading.unit != unit:
+                raise ValueError(f"{name} unit must be {unit}")
+        return self
 
 
 class CreateVentOperationIn(BaseModel):
@@ -1737,6 +1796,12 @@ def _window_query(window):
     return canonical
 
 
+def _strict_safety_query(request, allowed):
+    keys = list(request.query_params.keys())
+    if any(key not in allowed or len(request.query_params.getlist(key)) != 1 for key in keys):
+        raise HTTPException(status_code=422, detail="unexpected or duplicate query parameter")
+
+
 def _scope_for(item, where):
     farm, plot = item.farm, item.plot
     if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
@@ -1762,6 +1827,7 @@ def _vent_service_error(exc, *, operation_id=None, override_id=None):
     if operation_id is not None and (
         "unknown vent simulation operation" in low
         or "does not belong to this resource scope" in low
+        or "operation not found for this resource" in low
     ):
         # Unknown AND foreign-scope operation ids share ONE controlled 404
         # detail (CP03C-A): the response is byte-identical for both, so a
@@ -1811,7 +1877,8 @@ def initialize_vent_simulation(item: InitializeVentIn):
 
 
 @app.post("/api/v1/vent-simulation/evaluate", tags=["Vent Simulation"])
-def evaluate_vent_simulation(item: EvaluateVentIn):
+def evaluate_vent_simulation(item: EvaluateVentIn, request: Request):
+    _strict_safety_query(request, set())
     farm, plot = _scope_for(item, "evaluate")
     weather = _vent_weather_dict(item.weather_safety)
     wscope = weather["scope"]
@@ -1824,8 +1891,8 @@ def evaluate_vent_simulation(item: EvaluateVentIn):
         # server clock can never be observed inconsistently within one
         # evaluation.
         now = _now_utc()
-        projection = vent_sim.controller_input_projection(
-            farm, plot, window=item.window, now=now)
+        report, fault = vent_sim.safety_snapshot(farm, plot, window=item.window, now=now)
+        projection = vent_sim._controller_projection_from_report(report)
         local_dt = _local_daypart_dt(now, farm)
         decision = evaluate_vent_decision(
             crop=item.crop, stage=item.stage,
@@ -1841,7 +1908,7 @@ def evaluate_vent_simulation(item: EvaluateVentIn):
             reference_now=now,
         )
         return _vent_world_out(
-            {"decision": decision},
+            {"decision": decision, "fault_assessment": fault, "assessed_at": now.isoformat()},
             status="evaluated",
             scope=(farm, plot), window=item.window,
         )
@@ -1954,6 +2021,27 @@ def transition_vent_simulation_operation(operation_id: str, item: TransitionVent
         _vent_service_error(exc, operation_id=operation_id)
 
 
+@app.post("/api/v1/vent-simulation/operations/{operation_id}/safety", tags=["Vent Simulation"])
+def observe_vent_operation_safety(operation_id: str, item: ObserveVentSafetyIn, request: Request):
+    _strict_safety_query(request, set())
+    farm, plot = _scope_for(item, "safety")
+    weather = _vent_weather_dict(item.weather_safety)
+    wscope = weather["scope"]
+    if wscope["farm"].lower() != farm.lower() or wscope["plot"].lower() != plot.lower():
+        raise HTTPException(status_code=422, detail="weather_safety scope does not match the request scope")
+    try:
+        now = _now_utc()
+        observation = vent_sim.assess_operation_safety(
+            operation_id=operation_id, farm=farm, plot=plot, window=item.window,
+            air_t=_vent_readings(item.air_t), air_rh=_vent_readings(item.air_rh),
+            outside_t=_vent_readings(item.outside_t), outside_rh=_vent_readings(item.outside_rh),
+            weather_safety=weather, now=now)
+        return _vent_world_out({"observation": observation, "assessed_at": now.isoformat()},
+                               status="observed", scope=(farm, plot), window=item.window)
+    except Exception as exc:
+        _vent_service_error(exc, operation_id=operation_id)
+
+
 @app.get("/api/v1/vent-simulation/operations/{operation_id}", tags=["Vent Simulation"])
 def get_vent_simulation_operation(operation_id: str, farm: str | None = None, plot: str | None = None,
                                   window: str | None = None):
@@ -1984,8 +2072,9 @@ def get_vent_simulation_operation(operation_id: str, farm: str | None = None, pl
 
 
 @app.get("/api/v1/vent-simulation/state", tags=["Vent Simulation"])
-def get_vent_simulation_state(farm: str | None = None, plot: str | None = None,
+def get_vent_simulation_state(request: Request, farm: str | None = None, plot: str | None = None,
                               window: str | None = None):
+    _strict_safety_query(request, {"farm", "plot", "window"})
     if not isinstance(farm, str) or not isinstance(plot, str) or not farm.strip() or not plot.strip():
         raise HTTPException(status_code=422, detail="farm and plot are required non-empty strings (scope required)")
     farm, plot = farm.strip(), plot.strip()
@@ -1993,9 +2082,10 @@ def get_vent_simulation_state(farm: str | None = None, plot: str | None = None,
     try:
         # window absent => GROUP when any physical window exists, otherwise
         # the legacy lane (CP03C-B read semantics).
-        out = vent_sim.project_state(farm, plot, window=window, now=_now_utc())
+        now = _now_utc()
+        out, fault = vent_sim.safety_snapshot(farm, plot, window=window, now=now)
         return _vent_world_out(
-            {"state": out},
+            {"state": out, "fault_assessment": fault, "assessed_at": now.isoformat()},
             status="read",
             scope=(farm, plot), window=window,
         )

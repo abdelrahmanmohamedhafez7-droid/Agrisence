@@ -85,9 +85,10 @@ def _assess_lane(sim, conn, projection, now, *, exclude_operation_id=None):
     invalid_timing = False
     # Do not present future-dated initialization/confirmation as current truth.
     if projection.get("state") == "initialized":
-        for field in ("initialization_timestamp", "last_confirmed_transition_at"):
+        for field in ("initialization_timestamp", "last_confirmed_transition_at",
+                      "last_command_attempt_at"):
             raw = projection.get(field)
-            if raw is None and field == "last_confirmed_transition_at":
+            if raw is None and field != "initialization_timestamp":
                 continue
             try:
                 if _parse_time(raw, field) > now:
@@ -206,6 +207,30 @@ def _assess_lane(sim, conn, projection, now, *, exclude_operation_id=None):
     }
 
 
+def _assess_projection(sim, conn, projection, at):
+    """Assess an already-projected lane or group in the caller's snapshot."""
+    if projection.get("group") is True:
+        lanes = {name: _assess_lane(sim, conn, lane, at)
+                 for name, lane in projection["windows"].items()}
+        failed = [name for name, lane in lanes.items()
+                  if _FAILURE_ISSUES.intersection(lane["issues"])]
+        usable = [name for name, lane in lanes.items()
+                  if not lane["issues"] and lane["confirmed_simulated_position"] is not None]
+        result = {
+            "group": True, "windows": lanes,
+            "partial_failure": len(failed) == 1 and len(usable) == 1,
+            "partial_position_unavailable": sum(lane["confirmed_simulated_position"] is None
+                                                for lane in lanes.values()) == 1,
+            "confirmed_simulated_position": (projection.get("reported_state")
+                if projection.get("position_trusted") is True
+                and all(lane["confirmed_simulated_position"] == projection.get("reported_state")
+                        for lane in lanes.values()) else None),
+        }
+    else:
+        result = {"group": False, **_assess_lane(sim, conn, projection, at)}
+    return result
+
+
 def assess_vent_faults(sim, *, farm, plot, window=None, now=None):
     """Assess one window or the existing group projection, without writes.
 
@@ -227,25 +252,7 @@ def assess_vent_faults(sim, *, farm, plot, window=None, now=None):
                 projection = sim._project_state_conn(conn, key, farm_n, plot_n, now=at, window=None)
         else:
             projection = sim._project_state_conn(conn, key, farm_n, plot_n, now=at, window=window_n)
-        if projection.get("group") is True:
-            lanes = {name: _assess_lane(sim, conn, lane, at)
-                     for name, lane in projection["windows"].items()}
-            failed = [name for name, lane in lanes.items()
-                      if _FAILURE_ISSUES.intersection(lane["issues"])]
-            usable = [name for name, lane in lanes.items()
-                      if not lane["issues"] and lane["confirmed_simulated_position"] is not None]
-            result = {
-                "group": True, "windows": lanes,
-                "partial_failure": len(failed) == 1 and len(usable) == 1,
-                "partial_position_unavailable": sum(lane["confirmed_simulated_position"] is None
-                                                    for lane in lanes.values()) == 1,
-                "confirmed_simulated_position": (projection.get("reported_state")
-                    if projection.get("position_trusted") is True
-                    and all(lane["confirmed_simulated_position"] == projection.get("reported_state")
-                            for lane in lanes.values()) else None),
-            }
-        else:
-            result = {"group": False, **_assess_lane(sim, conn, projection, at)}
+        result = _assess_projection(sim, conn, projection, at)
     return {**result, "farm": farm_n, "plot": plot_n, "assessed_at": at.isoformat(),
             "simulation_only": True, "control_enabled": False,
             "hardware_actuated": False, "automatic_retry_allowed": False}

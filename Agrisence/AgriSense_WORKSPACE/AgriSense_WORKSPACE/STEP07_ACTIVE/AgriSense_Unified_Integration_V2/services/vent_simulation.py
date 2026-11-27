@@ -1410,6 +1410,48 @@ class VentSimulation:
                 self._override_view(ovr_row, now) if ovr_row else None),
         }
 
+    @staticmethod
+    def _align_fault_position(report, fault):
+        """Do not expose a position the same-snapshot fault assessment rejects."""
+        report = dict(report)
+        if report.get("group") is True:
+            report["windows"] = {
+                name: VentSimulation._align_fault_position(lane, fault["windows"][name])
+                for name, lane in report["windows"].items()
+            }
+            trusted = [lane["position_trusted"] for lane in report["windows"].values()]
+            if fault["confirmed_simulated_position"] is None:
+                report["position_trusted"] = False
+                report["uncertainty"] = True
+                if report["group_status"] in ("consistent", "conflict") and not all(trusted):
+                    report["group_status"] = "partial" if sum(trusted) == 1 else "uncertain"
+                report["partial_success"] = sum(trusted) == 1
+        elif fault["confirmed_simulated_position"] is None:
+            report["position_trusted"] = False
+        return report
+
+    def safety_snapshot(self, farm=None, plot=None, *, window=None, now=None):
+        """Return state and faults from one read transaction and server instant."""
+        from services.vent_fault_assessment import _assess_projection
+        at = self._now(now)
+        key, farm_n, plot_n, window_n = self._key(farm, plot, window)
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute("BEGIN")
+            if window_n is None and any(
+                self._state_row(conn, vent_resource_key(farm_n, plot_n, name)) is not None
+                for name in ("a", "b")
+            ):
+                report = self._project_group_conn(conn, farm_n, plot_n, now=at)
+            else:
+                report = self._project_state_conn(conn, key, farm_n, plot_n,
+                                                  now=at, window=window_n)
+            fault = _assess_projection(self, conn, report, at)
+            report = self._align_fault_position(report, fault)
+            fault = {**fault, "farm": farm_n, "plot": plot_n, "assessed_at": at.isoformat(),
+                     "simulation_only": True, "control_enabled": False,
+                     "hardware_actuated": False, "automatic_retry_allowed": False}
+            return report, fault
+
     def controller_input_projection(self, farm=None, plot=None, *, window=None,
                                    now=None, exclude_operation_id=None):
         """Read-only authoritative projection consumed by evaluate_vent_decision.
@@ -2563,6 +2605,7 @@ class VentSimulation:
             report = self._project_state_conn(conn, key, farm_n, plot_n,
                                               now=at, window=window_n)
             fault = _assess_lane(self, conn, report, at)
+            report = self._align_fault_position(report, fault)
             decision = evaluate_vent_decision(
                 crop=op["crop"], stage=op["stage"], environment=op["environment"],
                 local_dt=_local_daypart_dt(at, farm_n), air_t=air_t, air_rh=air_rh,
@@ -2571,6 +2614,7 @@ class VentSimulation:
                 reported_state=self._controller_projection_from_report(report),
                 farm=farm_n, plot=plot_n, window=window_n, reference_now=at)
             return {"operation_id": operation_id, "persisted_status": op["status"],
+                    "assessed_at": at.isoformat(),
                     "hazard_assessment": decision["hazard_assessment"],
                     "preferred_protective_position": decision["preferred_protective_position"],
                     "confirmed_reported_position": decision["confirmed_reported_position"],
