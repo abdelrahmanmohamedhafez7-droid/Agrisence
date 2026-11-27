@@ -232,3 +232,18 @@ and PR #6 (OPEN/DRAFT at `fb77eb64`) remain untouched. Full-repository
 acceptance is still not claimed (model-runtime dependencies absent);
 cucumber-strict, trusted-timezone exclusion and
 `M3-B-RUNTIME-EXCEPTION-001` closure obligations stay open (plan §6).
+
+## 10. CP04A entry safety checks (append-only)
+
+Recorded after the CP04A start verification (baseline 331 passed, exit 0,
+at `c17e634`); nothing above this line was edited.
+
+| # | Entry check | Evidence |
+| --- | --- | --- |
+| E-1 | Position-trust validation consolidated: projection validation and the trusted-vs-historical distinction now share one contradiction helper (`_position_trust_contradictions` in `services/vent_controller.py`), closing the gap where simultaneous `active_operations` with no singular `active_command` still emitted a trusted current position; no evaluation return path (full or early) can emit a trusted current position for a contradictory/malformed projection, and derivation plus the historical label treat unresolved operations alike | `test_e1_position_trust_gap_simultaneous_ops_without_singular_command` (full-output path, early-return path, validator parity) |
+| E-2 | Same-scope unresolved legacy reconciliation explicitly considered before authorizing new movement: the controller refuses positive movement while the scope-exact pending flag is set, `create_operation` raises before evaluation, and every lane's advisory blocks — while unrelated farms/plots are never blocked | `test_e1_legacy_gate_blocks_new_movement_same_scope_only` (legacy lane, windowed lane, group projection, create rejection, unrelated-scope create + recommendation) |
+| E-3 | Movement start defers honestly when another legacy operation in the same scope is pending: the started operation stays untouched (acknowledged pre-start record, no pretended stop, no failure), and only the operation being started is exempt so it can begin its own reconciliation cycle | `test_e1_legacy_gate_start_defers_until_reconciled`, `test_e1_legacy_gate_start_exempts_only_the_operation_itself` |
+
+Verification: review module 22/22; M3-E suite 335 passed (exit 0). CP04A
+entries 2–4 (override lifecycle, authority/interlocks, HTTP API) follow in
+subsequent increments.

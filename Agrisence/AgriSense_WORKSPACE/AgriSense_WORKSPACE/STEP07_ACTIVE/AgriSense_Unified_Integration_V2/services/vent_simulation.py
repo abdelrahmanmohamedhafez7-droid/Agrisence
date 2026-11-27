@@ -956,18 +956,23 @@ class VentSimulation:
                 exclude_operation_id=exclude_operation_id,
             )
 
-    def _legacy_reconciliation_state(self, conn, farm_n, plot_n):
+    def _legacy_reconciliation_state(self, conn, farm_n, plot_n, *,
+                                     exclude_operation_id=None):
         """Scope-restricted visibility of blocked legacy reconciliation.
 
         Returns ``(pending, operation_ids)`` for pre-migration operations
         still awaiting explicit reconciliation (non-terminal ledger rows)
         THAT BELONG TO THE EXACT NORMALIZED (farm, plot) SCOPE — a
         different farm or plot never receives another scope's operation
-        ids (CP03C-B closure finding 1). The ledger row itself is kept
-        forever as historical record; PENDING clears as soon as the
-        operation is honestly terminalized. Surfaced on every state
-        projection (legacy, windowed and group) so blocked legacy history
-        can never be mistaken for resolved dual-window state.
+        ids (CP03C-B closure finding 1). ``exclude_operation_id`` lets a
+        start revalidation ignore the operation being started itself (an
+        operation must be able to begin its own reconciliation cycle),
+        while any OTHER unresolved legacy operation in the same scope
+        still blocks new movement (CP04A entry gate). The ledger row
+        itself is kept forever as historical record; PENDING clears as
+        soon as the operation is honestly terminalized. Surfaced on every
+        state projection (legacy, windowed and group) so blocked legacy
+        history can never be mistaken for resolved dual-window state.
 
         Absence of the ledger table (store never ran the migration) is
         detected explicitly; ANY other SQLite error propagates — a real
@@ -986,8 +991,9 @@ class VentSimulation:
                JOIN vent_simulation_operations o
                  ON o.operation_id = r.operation_id
                WHERE o.status NOT IN (?,?,?,?)
+                 AND o.operation_id != ?
                ORDER BY r.operation_id""",
-            tuple(TERMINAL_STATES),
+            tuple(TERMINAL_STATES) + (exclude_operation_id or "",),
         ).fetchall()
         ids = []
         for row in rows:
@@ -1373,6 +1379,9 @@ class VentSimulation:
                 # never has a trusted current position.
                 "position_trusted": False,
                 "last_confirmed_reported_state": None,
+                # No state exists: no legacy reconciliation is pending in
+                # this scope (CP04A entry gate reads this flag).
+                "legacy_reconciliation_pending": False,
             }
         projection = {
             "reported_state": report["reported_state"],
@@ -1389,6 +1398,11 @@ class VentSimulation:
             # historical reported position.
             "position_trusted": bool(report.get("position_trusted")),
             "last_confirmed_reported_state": report.get("last_confirmed_reported_state"),
+            # CP04A entry: same-scope unresolved legacy reconciliation,
+            # already scope-filtered by the state report itself — the
+            # controller refuses new movement while this is true.
+            "legacy_reconciliation_pending": bool(
+                report.get("legacy_reconciliation_pending")),
             # Unresolved operations (CP03C-B review B-R2): the full active
             # list travels to the controller so simultaneous operations on
             # BOTH windows can never collapse the interlock (the singular
@@ -1629,6 +1643,22 @@ class VentSimulation:
                 raise VentSimulationError(
                     f"vent state for {key!r} is not initialized to a known position "
                     f"(reported_state={reported_state!r}); no lifecycle operation may be created"
+                )
+
+            # CP04A entry gate: an unresolved pre-migration legacy operation
+            # in the SAME (farm, plot) scope must be explicitly reconciled
+            # before ANY new movement is authorized there. Scope-exact by
+            # construction (the helper filters on normalized scope), so
+            # unrelated farms/plots are never blocked.
+            pending_legacy, legacy_ids = self._legacy_reconciliation_state(
+                conn, farm_n, plot_n)
+            if pending_legacy:
+                raise VentSimulationError(
+                    "same-scope legacy vent operation(s) "
+                    + ", ".join(repr(op_id) for op_id in legacy_ids)
+                    + " remain pending explicit reconciliation; refusing to "
+                    "authorize new movement in this scope until they are "
+                    "terminalized (fail or cancel)"
                 )
 
             # Server-authoritative recomputation — no caller claims.
@@ -2216,6 +2246,20 @@ class VentSimulation:
             # Authorization + state/command-identity verification against the
             # immutable authorization snapshot and transition history.
             self._verify_movement_start_authorization(conn, key, op, projection)
+
+            # CP04A entry gate (start path): any OTHER unresolved legacy
+            # operation in the same scope defers this start — the operation
+            # being started is excluded so it can begin its own cycle.
+            pending_legacy, legacy_ids = self._legacy_reconciliation_state(
+                conn, farm_n, plot_n, exclude_operation_id=operation_id)
+            if pending_legacy:
+                raise VentSimulationError(
+                    "same-scope legacy vent operation(s) "
+                    + ", ".join(repr(op_id) for op_id in legacy_ids)
+                    + " remain pending explicit reconciliation; deferring "
+                    f"movement start for operation {operation_id!r} until "
+                    "they are terminalized (fail or cancel)"
+                )
 
             revalidation_ok = False
             # Farm-timezone-aware Rule 3 day/night targeting (UTC fallback) —

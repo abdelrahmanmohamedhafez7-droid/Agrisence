@@ -46,6 +46,7 @@ import api.app as api_module
 from fastapi.testclient import TestClient
 
 from services.persistence import GreenhouseStore, PersistenceError
+from services.vent_simulation import VentSimulationError
 from services.vent_contracts import vent_resource_key
 from services.vent_controller import (
     _validate_reported_projection,
@@ -823,3 +824,224 @@ def test_c3_seed_uses_structural_identity_for_legacy_plot_names(tmp_path):
     assert rows["op-legacy-plot-a"] == (legacy_key_plot_a, "moving")
     assert rows["op-legacy-plot-b"] == (legacy_key_plot_b, "result_pending")
     assert rows["op-windowed-a"] == (windowed_key, "awaiting_ack")
+
+
+# ---------------------------------------------------------------------------
+# CP04A — entry safety checks (trust consolidation + same-scope legacy gate)
+# ---------------------------------------------------------------------------
+
+def _e1_raw_trust_gap_report():
+    """Raw projection claiming trusted position while BOTH windows move.
+
+    Simultaneous active_operations with NO singular active_command — the
+    exact gap that let a trusted current position leak on return paths
+    that consulted only the singular command (CP04A entry check 1).
+    """
+    return {
+        "reported_state": "closed",
+        "reported_quality": "ok",
+        "position_trusted": True,
+        "initialization_confirmed": True,
+        "last_transition_at": (NOW - timedelta(seconds=AGE_OPEN)).isoformat(),
+        "active_command": None,
+        "active_operations": [
+            {"operation_id": "op-a", "event_id": "ev-a", "version": 3,
+             "status": "moving"},
+            {"operation_id": "op-b", "event_id": "ev-b", "version": 2,
+             "status": "result_pending"},
+        ],
+        "awaiting_reconciliation": False,
+        "active_command_stale": False,
+    }
+
+
+def test_e1_position_trust_gap_simultaneous_ops_without_singular_command():
+    """CP04A entry 1: simultaneous active_operations with no singular
+    active_command can never emit a trusted current position — on the
+    full-output path AND on early returns, with projection validation and
+    the trusted-vs-historical distinction consulting the SAME shared
+    contradiction helper."""
+    raw = _e1_raw_trust_gap_report()
+
+    # Full-output path: validation rejects the projection, yet the
+    # distinction (computed from the RAW projection before any early
+    # return) must still refuse the trust claim with the unresolved label.
+    decision = _hot(reported_state=dict(raw))
+    assert decision["position_trusted"] is False
+    assert decision["trusted_current_position"] is None
+    assert decision["position_distinction"] == "historical_only_unresolved_movement"
+    assert decision["historical_reported_position"] == "closed"
+
+    # Early-return path (missing evidence): same guarantee.
+    early = evaluate_vent_decision(
+        crop="tomato", stage="vegetative",
+        local_dt=NOW, environment="greenhouse",
+        air_t=None, air_rh=None,
+        reported_state=dict(raw), reference_now=NOW,
+    )
+    assert early["position_trusted"] is False
+    assert early["trusted_current_position"] is None
+    assert early["position_distinction"] == "historical_only_unresolved_movement"
+
+    # Validator parity: the same projection can never pass validation
+    # either — both paths consult _position_trust_contradictions.
+    validated, block = _validate_reported_projection(dict(raw), NOW)
+    assert validated is None and block["blocked"] is True
+    assert "contradictory" in block["reason"]
+    assert "unresolved in-flight active_operations" in block["reason"]
+
+
+def test_e1_legacy_gate_blocks_new_movement_same_scope_only(tmp_path):
+    """CP04A entry 2: unresolved same-scope legacy reconciliation is
+    explicitly considered before authorizing new movement — every lane's
+    advisory blocks, create raises, and unrelated scopes stay free."""
+    store, sim = _fixture("vent_legacy_v1_awaiting.sqlite3", tmp_path)
+    # Fixture scope al_zahra/A-7 carries pending operation vent-op-fy-c1.
+    t = NOW + timedelta(seconds=AGE_OPEN)
+
+    def _weather_for(plot):
+        return {
+            "hazard_state": "clear", "quality": "ok",
+            "timestamp": t.isoformat(), "provenance": "synthetic_fixture",
+            "scope": {"farm": FARM, "plot": plot},
+            "wind_speed_m_s": 2.0, "rain_mm": 0.0,
+        }
+
+    def _decide_on(sim, plot, window):
+        proj = sim.controller_input_projection(FARM, plot, window=window, now=t)
+        decision = evaluate_vent_decision(
+            crop="tomato", stage="vegetative",
+            local_dt=t.astimezone(timezone.utc), environment="greenhouse",
+            air_t=_mk_read(30.5, "°C", now=t),
+            air_rh=_mk_read(70.0, "%RH", now=t),
+            outside_t=_mk_read(25.0, "°C", now=t),
+            outside_rh=_mk_read(55.0, "%RH", now=t),
+            reported_state=proj, weather_safety=_weather_for(plot),
+            farm=FARM, plot=plot, window=window, reference_now=t,
+        )
+        return proj, decision
+
+    # (b1) Legacy lane (no window rows yet): reaches the movement gates and
+    # blocks explicitly for the pending same-scope reconciliation.
+    proj, decision = _decide_on(sim, PLOT, None)
+    assert proj.get("legacy_reconciliation_pending") is True
+    assert decision["status"] == "blocked"
+    assert decision["safe_to_move"] is False
+    # Either gate may surface first on the legacy lane (the pending op is
+    # simultaneously the active op on that resource) — both are honest.
+    assert any("legacy reconciliation" in r or "active simulated operation" in r
+               for r in decision["reasons"])
+
+    # (a) Windowed create on the SAME scope: rejected before evaluation.
+    _init(sim, window="a", event_id="e1-init-a")
+    with pytest.raises(VentSimulationError) as exc:
+        _create(sim, t, window="a", event_id="e1-create-a",
+                weather_safety=_weather_for(PLOT))
+    assert "pending explicit reconciliation" in str(exc.value)
+
+    # (b2) Windowed advisory on the SAME scope blocks for the same reason.
+    proj, decision = _decide_on(sim, PLOT, "a")
+    assert proj.get("legacy_reconciliation_pending") is True
+    assert decision["status"] == "blocked"
+    assert decision["safe_to_move"] is False
+    assert any("legacy reconciliation" in r for r in decision["reasons"])
+
+    # (b3) Group projection (window A exists, B missing) surfaces the same
+    # scope-exact pending flag; the missing window blocks regardless.
+    proj = sim.controller_input_projection(FARM, PLOT, now=t)
+    assert proj.get("legacy_reconciliation_pending") is True
+
+    # (c) An unrelated scope is never blocked: hot evaluation still
+    # recommends movement and create succeeds there.
+    sim.initialize_state(FARM, "B-9", window="a", state="closed", quality="ok",
+                         initialization_evidence={"provenance": "synthetic_fixture",
+                                                  "synthetic": True},
+                         event_id="e1-init-b9", simulation=True,
+                         simulation_confirmed=True, now=NOW)
+    proj, decision = _decide_on(sim, "B-9", "a")
+    assert proj.get("legacy_reconciliation_pending") is False
+    assert decision["status"] == "recommend_open"
+    assert not any("legacy reconciliation" in r for r in decision["reasons"])
+    op = _create(sim, t, window="a", plot="B-9", event_id="e1-create-b9",
+                 weather_safety=_weather_for("B-9"))
+    assert op["status"] == "awaiting_ack"
+
+
+def test_e1_legacy_gate_start_defers_until_reconciled():
+    """CP04A entry 3: a legacy operation appearing in the scope AFTER the
+    operation was created defers the movement start honestly — the started
+    operation is untouched (still acknowledged v1), never pretended stopped."""
+    store, sim = _setup()
+    t = NOW + timedelta(seconds=AGE_OPEN)
+    sim.initialize_state(FARM, "B-9", window="a", state="closed", quality="ok",
+                         initialization_evidence={"provenance": "synthetic_fixture",
+                                                  "synthetic": True},
+                         event_id="s1-init", simulation=True,
+                         simulation_confirmed=True, now=NOW)
+    weather_b9 = {
+        "hazard_state": "clear", "quality": "ok",
+        "timestamp": t.isoformat(), "provenance": "synthetic_fixture",
+        "scope": {"farm": FARM, "plot": "B-9"},
+        "wind_speed_m_s": 2.0, "rain_mm": 0.0,
+    }
+    op = _create(sim, t, window="a", plot="B-9", event_id="s1-create",
+                 weather_safety=weather_b9)
+    op_id = op["operation_id"]
+    _tr(sim, op_id, "s1-ack", "acknowledge", 1, window="a", plot="B-9", now=t)
+
+    # Concurrent-migration shape: a pre-migration legacy operation appears
+    # in the SAME scope after creation (seeded ledger + reconciliation row).
+    with store._lock, store._connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(
+            """INSERT INTO vent_simulation_operations
+               (operation_id, resource_key, farm, plot, status, version,
+                desired_state, previous_reported_state,
+                created_by_event_id, created_at, payload)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            ("legacy-s1", vent_resource_key(FARM, "B-9"), FARM, "B-9",
+             "awaiting_ack", 1, "open", "closed",
+             "s1-legacy-evt", t.isoformat(), "{}"),
+        )
+        conn.execute(
+            """INSERT INTO vent_legacy_reconciliation
+               (operation_id, blocked_at, reason) VALUES (?,?,?)""",
+            ("legacy-s1", t.isoformat(),
+             "active operation present at dual-window migration; "
+             "advancing it requires explicit legacy reconciliation"),
+        )
+        conn.commit()
+
+    start_ev = dict(_start_evidence(t), weather_safety=weather_b9)
+    with pytest.raises(VentSimulationError) as exc:
+        _tr(sim, op_id, "s1-start", "movement_start", 2, window="a",
+            plot="B-9", now=t, **start_ev)
+    assert "pending explicit reconciliation" in str(exc.value)
+
+    # Deferred honestly: the started operation is untouched — still the
+    # acknowledged pre-start record (no movement pretended, no failure).
+    with store._connect() as conn:
+        row = conn.execute(
+            "SELECT status, version FROM vent_simulation_operations "
+            "WHERE operation_id=?", (op_id,)).fetchone()
+    assert row["status"] == "acknowledged"
+    assert row["version"] == 2
+
+
+def test_e1_legacy_gate_start_exempts_only_the_operation_itself(tmp_path):
+    """The start gate exempts only the operation being started (its own
+    reconciliation cycle), never other pending operations — and stays
+    scope-exact."""
+    store, sim = _fixture("vent_legacy_v1_awaiting.sqlite3", tmp_path)
+    # Scope arguments are normalized exactly as the service normalizes them.
+    with store._lock, store._connect() as conn:
+        pending, ids = sim._legacy_reconciliation_state(conn, "al_zahra", "a-7")
+        assert pending is True and ids == ["vent-op-fy-c1"]
+
+        pending, ids = sim._legacy_reconciliation_state(
+            conn, "al_zahra", "a-7", exclude_operation_id="vent-op-fy-c1")
+        assert pending is False and ids == []
+
+        # Another plot in the same farm never sees this scope's pending op.
+        pending, ids = sim._legacy_reconciliation_state(conn, "al_zahra", "z-9")
+        assert pending is False and ids == []

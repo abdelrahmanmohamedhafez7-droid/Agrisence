@@ -374,6 +374,62 @@ def _validate_forecast(forecast):
     return cleaned
 
 
+def _position_trust_contradictions(*, state, quality, active_command,
+                                   active_operations, awaiting_reconciliation,
+                                   active_command_stale,
+                                   initialization_confirmed,
+                                   last_transition_at,
+                                   last_command_attempt_at=None,
+                                   now=None):
+    """Shared fact-check for a position_trusted=True claim (CP04A entry 1).
+
+    SINGLE source of truth used by BOTH projection validation (malformed
+    input rejected before evaluation) and the trusted-vs-historical
+    distinction (every evaluation return path): a contradictory or
+    malformed projection — including SIMULTANEOUS active_operations with
+    no singular active_command — can never emit a trusted current
+    position. Pre-movement acknowledgments (awaiting_ack/acknowledged,
+    non-overdue) do NOT contradict a trusted position. Returns the list
+    of contradiction strings; an empty list means the claim is supported.
+    """
+    problems = []
+    if state not in ("open", "closed"):
+        problems.append(f"reported_state={state!r}")
+    if quality != "ok":
+        problems.append(f"reported_quality={quality!r}")
+    if isinstance(active_command, dict):
+        if active_command.get("status") not in ("awaiting_ack", "acknowledged"):
+            problems.append(
+                f"active_command status={active_command.get('status')!r}")
+    elif active_command is not None:
+        problems.append(f"active_command status={active_command!r}")
+    if active_operations is not None and not isinstance(active_operations, list):
+        problems.append("active_operations malformed")
+    else:
+        for op in (active_operations or []):
+            status = op.get("status") if isinstance(op, dict) else None
+            if status not in ("awaiting_ack", "acknowledged"):
+                problems.append("unresolved in-flight active_operations")
+                break
+    if awaiting_reconciliation or active_command_stale:
+        problems.append("awaiting reconciliation (overdue operation)")
+    if not initialization_confirmed and last_transition_at is None:
+        problems.append("no confirmed position history")
+    for field, value in (("last_transition_at", last_transition_at),
+                         ("last_command_attempt_at", last_command_attempt_at)):
+        if value is None:
+            continue
+        try:
+            parsed = validate_timestamp(value, field)
+        except VentContractError:
+            problems.append(f"{field} malformed")
+            continue
+        if (now is not None
+                and parsed.astimezone(timezone.utc) > now.astimezone(timezone.utc)):
+            problems.append(f"{field} is in the future")
+    return problems
+
+
 def _validate_reported_projection(projection, now):
     """Validate the internal authoritative-state projection.
 
@@ -493,22 +549,17 @@ def _validate_reported_projection(projection, now):
     # (awaiting_ack/acknowledged, non-overdue) legitimately coexist with a
     # trusted position and are NOT contradictory.
     if position_trusted is True:
-        contradictions = []
-        if state not in ("open", "closed"):
-            contradictions.append(f"reported_state={state!r}")
-        if quality != "ok":
-            contradictions.append(f"reported_quality={quality!r}")
-        in_flight_statuses = ("moving", "result_pending")
-        cmd_status = active_identity.get("status") if active_identity else None
-        if active_identity is not None and cmd_status not in ("awaiting_ack", "acknowledged"):
-            contradictions.append(f"active_command status={cmd_status!r}")
-        if any(op.get("status") not in ("awaiting_ack", "acknowledged")
-               for op in active_ops_list):
-            contradictions.append("unresolved in-flight active_operations")
-        if awaiting_reconciliation or bool(active_command_stale):
-            contradictions.append("awaiting reconciliation (overdue operation)")
-        if not initialization_confirmed and last_at is None:
-            contradictions.append("no confirmed position history")
+        # Consolidated through the shared contradiction helper (CP04A
+        # entry 1): validation and the trusted-vs-historical distinction
+        # can never disagree about which facts contradict a trust claim.
+        contradictions = _position_trust_contradictions(
+            state=state, quality=quality, active_command=active_identity,
+            active_operations=active_ops_list,
+            awaiting_reconciliation=awaiting_reconciliation,
+            active_command_stale=bool(active_command_stale),
+            initialization_confirmed=initialization_confirmed,
+            last_transition_at=last_at,
+            last_command_attempt_at=attempt_at, now=now)
         if contradictions:
             return None, {
                 "reason": "contradictory position-trust projection: "
@@ -832,45 +883,31 @@ def _advisory_target(vent_currently_open, heat_loss_active, temp_demand_active, 
 
 
 def _trust_claim_supported(reported_state, *, raw_state, raw_quality,
-                           active_command, awaiting_reconciliation,
-                           active_command_stale, now=None):
+                           active_command, active_operations=None,
+                           awaiting_reconciliation, active_command_stale,
+                           now=None):
     """Cross-check a raw position_trusted=True claim against the facts.
 
-    The raw service flag is honored ONLY when every fact that projection
-    validation checks supports it. Contradictory or malformed projections
-    (unknown/uncertain position, in-flight or overdue movement, missing
-    confirmation history, unparseable/future timestamps) fail closed so
-    no trusted current position is ever emitted for them (CP03C-B
-    closure finding 2). Pre-movement acknowledgments (awaiting_ack /
-    acknowledged, non-overdue) legitimately support a trusted position.
+    Delegates to the shared contradiction helper (CP04A entry 1) so this
+    guard and projection validation can never disagree: contradictory or
+    malformed projections (unknown/uncertain position, in-flight or
+    overdue movement — INCLUDING simultaneous active_operations with no
+    singular active_command — missing confirmation history,
+    unparseable/future timestamps) fail closed so no trusted current
+    position is ever emitted for them. Pre-movement acknowledgments
+    (awaiting_ack/acknowledged, non-overdue) legitimately support a
+    trusted position.
     """
-    if raw_state not in ("open", "closed"):
-        return False
-    if raw_quality != "ok":
-        return False
-    if isinstance(active_command, dict):
-        if active_command.get("status") not in ("awaiting_ack", "acknowledged"):
-            return False
-    elif active_command is not None:
-        return False
-    if awaiting_reconciliation or active_command_stale:
-        return False
-    last_at = reported_state.get("last_transition_at")
-    initialization_confirmed = bool(reported_state.get("initialization_confirmed"))
-    if last_at is None and not initialization_confirmed:
-        return False
-    for field in ("last_transition_at", "last_command_attempt_at"):
-        value = reported_state.get(field)
-        if value is None:
-            continue
-        try:
-            parsed = validate_timestamp(value, field)
-        except VentContractError:
-            return False
-        if (now is not None
-                and parsed.astimezone(timezone.utc) > now.astimezone(timezone.utc)):
-            return False
-    return True
+    return not _position_trust_contradictions(
+        state=raw_state, quality=raw_quality, active_command=active_command,
+        active_operations=active_operations,
+        awaiting_reconciliation=awaiting_reconciliation,
+        active_command_stale=active_command_stale,
+        initialization_confirmed=bool(
+            reported_state.get("initialization_confirmed")),
+        last_transition_at=reported_state.get("last_transition_at"),
+        last_command_attempt_at=reported_state.get("last_command_attempt_at"),
+        now=now)
 
 
 def _apply_position_distinction(decision, reported_state, *, now=None):
@@ -896,6 +933,17 @@ def _apply_position_distinction(decision, reported_state, *, now=None):
     raw_state = reported_state.get("reported_state")
     raw_quality = reported_state.get("reported_quality", "unknown")
     active_command = reported_state.get("active_command")
+    raw_active_operations = reported_state.get("active_operations")
+    active_operations = (raw_active_operations
+                         if isinstance(raw_active_operations, list) else [])
+    # Simultaneous unresolved operations with NO singular active_command
+    # (both windows in flight) are unresolved movement for derivation and
+    # labeling alike (CP04A entry 1).
+    ops_unresolved = any(
+        not isinstance(op, dict)
+        or op.get("status") not in ("awaiting_ack", "acknowledged")
+        for op in active_operations
+    )
     awaiting_reconciliation = bool(reported_state.get("awaiting_reconciliation"))
     active_command_stale = bool(reported_state.get("active_command_stale"))
 
@@ -916,6 +964,7 @@ def _apply_position_distinction(decision, reported_state, *, now=None):
             )
         else:
             unresolved_movement = active_command is not None
+        unresolved_movement = unresolved_movement or ops_unresolved
         trusted = (
             position_known
             and not unresolved_movement
@@ -924,7 +973,7 @@ def _apply_position_distinction(decision, reported_state, *, now=None):
         )
     elif trusted and not _trust_claim_supported(
             reported_state, raw_state=raw_state, raw_quality=raw_quality,
-            active_command=active_command,
+            active_command=active_command, active_operations=active_operations,
             awaiting_reconciliation=awaiting_reconciliation,
             active_command_stale=active_command_stale, now=now):
         # Contradictory or malformed raw claim: fail closed (never a
@@ -948,7 +997,7 @@ def _apply_position_distinction(decision, reported_state, *, now=None):
             # Evidenced deadline pending reconciliation — position is not
             # trusted until the server reconciles it.
             distinction = "historical_only_pending_expiry"
-        elif active_command is not None:
+        elif active_command is not None or ops_unresolved:
             # Commanded movement unresolved (moving/result_pending) — the
             # reported position is pre-movement history, not current truth.
             distinction = "historical_only_unresolved_movement"
@@ -1463,6 +1512,15 @@ def evaluate_vent_decision(
 
         # --- Movement-time gates apply only to positive movement -----------------
         if status in ("recommend_open", "recommend_close"):
+            # CP04A entry: same-scope unresolved legacy reconciliation is
+            # explicitly considered BEFORE authorizing new movement. The
+            # service projection only carries this flag for its own
+            # normalized (farm, plot) scope, so unrelated farms/plots are
+            # never blocked; create/start raise the same gate server-side.
+            legacy_pending = (
+                bool(reported_state.get("legacy_reconciliation_pending"))
+                if isinstance(reported_state, dict) else False
+            )
             # CP03C-B review B-R2: an explicitly untrusted position never
             # yields eligible movement — group or lane, regardless of how
             # clean the reported state/quality look.
@@ -1470,7 +1528,16 @@ def evaluate_vent_decision(
                 reported_state.get("position_trusted")
                 if isinstance(reported_state, dict) else None
             )
-            if raw_position_trusted is False:
+            if legacy_pending:
+                status = "blocked"
+                missing_evidence.append("legacy_reconciliation")
+                reasons_out.append(
+                    "same-scope legacy reconciliation pending explicit resolution — "
+                    "not authorizing new movement"
+                )
+                advisory = _advisory_target(vent_currently_open, heat_loss_active,
+                                            temperature_demand_active, humidity_demand_active)
+            elif raw_position_trusted is False:
                 status = "blocked"
                 missing_evidence.append("trusted_position")
                 reasons_out.append(
