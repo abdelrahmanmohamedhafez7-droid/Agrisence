@@ -1344,10 +1344,12 @@ class VentSimulation:
                           window=None, now=None):
         """Read-only single-operation projection for the owning scope (CP03C-A).
 
-        Returns ``None`` when the operation is unknown or belongs to a
-        different resource scope — the HTTP boundary turns that into ONE
-        controlled 404 detail so a caller can never learn whether another
-        resource's operation exists.
+        Returns ``None`` when the operation is unknown, belongs to a
+        different resource scope, or (CP03C-B review B-R1) is a windowed
+        (A/B) operation read without its own explicit window — the HTTP
+        boundary turns all of these into ONE controlled 404 detail so a
+        caller can never learn whether another resource's (or window's)
+        operation exists. Legacy operations remain readable windowlessly.
 
         Consistency with :meth:`project_state` without any mutation:
           - the stored record is returned verbatim with ``persisted_status``
@@ -1383,13 +1385,15 @@ class VentSimulation:
             if op_scope.get("farm") != farm_n or op_scope.get("plot") != plot_n:
                 # Foreign scope: identical controlled 404 (no existence leak).
                 return None
-            if window_n is not None:
-                # An explicitly targeted window must match the operation's
-                # window (cross-window reads rejected like foreign scopes);
-                # a windowless READ is scope-only (read-only, no authority).
-                want = None if window_n == "legacy" else window_n
-                if op_window != want:
-                    return None
+            # CP03C-B review B-R1: reads of windowed (A/B) operations
+            # REQUIRE the explicit window — a missing or wrong window is
+            # rejected exactly like an unknown/foreign operation (one
+            # controlled 404 detail; the documented explicit-window
+            # requirement). Legacy operations keep their windowless read
+            # path ('legacy' and None both address the window-less lane).
+            want = None if window_n in (None, "legacy") else window_n
+            if op_window != want:
+                return None
             persisted_status = op["status"]
             due = False
             if persisted_status not in TERMINAL_STATES:
@@ -1400,13 +1404,16 @@ class VentSimulation:
             view["due_timeout"] = due
             # Shared helper — the same state calculation project_state uses,
             # over the already-open snapshot (no second connection, no second
-            # snapshot, no duplicated state logic).
+            # snapshot, no duplicated state logic). The projection is keyed
+            # by the operation's OWN stored resource identity (never the
+            # caller's possibly-windowless key) so the position/trust facts
+            # always come from the owning lane.
             state = self._project_state_conn(
-                conn, key, farm_n, plot_n, now=now,
-                window=op_window if window_n is None else window_n,
+                conn, op["resource_key"], farm_n, plot_n, now=now,
+                window=op_window,
             )
-            # Echo the operation's OWN lane (a windowless read may observe a
-            # windowed operation; it never relabels it).
+            # Echo the operation's OWN lane (now guaranteed to match the
+            # enforced explicit window; legacy operations echo None).
             view["window"] = op_window
             view["position_trusted"] = bool(state.get("position_trusted"))
             view["position_unknown_pending_reconciliation"] = bool(
