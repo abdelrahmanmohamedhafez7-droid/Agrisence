@@ -50,6 +50,9 @@ the same persisted state — restart persistence is genuine, not in-memory.
 ## 2. Endpoint set
 
 Base path: `/api/v1/vent-simulation`. All endpoints accept and emit JSON.
+Since CP03C-B every route also understands an optional **window** target
+(`a`, `b` or `legacy`) — see §10; requests without a window keep the exact
+legacy behaviour and response shapes.
 
 | Method | Path | Purpose |
 |---|---|---|
@@ -212,9 +215,9 @@ the boundary (`422`).
 
 | HTTP | Meaning | Example causes |
 |---|---|---|
-| `422` | Contract/evidence validation failure | missing scope, malformed ISO-8601, non-literal opt-in, missing evidence fields, stale weather, mismatched scope, invalid event fields |
-| `404` | Unknown or foreign operation | operation ID not found or belongs to a different farm/plot |
-| `409` | Conflict | stale/wrong-version transition, terminal state, duplicate `event_id` with changed intent, active-op conflict, event-id reuse |
+| `422` | Contract/evidence validation failure | missing scope, malformed ISO-8601, non-literal opt-in, missing evidence fields, stale weather, mismatched scope, invalid event fields, invalid `window` value, windowless mutation on a windowed-only database, windowless create where no legacy lane exists |
+| `404` | Unknown or foreign operation | operation ID not found, belongs to a different farm/plot, or explicitly targeted at a different window than the operation |
+| `409` | Conflict | stale/wrong-version transition, terminal state, duplicate `event_id` with changed intent (including the same event id replayed against another window), active-op conflict, event-id reuse, active legacy operation pending explicit reconciliation |
 | `500` | Uncontrolled storage/read failure | database write failure mid-transaction (the operation and its event are rolled back; no half-written state) |
 
 All responses carry `scope`, `simulated`, `physical_vent_command` and
@@ -302,3 +305,57 @@ fixing and are covered by
   is explicitly labeled as historical only and is never presented as
   trusted current truth. Authorization, movement-start revalidation and
   all existing status/gate semantics are unchanged.
+
+## 10. CP03C-B amendments (dual-window targeting and group projection)
+
+CP03C-B adds physical window identity (`a`, `b`) beside the legacy
+single-window lane without changing any frozen Rule-3 decision logic: demand
+and weather safety stay shared per farm/plot, while position/safety state
+are independent per window. Coverage:
+`tests/test_m3_e_vent_dual_window_migration.py` (schema/migration),
+`tests/test_m3_e_vent_dual_window.py` (service + HTTP API).
+
+- **Explicit window field on the four POST bodies** (`/initialize`,
+  `/evaluate`, `/operations`, `/operations/{id}/transitions`): optional
+  string, strictly canonical (`a` | `b` | `legacy`, case-normalized),
+  `null`/absent = legacy default. Invalid values are a controlled `422` —
+  a wrong window must never be silently defaulted onto an actuator lane.
+- **Response scope echo**: `scope.window` is present only when the request
+  explicitly targeted a window; every legacy response stays byte-identical.
+  `GET /state` and `GET /operations/{id}` accept the same optional
+  `window` query parameter with identical validation (`422` when invalid).
+- **Read semantics**: on a database with windowed state, a windowless
+  `GET /state` returns the **group** projection — per-window `state`,
+  `group_status` (`consistent` | `partial` | `conflict` | `uncertain` |
+  `uninitialized`), `partial_success`/`partial_failure`/`uncertainty` and
+  the aggregate `position_trusted` (true only when both windows are
+  initialized, trusted and in the same position). A windowless read never
+  hides a failed or uninitialized window. On a migrated legacy database the
+  windowless read keeps the exact pre-CP03C-B shape (no group keys, no
+  `scope.window`).
+- **Mutation authority**: windowless creates/transitions operate only on
+  the legacy lane; on a windowed-only database they are rejected (`422`).
+  On a windowed database an operation can only be read or transitioned
+  with its own explicit window — a wrong/absent window shares the
+  controlled `404` detail of an unknown id (no existence or window leak),
+  and a duplicate `event_id` replayed against a different window is a
+  `409` (replay identity includes the stored resource key).
+- **Legacy migration**: pre-migration databases are upgraded additively
+  (`user_version` 0 → 2): table/column additions and backfills only, every
+  historical row byte-identical, no historical evidence ever assigned to a
+  window without an explicit mapping, Window B never inherits fabricated
+  confirmation. Non-terminal legacy operations stay blocked and frozen —
+  advancing one returns `409 pending explicit reconciliation`; only honest
+  terminal reconciliation (`fail`/`cancel`) is allowed, and the read model
+  reports the computed due deadline beside the persisted status.
+- **Shared demand, independent safety**: `POST /evaluate` with a window
+  projects that window's state into the unchanged controller (no second
+  Rule 3); without a window it evaluates the group, and an untrusted or
+  divergent group never yields an eligible movement recommendation.
+  Weather safety stays farm/plot-scoped (one physical weather exposure).
+- **Fixtures**: frozen byte-identical legacy SQLite fixtures
+  (`tests/fixtures/vent_legacy_v1_moving.sqlite3`,
+  `vent_legacy_v1_awaiting.sqlite3` + manifest) are copied to temp paths
+  by the tests and prove migration, restart, idempotency, historical
+  preservation, blocked/ambiguous operations and rollback on injected
+  failure; pump/irrigation rows are preserved untouched.
