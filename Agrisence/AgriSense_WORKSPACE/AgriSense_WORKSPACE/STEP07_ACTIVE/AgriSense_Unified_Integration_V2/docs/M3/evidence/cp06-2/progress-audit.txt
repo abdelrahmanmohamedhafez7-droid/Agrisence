@@ -1,0 +1,9 @@
+Total nodes: 1746 pass: 1745 skipped: 1
+Non-pass: s tests_disease/test_integration_contracts.py::test_missing_ultralytics_never_silent_classifier_fallback
+Outcome: . tests/test_api_controller_routing.py::test_rule_results_reach_correct_controllers
+Outcome: . tests/test_m3_b_rule3_end_to_end.py::test_rule3_cucumber_end_to_end_strict
+Outcome: . tests/test_m3_b_real_models.py::test_cucumber_disease_real_inference_real_weights
+Outcome: . tests/test_m3_b_real_models.py::test_disease_endpoint_real_end_to_end_both_crops
+Outcome: . tests/test_m3_b_startup.py::test_import_order_disease_first_subprocess
+Outcome: . tests/test_m3_b_startup.py::test_import_order_climate_first_subprocess
+Trusted timezone: 15 passed: 15

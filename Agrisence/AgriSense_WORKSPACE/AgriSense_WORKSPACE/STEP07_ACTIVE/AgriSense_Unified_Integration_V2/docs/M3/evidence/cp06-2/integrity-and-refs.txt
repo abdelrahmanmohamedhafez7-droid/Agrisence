@@ -1,0 +1,43 @@
+--- all tracked scientific-file checks ---
+artifacts/catboost_tair.cbm: OK
+artifacts/cucumber_ensemble_manifest.json: OK
+artifacts/cucumber_models/rhair_extratrees.npz: OK
+artifacts/cucumber_models/rhair_lightgbm.txt: OK
+artifacts/cucumber_models/rhair_xgboost.json: OK
+artifacts/cucumber_models/tair_extratrees.npz: OK
+artifacts/cucumber_models/tair_lightgbm.txt: OK
+artifacts/cucumber_models/tair_xgboost.json: OK
+artifacts/feature_scaler.json: OK
+artifacts/gru_model.keras: OK
+artifacts/metadata.json: OK
+artifacts/target_scaler.json: OK
+models/cucumber/v1/README.md: OK
+models/cucumber/v1/bestmodel.pt: OK
+models/cucumber/v1/environment.json: OK
+models/cucumber/v1/frozen_policy.json: OK
+models/cucumber/v1/inference.py: OK
+models/cucumber/v1/lesion_detector_yolo11n.pt: OK
+models/cucumber/v1/package_manifest.json: OK
+models/cucumber/v1/portable_preprocessing.py: OK
+models/cucumber/v1/requirements.txt: OK
+models/cucumber/v1/verify_standalone.py: OK
+models/tomato/v1/best_finetuned_model.pth: OK
+models/tomato/v1/class_names.json: OK
+models/tomato/v1/original_requirements.txt: OK
+models/tomato/v1/original_streamlit_app.py: OK
+--- frozen inventory, plan and fixtures ---
+41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409  docs/M3/OWNER_HARDWARE_INVENTORY_V1.json
+46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc  docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md
+fe362152d5da8106918de2f0ad08dcecd83c26977eed50b594dcf54d8fa130d8  tests/fixtures/vent_legacy_v1_moving.sqlite3
+616c93acd0afdbe9b607aa45044d99b9bed9a90b534980fa99383cb6c749355c  tests/fixtures/vent_legacy_v1_awaiting.sqlite3
+--- historical refs ---
+a7393fbbf0e1d61daf8b308d69836b8fe2d71b92	refs/heads/arena/38ada4cb-agrisence
+cddb1e5a6eac2ef53b4ba66297ce23f3b378b3c7	refs/heads/arena/39adb68d-agrisence
+fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd	refs/heads/arena/m3-e-ventilation-simulation
+--- PR 6 status ---
+{"headRefName":"arena/m3-e-ventilation-simulation","headRefOid":"fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd","isDraft":true,"state":"OPEN"}
+--- original checkout fingerprints ---
+fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd
+4c16af753b11c316510bbcf387737aa260eabb4b7aed36ab3bb4a51bdfdfdff2  -
+773cd58332c01f0d1955c5c90375eda24dd2f0f9714cb1c2ef85962e6b7472fd  -
+13b4cfccaf32f98be15f5accc9ab655737b0bb69a2fa411778de9d80494a6c71  -
