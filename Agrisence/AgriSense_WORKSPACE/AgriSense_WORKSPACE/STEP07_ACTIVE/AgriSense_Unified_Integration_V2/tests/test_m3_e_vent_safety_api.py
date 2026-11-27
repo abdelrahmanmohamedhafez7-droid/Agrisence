@@ -333,3 +333,108 @@ def test_safety_routes_reject_unrecognized_or_duplicate_query_parameters(vent_en
     observation = env.client.post(f"{BASE}/operations/{oid}/safety?now=1", json=_observation_body(now))
     duplicate = env.client.get(BASE + "/state", params=[("farm", FARM), ("farm", "other"), ("plot", PLOT)])
     assert [r.status_code for r in (state, evaluation, observation, duplicate)] == [422] * 4
+
+
+def test_cp04b_closure_operation_position_trust_matches_fault_and_state(vent_env):
+    env = vent_env
+    _init_lane(env, "a")
+    env.clock.advance()
+    created = env.client.post(BASE + "/operations", json=_create_body(env.clock.now(), window="a"))
+    assert created.status_code == 200, created.text
+    oid = created.json()["operation"]["operation_id"]
+    env.clock.advance(10)
+    ack = _transition(env, oid, "future-ack", "acknowledge", 1, window="a")
+    assert ack.status_code == 200, ack.text
+    env.clock.advance(-5)
+    scope = {"farm": FARM, "plot": PLOT, "window": "a"}
+    state = env.client.get(BASE + "/state", params=scope).json()
+    operation = env.client.get(f"{BASE}/operations/{oid}", params=scope).json()
+    evaluation = _evaluate(env, window="a").json()
+    assert state["state"]["position_trusted"] is False
+    assert state["fault_assessment"]["confirmed_simulated_position"] is None
+    assert evaluation["decision"]["position_trusted"] is False
+    assert operation["operation"]["position_trusted"] is False
+
+
+def test_cp04b_r1_operation_reads_normal_and_future_confirmation(vent_env):
+    from test_m3_e_vent_fault_assessment import _snapshot
+    env = vent_env
+    _init_lane(env, "a")
+    env.clock.advance()
+    now = env.clock.now()
+    created = env.client.post(BASE + "/operations", json=_create_body(now, window="a"))
+    assert created.status_code == 200, created.text
+    oid = created.json()["operation"]["operation_id"]
+    scope = {"farm": FARM, "plot": PLOT, "window": "a"}
+
+    def assert_positions(trusted, status):
+        before = _snapshot(env.store)
+        operation = env.client.get(f"{BASE}/operations/{oid}", params=scope).json()["operation"]
+        state = env.client.get(BASE + "/state", params=scope).json()
+        decision = _evaluate(env, window="a").json()["decision"]
+        assert operation["status"] == status
+        assert operation["position_trusted"] is trusted
+        assert state["state"]["position_trusted"] is trusted
+        assert decision["position_trusted"] is trusted
+        assert (state["fault_assessment"]["confirmed_simulated_position"] is not None) is trusted
+        assert _snapshot(env.store) == before
+        return operation
+
+    assert_positions(True, "awaiting_ack")
+    assert _transition(env, oid, "ack-r1", "acknowledge", 1, window="a").status_code == 200
+    assert_positions(True, "acknowledged")
+    assert _transition(env, oid, "start-r1", "movement_start", 2, **_observation_body(now)).status_code == 200
+    assert_positions(False, "moving")
+    assert _transition(env, oid, "pending-r1", "result_pending", 3, window="a").status_code == 200
+    assert_positions(False, "result_pending")
+    env.clock.advance(2)
+    confirmed_at = env.clock.now()
+    confirm = _transition(env, oid, "confirm-r1", "confirm", 4, window="a",
+                          reported_state="open", reported_quality="ok",
+                          evidence_timestamp=confirmed_at.isoformat(), provenance="synthetic_fixture")
+    assert confirm.status_code == 200, confirm.text
+    confirmed = assert_positions(True, "confirmed")
+    env.clock.advance(-1)
+    future = assert_positions(False, "confirmed")
+    assert future["events"] == confirmed["events"]
+    assert future["confirmed_at"] == confirmed["confirmed_at"]
+
+
+def test_cp04b_r1_operation_fault_alignment_uses_one_snapshot(vent_env, monkeypatch):
+    from services.persistence import GreenhouseStore
+    from services.vent_simulation import VentSimulation
+    import services.vent_fault_assessment as fault_module
+    from test_m3_e_vent_fault_assessment import _snapshot
+    env = vent_env
+    _init_lane(env, "a")
+    env.clock.advance()
+    now = env.clock.now()
+    created = env.client.post(BASE + "/operations", json=_create_body(now, window="a"))
+    assert created.status_code == 200
+    oid = created.json()["operation"]["operation_id"]
+    other = VentSimulation(GreenhouseStore(str(env.tmp_path / "vent.sqlite3")))
+    original = fault_module._assess_lane
+    after_write = []
+    def concurrent_ack(sim, conn, projection, at, **kwargs):
+        if not after_write:
+            other.acknowledge_operation(event_id="r1-concurrent-ack", operation_id=oid,
+                farm=FARM, plot=PLOT, window="a", expected_version=1,
+                simulation=True, simulation_confirmed=True, now=now + timedelta(seconds=10))
+            after_write.append(_snapshot(env.store))
+        return original(sim, conn, projection, at, **kwargs)
+    monkeypatch.setattr(fault_module, "_assess_lane", concurrent_ack)
+    scope = {"farm": FARM, "plot": PLOT, "window": "a"}
+    response = env.client.get(f"{BASE}/operations/{oid}", params=scope)
+    assert response.status_code == 200, response.text
+    assert after_write
+    assert response.json()["operation"]["status"] == "awaiting_ack"
+    assert response.json()["operation"]["position_trusted"] is True
+    assert _snapshot(env.store) == after_write[0]
+    fresh = env.client.get(f"{BASE}/operations/{oid}", params=scope).json()["operation"]
+    assert fresh["status"] == "acknowledged"
+    assert fresh["position_trusted"] is False
+    assert _snapshot(env.store) == after_write[0]
+    foreign = env.client.get(f"{BASE}/operations/{oid}", params={**scope, "window": "b"})
+    absent = env.client.get(f"{BASE}/operations/{oid}", params={**scope, "farm": "other"})
+    assert foreign.status_code == absent.status_code == 404
+    assert foreign.content == absent.content

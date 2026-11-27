@@ -1560,8 +1560,9 @@ class VentSimulation:
             honestly shows ``expired`` once the evidenced deadline has passed)
             and ``due_timeout`` — nothing is silently rewritten by a read,
             no reconciliation event is fabricated,
-          - ``position_trusted`` / ``position_unknown_pending_reconciliation``
-            are the owning scope's computed state-projection values,
+          - ``position_trusted`` is aligned with the owning lane's fault
+            assessment in the same snapshot; ``position_unknown_pending_reconciliation``
+            remains the owning scope's computed state-projection value,
           - reading never persists anything and never authorizes movement.
 
         Single-snapshot rule (CP03C-A review, finding 1): the operation row and
@@ -1615,6 +1616,11 @@ class VentSimulation:
                 conn, op["resource_key"], farm_n, plot_n, now=now,
                 window=op_window,
             )
+            # Reuse the same lane assessment and alignment as state/evaluate,
+            # on this connection and snapshot, after ownership is verified.
+            from services.vent_fault_assessment import _assess_lane
+            fault = _assess_lane(self, conn, state, now)
+            state = self._align_fault_position(state, fault)
             # Echo the operation's OWN lane (now guaranteed to match the
             # enforced explicit window; legacy operations echo None).
             view["window"] = op_window
