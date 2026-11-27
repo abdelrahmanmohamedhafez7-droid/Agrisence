@@ -156,3 +156,238 @@ def test_b_r1_http_unknown_and_window_mismatch_share_one_404(monkeypatch, tmp_pa
     assert ok.json()["operation"]["window"] == "a"
 
 
+# ---------------------------------------------------------------------------
+# B-R2 — group state and safety
+# ---------------------------------------------------------------------------
+
+def _drive_both_windows_to_result_pending(sim, t):
+    """Both windows: create -> acknowledge -> start -> result_pending."""
+    ids = {}
+    for w in ("a", "b"):
+        op = _create(sim, t, window=w, event_id=f"sim-{w}-create")
+        op_id = op["operation_id"]
+        ids[w] = op_id
+        _tr(sim, op_id, f"sim-{w}-ack", "acknowledge", 1, window=w, now=t)
+        _tr(sim, op_id, f"sim-{w}-start", "movement_start", 2, window=w, now=t,
+            **_start_evidence(t))
+        _tr(sim, op_id, f"sim-{w}-rp", "result_pending", 3, window=w, now=t)
+    return ids
+
+
+def test_b_r2_simultaneous_movement_group_evaluation_never_eligible():
+    """Simultaneous active operations must not lose the group interlock."""
+    store, sim = _setup()
+    _init(sim, window="a", event_id="ia")
+    _init(sim, window="b", event_id="ib")
+    t = NOW + timedelta(seconds=AGE_OPEN)
+    _drive_both_windows_to_result_pending(sim, t)
+
+    # Past min-transition/anti-chatter (150s >= 120s) but well inside the
+    # 300s result deadline: neither window is overdue, both are unresolved.
+    t_eval = t + timedelta(seconds=150)
+    report = sim.project_state(FARM, PLOT, now=t_eval)
+    assert report["group"] is True
+    assert len(report["active_operations"]) == 2  # one per window
+    # Normal in-flight movement is UNCERTAINTY, not failure.
+    assert report["partial_failure"] is False
+    assert report["uncertainty"] is True
+    assert report["group_status"] == "uncertain"
+    assert report["position_trusted"] is False
+
+    projection = sim.controller_input_projection(FARM, PLOT, now=t_eval)
+    decision = evaluate_vent_decision(
+        crop="tomato", stage="vegetative",
+        local_dt=t_eval.astimezone(timezone.utc),
+        environment="greenhouse",
+        air_t=_mk_read(30.5, "°C", now=t_eval),
+        air_rh=_mk_read(70.0, "%RH", now=t_eval),
+        outside_t=_mk_read(25.0, "°C", now=t_eval),
+        outside_rh=_mk_read(55.0, "%RH", now=t_eval),
+        reported_state=projection,
+        weather_safety={
+            "hazard_state": "clear", "quality": "ok",
+            "timestamp": t_eval.isoformat(), "provenance": "synthetic_fixture",
+            "scope": {"farm": FARM, "plot": PLOT},
+            "wind_speed_m_s": 2.0, "rain_mm": 0.0,
+        },
+        farm=FARM, plot=PLOT, reference_now=t_eval,
+    )
+    # The group must NEVER recommend eligible movement while both windows
+    # have unresolved operations (and neither position is trusted).
+    assert decision["status"] not in ("recommend_open", "recommend_close")
+    assert decision["safe_to_move"] is False
+
+
+def test_b_r2_untrusted_projection_never_recommends_movement():
+    """An explicit position_trusted=False blocks positive movement even when
+    state/quality look clean and no active command is present."""
+    proj = _history("closed", age_s=1200)
+    proj["position_trusted"] = False
+    proj["active_command"] = None
+    proj["active_operations"] = []
+    proj["awaiting_reconciliation"] = False
+    proj["active_command_stale"] = False
+    decision = _hot(reported_state=proj)
+    assert decision["status"] != "recommend_open"
+    assert decision["safe_to_move"] is False
+
+
+def test_b_r2_contradictory_position_trust_projection_rejected():
+    """A projection claiming trust while carrying an in-flight command is
+    internally contradictory and must be rejected, not merely side-gated."""
+    ts = C_NOW.isoformat()
+    projection, block = _validate_reported_projection(
+        {
+            "reported_state": "closed",
+            "reported_quality": "ok",
+            "last_transition_at": ts,
+            "initialization_confirmed": True,
+            "position_trusted": True,
+            "active_command": {"command_id": "op-x", "event_id": "e",
+                               "version": 1},
+        },
+        C_NOW,
+    )
+    assert projection is None
+    assert block["blocked"] is True
+    assert "contradictory" in block["reason"]
+
+    # Trust claimed over an unknown position is contradictory as well.
+    projection, block = _validate_reported_projection(
+        {
+            "reported_state": "unknown",
+            "reported_quality": "ok",
+            "last_transition_at": ts,
+            "initialization_confirmed": True,
+            "position_trusted": True,
+        },
+        C_NOW,
+    )
+    assert projection is None
+    assert block["blocked"] is True
+    assert "contradictory" in block["reason"]
+
+
+def test_b_r2_normal_movement_is_not_failure_but_failure_stays_visible():
+    """Untrusted != failed: in-flight windows are uncertainty; an actual
+    post-movement failure still flags partial_failure."""
+    store, sim = _setup()
+    _init(sim, window="a", event_id="ia")
+    _init(sim, window="b", event_id="ib")
+    t = NOW + timedelta(seconds=AGE_OPEN)
+    _drive_both_windows_to_result_pending(sim, t)
+    g = sim.project_state(FARM, PLOT, now=t + timedelta(seconds=10))
+    assert g["partial_failure"] is False      # normal movement
+    assert g["uncertainty"] is True
+    assert g["group_status"] == "uncertain"
+
+    # A: honest confirmation; B: post-movement failure -> actual failure.
+    op_a, op_b = None, None
+    with sim.store._lock, sim.store._connect() as conn:
+        rows = conn.execute(
+            "SELECT operation_id, resource_key FROM vent_simulation_operations "
+            "WHERE status NOT IN (?,?,?,?)", TERMINAL).fetchall()
+    by_window = {}
+    for r in rows:
+        scope = r["resource_key"].split(":")[-1]
+        import json as _json
+        parts = _json.loads(scope)
+        by_window[parts[2]] = r["operation_id"]
+    op_a, op_b = by_window["a"], by_window["b"]
+    _tr(sim, op_a, "cf-a", "confirm", 4, window="a", now=t,
+        reported_state="open", reported_quality="ok",
+        evidence_timestamp=t.isoformat(), provenance="synthetic_fixture")
+    _tr(sim, op_b, "fl-b", "fail", 4, window="b", now=t, reason="lost result")
+    g2 = sim.project_state(FARM, PLOT, now=t)
+    assert g2["windows"]["a"]["position_trusted"] is True
+    assert g2["windows"]["b"]["reported_state"] == "unknown"
+    assert g2["partial_failure"] is True      # actual failure visible
+    assert g2["partial_success"] is True
+    assert g2["group_status"] == "partial"
+    assert g2["position_trusted"] is False
+
+
+def test_b_r2_legacy_reconciliation_visible_and_never_resolved(tmp_path):
+    """Blocked legacy reconciliation is exposed on legacy, windowed and
+    group projections and disappears only after honest reconciliation."""
+    store, sim = _fixture("vent_legacy_v1_awaiting.sqlite3", tmp_path)
+
+    legacy = sim.project_state(FARM, PLOT, now=NOW)
+    assert legacy["legacy_reconciliation_pending"] is True
+    assert legacy["legacy_blocked_operations"] == ["vent-op-fy-c1"]
+    # Legacy lane is NOT dual-window state: no group/window keys appear.
+    assert "group" not in legacy and "windows" not in legacy
+
+    # Dual-window state on the same database: the group must show the
+    # blocked legacy operation so a consistent A/B pair is never mistaken
+    # for a fully resolved database.
+    _init(sim, window="a", event_id="ia")
+    _init(sim, window="b", event_id="ib")
+    group = sim.project_state(FARM, PLOT, now=NOW)
+    assert group["group"] is True
+    assert group["legacy_reconciliation_pending"] is True
+    assert "vent-op-fy-c1" in group["legacy_blocked_operations"]
+    # Windowed lane reads carry the same database-level visibility.
+    win_a = sim.project_state(FARM, PLOT, window="a", now=NOW)
+    assert win_a["legacy_reconciliation_pending"] is True
+
+    # Honest terminal reconciliation clears PENDING (the ledger row stays
+    # as historical record; the operation is no longer awaiting anything).
+    _tr(sim, "vent-op-fy-c1", "rec", "fail", 1, window=None, now=NOW,
+        reason="explicit legacy reconciliation")
+    legacy_after = sim.project_state(FARM, PLOT, now=NOW)
+    assert legacy_after["legacy_reconciliation_pending"] is False
+    assert legacy_after["legacy_blocked_operations"] == []
+    group_after = sim.project_state(FARM, PLOT, now=NOW)
+    assert group_after["legacy_reconciliation_pending"] is False
+
+
+def test_b_r2_simultaneous_window_movement_over_http(monkeypatch, tmp_path):
+    """End-to-end: both windows in flight at once — the group read shows
+    both operations, no failure conflation, and evaluate stays ineligible."""
+    clock = _install_clock(monkeypatch)
+    store = GreenhouseStore(str(tmp_path / "sim.sqlite3"))
+    from services.vent_simulation import VentSimulation
+    sim = VentSimulation(store)
+    monkeypatch.setattr(api_module, "store", store)
+    monkeypatch.setattr(api_module, "vent_sim", sim)
+    client = TestClient(api_module.app)
+    env = SimpleNamespace(client=client, clock=clock, store=store, sim=sim)
+
+    _http_init(env, window="a", event_id="ia")
+    _http_init(env, window="b", event_id="ib")
+    env.clock.advance(AGE_OPEN)
+    now = env.clock.now()
+    op_ids = {}
+    for w in ("a", "b"):
+        res = _http_create(env, now=now, window=w, event_id=f"hc-{w}")
+        assert res.status_code == 200, res.text
+        op_ids[w] = res.json()["operation"]["operation_id"]
+        assert _transition(env, op_ids[w], f"ack-{w}", "acknowledge", 1,
+                           window=w).status_code == 200
+        res = _transition(env, op_ids[w], f"start-{w}", "movement_start", 2,
+                          window=w,
+                          air_t=_reading_body(30.5, "°C", now),
+                          air_rh=_reading_body(70.0, "%RH", now),
+                          outside_t=_reading_body(25.0, "°C", now),
+                          outside_rh=_reading_body(55.0, "%RH", now),
+                          weather_safety=_weather_body(now))
+        assert res.status_code == 200, res.text
+        assert _transition(env, op_ids[w], f"rp-{w}", "result_pending", 3,
+                           window=w).status_code == 200
+
+    env.clock.advance(150)
+    group = _http_get_state(env)["state"]
+    assert group["group"] is True
+    assert len(group["active_operations"]) == 2
+    assert group["partial_failure"] is False
+    assert group["uncertainty"] is True
+    assert group["position_trusted"] is False
+
+    res = _evaluate(env)
+    assert res.status_code == 200, res.text
+    decision = res.json()["decision"]
+    assert decision["status"] not in ("recommend_open", "recommend_close")
+    assert decision["safe_to_move"] is False
+
+

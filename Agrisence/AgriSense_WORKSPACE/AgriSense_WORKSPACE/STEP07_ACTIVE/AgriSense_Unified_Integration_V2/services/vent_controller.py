@@ -462,17 +462,67 @@ def _validate_reported_projection(projection, now):
         }
         if not isinstance(active_identity["command_id"], str) or not active_identity["command_id"].strip():
             return None, {"reason": "active_command.command_id must be a non-empty string", "blocked": True}
+        active_identity["status"] = active.get("status")
+    # Unresolved operation list (CP03C-B review B-R2): group projections can
+    # carry active operations on BOTH windows while the singular
+    # active_command collapses to None — the list keeps the interlock.
+    active_ops = projection.get("active_operations")
+    if active_ops is None:
+        active_ops_list = []
+    elif isinstance(active_ops, list) and all(isinstance(o, dict) for o in active_ops):
+        active_ops_list = active_ops
+    else:
+        return None, {"reason": "active_operations must be a list of objects", "blocked": True}
+    # Position-trust input (CP03C-B review B-R2): must be a boolean when
+    # the service supplies it; contradictions are REJECTED below, never
+    # silently consumed.
+    position_trusted = projection.get("position_trusted")
+    if position_trusted is not None and not isinstance(position_trusted, bool):
+        return None, {"reason": "position_trusted must be a boolean when provided", "blocked": True}
     blocked_reason = None
     if state == "unknown" or quality in ("unknown", "uncertain"):
         blocked_reason = f"reported state is {state} (quality {quality}) — not safe to authorize movement"
     if active_identity is not None:
         blocked_reason = "an active simulated operation is in progress"
+    if blocked_reason is None and active_ops_list:
+        blocked_reason = "an active simulated operation is in progress"
+    # --- Contradictory internal position-trust projections are rejected.
+    # A trusted CURRENT position cannot coexist with an unknown/uncertain
+    # position, an unresolved (in-flight or overdue) movement, or missing
+    # confirmation history. Pre-movement pending acknowledgements
+    # (awaiting_ack/acknowledged, non-overdue) legitimately coexist with a
+    # trusted position and are NOT contradictory.
+    if position_trusted is True:
+        contradictions = []
+        if state not in ("open", "closed"):
+            contradictions.append(f"reported_state={state!r}")
+        if quality != "ok":
+            contradictions.append(f"reported_quality={quality!r}")
+        in_flight_statuses = ("moving", "result_pending")
+        cmd_status = active_identity.get("status") if active_identity else None
+        if active_identity is not None and cmd_status not in ("awaiting_ack", "acknowledged"):
+            contradictions.append(f"active_command status={cmd_status!r}")
+        if any(op.get("status") not in ("awaiting_ack", "acknowledged")
+               for op in active_ops_list):
+            contradictions.append("unresolved in-flight active_operations")
+        if awaiting_reconciliation or bool(active_command_stale):
+            contradictions.append("awaiting reconciliation (overdue operation)")
+        if not initialization_confirmed and last_at is None:
+            contradictions.append("no confirmed position history")
+        if contradictions:
+            return None, {
+                "reason": "contradictory position-trust projection: "
+                          + "; ".join(contradictions)
+                          + " — a trusted position cannot coexist with these facts",
+                "blocked": True,
+            }
     return {
         "reported_state": state,
         "reported_quality": quality,
         "last_transition_at": last_at,
         "initialization_confirmed": initialization_confirmed,
         "active_command": active_identity,
+        "active_operations": active_ops_list,
         "awaiting_reconciliation": awaiting_reconciliation,
         "active_command_stale": bool(active_command_stale),
         "last_command_attempt_at": attempt_at,
@@ -1352,8 +1402,23 @@ def evaluate_vent_decision(
 
         # --- Movement-time gates apply only to positive movement -----------------
         if status in ("recommend_open", "recommend_close"):
+            # CP03C-B review B-R2: an explicitly untrusted position never
+            # yields eligible movement — group or lane, regardless of how
+            # clean the reported state/quality look.
+            raw_position_trusted = (
+                reported_state.get("position_trusted")
+                if isinstance(reported_state, dict) else None
+            )
+            if raw_position_trusted is False:
+                status = "blocked"
+                missing_evidence.append("trusted_position")
+                reasons_out.append(
+                    "current position is not trusted — not authorizing movement"
+                )
+                advisory = _advisory_target(vent_currently_open, heat_loss_active,
+                                            temperature_demand_active, humidity_demand_active)
             # Movement eligibility: weather safety evidence must be explicit + eligible
-            if not weather["eligible_for_movement"]:
+            elif not weather["eligible_for_movement"]:
                 status = "blocked"
                 missing_evidence.append("weather_safety_eligibility")
                 reasons_out.append(f"weather safety is not eligible: {weather['reason']}")

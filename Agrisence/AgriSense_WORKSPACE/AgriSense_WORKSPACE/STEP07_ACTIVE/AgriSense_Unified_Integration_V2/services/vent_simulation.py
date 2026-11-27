@@ -27,6 +27,7 @@ import hashlib
 import json
 import math
 import os
+import sqlite3
 from datetime import datetime, timezone
 
 from services.vent_controller import evaluate_vent_decision, READING_PROVENANCE_ALLOWED
@@ -956,6 +957,33 @@ class VentSimulation:
                 exclude_operation_id=exclude_operation_id,
             )
 
+    def _legacy_reconciliation_state(self, conn):
+        """Database-level visibility of blocked legacy reconciliation.
+
+        Returns ``(pending, operation_ids)`` for pre-migration operations
+        still awaiting explicit reconciliation (non-terminal ledger rows).
+        The ledger row itself is kept forever as historical record; PENDING
+        clears as soon as the operation is honestly terminalized. Surfaced
+        on every state projection (legacy, windowed and group) so blocked
+        legacy history can never be mistaken for resolved dual-window
+        state (CP03C-B review B-R2).
+        """
+        try:
+            rows = conn.execute(
+                """SELECT r.operation_id FROM vent_legacy_reconciliation r
+                   JOIN vent_simulation_operations o
+                     ON o.operation_id = r.operation_id
+                   WHERE o.status NOT IN (?,?,?,?)
+                   ORDER BY r.operation_id""",
+                tuple(TERMINAL_STATES),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            # Ledger table absent (store never ran the migration) —
+            # nothing can be pending.
+            return False, []
+        ids = [row[0] for row in rows]
+        return bool(ids), ids
+
     def _project_group_conn(self, conn, farm_n, plot_n, *, now,
                             exclude_operation_id=None):
         """Consistent GROUP projection over windows A and B (one snapshot).
@@ -1008,6 +1036,13 @@ class VentSimulation:
         else:
             # Both initialized, neither trusted.
             group_status = "uncertain"
+
+        # CP03C-B review B-R2: untrusted is NOT failed. Normal in-flight
+        # movement (moving/result_pending, awaiting ack, uninitialized,
+        # divergence) is uncertainty; only an initialized window whose
+        # position is actually unknown (post-failure) counts as failure.
+        a_failed = a_init and proj_a["reported_state"] == "unknown"
+        b_failed = b_init and proj_b["reported_state"] == "unknown"
 
         if same_known:
             reported_state = proj_a["reported_state"]
@@ -1083,6 +1118,7 @@ class VentSimulation:
             active_ventilation_reasons = merged
 
         windows_out = {"a": proj_a, "b": proj_b}
+        legacy_pending, legacy_ids = self._legacy_reconciliation_state(conn)
         return {
             "resource_key": vent_resource_key(farm_n, plot_n),
             "farm": farm_n,
@@ -1093,9 +1129,7 @@ class VentSimulation:
             "windows": windows_out,
             "group_status": group_status,
             "partial_success": bool(a_trusted != b_trusted),
-            "partial_failure": bool(
-                (a_init and not a_trusted) or (b_init and not b_trusted)
-            ),
+            "partial_failure": bool(a_failed or b_failed),
             "uncertainty": bool(not aggregate_trusted),
             "reported_state": reported_state,
             "reported_quality": reported_quality,
@@ -1121,6 +1155,12 @@ class VentSimulation:
             "active_operations": active,
             "last_terminal_operation": last_terminal_operation,
             "initialization_evidence": None,
+            # Blocked legacy reconciliation is DATABASE-level truth: it is
+            # exposed here (and on every lane projection) so a consistent
+            # A/B group is never mistaken for a fully resolved database
+            # while a pre-migration operation still awaits reconciliation.
+            "legacy_reconciliation_pending": legacy_pending,
+            "legacy_blocked_operations": legacy_ids,
         }
 
     def _project_state_conn(self, conn, key, farm_n, plot_n, *, now,
@@ -1133,6 +1173,7 @@ class VentSimulation:
         Read-only: never mutates storage, never reconciles.
         """
         state = self._state_row(conn, key)
+        legacy_pending, legacy_ids = self._legacy_reconciliation_state(conn)
         if state is None:
             return {
                 "resource_key": key,
@@ -1159,6 +1200,8 @@ class VentSimulation:
                 "active_operations": [],
                 "last_terminal_operation": None,
                 "initialization_evidence": None,
+                "legacy_reconciliation_pending": legacy_pending,
+                "legacy_blocked_operations": legacy_ids,
             }
         ops = self._row_for_resource(conn, key)
         active = [r for r in ops if r["status"] in NON_TERMINAL_STATES]
@@ -1266,6 +1309,8 @@ class VentSimulation:
             "active_operations": computed_active,
             "last_terminal_operation": last_terminal,
             "initialization_evidence": state.get("initialization_evidence"),
+            "legacy_reconciliation_pending": legacy_pending,
+            "legacy_blocked_operations": legacy_ids,
         }
 
     def controller_input_projection(self, farm=None, plot=None, *, window=None,
@@ -1301,6 +1346,7 @@ class VentSimulation:
                 "last_transition_at": None,
                 "initialization_confirmed": False,
                 "active_command": None,
+                "active_operations": [],
                 "awaiting_reconciliation": False,
                 "active_command_stale": False,
                 "last_command_attempt_at": None,
@@ -1325,6 +1371,11 @@ class VentSimulation:
             # historical reported position.
             "position_trusted": bool(report.get("position_trusted")),
             "last_confirmed_reported_state": report.get("last_confirmed_reported_state"),
+            # Unresolved operations (CP03C-B review B-R2): the full active
+            # list travels to the controller so simultaneous operations on
+            # BOTH windows can never collapse the interlock (the singular
+            # active_command is None when both windows carry one).
+            "active_operations": list(report.get("active_operations") or []),
         }
         # Timing history: confirmed movement if any; otherwise the
         # conservative initialization basis (initialization is NOT a confirmed
@@ -2132,6 +2183,12 @@ class VentSimulation:
             active_cmd = projection.get("active_command")
             if active_cmd and active_cmd.get("command_id") == operation_id:
                 projection["active_command"] = None
+            # Mask only THIS operation from the active list as well; every
+            # other unresolved operation keeps blocking the interlock.
+            projection["active_operations"] = [
+                entry for entry in (projection.get("active_operations") or [])
+                if entry.get("operation_id") != operation_id
+            ]
 
             # Authorization + state/command-identity verification against the
             # immutable authorization snapshot and transition history.
