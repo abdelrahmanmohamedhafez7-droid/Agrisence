@@ -552,3 +552,43 @@ row for the scope (history preserved).
   dwell/anti-chatter, same-scope legacy reconciliation). Climate demand
   is superseded by the override; hard safety never is.
 - Legacy lane: outside override coverage (documented scope rule).
+
+## Climate cycle advisory (CP05-1)
+
+`POST /api/v1/cycle` retains its existing Rule 3 result and ventilation
+recommendation envelope (`device`, `mode`, `command`, `source_decision`,
+`executed`, `reason`). The `controllers.ventilation` envelope also contains
+`decision`, the read-only `state` and `fault_assessment` from one simulation
+safety snapshot, `assessed_at`, and `safety_snapshot_available`. For a group
+snapshot, `windows.a` and `windows.b` each carry their own state, fault
+assessment and authoritative decision derived from that same snapshot. The
+group result is not a substitute for a per-window movement decision.
+
+Optional `ventilation_safety` supplies `window` (`a`, `b`, or `legacy`),
+`air_t`, `air_rh`, `outside_t`, `outside_rh`, and `weather_safety`. Each
+measurement uses the ventilation API's explicit value, unit, timezone-aware
+timestamp, quality and source fields. Weather uses its explicit provenance,
+quality, timestamp, farm/plot scope, wind, rain and hazard state. All are
+validated by the existing ventilation contracts; missing, stale, unsafe or
+untrusted evidence cannot authorize unsupported movement. A fully specified
+farm and plot are required to consult a simulation snapshot; otherwise the
+position is unavailable. Snapshot failure is reported and does not establish a
+position.
+
+The existing model buffer does not retain measurement quality or provenance.
+For safe reuse of the already computed frozen Rule 3 result, an explicit
+safety measurement must match the corresponding latest buffered scalar and its
+exact timestamp. Mismatched inputs are withheld and named in
+`unaligned_safety_readings`; they are not silently substituted into Rule 3.
+The optional cycle `local_datetime` remains supported for the historical Rule
+3 and irrigation response, but it cannot set the ventilation safety clock. If
+it does not represent the trusted server instant, safety readings are withheld
+and `trusted_cycle_time` is false. Model forecasts remain advisory, never
+measured safety evidence. `decision.authorized_movement` is a simulation
+recommendation, not a command or permission to actuate: the cycle creates no
+operation, leaves `command` null and `executed` false, and never controls
+hardware. A separate explicitly opted-in simulation operation is required for
+the simulated lifecycle.
+If the ventilation assessment itself fails, `decision` is null, the envelope
+reports the assessment as unavailable, and the independently computed cycle
+and irrigation results remain available; no movement is authorized.

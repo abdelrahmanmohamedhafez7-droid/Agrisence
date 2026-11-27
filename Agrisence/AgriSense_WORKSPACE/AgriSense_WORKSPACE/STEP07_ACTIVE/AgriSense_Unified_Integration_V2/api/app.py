@@ -36,7 +36,7 @@ from rules.backend_adapter import evaluate_request
 from services.profile_service import ProfileService
 from services.preplanting_service import evaluate_preplanting
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
-from controllers.base import IrrigationController, VentilationController
+from controllers.base import IrrigationController
 from iot.adapters import DisabledESP32Adapter
 from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
 from models.model_adapters import registered_model_types
@@ -176,6 +176,7 @@ class CycleContext(BaseModel):
     ppfd_series: list[dict[str, Any]] | None = None
     lux_series: list[dict[str, Any]] | None = None
     devices: dict[str, Any] | None = None
+    ventilation_safety: CycleVentSafetyIn | None = None
 
     @field_validator("farm", "plot")
     @classmethod
@@ -409,7 +410,6 @@ crop_router = None
 models_loaded = False
 profiles = ProfileService()
 irrigation_controller = IrrigationController()
-ventilation_controller = VentilationController()
 iot_adapter = DisabledESP32Adapter()  # Never connects to physical ESP32 in this release.
 _db_path = Path(os.getenv("AGRISENSE_DB_PATH", str(BASE_DIR / "data" / "agrisense_state.sqlite3")))
 # Trusted irrigation calendar-day timezone (P0-1): an IANA name (e.g.
@@ -1258,6 +1258,30 @@ class VentWeatherSafetyIn(BaseModel):
         if value is None:
             return None
         return _raw_json_number(value, info.field_name)
+
+
+class CycleVentSafetyIn(BaseModel):
+    """Explicit safety evidence; model features do not supply provenance."""
+    model_config = ConfigDict(extra="forbid")
+    window: str | None = None
+    air_t: VentMeasurementIn | None = None
+    air_rh: VentMeasurementIn | None = None
+    outside_t: VentMeasurementIn | None = None
+    outside_rh: VentMeasurementIn | None = None
+    weather_safety: VentWeatherSafetyIn | None = None
+
+    @field_validator("window")
+    @classmethod
+    def _window(cls, value):
+        if value is None:
+            return None
+        value = value.strip().lower()
+        if value not in ("a", "b", "legacy"):
+            raise ValueError("window must be one of a|b|legacy")
+        return value
+
+
+CycleContext.model_rebuild()
 
 
 def _scope_parts(farm, plot):
@@ -2273,6 +2297,75 @@ def add_readings_batch(items: list[ReadingIn] = Body(..., min_length=1, max_leng
     return {"status": results[-1]["status"], "accepted": len(results), "results": results}
 
 
+def _cycle_ventilation(context, *, now, trusted_local_dt, cycle_local_dt,
+                       latest, rule3_result, forecast):
+    """Read-only cycle advisory using one safety snapshot and existing Rule 3.
+
+    Buffered scalar features have lost source quality and timestamps. They
+    never become safety evidence: explicit safety readings must match the
+    values and instant used by the existing cycle Rule 3. Unaligned readings
+    are withheld from the controller rather than reusing unrelated factors.
+    """
+    evidence = context.ventilation_safety
+    window = evidence.window if evidence else None
+    alignment = []
+    usable = {}
+    latest_time = latest["timestamp"].astimezone(timezone.utc)
+    same_time_context = (cycle_local_dt.astimezone(timezone.utc) == now.astimezone(timezone.utc))
+    for field, feature in (("air_t", "Tair"), ("air_rh", "Rhair"),
+                           ("outside_t", "Tout"), ("outside_rh", "Rhout")):
+        item = getattr(evidence, field, None) if evidence else None
+        if item is not None and (not same_time_context
+                or item.value != latest[feature]
+                or item.timestamp.astimezone(timezone.utc) != latest_time):
+            alignment.append(field)
+            item = None
+        usable[field] = _vent_readings(item)
+    weather = _vent_weather_dict(evidence.weather_safety) if evidence and evidence.weather_safety else None
+    report = fault = None
+    snapshot_available = False
+    if context.farm and context.plot:
+        try:
+            report, fault = vent_sim.safety_snapshot(context.farm, context.plot,
+                                                     window=window, now=now)
+            snapshot_available = True
+        except Exception:
+            # Do not let unavailable ventilation storage suppress Rule 4 or
+            # the already computed climate response; lack of position blocks.
+            log.exception("Cycle ventilation safety snapshot unavailable")
+
+    def evaluate(report_view, target_window):
+        projection = (vent_sim._controller_projection_from_report(report_view)
+                      if report_view is not None else None)
+        return evaluate_vent_decision(
+            crop=context.crop, stage=context.stage, environment=context.environment,
+            local_dt=trusted_local_dt, reference_now=now,
+            farm=context.farm, plot=context.plot, window=target_window,
+            reported_state=projection, weather_safety=weather, forecast=forecast,
+            rule3_result=rule3_result, **usable)
+
+    decision = evaluate(report, window)
+    windows = {}
+    if report and report.get("group"):
+        windows = {name: {"state": lane, "fault_assessment": fault["windows"][name],
+                          "decision": evaluate(lane, name)}
+                   for name, lane in report["windows"].items()}
+    return {
+        # Preserve the legacy envelope and frozen rule result. This decision
+        # is advisory, not operation creation or authority to actuate.
+        "device": "ventilation", "mode": "recommendation_only", "command": None,
+        "source_decision": rule3_result, "executed": False,
+        "reason": "Simulation advisory only; no movement operation or hardware command is issued.",
+        "decision": decision, "state": report, "fault_assessment": fault,
+        "windows": windows, "assessed_at": now.isoformat(),
+        "safety_snapshot_available": snapshot_available,
+        "unaligned_safety_readings": alignment,
+        "trusted_cycle_time": same_time_context,
+        "simulation_only": True, "physical_vent_command": False,
+        "actuation_enabled": False,
+    }
+
+
 @app.post("/api/v1/cycle")
 def run_cycle(context: CycleContext):
     global predictor, crop_router, models_loaded
@@ -2291,7 +2384,7 @@ def run_cycle(context: CycleContext):
         try:
             history = scope_buffer.get_readings()
             latest = history[-1]
-            now = datetime.now(timezone.utc)
+            now = _now_utc()
             latest_time = latest["timestamp"].astimezone(timezone.utc)
             latest_age = (now - latest_time).total_seconds()
             if latest_age < -30 or latest_age > MAX_INPUT_AGE_SECONDS:
@@ -2465,7 +2558,25 @@ def run_cycle(context: CycleContext):
                 )
             results = decisions.get("results", {})
             irrigation = irrigation_controller.evaluate(results.get("rule4", {}))
-            ventilation = ventilation_controller.evaluate(results.get("rule3", {}))
+            try:
+                ventilation = _cycle_ventilation(
+                    context, now=now, trusted_local_dt=now.astimezone(_trusted_tz_cycle),
+                    cycle_local_dt=local_dt, latest=latest,
+                    rule3_result=results.get("rule3", {}), forecast=config_obj["forecast"])
+            except Exception:
+                # An unavailable advisory must neither approve movement nor
+                # suppress the independently computed irrigation response.
+                log.exception("Cycle ventilation assessment unavailable")
+                ventilation = {
+                    "device": "ventilation", "mode": "recommendation_only",
+                    "command": None, "source_decision": results.get("rule3", {}),
+                    "executed": False, "reason": "Ventilation assessment unavailable; no movement authorized.",
+                    "decision": None, "state": None, "fault_assessment": None,
+                    "windows": {}, "assessed_at": now.isoformat(),
+                    "safety_snapshot_available": False,
+                    "simulation_only": True, "physical_vent_command": False,
+                    "actuation_enabled": False,
+                }
 
             response = {
                 "status": "completed",
