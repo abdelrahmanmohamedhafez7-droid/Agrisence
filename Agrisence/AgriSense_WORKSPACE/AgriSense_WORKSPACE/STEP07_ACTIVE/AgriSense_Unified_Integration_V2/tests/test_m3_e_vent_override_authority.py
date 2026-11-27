@@ -449,3 +449,143 @@ def test_no_physical_actuation_on_manual_authority_paths():
     released = _release(sim, ovr["override_id"], event_id="x-rel")
     assert released["control_enabled"] is False
     assert released["hardware_actuated"] is False
+
+
+# --- CP04A-R1 hard-safety correction ---------------------------------------
+# Defect reproduced: manual creation previously succeeded while the
+# consolidated verdict omitted measurement validity/freshness/quality and
+# the active-operation/projection facts, so a manual movement could
+# bypass evidence the automatic path refused. These tests pin the
+# correction: manual creation AND movement-start must fail the SAME
+# hard-safety requirements, while legitimate manual movement with valid
+# evidence keeps working.
+
+def test_r1_manual_never_bypasses_measurement_validity_freshness_or_quality():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="r1-init")
+    ovr = _activate(sim, event_id="r1-ov", window="a")
+    stale = NOW - timedelta(seconds=7200)  # well beyond INDOOR_MAX_AGE_S
+
+    # Contrast (existing behavior): the automatic lane stays blocked on the
+    # identical stale evidence.
+    _init(sim, window="b", event_id="r1-ib")
+    with pytest.raises(VentSimulationError) as exc_auto:
+        _create(sim, now=T, window="b",
+                air_t=_mk_read(20.0, "°C", stale),
+                air_rh=_mk_read(70.0, "%RH", stale))
+    assert "not an eligible movement recommendation" in str(exc_auto.value)
+
+    # Corrected: manual creation is refused by the hard-safety verdict.
+    with pytest.raises(VentSimulationError) as exc_stale:
+        _create(sim, now=T, manual_override_id=ovr["override_id"],
+                window="a", event_id="r1-stale",
+                air_t=_mk_read(20.0, "°C", stale),
+                air_rh=_mk_read(70.0, "%RH", stale))
+    assert "hard safety not satisfied" in str(exc_stale.value)
+    assert "indoor temperature evidence invalid" in str(exc_stale.value)
+
+    # Invalid quality (uncertain) indoor evidence is equally hard-blocked.
+    with pytest.raises(VentSimulationError) as exc_quality:
+        _create(sim, now=T, manual_override_id=ovr["override_id"],
+                window="a", event_id="r1-quality",
+                air_rh={"unit": "%RH", "value": 70.0,
+                        "quality": "uncertain",
+                        "timestamp": T.isoformat(),
+                        "provenance": "synthetic_fixture"})
+    assert "hard safety not satisfied" in str(exc_quality.value)
+    assert "indoor humidity evidence invalid" in str(exc_quality.value)
+
+    # Provided-but-stale outdoor evidence is a validity failure too.
+    with pytest.raises(VentSimulationError) as exc_outside:
+        _create(sim, now=T, manual_override_id=ovr["override_id"],
+                window="a", event_id="r1-outside",
+                air_t=_mk_read(21.0, "°C", T),
+                outside_t=_mk_read(28.0, "°C", stale))
+    assert "hard safety not satisfied" in str(exc_outside.value)
+    assert "outdoor temperature evidence invalid" in str(exc_outside.value)
+
+    # Stale weather evidence stays ineligible for movement.
+    with pytest.raises(VentSimulationError) as exc_weather:
+        _create(sim, now=T, manual_override_id=ovr["override_id"],
+                window="a", event_id="r1-weather",
+                air_t=_mk_read(21.0, "°C", T),
+                weather_safety=_weather_for(ts=stale))
+    assert "hard safety not satisfied" in str(exc_weather.value)
+    assert "weather safety is not eligible" in str(exc_weather.value)
+
+    # Preserve legitimate manual movement: all requirements satisfied.
+    ok = _create(sim, now=T, manual_override_id=ovr["override_id"],
+                 window="a", event_id="r1-ok",
+                 air_t=_mk_read(21.0, "°C", T))
+    assert ok["manual"] is True and ok["status"] == "awaiting_ack"
+
+
+def test_r1_manual_movement_start_revalidates_measurement_safety():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="r1s-init")
+    ovr = _activate(sim, event_id="r1s-ov", window="a")
+    op = _create(sim, now=T, manual_override_id=ovr["override_id"],
+                 window="a", event_id="r1s-create",
+                 air_t=_mk_read(21.0, "°C", T))
+    _tr(sim, op["operation_id"], "r1s-ack", "acknowledge", 1, window="a",
+        now=T)
+    stale = NOW - timedelta(seconds=7200)
+
+    # Start with stale measurements: the same verdict refuses the start
+    # and the operation stays acknowledged.
+    with pytest.raises(VentSimulationError) as exc:
+        sim.start_operation(
+            event_id="r1s-start", operation_id=op["operation_id"],
+            farm=FARM, plot=PLOT, window="a", expected_version=2,
+            air_t=_mk_read(21.0, "°C", stale),
+            air_rh=_mk_read(70.0, "%RH", T),
+            outside_t=_mk_read(25.0, "°C", T),
+            outside_rh=_mk_read(55.0, "%RH", T),
+            weather_safety=_weather_for(),
+            simulation=True, simulation_confirmed=True,
+            now=T + timedelta(seconds=2))
+    assert "safety revalidation failed" in str(exc.value)
+    assert _op_row(store, op["operation_id"])["status"] == "acknowledged"
+
+
+def test_r1_verdict_includes_projection_active_operation_and_measurement_facts():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="r1v-init")
+    # An active automatic operation on the resource (hot evidence so the
+    # automatic lane actually creates it).
+    _auto_create(sim, window="a", event_id="r1v-auto")
+
+    # Direct evaluation: the projection/active-operation fact is part of
+    # the consolidated hard-safety verdict.
+    proj = sim.controller_input_projection(FARM, PLOT, window="a", now=T)
+    decision = evaluate_vent_decision(
+        crop="tomato", stage="vegetative", local_dt=T,
+        environment="greenhouse",
+        air_t=_mk_read(22.0, "°C", now=T), air_rh=_mk_read(60.0, "%RH", now=T),
+        outside_t=_mk_read(28.0, "°C", now=T),
+        outside_rh=_mk_read(50.0, "%RH", now=T),
+        reported_state=proj, weather_safety=_weather_for(),
+        farm=FARM, plot=PLOT, window="a", reference_now=T)
+    assert decision["safety_blocked"] is True
+    assert decision["safety_reasons"], decision["safety_reasons"]
+
+    # And stale measurement facts surface in the same verdict.
+    stale = NOW - timedelta(seconds=7200)
+    decision_stale = evaluate_vent_decision(
+        crop="tomato", stage="vegetative", local_dt=T,
+        environment="greenhouse",
+        air_t=_mk_read(22.0, "°C", now=stale),
+        air_rh=_mk_read(60.0, "%RH", now=stale),
+        outside_t=_mk_read(28.0, "°C", now=T),
+        outside_rh=_mk_read(50.0, "%RH", now=T),
+        reported_state=proj, weather_safety=_weather_for(),
+        farm=FARM, plot=PLOT, window="a", reference_now=T)
+    assert decision_stale["safety_blocked"] is True
+    assert any("indoor temperature evidence invalid" in r
+               for r in decision_stale["safety_reasons"])
+
+    # Creation-level enforcement on the same resource: the active
+    # operation refuses a new movement before any manual path can run.
+    with pytest.raises(VentSimulationError) as exc_conflict:
+        _create(sim, now=T, window="a", event_id="r1v-dup")
+    assert "already exists" in str(exc_conflict.value)

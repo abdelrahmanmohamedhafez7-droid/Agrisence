@@ -1672,14 +1672,28 @@ def evaluate_vent_decision(
         "min_delta_gkg": effective_settings["min_humidity_ratio_delta_gkg"],
         "approximation": "buck-like saturation estimate (Rule 3-consistent); not calibrated",
     }
-    # --- Hard-safety verdict (CP04A) -----------------------------------------
-    # Facts that gate ANY movement — automatic or manual — computed for
-    # every full evaluation regardless of climate demand, so a manual
-    # override can supersede the recommendation but never hard safety
-    # (trust, weather eligibility, dwell/anti-chatter, same-scope legacy
-    # reconciliation). Demand/hold/block status is intentionally NOT part
-    # of this verdict. Outer scope: reached by every full-path execution.
+    # --- Hard-safety verdict (CP04A / CP04A-R1) ------------------------------
+    # ONE consolidated verdict of the facts that gate ANY movement —
+    # automatic or manual — computed for every full evaluation regardless
+    # of climate demand, so a manual override can supersede the
+    # recommendation but never hard safety: projection validity (state
+    # quality, position facts, the active-operation interlock, overdue
+    # reconciliation), required measurement validity + freshness (indoor
+    # required, outdoor when provided — the same check_reading facts the
+    # automatic path blocks on), the frozen Rule 3 required-factor
+    # rejection FACT (read, never re-derived — Rule 3 stays untouched),
+    # weather eligibility (incl. staleness), dwell/anti-chatter, position
+    # trust, and same-scope legacy reconciliation. Demand/hold/block
+    # status is intentionally NOT part of this verdict. Outer scope:
+    # reached by every full-path execution; creation AND movement-start
+    # revalidation both require `safety_blocked is False`.
     safety_reasons = []
+    if projection_block and projection_block.get("blocked"):
+        safety_reasons.append(
+            str(projection_block.get("reason")
+                or "reported state projection is not valid"))
+    if projection is not None and projection.get("active_operations"):
+        safety_reasons.append("an active simulated operation is in progress")
     if (isinstance(reported_state, dict)
             and reported_state.get("legacy_reconciliation_pending")):
         safety_reasons.append(
@@ -1690,6 +1704,26 @@ def evaluate_vent_decision(
     )
     if raw_trusted_for_safety is False:
         safety_reasons.append("current position is not trusted")
+    if not indoor_temp_ok:
+        safety_reasons.append(
+            "indoor temperature evidence invalid "
+            f"(validity/freshness/quality): {indoor_temp_why}")
+    if not indoor_rh_ok:
+        safety_reasons.append(
+            "indoor humidity evidence invalid "
+            f"(validity/freshness/quality): {indoor_rh_why}")
+    if outside_t is not None and not outside_temp_ok:
+        safety_reasons.append(
+            "outdoor temperature evidence invalid "
+            f"(validity/freshness/quality): {outside_temp_why}")
+    if outside_rh is not None and not outside_rh_ok:
+        safety_reasons.append(
+            "outdoor humidity evidence invalid "
+            f"(validity/freshness/quality): {outside_rh_why}")
+    if rule3_temp_rejected or rule3_rh_rejected:
+        safety_reasons.append(
+            "required climate evidence was rejected by the actual Rule 3 "
+            "assessment")
     if not weather["eligible_for_movement"]:
         safety_reasons.append(
             f"weather safety is not eligible: {weather['reason']}")
