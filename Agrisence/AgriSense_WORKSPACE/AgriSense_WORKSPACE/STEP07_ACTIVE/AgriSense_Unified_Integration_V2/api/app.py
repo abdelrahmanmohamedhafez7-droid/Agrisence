@@ -17,6 +17,9 @@ import hmac as _hmac
 from fastapi import FastAPI, HTTPException, Body, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import (
+    request_validation_exception_handler as _fastapi_default_validation_handler,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator, ValidationInfo
@@ -1084,17 +1087,42 @@ def _json_safe(value):
     return value
 
 
+def _errors_contain_nonfinite(errors):
+    """True when any validation error carries a non-finite float input."""
+    if isinstance(errors, dict):
+        for value in errors.values():
+            if _errors_contain_nonfinite(value):
+                return True
+        return False
+    if isinstance(errors, list):
+        return any(_errors_contain_nonfinite(item) for item in errors)
+    if isinstance(errors, float):
+        try:
+            return not math.isfinite(errors)
+        except OverflowError:
+            return True
+    return False
+
+
 @app.exception_handler(RequestValidationError)
 async def _controlled_validation_error_handler(request, exc):
-    """Controlled 422 for every schema/validation failure on this app.
+    """App-wide RequestValidationError handling (CP03C-A review finding 3).
 
-    Same payload shape as the FastAPI default handler, with non-finite float
-    inputs rendered as literal strings so invalid numeric evidence (NaN,
-    Infinity) is rejected as a clean 422 instead of a serialization crash.
+    - Ordinary validation failures DELEGATE to FastAPI's own default handler,
+      so non-vent (and every non-nonfinite) API validation response is
+      byte-identical to stock FastAPI 0.165: status 422 with the standard
+      ``{"detail": [...]}`` error list.
+    - Only when an error carries a non-finite float (NaN/Infinity — which
+      stock FastAPI cannot serialize and would turn into a 500) is the
+      payload sanitized to a JSON-safe representation, keeping the
+      controlled 422 for invalid vent evidence.
     """
+    errors = exc.errors()
+    if not _errors_contain_nonfinite(errors):
+        return await _fastapi_default_validation_handler(request, exc)
     return JSONResponse(
         status_code=422,
-        content=jsonable_encoder({"detail": _json_safe(exc.errors())}),
+        content=jsonable_encoder({"detail": _json_safe(errors)}),
     )
 
 

@@ -731,6 +731,14 @@ def _base_decision(*, resource_key, scope, crop, stage, environment, reference_n
         "current_reported_state": None,
         "active_command": None,
         "estimated_position_state": None,
+        # Position distinction (CP03C-A review): explicit separation of a
+        # TRUSTED CURRENT position from the HISTORICAL reported position.
+        # Defaults = no trusted position and nothing evaluated yet; set by
+        # _apply_position_distinction on every evaluation path.
+        "position_trusted": False,
+        "trusted_current_position": None,
+        "historical_reported_position": None,
+        "position_distinction": "position_not_evaluated",
         "no_physical_commands": True,
         "unsafe": True,
         "safe_to_move": False,
@@ -770,6 +778,80 @@ def _advisory_target(vent_currently_open, heat_loss_active, temp_demand_active, 
     return {"to": "open",
             "reason": "climate demand exists (advisory only — movement not eligible)",
             "eligible": False}
+
+
+def _apply_position_distinction(decision, reported_state):
+    """Explicit trusted-current vs historical-reported position context.
+
+    CP03C-A review finding 2: evaluation results must explicitly distinguish
+    a TRUSTED CURRENT position from the HISTORICAL reported position while
+    movement is unresolved or an evidenced expiry is pending — the historical
+    reported position is never silently presented as trusted current truth.
+
+    Reads ONLY the internal service projection (never caller claims); sets
+    four additive output fields and touches nothing else: no gates, no
+    status, no authorization, no movement-start revalidation semantics.
+    """
+    if not isinstance(reported_state, dict):
+        # No projection supplied: the _base_decision defaults stand
+        # (position_trusted False, distinction "position_not_evaluated").
+        return
+    raw_state = reported_state.get("reported_state")
+    raw_quality = reported_state.get("reported_quality", "unknown")
+    active_command = reported_state.get("active_command")
+    awaiting_reconciliation = bool(reported_state.get("awaiting_reconciliation"))
+    active_command_stale = bool(reported_state.get("active_command_stale"))
+
+    # Trust: the server-computed flag when supplied (service projections
+    # always carry it: position known AND no unresolved movement AND no
+    # pending expiry); otherwise the conservative rules recomputed here so
+    # direct controller callers get the same semantics.
+    trusted = reported_state.get("position_trusted")
+    if not isinstance(trusted, bool):
+        position_known = raw_state in ("open", "closed") and raw_quality == "ok"
+        if isinstance(active_command, dict):
+            # Only a pending acknowledgment is not an unresolved movement;
+            # any other command status (moving/result_pending/unknown) is.
+            unresolved_movement = active_command.get("status") != "awaiting_ack"
+        else:
+            unresolved_movement = active_command is not None
+        trusted = (
+            position_known
+            and not unresolved_movement
+            and not awaiting_reconciliation
+            and not active_command_stale
+        )
+
+    # Historical reported position: the last confirmed persisted position;
+    # direct callers that omit the history marker fall back to the known
+    # reported position (still historical, never claimed current).
+    historical = reported_state.get("last_confirmed_reported_state")
+    if historical is None and raw_state in ("open", "closed"):
+        historical = raw_state
+
+    if trusted:
+        distinction = "trusted_current_position"
+        current = raw_state if raw_state in ("open", "closed") else None
+    else:
+        current = None
+        if awaiting_reconciliation or active_command_stale:
+            # Evidenced deadline pending reconciliation — position is not
+            # trusted until the server reconciles it.
+            distinction = "historical_only_pending_expiry"
+        elif active_command is not None:
+            # Commanded movement unresolved (moving/result_pending) — the
+            # reported position is pre-movement history, not current truth.
+            distinction = "historical_only_unresolved_movement"
+        elif historical is not None:
+            # Position unknown/unconfirmed (e.g., post-movement failure).
+            distinction = "historical_only_position_unconfirmed"
+        else:
+            distinction = "position_unconfirmed"
+
+    decision["position_trusted"] = bool(trusted)
+    decision["trusted_current_position"] = current
+    decision["historical_reported_position"] = historical
+    decision["position_distinction"] = distinction
 
 
 def evaluate_vent_decision(
@@ -836,6 +918,11 @@ def evaluate_vent_decision(
 
     decision = _base_decision(resource_key=resource_key, scope=scope, crop=crop, stage=stage,
                               environment=environment, reference_now=reference_now)
+
+    # Position distinction (CP03C-A review finding 2): computed BEFORE any
+    # early return so every evaluation result — blocked or full — explicitly
+    # separates trusted current position from historical reported position.
+    _apply_position_distinction(decision, reported_state)
 
     # Eligibility/applicability (never identity)
     try:

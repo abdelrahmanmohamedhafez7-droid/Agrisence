@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,6 +36,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.app as api_module
+from api.app import CreatePumpOperationIn, TransitionPumpOperationIn
 from services.persistence import GreenhouseStore
 from services.vent_simulation import VentSimulation
 
@@ -597,3 +599,315 @@ def test_evaluate_stays_read_only_and_authorizes_nothing(env):
     assert body["actuation_enabled"] is False
     state = _get_state(env)
     assert state["active_operations"] == []
+
+
+# ---------------------------------------------------------------------------
+# Review round 1 — finding 1: project_operation single read-only snapshot
+# ---------------------------------------------------------------------------
+
+def test_project_operation_single_connection_and_lock(env):
+    """Structural: the operation row and the state projection come from ONE
+    connection with the store lock held across both reads — never two
+    snapshots that a concurrent transition could slip between."""
+    _init_scope(env)
+    env.clock.advance(AGE_OPEN)
+    op_id = _create(env, event_id="snap-create").json()["operation"]["operation_id"]
+
+    sim, store = env.sim, env.store
+    orig_row, orig_state_row = sim._row, sim._state_row
+    seen = {}
+
+    def row_hook(conn, operation_id):
+        if "op_conn" not in seen:
+            seen["op_conn"] = id(conn)
+            seen["lock_during_op"] = store._lock._is_owned()
+        return orig_row(conn, operation_id)
+
+    def state_hook(conn, resource_key):
+        if "state_conn" not in seen:
+            seen["state_conn"] = id(conn)
+            seen["lock_during_state"] = store._lock._is_owned()
+        return orig_state_row(conn, resource_key)
+
+    sim._row = row_hook
+    sim._state_row = state_hook
+    try:
+        view = sim.project_operation(op_id, farm=FARM, plot=PLOT,
+                                     now=env.clock.now())
+    finally:
+        sim._row = orig_row
+        sim._state_row = orig_state_row
+
+    assert view is not None
+    assert seen["op_conn"] == seen["state_conn"], \
+        "operation and state reads must share ONE connection/snapshot"
+    assert seen["lock_during_op"] is True, \
+        "store lock must be held for the operation read"
+    assert seen["lock_during_state"] is True, \
+        "store lock must still be held for the state read"
+
+
+def test_project_operation_snapshot_blocks_interleaved_transition(env):
+    """Deterministic concurrency: a transition started AFTER the operation
+    read cannot commit before the state read — the reader's lock+BEGIN
+    snapshot spans both, so the view can never show a half-applied
+    concurrent transition. No sleeps: event ordering only."""
+    _init_scope(env)
+    env.clock.advance(AGE_OPEN)
+    op_id = _create(env, event_id="interleave-create").json()["operation"]["operation_id"]
+
+    sim, store = env.sim, env.store
+    orig_row, orig_state_row = sim._row, sim._state_row
+
+    op_read_done = threading.Event()      # reader finished the op read (snapshot open)
+    writer_attempting = threading.Event() # writer is about to call acknowledge
+    writer_finished = threading.Event()   # writer's acknowledge fully committed
+    writer_errors = []
+    coordinated = {"done": False, "op_conn": None, "state_conn": None}
+
+    def row_hook(conn, operation_id):
+        if not op_read_done.is_set():
+            coordinated["op_conn"] = id(conn)
+            op_read_done.set()
+        return orig_row(conn, operation_id)
+
+    def state_hook(conn, resource_key):
+        # Fires INSIDE the reader's snapshot, after the op read, with the
+        # lock still held — the deterministic interleave point.
+        if not coordinated["done"]:
+            coordinated["done"] = True
+            coordinated["state_conn"] = id(conn)
+            assert op_read_done.is_set()
+            assert writer_attempting.wait(timeout=10), "writer never started"
+            # The writer is at/before acknowledge: it must NOT be able to
+            # commit while our snapshot is open.
+            assert not writer_finished.is_set(), \
+                "concurrent transition committed between the op and state reads"
+        return orig_state_row(conn, resource_key)
+
+    def writer():
+        try:
+            assert op_read_done.wait(timeout=10), "reader never started"
+            writer_attempting.set()
+            sim.acknowledge_operation(
+                event_id="interleave-ack",
+                operation_id=op_id,
+                farm=FARM,
+                plot=PLOT,
+                expected_version=1,
+                simulation=True,
+                simulation_confirmed=True,
+                now=env.clock.now(),
+            )
+        except BaseException as exc:  # noqa: BLE001 - surfaced below
+            writer_errors.append(exc)
+        finally:
+            writer_finished.set()
+
+    sim._row = row_hook
+    sim._state_row = state_hook
+    thread = threading.Thread(target=writer, name="cp03c-writer")
+    thread.start()
+    try:
+        view = sim.project_operation(op_id, farm=FARM, plot=PLOT,
+                                     now=env.clock.now())
+    finally:
+        thread.join(timeout=15)
+        sim._row = orig_row
+        sim._state_row = orig_state_row
+
+    assert not thread.is_alive(), "writer thread did not finish"
+    assert writer_errors == [], f"writer failed: {writer_errors!r}"
+    assert writer_finished.is_set()
+    assert coordinated["op_conn"] == coordinated["state_conn"]
+    # The view reflects the PRE-transition snapshot even though the writer's
+    # acknowledge committed by the time we inspect it.
+    assert view is not None
+    assert view["persisted_status"] == "awaiting_ack"
+    assert view["status"] == "awaiting_ack"
+    assert view["due_timeout"] is False
+    assert view["position_trusted"] is True
+    # And the writer really did land afterwards (single snapshot proven).
+    assert _op_row_status(env.tmp_path / "vent.sqlite3", op_id) == "acknowledged"
+
+
+# ---------------------------------------------------------------------------
+# Review round 1 — finding 2: trusted current vs historical reported position
+# ---------------------------------------------------------------------------
+
+def test_evaluate_distinguishes_position_during_unresolved_movement(env):
+    op_id = _lifecycle_to_moving(env, event_prefix="pd")
+    assert op_id
+    res = _evaluate(env)
+    assert res.status_code == 200, res.text
+    decision = res.json()["decision"]
+    # The historical reported position is NEVER presented as trusted truth.
+    assert decision["position_trusted"] is False
+    assert decision["trusted_current_position"] is None
+    assert decision["historical_reported_position"] == "closed"
+    assert decision["position_distinction"] == "historical_only_unresolved_movement"
+    # Existing fields keep their exact prior meaning.
+    assert decision["estimated_position_state"] == "closed"
+    assert decision["current_reported_state"]["reported_state"] == "closed"
+
+
+def test_evaluate_distinguishes_position_during_pending_expiry(env):
+    _lifecycle_to_moving(env, event_prefix="pe")
+    env.clock.advance(300)  # past the evidenced movement-result deadline
+    res = _evaluate(env)
+    assert res.status_code == 200, res.text
+    decision = res.json()["decision"]
+    assert decision["position_trusted"] is False
+    assert decision["trusted_current_position"] is None
+    assert decision["historical_reported_position"] == "closed"
+    assert decision["position_distinction"] == "historical_only_pending_expiry"
+    assert decision["current_reported_state"]["awaiting_reconciliation"] is True
+    assert decision["current_reported_state"]["reported_state"] == "closed"
+
+
+def test_evaluate_trusted_position_when_idle(env):
+    _init_scope(env, event_id="pi-init")
+    env.clock.advance(AGE_OPEN)
+    res = _evaluate(env)
+    assert res.status_code == 200, res.text
+    decision = res.json()["decision"]
+    assert decision["position_trusted"] is True
+    assert decision["trusted_current_position"] == "closed"
+    assert decision["historical_reported_position"] == "closed"
+    assert decision["position_distinction"] == "trusted_current_position"
+
+
+def test_evaluate_distinguishes_position_after_post_movement_failure(env):
+    op_id = _lifecycle_to_moving(env, event_prefix="pf")
+    # moving -> result_pending -> fail: position becomes unknown while the
+    # historical confirmed position ("closed") must survive.
+    assert _transition(env, op_id, "pf-rp", "result_pending", 3).status_code == 200
+    res = _transition(env, op_id, "pf-fail", "fail", 4, reason="lost result")
+    assert res.status_code == 200 and res.json()["status"] == "failed", res.text
+
+    res = _evaluate(env)
+    assert res.status_code == 200, res.text
+    decision = res.json()["decision"]
+    assert decision["position_trusted"] is False
+    assert decision["trusted_current_position"] is None
+    assert decision["historical_reported_position"] == "closed"
+    assert decision["position_distinction"] == "historical_only_position_unconfirmed"
+    assert decision["estimated_position_state"] == "unknown"
+
+
+def test_position_distinction_fallback_for_minimal_projections():
+    """Direct controller callers that omit the service's trust/history
+    markers get the conservative derivation; no projection keeps defaults."""
+    from services.vent_controller import _apply_position_distinction
+
+    idle = {}
+    _apply_position_distinction(idle, {
+        "reported_state": "closed", "reported_quality": "ok",
+        "active_command": None, "awaiting_reconciliation": False,
+        "active_command_stale": False,
+    })
+    assert idle["position_trusted"] is True
+    assert idle["trusted_current_position"] == "closed"
+    assert idle["historical_reported_position"] == "closed"
+    assert idle["position_distinction"] == "trusted_current_position"
+
+    moving = {}
+    _apply_position_distinction(moving, {
+        "reported_state": "closed", "reported_quality": "ok",
+        "active_command": {"command_id": "c1", "status": "moving"},
+        "awaiting_reconciliation": False, "active_command_stale": False,
+    })
+    assert moving["position_trusted"] is False
+    assert moving["trusted_current_position"] is None
+    assert moving["historical_reported_position"] == "closed"
+    assert moving["position_distinction"] == "historical_only_unresolved_movement"
+
+    awaiting = {}
+    _apply_position_distinction(awaiting, {
+        "reported_state": "closed", "reported_quality": "ok",
+        "active_command": {"command_id": "c1", "status": "awaiting_ack"},
+        "awaiting_reconciliation": False, "active_command_stale": False,
+    })
+    # A pending acknowledgment is not an unresolved movement (matches the
+    # service's position_trusted semantics for non-overdue awaiting_ack).
+    assert awaiting["position_trusted"] is True
+    assert awaiting["position_distinction"] == "trusted_current_position"
+
+    no_projection = {"position_trusted": False,
+                     "trusted_current_position": None,
+                     "historical_reported_position": None,
+                     "position_distinction": "position_not_evaluated"}
+    _apply_position_distinction(no_projection, None)
+    assert no_projection["position_trusted"] is False
+    assert no_projection["trusted_current_position"] is None
+    assert no_projection["historical_reported_position"] is None
+    assert no_projection["position_distinction"] == "position_not_evaluated"
+
+
+# ---------------------------------------------------------------------------
+# Review round 1 — finding 3: ordinary (non-vent) validation compatibility
+# ---------------------------------------------------------------------------
+
+def _mini_pump_app():
+    """A stock FastAPI app exposing the SAME pump request models, used as the
+    byte-compatibility reference for ordinary validation failures.
+
+    The models are imported at MODULE level: this file uses
+    ``from __future__ import annotations``, so route annotations are strings
+    that FastAPI must resolve from module globals (a function-local import
+    would make them unresolvable and FastAPI would treat the parameter as a
+    query field instead of the body).
+    """
+    from fastapi import FastAPI
+
+    mini = FastAPI()
+
+    @mini.post("/create")
+    def _create_route(item: CreatePumpOperationIn):
+        return {"ok": True}
+
+    @mini.post("/transition")
+    def _transition_route(item: TransitionPumpOperationIn):
+        return {"ok": True}
+
+    return mini
+
+
+def test_nonvent_missing_field_response_identical_to_stock_fastapi(env):
+    """Ordinary non-vent validation failures are byte-identical to the
+    stock FastAPI default handler (delegated, not reimplemented)."""
+    mini = _mini_pump_app()
+    body = {"event_id": "pump-1"}  # every other required field missing
+    expected = TestClient(mini).post("/create", json=body)
+    actual = env.client.post("/api/v1/pump-simulation/operations", json=body)
+    assert expected.status_code == actual.status_code == 422
+    assert actual.content == expected.content
+    assert b'"detail"' in actual.content
+
+
+def test_nonvent_value_error_response_identical_to_stock_fastapi(env):
+    """ValueError-producing validators (bad event_type) also stay byte-
+    identical to stock FastAPI — ctx payloads included."""
+    mini = _mini_pump_app()
+    body = {"event_id": "e1", "event_type": "bogus", "expected_version": 1,
+            "simulation": True, "simulation_confirmed": True}
+    expected = TestClient(mini).post("/transition", json=body)
+    actual = env.client.post(
+        "/api/v1/pump-simulation/operations/op-x/transitions", json=body)
+    assert expected.status_code == actual.status_code == 422
+    assert actual.content == expected.content
+    assert b"event_type must be one of" in actual.content
+
+
+def test_nonvent_nonfinite_input_is_controlled_422_not_500(env):
+    """A nonfinite float inside a NON-vent schema reaches the sanitizer
+    branch (stock FastAPI would crash serializing `nan`): still a controlled
+    422, never an uncontrolled 500."""
+    body = {"event_id": "e2", "event_type": "acknowledge",
+            "expected_version": float("nan"),
+            "simulation": True, "simulation_confirmed": True}
+    res = _post_raw(env.client,
+                    "/api/v1/pump-simulation/operations/op-x/transitions",
+                    body)
+    assert res.status_code == 422
+    assert b'"nan"' in res.content

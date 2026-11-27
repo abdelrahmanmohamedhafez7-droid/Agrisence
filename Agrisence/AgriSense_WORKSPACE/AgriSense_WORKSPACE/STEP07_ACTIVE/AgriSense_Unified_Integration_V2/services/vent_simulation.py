@@ -881,139 +881,158 @@ class VentSimulation:
         now = self._now(now)
         key, farm_n, plot_n = self._key(farm, plot)
         with self.store._lock, self.store._connect() as conn:
-            state = self._state_row(conn, key)
-            if state is None:
-                return {
-                    "resource_key": key,
-                    "farm": farm_n,
-                    "plot": plot_n,
-                    "state": "uninitialized",
-                    "reported_state": "unknown",
-                    "reported_quality": "unknown",
-                    "last_confirmed_reported_state": None,
-                    "initialization_confirmed": False,
-                    "initialization_timestamp": None,
-                    "last_confirmed_transition_at": None,
-                    "last_command_attempt_at": None,
-                    "desired_state": None,
-                    "active_command": None,
-                    "active_command_stale": False,
-                    "awaiting_reconciliation": False,
-                    "position_trusted": False,
-                    "position_unknown_pending_reconciliation": False,
-                    "active_ventilation_reasons": None,
-                    "state_version": 0,
-                    "policy_identity": None,
-                    "active_operations": [],
-                    "last_terminal_operation": None,
-                    "initialization_evidence": None,
-                }
-            ops = self._row_for_resource(conn, key)
-            active = [r for r in ops if r["status"] in NON_TERMINAL_STATES]
-            all_ts = []
-            for op in ops:
-                if exclude_operation_id is not None and op["operation_id"] == exclude_operation_id:
-                    continue
-                all_ts.append(op.get("created_at"))
-                for ev in (op.get("events") or []):
-                    all_ts.append(ev.get("timestamp_utc"))
-            candidates = [t for t in all_ts if isinstance(t, str)]
-            last_command_attempt_at = max(candidates, key=lambda s: _parse_time(s, "ts")) if candidates else None
-            active_command = None
-            computed_active = []
-            for op in active:
-                due = self._op_deadline_exceeded(op, now)
-                computed_active.append({
-                    "operation_id": op["operation_id"],
-                    "persisted_status": op["status"],
-                    "status": "expired" if due else op["status"],
-                    "version": int(op["version"]),
-                    "desired_state": op["desired_state"],
-                    "created_at": op["created_at"],
-                    "due_timeout": due,
-                })
-            any_due = bool(computed_active and any(a["due_timeout"] for a in computed_active))
-            # Position trust (computed, read-only): a persisted reported position
-            # may be presented as the trusted CURRENT position only when it is
-            # a known state with confirmed quality AND no movement is
-            # unresolved. Therefore:
-            #   - unknown/uncertain reported position or invalid quality is
-            #     never trusted (initialization, lost result, post-movement
-            #     failure),
-            #   - an in-flight movement (moving/result_pending) is an
-            #     unresolved movement and is never trusted until confirmed,
-            #   - any overdue operation (computed timeout) is never trusted —
-            #     reconciliation is pending.
-            # The historical confirmed evidence (last_confirmed_*) is carried
-            # separately and is never rewritten by this computation.
-            overdue_ops = [a for a in computed_active if a["due_timeout"]]
-            post_movement_overdue = [a for a in overdue_ops if a["persisted_status"] in ("moving", "result_pending")]
-            position_known = (
-                state["reported_state"] in ("open", "closed")
-                and state["reported_quality"] == "ok"
+            # One explicit read transaction pins a SINGLE consistent
+            # snapshot across every read this projection performs (state
+            # row + operation rows), so concurrent transitions can never
+            # be observed halfway through (CP03C-A review, finding 1).
+            conn.execute("BEGIN")
+            return self._project_state_conn(
+                conn, key, farm_n, plot_n,
+                now=now, exclude_operation_id=exclude_operation_id,
             )
-            unresolved_movement = any(
-                a["persisted_status"] in ("moving", "result_pending")
-                for a in computed_active
-            )
-            position_trusted = (
-                position_known and not overdue_ops and not unresolved_movement
-            )
-            position_unknown_pending_reconciliation = bool(post_movement_overdue)
-            if active and not any_due:
-                op = active[-1]
-                active_command = {
-                    "command_id": op["operation_id"],
-                    "event_id": op.get("created_by_event_id"),
-                    "version": int(op["version"]),
-                    "version_valid": True,
-                    "status": op["status"],
-                    "desired_state": op["desired_state"],
-                    "created_at": op.get("created_at"),
-                    "position_before": op.get("previous_reported_state"),
-                }
-            terminal = [r for r in ops if r["status"] in TERMINAL_STATES]
-            last_terminal = None
-            if terminal:
-                def _terminal_ts(r):
-                    for key in ("confirmed_at", "expired_at", "failed_at", "cancelled_at"):
-                        if r.get(key):
-                            try:
-                                return _parse_time(r[key], key)
-                            except VentSimulationError:
-                                pass
-                    return _parse_time(r.get("created_at"), "created_at") if r.get("created_at") else None
-                latest = max(terminal, key=lambda r: (_terminal_ts(r) or datetime.fromtimestamp(0, timezone.utc)))
-                last_terminal = {
-                    "operation_id": latest["operation_id"],
-                    "status": latest["status"],
-                    "timestamp": _utc_iso(_terminal_ts(latest)) if _terminal_ts(latest) else None,
-                }
+
+    def _project_state_conn(self, conn, key, farm_n, plot_n, *, now,
+                            exclude_operation_id=None):
+        """Authoritative state projection over an ALREADY-OPEN snapshot.
+
+        Shared by project_state (its own read transaction) and
+        project_operation (one read transaction shared with the
+        operation row) so no state calculation is ever duplicated.
+        Read-only: never mutates storage, never reconciles.
+        """
+        state = self._state_row(conn, key)
+        if state is None:
             return {
                 "resource_key": key,
                 "farm": farm_n,
                 "plot": plot_n,
-                "state": "initialized",
-                "reported_state": state["reported_state"],
-                "reported_quality": state["reported_quality"],
-                "last_confirmed_reported_state": state.get("last_confirmed_reported_state"),
-                "initialization_confirmed": True,
-                "initialization_timestamp": state.get("initialization_timestamp"),
-                "last_confirmed_transition_at": state.get("last_confirmed_transition_at"),
-                "last_command_attempt_at": last_command_attempt_at,
-                "desired_state": state.get("desired_state"),
-                "active_command": active_command,
-                "active_command_stale": any_due,
-                "awaiting_reconciliation": any_due,
-                "position_trusted": position_trusted,
-                "position_unknown_pending_reconciliation": position_unknown_pending_reconciliation,
-                "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
-                "state_version": int(state.get("state_version") or 1),
-                "policy_identity": state.get("policy_identity"),
-                "active_operations": computed_active,
-                "last_terminal_operation": last_terminal,
-                "initialization_evidence": state.get("initialization_evidence"),
+                "state": "uninitialized",
+                "reported_state": "unknown",
+                "reported_quality": "unknown",
+                "last_confirmed_reported_state": None,
+                "initialization_confirmed": False,
+                "initialization_timestamp": None,
+                "last_confirmed_transition_at": None,
+                "last_command_attempt_at": None,
+                "desired_state": None,
+                "active_command": None,
+                "active_command_stale": False,
+                "awaiting_reconciliation": False,
+                "position_trusted": False,
+                "position_unknown_pending_reconciliation": False,
+                "active_ventilation_reasons": None,
+                "state_version": 0,
+                "policy_identity": None,
+                "active_operations": [],
+                "last_terminal_operation": None,
+                "initialization_evidence": None,
             }
+        ops = self._row_for_resource(conn, key)
+        active = [r for r in ops if r["status"] in NON_TERMINAL_STATES]
+        all_ts = []
+        for op in ops:
+            if exclude_operation_id is not None and op["operation_id"] == exclude_operation_id:
+                continue
+            all_ts.append(op.get("created_at"))
+            for ev in (op.get("events") or []):
+                all_ts.append(ev.get("timestamp_utc"))
+        candidates = [t for t in all_ts if isinstance(t, str)]
+        last_command_attempt_at = max(candidates, key=lambda s: _parse_time(s, "ts")) if candidates else None
+        active_command = None
+        computed_active = []
+        for op in active:
+            due = self._op_deadline_exceeded(op, now)
+            computed_active.append({
+                "operation_id": op["operation_id"],
+                "persisted_status": op["status"],
+                "status": "expired" if due else op["status"],
+                "version": int(op["version"]),
+                "desired_state": op["desired_state"],
+                "created_at": op["created_at"],
+                "due_timeout": due,
+            })
+        any_due = bool(computed_active and any(a["due_timeout"] for a in computed_active))
+        # Position trust (computed, read-only): a persisted reported position
+        # may be presented as the trusted CURRENT position only when it is
+        # a known state with confirmed quality AND no movement is
+        # unresolved. Therefore:
+        #   - unknown/uncertain reported position or invalid quality is
+        #     never trusted (initialization, lost result, post-movement
+        #     failure),
+        #   - an in-flight movement (moving/result_pending) is an
+        #     unresolved movement and is never trusted until confirmed,
+        #   - any overdue operation (computed timeout) is never trusted —
+        #     reconciliation is pending.
+        # The historical confirmed evidence (last_confirmed_*) is carried
+        # separately and is never rewritten by this computation.
+        overdue_ops = [a for a in computed_active if a["due_timeout"]]
+        post_movement_overdue = [a for a in overdue_ops if a["persisted_status"] in ("moving", "result_pending")]
+        position_known = (
+            state["reported_state"] in ("open", "closed")
+            and state["reported_quality"] == "ok"
+        )
+        unresolved_movement = any(
+            a["persisted_status"] in ("moving", "result_pending")
+            for a in computed_active
+        )
+        position_trusted = (
+            position_known and not overdue_ops and not unresolved_movement
+        )
+        position_unknown_pending_reconciliation = bool(post_movement_overdue)
+        if active and not any_due:
+            op = active[-1]
+            active_command = {
+                "command_id": op["operation_id"],
+                "event_id": op.get("created_by_event_id"),
+                "version": int(op["version"]),
+                "version_valid": True,
+                "status": op["status"],
+                "desired_state": op["desired_state"],
+                "created_at": op.get("created_at"),
+                "position_before": op.get("previous_reported_state"),
+            }
+        terminal = [r for r in ops if r["status"] in TERMINAL_STATES]
+        last_terminal = None
+        if terminal:
+            def _terminal_ts(r):
+                for key in ("confirmed_at", "expired_at", "failed_at", "cancelled_at"):
+                    if r.get(key):
+                        try:
+                            return _parse_time(r[key], key)
+                        except VentSimulationError:
+                            pass
+                return _parse_time(r.get("created_at"), "created_at") if r.get("created_at") else None
+            latest = max(terminal, key=lambda r: (_terminal_ts(r) or datetime.fromtimestamp(0, timezone.utc)))
+            last_terminal = {
+                "operation_id": latest["operation_id"],
+                "status": latest["status"],
+                "timestamp": _utc_iso(_terminal_ts(latest)) if _terminal_ts(latest) else None,
+            }
+        return {
+            "resource_key": key,
+            "farm": farm_n,
+            "plot": plot_n,
+            "state": "initialized",
+            "reported_state": state["reported_state"],
+            "reported_quality": state["reported_quality"],
+            "last_confirmed_reported_state": state.get("last_confirmed_reported_state"),
+            "initialization_confirmed": True,
+            "initialization_timestamp": state.get("initialization_timestamp"),
+            "last_confirmed_transition_at": state.get("last_confirmed_transition_at"),
+            "last_command_attempt_at": last_command_attempt_at,
+            "desired_state": state.get("desired_state"),
+            "active_command": active_command,
+            "active_command_stale": any_due,
+            "awaiting_reconciliation": any_due,
+            "position_trusted": position_trusted,
+            "position_unknown_pending_reconciliation": position_unknown_pending_reconciliation,
+            "active_ventilation_reasons": state.get("active_ventilation_reasons") or [],
+            "state_version": int(state.get("state_version") or 1),
+            "policy_identity": state.get("policy_identity"),
+            "active_operations": computed_active,
+            "last_terminal_operation": last_terminal,
+            "initialization_evidence": state.get("initialization_evidence"),
+        }
 
     def controller_input_projection(self, farm=None, plot=None, *, now=None, exclude_operation_id=None):
         """Read-only authoritative projection consumed by evaluate_vent_decision.
@@ -1035,6 +1054,10 @@ class VentSimulation:
                 "active_command_stale": False,
                 "last_command_attempt_at": None,
                 "active_ventilation_reasons": None,
+                # Position context (CP03C-A review): an uninitialized resource
+                # never has a trusted current position.
+                "position_trusted": False,
+                "last_confirmed_reported_state": None,
             }
         projection = {
             "reported_state": report["reported_state"],
@@ -1045,6 +1068,12 @@ class VentSimulation:
             "awaiting_reconciliation": bool(report.get("awaiting_reconciliation")),
             "active_command_stale": bool(report.get("active_command_stale")),
             "last_command_attempt_at": report.get("last_command_attempt_at"),
+            # Position context (CP03C-A review): the server-computed trust
+            # flag plus the last confirmed reported position, so evaluation
+            # results can distinguish trusted current position from
+            # historical reported position.
+            "position_trusted": bool(report.get("position_trusted")),
+            "last_confirmed_reported_state": report.get("last_confirmed_reported_state"),
         }
         # Timing history: confirmed movement if any; otherwise the
         # conservative initialization basis (initialization is NOT a confirmed
@@ -1077,27 +1106,40 @@ class VentSimulation:
           - ``position_trusted`` / ``position_unknown_pending_reconciliation``
             are the owning scope's computed state-projection values,
           - reading never persists anything and never authorizes movement.
+
+        Single-snapshot rule (CP03C-A review, finding 1): the operation row and
+        the owning scope's state projection are read inside ONE ``BEGIN`` read
+        transaction on ONE connection while the store lock is held, so a
+        concurrent transition can never be observed between the two reads.
         """
         key, farm_n, plot_n = self._key(farm, plot)
         now = self._now(now)
         with self.store._lock, self.store._connect() as conn:
+            # One read transaction: operation row + resource-state projection
+            # come from the SAME consistent snapshot, and the store lock is
+            # held across both reads so no in-process transition can commit
+            # in between (deterministic regression test pins this).
+            conn.execute("BEGIN")
             op = self._row(conn, operation_id)
-        if op is None or op.get("resource_key") != key:
-            return None
-        persisted_status = op["status"]
-        due = False
-        if persisted_status not in TERMINAL_STATES:
-            due = self._op_deadline_exceeded(op, now)
-        view = dict(op)
-        view["persisted_status"] = persisted_status
-        view["status"] = "expired" if due else persisted_status
-        view["due_timeout"] = due
-        state = self.project_state(farm_n, plot_n, now=now)
-        view["position_trusted"] = bool(state.get("position_trusted"))
-        view["position_unknown_pending_reconciliation"] = bool(
-            state.get("position_unknown_pending_reconciliation")
-        )
-        return view
+            if op is None or op.get("resource_key") != key:
+                return None
+            persisted_status = op["status"]
+            due = False
+            if persisted_status not in TERMINAL_STATES:
+                due = self._op_deadline_exceeded(op, now)
+            view = dict(op)
+            view["persisted_status"] = persisted_status
+            view["status"] = "expired" if due else persisted_status
+            view["due_timeout"] = due
+            # Shared helper — the same state calculation project_state uses,
+            # over the already-open snapshot (no second connection, no second
+            # snapshot, no duplicated state logic).
+            state = self._project_state_conn(conn, key, farm_n, plot_n, now=now)
+            view["position_trusted"] = bool(state.get("position_trusted"))
+            view["position_unknown_pending_reconciliation"] = bool(
+                state.get("position_unknown_pending_reconciliation")
+            )
+            return view
 
     # ---- server-authoritative creation ---------------------------------
     def create_operation(

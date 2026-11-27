@@ -282,3 +282,23 @@ fixing and are covered by
   `position_unknown_pending_reconciliation` — side by side, exactly like the
   state projection. Reads and `evaluate` never persist reconciliation,
   never fabricate state and never authorize movement.
+- **Single read-only snapshot (§2.5, CP03C-A review round).**
+  `GET /operations/{id}` derives the operation row and the owning scope's
+  state projection inside ONE read transaction on ONE connection with the
+  store lock held across both reads (shared `_project_state_conn`
+  projection logic — no duplicated state calculation). A concurrent
+  transition can therefore never be observed between the two reads: the
+  view always reflects one consistent snapshot (deterministic concurrency
+  regression test included).
+- **Explicit position distinction in evaluation results (§5, CP03C-A
+  review round).** Every `POST /evaluate` decision now carries four
+  additive fields: `position_trusted` (bool), `trusted_current_position`
+  (`"open"`/`"closed"`/`null`), `historical_reported_position`
+  (`"open"`/`"closed"`/`null`) and `position_distinction` — one of
+  `trusted_current_position`, `historical_only_unresolved_movement`,
+  `historical_only_pending_expiry`, `historical_only_position_unconfirmed`,
+  `position_unconfirmed` or `position_not_evaluated`. During unresolved
+  movement or a pending evidenced expiry the historical reported position
+  is explicitly labeled as historical only and is never presented as
+  trusted current truth. Authorization, movement-start revalidation and
+  all existing status/gate semantics are unchanged.

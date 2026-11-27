@@ -168,7 +168,12 @@ The independent reviewer verified E-PLAN commit `1d9a7cf3558b02adb9163d0d525c699
 hardware inventory quantities and the master-plan Git blob identity) and the
 owner accepted Master Engineering Plan V3 as the engineering roadmap. The
 dispositions below close items R-1…R-5 of §5.3 and correct two register facts.
-This section is append-only: earlier rows stay as written.
+Append-only discipline: no historical Git commit is ever rewritten; the only
+edits ever made to earlier rows are the two reviewer-authorized corrections
+listed below (the A8 SHA and the F-12 provisional deadlines, applied
+in-place in commit `769bff6` after the CP03C-A independent review), and every
+subsequent correction likewise lands in a new commit on top. All other
+earlier rows stay as written.
 
 | ID | Reviewer disposition (verbatim intent) | Effect on register |
 |---|---|---|
