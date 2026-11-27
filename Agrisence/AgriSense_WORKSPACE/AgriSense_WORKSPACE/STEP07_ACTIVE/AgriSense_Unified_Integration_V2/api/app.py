@@ -470,7 +470,8 @@ def health():
         "models_loaded": models_loaded,
         "loaded_crop_models": sorted(
             (crop_router.loaded_crops() if crop_router is not None else [])
-            + (["tomato"] if models_loaded else [])
+            + (["tomato"] if predictor is not None
+               and getattr(predictor, "is_loaded", models_loaded) else [])
         ),
         "buffered_readings": len(buffer),
         "readings_required": REQUIRED_READINGS,
@@ -2411,7 +2412,11 @@ def run_cycle(context: CycleContext):
                 if predictor is None:
                     from models.prediction_pipeline import PredictionPipeline
                     predictor = PredictionPipeline()
-                if not models_loaded:
+                # The global flag means any crop has loaded; it does not
+                # establish that the separate tomato predictor is initialized.
+                # Real pipelines expose is_loaded; keep compatibility with
+                # older injected predictor implementations lacking that flag.
+                if not getattr(predictor, "is_loaded", models_loaded):
                     predictor.load_components()
                     models_loaded = True
                 prediction = predictor.predict(history)
