@@ -1,0 +1,5 @@
+AUTOINSTALL False pi_heif 1.4.0
+invalid upload correctly rejected
+forwarded requirement checks ['pi-heif'] plugin registered True
+WARNING ⚠️ [31m[1mrequirements:[0m Ultralytics requirement ['cp06-r1-nonexistent-probe-package-732194'] not found, AutoUpdate disabled by YOLO_AUTOINSTALL=False
+missing requirement check result False AUTOINSTALL False

@@ -27,37 +27,48 @@ def test_rule_results_reach_correct_controllers(monkeypatch):
                 "source_decision": decision
             }
 
-    rule3 = {"rule": "3_ventilation", "status": "test_rule3"}
     rule4 = {"rule": "4_irrigation_greenhouse", "status": "test_rule4"}
 
     monkeypatch.setattr(api_module, "predictor", FakePredictor())
     monkeypatch.setattr(api_module, "models_loaded", False)
-    monkeypatch.setattr(
-        api_module,
-        "evaluate_request",
-        lambda request: {
-            "results": {"rule3": rule3, "rule4": rule4},
-            "safety": {
-                "actuator_execution_performed": False,
-                "pump_command_sent": False
-            }
-        }
-    )
+    # Keep Rule 3 real and valid for the authoritative controller; replace
+    # only Rule 4 with the routing sentinel used by the historical test.
+    real_evaluate_request = api_module.evaluate_request
+    rule3_results = []
+
+    def evaluate_request_spy(request):
+        result = real_evaluate_request(request)
+        rule3_results.append(result["results"]["rule3"])
+        result["results"]["rule4"] = rule4
+        return result
+
+    monkeypatch.setattr(api_module, "evaluate_request", evaluate_request_spy)
 
     irrigation = CaptureController()
-    ventilation = CaptureController()
-
     monkeypatch.setattr(api_module, "irrigation_controller", irrigation)
-    monkeypatch.setattr(api_module, "ventilation_controller", ventilation)
+
+    # Observe the exact Rule 3 object and the real controller result; do not
+    # substitute a controller or silently fall through to the API fallback.
+    real_ventilation = api_module.evaluate_vent_decision
+    ventilation_calls = []
+
+    def ventilation_spy(**kwargs):
+        result = real_ventilation(**kwargs)
+        ventilation_calls.append((kwargs, result))
+        return result
+
+    monkeypatch.setattr(api_module, "evaluate_vent_decision", ventilation_spy)
+    now = datetime(2026, 6, 1, 12, 0, tzinfo=timezone.utc)
+    monkeypatch.setattr(api_module, "_now_utc", lambda: now)
 
     api_module.buffer.clear()
     client = TestClient(api_module.app)
 
-    start = datetime.now(timezone.utc) - timedelta(minutes=25)
+    start = now - timedelta(minutes=25)
 
     for i in range(6):
         response = client.post("/api/v1/readings", json={
-            "Tair": 25,
+            "Tair": 31,
             "Rhair": 65,
             "CO2air": 500,
             "VentLee": 0,
@@ -76,10 +87,34 @@ def test_rule_results_reach_correct_controllers(monkeypatch):
     })
 
     assert response.status_code == 200, response.text
+    assert len(rule3_results) == 1
+    rule3 = rule3_results[0]
+    assert rule3["rule"] == "3_greenhouse"
+    assert rule3["details"]["factors"]["temp"] == "high"
     assert irrigation.received == rule4
-    assert ventilation.received == rule3
+    assert len(ventilation_calls) == 1
+    assert ventilation_calls[0][0]["rule3_result"] == rule3
 
     body = response.json()
+    ventilation = body["controllers"]["ventilation"]
+    assert body["decisions"]["results"]["rule3"] == rule3
+    assert ventilation["source_decision"] == rule3
+    assert ventilation["decision"] == ventilation_calls[0][1]
+    assert ventilation["decision"]["rule3_assessment"] == "internal_service_rule3_payload"
+    assert ventilation["decision"]["rule3_targets"] == rule3["details"]["targets"]
+    assert ventilation["decision"]["rule3_factors"] == rule3["details"]["factors"]
+    # Even with a genuine high-temperature Rule 3 result, missing explicit
+    # safety evidence and trustworthy position cannot authorize movement.
+    decision = ventilation["decision"]
+    assert decision["status"] == "blocked"
+    assert decision["safe_to_move"] is False
+    assert decision["safety_blocked"] is True
+    assert decision["authorized_movement"] is None
+    assert decision["proposed_movement"] is None
+    assert decision["measurement_safety"]["weather_safety"]["provided"] is False
+    assert decision["measurement_safety"]["weather_safety"]["eligible_for_movement"] is False
+    assert ventilation["command"] is None
+    assert body["controllers"]["irrigation"]["source_decision"] == rule4
     assert body["controllers"]["irrigation"]["executed"] is False
     assert body["controllers"]["ventilation"]["executed"] is False
     assert body["safety"]["actuator_execution_performed"] is False

@@ -1,0 +1,2 @@
+Requirement already satisfied: pi-heif==1.4.0 in /home/user/.cache/agrisence-cp05/venv/lib/python3.12/site-packages (1.4.0)
+Requirement already satisfied: pillow>=11.1.0 in /home/user/.cache/agrisence-cp05/venv/lib/python3.12/site-packages (from pi-heif==1.4.0) (13.0.0)
