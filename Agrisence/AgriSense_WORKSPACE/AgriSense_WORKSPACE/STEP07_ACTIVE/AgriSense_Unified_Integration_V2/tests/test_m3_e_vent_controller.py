@@ -91,6 +91,7 @@ def test_successful_cooling_open_with_cooler_outdoor():
     decision = _decide(
         air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
         outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
     )
     assert decision["status"] == "recommend_open"
     assert decision["desired_state"] == "open"
@@ -116,6 +117,7 @@ def test_low_temperature_heat_loss_close():
     decision = _decide(
         air_t=_mk_read(TARGET_T_LO - 3.0, "°C"),
         outside_t=_mk_read(TARGET_T_LO - 1.0, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
         reported_state=_history("open", age_s=600),
     )
     assert decision["status"] == "recommend_close"
@@ -152,6 +154,7 @@ def test_close_threshold_boundary_inclusive_heat_loss():
     decision = _decide(
         air_t=_mk_read(TARGET_T_LO, "°C"),  # exactly at close threshold
         outside_t=_mk_read(TARGET_T_LO + 2.0, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
         reported_state=_history("open", age_s=600),
     )
     assert decision["status"] == "recommend_close"
@@ -407,6 +410,7 @@ def test_safe_synthetic_weather_permits_recommendation():
     decision = _decide(
         air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
         outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
     )
     assert decision["status"] == "recommend_open"
     assert decision["measurement_safety"]["weather_safety"]["eligible_for_movement"] is True
@@ -427,6 +431,7 @@ def test_forecast_contradicting_measurements_does_not_change_decision():
     decision = _decide(
         air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
         outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
         forecast={"temp_10m": 12.0, "rh_10m": 40.0},
     )
     assert decision["status"] == "recommend_open"
@@ -438,6 +443,7 @@ def test_forecast_unavailable_with_valid_measured_conditions_still_recommends():
     decision = _decide(
         air_t=_mk_read(TARGET_T_HI + 1.0, "°C"),
         outside_t=_mk_read(TARGET_T_HI - 2.5, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
         forecast=None,
     )
     assert decision["status"] == "recommend_open"
@@ -486,6 +492,7 @@ def test_open_vent_release_boundary_crossed_permits_close():
         air_t=_mk_read(25.0, "°C"),  # <= 29 - 2.0 = 27 release boundary
         air_rh=_mk_read(50.0, "%RH"),
         outside_t=_mk_read(22.0, "°C"),
+        outside_rh=_mk_read(50.0, "%RH"),
         reported_state=_history("open", age_s=900),
     )
     assert decision["status"] == "recommend_close"
@@ -801,9 +808,9 @@ def test_forecast_and_outside_inputs_nonfinite_fail_safe():
     assert decision["status"] == "blocked"
 
 
-def test_heat_loss_conflicts_with_humidity_demand_closes():
-    # CP-03A targeted correction: open vent + below-low-target temp + high humidity
-    # (opportunity blocked by the temp interlock) must close, not hold open.
+def test_heat_loss_conflicts_with_humidity_demand_blocks():
+    # CP04B-3A: opposing protective requirements must not silently select
+    # the earlier CP-03A close when the humidity conflict is unresolved.
     decision = _decide(
         air_t=_mk_read(TARGET_T_LO - 3.0, "°C"),
         air_rh=_mk_read(85.0, "%RH"),  # humidity demand exists but physically blocked
@@ -811,15 +818,16 @@ def test_heat_loss_conflicts_with_humidity_demand_closes():
         outside_rh=_mk_read(50.0, "%RH"),
         reported_state=_history("open", age_s=900),
     )
-    assert decision["status"] == "recommend_close"
-    assert decision["proposed_movement"]["reason"].startswith("temperature_low_heat_loss")
+    assert decision["status"] == "blocked"
+    assert decision["proposed_movement"] is None
+    assert decision["hazard_assessment"]["conflicting_requirements"] is True
+    assert decision["hazard_assessment"]["controller_proposed_movement"]["reason"].startswith("temperature_low_heat_loss")
     assert "humidity_dehumidification" not in decision["active_ventilation_reasons"]
 
 
-def test_cooling_only_release_ignores_unrelated_humidity_boundary():
-    # CP-03A: vent open previously on cooling-only demand; current humidity demand
-    # is ineligible (opportunity fails) and was never active previously → release
-    # must permit close purely on temperature boundary.
+def test_cooling_release_blocks_when_current_humidity_protection_unsupported():
+    # CP-03A release context alone no longer authorizes close when a current
+    # high-humidity protective requirement has no validated opportunity.
     decision_no_ctx = _decide(
         air_t=_mk_read(26.0, "°C"),  # <= open_t - band (27): released
         air_rh=_mk_read(85.0, "%RH"),  # high now, but physically ineligible
@@ -839,11 +847,126 @@ def test_cooling_only_release_ignores_unrelated_humidity_boundary():
         outside_rh=_mk_read(70.0, "%RH"),
         reported_state=report_state,
     )
-    assert decision_prev["status"] == "recommend_close"
-    assert decision_prev["proposed_movement"]["to"] == "closed"
+    assert decision_prev["status"] == "blocked"
+    assert decision_prev["proposed_movement"] is None
+    assert decision_prev["hazard_assessment"]["controller_proposed_movement"]["to"] == "closed"
 
 
 def test_quality_must_be_explicitly_acceptable():
     # Inherited check_reading accepts quality=None; simulation eligibility may not.
     decision = _decide(air_t=_mk_read(30.0, "°C", quality=None))
     assert decision["status"] == "blocked"
+
+
+def test_cp04b3a_blocks_conflicting_cold_and_humidity():
+    d = _decide(air_t=_mk_read(21, "°C"), air_rh=_mk_read(85, "%RH"),
+                outside_t=_mk_read(23, "°C"), outside_rh=_mk_read(40, "%RH"),
+                reported_state=_history("open"))
+    assert d["status"] == "blocked"
+    assert d["proposed_movement"] is None
+    assert d["safety_blocked"] is True
+    assert d["hazard_assessment"]["conflicting_requirements"] is True
+
+
+def test_cp04b3a_blocks_movement_away_from_satisfied_protection():
+    d = _decide(air_t=_mk_read(21, "°C"), air_rh=_mk_read(70, "%RH"),
+                outside_t=_mk_read(23, "°C"), outside_rh=_mk_read(40, "%RH"),
+                reported_state=_history("closed"))
+    assert d["safety_blocked"] is True
+    assert d["hazard_assessment"]["preferred_protective_position"] == "closed"
+
+
+def test_cp04b3a_requires_complete_outdoor_safety_evidence():
+    d = _decide(air_t=_mk_read(21, "°C"), reported_state=_history("open"),
+                outside_t=None, outside_rh=None)
+    assert d["status"] == "blocked"
+    assert d["safety_blocked"] is True
+    assert d["proposed_movement"] is None
+
+
+def test_cp04b3a_recovery_closing_remains_automatic():
+    d = _decide(air_t=_mk_read(26, "°C"), air_rh=_mk_read(65, "%RH"),
+                outside_t=_mk_read(24, "°C"), outside_rh=_mk_read(40, "%RH"),
+                reported_state=_history("open"))
+    assert d["status"] == "recommend_close"
+    assert d["safety_blocked"] is False
+    assert d["proposed_movement"]["to"] == "closed"
+    assert d["hazard_assessment"]["preferred_protective_position"] is None
+    assert d["authorized_movement"]["to"] == "closed"
+
+
+def test_cp04b3a_single_rule3_evaluation_and_no_recursive_result(monkeypatch):
+    import json
+    import services.vent_controller as controller
+    from services.vent_hazard_matrix import evaluate_vent_hazards
+
+    original = controller._rule3_result
+    calls = []
+    def counted(*args, **kwargs):
+        calls.append(1)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(controller, "_rule3_result", counted)
+    decision = _decide(air_t=_mk_read(30, "°C"), outside_t=_mk_read(25, "°C"),
+                       outside_rh=_mk_read(40, "%RH"))
+    assert len(calls) == 1
+    assert decision["hazard_assessment"]["authorized_movement"]["to"] == "open"
+    json.dumps(decision, default=str)
+    calls.clear()
+    result = evaluate_vent_hazards(
+        crop="tomato", stage="vegetative", local_dt=NOW, reference_now=NOW,
+        farm=FARM, plot=PLOT, air_t=_mk_read(30, "°C"), air_rh=_mk_read(70, "%RH"),
+        outside_t=_mk_read(25, "°C"), outside_rh=_mk_read(40, "%RH"),
+        weather_safety=_weather(), reported_state=_history("closed"))
+    assert len(calls) == 1
+    assert result["controller_assessment"]["hazard_assessment"]["preferred_protective_position"] == "open"
+    json.dumps(result, default=str)
+
+
+@pytest.mark.parametrize("state,temp,rh,out_temp,out_rh,expected", [
+    ("closed", 30, 70, 25, 40, "open"),
+    ("open", 21, 70, 23, 40, "closed"),
+    ("closed", 26, 85, 24, 40, "open"),
+    ("open", 26, 65, 24, 40, "closed"),
+])
+def test_cp04b3a_supported_automatic_movement_is_preserved(state, temp, rh, out_temp, out_rh, expected):
+    d = _decide(air_t=_mk_read(temp, "°C"), air_rh=_mk_read(rh, "%RH"),
+                outside_t=_mk_read(out_temp, "°C"), outside_rh=_mk_read(out_rh, "%RH"),
+                reported_state=_history(state))
+    assert d["safety_blocked"] is False
+    assert d["authorized_movement"]["to"] == expected
+    assert d["confirmed_reported_position"] == state
+    assert d["historical_reported_position"] == state
+    assert d["control_enabled"] is False
+
+
+def test_cp04b3a_unsupported_humidity_cannot_be_closed_over():
+    d = _decide(air_t=_mk_read(26, "°C"), air_rh=_mk_read(85, "%RH"),
+                outside_t=_mk_read(34, "°C"), outside_rh=_mk_read(70, "%RH"),
+                reported_state={**_history("open"), "active_ventilation_reasons": ["temperature_cooling"]})
+    assert d["hazard_assessment"]["controller_proposed_movement"]["to"] == "closed"
+    assert d["status"] == "blocked"
+    assert d["authorized_movement"] is None
+    assert d["safety_blocked"] is True
+
+
+def test_cp04b3a_untrusted_position_never_confirmed_or_authorized():
+    d = _decide(air_t=_mk_read(30, "°C"), outside_t=_mk_read(25, "°C"),
+                outside_rh=_mk_read(40, "%RH"),
+                reported_state={**_history("closed"), "position_trusted": False})
+    assert d["preferred_protective_position"] == "open"
+    assert d["confirmed_reported_position"] is None
+    assert d["historical_reported_position"] == "closed"
+    assert d["authorized_movement"] is None
+
+
+def test_cp04b3a_does_not_consume_unavailable_communication_fault_assessment(monkeypatch):
+    import services.vent_fault_assessment as faults
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("fault lifecycle is not integrated in CP04B-3A")
+    monkeypatch.setattr(faults, "assess_vent_faults", unexpected)
+    d = _decide(air_t=_mk_read(30, "°C"), outside_t=_mk_read(25, "°C"),
+                outside_rh=_mk_read(40, "%RH"), reported_state=_history("closed"))
+    assert d["safety_blocked"] is False
+    assert d["authorized_movement"]["to"] == "open"
+    assert d["control_enabled"] is False

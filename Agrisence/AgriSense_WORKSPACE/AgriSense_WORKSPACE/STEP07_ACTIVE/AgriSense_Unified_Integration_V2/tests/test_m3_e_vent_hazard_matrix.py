@@ -52,7 +52,8 @@ def test_hazard_matrix_scenarios(kwargs, status, preferred, movement, hazards):
         # Existing controller may recommend closing, but the matrix refuses
         # to settle an unsupported conflict in either position.
         if kwargs["state"] == "open":
-            assert result["controller_assessment"]["desired_state"] == "closed"
+            assert result["controller_proposed_movement"]["to"] == "closed"
+            assert result["controller_assessment"]["desired_state"] is None
 
 
 @pytest.mark.parametrize("temp,state", [(30, "closed"), (21, "open")])
@@ -126,7 +127,8 @@ def test_dwell_block_does_not_erase_preference_or_confirm_movement():
 
 def test_missing_outdoor_readings_narrows_existing_controller_close():
     result = _case(temp=21, state="open", outside_t=None, outside_rh=None)
-    assert result["controller_assessment"]["status"] == "recommend_close"
+    assert result["controller_proposed_movement"]["to"] == "closed"
+    assert result["controller_assessment"]["status"] == "blocked"
     assert result["status"] == "blocked"
     assert result["authorized_movement"] is None
     assert result["confirmed_reported_position"] == "open"

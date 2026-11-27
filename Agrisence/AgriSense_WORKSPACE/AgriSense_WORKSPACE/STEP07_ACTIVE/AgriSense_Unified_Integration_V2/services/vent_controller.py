@@ -14,7 +14,8 @@ Read-only decision service. It:
 
 It never creates commands, acknowledges movement, updates reported position or
 simulates completed execution. Persistence and lifecycle are CP-03.
-Manual override and hazard-dependent fault policy are CP-04.
+Manual override is enforced by the simulation service. CP04B-3A adds the
+shared hazard gate; fault-lifecycle integration remains outside this layer.
 
 Contract notes (CP-01/CP-02):
 - Crop/stage/environment are NOT part of resource identity (farm/plot only);
@@ -37,6 +38,7 @@ from datetime import datetime, timezone
 from typing import Any, Mapping
 
 from rules.common import Reading, Result, check_reading
+from services.vent_hazard_matrix import assess_controller_hazards
 from services.vent_contracts import (
     VENT_SIMULATION_POLICY_VERSION,
     VENT_ID,
@@ -858,6 +860,55 @@ def _base_decision(*, resource_key, scope, crop, stage, environment, reference_n
     }
 
 
+def _integrate_hazard_assessment(decision):
+    """Narrow one validated controller result using the shared hazard matrix.
+
+    There are only two supported logical positions. With a trusted position,
+    any actual movement necessarily targets the opposite position; therefore
+    when a supported protective preference is already satisfied, the single
+    scalar hard-safety verdict also blocks a manual move away from it. No
+    operation, fault lifecycle or physical-communication claim is made here.
+    """
+    hazard = assess_controller_hazards(decision)
+    gate = list(hazard["movement_gate_reasons"])
+    preferred = hazard["preferred_protective_position"]
+    position = hazard["confirmed_reported_position"]
+    if preferred is not None and preferred == position:
+        gate.append("movement away from the supported protective position is not authorized")
+    gate = list(dict.fromkeys(gate))
+
+    # Early returns retain their unavailable verdict (None); a manual caller
+    # already requires an explicit False. Never manufacture a safety verdict.
+    if decision.get("safety_blocked") is not None and gate:
+        decision["safety_blocked"] = True
+        decision["safety_reasons"] = list(dict.fromkeys(decision.get("safety_reasons", []) + gate))
+    if (decision.get("status") in ("recommend_open", "recommend_close")
+            and (gate or decision.get("safety_blocked") is not False)):
+        decision["status"] = "blocked"
+        decision["desired_state"] = None
+        decision["desired_state_status"] = "unavailable"
+        decision["proposed_movement"] = None
+        decision["hold"] = False
+        decision["safe_to_move"] = False
+        decision["unsafe"] = True
+        decision["assessment_status"] = "insufficient_data"
+        decision["reasons"] = list(dict.fromkeys(decision.get("reasons", []) + gate
+                                                  + decision.get("safety_reasons", [])))
+    elif hazard["conflicting_requirements"]:
+        decision["status"] = "blocked"
+        decision["hold"] = False
+        decision["safe_to_move"] = False
+        decision["unsafe"] = True
+        decision["assessment_status"] = "insufficient_data"
+        decision["reasons"] = list(dict.fromkeys(decision.get("reasons", []) + gate))
+    decision["hazard_assessment"] = hazard
+    decision["preferred_protective_position"] = preferred
+    decision["confirmed_reported_position"] = position
+    proposal = decision.get("proposed_movement")
+    decision["authorized_movement"] = dict(proposal) if isinstance(proposal, dict) else None
+    return decision
+
+
 def _default_output_fields(decision, *, status="blocked", desired=None, reasons=None,
                            missing=None, safe_to_move=False, advisory=None):
     decision["status"] = status
@@ -870,7 +921,7 @@ def _default_output_fields(decision, *, status="blocked", desired=None, reasons=
     decision["missing"] = list(missing or [])
     decision["safe_to_move"] = bool(safe_to_move)
     decision["unsafe"] = status == "blocked"
-    return decision
+    return _integrate_hazard_assessment(decision)
 
 
 
@@ -1737,4 +1788,4 @@ def evaluate_vent_decision(
     decision["safety_blocked"] = safety_blocked
     decision["safety_reasons"] = list(safety_reasons)
     decision["assessment_status"] = "insufficient_data" if (not indoor_temp_ok or not indoor_rh_ok or status == "blocked") else "ok"
-    return decision
+    return _integrate_hazard_assessment(decision)

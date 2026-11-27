@@ -10,8 +10,6 @@ timing, evidence and weather contracts; this matrix only narrows its proposals.
 """
 from __future__ import annotations
 
-from services.vent_controller import evaluate_vent_decision
-
 
 def evaluate_vent_hazards(*, crop, stage, local_dt, air_t, air_rh,
                           outside_t=None, outside_rh=None, weather_safety=None,
@@ -24,15 +22,30 @@ def evaluate_vent_hazards(*, crop, stage, local_dt, air_t, air_rh,
     when the controller already proposes that same direction, its hard-safety
     verdict and trusted position allow it, all indoor/outdoor evidence needed
     by this conservative matrix is valid, and no protective requirements
-    conflict. Missing outdoor measurements therefore block matrix movement even
-    when the underlying controller permits a particular close without them.
+    conflict. Missing outdoor measurements therefore block movement even
+    when the controller's pre-matrix policy proposes closing.
     """
+    # Import locally: the controller consumes the pure matrix below, while
+    # this convenience wrapper performs exactly one controller evaluation.
+    from services.vent_controller import evaluate_vent_decision
     decision = evaluate_vent_decision(
         crop=crop, stage=stage, local_dt=local_dt, air_t=air_t, air_rh=air_rh,
         outside_t=outside_t, outside_rh=outside_rh,
         weather_safety=weather_safety, reported_state=reported_state,
         farm=farm, plot=plot, window=window, reference_now=reference_now,
     )
+    result = dict(decision["hazard_assessment"])
+    result["controller_assessment"] = decision
+    return result
+
+
+def assess_controller_hazards(decision):
+    """Classify one already-validated controller result without reevaluation.
+
+    Internal-only: do not feed untrusted caller assertions as assessments.
+    The returned gate reasons constrain movement but do not replace the
+    controller's independent hard-safety checks or automatic demand policy.
+    """
     factors = decision.get("rule3_factors") or {}
     measurements = decision["measurement_safety"]
     indoor, outdoor = measurements["indoor"], measurements["outdoor"]
@@ -93,10 +106,11 @@ def evaluate_vent_hazards(*, crop, stage, local_dt, air_t, air_rh,
         reasons.append("cold protection and high-humidity ventilation require conflicting positions")
     if requirements and not supported:
         reasons.append("one or more protective opportunities are not supported by the validated assessment")
-    if decision.get("safety_blocked") is not False:
-        reasons.extend(decision.get("safety_reasons") or ["hard-safety verdict is unavailable"])
     if position is None:
         reasons.append("confirmed current reported position is not trusted")
+    movement_gate_reasons = list(reasons)
+    if decision.get("safety_blocked") is not False:
+        reasons.extend(decision.get("safety_reasons") or ["hard-safety verdict is unavailable"])
 
     proposal = decision.get("proposed_movement")
     target = proposal.get("to") if isinstance(proposal, dict) else None
@@ -127,7 +141,8 @@ def evaluate_vent_hazards(*, crop, stage, local_dt, air_t, air_rh,
         "position_distinction": decision.get("position_distinction"),
         "weather_state": weather_state,
         "reasons": list(dict.fromkeys(reasons)),
-        "controller_assessment": decision,
+        "movement_gate_reasons": list(dict.fromkeys(movement_gate_reasons)),
+        "controller_proposed_movement": dict(proposal) if isinstance(proposal, dict) else None,
         "simulation_only": True,
         "control_enabled": False,
         "hardware_actuated": False,

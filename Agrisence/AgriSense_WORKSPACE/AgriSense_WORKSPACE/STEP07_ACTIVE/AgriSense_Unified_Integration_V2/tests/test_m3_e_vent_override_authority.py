@@ -74,6 +74,9 @@ def _manual_create(sim, override_id, *, window="a", plot=PLOT, now=T,
         manual_override_id=override_id,
         now=now, hot=hot, simulation=True, simulation_confirmed=True,
     )
+    # Neutral climate demonstrates demand supersession without defeating cold protection.
+    if not hot:
+        kwargs["air_t"] = _mk_read(26.0, "°C", now)
     if weather is not None:
         kwargs["weather_safety"] = weather
     kwargs.update(extra)
@@ -153,28 +156,29 @@ def test_override_scope_coverage_matrix():
 
 
 def test_manual_supersedes_recommendation_but_never_hard_safety():
-    """Cool climate would never recommend opening — the override does, and
-    the manual operation is authorized. Hard safety (dwell, trust, weather)
-    still refuses manual movement."""
+    """Neutral climate does not recommend opening, but a safe override can.
+    Hard safety (dwell, trust, weather) still refuses manual movement."""
     store, sim = _setup()
     _init(sim, window="a", event_id="s-ia")
     _init(sim, window="b", event_id="s-ib")
 
-    # Automatic create under the SAME cool evidence is refused for the
+    # Automatic create under the SAME neutral evidence is refused for the
     # overridden scope (authorization, not advisory).
     _activate(sim, event_id="s-ov", window="a", position="open")
     with pytest.raises(VentSimulationError) as exc:
-        _auto_create(sim, window="a", event_id="s-auto", hot=False)
+        _auto_create(sim, window="a", event_id="s-auto", hot=False,
+                     air_t=_mk_read(26.0, "°C", T))
     assert "under manual override" in str(exc.value)
 
-    # Manual supersedes the recommendation on window b: cool climate would
+    # Manual supersedes the recommendation on window b: neutral climate would
     # never recommend opening, yet the override-author manual op succeeds.
     _activate(sim, event_id="s-ovb", window="b", position="open")
     # automatic on b refused by its override:
     with pytest.raises(VentSimulationError) as exc:
-        _auto_create(sim, window="b", event_id="s-autob", hot=False)
+        _auto_create(sim, window="b", event_id="s-autob", hot=False,
+                     air_t=_mk_read(26.0, "°C", T))
     assert "under manual override" in str(exc.value)
-    # manual on b succeeds with cool evidence (recommendation superseded):
+    # manual on b succeeds with neutral evidence (recommendation superseded):
     man = _manual_create(sim, "vent-ovr-s-ovb", window="b", event_id="s-manb",
                          hot=False)
     assert man["status"] == "awaiting_ack"
@@ -518,7 +522,7 @@ def test_r1_manual_never_bypasses_measurement_validity_freshness_or_quality():
     # Preserve legitimate manual movement: all requirements satisfied.
     ok = _create(sim, now=T, manual_override_id=ovr["override_id"],
                  window="a", event_id="r1-ok",
-                 air_t=_mk_read(21.0, "°C", T))
+                 air_t=_mk_read(26.0, "°C", T))
     assert ok["manual"] is True and ok["status"] == "awaiting_ack"
 
 
@@ -528,7 +532,7 @@ def test_r1_manual_movement_start_revalidates_measurement_safety():
     ovr = _activate(sim, event_id="r1s-ov", window="a")
     op = _create(sim, now=T, manual_override_id=ovr["override_id"],
                  window="a", event_id="r1s-create",
-                 air_t=_mk_read(21.0, "°C", T))
+                 air_t=_mk_read(26.0, "°C", T))
     _tr(sim, op["operation_id"], "r1s-ack", "acknowledge", 1, window="a",
         now=T)
     stale = NOW - timedelta(seconds=7200)
@@ -705,3 +709,79 @@ def test_closure_activation_failure_rolls_back_operation_and_audit():
     assert after == before
     row = _op_row(store, op["operation_id"])
     assert (row["status"], row["version"]) == ("awaiting_ack", 1)
+
+
+def test_cp04b3a_manual_cannot_open_against_cold_protection():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="cp3-init")
+    ovr = _activate(sim, event_id="cp3-override", window="a")
+    with pytest.raises(VentSimulationError, match="hard safety"):
+        _manual_create(sim, ovr["override_id"], event_id="cp3-create", hot=False,
+                       air_t=_mk_read(20.0, "°C", T))
+
+
+def test_cp04b3a_neutral_manual_override_remains_eligible_without_comms_claim():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="cp3n-init")
+    ovr = _activate(sim, event_id="cp3n-override")
+    op = _manual_create(sim, ovr["override_id"], event_id="cp3n-create", hot=False)
+    assert op["manual"] is True and op["status"] == "awaiting_ack"
+    assert op["desired_state"] == "open"
+    assert ovr["control_enabled"] is False
+    assert ovr["hardware_actuated"] is False
+
+
+@pytest.mark.parametrize("state,override_position,temp,rh,out_temp,out_rh", [
+    ("open", "closed", 30, 70, 25, 40),  # close against cooling
+    ("open", "closed", 21, 85, 23, 40),  # unresolved cold/humidity conflict
+    ("closed", "open", 30, 85, 28.5, 100),  # humidity opportunity unsupported
+])
+def test_cp04b3a_manual_refuses_protective_conflict(state, override_position, temp, rh, out_temp, out_rh):
+    store, sim = _setup()
+    _init(sim, window="a", state=state, event_id="cp3c-init")
+    ovr = _activate(sim, event_id="cp3c-override", position=override_position)
+    with pytest.raises(VentSimulationError, match="hard safety"):
+        _manual_create(sim, ovr["override_id"], event_id="cp3c-create",
+                       air_t=_mk_read(temp, "°C", T), air_rh=_mk_read(rh, "%RH", T),
+                       outside_t=_mk_read(out_temp, "°C", T),
+                       outside_rh=_mk_read(out_rh, "%RH", T))
+    with store._connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM vent_simulation_operations").fetchone()[0] == 0
+
+
+def test_cp04b3a_manual_start_blocks_new_cold_protection():
+    store, sim = _setup()
+    _init(sim, window="a", event_id="cp3s-init")
+    ovr = _activate(sim, event_id="cp3s-override")
+    op = _manual_create(sim, ovr["override_id"], event_id="cp3s-create", hot=False)
+    _tr(sim, op["operation_id"], "cp3s-ack", "acknowledge", 1, window="a", now=T)
+    with pytest.raises(VentSimulationError, match="safety revalidation failed"):
+        sim.start_operation(event_id="cp3s-start", operation_id=op["operation_id"],
+            farm=FARM, plot=PLOT, window="a", expected_version=2,
+            air_t=_mk_read(20, "°C", T), air_rh=_mk_read(70, "%RH", T),
+            outside_t=_mk_read(23, "°C", T), outside_rh=_mk_read(40, "%RH", T),
+            weather_safety=_weather_for(), simulation=True, simulation_confirmed=True,
+            now=T + timedelta(seconds=1))
+    assert _op_row(store, op["operation_id"])["status"] == "acknowledged"
+
+
+@pytest.mark.parametrize("state,position,temp", [("closed", "open", 30), ("open", "closed", 21)])
+def test_cp04b3a_manual_aligned_with_supported_protection(state, position, temp):
+    store, sim = _setup()
+    _init(sim, window="a", state=state, event_id="cp3a-init")
+    ovr = _activate(sim, event_id="cp3a-override", position=position)
+    op = _manual_create(sim, ovr["override_id"], event_id="cp3a-create",
+                        air_t=_mk_read(temp, "°C", T), air_rh=_mk_read(70, "%RH", T),
+                        outside_t=_mk_read(23, "°C", T), outside_rh=_mk_read(40, "%RH", T))
+    assert op["status"] == "awaiting_ack"
+    assert op["desired_state"] == position
+    assert op["manual"] is True
+
+
+def test_cp04b3a_manual_refuses_missing_outdoor_safety_evidence():
+    _, sim = _setup()
+    _init(sim, window="a", event_id="cp3m-init")
+    ovr = _activate(sim, event_id="cp3m-override")
+    with pytest.raises(VentSimulationError, match="hard safety"):
+        _manual_create(sim, ovr["override_id"], event_id="cp3m-create", hot=False,
+                       outside_rh=None)
