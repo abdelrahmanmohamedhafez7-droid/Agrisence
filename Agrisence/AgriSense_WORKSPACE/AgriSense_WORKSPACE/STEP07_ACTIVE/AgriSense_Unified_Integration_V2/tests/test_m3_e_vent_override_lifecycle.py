@@ -9,7 +9,7 @@ physical actuation disabled on every path.
 from __future__ import annotations
 
 import math
-from datetime import timedelta
+from datetime import timedelta, timezone
 
 import pytest
 
@@ -19,7 +19,7 @@ from services.vent_contracts import (
     VENT_OVERRIDE_SCOPES,
 )
 from services.vent_simulation import VentSimulation, VentSimulationError
-from test_m3_e_vent_dual_window import FARM, PLOT, NOW, _setup
+from test_m3_e_vent_dual_window import FARM, PLOT, NOW, _setup, _init, _create
 
 
 def _activate(sim, *, event_id="ovr-1", window="a", plot=PLOT,
@@ -304,3 +304,170 @@ def test_scope_isolation_across_farms_plots_and_windows():
     a2 = _activate(sim, event_id="iso-a2", window="a")
     assert a2["override_id"] != a["override_id"]
     assert sim.get_override(b["override_id"], now=NOW)["status"] == "active"
+
+
+# ---------------------------------------------------------------------------
+# CP04A-R2 — idempotency & expiry corrections
+# ---------------------------------------------------------------------------
+
+def test_delayed_identical_replays_stay_idempotent_across_time_release_expiry_and_restart():
+    """Identical requests retried LATER — after time passes, release,
+    expiry or restart — stay idempotent against the ORIGINAL record:
+    original activation/expiry/release timestamps are preserved, no new
+    rows appear, and changed-intent replays are refused."""
+    store, sim = _setup()
+    t0 = NOW + timedelta(seconds=600)
+    first = _activate(sim, event_id="dly-1", now=t0, duration=600.0)
+    assert first["duplicate"] is False
+    orig_activated, orig_expires = first["activated_at"], first["expires_at"]
+
+    # Delayed identical activation retry (later wall clock).
+    replay = _activate(sim, event_id="dly-1",
+                       now=t0 + timedelta(seconds=180), duration=600.0)
+    assert replay["duplicate"] is True
+    assert replay["override_id"] == first["override_id"]
+    assert replay["activated_at"] == orig_activated
+    assert replay["expires_at"] == orig_expires
+    assert _counts(store, "vent_override_events") == 1
+
+    # Release, then a DELAYED release retry: original released_at kept.
+    released = _release(sim, first["override_id"], event_id="dly-rel",
+                        now=t0 + timedelta(seconds=240))
+    assert released["duplicate"] is False
+    orig_released = released["released_at"]
+    rel_replay = _release(sim, first["override_id"], event_id="dly-rel",
+                          now=t0 + timedelta(seconds=300))
+    assert rel_replay["duplicate"] is True
+    assert rel_replay["released_at"] == orig_released
+    assert _counts(store, "vent_override_events") == 2
+
+    # Delayed activation replay AFTER release: still the original record.
+    after_rel = _activate(sim, event_id="dly-1",
+                          now=t0 + timedelta(seconds=360))
+    assert after_rel["duplicate"] is True
+    assert after_rel["status"] == "released"
+    assert after_rel["activated_at"] == orig_activated
+    assert after_rel["expires_at"] == orig_expires
+    assert after_rel["released_at"] == orig_released
+    assert _counts(store, "vent_override_events") == 2
+
+    # Changed-intent replays under the same event_id stay refused.
+    with pytest.raises(VentSimulationError) as exc_a:
+        _activate(sim, event_id="dly-1", now=t0 + timedelta(seconds=400),
+                  duration=300.0)
+    assert "different override activation payload" in str(exc_a.value)
+    with pytest.raises(VentSimulationError) as exc_r:
+        _release(sim, first["override_id"], event_id="dly-rel",
+                 now=t0 + timedelta(seconds=400), operator="other")
+    assert "different override release payload" in str(exc_r.value)
+
+    # Restart: a fresh service instance over the same durable store.
+    with store._connect() as conn:
+        path = conn.execute("PRAGMA database_list").fetchone()[2]
+    sim2 = VentSimulation(GreenhouseStore(path))
+    replay2 = _activate(sim2, event_id="dly-1",
+                        now=t0 + timedelta(seconds=420))
+    assert replay2["duplicate"] is True
+    assert replay2["status"] == "released"
+    rel2 = _release(sim2, first["override_id"], event_id="dly-rel",
+                    now=t0 + timedelta(seconds=420))
+    assert rel2["duplicate"] is True
+    assert rel2["released_at"] == orig_released
+
+    # Expiry: a fresh activation retried after expiry → duplicate with the
+    # derived 'expired' status; the stored audit row is never rewritten.
+    act2 = _activate(sim2, event_id="dly-2",
+                     now=t0 + timedelta(seconds=500), duration=60.0)
+    assert act2["duplicate"] is False
+    after_exp = _activate(sim2, event_id="dly-2",
+                          now=t0 + timedelta(seconds=600), duration=60.0)
+    assert after_exp["duplicate"] is True
+    assert after_exp["status"] == "expired"
+    with store._connect() as conn:
+        stored = conn.execute(
+            "SELECT status FROM vent_overrides WHERE override_id=?",
+            (act2["override_id"],)).fetchone()
+    assert stored["status"] == "active"
+    assert _counts(store, "vent_override_events") == 3
+
+
+def test_replay_is_decided_before_reconciliation_side_effects():
+    """An identical RETRY of an old activation event must return the
+    duplicate from the durable event record WITHOUT running unrelated
+    reconciliation side effects on lanes that changed since."""
+    store, sim = _setup()
+    _init(sim, window="a", event_id="rec-init")
+    t0 = NOW + timedelta(seconds=600)
+    act = _activate(sim, event_id="rec-1", now=t0, duration=600.0)
+    # Free the scope, then create a fresh automatic operation whose
+    # acknowledgment deadline (30 s) passes while the OLD activation
+    # event is retried.
+    _release(sim, act["override_id"], event_id="rec-rel",
+             now=t0 + timedelta(seconds=10))
+    op = _create(sim, t0 + timedelta(seconds=20), window="a",
+                 event_id="rec-op")
+    assert op["status"] == "awaiting_ack"
+
+    # Retry of the original activation at t0+60: overdue by now, but the
+    # replay is decided BEFORE reconciliation — the operation must stay
+    # untouched in awaiting_ack.
+    retry = _activate(sim, event_id="rec-1",
+                      now=t0 + timedelta(seconds=60), duration=600.0)
+    assert retry["duplicate"] is True
+    with store._connect() as conn:
+        status = conn.execute(
+            "SELECT status FROM vent_simulation_operations "
+            "WHERE operation_id=?", (op["operation_id"],)).fetchone()["status"]
+    assert status == "awaiting_ack"
+    # Only the original activate + release events exist (retry adds none).
+    assert _counts(store, "vent_override_events") == 2
+
+
+def test_fractional_expiry_boundary_uses_chronological_selection():
+    """Effective override selection compares parsed datetimes
+    chronologically: exact fractional-second expiry boundaries are
+    expired, one microsecond earlier is active — regardless of the
+    stored timestamp format ('Z' vs '+00:00', omitted fractions)."""
+    store, sim = _setup()
+    # _active_override_conn takes NORMALIZED scope parts (lowercase).
+    farm_n, plot_n = FARM, PLOT.lower()
+
+    # Microsecond-precision boundary.
+    t0 = NOW + timedelta(seconds=600, microseconds=500000)
+    act = _activate(sim, event_id="frac-1", now=t0, duration=600.0)
+    expires = t0 + timedelta(seconds=600)  # .500000 boundary
+    with store._connect() as conn:
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="a",
+            at=expires - timedelta(microseconds=1)) is not None
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="a", at=expires) is None
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="a",
+            at=expires + timedelta(microseconds=1)) is None
+
+    # Whole-second boundary (isoformat omits the fraction entirely).
+    t1 = NOW + timedelta(seconds=700)
+    _activate(sim, event_id="frac-2", window="b", now=t1, duration=600.0)
+    exp_b = t1 + timedelta(seconds=600)
+    with store._connect() as conn:
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="b",
+            at=exp_b - timedelta(microseconds=1)) is not None
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="b", at=exp_b) is None
+
+    # The SAME instant stored with a 'Z' offset (external writer form):
+    # a lexicographic compare would mis-order 'Z' against '+00:00' at
+    # the boundary; chronological parsing must not.
+    z_ts = (expires.astimezone(timezone.utc)
+            .strftime("%Y-%m-%dT%H:%M:%S.%f") + "Z")
+    with store._connect() as conn:
+        conn.execute(
+            "UPDATE vent_overrides SET expires_at=? WHERE override_id=?",
+            (z_ts, act["override_id"]))
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="a",
+            at=expires - timedelta(microseconds=1)) is not None
+        assert sim._active_override_conn(
+            conn, farm_n, plot_n, window_n="a", at=expires) is None

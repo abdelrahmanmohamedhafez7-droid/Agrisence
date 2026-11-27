@@ -226,6 +226,48 @@ def _fingerprint(payload):
     return json.dumps(payload, sort_keys=True, ensure_ascii=False, default=str, allow_nan=False)
 
 
+def _override_activation_intent(request):
+    """Canonical CLIENT intent for activation fingerprinting (CP04A-R2).
+
+    Server-generated audit timestamps (activated_at/expires_at) are
+    excluded so an identical request retried later — after restart,
+    release or expiry — replays idempotently against the ORIGINAL
+    activation record (its timestamps are never recomputed), while any
+    changed client intent still fails the fingerprint and is refused.
+    """
+    if not isinstance(request, dict):
+        return None
+    return {key: value for key, value in request.items()
+            if key not in ("activated_at", "expires_at")}
+
+
+def _override_release_intent(request):
+    """Canonical CLIENT intent for release fingerprinting (CP04A-R2) —
+    the server-generated released_at audit timestamp is excluded."""
+    if not isinstance(request, dict):
+        return None
+    return {key: value for key, value in request.items()
+            if key != "released_at"}
+
+
+def _override_event_matches(stored, fingerprint, intent_fn):
+    """Does a stored override event payload encode this canonical intent?
+
+    Matches the stored fingerprint directly, or — for historical payloads
+    recorded before CP04A-R2 (fingerprinted over the full request,
+    including server timestamps) — re-derives the canonical intent
+    read-only, so existing records keep replaying idempotently and are
+    never rewritten.
+    """
+    if not isinstance(stored, dict):
+        return False
+    if stored.get("fingerprint") == fingerprint:
+        return True
+    legacy_intent = intent_fn(stored.get("request"))
+    return (legacy_intent is not None
+            and _fingerprint(legacy_intent) == fingerprint)
+
+
 def _canonical_evidence(raw):
     """Canonicalize a measurement/evidence payload for replay identity.
 
@@ -1601,13 +1643,20 @@ class VentSimulation:
     def _active_override_conn(self, conn, farm_n, plot_n, *, window_n, at):
         """Effective (stored-active AND not expired) override covering the
         window target, or None. Overlapping activations are rejected, so
-        any covering row is authoritative."""
-        ts = _utc_iso(at)
+        any covering row is authoritative.
+
+        CP04A-R2: expiry is decided with CHRONOLOGICAL parsed-datetime
+        comparisons (never lexicographic string compares), so
+        fractional-second boundaries are exact — at == expires_at counts
+        as expired, one microsecond earlier counts as active.
+        """
         rows = conn.execute(
             """SELECT * FROM vent_overrides
-               WHERE farm=? AND plot=? AND status='active' AND expires_at > ?""",
-            (farm_n, plot_n, ts)).fetchall()
+               WHERE farm=? AND plot=? AND status='active'""",
+            (farm_n, plot_n)).fetchall()
         for row in rows:
+            if at >= _parse_time(row["expires_at"], "expires_at"):
+                continue
             if self._override_covers_window(row["scope"], window_n):
                 return row
         return None
@@ -1656,6 +1705,40 @@ class VentSimulation:
                 keys.append(row["resource_key"])
         return keys
 
+    def _override_replay_or_none(self, conn, *, event_id, fingerprint,
+                                 intent_fn, override_id, at, kind):
+        """Idempotency decision from the durable event record (CP04A-R2).
+
+        Returns the duplicate replay view — original activation, expiry
+        and release timestamps preserved — when the stored event encodes
+        the same canonical client intent; raises when the same event_id
+        carries changed intent; returns None when no prior event exists.
+        """
+        prior = conn.execute(
+            "SELECT payload FROM vent_override_events WHERE event_id=?",
+            (event_id,)).fetchone()
+        if prior is None:
+            return None
+        try:
+            stored = json.loads(prior["payload"])
+        except Exception as exc:
+            raise VentSimulationError(
+                f"stored override event payload for {event_id!r} "
+                "is unreadable") from exc
+        if _override_event_matches(stored, fingerprint, intent_fn):
+            row = conn.execute(
+                "SELECT * FROM vent_overrides WHERE override_id=?",
+                (override_id,)).fetchone()
+            if row is None:
+                raise VentSimulationError(
+                    f"stored override {kind} event references "
+                    "a missing override")
+            return {**self._override_view(row, at), "duplicate": True}
+        raise VentSimulationError(
+            f"event_id {event_id!r} is already recorded with a "
+            f"different override {kind} payload; refusing to overwrite "
+            f"inconsistent {kind} data")
+
     def activate_override(self, *, farm, plot, window, requested_position,
                           operator, reason, duration_s, event_id,
                           now=None, simulation=False,
@@ -1703,7 +1786,23 @@ class VentSimulation:
             "simulation": True,
             "simulation_confirmed": True,
         }
-        fingerprint = _fingerprint(request)
+        # Canonical client intent only (CP04A-R2): server audit timestamps
+        # are stored for the record but never part of the fingerprint, so
+        # identical requests retried later stay idempotent.
+        fingerprint = _fingerprint(_override_activation_intent(request))
+        # CP04A-R2: decide idempotency from the durable event record
+        # FIRST — a delayed identical replay (or a changed-intent
+        # refusal) must never trigger unrelated reconciliation side
+        # effects in the overlapped lanes.
+        with self.store._lock, self.store._connect() as conn:
+            if conn.in_transaction:
+                conn.commit()
+            replay = self._override_replay_or_none(
+                conn, event_id=event_id, fingerprint=fingerprint,
+                intent_fn=_override_activation_intent,
+                override_id=override_id, at=at, kind="activation")
+        if replay is not None:
+            return replay
         # Reconcile deadlines in the overlapped lanes first (cancel's
         # pattern): overdue pre-movement operations terminalize honestly
         # BEFORE the activation transaction classifies them.
@@ -1716,39 +1815,30 @@ class VentSimulation:
                 conn.commit()
             conn.execute("BEGIN IMMEDIATE")
             try:
-                prior = conn.execute(
-                    "SELECT payload FROM vent_override_events "
-                    "WHERE event_id=?", (event_id,)).fetchone()
-                if prior is not None:
-                    try:
-                        stored = json.loads(prior["payload"])
-                    except Exception as exc:
-                        raise VentSimulationError(
-                            f"stored override event payload for {event_id!r} "
-                            "is unreadable") from exc
-                    if stored.get("fingerprint") == fingerprint:
-                        row = conn.execute(
-                            "SELECT * FROM vent_overrides "
-                            "WHERE override_id=?", (override_id,)).fetchone()
-                        if row is None:
-                            raise VentSimulationError(
-                                "stored override activation event references "
-                                "a missing override")
-                        conn.commit()
-                        return {**self._override_view(row, at),
-                                "duplicate": True}
-                    raise VentSimulationError(
-                        f"event_id {event_id!r} is already recorded with a "
-                        "different override activation payload; refusing to "
-                        "overwrite inconsistent activation data")
+                # Re-check inside the transaction (race safety) with the
+                # same canonical-intent comparison (CP04A-R2).
+                replay = self._override_replay_or_none(
+                    conn, event_id=event_id, fingerprint=fingerprint,
+                    intent_fn=_override_activation_intent,
+                    override_id=override_id, at=at, kind="activation")
+                if replay is not None:
+                    conn.commit()
+                    return replay
                 # Deterministic overlap rule (CP04A): 'group' overlaps
                 # everything on the plot; 'a' and 'b' are disjoint windows.
+                # Effective (not-expired) selection uses CHRONOLOGICAL
+                # parsed-datetime comparisons — never lexicographic
+                # string compares — so fractional-second expiry
+                # boundaries evaluate exactly (CP04A-R2).
                 overlapping = conn.execute(
-                    """SELECT override_id, scope FROM vent_overrides
+                    """SELECT override_id, scope, expires_at
+                       FROM vent_overrides
                        WHERE farm=? AND plot=? AND status='active'
-                         AND expires_at > ?
                          AND (scope=? OR scope='group' OR ?='group')""",
-                    (farm_n, plot_n, ts, scope_n, scope_n)).fetchall()
+                    (farm_n, plot_n, scope_n, scope_n)).fetchall()
+                overlapping = [
+                    other for other in overlapping
+                    if at < _parse_time(other["expires_at"], "expires_at")]
                 if overlapping:
                     other = overlapping[0]
                     raise VentSimulationError(
@@ -1889,37 +1979,26 @@ class VentSimulation:
             "simulation": True,
             "simulation_confirmed": True,
         }
-        fingerprint = _fingerprint(request)
+        # Canonical client intent only (CP04A-R2): the server-generated
+        # released_at audit timestamp is stored but never fingerprinted,
+        # so an identical release retried later — after restart or while
+        # the override is already released — replays idempotently with
+        # the ORIGINAL released_at preserved.
+        fingerprint = _fingerprint(_override_release_intent(request))
         with self.store._lock, self.store._connect() as conn:
             if conn.in_transaction:
                 conn.commit()
             conn.execute("BEGIN IMMEDIATE")
             try:
-                prior = conn.execute(
-                    "SELECT payload FROM vent_override_events "
-                    "WHERE event_id=?", (event_id,)).fetchone()
-                if prior is not None:
-                    try:
-                        stored = json.loads(prior["payload"])
-                    except Exception as exc:
-                        raise VentSimulationError(
-                            f"stored override event payload for {event_id!r} "
-                            "is unreadable") from exc
-                    if stored.get("fingerprint") == fingerprint:
-                        row = conn.execute(
-                            "SELECT * FROM vent_overrides "
-                            "WHERE override_id=?", (override_id,)).fetchone()
-                        if row is None:
-                            raise VentSimulationError(
-                                "stored override release event references a "
-                                "missing override")
-                        conn.commit()
-                        return {**self._override_view(row, at),
-                                "duplicate": True}
-                    raise VentSimulationError(
-                        f"event_id {event_id!r} is already recorded with a "
-                        "different override release payload; refusing to "
-                        "overwrite inconsistent release data")
+                # Idempotency decided first from the durable event record
+                # with the canonical-intent comparison (CP04A-R2).
+                replay = self._override_replay_or_none(
+                    conn, event_id=event_id, fingerprint=fingerprint,
+                    intent_fn=_override_release_intent,
+                    override_id=override_id, at=at, kind="release")
+                if replay is not None:
+                    conn.commit()
+                    return replay
                 row = conn.execute(
                     "SELECT * FROM vent_overrides WHERE override_id=?",
                     (override_id,)).fetchone()

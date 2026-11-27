@@ -542,3 +542,111 @@ def test_migration_safety_with_override_tables(env):
     with store._connect() as conn:
         pending, ids = sim._legacy_reconciliation_state(conn, "al_zahra", "a-7")
     assert pending is True and ids == ["vent-op-fy-c1"]
+
+
+# ---------------------------------------------------------------------------
+# CP04A-R2 — delayed HTTP retries (idempotency + expiry)
+# ---------------------------------------------------------------------------
+
+def test_delayed_http_retries_stay_idempotent_with_original_timestamps(env):
+    """Identical activation/release HTTP requests retried later — after
+    time passes, release, expiry or a service restart — stay
+    idempotent: the ORIGINAL activation/expiry/release timestamps are
+    preserved, no new records appear, and changed intent is a controlled
+    409."""
+    _init_window(env)
+    _settle(env)  # clock at T = NOW + AGE_OPEN
+
+    body = _activate_body(event_id="dly-1")
+    res1 = env.client.post(OVR, json=body)
+    assert res1.status_code == 200, res1.text
+    b1 = res1.json()
+    assert b1["status"] == "activated"
+    first = b1["override"]
+    assert first["duplicate"] is False
+    orig_activated, orig_expires = first["activated_at"], first["expires_at"]
+
+    # Delayed identical retry on a later wall clock.
+    env.clock.advance(120)
+    res2 = env.client.post(OVR, json=body)
+    assert res2.status_code == 200, res2.text
+    b2 = res2.json()
+    assert b2["status"] == "duplicate"
+    assert b2["override"]["duplicate"] is True
+    assert b2["override"]["activated_at"] == orig_activated
+    assert b2["override"]["expires_at"] == orig_expires
+    assert b2["physical_vent_command"] is False
+    assert b2["actuation_enabled"] is False
+
+    # Release, then a DELAYED release retry: original released_at kept.
+    rel_body = _release_body(event_id="dly-rel")
+    r1 = env.client.post(f"{OVR}/{first['override_id']}/release",
+                         json=rel_body)
+    assert r1.status_code == 200, r1.text
+    assert r1.json()["status"] == "released"
+    orig_released = r1.json()["override"]["released_at"]
+    env.clock.advance(60)
+    r2 = env.client.post(f"{OVR}/{first['override_id']}/release",
+                         json=rel_body)
+    assert r2.status_code == 200, r2.text
+    assert r2.json()["status"] == "duplicate"
+    assert r2.json()["override"]["released_at"] == orig_released
+
+    # Delayed activation retry AFTER release: the original record again.
+    env.clock.advance(60)
+    res3 = env.client.post(OVR, json=body)
+    assert res3.status_code == 200, res3.text
+    b3 = res3.json()
+    assert b3["status"] == "duplicate"
+    ov3 = b3["override"]
+    assert ov3["status"] == "released"
+    assert ov3["activated_at"] == orig_activated
+    assert ov3["expires_at"] == orig_expires
+    assert ov3["released_at"] == orig_released
+
+    # Changed intent under the same event_id → controlled 409 rejection.
+    changed = _activate_body(event_id="dly-1", reason="different reason")
+    res4 = env.client.post(OVR, json=changed)
+    assert res4.status_code == 409, res4.text
+    assert "already recorded" in res4.json()["detail"]
+    changed_rel = _release_body(event_id="dly-rel", operator="other")
+    r4 = env.client.post(f"{OVR}/{first['override_id']}/release",
+                         json=changed_rel)
+    assert r4.status_code == 409, r4.text
+    assert "already recorded" in r4.json()["detail"]
+
+    # Restart: a fresh service instance over the same durable store
+    # keeps the delayed retries idempotent.
+    original_sim = api_module.vent_sim
+    api_module.vent_sim = VentSimulation(env.store)
+    try:
+        res5 = env.client.post(OVR, json=body)
+        assert res5.status_code == 200, res5.text
+        assert res5.json()["status"] == "duplicate"
+        assert res5.json()["override"]["activated_at"] == orig_activated
+        r5 = env.client.post(f"{OVR}/{first['override_id']}/release",
+                             json=rel_body)
+        assert r5.status_code == 200, r5.text
+        assert r5.json()["status"] == "duplicate"
+        assert r5.json()["override"]["released_at"] == orig_released
+    finally:
+        api_module.vent_sim = original_sim
+
+    # Expiry: a fresh activation retried after its expiry window →
+    # duplicate with the derived 'expired' status (row never rewritten).
+    env.clock.set(NOW + timedelta(seconds=AGE_OPEN + 240))
+    act2 = _activate_body(event_id="dly-2", duration_s=60.0)
+    res6 = env.client.post(OVR, json=act2)
+    assert res6.status_code == 200, res6.text
+    assert res6.json()["status"] == "activated"
+    env.clock.advance(61)
+    res7 = env.client.post(OVR, json=act2)
+    assert res7.status_code == 200, res7.text
+    b7 = res7.json()
+    assert b7["status"] == "duplicate"
+    assert b7["override"]["status"] == "expired"
+    with env.store._connect() as conn:
+        stored = conn.execute(
+            "SELECT status FROM vent_overrides WHERE override_id=?",
+            (b7["override"]["override_id"],)).fetchone()
+    assert stored["status"] == "active"
