@@ -43,3 +43,7 @@ Extended the existing offline mathematics with explicit immutable source/quality
 ### F02-B3.1-R2 partial offline guards — not acceptance-ready (2026-11-26)
 
 Added conservative result, catalog status, fit, counter and MQ guard checks and adversarial regressions. The trusted managed B2 snapshot, comprehensive catalog lifecycle and closed dispatcher are not implemented; reviewer findings R09–R13 remain partial, not resolved. `F02_B3_1_R2=PARTIAL_NOT_READY`, `F02_B3_1=IN_PROGRESS_NOT_ACCEPTED`. See [R2 evidence](M3_F_F02_B3_1_R2_PROFILE_AND_DISPATCH_EVIDENCE.md), [lifecycle limits](M3_F_SENSOR_PROFILE_LIFECYCLE_R2.md), and [not-ready acceptance handoff](M3_F_F02_B3_1_FINAL_ACCEPTANCE_CANDIDATE.md). B3.2 and B4 remain not started; full ML failure and runtime exception remain open.
+
+### F02-B3.1-R2-A bounded profile authority candidate (2026-11-26)
+
+Added pinned immutable simulation profile history and retirement, managed B2 session/registry read-time resolution, and an executable synthetic BME280 reference slice. `F02_B3_1_R2_A=READY_FOR_INDEPENDENT_REVIEW`; B3.1 remains unaccepted. Pin deployment is operator-trusted and does not provide production anti-rollback or physical calibration. R2-B/R2-C, B3.2 and B4 are not started; prior ML failure remains open. See [R2-A evidence](M3_F_F02_B3_1_R2_A_PROFILE_AUTHORITY_EVIDENCE.md).

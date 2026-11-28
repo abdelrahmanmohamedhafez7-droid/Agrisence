@@ -1,0 +1,92 @@
+{
+  "format": "f02-profile-authority/1",
+  "revision": 2,
+  "previous_document_sha256": "747f19c30e75f53481e0c392797bb9ed0cf6ce2f217c611ea089889390d93ebf",
+  "profiles": [
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "air_temperature",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "°F",
+      "output_unit": "°C",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": -40,
+        "maximum": 185,
+        "unit": "°F"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "a99c3c2927b512f730e3c7cb70d387bd2fec1d2d089fdb6af20756f239f889ce"
+    },
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "2",
+      "sensor_model": "BME280",
+      "measurement_type": "air_temperature",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "°F",
+      "output_unit": "°C",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": -40,
+        "maximum": 185,
+        "unit": "°F"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown; synthetic replacement reference",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f"
+    }
+  ],
+  "profile_states": [
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "1",
+      "state": "retired"
+    },
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "2",
+      "state": "active"
+    }
+  ],
+  "bindings": [
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 2,
+      "channel": "temp",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-air_temperature-f",
+      "profile_version": "2",
+      "profile_digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    }
+  ]
+}
