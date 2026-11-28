@@ -14,7 +14,7 @@ import threading
 from iot.f02_b1_preflight import _private_sandbox, sandbox_startup_lock
 from iot.f02_database import (
     DB_NAME, RECORD, ProvisioningError, _environment, _fingerprint, _now,
-    _readonly_f02, _record_read, _record_write, _reopen_locked, _writer,
+    _readonly_f02, _readonly, _record_read, _record_write, _reopen_locked, _writer,
 )
 from iot.f02_schema import MAX_SAFE, validate_schema
 
@@ -28,7 +28,9 @@ class ManagedSimulation:
     reviewed recovery. An exception inside the context intentionally leaves an
     active/uncertain marker, even if a transaction has rolled back.
     """
-    def __init__(self, directory: str | Path, *, environment: str):
+    def __init__(self, directory: str | Path, *, environment: str, require_b23: bool = False):
+        if type(require_b23) is not bool:raise ProvisioningError('invalid runtime profile')
+        self._require_b23 = require_b23
         self._root = _private_sandbox(directory)
         self._environment = _environment(environment)
         self._lock = None
@@ -37,6 +39,7 @@ class ManagedSimulation:
         self._entered = False
         self._active_record = None
         self._thread = None
+        self._uncertain = False
 
     def __enter__(self):
         if self._entered:
@@ -48,6 +51,16 @@ class ManagedSimulation:
         self._lock.__enter__()
         try:
             _reopen_locked(self._root, self._environment)
+            if self._require_b23:
+                c = _readonly(self._root / DB_NAME)
+                try:
+                    from iot.f02_b23_validation import validate_boundary
+                    from iot.f02_sessions import validate_replay
+                    validate_boundary(c,required=True)
+                    validate_replay(c,environment=self._environment)
+                    if c.execute("SELECT status FROM iot_deployment WHERE mode='simulation' AND environment=?",(self._environment,)).fetchone()!=('active',):
+                        raise ProvisioningError('deployment inactive')
+                finally:c.close()
             record = _record_read(self._root / RECORD)
             prior = record.get('managed_runtime')
             generation = 1 if prior is None else prior['generation'] + 1
@@ -67,6 +80,10 @@ class ManagedSimulation:
             validate_schema(self._conn, expected_environment=self._environment)
             from iot.f02_registry_extension import validate_extension
             validate_extension(self._conn)
+            from iot.f02_b23_validation import validate_boundary
+            if validate_boundary(self._conn):
+                from iot.f02_sessions import validate_replay
+                validate_replay(self._conn,environment=self._environment)
             return self
         except BaseException:
             if self._conn is not None:
@@ -76,6 +93,16 @@ class ManagedSimulation:
             self._lock = None
             raise
 
+    def _commit(self):
+        """Commit under lease; a commit error makes subsequent ownership uncertain."""
+        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
+            raise ProvisioningError('lease owner process and thread required')
+        try:
+            self._conn.commit()
+        except BaseException:
+            self._uncertain = True
+            raise
+
     def install_registry_extension(self, *, _fail_at=None):
         """Explicitly add the reviewed simulation registry extension once."""
         if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
@@ -83,10 +110,26 @@ class ManagedSimulation:
         from iot.f02_registry_extension import _install_extension
         _install_extension(self._conn, expected_environment=self._environment, fail_at=_fail_at)
 
+    def install_b23_from_verified_v1(self, *, _fail_at=None):
+        """Atomically classify existing v1 history before either extension exists."""
+        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
+            raise ProvisioningError('lease owner process and thread required')
+        from iot.f02_b23_validation import _install_from_verified_v1
+        _install_from_verified_v1(self._conn, environment=self._environment, fail_at=_fail_at)
+
+    def install_b23_boundary(self, *, _fail_at=None):
+        """Explicitly establish the B2.3 history-validation boundary."""
+        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
+            raise ProvisioningError('lease owner process and thread required')
+        from iot.f02_b23_validation import _install_boundary
+        _install_boundary(self._conn, environment=self._environment, fail_at=_fail_at)
+
     def __exit__(self, typ, value, tb):
         if self._pid != os.getpid() or self._thread != threading.get_ident():
             raise ProvisioningError('lease must close on its owner process and thread')
         try:
+            if self._uncertain:
+                raise ProvisioningError('uncertain commit; runtime cannot publish')
             if self._conn is not None:
                 if self._conn.in_transaction:
                     self._conn.rollback()
@@ -96,6 +139,10 @@ class ManagedSimulation:
                     validate_schema(self._conn, expected_environment=self._environment)
                     from iot.f02_registry_extension import validate_extension
                     validate_extension(self._conn)
+                    from iot.f02_b23_validation import validate_boundary
+                    if validate_boundary(self._conn):
+                        from iot.f02_sessions import validate_replay
+                        validate_replay(self._conn,environment=self._environment)
                     result = self._conn.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
                     if result is None or result[0] != 0 or result[1] != result[2]:
                         raise ProvisioningError('WAL checkpoint incomplete')

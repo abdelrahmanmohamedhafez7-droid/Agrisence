@@ -1,0 +1,143 @@
+"""Bounded typed submission to one dedicated simulation database owner thread.
+
+No callback, arbitrary SQL or generic method dispatch is exposed to callers.
+Concurrency means concurrent submissions; SQLite writes are deliberately
+serialized on one connection under the exclusive managed process lease.
+"""
+from __future__ import annotations
+import concurrent.futures
+from dataclasses import fields
+import queue
+import threading
+
+from iot.f02_b23_validation import validate_boundary
+from iot.f02_database import ProvisioningError
+from iot.f02_managed_database import ManagedSimulation
+from iot.f02_registry import Registry, SyntheticAdministrator, Binding, ChannelBinding, ResourceBinding
+from iot.f02_sessions import Sessions, SyntheticPrincipal
+
+
+def _check_request_bounds(args, kwargs):
+    remaining=2_500_000
+    def visit(obj, depth=0):
+        nonlocal remaining
+        if depth>8:raise ProvisioningError('request nesting exceeds limit')
+        if obj is None or type(obj) in (bool,int):return
+        if isinstance(obj,str):
+            if len(obj)>65536:raise ProvisioningError('request field too large')
+            remaining-=len(obj)
+            if remaining<0:raise ProvisioningError('request too large')
+            return
+        if type(obj) is tuple:
+            if len(obj)>256:raise ProvisioningError('request list too large')
+            for item in obj:visit(item,depth+1)
+            return
+        if type(obj) in (Binding,ChannelBinding,ResourceBinding,SyntheticPrincipal,SyntheticAdministrator):
+            for field in fields(obj):visit(getattr(obj,field.name),depth+1)
+            return
+        raise ProvisioningError('unsupported request field')
+    visit(args)
+    for key,value in kwargs.items():
+        visit(key);visit(value)
+
+
+class SimulationExecutor:
+    def __init__(self, directory, *, environment: str, capacity: int=64):
+        if type(capacity) is not int or not 1<=capacity<=256:raise ValueError('capacity must be 1..256')
+        self._directory=directory;self._environment=environment
+        self._queue=queue.Queue(maxsize=capacity)
+        self._mutex=threading.Lock();self._started=threading.Event()
+        self._thread=None;self._accepting=False;self._error=None
+
+    def __enter__(self):
+        with self._mutex:
+            if self._thread is not None:raise ProvisioningError('executor cannot be reused')
+            self._thread=threading.Thread(target=self._run,name='f02-simulation-owner',daemon=False)
+            self._thread.start()
+        self._started.wait()
+        if self._error is not None:
+            self._thread.join();raise ProvisioningError('simulation executor admission failed') from self._error
+        return self
+
+    def _run(self):
+        current=None
+        try:
+            with ManagedSimulation(self._directory,environment=self._environment,require_b23=True) as lease:
+                validate_boundary(lease._conn,required=True)
+                registry=Registry(lease,administrator=SyntheticAdministrator());sessions=Sessions(registry)
+                with self._mutex:self._accepting=True
+                self._started.set()
+                while True:
+                    job=self._queue.get()
+                    if job is None:break
+                    target,name,args,kwargs,future=job
+                    if not future.set_running_or_notify_cancel():continue
+                    current=future
+                    try:
+                        obj=registry if target=='registry' else sessions
+                        future.set_result(getattr(obj,name)(*args,**kwargs))
+                    except Exception as exc:
+                        future.set_exception(exc)
+                        if lease._uncertain:raise
+                    finally:
+                        if future.done():current=None
+        except BaseException as exc:
+            self._error=exc
+            if current is not None and not current.done():
+                current.set_exception(ProvisioningError('executor interrupted during operation'))
+        finally:
+            with self._mutex:self._accepting=False
+            self._started.set()
+            while True:
+                try:job=self._queue.get_nowait()
+                except queue.Empty:break
+                if job is not None:
+                    f=job[-1]
+                    if f.set_running_or_notify_cancel():f.set_exception(ProvisioningError('executor stopped before execution'))
+
+    def _submit(self,target,name,args,kwargs):
+        _check_request_bounds(args,kwargs)
+        with self._mutex:
+            if not self._accepting:raise ProvisioningError('executor not accepting work')
+            future=concurrent.futures.Future()
+            try:self._queue.put_nowait((target,name,args,kwargs,future))
+            except queue.Full as exc:raise ProvisioningError('executor queue full') from exc
+            return future
+
+    def create_tenant(self,tenant_id):return self._submit('registry','create_tenant',(tenant_id,),{})
+    def register_plot(self,tenant_id,farm,plot):return self._submit('registry','register_plot',(tenant_id,farm,plot),{})
+    def enroll_node(self,tenant_id,node_id,role,*,inventory_ref=None):return self._submit('registry','enroll_node',(tenant_id,node_id,role),{'inventory_ref':inventory_ref})
+    def register_credential(self,node_id,principal_ref):return self._submit('registry','register_credential',(node_id,principal_ref),{})
+    def transition_node(self,node_id,target):return self._submit('registry','transition_node',(node_id,target),{})
+    def transition_credential(self,node_id,version,target):return self._submit('registry','transition_credential',(node_id,version,target),{})
+    def activate_binding(self,node_id,binding):return self._submit('registry','activate_binding',(node_id,binding),{})
+    def revoke_binding(self,node_id):return self._submit('registry','revoke_binding',(node_id,),{})
+    def transition_capability(self,node_id,revision,*,kind,target,channel_id=None,resource_type=None,resource_key=None):
+        return self._submit('registry','transition_capability',(node_id,revision),{'kind':kind,'target':target,'channel_id':channel_id,'resource_type':resource_type,'resource_key':resource_key})
+    def start_boot(self,principal,boot_id,session_id,*,authorization,new_boot=False,claimed_node=None):
+        return self._submit('sessions','start_boot',(principal,boot_id,session_id),{'authorization':authorization,'new_boot':new_boot,'claimed_node':claimed_node})
+    def reconnect(self,principal,boot_id,session_id,*,claimed_node=None):
+        return self._submit('sessions','reconnect',(principal,boot_id,session_id),{'claimed_node':claimed_node})
+    def revoke_session(self,principal,session_id,*,claimed_node=None):
+        return self._submit('sessions','revoke_session',(principal,session_id),{'claimed_node':claimed_node})
+    def authorize_session(self,principal,session_id,*,claimed_node=None):
+        return self._submit('sessions','authorize_session',(principal,session_id),{'claimed_node':claimed_node})
+    def replay_state(self,principal,boot_id,*,claimed_node=None):
+        return self._submit('sessions','replay_state',(principal,boot_id),{'claimed_node':claimed_node})
+
+    def __exit__(self,typ,value,tb):
+        with self._mutex:
+            accepting=self._accepting;self._accepting=False
+        if threading.current_thread() is self._thread:
+            raise ProvisioningError('owner thread cannot synchronously stop itself')
+        if accepting:
+            while self._thread.is_alive():
+                try:
+                    self._queue.put(None,timeout=0.1)
+                    break
+                except queue.Full:
+                    continue
+        self._thread.join()
+        if self._error is not None:
+            raise ProvisioningError('simulation executor failed or clean publication failed') from self._error
+        return False

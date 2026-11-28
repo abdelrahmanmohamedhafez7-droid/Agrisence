@@ -196,6 +196,10 @@ def _readonly_f02(path: Path, environment: str) -> str:
         validate_schema(c,expected_environment=environment)
         from iot.f02_registry_extension import validate_extension
         validate_extension(c)
+        from iot.f02_b23_validation import validate_boundary
+        if validate_boundary(c):
+            from iot.f02_sessions import validate_replay
+            validate_replay(c,environment=environment)
     except (sqlite3.DatabaseError, SchemaError) as exc:
         raise ProvisioningError('invalid or incompatible IoT schema') from exc
     finally: c.close()

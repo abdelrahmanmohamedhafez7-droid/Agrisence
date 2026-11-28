@@ -1,0 +1,49 @@
+# F02-B2.3 — boot, session and replay implementation evidence
+
+Date: 2026-11-26. Starting HEAD `3cf1effd4973c36e26cb93d8d4c84b04f0eb49ab`; B1 owner acceptance and reviewed B2.2 increment are retained. **B2 is not presented as ready for acceptance**: the already-installed-extension legacy-history case described below remains blocked. No ingestion, event acceptance, sensor calculations, networking, real credential or physical activity was added.
+
+## Implemented internal interfaces
+
+* `SyntheticPrincipal(environment, principal_ref, credential_version)` is a distinct trusted in-process harness reference, not a network credential. `Sessions` resolves the node and active binding inside its SQLite transaction from simulation deployment, principal and credential version, checks node/tenant/deployment/credential/binding status, and rejects a mismatching optional claimed node. Boot creation additionally requires an explicit `SyntheticAdministrator` context. Neither type is a defense against malicious code in the same process.
+* `Sessions.start_boot(..., authorization=admin, new_boot=False)` requires explicit initial authorization; `new_boot=True` requires an existing active boot and explicit administrator context. A new boot supersedes the active boot/session in the same transaction, creates a never-used boot, initializes telemetry and heartbeat rows with NULL last sequence, creates a never-used active session and writes audit. `reconnect` requires the current active boot, supersedes any current session, creates a new session identity and leaves cursors untouched. `revoke_session` only moves an active session to revoked. No API reactivates a terminal boot/session. Audit captures principal actor, administrator authorization for boots, affected IDs, old/new IDs and versions. The event acceptance pipeline is not implemented.
+* `ReplayState` and `SessionAuthority` are immutable query results. `authorize_session` validates current authority/session and replay history within a read transaction; B4 must repeat all authority and replay checks inside its own eventual acceptance write transaction. `validate_replay` requires manifest version 1 and exactly telemetry/heartbeat cursor rows for every boot, safe integer/NULL values, cursor maxima equal to accepted-event maxima, and current authority for every active session. Historical boot/cursor/session tombstones remain; `MAX_SAFE` is reported as exhausted and never reset or wrapped. Test-only SQL seeds an event to exercise this invariant, not ingestion.
+* On the B2.3 boundary, node/credential changes, binding supersession or explicit `Registry.revoke_binding`, and capability revocation/suspension revoke any active session and record the invalidation in the same transaction as the authority change and its audit. This is intentionally conservative: even a credential change not used by the active session revokes that node's session. Reactivation requires a new session. Without the B2.3 boundary, the older B2.2 refusal on active sessions remains; no test assertion was changed to fake a session transition.
+* `SimulationExecutor` takes bounded named internal operations only (no arbitrary SQL or callback). One dedicated owner thread opens the exclusive managed lease, serializes requests through a bounded queue, returns each result/exception to its Future, rejects submissions after shutdown or when the queue/field bounds are exceeded, and drains already accepted work before clean shutdown. SQLite connections retain their original thread affinity. A fatal owner failure completes the affected/pending Futures exceptionally and leaves ownership uncertain; commit errors poison the lease rather than allowing clean fingerprint publication. Concurrent tests are **concurrent submissions serialized on one SQLite writer**, not simultaneous SQLite writers. Existing process-lock tests and new separately spawned restart/termination tests are actual processes.
+
+## Extension boundary, provenance and admission
+
+`f02_b23_validation` adds a separately versioned B2.3 boundary with exact schema/marker, immutable pre-boundary audit/channel identity lists, and transactional explicit installation. Accepted IoT v1 and registry-extension v1 DDL/markers are not rewritten. Validators reject inconsistent/malformed/missing audit payload references, missing post-boundary metadata, conflicting base calibration and profile ID, malformed profile pairs and metadata, and partial/unknown extension shape. Existing legacy rows known **before either extension existed** can be recorded as historical unknowns by `ManagedSimulation.install_b23_from_verified_v1()` under the B1 provenance/fingerprint lock, with both extensions and boundary installed atomically; rows and old metadata are not invented or rewritten. Migration fault injection confirms rollback.
+
+**Genuine blocked case:** provision B1; write a legacy registry audit in unextended v1; install the B2.2 registry extension; cleanly close; later call `install_b23_boundary()`. The operation raises `ProvisioningError: unproven pre-extension history; verified v1 migration required`. The already-installed B2.2 extension has no independently protected record identifying which rows predate its installation. Missing audit payloads or channel metadata therefore cannot safely be distinguished from lost B2.2 evidence by inspecting this mutable database. The implementation refuses to grandfather them from absence alone, preserves all rows, and does not repin or recover automatically. A separately reviewed procedure using independently verified pre-extension provenance is needed for those already-extended databases. Exact reproduction is `test_no_automatic_grandfathering_after_extension_already_exists`; no such recovery is implemented here.
+
+`ManagedSimulation(require_b23=True)` validates the B1 fingerprint/provenance, deployment, exact schemas, boundary semantics and replay/session consistency before marking runtime active. The executor uses this mode. Existing B1-only/partial B2 leases remain available but cannot admit `Sessions` or the complete executor without the boundary. B2.3-enabled read-only reopen and clean close revalidate extension and replay consistency. A test-only manifest repin fault simulation demonstrates that reopen rejects a missing cursor even if a fingerprint matches the deliberately corrupted test file; no operational repin API was added. Commit/publication errors, abrupt termination and incomplete ownership fail closed; SQLite and the external marker are not one atomic transaction. Disk/power-loss and storage failures are untested.
+
+## REG dispositions
+
+| Finding | Actual disposition |
+|---|---|
+| REG-01 | Long audit identities work with explicit registry extension; old unextended v1 keeps its historical limit. |
+| REG-02 | Separate v1 registry extension preserves immutable unit/profile metadata; no sensor transform or calibration proof. |
+| REG-03 | Owner-thread lease plus bounded named-operation queue; actual concurrent submissions and process ownership tested. |
+| REG-04 | Semantic checks and verified-unextended-v1 boundary implemented; **already-extended histories with unproven legacy gaps remain blocked**. |
+| REG-05 | Session revocation is transactional with supported authority changes and audit. |
+| REG-06 | Explicit audited binding revocation preserves historical rows and invalidates session. |
+| REG-07 | B2.3 admission/close and relevant transactions validate boot, active-session, cursor and event-max consistency without repair. |
+
+## Executed evidence
+
+From `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2`, `/home/user/.cache/agrisence-f02/venv/bin/python` (Python 3.11.2, SQLite 3.40.1, pytest 9.2.0):
+
+```text
+python -m pytest -q tests/test_f02_b2_3_sessions.py tests/test_f02_b2_2_registry.py tests/test_f02_b2_managed_database.py tests/test_f02_b2_registry_partial.py tests/test_f02_b1_3_database.py tests/test_f02_b1_schema.py tests/test_f02_b1_preflight.py tests/test_persistence.py tests/test_api_persistence.py tests/test_m3_e_vent_persistence.py tests/test_m3_e_vent_dual_window_migration.py tests/test_m3_e_vent_cp03cb_review.py
+313 passed, 1 warning, exit 0
+
+python -m pytest -q tests/test_patch_iot_base.py tests/test_f02_b_sensor_math_reference.py tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py
+624 passed, 1 warning, exit 0
+```
+
+The B2.3 suite separately reported **60 passed**, exit 0. Each combined run had one existing Starlette `httpx` test-client deprecation warning; no skips. Full ML/runtime suite was not rebuilt, and `M3-B-RUNTIME-EXCEPTION-001` remains open. No test assertions in earlier files were changed. New tests exercise cursor/boot/session rollback boundaries, invalidation/audit failure, schema-semantic corruption, versioned migration rollback, unproven-legacy rejection, cursor/max mismatch, a MAX_SAFE seeded event, queue saturation, fatal worker failure, clean-publication failure, real parallel submissions for enrollment/boot/reconnect/binding/revocation and actual process restart/termination. No power-loss or real ambiguous-commit fault was demonstrated; commit ambiguity is synthetically injected.
+
+## Remaining gates
+
+Independent provenance/recovery for the blocked already-extended history case; full acceptance review; B3 SM-01–SM-05 and hardware/model compatibility; B4 ingress/replay processing and transaction-time rechecks; F02-C operational recovery/anti-rollback, old-binary exclusion, filesystem and deployment controls. Current validation scans registry history and is not a performance design for per-event B4 ingestion. No production migration, physical authentication/calibration, actuation, F02-C/F03 or merge is authorized.

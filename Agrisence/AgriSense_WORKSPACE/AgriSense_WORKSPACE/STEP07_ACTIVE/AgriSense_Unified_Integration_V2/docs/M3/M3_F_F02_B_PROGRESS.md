@@ -23,3 +23,7 @@ The owner accepted B1 as a bounded isolated quiescent simulation foundation; see
 ## 2026-11-26 — F02-B2.2 registry/binding candidate
 
 Added an explicitly installed versioned registry extension without rewriting IoT v1, complete synthetic node/credential transitions, immutable revision metadata, canonical scope/capability bindings and transactional audit, plus owner-thread enforcement. See [B2.2 evidence](M3_F_F02_B2_2_REGISTRY_BINDING_CAPABILITY_EVIDENCE.md) for exact behavior, test results and limitations. `F02_B2_2=READY_FOR_INDEPENDENT_REVIEW`; B2 remains unaccepted and B2.3 has not started. No ingestion, physical or production work is implied.
+
+## 2026-11-26 — F02-B2.3 executable lifecycle, legacy provenance blocker
+
+Added synthetic boot/session/cursor operations, transactional authority invalidation, bounded owner-thread submissions, a versioned semantic-validation boundary and restart/fault/concurrency tests. A genuine migration blocker remains for already-extended B2.2 databases with unproven pre-extension audit or channel gaps; they fail closed rather than classifying missing evidence as historical. See [B2.3 evidence](M3_F_F02_B2_3_BOOT_SESSION_REPLAY_EVIDENCE.md) and [acceptance candidate](M3_F_F02_B2_ACCEPTANCE_CANDIDATE.md). `F02_B2_3=PARTIAL_NOT_READY`; `F02_B2=IN_PROGRESS_NOT_ACCEPTED`. No B3/B4/F02-C/F03 implementation or physical authorization is implied.

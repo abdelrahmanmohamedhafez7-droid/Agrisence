@@ -1,6 +1,6 @@
 """Internal synthetic registry; not a network or authentication API.
 
-Same-process harness code is trusted. Boot, sessions and ingestion are absent.
+Same-process harness code is trusted. Ingestion is absent.
 """
 from __future__ import annotations
 
@@ -66,6 +66,10 @@ class Registry:
             raise ProvisioningError('registry requires an unowned transaction')
         try:
             c.execute('BEGIN IMMEDIATE')
+            from iot.f02_b23_validation import validate_boundary
+            from iot.f02_sessions import validate_replay
+            boundary=validate_boundary(c)
+            if boundary:validate_replay(c,environment=self._lease._environment)
             if c.execute("SELECT status FROM iot_deployment WHERE mode='simulation' AND environment=?", (self._lease._environment,)).fetchone() != ('active',):
                 raise ProvisioningError('deployment not active')
             result = mutation(c)
@@ -75,7 +79,10 @@ class Registry:
             if isinstance(result,dict):
                 audit_details.update(result)
             self._audit(c, action, node_id, audit_details)
-            c.commit()
+            if boundary:
+                validate_boundary(c,required=True)
+                validate_replay(c,environment=self._lease._environment)
+            self._lease._commit()
             return result
         except BaseException:
             if c.in_transaction:
@@ -131,6 +138,20 @@ class Registry:
 
     def activate_binding(self, node_id: str, binding: Binding) -> int:
         return _register_binding(self, node_id, binding)
+
+    def revoke_binding(self, node_id: str) -> None:
+        _identifier(node_id,'node_id')
+        def mutation(c):
+            from iot.f02_b23_validation import validate_boundary
+            validate_boundary(c,required=True)
+            env=self._lease._environment
+            _node(c,env,node_id)
+            row=c.execute("SELECT binding_revision FROM iot_binding_revision WHERE mode='simulation' AND environment=? AND node_id=? AND status='active'",(env,node_id)).fetchone()
+            if row is None:raise ProvisioningError('active binding unavailable')
+            _invalidate_sessions(self,c,env,node_id,'binding_revoked')
+            c.execute("UPDATE iot_binding_revision SET status='revoked',superseded_at_utc=? WHERE mode='simulation' AND environment=? AND node_id=? AND binding_revision=?",(_now(),env,node_id,row[0]))
+            return {'old_revision':row[0],'old':'active','new':'revoked'}
+        self._transaction('binding_revoked',node_id,{},mutation)
 
     def transition_node(self, node_id: str, target: str) -> None:
         _node_transition(self, node_id, target)
@@ -219,9 +240,14 @@ def _scope_key(farm, plot, kind='pump', window=None):
     return key
 
 
-def _ensure_no_session(c, env, node):
-    if c.execute("SELECT 1 FROM iot_session WHERE mode='simulation' AND environment=? AND node_id=? AND state='active'",(env,node)).fetchone():
+def _invalidate_sessions(registry, c, env, node, reason):
+    from iot.f02_b23_validation import validate_boundary
+    row=c.execute("SELECT session_id,boot_id,credential_version,binding_revision FROM iot_session WHERE mode='simulation' AND environment=? AND node_id=? AND state='active'",(env,node)).fetchone()
+    if row is None:return
+    if not validate_boundary(c):
         raise ProvisioningError('active session requires B2.3 invalidation support')
+    c.execute("UPDATE iot_session SET state='revoked',superseded_at_utc=? WHERE mode='simulation' AND environment=? AND node_id=? AND session_id=? AND state='active'",(_now(),env,node,row[0]))
+    registry._audit(c,'authority_session_invalidated',node,{'session_id':row[0],'boot_id':row[1],'credential_version':row[2],'binding_revision':row[3],'old':'active','new':'revoked','reason':reason})
 
 
 def _node(c, env, node):
@@ -242,7 +268,7 @@ def _register_binding(self: Registry, node_id: str, binding: Binding) -> int:
         _extension(c);env=self._lease._environment
         tenant,role,state,_=_node(c,env,node_id)
         if state not in ('pending','active'):raise ProvisioningError('node unavailable')
-        _ensure_no_session(c,env,node_id)
+        _invalidate_sessions(self,c,env,node_id,'authority_change')
         if (role=='camera' and (binding.channels or binding.resources)) or (role=='main' and binding.camera_capture):
             raise ProvisioningError('capability incompatible with role')
         old=c.execute("SELECT binding_revision FROM iot_binding_revision WHERE mode='simulation' AND environment=? AND node_id=? AND status='active'",(env,node_id)).fetchone()
@@ -297,7 +323,7 @@ def _node_transition(self: Registry, node_id: str, target: str) -> None:
     def mutate(c):
         env=self._lease._environment;_,_,old,_=_node(c,env,node_id)
         if target not in transitions[old]:raise ProvisioningError('illegal node transition')
-        _ensure_no_session(c,env,node_id)
+        _invalidate_sessions(self,c,env,node_id,'authority_change')
         if target=='active':
             if not c.execute("SELECT 1 FROM iot_credential_ref WHERE mode='simulation' AND environment=? AND node_id=? AND status='active'",(env,node_id)).fetchone():raise ProvisioningError('active credential required')
             if not c.execute("SELECT 1 FROM iot_binding_revision WHERE mode='simulation' AND environment=? AND node_id=? AND status='active'",(env,node_id)).fetchone():raise ProvisioningError('active binding required')
@@ -316,7 +342,7 @@ def _credential_transition(self: Registry, node_id: str, version: int, target: s
         if node_state not in ('pending','active','suspended'):raise ProvisioningError('node unavailable')
         row=c.execute("SELECT status FROM iot_credential_ref WHERE mode='simulation' AND environment=? AND node_id=? AND credential_version=?",(env,node_id,version)).fetchone()
         if row is None or target not in transitions[row[0]]:raise ProvisioningError('illegal credential transition')
-        _ensure_no_session(c,env,node_id)
+        _invalidate_sessions(self,c,env,node_id,'authority_change')
         c.execute("UPDATE iot_credential_ref SET status=?,revoked_at_utc=? WHERE mode='simulation' AND environment=? AND node_id=? AND credential_version=?",(target,_now() if target=='revoked' else None,env,node_id,version))
         return {'credential_version':version,'old':row[0],'new':target}
     self._transaction('credential_transition',node_id,{},mutate)
@@ -365,7 +391,7 @@ def _change_capability(self: Registry, node_id: str, revision: int, *, kind: str
     def mutate(c):
         env=self._lease._environment;_,_,state,_=_node(c,env,node_id)
         if state not in ('active','pending'):raise ProvisioningError('node unavailable')
-        _ensure_no_session(c,env,node_id)
+        _invalidate_sessions(self,c,env,node_id,'authority_change')
         if not c.execute("SELECT 1 FROM iot_binding_revision WHERE mode='simulation' AND environment=? AND node_id=? AND binding_revision=? AND status='active'",(env,node_id,revision)).fetchone():raise ProvisioningError('binding unavailable')
         sql=f"SELECT {column} FROM {table} WHERE mode='simulation' AND environment=? AND node_id=? AND binding_revision=? AND {predicate}"
         old=c.execute(sql,(env,node_id,revision,*extra)).fetchone()
