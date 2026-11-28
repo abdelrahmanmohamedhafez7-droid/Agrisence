@@ -11,3 +11,7 @@ The owner authorized B1 only. Added a fail-closed offline quiescent-snapshot ins
 ## 2026-11-26 — F02-B1.2 executable schema candidate
 
 Added the isolated connection-only IoT schema v1, transaction-owned installer, exact schema validation and real-SQL synthetic constraint/rollback tests. No provisioning, historical migration, startup wiring or runtime registry/ingest was implemented. See [B1.2 evidence](M3_F_F02_B1_2_SCHEMA_IMPLEMENTATION_EVIDENCE.md) for concrete tables, deviations, tests and limitations. `F02_B1_2=READY_FOR_INDEPENDENT_REVIEW`; B1.3 is not started and B1 as a whole is not accepted. SM-01–SM-05 remain deferred to B3.
+
+## 2026-11-26 — F02-B1.3 isolated coordinator candidate
+
+Corrected unreleased v1 DB-01/DB-02 resource-key and digest checks and added an explicit quiescent-only simulation provisioning/coordinator candidate, isolated source provenance, lifecycle records, fail-closed quarantine and real-process/fault tests. See [B1.3 evidence](M3_F_F02_B1_3_DATABASE_COORDINATOR_EVIDENCE.md) for commands, results, observed exploratory failures and operating limitations. `F02_B1_3=READY_FOR_INDEPENDENT_REVIEW`; B1 remains unaccepted. No live startup, ingestion, production migration, physical actuation, B2/B4/F02-C/F03 or B3 defect closure is implied.

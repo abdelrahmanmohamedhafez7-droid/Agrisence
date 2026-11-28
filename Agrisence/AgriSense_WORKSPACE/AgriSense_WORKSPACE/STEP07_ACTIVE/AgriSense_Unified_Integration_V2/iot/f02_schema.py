@@ -21,6 +21,12 @@ class SchemaError(ValueError):
 # Explicit NOT NULL on every required key: SQLite's ordinary rowid-table
 # composite primary keys otherwise admit NULL. TEXT defaults to BINARY collation.
 def text(name: str) -> str:
+    if name in {'farm_key', 'plot_key'}:
+        # F01 permits up to 4096 characters in the serialized resource key.
+        # SQLite length(TEXT) stops at NUL; use a generous UTF-8 byte bound.
+        return f"{name} TEXT NOT NULL CHECK(typeof({name})='text' AND length(CAST({name} AS BLOB)) BETWEEN 1 AND 16384)"
+    if name == 'resource_key':
+        return f"{name} TEXT NOT NULL CHECK(typeof({name})='text' AND instr({name},char(0))=0 AND length({name}) BETWEEN 1 AND 4096)"
     if name in {'environment', 'node_id', 'boot_id', 'session_id', 'channel_id', 'event_id'}:
         return (f"{name} TEXT NOT NULL CHECK(typeof({name})='text' AND length({name}) BETWEEN 1 AND 128 "
                 f"AND instr({name},char(0))=0 AND substr({name},1,1) GLOB '[A-Za-z0-9]' "
@@ -97,17 +103,8 @@ TABLES['iot_resource_binding'] = table('iot_resource_binding', R + [text('tenant
     enum('resource_type', "'pump','window'"),text('resource_key'),text('window_id'),enum('status',"'enabled','suspended'")], [
     pk(REV+', resource_type, resource_key'), f'UNIQUE ({REV}, tenant_id, farm_key, plot_key, resource_type, window_id)',
     "CHECK((resource_type='pump' AND window_id='-') OR (resource_type='window' AND window_id IN ('a','b')))",
-    """CHECK(CASE
-      WHEN resource_type='pump' AND substr(resource_key,1,3)='v1:' AND json_valid(substr(resource_key,4)) THEN
-        json_type(substr(resource_key,4))='array' AND json_array_length(substr(resource_key,4))=2
-        AND json_type(substr(resource_key,4),'$[0]')='text' AND json_extract(substr(resource_key,4),'$[0]')=farm_key
-        AND json_type(substr(resource_key,4),'$[1]')='text' AND json_extract(substr(resource_key,4),'$[1]')=plot_key
-      WHEN resource_type='window' AND substr(resource_key,1,8)='vent_v1:' AND json_valid(substr(resource_key,9)) THEN
-        json_type(substr(resource_key,9))='array' AND json_array_length(substr(resource_key,9))=3
-        AND json_type(substr(resource_key,9),'$[0]')='text' AND json_extract(substr(resource_key,9),'$[0]')=farm_key
-        AND json_type(substr(resource_key,9),'$[1]')='text' AND json_extract(substr(resource_key,9),'$[1]')=plot_key
-        AND json_type(substr(resource_key,9),'$[2]')='text' AND json_extract(substr(resource_key,9),'$[2]')=window_id
-      ELSE 0 END)""",
+    """CHECK((resource_type='pump' AND resource_key='v1:' || json_array(farm_key,plot_key)) OR
+        (resource_type='window' AND resource_key='vent_v1:' || json_array(farm_key,plot_key,window_id)))""",
     fk(REV+', tenant_id','iot_binding_revision'), fk(PLOT,'iot_plot')])
 TABLES['iot_channel_grant'] = table('iot_channel_grant', R + [text('channel_id'),
     enum('grant_kind',"'telemetry_channel'"),enum('status',"'active','revoked'")], [
@@ -129,7 +126,7 @@ TABLES['iot_stream_cursor'] = table('iot_stream_cursor', B + [enum('stream',"'te
     pk(CURSOR),fk(BOOT,'iot_boot')])
 TABLES['iot_event'] = table('iot_event', EVENT_KEY + [text('event_id'),
     "protocol_version TEXT NOT NULL CHECK(protocol_version='f01-msg/3.0')",
-    "content_sha256 TEXT NOT NULL CHECK(typeof(content_sha256)='text' AND length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^0-9a-f]*')",
+    "content_sha256 TEXT NOT NULL CHECK(typeof(content_sha256)='text' AND instr(content_sha256,char(0))=0 AND length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^0-9a-f]*')",
     text('session_id'), number('credential_version',1),number('binding_revision'),text('tenant_id'),
     'farm_key TEXT','plot_key TEXT',enum('kind',"'telemetry','heartbeat'"),
     "raw_utf8 BLOB NOT NULL CHECK(typeof(raw_utf8)='blob' AND length(raw_utf8) BETWEEN 1 AND 65536)",
@@ -137,7 +134,7 @@ TABLES['iot_event'] = table('iot_event', EVENT_KEY + [text('event_id'),
     pk(EV),f'UNIQUE ({NODE}, event_id)',f'UNIQUE ({EV}, binding_revision)',
     f'UNIQUE ({EV}, binding_revision, tenant_id, farm_key, plot_key)',
     "CHECK(kind=stream)",
-    "CHECK((kind='heartbeat' AND farm_key IS NULL AND plot_key IS NULL) OR (farm_key IS NOT NULL AND length(farm_key)>0 AND plot_key IS NOT NULL AND length(plot_key)>0))",
+    "CHECK((kind='heartbeat' AND farm_key IS NULL AND plot_key IS NULL) OR (farm_key IS NOT NULL AND length(CAST(farm_key AS BLOB))>0 AND plot_key IS NOT NULL AND length(CAST(plot_key AS BLOB))>0))",
     fk(CURSOR,'iot_stream_cursor'),
     fk(NODE+', session_id, boot_id, credential_version, binding_revision','iot_session'),
     fk(REV+', tenant_id','iot_binding_revision'),fk(PLOT,'iot_plot')])
@@ -149,13 +146,13 @@ TABLES['iot_ingest_attempt'] = table('iot_ingest_attempt', [text('attempt_id')] 
     fk('mode, environment, accepted_node_id, accepted_boot_id, accepted_stream, accepted_sequence', 'iot_event', EV),
     "CHECK((accepted_event_key IS NULL AND accepted_node_id IS NULL AND accepted_boot_id IS NULL AND accepted_stream IS NULL AND accepted_sequence IS NULL) OR (accepted_event_key IS NOT NULL AND accepted_node_id IS NOT NULL AND accepted_boot_id IS NOT NULL AND accepted_stream IS NOT NULL AND accepted_sequence IS NOT NULL))",
 
-    "CHECK(node_id IS NULL OR length(node_id) BETWEEN 1 AND 512)",
-    "CHECK(session_id IS NULL OR length(session_id) BETWEEN 1 AND 512)",
-    "CHECK(boot_id IS NULL OR length(boot_id) BETWEEN 1 AND 512)",
-    "CHECK(event_id IS NULL OR length(event_id) BETWEEN 1 AND 512)",
-    "CHECK(content_sha256 IS NULL OR (typeof(content_sha256)='text' AND length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^0-9a-f]*'))",
+    "CHECK(node_id IS NULL OR (typeof(node_id)='text' AND instr(node_id,char(0))=0 AND length(node_id) BETWEEN 1 AND 512))",
+    "CHECK(session_id IS NULL OR (typeof(session_id)='text' AND instr(session_id,char(0))=0 AND length(session_id) BETWEEN 1 AND 512))",
+    "CHECK(boot_id IS NULL OR (typeof(boot_id)='text' AND instr(boot_id,char(0))=0 AND length(boot_id) BETWEEN 1 AND 512))",
+    "CHECK(event_id IS NULL OR (typeof(event_id)='text' AND instr(event_id,char(0))=0 AND length(event_id) BETWEEN 1 AND 512))",
+    "CHECK(content_sha256 IS NULL OR (typeof(content_sha256)='text' AND instr(content_sha256,char(0))=0 AND length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^0-9a-f]*'))",
     "CHECK(stream IS NULL OR stream IN ('telemetry','heartbeat'))",
-    "CHECK(accepted_event_key IS NULL OR length(accepted_event_key) BETWEEN 1 AND 2048)"])
+    "CHECK(accepted_event_key IS NULL OR (typeof(accepted_event_key)='text' AND instr(accepted_event_key,char(0))=0 AND length(accepted_event_key) BETWEEN 1 AND 2048))"])
 TABLES['iot_sequence_gap'] = table('iot_sequence_gap', B + [enum('stream',"'telemetry','heartbeat'"),number('first_missing'),
     number('last_missing'),number('detected_by_sequence'),text('detected_at_utc')], [
     pk(CURSOR+', first_missing, last_missing'),"CHECK(first_missing<=last_missing AND last_missing<detected_by_sequence)",fk(CURSOR,'iot_stream_cursor')])
@@ -166,8 +163,8 @@ TABLES['iot_observation'] = table('iot_observation', EVENT_KEY + [text('channel_
     enum('normalization_status',"'raw_only','supported','unsupported','unknown'"),'normalized_value REAL','normalized_unit TEXT',
     'calibration_profile_id TEXT','calibration_profile_version TEXT'], [
     pk(EV+', channel_id'),"CHECK(stream='telemetry')",
-    "CHECK((calibration_profile_id IS NULL AND calibration_profile_version IS NULL) OR (calibration_profile_id IS NOT NULL AND length(calibration_profile_id) BETWEEN 1 AND 512 AND calibration_profile_version IS NOT NULL AND length(calibration_profile_version) BETWEEN 1 AND 512))",
-    "CHECK((normalization_status='supported' AND normalized_value IS NOT NULL AND typeof(normalized_value) IN ('real','integer') AND abs(normalized_value)<=1.7976931348623157e308 AND normalized_unit IS NOT NULL AND length(normalized_unit)>0 AND calibration_profile_id IS NOT NULL AND calibration_profile_version IS NOT NULL) OR (normalization_status!='supported' AND normalized_value IS NULL AND normalized_unit IS NULL))",
+    "CHECK((calibration_profile_id IS NULL AND calibration_profile_version IS NULL) OR (calibration_profile_id IS NOT NULL AND typeof(calibration_profile_id)='text' AND instr(calibration_profile_id,char(0))=0 AND length(calibration_profile_id) BETWEEN 1 AND 512 AND calibration_profile_version IS NOT NULL AND typeof(calibration_profile_version)='text' AND instr(calibration_profile_version,char(0))=0 AND length(calibration_profile_version) BETWEEN 1 AND 512))",
+    "CHECK((normalization_status='supported' AND normalized_value IS NOT NULL AND typeof(normalized_value) IN ('real','integer') AND abs(normalized_value)<=1.7976931348623157e308 AND normalized_unit IS NOT NULL AND typeof(normalized_unit)='text' AND instr(normalized_unit,char(0))=0 AND length(normalized_unit) BETWEEN 1 AND 512 AND calibration_profile_id IS NOT NULL AND calibration_profile_version IS NOT NULL) OR (normalization_status!='supported' AND normalized_value IS NULL AND normalized_unit IS NULL))",
     fk(EV+', binding_revision, tenant_id, farm_key, plot_key','iot_event'),
     fk(REV+', channel_id, tenant_id, farm_key, plot_key','iot_channel_revision'),fk(PLOT,'iot_plot')])
 TABLES['iot_heartbeat'] = table('iot_heartbeat', EVENT_KEY + [number('binding_revision'),
@@ -176,7 +173,7 @@ TABLES['iot_heartbeat'] = table('iot_heartbeat', EVENT_KEY + [number('binding_re
 TABLES['iot_registry_audit'] = table('iot_registry_audit', [text('audit_id')] + D + [
     'node_id TEXT', text('action'),text('actor_ref'),text('occurred_at_utc'),text('details_json')], [
     pk('audit_id'),fk(MODE_ENV,'iot_deployment'),fk(NODE,'iot_node'),
-    "CHECK(node_id IS NULL OR length(node_id) BETWEEN 1 AND 512)","CHECK(length(details_json)<=65536)"])
+    "CHECK(node_id IS NULL OR (typeof(node_id)='text' AND instr(node_id,char(0))=0 AND length(node_id) BETWEEN 1 AND 512))","CHECK(length(details_json)<=65536)"])
 
 INDEXES = [
     f"CREATE UNIQUE INDEX iot_one_active_binding ON iot_binding_revision ({NODE}) WHERE status='active'",
@@ -347,6 +344,7 @@ def validate_schema(conn: sqlite3.Connection, *, expected_environment: str | Non
 
 
 def install_schema(conn: sqlite3.Connection, *, migrated_at_utc: str,
+                   expected_user_version: int | None = None,
                    _fail_at: str | None = None) -> None:
     """Install v1 atomically on a caller-supplied synthetic test connection.
 
@@ -361,6 +359,8 @@ def install_schema(conn: sqlite3.Connection, *, migrated_at_utc: str,
         raise SchemaError('installer requires ownership of a fresh transaction')
     if not _valid_utc_timestamp(migrated_at_utc):
         raise SchemaError('explicit valid UTC migration timestamp required')
+    if expected_user_version is not None and (type(expected_user_version) is not int or expected_user_version < 0):
+        raise SchemaError('expected user_version must be a nonnegative integer')
     if _fail_at is not None and not isinstance(_fail_at,str):
         raise SchemaError('failure selector must be a string')
     if _iot_objects(conn,'temp'):
@@ -370,6 +370,8 @@ def install_schema(conn: sqlite3.Connection, *, migrated_at_utc: str,
             raise RuntimeError('synthetic schema-install failure: '+stage)
     try:
         conn.execute('BEGIN IMMEDIATE')
+        if expected_user_version is not None and conn.execute('PRAGMA user_version').fetchone()[0] != expected_user_version:
+            raise SchemaError('vent user_version changed before IoT installation')
         if _iot_objects(conn,'main'):
             raise SchemaError('partial or conflicting IoT schema')
         for index, statement in enumerate(DDL):

@@ -448,3 +448,69 @@ def test_malformed_migration_timestamp_in_metadata_is_rejected(c):
     c.execute("UPDATE iot_schema_meta SET migrated_at_utc='not-a-timestamp'")
     c.execute(trigger)
     with pytest.raises(SchemaError,match='metadata'):validate_schema(c)
+
+
+@pytest.mark.parametrize('rtype,window,prefix,overhead', [('pump','-','v1:',11),('window','a','vent_v1:',20)])
+def test_resource_key_f01_maximum_and_matching_grants(c,rtype,window,prefix,overhead):
+    import json
+    from iot.f01_contracts import _resource, ContractRejected
+    setup(c)
+    farm='f'*(4096-overhead); plot='p'
+    ins(c,'iot_plot',**D,tenant_id='t1',farm_key=farm,plot_key=plot,status='active')
+    parts=[farm,plot]+([] if rtype=='pump' else [window])
+    key=prefix+json.dumps(parts,ensure_ascii=False,separators=(',',':'))
+    assert len(key)==4096 and len(key)>512
+    assert _resource(rtype,key,require_scope=True).resource_key==key
+    ins(c,'iot_resource_binding',**D,node_id='main',binding_revision=1,tenant_id='t1',farm_key=farm,plot_key=plot,resource_type=rtype,resource_key=key,window_id=window,status='enabled')
+    ins(c,'iot_resource_grant',**D,node_id='main',binding_revision=1,resource_type=rtype,resource_key=key,grant_kind='pump_resource' if rtype=='pump' else 'window_resource',status='active')
+    assert c.execute('SELECT length(resource_key) FROM iot_resource_grant').fetchone()==(4096,)
+    farm2=farm+'f'; key2=prefix+json.dumps([farm2,plot]+([] if rtype=='pump' else [window]),ensure_ascii=False,separators=(',',':'))
+    ins(c,'iot_plot',**D,tenant_id='t1',farm_key=farm2,plot_key=plot,status='active')
+    with pytest.raises(ContractRejected):_resource(rtype,key2,require_scope=True)
+    with pytest.raises(sqlite3.IntegrityError):ins(c,'iot_resource_binding',**D,node_id='main',binding_revision=1,tenant_id='t1',farm_key=farm2,plot_key=plot,resource_type=rtype,resource_key=key2,window_id=window,status='enabled')
+    with pytest.raises(sqlite3.IntegrityError):ins(c,'iot_resource_grant',**D,node_id='main',binding_revision=1,resource_type=rtype,resource_key=key2,grant_kind='pump_resource' if rtype=='pump' else 'window_resource',status='active')
+
+
+def test_resource_f01_nul_scope_and_noncanonical_encoding(c):
+    import json
+    from iot.f01_contracts import _resource, ContractRejected
+    setup(c);farm='farm\x00tail';plot='p'
+    key='v1:'+json.dumps([farm,plot],ensure_ascii=False,separators=(',',':'))
+    _resource('pump',key,require_scope=True)
+    ins(c,'iot_plot',**D,tenant_id='t1',farm_key=farm,plot_key=plot,status='active')
+    ins(c,'iot_resource_binding',**D,node_id='main',binding_revision=1,tenant_id='t1',farm_key=farm,plot_key=plot,resource_type='pump',resource_key=key,window_id='-',status='enabled')
+    ins(c,'iot_resource_grant',**D,node_id='main',binding_revision=1,resource_type='pump',resource_key=key,grant_kind='pump_resource',status='active')
+    # Legacy SQLite json_extract truncates at NUL; an equal prefix is not equal scope.
+    wrong='vent_v1:'+json.dumps(['farm\x00wrong',plot,'a'],ensure_ascii=False,separators=(',',':'))
+    with pytest.raises(sqlite3.IntegrityError):ins(c,'iot_resource_binding',**D,node_id='main',binding_revision=1,tenant_id='t1',farm_key=farm,plot_key=plot,resource_type='window',resource_key=wrong,window_id='a',status='enabled')
+    noncanonical='vent_v1: '+json.dumps([farm,plot,'a'],ensure_ascii=False)
+    with pytest.raises(ContractRejected):_resource('window',noncanonical,require_scope=True)
+    with pytest.raises(sqlite3.IntegrityError):ins(c,'iot_resource_binding',**D,node_id='main',binding_revision=1,tenant_id='t1',farm_key=farm,plot_key=plot,resource_type='window',resource_key=noncanonical,window_id='a',status='enabled')
+
+
+@pytest.mark.parametrize('digest', ['a'*63,'a'*65,'A'*64,'g'*64,'a'*64+'\x00hidden',b'a'*64])
+def test_digest_bad_sql_event_and_optional_attempt(c,digest):
+    setup(c)
+    with pytest.raises(sqlite3.IntegrityError):event(c,content_sha256=digest)
+    with pytest.raises(sqlite3.IntegrityError):ins(c,'iot_ingest_attempt',attempt_id='bad',**D,content_sha256=digest,received_at_utc=TS,disposition='rejected',reason_code='bad')
+
+
+def test_good_and_nullable_digest_sql(c):
+    setup(c);event(c,content_sha256='abcdef0123456789'*4)
+    ins(c,'iot_ingest_attempt',attempt_id='no-digest',**D,content_sha256=None,received_at_utc=TS,disposition='rejected',reason_code='bad')
+    ins(c,'iot_ingest_attempt',attempt_id='has-digest',**D,content_sha256='a'*64,received_at_utc=TS,disposition='rejected',reason_code='bad')
+
+
+@pytest.mark.parametrize('field', ['node_id','session_id','boot_id','event_id'])
+def test_optional_attempt_identifier_nul_rejected(c,field):
+    setup(c)
+    values=dict(attempt_id='bad-id',**D,received_at_utc=TS,disposition='rejected',reason_code='bad')
+    values[field]='ok\0hidden'
+    with pytest.raises(sqlite3.IntegrityError):ins(c,'iot_ingest_attempt',**values)
+
+
+@pytest.mark.parametrize('field,value', [('calibration_profile_id','id\0hidden'),('calibration_profile_version','v1\0hidden')])
+def test_optional_profile_identity_nul_rejected(c,field,value):
+    setup(c);event(c)
+    values={'calibration_profile_id':'id','calibration_profile_version':'v1'};values[field]=value
+    with pytest.raises(sqlite3.IntegrityError):obs(c,**values)
