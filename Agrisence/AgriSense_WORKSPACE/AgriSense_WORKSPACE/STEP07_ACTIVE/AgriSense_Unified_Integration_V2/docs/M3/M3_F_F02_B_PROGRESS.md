@@ -47,3 +47,7 @@ Added conservative result, catalog status, fit, counter and MQ guard checks and 
 ### F02-B3.1-R2-A bounded profile authority candidate (2026-11-26)
 
 Added pinned immutable simulation profile history and retirement, managed B2 session/registry read-time resolution, and an executable synthetic BME280 reference slice. `F02_B3_1_R2_A=READY_FOR_INDEPENDENT_REVIEW`; B3.1 remains unaccepted. Pin deployment is operator-trusted and does not provide production anti-rollback or physical calibration. R2-B/R2-C, B3.2 and B4 are not started; prior ML failure remains open. See [R2-A evidence](M3_F_F02_B3_1_R2_A_PROFILE_AUTHORITY_EVIDENCE.md).
+
+### F02-B3.1-R2-B partial executable dispatch (2026-11-26)
+
+Added bounded registry-resolved BME/BH/synthetic Modbus normalization, synthetic Modbus profile schemas, PA-01/PA-02 candidate guards and offline fixed-branch arithmetic dispatch for all 16 R1 formulas. Full formula-specific pinned schemas and profile-authorized multi-input dispatch are not implemented: `F02_B3_1_R2_B=PARTIAL_NOT_READY`. See [R2-B evidence](M3_F_F02_B3_1_R2_B_FORMULA_DISPATCH_EVIDENCE.md). R2-C, B3.2 and B4 remain not started, and the earlier ML failure remains open.

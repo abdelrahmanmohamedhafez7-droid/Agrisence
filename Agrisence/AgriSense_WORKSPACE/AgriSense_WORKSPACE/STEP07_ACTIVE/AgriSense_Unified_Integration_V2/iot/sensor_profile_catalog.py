@@ -16,7 +16,7 @@ from iot.sensor_math_reference import MeasurementRejected, _aware, _number, _tex
 _CATALOG_TOKEN=object()
 _PROFILE_KEYS=frozenset(('id','version','sensor_model','measurement_type','method','input_stage','input_unit','output_unit','formula','formula_version','coefficients','applicability','valid_from','valid_until','source_reference','verification_status','commissioning_status','uncertainty','calibration_evidence','permitted_transformation','digest'))
 # Closed identities: data cannot name a Python function or expression.
-_FORMULAS={('exact_units','1'),('bh1750_counts','1')}
+_FORMULAS={('exact_units','1'),('bh1750_counts','1'),('modbus_affine','1')}
 _STATUSES={'exact_conversion','documented_decoding','documented_uncommissioned','synthetic','experimental','raw_only','physical_calibration'}
 
 def canonical_digest(obj):
@@ -64,10 +64,16 @@ class Profile:
     calibration_evidence: str | None
     permitted_transformation: str
     digest: str
+    schema_version: str | None = None
+    register_encoding: object | None = None
 
 
 def _profile(d):
-    if not isinstance(d,dict) or frozenset(d)!=_PROFILE_KEYS:raise MeasurementRejected('incomplete or unknown profile fields')
+    if not isinstance(d,dict):raise MeasurementRejected('profile object required')
+    extension=frozenset(d)==_PROFILE_KEYS|{'schema_version','register_encoding'}
+    if frozenset(d)!=_PROFILE_KEYS and not extension:raise MeasurementRejected('incomplete or unknown profile fields')
+    if extension and (d['schema_version']!='2' or d['formula']!='modbus_affine'):raise MeasurementRejected('unsupported profile extension')
+    if not extension and d['formula']=='modbus_affine':raise MeasurementRejected('Modbus profile extension required')
     for k in ('id','version','sensor_model','measurement_type','method','input_stage','input_unit','output_unit','formula','formula_version','source_reference','verification_status','commissioning_status','uncertainty','permitted_transformation','digest'):_text(d[k],k)
     if d['digest']!=canonical_digest(d):raise MeasurementRejected('profile digest mismatch')
     if (d['formula'],d['formula_version']) not in _FORMULAS or d['permitted_transformation']!=d['formula']:
@@ -108,10 +114,28 @@ def _profile(d):
         mt=d['coefficients']['mtreg'];mode=d['coefficients']['mode']
         if mt['unit']!='register' or type(mt['value']) is not int or not 31<=mt['value']<=254 or mode['unit']!='mode_code' or type(mode['value']) is not int or mode['value'] not in (1,2,3):
             raise MeasurementRejected('invalid BH1750 mode or MTreg')
+    if d['formula']=='modbus_affine':
+        from iot.sensor_math_reference import RegisterSpec, ProfileIdentity, CANONICAL_UNITS
+        e=d['register_encoding']
+        fields={'reference','width','signed','byte_order','word_order','raw_min','raw_max','decoded_min','decoded_max','decoded_unit'}
+        if not isinstance(e,dict) or set(e)!=fields or set(d['coefficients'])!={'scale','offset'}:
+            raise MeasurementRejected('invalid Modbus schema')
+        if (d['input_stage'],d['input_unit'])!=('raw','register') or d['measurement_type'] not in ('soil_temperature','soil_vwc','soil_ec','soil_ph','device_nitrogen','device_phosphorus','device_potassium'):
+            raise MeasurementRejected('unsupported Modbus input')
+        if d['verification_status'] not in ('synthetic','documented_uncommissioned') or d['commissioning_status'] not in ('synthetic','uncommissioned'):
+            raise MeasurementRejected('uncommissioned Modbus profile required')
+        if d['output_unit']!=CANONICAL_UNITS[d['measurement_type']]:raise MeasurementRejected('canonical Modbus output required')
+        decoded=e['decoded_unit'];output=d['output_unit']
+        conversions={('soil_temperature','°F','°C'),('soil_temperature','K','°C'),('soil_vwc','fraction','%VWC'),('soil_ec','µS/cm','dS/m')}
+        if decoded!=output and (d['measurement_type'],decoded,output) not in conversions:raise MeasurementRejected('unsupported Modbus conversion chain')
+        scale=d['coefficients']['scale'];offset=d['coefficients']['offset']
+        RegisterSpec(e['reference'],e['width'],e['signed'],e['byte_order'],e['word_order'],scale['value'],offset['value'],scale['unit'],offset['unit'],e['raw_min'],e['raw_max'],e['decoded_min'],e['decoded_max'],d['measurement_type'],decoded,d['sensor_model'],d['method'],ProfileIdentity(d['id'],d['version'],d['digest']))
+        if (a['minimum'],a['maximum'])!=(e['raw_min'],e['raw_max']):raise MeasurementRejected('Modbus raw range mismatch')
     start,end=_time(d['valid_from']),_time(d['valid_until'])
     if start>=end:raise MeasurementRejected('invalid profile validity')
     values=dict(d);values['valid_from']=start;values['valid_until']=end
     values['coefficients']=_freeze(d['coefficients']);values['applicability']=_freeze(a)
+    if extension:values['register_encoding']=_freeze(d['register_encoding'])
     return Profile(**values)
 
 
@@ -224,6 +248,9 @@ class RegistryProfileSnapshot:
     session_id: str
     boot_id: str
     credential_version: int
+    binding_created_at: datetime
+    session_created_at: datetime
+    boot_created_at: datetime
     profile: Profile
     configured_sensor_model: str
     configured_input_stage: str
@@ -289,13 +316,14 @@ class ProfileAuthority:
                 from iot.f02_registry import _scope_key
                 _scope_key(b['farm'],b['plot'])
                 key=tuple(b[k] for k in _BINDING_ID)
-                logical=key[:-1]
-                if key in bindings or any(k[:-1]==logical for k in bindings):raise MeasurementRejected('ambiguous configured binding')
+                # B2's immutable channel identity is independent of scope and inventory.
+                logical=(b['environment'],b['node'],b['binding_revision'],b['channel'])
+                if key in bindings or any((v['environment'],v['node'],v['binding_revision'],v['channel'])==logical for v in bindings.values()):raise MeasurementRejected('ambiguous configured binding')
                 p=profiles.get((b['profile_id'],b['profile_version']))
                 if p is None or p.digest!=b['profile_digest'] or states[(p.id,p.version)]!='active' or (p.sensor_model,p.input_stage)!=(b['sensor_model'],b['input_stage']) or p.verification_status=='raw_only':raise MeasurementRejected('configuration/profile mismatch or inactive')
                 if logical in prior_bindings and prior_bindings[logical]!=b:raise MeasurementRejected('configured binding history rewritten')
                 bindings[key]=dict(b)
-            prior_bindings.update({k[:-1]:v for k,v in bindings.items()})
+            prior_bindings.update({(v['environment'],v['node'],v['binding_revision'],v['channel']):v for v in bindings.values()})
             prior_profiles=profiles;prior_states=states;previous=pin
         obj=cls(_token=_AUTHORITY_TOKEN)
         object.__setattr__(obj,'_profiles',MappingProxyType(profiles))
@@ -335,13 +363,13 @@ class ProfileAuthority:
             validate_boundary(c,required=True);validate_replay(c,environment=lease._environment)
             actual_node,actual_revision=sessions._authority(c,principal,node)
             if (actual_node,actual_revision)!=(node,binding_revision):raise ProvisioningError('current binding unavailable')
-            row=c.execute("""SELECT s.boot_id FROM iot_session s JOIN iot_boot b
+            row=c.execute("""SELECT s.boot_id,s.created_at_utc,b.created_at_utc FROM iot_session s JOIN iot_boot b
                 ON (s.mode,s.environment,s.node_id,s.boot_id)=(b.mode,b.environment,b.node_id,b.boot_id)
                 WHERE s.mode='simulation' AND s.environment=? AND s.node_id=? AND s.session_id=? AND s.state='active'
                 AND s.credential_version=? AND s.binding_revision=? AND b.state='active'""",(lease._environment,node,session_id,principal.credential_version,binding_revision)).fetchone()
             if row is None:raise ProvisioningError('session unavailable')
             rows=c.execute("""SELECT m.hardware_inventory_ref,r.measurement_type,r.method,r.declared_unit,m.canonical_unit,
-                r.calibration_ref,m.profile_id,m.profile_version,r.verification_status
+                r.calibration_ref,m.profile_id,m.profile_version,r.verification_status,br.created_at_utc
                 FROM iot_channel_revision r
                 JOIN iot_node n ON (n.mode,n.environment,n.node_id,n.tenant_id)=(r.mode,r.environment,r.node_id,r.tenant_id)
                 JOIN iot_plot p ON (p.mode,p.environment,p.tenant_id,p.farm_key,p.plot_key)=(r.mode,r.environment,r.tenant_id,r.farm_key,r.plot_key)
@@ -354,7 +382,7 @@ class ProfileAuthority:
                 AND n.lifecycle='active' AND n.node_role='main' AND p.status='active' AND t.status='active' AND d.status='active' AND br.status='active'
                 AND r.status='enabled' AND g.grant_kind='telemetry_channel' AND g.status='active'""",(lease._environment,tenant,farm,plot,node,binding_revision,channel)).fetchall()
             if len(rows)!=1:raise ProvisioningError('channel authority unavailable')
-            inventory,kind,method,native,canonical,base,pid,version,verification=rows[0]
+            inventory,kind,method,native,canonical,base,pid,version,verification,binding_created=rows[0]
             key=(lease._environment,tenant,farm,plot,node,binding_revision,channel,inventory)
             b=self._bindings.get(key)
             if b is None or not inventory or not pid or not version or base!=pid:raise MeasurementRejected('missing or conflicting approved registry metadata')
@@ -371,6 +399,7 @@ class ProfileAuthority:
                 deployment_status='active',tenant_status='active',plot_status='active',node_role='main',
                 node_lifecycle='active',binding_status='active',channel_status='enabled',telemetry_grant_status='active',
                 session_id=session_id,boot_id=row[0],credential_version=principal.credential_version,
+                binding_created_at=_time(binding_created),session_created_at=_time(row[1]),boot_created_at=_time(row[2]),
                 profile=p,configured_sensor_model=b['sensor_model'],configured_input_stage=b['input_stage'],
                 configured_profile_digest=b['profile_digest'],configured_execution_context=b['execution_context'],approval_document_sha256=self._digest)
             lease._commit()
@@ -379,19 +408,124 @@ class ProfileAuthority:
             if c.in_transaction:lease._rollback()
             raise
 
-    def bme280_temperature(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
-        """Minimal offline vertical slice, resolving authority on every call."""
-        from iot.sensor_math_reference import SourceEvidence, ProfileIdentity, bme280_compensated, convert_measurement
+    def normalize_registry(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
+        """Narrow BME/BH/Modbus reference normalization, never event ingestion.
+
+        ``now`` is a trusted harness clock, not device time. In this bounded
+        simulation policy observations must equal that clock exactly: no
+        historical replay, future observations, or freshness inference.
+        """
+        from iot.sensor_math_reference import SourceEvidence, ProfileIdentity, bme280_compensated, convert_measurement, decode_bh1750, decode_modbus, RegisterSpec
         from iot.f02_registry import _scope_key
         snapshot=self.resolve_registry(sessions,principal,session_id,tenant=tenant,farm=farm,plot=plot,node=node,binding_revision=binding_revision,channel=channel,now=now)
-        p=snapshot.profile
-        if (p.sensor_model,p.measurement_type,p.method,p.input_stage,p.formula,p.formula_version,p.output_unit)!=( 'BME280','air_temperature','driver_compensated','decoded','exact_units','1','°C'):
-            raise MeasurementRejected('not approved BME temperature conversion')
+        p=snapshot.profile;at=_aware(now);observed=_aware(observed_at)
+        if snapshot.session_created_at<snapshot.binding_created_at or snapshot.session_created_at<snapshot.boot_created_at:
+            raise MeasurementRejected('inconsistent binding, boot or session time')
+        if observed!=at or observed<max(snapshot.binding_created_at,snapshot.session_created_at,snapshot.boot_created_at):raise MeasurementRejected('observation must be at current trusted fixture time after binding and session')
+        if not p.valid_from<=observed<p.valid_until:raise MeasurementRejected('observation outside profile validity')
         if quality not in ('ok','good'):raise MeasurementRejected('inadmissible source quality')
-        if not p.valid_from<=_aware(observed_at)<p.valid_until:raise MeasurementRejected('observation outside profile validity')
-        n=_number(value,'reading')
-        if not p.applicability['minimum']<=n<=p.applicability['maximum']:raise MeasurementRejected('profile input outside range')
+        if p.formula!='modbus_affine':
+            n=_number(value,'reading')
+            if not p.applicability['minimum']<=n<=p.applicability['maximum']:raise MeasurementRejected('profile input outside range')
         identity=ProfileIdentity(p.id,p.version,p.digest)
-        source=SourceEvidence(snapshot.environment,node,channel,_scope_key(farm,plot),'BME280',p.measurement_type,p.method,value,p.input_unit,'decoded',quality,observed_at,identity)
-        result=convert_measurement(bme280_compensated(source),p.output_unit)
+        source=SourceEvidence(snapshot.environment,node,channel,_scope_key(farm,plot),p.sensor_model,p.measurement_type,p.method,value,p.input_unit,p.input_stage,quality,observed_at,identity)
+        if (p.formula,p.formula_version,p.sensor_model,p.method)==('exact_units','1','BME280','driver_compensated') and p.measurement_type in ('air_temperature','relative_humidity','pressure'):
+            result=convert_measurement(bme280_compensated(source),p.output_unit)
+        elif (p.formula,p.formula_version)==('bh1750_counts','1'):
+            mode={1:'high',2:'high2',3:'low'}[p.coefficients['mode']['value']]
+            result=decode_bh1750(source,mode=mode,mtreg=p.coefficients['mtreg']['value'],profile=identity)
+        elif (p.formula,p.formula_version)==('modbus_affine','1'):
+            e=p.register_encoding;c=p.coefficients
+            if not isinstance(value,tuple) or len(value)!=e['width']//16:raise MeasurementRejected('register width mismatch')
+            spec=RegisterSpec(e['reference'],e['width'],e['signed'],e['byte_order'],e['word_order'],c['scale']['value'],c['offset']['value'],c['scale']['unit'],c['offset']['unit'],e['raw_min'],e['raw_max'],e['decoded_min'],e['decoded_max'],p.measurement_type,e['decoded_unit'],p.sensor_model,p.method,identity)
+            result=decode_modbus(source,spec)
+            if result.unit!=p.output_unit:result=convert_measurement(result,p.output_unit)
+        else:raise MeasurementRejected('profile formula not implemented for registry normalization')
         return snapshot,result
+
+    def bme280_temperature(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
+        """Compatibility name for the now-current strict BME temperature slice."""
+        snapshot,result=self.normalize_registry(sessions,principal,session_id,tenant=tenant,farm=farm,plot=plot,node=node,binding_revision=binding_revision,channel=channel,now=now,observed_at=observed_at,value=value,quality=quality)
+        if (snapshot.profile.sensor_model,snapshot.profile.measurement_type)!=('BME280','air_temperature'):
+            raise MeasurementRejected('not approved BME temperature conversion')
+        return snapshot,result
+
+
+# Offline-only dispatchers. These do NOT perform registry resolution and no
+# argument here represents authorization, profile approval, or authentication.
+# R2-C must resolve and authenticate all sources and histories transactionally.
+def _offline_args(version, arguments, expected):
+    if version != '1' or frozenset(arguments) != frozenset(expected):
+        raise MeasurementRejected('unsupported formula version or argument schema')
+
+
+def offline_single_source(formula, version, source, **arguments):
+    """Closed R1 single-source arithmetic; caller records are untrusted evidence."""
+    from iot import sensor_math_reference as m
+    if formula=='exact_units':
+        _offline_args(version,arguments,('target_unit',))
+        return m.convert_measurement(source,arguments['target_unit'])
+    if formula=='bme280_driver_compensated_input':
+        _offline_args(version,arguments,())
+        return m.bme280_compensated(source)
+    if formula=='modbus_affine':
+        _offline_args(version,arguments,('spec',))
+        return m.decode_modbus(source,arguments['spec'])
+    if formula=='bh1750_counts':
+        _offline_args(version,arguments,('mode','mtreg','profile'))
+        return m.decode_bh1750(source,mode=arguments['mode'],mtreg=arguments['mtreg'],profile=arguments['profile'])
+    if formula=='linear_calibration':
+        _offline_args(version,arguments,('spec',))
+        return m.calibrate_measurement(source,arguments['spec'])
+    if formula in ('lux_ppfd_estimate','lux_irradiance_estimate'):
+        _offline_args(version,arguments,('spec',))
+        spec=arguments['spec'];expected='ppfd' if formula=='lux_ppfd_estimate' else 'irradiance'
+        if type(spec) is not m.LightEstimateSpec or spec.quantity!=expected:raise MeasurementRejected('light estimate formula/spec mismatch')
+        return m.estimate_light(source,spec)
+    raise MeasurementRejected('unsupported single-source formula')
+
+
+def offline_multi_source(formula, version, **arguments):
+    """Closed offline R1 derivations; all source and policy assertions are untrusted."""
+    from iot import sensor_math_reference as m
+    if formula in ('fao56_instantaneous_air_vpd','rule3_air_vpd_diagnostic'):
+        _offline_args(version,arguments,('temperature','humidity','policy'))
+        if formula=='fao56_instantaneous_air_vpd':return m.derive_air_vpd(arguments['temperature'],arguments['humidity'],arguments['policy'])
+        return m.derive_rule3_air_diagnostic(arguments['temperature'],arguments['humidity'],arguments['policy'])
+    if formula=='mq135_load_divider':
+        _offline_args(version,arguments,('voltage','context'))
+        return m.mq135_resistance(arguments['voltage'],arguments['context'])
+    if formula=='mq135_gas_log_fit':
+        _offline_args(version,arguments,('resistance','temperature','humidity','fit','policy'))
+        return m.mq135_experimental_gas(arguments['resistance'],arguments['temperature'],arguments['humidity'],fit=arguments['fit'],policy=arguments['policy'])
+    if formula=='same_boot_counter_delta':
+        _offline_args(version,arguments,('previous','current','modulus','classification','classification_evidence'))
+        return m.counter_delta(arguments['previous'],arguments['current'],modulus=arguments['modulus'],classification=arguments['classification'],classification_evidence=arguments['classification_evidence'])
+    if formula in ('pulse_volume','pulse_flow'):
+        _offline_args(version,arguments,('pulses','interval_start','interval_end','boot_id','calibration'))
+        out=m.flow_measurement(arguments['pulses'],interval_start=arguments['interval_start'],interval_end=arguments['interval_end'],boot_id=arguments['boot_id'],calibration=arguments['calibration'])
+        return out[0 if formula=='pulse_volume' else 1]
+    if formula=='independent_float_switches':
+        _offline_args(version,arguments,('low','high','configuration'))
+        return m.interpret_tank(arguments['low'],arguments['high'],arguments['configuration'])
+    raise MeasurementRejected('unsupported multi-source formula')
+
+
+def offline_time_series(formula, version, **arguments):
+    """Integrate an explicitly specified civil day; no profile authorization."""
+    from iot import sensor_math_reference as m
+    if formula!='dli_civil_day_trapezoid':raise MeasurementRejected('unsupported time-series formula')
+    _offline_args(version,arguments,('samples','local_date','timezone_info','max_gap_seconds','min_coverage'))
+    return m.integrate_daily_ppfd(arguments['samples'],local_date=arguments['local_date'],timezone_info=arguments['timezone_info'],max_gap_seconds=arguments['max_gap_seconds'],min_coverage=arguments['min_coverage'])
+
+
+def offline_reference_fit(operation, version, **arguments):
+    """Referenced fitting preserves arithmetic evidence, never physical approval."""
+    from iot import sensor_math_reference as m
+    if operation=='referenced_linear_fit':
+        _offline_args(version,arguments,('points','profile','instrument_reference','max_pair_skew_seconds'))
+        return m.fit_referenced_linear(arguments['points'],profile=arguments['profile'],instrument_reference=arguments['instrument_reference'],max_pair_skew_seconds=arguments['max_pair_skew_seconds'])
+    if operation=='referenced_flow_fit':
+        _offline_args(version,arguments,('pulse_reference','volume_reference','profile','reference_instrument','run'))
+        return m.fit_flow_reference(arguments['pulse_reference'],arguments['volume_reference'],profile=arguments['profile'],reference_instrument=arguments['reference_instrument'],run=arguments['run'])
+    raise MeasurementRejected('unsupported reference fit')

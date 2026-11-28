@@ -21,6 +21,14 @@ FILES=('f02-b3-1-r2a-authority-v1.json','f02-b3-1-r2a-authority-v2.json')
 # Literal pins are trusted harness configuration, not device data.
 PINS=((FILES[0],'747f19c30e75f53481e0c392797bb9ed0cf6ce2f217c611ea089889390d93ebf'),(FILES[1],'1ae7a7ef0df5d7f791473e40e996ba130a55d11ae6499e15623b91ed75a00b82'))
 NOW=datetime(2026,1,1,tzinfo=timezone.utc)
+@pytest.fixture(autouse=True)
+def synthetic_registry_clock(monkeypatch):
+    # R2-B requires trusted fixture time, not an unrelated historical timestamp.
+    import iot.f02_registry as registry_module
+    import iot.f02_sessions as sessions_module
+    monkeypatch.setattr(registry_module, '_now', lambda: NOW.isoformat().replace('+00:00','Z'))
+    monkeypatch.setattr(sessions_module, '_now', lambda: NOW.isoformat().replace('+00:00','Z'))
+
 PID='bme280-air_temperature-f'
 PRINCIPAL=SyntheticPrincipal('sim','principal',1)
 ARGS=dict(tenant='t',farm='farm',plot='plot',node='n',binding_revision=1,channel='temp',now=NOW)

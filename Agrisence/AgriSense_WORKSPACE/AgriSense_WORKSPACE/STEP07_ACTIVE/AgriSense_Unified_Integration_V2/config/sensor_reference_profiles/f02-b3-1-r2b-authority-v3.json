@@ -1,0 +1,723 @@
+{
+  "format": "f02-profile-authority/1",
+  "revision": 3,
+  "previous_document_sha256": "1ae7a7ef0df5d7f791473e40e996ba130a55d11ae6499e15623b91ed75a00b82",
+  "profiles": [
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "air_temperature",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "°F",
+      "output_unit": "°C",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": -40,
+        "maximum": 185,
+        "unit": "°F"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "a99c3c2927b512f730e3c7cb70d387bd2fec1d2d089fdb6af20756f239f889ce"
+    },
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "2",
+      "sensor_model": "BME280",
+      "measurement_type": "air_temperature",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "°F",
+      "output_unit": "°C",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": -40,
+        "maximum": 185,
+        "unit": "°F"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown; synthetic replacement reference",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f"
+    },
+    {
+      "id": "bme280-air_temperature-c",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "air_temperature",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "°C",
+      "output_unit": "°C",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": -40,
+        "maximum": 85,
+        "unit": "°C"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "456a21d5fff9c1c31acc2cebe98794a38d841a6772da0febc369103ea44fe21a"
+    },
+    {
+      "id": "bme280-air_temperature-k",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "air_temperature",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "K",
+      "output_unit": "°C",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": 233.15,
+        "maximum": 358.15,
+        "unit": "K"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "e8523394c8cfc084f64257d9a3694aba07d1368ee29e1ecd3149a034dcf8a13b"
+    },
+    {
+      "id": "bme280-relative_humidity-percent",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "relative_humidity",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "%RH",
+      "output_unit": "%RH",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": 0,
+        "maximum": 100,
+        "unit": "%RH"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "ede86e7ed29df37a64f0bc47b411a79c6bcbab4f011e0ed5a9f8e6d91fb7a022"
+    },
+    {
+      "id": "bme280-relative_humidity-fraction",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "relative_humidity",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "fraction",
+      "output_unit": "%RH",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": 0,
+        "maximum": 1,
+        "unit": "fraction"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "a9ab4adc6894d1ed6284286842a3cbae56e3db13c1dc80597ee7ea731cfb05e8"
+    },
+    {
+      "id": "bme280-pressure-pa",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "pressure",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "Pa",
+      "output_unit": "kPa",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": 30000,
+        "maximum": 110000,
+        "unit": "Pa"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "543df2b690a7891eb5eb7eb2e2865154abae4b271b6afa70e6ca04559445405b"
+    },
+    {
+      "id": "bme280-pressure-hpa",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "pressure",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "hPa",
+      "output_unit": "kPa",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": 300,
+        "maximum": 1100,
+        "unit": "hPa"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "1d962699fc0a7e761dac665892394b31d227b7becf7a1ddcce8a9dc3bfbe49ba"
+    },
+    {
+      "id": "bme280-pressure-kpa",
+      "version": "1",
+      "sensor_model": "BME280",
+      "measurement_type": "pressure",
+      "method": "driver_compensated",
+      "input_stage": "decoded",
+      "input_unit": "kPa",
+      "output_unit": "kPa",
+      "formula": "exact_units",
+      "formula_version": "1",
+      "coefficients": {},
+      "applicability": {
+        "minimum": 30,
+        "maximum": 110,
+        "unit": "kPa"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "exact_units",
+      "digest": "7fe34d94f7bad7a43c3af5c34449960e7bfa7ffbed7d30b2a9978bea0afc795d"
+    },
+    {
+      "id": "bh1750-high-mt69",
+      "version": "1",
+      "sensor_model": "BH1750FVI",
+      "measurement_type": "illuminance",
+      "method": "raw_register",
+      "input_stage": "raw",
+      "input_unit": "count",
+      "output_unit": "lux",
+      "formula": "bh1750_counts",
+      "formula_version": "1",
+      "coefficients": {
+        "mtreg": {
+          "value": 69,
+          "unit": "register"
+        },
+        "mode": {
+          "value": 1,
+          "unit": "mode_code"
+        }
+      },
+      "applicability": {
+        "minimum": 0,
+        "maximum": 65534,
+        "unit": "count"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "https://static6.arrow.com/aropdfconversion/5c57df7ec58b6ebb8fd61b4a13cd56e66fdfa138/11bh1750fvi-e.pdf",
+      "verification_status": "documented_uncommissioned",
+      "commissioning_status": "uncommissioned",
+      "uncertainty": "unknown",
+      "calibration_evidence": null,
+      "permitted_transformation": "bh1750_counts",
+      "digest": "d76afde3a95ac9e66ffcd745845cf3ea910fb50a978eeaad35a895db0fd190d7"
+    },
+    {
+      "schema_version": "2",
+      "id": "synthetic-zts-temperature",
+      "version": "1",
+      "sensor_model": "synthetic-ZTS-3002-unverified",
+      "measurement_type": "soil_temperature",
+      "method": "modbus",
+      "input_stage": "raw",
+      "input_unit": "register",
+      "output_unit": "°C",
+      "formula": "modbus_affine",
+      "formula_version": "1",
+      "coefficients": {
+        "scale": {
+          "value": 0.1,
+          "unit": "°C/count"
+        },
+        "offset": {
+          "value": 0,
+          "unit": "°C"
+        }
+      },
+      "register_encoding": {
+        "reference": "synthetic-address-1",
+        "width": 16,
+        "signed": true,
+        "byte_order": "big",
+        "word_order": "big",
+        "raw_min": -1000,
+        "raw_max": 1000,
+        "decoded_min": -100,
+        "decoded_max": 100,
+        "decoded_unit": "°C"
+      },
+      "applicability": {
+        "minimum": -1000,
+        "maximum": 1000,
+        "unit": "register"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "internal:synthetic-r2b-no-device-register-map",
+      "verification_status": "synthetic",
+      "commissioning_status": "synthetic",
+      "uncertainty": "unknown synthetic",
+      "calibration_evidence": null,
+      "permitted_transformation": "modbus_affine",
+      "digest": "744fdc9c56254bbe546c82060485ecea53cf72671cb01624194e01879978296f"
+    },
+    {
+      "schema_version": "2",
+      "id": "synthetic-zts-nitrogen",
+      "version": "1",
+      "sensor_model": "synthetic-ZTS-3002-unverified",
+      "measurement_type": "device_nitrogen",
+      "method": "modbus",
+      "input_stage": "raw",
+      "input_unit": "register",
+      "output_unit": "mg/kg",
+      "formula": "modbus_affine",
+      "formula_version": "1",
+      "coefficients": {
+        "scale": {
+          "value": 0.1,
+          "unit": "mg/kg/count"
+        },
+        "offset": {
+          "value": 0,
+          "unit": "mg/kg"
+        }
+      },
+      "register_encoding": {
+        "reference": "synthetic-address-1",
+        "width": 16,
+        "signed": false,
+        "byte_order": "big",
+        "word_order": "big",
+        "raw_min": 0,
+        "raw_max": 65535,
+        "decoded_min": 0,
+        "decoded_max": 6553.5,
+        "decoded_unit": "mg/kg"
+      },
+      "applicability": {
+        "minimum": 0,
+        "maximum": 65535,
+        "unit": "register"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "internal:synthetic-r2b-no-device-register-map",
+      "verification_status": "synthetic",
+      "commissioning_status": "synthetic",
+      "uncertainty": "unknown synthetic",
+      "calibration_evidence": null,
+      "permitted_transformation": "modbus_affine",
+      "digest": "d65dae50f8858d67ece7adbb1737ea905282812a02b9977691a482d52e9ffc95"
+    },
+    {
+      "schema_version": "2",
+      "id": "synthetic-zts-temperature-f",
+      "version": "1",
+      "sensor_model": "synthetic-ZTS-3002-unverified",
+      "measurement_type": "soil_temperature",
+      "method": "modbus",
+      "input_stage": "raw",
+      "input_unit": "register",
+      "output_unit": "°C",
+      "formula": "modbus_affine",
+      "formula_version": "1",
+      "coefficients": {
+        "scale": {
+          "value": 0.1,
+          "unit": "°F/count"
+        },
+        "offset": {
+          "value": 32,
+          "unit": "°F"
+        }
+      },
+      "register_encoding": {
+        "reference": "synthetic-address-2",
+        "width": 16,
+        "signed": false,
+        "byte_order": "big",
+        "word_order": "big",
+        "raw_min": 0,
+        "raw_max": 1800,
+        "decoded_min": 32,
+        "decoded_max": 212,
+        "decoded_unit": "°F"
+      },
+      "applicability": {
+        "minimum": 0,
+        "maximum": 1800,
+        "unit": "register"
+      },
+      "valid_from": "2020-01-01T00:00:00Z",
+      "valid_until": "2100-01-01T00:00:00Z",
+      "source_reference": "internal:synthetic-r2b-no-device-register-map",
+      "verification_status": "synthetic",
+      "commissioning_status": "synthetic",
+      "uncertainty": "unknown synthetic",
+      "calibration_evidence": null,
+      "permitted_transformation": "modbus_affine",
+      "digest": "ca54250cebca869d818b0216e5279e802372daa228a312a3a4fdd3e3f0eaa534"
+    }
+  ],
+  "profile_states": [
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "1",
+      "state": "retired"
+    },
+    {
+      "id": "bme280-air_temperature-f",
+      "version": "2",
+      "state": "active"
+    },
+    {
+      "id": "bme280-air_temperature-c",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bme280-air_temperature-k",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bme280-relative_humidity-percent",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bme280-relative_humidity-fraction",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bme280-pressure-pa",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bme280-pressure-hpa",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bme280-pressure-kpa",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "bh1750-high-mt69",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "synthetic-zts-temperature",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "synthetic-zts-nitrogen",
+      "version": "1",
+      "state": "active"
+    },
+    {
+      "id": "synthetic-zts-temperature-f",
+      "version": "1",
+      "state": "active"
+    }
+  ],
+  "bindings": [
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 2,
+      "channel": "temp",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-air_temperature-f",
+      "profile_version": "2",
+      "profile_digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-air_temperature-f",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-air_temperature-f",
+      "profile_version": "2",
+      "profile_digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-air_temperature-c",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-air_temperature-c",
+      "profile_version": "1",
+      "profile_digest": "456a21d5fff9c1c31acc2cebe98794a38d841a6772da0febc369103ea44fe21a",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-air_temperature-k",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-air_temperature-k",
+      "profile_version": "1",
+      "profile_digest": "e8523394c8cfc084f64257d9a3694aba07d1368ee29e1ecd3149a034dcf8a13b",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-relative_humidity-percent",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-relative_humidity-percent",
+      "profile_version": "1",
+      "profile_digest": "ede86e7ed29df37a64f0bc47b411a79c6bcbab4f011e0ed5a9f8e6d91fb7a022",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-relative_humidity-fraction",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-relative_humidity-fraction",
+      "profile_version": "1",
+      "profile_digest": "a9ab4adc6894d1ed6284286842a3cbae56e3db13c1dc80597ee7ea731cfb05e8",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-pressure-pa",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-pressure-pa",
+      "profile_version": "1",
+      "profile_digest": "543df2b690a7891eb5eb7eb2e2865154abae4b271b6afa70e6ca04559445405b",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-pressure-hpa",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-pressure-hpa",
+      "profile_version": "1",
+      "profile_digest": "1d962699fc0a7e761dac665892394b31d227b7becf7a1ddcce8a9dc3bfbe49ba",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bme280-pressure-kpa",
+      "hardware_inventory_ref": "synthetic-BME280-1",
+      "sensor_model": "BME280",
+      "input_stage": "decoded",
+      "profile_id": "bme280-pressure-kpa",
+      "profile_version": "1",
+      "profile_digest": "7fe34d94f7bad7a43c3af5c34449960e7bfa7ffbed7d30b2a9978bea0afc795d",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "bh1750-high-mt69",
+      "hardware_inventory_ref": "synthetic-BH1750FVI-1",
+      "sensor_model": "BH1750FVI",
+      "input_stage": "raw",
+      "profile_id": "bh1750-high-mt69",
+      "profile_version": "1",
+      "profile_digest": "d76afde3a95ac9e66ffcd745845cf3ea910fb50a978eeaad35a895db0fd190d7",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "synthetic-zts-temperature",
+      "hardware_inventory_ref": "synthetic-ZTS-3002-1",
+      "sensor_model": "synthetic-ZTS-3002-unverified",
+      "input_stage": "raw",
+      "profile_id": "synthetic-zts-temperature",
+      "profile_version": "1",
+      "profile_digest": "744fdc9c56254bbe546c82060485ecea53cf72671cb01624194e01879978296f",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "synthetic-zts-nitrogen",
+      "hardware_inventory_ref": "synthetic-ZTS-3002-1",
+      "sensor_model": "synthetic-ZTS-3002-unverified",
+      "input_stage": "raw",
+      "profile_id": "synthetic-zts-nitrogen",
+      "profile_version": "1",
+      "profile_digest": "d65dae50f8858d67ece7adbb1737ea905282812a02b9977691a482d52e9ffc95",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 3,
+      "channel": "synthetic-zts-temperature-f",
+      "hardware_inventory_ref": "synthetic-ZTS-3002-1",
+      "sensor_model": "synthetic-ZTS-3002-unverified",
+      "input_stage": "raw",
+      "profile_id": "synthetic-zts-temperature-f",
+      "profile_version": "1",
+      "profile_digest": "ca54250cebca869d818b0216e5279e802372daa228a312a3a4fdd3e3f0eaa534",
+      "execution_context": "simulation_reference",
+      "registry_verification_status": "synthetic"
+    }
+  ]
+}
