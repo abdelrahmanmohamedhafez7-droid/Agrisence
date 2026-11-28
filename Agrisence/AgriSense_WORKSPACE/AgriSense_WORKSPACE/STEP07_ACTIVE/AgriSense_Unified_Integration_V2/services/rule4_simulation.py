@@ -483,6 +483,10 @@ def simulation_irrigation_decision(
     decision path was taken, so no early-return path can silently present a
     simulated decision as an ordinary production one.
     """
+    from preprocessing.feature_compatibility import guard_consumer_evidence
+    guard_consumer_evidence('rule4_simulation', moisture=moisture, water_level=water_level,
+                            dose=dose, state=state, actual_flow_ml=actual_flow_ml,
+                            water_source=water_source)
     if not isinstance(simulation_profiles, dict) or not simulation_profiles:
         raise Rule4SimulationError(
             "simulation mode requires an explicit simulation_profiles mapping; "

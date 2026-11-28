@@ -11,40 +11,31 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-# Known canonical quantities only. None means the training definition is not
-# documented, not that arbitrary units/methods are acceptable.
-_CONTRACTS = {
-    'Tair': ('air_temperature', '°C'),
-    'Rhair': ('relative_humidity', '%RH'),
-    'CO2air': ('co2_concentration', 'ppm'),
-    'VentLee': (None, None), 'Ventwind': (None, None),
-    'Tout': ('air_temperature', '°C'), 'Rhout': ('relative_humidity', '%RH'),
-    'Windsp': (None, None), 'Rain': (None, None),
-    'Iglob': ('irradiance', 'W/m²'),
-    'rule3.ppfd': ('ppfd', 'µmol/m²/s'),
-    'rule3.dli': ('dli', 'mol/m²'),
-    'rule1.soil_moisture': ('soil_vwc', '%VWC'),
-    'rule1.soil_temperature': ('soil_temperature', '°C'),
-    'rule1.ec': ('soil_ec', 'µS/cm'),
-    'rule1.ph': ('soil_ph', 'pH'),
-    'rule2.ph': ('soil_ph', 'pH'),
-    'rule2.ec': ('soil_ec', 'µS/cm'),
-    'rule2.soil_moisture': ('soil_vwc', '%VWC'),
-    'rule2.soil_temperature': ('soil_temperature', '°C'),
-    'rule2.nitrogen': ('plant_available_nitrogen', 'mg/kg'),
-    'rule2.phosphorus': ('plant_available_phosphorus', 'mg/kg'),
-    'rule2.potassium': ('plant_available_potassium', 'mg/kg'),
-    'rule3.air_temperature': ('air_temperature', '°C'),
-    'rule3.air_humidity': ('relative_humidity', '%RH'),
-    'rule4.flow': ('water_flow', 'mL/min'),
-    'rule4.tank_state': ('tank_state', 'discrete_state'),
-    'rule4.soil_moisture': ('soil_vwc', '%VWC'),
-    'rule4.water_level': ('continuous_water_level', '%'),
-    'rule4.actual_flow_ml': ('water_volume', 'mL'),
-    'rule1.nitrogen': ('plant_available_nitrogen', 'mg/kg'),
-    'rule1.phosphorus': ('plant_available_phosphorus', 'mg/kg'),
-    'rule1.potassium': ('plant_available_potassium', 'mg/kg'),
-}
+# This tracked matrix describes bounded diagnostic contracts, not authority.
+# It is intentionally marked partial; absent fields fail closed.
+from functools import lru_cache
+from pathlib import Path
+import json
+import re
+
+
+@lru_cache(maxsize=1)
+def _feature_matrix() -> dict:
+    path = Path(__file__).resolve().parents[1] / 'config' / 'f02_b3_2_feature_contracts.json'
+    try:
+        data = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        raise ValueError('feature compatibility matrix unavailable or invalid') from exc
+    if data.get('schema') != 'f02-b3-2-feature-contracts/1' or not isinstance(data.get('contracts'), dict) or not isinstance(data.get('path_aliases'), list):
+        raise ValueError('unsupported feature compatibility matrix')
+    for alias in data['path_aliases']:
+        if alias.get('feature') not in data['contracts']:
+            raise ValueError('matrix alias references unknown contract')
+        try:
+            re.compile(alias['pattern'])
+        except (KeyError, TypeError, re.error) as exc:
+            raise ValueError('invalid compatibility path pattern') from exc
+    return data
 
 
 @dataclass(frozen=True)
@@ -90,14 +81,15 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
     ingestion or inference. Freshness policy is intentionally not invented.
     Original evidence is retained by identity for audit by the caller.
     """
-    if feature not in _CONTRACTS:
+    contracts = _feature_matrix()['contracts']
+    if feature not in contracts:
         return CompatibilityDecision(feature, 'unavailable', ('unknown_consumer_feature',), evidence, None, dimensional_status='unavailable_consumer')
     if evidence is None:
         return CompatibilityDecision(feature, 'unavailable', ('missing_input',), evidence, None, dimensional_status='missing_input', source_classification='missing')
     MeasurementResult, Quantity, SourceEvidence, SimulationEvidence, DailyIntegral = _evidence_classes()
     if not isinstance(evidence, (MeasurementResult, Quantity, SourceEvidence, SimulationEvidence, DailyIntegral)):
         return CompatibilityDecision(feature, 'unavailable', ('untrusted_or_legacy_input',), evidence, None, dimensional_status='unverified_input', source_classification='legacy_or_foreign')
-    expected_kind, expected_unit = _CONTRACTS[feature]
+    expected_kind, expected_unit = contracts[feature]['quantity'], contracts[feature]['unit']
     reasons = ['b31_simulation_or_untrusted_evidence', 'commissioning_not_established']
     sources = ()
     subject = evidence
@@ -331,20 +323,10 @@ class EvidenceNotEligible(ValueError):
 
 
 def _consumer_feature(consumer: str, path: str) -> str:
-    """Map known field positions to existing diagnostic contracts, not permissions."""
-    if consumer in ('rule1', 'rule2'):
-        for field in ('soil_moisture', 'soil_temperature', 'nitrogen', 'phosphorus', 'potassium', 'ph', 'ec'):
-            if field in path.split('.'):
-                return f'{consumer}.{field}'
-    if consumer in ('rule3', 'greenhouse_request'):
-        if 'ppfd_series' in path or 'lux_series' in path: return 'rule3.ppfd'
-        if 'dli' in path: return 'rule3.dli'
-        if 'air_temperature' in path or path.startswith('args[3]'): return 'rule3.air_temperature'
-        if 'air_humidity' in path or path.startswith('args[4]'): return 'rule3.air_humidity'
-    if consumer in ('rule4', 'irrigation'):
-        if 'actual_flow_ml' in path: return 'rule4.actual_flow_ml'
-        if 'water_level' in path or path.startswith('args[4]'): return 'rule4.water_level'
-        if 'moisture' in path or path.startswith('args[3]'): return 'rule4.soil_moisture'
+    """Resolve exact documented path patterns, never an authority decision."""
+    for item in _feature_matrix()['path_aliases']:
+        if item['consumer'] == consumer and re.search(item['pattern'], path):
+            return item['feature']
     return f'{consumer}.unmapped_input'
 
 
@@ -385,3 +367,30 @@ def legacy_consumer_disposition() -> dict:
     return {'input_classification': 'legacy_scalar_unverified',
             'scientific_compatibility': 'not_established',
             'physical_model_eligible': False, 'actuator_authorized': False}
+
+
+def separate_optional_rule1_nutrients(soil: Any) -> tuple[Any, tuple[tuple[str, CompatibilityDecision], ...]]:
+    """Keep unsupported optional device N/P/K out of legacy Rule 1 scalars.
+
+    Only direct typed values in the three optional measurement slots are
+    separable. Raw registers, other fields, nested forms, and arbitrary objects
+    are deliberately not rewritten. The caller's dictionary is never mutated;
+    decisions retain the original objects, which remain non-authoritative.
+    """
+    if not isinstance(soil, dict) or not isinstance(soil.get('measurements'), dict):
+        return soil, ()
+    measurements = soil['measurements']
+    excluded = []
+    raw = soil.get('raw_registers')
+    for key, register in (('nitrogen', '0x0004'), ('phosphorus', '0x0005'), ('potassium', '0x0006')):
+        value = measurements.get(key)
+        # Rule 1 would otherwise repopulate this field from a raw register.
+        # Do not silently substitute a different source for rejected evidence.
+        if is_b31_evidence(value) and not (isinstance(raw, dict) and register in raw):
+            excluded.append((key, assess_candidate('rule1.reported_' + key, value)))
+    if not excluded:
+        return soil, ()
+    clean_measurements = dict(measurements)
+    for key, _ in excluded:
+        del clean_measurements[key]
+    return {**soil, 'measurements': clean_measurements}, tuple(excluded)

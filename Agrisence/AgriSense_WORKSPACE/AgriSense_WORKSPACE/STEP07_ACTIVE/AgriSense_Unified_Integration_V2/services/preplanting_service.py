@@ -3,7 +3,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 from services.core_component_registry import invoke
-from preprocessing.feature_compatibility import guard_consumer_evidence, legacy_consumer_disposition
+from preprocessing.feature_compatibility import (guard_consumer_evidence, legacy_consumer_disposition,
+                                                 separate_optional_rule1_nutrients)
 from services.weather_provider import resolve_weather, WeatherProviderError, load_farm_locations
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 from services.greenhouse_structural_context import (
@@ -423,7 +424,11 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     never scored. With neither an injected payload nor a configured source,
     weather is reported as unavailable (nothing is silently substituted).
     """
+    excluded_nutrients = ()
     if isinstance(payload, dict):
+        soil, excluded_nutrients = separate_optional_rule1_nutrients(payload.get("soil"))
+        if excluded_nutrients:
+            payload = {**payload, "soil": soil}
         guard_consumer_evidence("rule1", payload.get("soil"))
         guard_consumer_evidence("rule2", payload.get("greenhouse_observations"), payload.get("weather"))
     guard_consumer_evidence("preplanting", payload)
@@ -588,7 +593,16 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     return {
         "api_version": "1.0",
         "workflow": "pre_planting",
-        "input_compatibility": legacy_consumer_disposition(),
+        "input_compatibility": {
+            **legacy_consumer_disposition(),
+            "excluded_optional_measurements": [
+                {"path": "soil.measurements." + field,
+                 "status": "unavailable_not_used", "reasons": list(decision.reasons),
+                 "dimensional_status": decision.dimensional_status,
+                 "physical_model_eligible": False}
+                for field, decision in excluded_nutrients
+            ],
+        },
         "environment": environment,
         "results": {"rule1": soil_result, "rule2": rule2,
                     "rule3": {"observation_only": True, "evaluated": False,

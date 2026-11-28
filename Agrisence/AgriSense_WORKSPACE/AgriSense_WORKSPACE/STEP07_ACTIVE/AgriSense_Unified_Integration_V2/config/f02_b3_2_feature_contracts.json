@@ -1,0 +1,1452 @@
+{
+  "schema": "f02-b3-2-feature-contracts/1",
+  "status": "PARTIAL_NOT_COMPLETE_NOT_AUTHORITY",
+  "limitations": [
+    "Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.",
+    "Model-derived names document current code order, not proof of opaque training semantics.",
+    "No field grants model, device or physical authority."
+  ],
+  "raw_climate_order": [
+    "Tair",
+    "Rhair",
+    "CO2air",
+    "VentLee",
+    "Ventwind",
+    "Tout",
+    "Rhout",
+    "Windsp",
+    "Rain",
+    "Iglob"
+  ],
+  "climate_window": {
+    "features": [
+      "Tair",
+      "Rhair",
+      "CO2air",
+      "VentLee",
+      "Ventwind",
+      "Tout",
+      "Rhout",
+      "Windsp",
+      "Rain",
+      "Iglob"
+    ],
+    "number_of_readings": 6,
+    "reading_interval_minutes": 5,
+    "forecast_horizon_minutes": 10
+  },
+  "tomato_catboost_code_order": [
+    "window[0].Tair",
+    "window[0].Rhair",
+    "window[0].CO2air",
+    "window[0].VentLee",
+    "window[0].Ventwind",
+    "window[0].Tout",
+    "window[0].Rhout",
+    "window[0].Windsp",
+    "window[0].Rain",
+    "window[0].Iglob",
+    "window[1].Tair",
+    "window[1].Rhair",
+    "window[1].CO2air",
+    "window[1].VentLee",
+    "window[1].Ventwind",
+    "window[1].Tout",
+    "window[1].Rhout",
+    "window[1].Windsp",
+    "window[1].Rain",
+    "window[1].Iglob",
+    "window[2].Tair",
+    "window[2].Rhair",
+    "window[2].CO2air",
+    "window[2].VentLee",
+    "window[2].Ventwind",
+    "window[2].Tout",
+    "window[2].Rhout",
+    "window[2].Windsp",
+    "window[2].Rain",
+    "window[2].Iglob",
+    "window[3].Tair",
+    "window[3].Rhair",
+    "window[3].CO2air",
+    "window[3].VentLee",
+    "window[3].Ventwind",
+    "window[3].Tout",
+    "window[3].Rhout",
+    "window[3].Windsp",
+    "window[3].Rain",
+    "window[3].Iglob",
+    "window[4].Tair",
+    "window[4].Rhair",
+    "window[4].CO2air",
+    "window[4].VentLee",
+    "window[4].Ventwind",
+    "window[4].Tout",
+    "window[4].Rhout",
+    "window[4].Windsp",
+    "window[4].Rain",
+    "window[4].Iglob",
+    "window[5].Tair",
+    "window[5].Rhair",
+    "window[5].CO2air",
+    "window[5].VentLee",
+    "window[5].Ventwind",
+    "window[5].Tout",
+    "window[5].Rhout",
+    "window[5].Windsp",
+    "window[5].Rain",
+    "window[5].Iglob",
+    "Tair_mean",
+    "Tair_std",
+    "Tair_min",
+    "Tair_max",
+    "Tair_change",
+    "Tair_rate",
+    "Rhair_mean",
+    "Rhair_std",
+    "Rhair_min",
+    "Rhair_max",
+    "Rhair_change",
+    "Rhair_rate",
+    "CO2air_mean",
+    "CO2air_std",
+    "CO2air_min",
+    "CO2air_max",
+    "CO2air_change",
+    "CO2air_rate",
+    "VentLee_mean",
+    "VentLee_std",
+    "VentLee_min",
+    "VentLee_max",
+    "VentLee_change",
+    "VentLee_rate",
+    "Ventwind_mean",
+    "Ventwind_std",
+    "Ventwind_min",
+    "Ventwind_max",
+    "Ventwind_change",
+    "Ventwind_rate",
+    "Tout_mean",
+    "Tout_std",
+    "Tout_min",
+    "Tout_max",
+    "Tout_change",
+    "Tout_rate",
+    "Rhout_mean",
+    "Rhout_std",
+    "Rhout_min",
+    "Rhout_max",
+    "Rhout_change",
+    "Rhout_rate",
+    "Windsp_mean",
+    "Windsp_std",
+    "Windsp_min",
+    "Windsp_max",
+    "Windsp_change",
+    "Windsp_rate",
+    "Rain_mean",
+    "Rain_std",
+    "Rain_min",
+    "Rain_max",
+    "Rain_change",
+    "Rain_rate",
+    "Iglob_mean",
+    "Iglob_std",
+    "Iglob_min",
+    "Iglob_max",
+    "Iglob_change",
+    "Iglob_rate"
+  ],
+  "cucumber_ensemble_code_order": [
+    "window[0].Tair",
+    "window[0].Rhair",
+    "window[0].CO2air",
+    "window[0].VentLee",
+    "window[0].Ventwind",
+    "window[0].Tout",
+    "window[0].Rhout",
+    "window[0].Windsp",
+    "window[0].Rain",
+    "window[0].Iglob",
+    "window[1].Tair",
+    "window[1].Rhair",
+    "window[1].CO2air",
+    "window[1].VentLee",
+    "window[1].Ventwind",
+    "window[1].Tout",
+    "window[1].Rhout",
+    "window[1].Windsp",
+    "window[1].Rain",
+    "window[1].Iglob",
+    "window[2].Tair",
+    "window[2].Rhair",
+    "window[2].CO2air",
+    "window[2].VentLee",
+    "window[2].Ventwind",
+    "window[2].Tout",
+    "window[2].Rhout",
+    "window[2].Windsp",
+    "window[2].Rain",
+    "window[2].Iglob",
+    "window[3].Tair",
+    "window[3].Rhair",
+    "window[3].CO2air",
+    "window[3].VentLee",
+    "window[3].Ventwind",
+    "window[3].Tout",
+    "window[3].Rhout",
+    "window[3].Windsp",
+    "window[3].Rain",
+    "window[3].Iglob",
+    "window[4].Tair",
+    "window[4].Rhair",
+    "window[4].CO2air",
+    "window[4].VentLee",
+    "window[4].Ventwind",
+    "window[4].Tout",
+    "window[4].Rhout",
+    "window[4].Windsp",
+    "window[4].Rain",
+    "window[4].Iglob",
+    "window[5].Tair",
+    "window[5].Rhair",
+    "window[5].CO2air",
+    "window[5].VentLee",
+    "window[5].Ventwind",
+    "window[5].Tout",
+    "window[5].Rhout",
+    "window[5].Windsp",
+    "window[5].Rain",
+    "window[5].Iglob",
+    "time_sin",
+    "time_cos",
+    "d1.Tair",
+    "d1.Rhair",
+    "d1.CO2air",
+    "d1.VentLee",
+    "d1.Ventwind",
+    "d1.Tout",
+    "d1.Rhout",
+    "d1.Windsp",
+    "d1.Rain",
+    "d1.Iglob",
+    "d3.Tair",
+    "d3.Rhair",
+    "d3.CO2air",
+    "d3.VentLee",
+    "d3.Ventwind",
+    "d3.Tout",
+    "d3.Rhout",
+    "d3.Windsp",
+    "d3.Rain",
+    "d3.Iglob",
+    "d5.Tair",
+    "d5.Rhair",
+    "d5.CO2air",
+    "d5.VentLee",
+    "d5.Ventwind",
+    "d5.Tout",
+    "d5.Rhout",
+    "d5.Windsp",
+    "d5.Rain",
+    "d5.Iglob",
+    "mean.Tair",
+    "mean.Rhair",
+    "mean.CO2air",
+    "mean.VentLee",
+    "mean.Ventwind",
+    "mean.Tout",
+    "mean.Rhout",
+    "mean.Windsp",
+    "mean.Rain",
+    "mean.Iglob",
+    "std.Tair",
+    "std.Rhair",
+    "std.CO2air",
+    "std.VentLee",
+    "std.Ventwind",
+    "std.Tout",
+    "std.Rhout",
+    "std.Windsp",
+    "std.Rain",
+    "std.Iglob",
+    "slope.Tair",
+    "slope.Rhair",
+    "slope.CO2air",
+    "slope.VentLee",
+    "slope.Ventwind",
+    "slope.Tout",
+    "slope.Rhout",
+    "slope.Windsp",
+    "slope.Rain",
+    "slope.Iglob"
+  ],
+  "rule1_numeric_fields": [
+    "measurements.soil_moisture",
+    "measurements.soil_temperature",
+    "measurements.ec",
+    "measurements.ph",
+    "measurements.nitrogen",
+    "measurements.phosphorus",
+    "measurements.potassium",
+    "measurements.salinity",
+    "measurements.tds"
+  ],
+  "contracts": {
+    "Tair": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "BME280",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Rhair": {
+      "quantity": "relative_humidity",
+      "unit": "%RH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "BME280",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "CO2air": {
+      "quantity": "co2_concentration",
+      "unit": "ppm",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "MQ135 is not a verified CO2 source",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "VentLee": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "servo command is not position feedback",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Ventwind": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "servo command is not position feedback",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Tout": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "one BME280 cannot supply simultaneous indoor and outdoor readings",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Rhout": {
+      "quantity": "relative_humidity",
+      "unit": "%RH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "one BME280 cannot supply simultaneous indoor and outdoor readings",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Windsp": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "no confirmed anemometer",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Rain": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "no confirmed rain sensor",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "Iglob": {
+      "quantity": "irradiance",
+      "unit": "W/m²",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "training method unknown",
+      "required_or_optional": "required per climate reading",
+      "source": "BH1750 measures illuminance, not irradiance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.soil_moisture": {
+      "quantity": "soil_vwc",
+      "unit": "%VWC",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.soil_temperature": {
+      "quantity": "soil_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.ec": {
+      "quantity": "soil_ec",
+      "unit": "µS/cm",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.ph": {
+      "quantity": "soil_ph",
+      "unit": "pH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.soil_moisture": {
+      "quantity": "soil_vwc",
+      "unit": "%VWC",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.soil_temperature": {
+      "quantity": "soil_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.ec": {
+      "quantity": "soil_ec",
+      "unit": "µS/cm",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.ph": {
+      "quantity": "soil_ph",
+      "unit": "pH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.nitrogen": {
+      "quantity": "plant_available_nitrogen",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; not a laboratory nutrient assay",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.reported_nitrogen": {
+      "quantity": "device_nitrogen",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "device_reported_unverified",
+      "required_or_optional": "optional device-reported reading, not plant-available laboratory assay",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.nitrogen": {
+      "quantity": "plant_available_nitrogen",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; method dependent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.phosphorus": {
+      "quantity": "plant_available_phosphorus",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; not a laboratory nutrient assay",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.reported_phosphorus": {
+      "quantity": "device_phosphorus",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "device_reported_unverified",
+      "required_or_optional": "optional device-reported reading, not plant-available laboratory assay",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.phosphorus": {
+      "quantity": "plant_available_phosphorus",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; method dependent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.potassium": {
+      "quantity": "plant_available_potassium",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; not a laboratory nutrient assay",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule1.reported_potassium": {
+      "quantity": "device_potassium",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "device_reported_unverified",
+      "required_or_optional": "optional device-reported reading, not plant-available laboratory assay",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule2.potassium": {
+      "quantity": "plant_available_potassium",
+      "unit": "mg/kg",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; method dependent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.air_temperature": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.air_humidity": {
+      "quantity": "relative_humidity",
+      "unit": "%RH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.outside_temperature": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.outside_humidity": {
+      "quantity": "relative_humidity",
+      "unit": "%RH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.co2": {
+      "quantity": "co2_concentration",
+      "unit": "ppm",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.lux": {
+      "quantity": "illuminance",
+      "unit": "lux",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.ppfd": {
+      "quantity": "ppfd",
+      "unit": "µmol/m²/s",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.ppfd_estimate": {
+      "quantity": "ppfd",
+      "unit": "µmol/m²/s",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "experimental estimate",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.irradiance_estimate": {
+      "quantity": "irradiance",
+      "unit": "W/m²",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "experimental estimate",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule3.dli": {
+      "quantity": "dli",
+      "unit": "mol/m²",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule4.soil_moisture": {
+      "quantity": "soil_vwc",
+      "unit": "%VWC",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule4.water_level": {
+      "quantity": "continuous_water_level",
+      "unit": "%",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule4.actual_flow_ml": {
+      "quantity": "water_volume",
+      "unit": "mL",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule4.flow": {
+      "quantity": "water_flow",
+      "unit": "mL/min",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    },
+    "rule4.tank_state": {
+      "quantity": "tank_state",
+      "unit": "discrete_state",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific; consult existing rule contract",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ]
+    }
+  },
+  "path_aliases": [
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "feature": "rule1.soil_moisture"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "feature": "rule2.soil_moisture"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)soil_temperature(?:\\.value)?$",
+      "feature": "rule1.soil_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)soil_temperature(?:\\.value)?$",
+      "feature": "rule2.soil_temperature"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)ec(?:\\.value)?$",
+      "feature": "rule1.ec"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)ec(?:\\.value)?$",
+      "feature": "rule2.ec"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)ph(?:\\.value)?$",
+      "feature": "rule1.ph"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)ph(?:\\.value)?$",
+      "feature": "rule2.ph"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)nitrogen(?:\\.value)?$",
+      "feature": "rule1.reported_nitrogen"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)nitrogen(?:\\.value)?$",
+      "feature": "rule2.nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)phosphorus(?:\\.value)?$",
+      "feature": "rule1.reported_phosphorus"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)phosphorus(?:\\.value)?$",
+      "feature": "rule2.phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "(?:^|\\.)potassium(?:\\.value)?$",
+      "feature": "rule1.reported_potassium"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "(?:^|\\.)potassium(?:\\.value)?$",
+      "feature": "rule2.potassium"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.lux"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.lux"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.lux"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.ppfd"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.ppfd"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.ppfd"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.dli"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.dli"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.dli"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.co2"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.co2"
+    },
+    {
+      "consumer": "ventilation",
+      "pattern": "(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.co2"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "irrigation",
+      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4_simulation",
+      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "(?:^|\\.)moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "irrigation",
+      "pattern": "(?:^|\\.)moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4_simulation",
+      "pattern": "(?:^|\\.)moisture(?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "(?:^|\\.)water_level(?:\\.value)?$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "irrigation",
+      "pattern": "(?:^|\\.)water_level(?:\\.value)?$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "rule4_simulation",
+      "pattern": "(?:^|\\.)water_level(?:\\.value)?$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)water_level(?:\\.value)?$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
+      "feature": "rule4.actual_flow_ml"
+    },
+    {
+      "consumer": "irrigation",
+      "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
+      "feature": "rule4.actual_flow_ml"
+    },
+    {
+      "consumer": "rule4_simulation",
+      "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
+      "feature": "rule4.actual_flow_ml"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
+      "feature": "rule4.actual_flow_ml"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^args\\[3\\](?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^args\\[4\\](?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^args\\[3\\](?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^args\\[4\\](?:\\.value)?$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "rule4_simulation",
+      "pattern": "^args\\[3\\](?:\\.value)?$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4_simulation",
+      "pattern": "^args\\[4\\](?:\\.value)?$",
+      "feature": "rule4.water_level"
+    }
+  ]
+}
