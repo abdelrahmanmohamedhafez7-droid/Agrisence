@@ -12,3 +12,5 @@ keras==3.13.2
 requests>=2.31,<3
 httpx>=0.27,<1
 pytest>=8,<10
+# RFC 8785 canonical JSON for the versioned IoT contract (F01-D1)
+rfc8785==0.1.4

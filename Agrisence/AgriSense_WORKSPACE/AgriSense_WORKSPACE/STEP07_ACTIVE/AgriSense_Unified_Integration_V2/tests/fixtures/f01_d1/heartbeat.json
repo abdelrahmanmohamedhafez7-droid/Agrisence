@@ -1,0 +1,22 @@
+{
+  "session_id": "session-1",
+  "content": {
+    "protocol_version": "f01-msg/1.0",
+    "mode": "simulation",
+    "environment": "lab-sim",
+    "node_id": "sim-main-1",
+    "boot_id": "boot-1",
+    "direction": "up",
+    "stream": "heartbeat",
+    "sequence": 0,
+    "event_id": "evt-heart-0",
+    "kind": "heartbeat",
+    "binding_revision": 3,
+    "sent_at": "2026-01-02T10:00:00Z",
+    "body": {
+      "status": "online",
+      "firmware_version": "sim-1"
+    }
+  },
+  "sha256": "e70b1c09053fe1f5600a17dceac1133fa60a6796b3ff3c856e7556c2f04d63c8"
+}

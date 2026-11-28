@@ -1,0 +1,12 @@
+{
+  "session_id": "session-1",
+  "content": {
+    "protocol_version": "f01-msg/1.0",
+    "mode": "simulation", "environment": "lab-sim", "node_id": "sim-main-1",
+    "boot_id": "boot-1", "direction": "up", "stream": "telemetry", "sequence": 7,
+    "event_id": "evt-7", "kind": "telemetry", "binding_revision": 3,
+    "sent_at": "2026-01-02T10:00:00Z",
+    "body": {"readings": [{"channel_id": "sim-air-t", "value": 25, "unit": "°C", "quality": "ok", "provenance": "synthetic_fixture", "observed_at": "2026-01-02T10:00:00Z"}]}
+  },
+  "sha256": "1db53585947fe0422e2be13a419fcea4380f1bcfeae1d1720c6655d3e0cdddd9"
+}
