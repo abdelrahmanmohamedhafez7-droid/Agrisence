@@ -3,3 +3,7 @@
 ## 2026-11-26 — partial offline reference; durable ingestion not started
 
 Independent F02-A design accepted; owner authorized isolated F02-B. Inspected current persistence, contracts, model feature configuration and sensor rules; added partial synthetic sensor reference arithmetic, non-authoritative versioned templates, preliminary compatibility evidence and focused tests. Did not implement the required startup/migration/replay coordination, and stopped before presenting any ingestion path as safe. See [evidence](M3_F_F02_B_DURABLE_INGESTION_EVIDENCE.md) for exact test outcomes, unresolved requirements and non-acceptance status. This record does not authorize physical use, new interfaces, F02-C or merge.
+
+## 2026-11-26 — F02-B1 partial snapshot inspection and process lock
+
+The owner authorized B1 only. Added a fail-closed offline quiescent-snapshot inspector and an unwired cooperating POSIX lock primitive, with synthetic, fixture-preservation, real-process lock and SQLite-backup experiments. The mandatory isolated provisioning, schema, IoT migration, version-1 reopen validation and coordinated startup path are **not implemented**. `F02_B1=PARTIAL_NOT_READY`; no F02 service may use these primitives as authorization or migration provenance. See [B1 evidence](M3_F_F02_B1_SQLITE_FOUNDATION_EVIDENCE.md) for exact tests, observed failure, unresolved requirements and deferred B3 findings SM-01–SM-05. No B2/B4/F02-C/F03 work was started.
