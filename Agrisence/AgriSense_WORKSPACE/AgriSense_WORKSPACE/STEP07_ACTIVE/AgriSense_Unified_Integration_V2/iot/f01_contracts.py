@@ -8,7 +8,7 @@ status, measurement accuracy, or permission to ingest/actuate.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import hashlib
 import hmac
@@ -59,8 +59,10 @@ def _timestamp(value: Any, name: str) -> str:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if parsed.utcoffset() is None:
             raise ValueError("missing offset")
-    except ValueError as exc:
-        raise ContractRejected(f"{name}: invalid timestamp") from exc
+        # An aware datetime at year 1/9999 can overflow when converted to UTC.
+        parsed.astimezone(timezone.utc)
+    except (ValueError, OverflowError) as exc:
+        raise ContractRejected(f"{name}: invalid or UTC-unrepresentable timestamp") from exc
     return value
 
 
@@ -172,6 +174,75 @@ class Heartbeat:
 
 
 @dataclass(frozen=True)
+class Resource:
+    resource_type: str
+    resource_key: str
+
+
+@dataclass(frozen=True)
+class Command:
+    command_id: str
+    operation_id: str
+    operation_version: int
+    resource: Resource
+    intent: str
+    expires_at: str
+
+
+@dataclass(frozen=True)
+class CommandAck:
+    command_id: str
+    command_sha256: str
+    status: str
+
+
+@dataclass(frozen=True)
+class ResultEvidence:
+    source: str
+    quality: str
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    command_id: str
+    command_sha256: str
+    resource: Resource
+    outcome: str
+    observed_at: str
+    evidence: ResultEvidence
+
+
+@dataclass(frozen=True)
+class CaptureRequest:
+    capture_id: str
+    expires_at: str
+
+
+@dataclass(frozen=True)
+class CaptureStatus:
+    capture_id: str
+    status: str
+
+
+@dataclass(frozen=True)
+class ImageUpload:
+    capture_id: str
+    media_type: str
+    byte_length: int
+    bytes_sha256: str
+
+
+@dataclass(frozen=True)
+class ImageReceipt:
+    capture_id: str
+    receipt_id: str
+    media_type: str
+    byte_length: int
+    bytes_sha256: str
+    status: str
+
+
+@dataclass(frozen=True)
 class ValidatedMessage:
     """A structurally valid claim; not a verified identity or authorization."""
     deployment: Deployment
@@ -187,10 +258,12 @@ class ValidatedMessage:
     sent_at: str
     protocol_version: str
     content_sha256: str
-    body: tuple[Measurement, ...] | Heartbeat
+    body: tuple[Measurement, ...] | Heartbeat | Command | CommandAck | CommandResult | CaptureRequest | CaptureStatus | ImageUpload | ImageReceipt
 
 
-def _body(kind: str, value: Any) -> tuple[Measurement, ...] | Heartbeat:
+def _body(kind: str, value: Any) -> tuple[Measurement, ...] | Heartbeat | Command | CommandAck | CommandResult | CaptureRequest | CaptureStatus | ImageUpload | ImageReceipt:
+    if kind not in ("telemetry", "heartbeat"):
+        return _extended_body(kind, value)
     if kind == "heartbeat":
         body = _object(value, "heartbeat body", {"status"}, {"firmware_version"})
         status = _text(body["status"], "status", 64)
@@ -220,8 +293,84 @@ def _body(kind: str, value: Any) -> tuple[Measurement, ...] | Heartbeat:
     return tuple(samples)
 
 
+
+def _choice(value: Any, name: str, allowed: tuple[str, ...]) -> str:
+    if not isinstance(value, str) or value not in allowed:
+        raise ContractRejected(f"{name}: unsupported value")
+    return value
+
+
+def _sha256(value: Any, name: str) -> str:
+    if not isinstance(value, str) or not _DIGEST.fullmatch(value):
+        raise ContractRejected(f"{name}: lowercase SHA-256 required")
+    return value
+
+
+def _resource(kind: Any, key: Any) -> Resource:
+    resource_type = _choice(kind, "resource_type", ("pump", "window"))
+    prefix = "v1:" if resource_type == "pump" else "vent_v1:"
+    if not isinstance(key, str) or len(key) > 4096 or not key.startswith(prefix):
+        raise ContractRejected("resource_key: mismatched type or invalid key")
+    parts = parse_strict_json(key[len(prefix):])
+    if not isinstance(parts, list) or len(parts) != (2 if resource_type == "pump" else 3):
+        raise ContractRejected("resource_key: invalid resource scope")
+    for scope in parts[:2]:
+        if scope is not None and (not isinstance(scope, str) or not scope.strip() or scope != scope.strip().lower()):
+            raise ContractRejected("resource_key: noncanonical farm or plot")
+    if resource_type == "window" and parts[2] not in ("a", "b"):
+        raise ContractRejected("resource_key: explicit window a or b required")
+    # Existing domain keys use compact ensure_ascii=False JSON, not JCS.
+    if key != prefix + json.dumps(parts, ensure_ascii=False, separators=(",", ":")):
+        raise ContractRejected("resource_key: noncanonical encoding")
+    return Resource(resource_type, key)
+
+
+def _image_fields(body: dict) -> tuple[str, str, int, str]:
+    capture = _identifier(body["capture_id"], "capture_id")
+    media = _choice(body["media_type"], "media_type", ("image/jpeg",))
+    length = _integer(body["byte_length"], "byte_length")
+    if length == 0:
+        raise ContractRejected("byte_length: image must not be empty")
+    digest = _sha256(body["bytes_sha256"], "bytes_sha256")
+    return capture, media, length, digest
+
+
+def _extended_body(kind: str, value: Any) -> Command | CommandAck | CommandResult | CaptureRequest | CaptureStatus | ImageUpload | ImageReceipt:
+    if kind == "command":
+        b = _object(value, "command body", {"command_id", "operation_id", "operation_version", "resource_type", "resource_key", "intent", "expires_at"})
+        return Command(_identifier(b["command_id"], "command_id"), _identifier(b["operation_id"], "operation_id"),
+                       _integer(b["operation_version"], "operation_version"), _resource(b["resource_type"], b["resource_key"]),
+                       _text(b["intent"], "intent", 128), _timestamp(b["expires_at"], "expires_at"))
+    if kind == "ack":
+        b = _object(value, "ack body", {"command_id", "command_sha256", "status"})
+        return CommandAck(_identifier(b["command_id"], "command_id"), _sha256(b["command_sha256"], "command_sha256"),
+                          _choice(b["status"], "status", ("received", "rejected")))
+    if kind == "result":
+        b = _object(value, "result body", {"command_id", "command_sha256", "resource_type", "resource_key", "outcome", "observed_at", "evidence"})
+        evidence = _object(b["evidence"], "result evidence", {"source", "quality"})
+        return CommandResult(_identifier(b["command_id"], "command_id"), _sha256(b["command_sha256"], "command_sha256"),
+                             _resource(b["resource_type"], b["resource_key"]), _choice(b["outcome"], "outcome", ("completed", "failed", "unknown")),
+                             _timestamp(b["observed_at"], "observed_at"), ResultEvidence(_text(evidence["source"], "source", 128),
+                             _choice(evidence["quality"], "quality", ("ok", "good", "fault", "stale", "unknown"))))
+    if kind == "capture_request":
+        b = _object(value, "capture_request body", {"capture_id", "expires_at"})
+        return CaptureRequest(_identifier(b["capture_id"], "capture_id"), _timestamp(b["expires_at"], "expires_at"))
+    if kind == "capture_status":
+        b = _object(value, "capture_status body", {"capture_id", "status"})
+        return CaptureStatus(_identifier(b["capture_id"], "capture_id"), _choice(b["status"], "status", ("capturing", "captured", "failed", "unknown")))
+    if kind == "image_upload":
+        b = _object(value, "image_upload body", {"capture_id", "media_type", "byte_length", "bytes_sha256"})
+        return ImageUpload(*_image_fields(b))
+    if kind == "image_receipt":
+        b = _object(value, "image_receipt body", {"capture_id", "receipt_id", "media_type", "byte_length", "bytes_sha256", "status"})
+        capture, media, length, digest = _image_fields(b)
+        return ImageReceipt(capture, _identifier(b["receipt_id"], "receipt_id"), media, length, digest,
+                            _choice(b["status"], "status", ("durable",)))
+    raise ContractRejected("unsupported kind")
+
+
 def validate_message(raw: str | bytes, *, expected_deployment: Deployment) -> ValidatedMessage:
-    """Validate F01 telemetry/heartbeat and digest against a caller's boundary.
+    """Validate supported F01 message structures and digests against a boundary.
 
     The expected deployment must come from trusted configuration, not the
     message. This comparison does not authenticate or authorize the caller.
@@ -243,9 +392,12 @@ def validate_message(raw: str | bytes, *, expected_deployment: Deployment) -> Va
     boot = _identifier(content["boot_id"], "boot_id")
     event = _identifier(content["event_id"], "event_id")
     kind = content["kind"]
-    if not isinstance(kind, str) or kind not in ("telemetry", "heartbeat"):
+    directions = {"telemetry": "up", "heartbeat": "up", "command": "down", "ack": "up",
+                  "result": "up", "capture_request": "down", "capture_status": "up",
+                  "image_upload": "up", "image_receipt": "down"}
+    if not isinstance(kind, str) or kind not in directions:
         raise ContractRejected("unsupported kind")
-    if content["direction"] != "up" or content["stream"] != kind:
+    if content["direction"] != directions[kind] or content["stream"] != kind:
         raise ContractRejected("direction/stream/kind mismatch")
     seq = _integer(content["sequence"], "sequence")
     revision = _integer(content["binding_revision"], "binding_revision")
@@ -260,5 +412,50 @@ def validate_message(raw: str | bytes, *, expected_deployment: Deployment) -> Va
         raise ContractRejected("content cannot be canonicalized") from exc
     if not hmac.compare_digest(digest, actual):
         raise ContractRejected("content digest mismatch")
-    return ValidatedMessage(deployment, node, boot, session, "up", kind, kind, seq, event,
+    return ValidatedMessage(deployment, node, boot, session, directions[kind], kind, kind, seq, event,
                             revision, sent, PROTOCOL_VERSION, actual, body)
+
+
+def _matching_target(left: ValidatedMessage, right: ValidatedMessage) -> None:
+    if not isinstance(left, ValidatedMessage) or not isinstance(right, ValidatedMessage):
+        raise ContractRejected("validated messages required")
+    if (left.deployment, left.node_id, left.boot_id, left.binding_revision) != (
+            right.deployment, right.node_id, right.boot_id, right.binding_revision):
+        raise ContractRejected("deployment, target boot or binding mismatch")
+
+
+def correlate_command_claims(command: ValidatedMessage, response: ValidatedMessage) -> None:
+    """Compare correlation claims only; this proves no authorization or execution."""
+    _matching_target(command, response)
+    if command.kind != "command" or not isinstance(command.body, Command):
+        raise ContractRejected("command required")
+    if response.kind not in ("ack", "result") or not isinstance(response.body, (CommandAck, CommandResult)):
+        raise ContractRejected("command acknowledgment or result required")
+    if (response.body.command_id != command.body.command_id or
+            not hmac.compare_digest(response.body.command_sha256, command.content_sha256)):
+        raise ContractRejected("command ID or content digest mismatch")
+    if isinstance(response.body, CommandResult) and response.body.resource != command.body.resource:
+        raise ContractRejected("result resource mismatch")
+
+
+def correlate_capture_claims(request: ValidatedMessage, response: ValidatedMessage) -> None:
+    """Compare capture claims; does not verify a capture or authorize an upload."""
+    _matching_target(request, response)
+    if request.kind != "capture_request" or not isinstance(request.body, CaptureRequest):
+        raise ContractRejected("capture request required")
+    if response.kind not in ("capture_status", "image_upload") or not isinstance(response.body, (CaptureStatus, ImageUpload)):
+        raise ContractRejected("capture status or image upload required")
+    if request.body.capture_id != response.body.capture_id:
+        raise ContractRejected("capture ID mismatch")
+
+
+def correlate_image_claims(upload: ValidatedMessage, receipt: ValidatedMessage) -> None:
+    """Compare metadata claims only; never proves byte content or durability."""
+    _matching_target(upload, receipt)
+    if upload.kind != "image_upload" or not isinstance(upload.body, ImageUpload):
+        raise ContractRejected("image upload required")
+    if receipt.kind != "image_receipt" or not isinstance(receipt.body, ImageReceipt):
+        raise ContractRejected("image receipt required")
+    if (upload.body.capture_id, upload.body.media_type, upload.body.byte_length, upload.body.bytes_sha256) != (
+            receipt.body.capture_id, receipt.body.media_type, receipt.body.byte_length, receipt.body.bytes_sha256):
+        raise ContractRejected("image receipt metadata mismatch")

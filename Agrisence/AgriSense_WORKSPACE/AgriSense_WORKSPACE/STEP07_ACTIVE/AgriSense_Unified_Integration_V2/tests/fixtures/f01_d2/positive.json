@@ -1,0 +1,230 @@
+{
+  "command_window_a": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-main-1",
+      "boot_id": "boot-1",
+      "direction": "down",
+      "stream": "command",
+      "sequence": 1,
+      "event_id": "evt-sim-main-1-command-1",
+      "kind": "command",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "command_id": "sim-c-a",
+        "operation_id": "sim-op-sim-c-a",
+        "operation_version": 1,
+        "resource_type": "window",
+        "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+        "intent": "synthetic_intent",
+        "expires_at": "2026-01-02T10:01:00Z"
+      }
+    },
+    "sha256": "92dccc92c5d712d143b3fa2905687a3e423978bb9a4b3063405502e7dc48a36b"
+  },
+  "command_window_b": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-main-1",
+      "boot_id": "boot-1",
+      "direction": "down",
+      "stream": "command",
+      "sequence": 1,
+      "event_id": "evt-sim-main-1-command-1",
+      "kind": "command",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "command_id": "sim-c-b",
+        "operation_id": "sim-op-sim-c-b",
+        "operation_version": 1,
+        "resource_type": "window",
+        "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+        "intent": "synthetic_intent",
+        "expires_at": "2026-01-02T10:01:00Z"
+      }
+    },
+    "sha256": "36e94aa5c1ddfbfde0900ed5c56fec70710eae8fdb61748f6b07dc895febb8df"
+  },
+  "command_pump": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-main-1",
+      "boot_id": "boot-1",
+      "direction": "down",
+      "stream": "command",
+      "sequence": 1,
+      "event_id": "evt-sim-main-1-command-1",
+      "kind": "command",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "command_id": "sim-c-p",
+        "operation_id": "sim-op-sim-c-p",
+        "operation_version": 1,
+        "resource_type": "pump",
+        "resource_key": "v1:[\"demo-farm\",\"demo-plot\"]",
+        "intent": "synthetic_intent",
+        "expires_at": "2026-01-02T10:01:00Z"
+      }
+    },
+    "sha256": "6589cde8f89bb43435b692e07280e5ea0e515482f948bfd218dde7718c0bf2c3"
+  },
+  "ack": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-main-1",
+      "boot_id": "boot-1",
+      "direction": "up",
+      "stream": "ack",
+      "sequence": 2,
+      "event_id": "evt-sim-main-1-ack-2",
+      "kind": "ack",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "command_id": "sim-c-a",
+        "command_sha256": "92dccc92c5d712d143b3fa2905687a3e423978bb9a4b3063405502e7dc48a36b",
+        "status": "received"
+      }
+    },
+    "sha256": "4dec5c1437426409d1cf69cf9f8cc2eca179a82eeffdd12f42fcf204c9ef0fe3"
+  },
+  "result": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-main-1",
+      "boot_id": "boot-1",
+      "direction": "up",
+      "stream": "result",
+      "sequence": 3,
+      "event_id": "evt-sim-main-1-result-3",
+      "kind": "result",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "command_id": "sim-c-a",
+        "command_sha256": "92dccc92c5d712d143b3fa2905687a3e423978bb9a4b3063405502e7dc48a36b",
+        "resource_type": "window",
+        "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+        "outcome": "completed",
+        "observed_at": "2026-01-02T10:00:20Z",
+        "evidence": {
+          "source": "synthetic_fixture",
+          "quality": "unknown"
+        }
+      }
+    },
+    "sha256": "7c624a9886e9d805e39789d029ff0d60b6f99be1b07af92f1ea9dcb35c1346f8"
+  },
+  "capture_request": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-camera-1",
+      "boot_id": "boot-1",
+      "direction": "down",
+      "stream": "capture_request",
+      "sequence": 1,
+      "event_id": "evt-sim-camera-1-capture_request-1",
+      "kind": "capture_request",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "capture_id": "sim-cap-1",
+        "expires_at": "2026-01-02T10:01:00Z"
+      }
+    },
+    "sha256": "a388a752a41adc682c4de87685b2523ece98d7700f0a5f60ed3bb93851dd4e2c"
+  },
+  "capture_status": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-camera-1",
+      "boot_id": "boot-1",
+      "direction": "up",
+      "stream": "capture_status",
+      "sequence": 2,
+      "event_id": "evt-sim-camera-1-capture_status-2",
+      "kind": "capture_status",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "capture_id": "sim-cap-1",
+        "status": "captured"
+      }
+    },
+    "sha256": "44b039621eb76bb88c4f40e5fe770d03538f97add60a7941de42e20777823e97"
+  },
+  "image_upload": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-camera-1",
+      "boot_id": "boot-1",
+      "direction": "up",
+      "stream": "image_upload",
+      "sequence": 3,
+      "event_id": "evt-sim-camera-1-image_upload-3",
+      "kind": "image_upload",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "capture_id": "sim-cap-1",
+        "media_type": "image/jpeg",
+        "byte_length": 30,
+        "bytes_sha256": "bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a"
+      }
+    },
+    "sha256": "33f5434598d3032534c62d6119d536919d7adf3edc2d5483615adab26369035d"
+  },
+  "image_receipt": {
+    "session_id": "session-1",
+    "content": {
+      "protocol_version": "f01-msg/1.0",
+      "mode": "simulation",
+      "environment": "lab-sim",
+      "node_id": "sim-camera-1",
+      "boot_id": "boot-1",
+      "direction": "down",
+      "stream": "image_receipt",
+      "sequence": 4,
+      "event_id": "evt-sim-camera-1-image_receipt-4",
+      "kind": "image_receipt",
+      "binding_revision": 3,
+      "sent_at": "2026-01-02T10:00:00Z",
+      "body": {
+        "capture_id": "sim-cap-1",
+        "receipt_id": "sim-receipt-1",
+        "media_type": "image/jpeg",
+        "byte_length": 30,
+        "bytes_sha256": "bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a",
+        "status": "durable"
+      }
+    },
+    "sha256": "dfdcc2ac412d5ad31a2d8bb434528abca0c333d64a250783d44d29443e6dfbde"
+  }
+}
