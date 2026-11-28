@@ -505,46 +505,20 @@ class ProfileAuthority:
 
     def execute_current_vpd(self, sessions, *, tenant, farm, plot, now, policy_id,
                             policy_version, policy_digest, role_bindings, readings):
-        """Narrow trusted-harness current VPD slice, not ingestion.
+        """Compatibility entry point routed through the shared current context.
 
-        Role assignments, policy pin, clock and readings are supplied by the
-        trusted simulation operator/provider, not authenticated device input.
-        Both registry resolutions and computation share one owned read
-        transaction; no preconstructed result or envelope is accepted.
+        All configuration and readings are trusted simulation-harness inputs;
+        the returned read-time evidence is not a durable authorization token.
         """
-        from iot.f02_database import ProvisioningError
-        from iot.f02_sessions import Sessions, SyntheticPrincipal
-        from iot.f02_registry import _scope_key
-        from iot.sensor_math_reference import MeasurementResult
-        if type(sessions) is not Sessions:raise ProvisioningError('managed sessions required')
-        if type(role_bindings) is not tuple or len(role_bindings)!=2 or any(type(x) is not CurrentSourceBinding for x in role_bindings):raise MeasurementRejected('two fixed source roles required')
-        if {b.role for b in role_bindings}!={'temperature','humidity'}:raise MeasurementRejected('exact VPD roles required')
-        if len({(b.node,b.binding_revision,b.channel) for b in role_bindings})!=2:raise MeasurementRejected('distinct source channels required')
-        if type(readings) is not dict or set(readings)!={'temperature','humidity'} or any(type(v) is not tuple or len(v)!=2 for v in readings.values()):raise MeasurementRejected('role readings must be value and quality')
-        policy=self._profiles.get((policy_id,policy_version))
-        if type(policy) is not ReferencePolicy or policy.formula not in ('fao56_instantaneous_air_vpd','rule3_air_vpd_diagnostic') or self._states.get((policy_id,policy_version))!='active' or policy.digest!=policy_digest:raise MeasurementRejected('approved VPD policy required')
-        if policy.parameters['location']!=_scope_key(farm,plot):raise MeasurementRejected('policy location does not match registry scope')
-        lease=sessions._registry._lease;c=lease._owned_connection()
-        if c.in_transaction:raise ProvisioningError('transaction ownership required')
-        try:
-            c.execute('BEGIN')
-            snapshots=[];normalized=[];inputs={}
-            for b in role_bindings:
-                if type(b.principal) is not SyntheticPrincipal:raise MeasurementRejected('synthetic principal required')
-                snap=self._resolve_registry_in_transaction(sessions,b.principal,b.session_id,tenant=tenant,farm=farm,plot=plot,node=b.node,binding_revision=b.binding_revision,channel=b.channel,now=now)
-                if (snap.profile.id,snap.profile.version,snap.profile.digest)!=(b.profile_id,b.profile_version,b.profile_digest):raise MeasurementRejected('configured source profile mismatch')
-                value,quality=readings[b.role]
-                _,result=self._normalize_snapshot(snap,now=now,observed_at=now,value=value,quality=quality)
-                if type(result) is not MeasurementResult or result.status!='supported':raise MeasurementRejected('unsupported source normalization')
-                snapshots.append(snap);normalized.append(result);inputs[b.role]=result
-            result=self.execute_reference(policy_id,policy_version,digest=policy_digest,now=now,**inputs)
-            if type(result) is not MeasurementResult or result.model_eligible is not False:raise MeasurementRejected('unexpected integrated output')
-            out=CurrentIntegrationResult('simulation',tuple(b.role for b in role_bindings),tuple(snapshots),tuple(normalized),result,self._digest)
-            lease._commit()
-            return out
-        except BaseException:
-            if c.in_transaction:lease._rollback()
-            raise
+        from iot.f02_measurement_context import SimulationMeasurementContext
+        with SimulationMeasurementContext(self,sessions,tenant=tenant,farm=farm,plot=plot,
+                bindings=role_bindings,policies=(('vpd',policy_id,policy_version,policy_digest),),
+                clock=lambda:now) as context:
+            ref=context.current_vpd(readings,policy='vpd')
+            evidence=context.evidence(ref)
+            return CurrentIntegrationResult('simulation',tuple(x.role for x in evidence.sources),
+                tuple(x.authority for x in evidence.sources),tuple(x.normalized for x in evidence.sources),
+                evidence.calculation,evidence.approval_document_sha256)
 
     def bme280_temperature(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
         """Compatibility name for the now-current strict BME temperature slice."""

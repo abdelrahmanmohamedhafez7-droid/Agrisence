@@ -58,3 +58,6 @@ Added versioned pinned synthetic reference policies and profile-authorized execu
 
 ### R2-C partial — NOT READY (2026-11-26)
 Added a managed, one-read-transaction current VPD slice with a narrow immutable evidence record, chained synthetic v5 scope policies, and RC-01/RC-02 boundary corrections. Historical capture, other trusted families, R09–R13 closure, complete PA-03 and changed-coefficient replacement remain open. See `M3_F_F02_B3_1_R2_C_INTEGRATION_CLOSURE_EVIDENCE.md` and `M3_F_F02_B3_1_FINAL_ACCEPTANCE_CANDIDATE_R2C.md`. Neither R2-C nor B3.1 is ready for acceptance; B3.2/B4 remain not started.
+
+### R2-C shared context increment — NOT READY (2026-11-26)
+Added managed, bounded context-owned current VPD, BH light estimate, captured-history experimental DLI and synthetic current linear slices. Preserved prior NOT READY evidence. MQ/flow/counter/switches/fits, full PA-03 and changed-coefficient replacement remain open. See `M3_F_F02_B3_1_R2_C_SHARED_CONTEXT_EVIDENCE.md`. B3.1 is not accepted; B3.2/B4 remain not started.
