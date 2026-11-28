@@ -1,0 +1,18 @@
+{
+  "profile_set_id": "f02-b-offline-reference-templates",
+  "version": "1.0.0",
+  "status": "INCOMPLETE_NON_AUTHORITATIVE_TEMPLATES",
+  "immutable_version_policy": "Create a new version for every change; no device selection or model activation. No runtime loader is implemented.",
+  "applicability": "Offline synthetic reference calculations only, not installed hardware or production",
+  "validation_status": "NOT_CALIBRATED; physical validation pending",
+  "uncertainty": "unknown; no physical measurement evidence",
+  "profiles": [
+    {"id":"bme280-compensated-units", "version":"1.0.0", "transform_type":"unit_conversion_and_instantaneous_air_vpd", "input_units":["°F","K","Pa","hPa","kPa","fraction","%RH"], "output_units":["°C","kPa","%RH"], "coefficients":"defined by SI conversion and FAO56 equation 11; VPD domain -40..85 °C chosen for software, not validated", "provenance":"Bosch BST-BME280-DS002-15 rev 1.6 section 4.2.3; FAO56 chapter 3 equation 11", "uncertainty":"unknown", "validation":"no compensation implementation or physical calibration", "applicability":"already compensated readings only"},
+    {"id":"soil-register-template", "version":"1.0.0", "transform_type":"signed_or_unsigned_register_affine", "input_units":["count"], "output_units":[], "coefficients":null, "provenance":"exact variant register map not verified; no coefficients supplied", "uncertainty":"unknown", "validation":"synthetic tests only", "applicability":"only with independently supplied bounded synthetic/experimental coefficients; no lab equivalence"},
+    {"id":"bh1750-counts", "version":"1.0.0", "transform_type":"raw_counts_to_lux", "input_units":["count"], "output_units":["lux"], "coefficients":{"divisor":1.2,"default_mtreg":69,"high2_divisor":2}, "provenance":"ROHM BH1750FVI rev D November 2011 measurement procedure and MTreg", "uncertainty":"unknown", "validation":"synthetic arithmetic only", "applicability":"raw counts with explicit mode and MTreg; not decoded driver lux"},
+    {"id":"lux-conversion-template", "version":"1.0.0", "transform_type":"spectrum_specific_estimate", "input_units":["lux"], "output_units":["µmol/m²/s","W/m²"], "coefficients":null, "provenance":"no site spectrum or calibration evidence", "uncertainty":"unknown", "validation":"synthetic arithmetic only", "applicability":"parameterized estimates only; not Iglob or model authority"},
+    {"id":"mq135-template", "version":"1.0.0", "transform_type":"voltage_divider_resistance_and_experimental_log_fit", "input_units":["V","ohm"], "output_units":["ohm"], "coefficients":null, "provenance":"Winsen MQ135 manual v1.4 circuit and cross sensitivity; fitted gas concentration not supplied", "uncertainty":"unknown", "validation":"experimental opt-in only; no CO2 claim", "applicability":"specified circuit and independently verified fit only"},
+    {"id":"yf-s401-template", "version":"1.0.0", "transform_type":"pulse_count_to_volume_and_flow", "input_units":["count","s"], "output_units":["mL","mL/min"], "coefficients":null, "provenance":"no exact commissioned sensor calibration", "uncertainty":"unknown", "validation":"synthetic tests only", "applicability":"nonoverlapping, independently deduplicated pulse intervals only"},
+    {"id":"float-switch-template", "version":"1.0.0", "transform_type":"two_discrete_states", "input_units":["boolean"], "output_units":["discrete_state"], "coefficients":null, "provenance":"polarity and installation not verified", "uncertainty":"unknown", "validation":"synthetic tests only", "applicability":"two independent switches with explicit matching polarity; no inferred volume"}
+  ]
+}
