@@ -1,0 +1,111 @@
+# M3-F F01-E2-B — Offline contract handoff and evidence
+
+**Disposition:** E2-A independently accepted within bounded structural scope; E2-B submitted for independent review. No freeze. Starting HEAD `ea89f9284bb9ea6f6174ab796aebf42ed17cd9a7`, E1 `bae5475b52f5198fe73478d15881d0e10610cdd3`, D2 `604ee8ccefcdbfbcd8f9810ecd8fd7cc9e119388`. See [E1 decisions](M3_F_F01_E1_CONTRACT_FINALIZATION_DECISIONS.md), [E2-A implementation/evidence](M3_F_F01_E2_A_CONTRACT_IMPLEMENTATION_EVIDENCE.md), [F01-A](M3_F_F01_A_DEVICE_IDENTITY_DESIGN.md), [F01-B](M3_F_F01_B_COMMUNICATION_CONTRACT_DESIGN.md), [F01-C](M3_F_F01_C_SECURITY_PERSISTENCE_ADR.md). This is an offline handoff, not a transport, deployment, physical or authority implementation.
+
+## Artifact inventory and versioning
+
+Paths below are relative to the active backend root. JSON Schemas are self-contained **Draft 2020-12** structural projections; `v1` and `v2` are separate complete wrapper schemas, with common envelope and bodies in `$defs`; they do not extend `iot/contracts.py`. The schema `$id` domain `agrisence.invalid` is a non-resolving identifier, not a server. `oneOf` discriminates `kind`, matching `stream`, direction, and resource/intent/outcome. A v2 pump `completed` result is **provisional** and exactly represents accepted E2-A, not the proposal in R01 below. No version is freeze-ready because review and gates remain open.
+
+| Artifact | Role | SHA-256 |
+| --- | --- | --- |
+| `contracts/f01/v1/message.schema.json` | wrapper/envelope, telemetry, heartbeat and D2 v1 bodies | `1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459` |
+| `contracts/f01/v2/message.schema.json` | wrapper/envelope, telemetry/heartbeat, run/stop/A/B, ACK, result, capture/upload/receipt | `646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38` |
+| `contracts/f01/vectors/v1/vectors.json` | 54 individually named vectors, exact wire JSON or byte hex, canonical content UTF-8 and digest when defined, selected version, outcome and reason category | `87e2ec13e77540db923811fa4f317386ba095dcab40825dea9a0d07ad5c60c2f` |
+| `contracts/f01/vectors/v1/verify-node.cjs` | independent reference comparison harness, not a strict parser | `c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d` |
+| `contracts/f01/rest/v1/openapi.json` | OpenAPI 3.1.0 **proposed mock**, no server or credentials | `370684d957ff734c0ce472a30cd8e715ae14551fa9892541e18fc2fffeee8b12` |
+| `contracts/f01/rest/v1/fixtures.json` | proposed mock request/response cases | `3a3fb1882a188352fe7c1cab2bf480e714dddef37b98a1f952025d3f0ddb3f6c` |
+| `tests/test_f01_e2b_artifacts.py` | schema, fixture, vector and known-difference checks | `c32eb619d22b2c04ccac1da1161c12751ee83788f8abbf5758db63310207dbf7` |
+
+Preserved fixture manifest: `tests/fixtures/f01_d1/heartbeat.json` `f3d0a7b157d99e8d25dcaba6f4c116fdea021453d8957ca2d01e859fc88440ec`; `f01_d1/telemetry.json` `9fe2c6b3770c3b618d9d8241d2eee2e42eceb689381fd9b074db88da19e0b9c5`; `f01_d2/negative.json` `6730da014be71e858827876927ae656ca4b747b095c19a690a15a556588d4b45`; `f01_d2/positive.json` `0ce3aa0fa9e9f70631b64065acca4d7c30bf29a1bcbfe291531c2eafacf47681`; `f01_e2a/positive.json` `aa28b4835e3dd3034391ba851fc69d33c132b2901281189649d2cc3eee6d14e3`. Paths after the first are under `tests/fixtures/`. D2 and E2-A positives each describe coherent independent synthetic scenarios; negative samples are not a shared history.
+
+## F01-E2-B-R01: pump stop-result semantics — unresolved, proposed disposition
+
+**Observed:** `PumpSimulation` transitions `command_created → command_acknowledged → simulated_running → awaiting_confirmation → confirmed`, with fail/cancel paths. `acknowledge` is receipt/lifecycle bookkeeping, not start or stop; `stop` is only allowed while simulated running, records a stop and ordinarily enters `awaiting_confirmation`, but late runtime or adverse source evidence can instead fail it. Separately, `_validate_confirm_evidence` requires positive finite delivered volume and flow, explicit `quality=ok`, timestamp after recorded stop, calibration provenance, recorded nonzero-duration start/stop, plus server-owned authorization, timing, rate, policy and hard-cap checks. A stop transition does not itself confirm operation delivery. All of this is **simulation**, not independently measured physical state. References: [`services/pump_simulation.py`](../../services/pump_simulation.py), [pump state machine](M3_D_PUMP_SIMULATION_STATE_MACHINE.md), [E2-A mapping](M3_F_F01_E2_A_CONTRACT_IMPLEMENTATION_EVIDENCE.md).
+
+**Finding:** accepted v2 requires the same positive delivery and flow fields for every `pump`/`completed` result. Since result does not include command intent, and correlation checks IDs/digest/resource but does not specialize evidence by the linked command intent, an honest completed stop with zero current flow or no additional volume cannot be represented by that variant. A shape-valid positive measurement is not proof of stopping, delivery or authorization. Failed/unknown permit only generic evidence. Do not fabricate water, equate ACK with success, or map a completed claim straight into `confirm`. The existing v2 schema deliberately preserves this defect for parity, and is **not freeze-ready**.
+
+**Narrow proposed contract, not implemented or approved:** introduce an explicitly selected incompatible subsequent protocol version (suggest `f01-msg/3.0`; actual version and migration subject to owner/reviewer approval), retaining existing wrapper and common result identity. Require `result_kind` and correlate it with the referenced, authenticated command's exact intent and resource. For `pump_run` completed, evidence exactly `{source, quality, reported_state, evidence_timestamp, provenance}`, with `reported_state` one of `running|stopped|unknown`; for `pump_stop` completed, exactly the same fields but `reported_state` must be `stopped`. `source` remains bounded nonempty text; `quality` remains protocol `ok|good|fault|stale|unknown`; provenance is the explicit proposed vocabulary `synthetic_fixture|user_declaration|provider_estimate|station_observation`, and timestamp follows the shared strict rules. These are **reported claims**, including a `stopped` assertion; they do not require or imply water volume/current positive flow, verified physical stop, fresh trustworthy feedback, or operation confirmation. Non-completed `failed|unknown` use exactly existing `{source, quality}` without invented measurements. Owner/security review must approve those provenance labels and whether a weaker report is sufficient for a `completed` claim.
+
+Keep operation delivery evidence as a **separately typed, operation-level confirmation candidate**, not an ACK or stop result: operation ID, positive operation version, target/deployment/binding and scoped pump identity, `delivered_ml > 0`, `flow_ml_per_min > 0`, explicit `quality`, `evidence_timestamp`, `calibration_provenance`, optional `synthetic` and `execution_duration_s` under existing E2-A conditions. The server must independently resolve the operation, validate recorded start/stop and current version, `quality=ok`, timestamp, synthetic/provenance, rate, immutable dose/runtime, policy and all service conditions before any simulated domain confirmation; mapping to physical confirmation requires separately approved calibrated sensors and independent actuator feedback. A stopped device claim is not a verified stopped state. Do not assume a new operation-level route, event mapping, provenance authority, or persisted ledger exists.
+
+Required approval/regressions before changing contract: (1) positive zero-additional-volume stop claim and no flow field; (2) stop `running|unknown` cannot be called completed; (3) malformed/missing/extra fields, quality, provenance, timestamp and synthetic conditions rejected as decided; (4) matching target, resource, command ID/digest, selected version and correct intent; reject run result correlated to stop and vice versa, replay/conflict tests only when authorized; (5) ACK alone never confirms stop, timeout/unknown/rejected remain unknown or failed; (6) a claimed stopped state is never promoted to verified without trusted independent feedback; (7) distinct operation-volume evidence retains positive-volume/flow, recorded start/stop, timing, policy, authorization and quality checks; (8) v1/v2 unchanged and no relabel/fallback, explicit negotiated rollout, existing fixtures/hashes and no change to existing domain tests. Reviewers must resolve whether such an operation-level evidence message and its exact authority/identity/lifecycle mapping are acceptable. Until then **PUMP_STOP_RESULT_SEMANTICS=REPORTED_FOR_REVIEW**, not resolved or approved.
+
+## E1 → validator → schema → tests traceability
+
+`iot/f01_contracts.py` is the accepted source of behavioral truth; schemas represent only portions expressible at parsed-value level. Tests refer to `tests/test_f01_e2b_artifacts.py` unless stated otherwise.
+
+| E1 | Python / schema (`$defs`) | Fixtures and verification |
+| --- | --- | --- |
+| 01 typed commands/results | `_body_v2`, `_v2_result_evidence`; `command`, `result`, all closed with discriminators; R01 pump caveat above | E2-A positives `command_pump`, `command_pump_stop`, `command_window_a/b`, `result_pump`, `result`, `result_window_b`; vectors and E2-A parameter/evidence negatives; `test_schema_closed_body_fields`, vector cases |
+| 02 scoped resources | `_resource`; prefix/type, A/B suffix and max length in v1/v2 schema; embedded JSON canonicality, non-null v2 farm/plot and lowercase normalization require application validation | E2-A scoped A/B tests; `test_known_schema_parser_gaps`, fixture matrix |
+| 03 image metadata | `_image_fields`, `_body_v2`; `image_upload`, `image_receipt`: JPEG and v2 1–15,728,640, v1 safe positive integer | E2-A image boundary tests; vector `camera_*` and `receipt_*`; no byte/decode/storage verification |
+| 04 limits and labels | `_body`, `_timestamp`, parsers; identifier/digest/timestamp/quality/uint definitions, telemetry and heartbeat; closed objects | D1/D2/E2-A negatives and UTC boundaries; vector tests, schema negative and explicit gaps |
+| 05 explicit selection | `validate_message(expected_protocol_version=...)`, `_matching_target`; separate v1/v2 schemas pin protocol, no v2 default | vectors `v2_not_selected`, `unknown_selected_version`, fixture cross-version checks; E2-A cross-version correlation |
+| 06 authority/correlation | `correlate_*` compares identity claims only; schemas cannot compare separate messages, trusted principal or clock | E2-A same-boot/different-session and mismatch tests; vectors `v2_heartbeat` and `same_content_new_session`; no authentication/durable replay claim |
+| 07 interoperability handoff | RFC 8785 digest of `content`; v1/v2 schema and offline REST artifacts | 54 vectors and Node/reference comparison below; C++/Dart remain NOT_VERIFIED |
+
+**Schema-valid is not F01-valid.** JSON Schema operates on an already parsed value: it cannot recover duplicate keys, invalid UTF-8, lone Unicode surrogates, raw wire byte count (65,536), lexical integer token vs `1.0`, binary64 overflow/underflow, integer rounding, or distinguish nonfinite parser artifacts. It cannot validate canonical embedded resource-key JSON (including compact encoding, normalized non-null scope, A/B), unique `channel_id` across different reading objects, actual calendar validity or UTC representability across year boundaries, JCS bytes and SHA-256, trusted expected deployment/version, or correlations between messages. JSON Schema's `integer` is mathematical and can accept a floating token such as `1.0`; UTF/regex and whitespace behavior may vary among implementations. Timestamp regex constrains syntax only; format validation must not replace Python's UTC conversion. The schemas permit some resource strings and dates that the Python parser rejects; tests deliberately demonstrate these differences. Parser, version, body, integrity and correlation are separately checked; labels in vectors are diagnostic categories, not an externally safe error disclosure API. A schema alone never establishes authorization, liveness or expiry.
+
+## Interoperability evidence and reproducibility
+
+Expected canonical strings were produced independently of the Python validator using the upstream cyberphone `json-canonicalization` Node ES6 reference at commit `32a48195b9b20fe67b1795e39e4509f14d860b45`; digests from those bytes were checked independently with Node `crypto` and Python `hashlib`. Upstream test input/output corpus itself was checked by its `node-es6/verify-canonicalization.js`: `All tests succeeded!` exit 0. The Node harness compared **47** representable vector content byte arrays and SHA-256 digests: `Node v22.22.3: 47 canonical byte and SHA-256 comparisons passed; 7 malformed raw cases not tested by JSON.parse`, exit 0. Vectors include UTF-16 ordering (`😀` versus U+E000, intentionally rejected as extra F01 content fields), Unicode values, negative zero, exponent numbers, safe integer edge, version mismatch, UTC extremes/overflow, unchanged digest on changed session, typed pump/window claims, both image sizes at 0/1/limit/limit+1, duplicate keys, malformed JSON, invalid UTF-8/scalar, overflow/underflow and unsafe integers. `canonical_content_utf8` is the exact UTF-8 string to encode, not the full wrapper; `sha256` is lowercase hex over those bytes. For rejected malformed raw documents both are null; `wire_hex` holds invalid UTF-8 bytes. Raw invalid cases cannot be independently validated by JSON.parse.
+
+| Target | Tool/result | Status / limitations |
+| --- | --- | --- |
+| Python desktop | CPython 3.12.12, `rfc8785 0.1.4`, `jsonschema 4.25.1`, vectors and accepted tests below | VERIFIED offline structural checks, not a production runtime |
+| Node desktop | Node v22.22.3, upstream reference commit above | 47 canonical-byte and digest matches; not firmware or Dart |
+| C/C++ desktop / firmware | `g++ (Debian 12.2.0-14+deb12u1) 12.2.0` present; no verified C++ JCS implementation or OpenSSL headers available; cmake absent | **NOT_VERIFIED**, compiler alone is not a canonicalizer. No claim about C++ bytes, SHA, parser or ESP32 |
+| ESP32 | `xtensa-esp32-elf-g++`, `idf.py`, `arduino-cli`, `platformio` not found; no hardware connected | **NOT_VERIFIED** |
+| Dart / Flutter | `dart`, `flutter` not found | **NOT_VERIFIED**; no claim from examples |
+
+Node `JSON.parse` collapses duplicate keys (`{"x":1,"x":2}` → `{"x":2}`), rounds `9007199254740993` to `9007199254740992`, turns `1e9999` into `Infinity`, `1e-9999` into `0`, and accepts a lone surrogate. Therefore Node's comparison is strictly for representable content bytes, not accepted raw messages or security validation. Reproduce independently after obtaining the pinned reference in an isolated workspace:
+
+```bash
+git clone https://github.com/cyberphone/json-canonicalization.git /path/to/jcs-reference
+git -C /path/to/jcs-reference checkout 32a48195b9b20fe67b1795e39e4509f14d860b45
+node /path/to/jcs-reference/node-es6/verify-canonicalization.js
+node contracts/f01/vectors/v1/verify-node.cjs /path/to/jcs-reference/node-es6/canonicalize.js
+```
+
+`checkout` here is for the **separate external reference repository**, never the AgriSense working branch. Firmware/Dart teams must select and review conformant RFC 8785 libraries, implement strict raw checks before parsing loses information, load vectors as UTF-8/hex, compare exact byte arrays and SHA-256 and assert every expected rejection category. Run on actual target toolchains as well as desktop, include compiler/runtime/library versions, parser behavior, exact output, memory/bounds and negative cases; fail closed for unsupported cases. No fake serializer or second Python invocation substitutes for a target-language check.
+
+## Offline user-facing REST mock — not implemented
+
+The OpenAPI and fixture examples model future *authorized projections*, with enrollment request, scoped assignments, device status, telemetry/heartbeat, pump operation, separate window A/B, command progress, capture/upload/receipt and separately identified inference. Requested, authorized, reported and independently confirmed fields are separate; `durable_claimed` is not `durability_verified`; nullable unknown values are not false confirmations. Rejected, expired, failed, stale and offline are represented. The proposed `404` response intentionally has the same `not_found_or_not_authorized` code for absence or lack of scope; `401` for missing authentication is distinct and authentication mechanism is unspecified. Scope must come from a trusted principal and server-owned assignments, not a client-supplied farm ID. No device command envelope is exposed as an unrestricted control endpoint; no mutation except a proposed non-actuating enrollment *request*. These paths are illustrative and do not assert deployability, persistence, enrollment, credentials or actual API behavior.
+
+Separately, existing `api/app.py` implements `/api/v1/iot/status`, `/api/v1/iot/contracts`, `/api/v1/pump-simulation/operations...` and `/api/v1/vent-simulation/...` in their existing bounded contexts; `agrisense/api.py` has a separate existing `/api/v1/disease/predict`. They are **not** these proposed F01 user-facing routes, and no route or service was modified. Mock states and errors are design suggestions, not a guarantee of existing endpoint authorization or a claim of real receipt/inference.
+
+## Handoff, security and freeze-readiness checklist
+
+Firmware: consume only explicitly selected reviewed device schema and exact raw vectors; do not dispatch from this parser or default to v1 for control. Implement authenticated version selection with no silent downgrade; protect keys, bind publisher principal to node/boot/session and server-owned resource grant, enforce trusted expiry and replay/dedup/tombstone and session/boot reconciliation. Fail closed on unsupported JCS or unsafe time. Physical mode requires independent local safety, actuator stop/interlocks, feedback, calibration, commissioning and isolation; command ACK or stopped claim does not verify movement or flow.
+
+Flutter/GUI: consume reviewed authenticated user-facing projections, not device envelopes; distinguish requested/authorized/reported/independently confirmed and unknown/stale/offline/expired/rejected/failed. Do not treat receipt claim as durable or inference as successful capture. Use non-enumerating authorization errors, preserve independent A/B, and await approved endpoint/security/version design. Neither app nor device integration exists here.
+
+- [ ] Independent review/owner disposition on R01, result provenance/operation evidence and incompatible version/migration; pump results **not freeze-ready**.
+- [ ] Independent C/C++/ESP32 and Dart/Flutter strict parsing, canonical bytes and hashes against vectors, including negative/boundary cases; currently NOT_VERIFIED.
+- [ ] Authenticate principals and exact version selection; server-owned tenancy/bindings, no downgrade, lifecycle revocation and private errors.
+- [ ] Review durable replay/dedup, boot/session reconciliation, trusted clocks, command expiry, operation-version and failure/retry recovery; no such persistence was implemented.
+- [ ] Validate independently sourced result evidence and domain lifecycle before confirmation; physical feedback/calibration/local fail-safe remain owner and hardware gates.
+- [ ] Authenticate uploads, validate actual bounded bytes and decoded JPEG, commit private storage plus receipt atomically, and test crash/retry; inference separate.
+- [ ] Prove simulation/physical isolation, authorize physical credentials, thresholds and commissioning only in a separate gate.
+- [ ] Owner decision on verified broker publisher-identity propagation before Mosquitto ingestion, credentials/bootstrap/revocation and deployment; SQLite remains unchanged, PostgreSQL is future candidate.
+- [ ] Close deployment reproducibility and `M3-B-RUNTIME-EXCEPTION-001` only on appropriate independent evidence; neither is closed here.
+- [ ] Independently review schemas, REST projections, parity gaps, interoperability, security and evidence before any explicit freeze authorization. F02, physical actuation and merge are not authorized.
+
+## Commands and results
+
+From backend root, with `export LD_LIBRARY_PATH=/home/user/.cache/agrisence-f01/runtime/local/lib PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.` and `PY=/home/user/.cache/agrisence-f01/runtime/venv/bin/python`:
+
+| Command | Result |
+| --- | --- |
+| `$PY -m pytest tests/test_f01_e2a_contracts.py -q -p no:cacheprovider` | 231 passed, exit 0 |
+| `$PY -m pytest tests/test_f01_d1_contracts.py -q -p no:cacheprovider` | 71 passed, exit 0, includes RFC 8785 and F01-B vectors |
+| `$PY -m pytest tests/test_f01_d2_contracts.py -q -p no:cacheprovider` | 80 passed, exit 0 |
+| `$PY -m pytest tests/test_patch_iot_base.py -q -p no:cacheprovider` | 11 passed, one existing Starlette `httpx` TestClient deprecation warning, exit 0 |
+| `$PY -m pytest tests/test_f01_e2b_artifacts.py tests/test_f01_e2a_contracts.py tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_patch_iot_base.py -q -p no:cacheprovider` | 476 passed, one same warning, exit 0 (83 new artifact cases) |
+| `$PY -m openapi_spec_validator contracts/f01/rest/v1/openapi.json` | `contracts/f01/rest/v1/openapi.json: OK`, exit 0 |
+| `$PY -m pip check` | `No broken requirements found.`, exit 0 |
+| `node /home/user/.cache/agrisence-f01/jcs-reference/node-es6/verify-canonicalization.js` | `All tests succeeded!`, exit 0 |
+| `node contracts/f01/vectors/v1/verify-node.cjs /home/user/.cache/agrisence-f01/jcs-reference/node-es6/canonicalize.js` | 47 byte/digest comparisons passed, 7 malformed not tested, exit 0 |
+
+Runtime additionally reports OpenSSL 3.0.17, SQLite 3.50.4, zlib 1.3.1, `openapi-spec-validator 0.7.2`; schema/OpenAPI test packages were installed **only in the ephemeral isolated venv** (`pip install 'jsonschema==4.25.1'`, `pip install 'openapi-spec-validator==0.7.2'`), no tracked dependency changes. No test failures in final runs; no new skips/xfails. No full repository regression, ML runtime rebuild, live server, transport, production or physical test was performed.

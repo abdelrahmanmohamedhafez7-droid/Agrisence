@@ -1,0 +1,809 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "F01 proposed user-facing projection mock",
+    "version": "1.0.0-draft",
+    "description": "OFFLINE PROPOSAL ONLY. No live route, credential or authorization implementation. Distinct from device protocol; not control endpoints."
+  },
+  "paths": {
+    "/devices/enrollment-requests": {
+      "post": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentAccepted"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/devices/{device_id}": {
+      "get": {
+        "tags": [
+          "Devices"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/assignments/{assignment_id}": {
+      "get": {
+        "tags": [
+          "Scopes"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "assignment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assignment"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/devices/{device_id}/telemetry": {
+      "get": {
+        "tags": [
+          "Telemetry"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Telemetry"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/devices/{device_id}/heartbeat": {
+      "get": {
+        "tags": [
+          "Telemetry"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "device_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/pump-operations/{operation_id}": {
+      "get": {
+        "tags": [
+          "Pump"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "operation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PumpStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/windows/{window_id}": {
+      "get": {
+        "tags": [
+          "Windows A and B"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "window_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WindowStatus"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/commands/{command_id}": {
+      "get": {
+        "tags": [
+          "Commands"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "command_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandProgress"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    },
+    "/captures/{capture_id}": {
+      "get": {
+        "tags": [
+          "Camera"
+        ],
+        "summary": "Proposed offline mock; not implemented",
+        "parameters": [
+          {
+            "name": "capture_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projection only; no real operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Capture"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Identical for absent or unauthorized resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required; mechanism not specified"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResourceError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "not_found_or_not_authorized"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "StateProjection": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "authorized": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reported": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "independently_confirmed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "authorized",
+              "reported",
+              "confirmed",
+              "unknown",
+              "stale",
+              "offline",
+              "expired",
+              "rejected",
+              "failed"
+            ]
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "requested",
+          "authorized",
+          "reported",
+          "independently_confirmed",
+          "status",
+          "observed_at"
+        ],
+        "additionalProperties": false
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string"
+          },
+          "enrollment_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "enrolled",
+              "rejected",
+              "unknown"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "authorized",
+              "reported",
+              "confirmed",
+              "unknown",
+              "stale",
+              "offline",
+              "expired",
+              "rejected",
+              "failed"
+            ]
+          },
+          "last_heartbeat_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "device_id",
+          "enrollment_status",
+          "status",
+          "last_heartbeat_at"
+        ],
+        "additionalProperties": false
+      },
+      "Assignment": {
+        "type": "object",
+        "properties": {
+          "farm_id": {
+            "type": "string"
+          },
+          "plot_id": {
+            "type": "string"
+          },
+          "resource_id": {
+            "type": "string"
+          },
+          "resource_type": {
+            "type": "string",
+            "enum": [
+              "pump",
+              "window_a",
+              "window_b",
+              "camera"
+            ]
+          },
+          "assignment_status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "authorized",
+              "reported",
+              "confirmed",
+              "unknown",
+              "stale",
+              "offline",
+              "expired",
+              "rejected",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "farm_id",
+          "plot_id",
+          "resource_id",
+          "resource_type",
+          "assignment_status"
+        ],
+        "additionalProperties": false
+      },
+      "Telemetry": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "authorized",
+              "reported",
+              "confirmed",
+              "unknown",
+              "stale",
+              "offline",
+              "expired",
+              "rejected",
+              "failed"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "good",
+              "fault",
+              "stale",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "device_id",
+          "status",
+          "value",
+          "unit",
+          "observed_at",
+          "quality"
+        ],
+        "additionalProperties": false
+      },
+      "PumpStatus": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string"
+          },
+          "resource_id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateProjection"
+          },
+          "delivered_ml_confirmed": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "operation_id",
+          "resource_id",
+          "state",
+          "delivered_ml_confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "WindowStatus": {
+        "type": "object",
+        "properties": {
+          "resource_id": {
+            "type": "string"
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "a",
+              "b"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateProjection"
+          }
+        },
+        "required": [
+          "resource_id",
+          "window",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "CommandProgress": {
+        "type": "object",
+        "properties": {
+          "command_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "authorized",
+              "received",
+              "completed_claimed",
+              "rejected",
+              "expired",
+              "failed",
+              "unknown"
+            ]
+          },
+          "result_claim": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "independently_confirmed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "command_id",
+          "status",
+          "result_claim",
+          "independently_confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "Capture": {
+        "type": "object",
+        "properties": {
+          "capture_id": {
+            "type": "string"
+          },
+          "capture_status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "capturing",
+              "captured",
+              "failed",
+              "expired",
+              "unknown"
+            ]
+          },
+          "upload_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "uploading",
+              "received",
+              "rejected",
+              "failed",
+              "unknown"
+            ]
+          },
+          "receipt_status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "durable_claimed",
+              "durability_verified",
+              "failed",
+              "unknown"
+            ]
+          },
+          "inference_status": {
+            "type": "string",
+            "enum": [
+              "not_requested",
+              "pending",
+              "complete",
+              "failed",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "capture_id",
+          "capture_status",
+          "upload_status",
+          "receipt_status",
+          "inference_status"
+        ],
+        "additionalProperties": false
+      },
+      "EnrollmentRequest": {
+        "type": "object",
+        "properties": {
+          "device_label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "device_label"
+        ],
+        "additionalProperties": false
+      },
+      "EnrollmentAccepted": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          },
+          "status": {
+            "const": "pending"
+          }
+        },
+        "required": [
+          "request_id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

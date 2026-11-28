@@ -1,0 +1,136 @@
+{
+  "enrollment_request": {
+    "schema": "EnrollmentRequest",
+    "value": {
+      "device_label": "demo device"
+    }
+  },
+  "enrollment_accepted": {
+    "schema": "EnrollmentAccepted",
+    "value": {
+      "request_id": "req-1",
+      "status": "pending"
+    }
+  },
+  "offline_device": {
+    "schema": "Device",
+    "value": {
+      "device_id": "demo-1",
+      "enrollment_status": "enrolled",
+      "status": "offline",
+      "last_heartbeat_at": null
+    }
+  },
+  "assignment": {
+    "schema": "Assignment",
+    "value": {
+      "farm_id": "farm",
+      "plot_id": "plot",
+      "resource_id": "window-a",
+      "resource_type": "window_a",
+      "assignment_status": "authorized"
+    }
+  },
+  "stale_telemetry": {
+    "schema": "Telemetry",
+    "value": {
+      "device_id": "demo-1",
+      "status": "stale",
+      "value": 22.5,
+      "unit": "C",
+      "observed_at": "2026-01-02T10:00:00Z",
+      "quality": "stale"
+    }
+  },
+  "unknown_pump": {
+    "schema": "PumpStatus",
+    "value": {
+      "operation_id": "op-1",
+      "resource_id": "pump",
+      "state": {
+        "requested": "run",
+        "authorized": "run",
+        "reported": "stopped",
+        "independently_confirmed": null,
+        "status": "unknown",
+        "observed_at": null
+      },
+      "delivered_ml_confirmed": null
+    }
+  },
+  "window_a": {
+    "schema": "WindowStatus",
+    "value": {
+      "resource_id": "window-a",
+      "window": "a",
+      "state": {
+        "requested": "open",
+        "authorized": "open",
+        "reported": "open",
+        "independently_confirmed": null,
+        "status": "reported",
+        "observed_at": "2026-01-02T10:00:00Z"
+      }
+    }
+  },
+  "window_b": {
+    "schema": "WindowStatus",
+    "value": {
+      "resource_id": "window-b",
+      "window": "b",
+      "state": {
+        "requested": "closed",
+        "authorized": "closed",
+        "reported": null,
+        "independently_confirmed": null,
+        "status": "offline",
+        "observed_at": null
+      }
+    }
+  },
+  "expired_command": {
+    "schema": "CommandProgress",
+    "value": {
+      "command_id": "cmd-1",
+      "status": "expired",
+      "result_claim": null,
+      "independently_confirmed": false
+    }
+  },
+  "rejected_command": {
+    "schema": "CommandProgress",
+    "value": {
+      "command_id": "cmd-2",
+      "status": "rejected",
+      "result_claim": null,
+      "independently_confirmed": false
+    }
+  },
+  "failed_capture": {
+    "schema": "Capture",
+    "value": {
+      "capture_id": "capture-1",
+      "capture_status": "failed",
+      "upload_status": "unknown",
+      "receipt_status": "unknown",
+      "inference_status": "not_requested"
+    }
+  },
+  "receipt_claim_not_verified": {
+    "schema": "Capture",
+    "value": {
+      "capture_id": "capture-2",
+      "capture_status": "captured",
+      "upload_status": "received",
+      "receipt_status": "durable_claimed",
+      "inference_status": "pending"
+    }
+  },
+  "non_enumerating_error": {
+    "schema": "ResourceError",
+    "value": {
+      "code": "not_found_or_not_authorized",
+      "message": "Resource not available"
+    }
+  }
+}
