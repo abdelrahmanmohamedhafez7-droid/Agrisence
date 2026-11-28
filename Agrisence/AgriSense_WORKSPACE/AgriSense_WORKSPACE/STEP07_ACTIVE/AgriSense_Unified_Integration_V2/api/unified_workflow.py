@@ -1231,14 +1231,33 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                 "awaiting_climate_history", "The climate cycle requires six cadenced readings; no ventilation assessment was performed.")
             result["skipped_components"].extend(["climate_model_missing_history", "rule3"])
         else:
-            cycle = api_module.run_cycle(cycle_context)
-            result["environment_monitoring"] = cycle
-            vent = (cycle.get("controllers") or {}).get("ventilation")
-            result["ventilation"] = vent if isinstance(vent, dict) else _unassessed_ventilation(
-                "unavailable", "The cycle returned no ventilation assessment; no movement is authorized.")
-            result["executed_components"].extend(["team_climate_model", "rule3_team_greenhouse"])
-            if context.get("irrigation") is not None:
-                result["executed_components"].append("rule4_team_irrigation")
+            try:
+                cycle = api_module.run_cycle(cycle_context)
+            except HTTPException as exc:
+                if exc.status_code not in (409, 422):
+                    raise
+                # A missing/incompatible optional model must not suppress the
+                # separately evaluated irrigation and disease branches. A
+                # failure may occur after inference began; do not claim that no
+                # inference occurred, nor report a partial cycle as completed.
+                result["environment_monitoring"] = {
+                    "status": "climate_cycle_unavailable",
+                    "reason": "Climate cycle did not complete; its inputs or model are unavailable or invalid.",
+                    "cycle_status_code": exc.status_code,
+                    "prediction_performed": None,
+                    "scope": {"farm": climate_scope_farm, "plot": climate_scope_plot},
+                }
+                result["ventilation"] = _unassessed_ventilation(
+                    "climate_cycle_unavailable", "The climate cycle did not complete; no movement is authorized.")
+                result["skipped_components"].extend(["climate_cycle_not_completed", "rule3_cycle_not_completed"])
+            else:
+                result["environment_monitoring"] = cycle
+                vent = (cycle.get("controllers") or {}).get("ventilation")
+                result["ventilation"] = vent if isinstance(vent, dict) else _unassessed_ventilation(
+                    "unavailable", "The cycle returned no ventilation assessment; no movement is authorized.")
+                result["executed_components"].extend(["team_climate_model", "rule3_team_greenhouse"])
+                if context.get("irrigation") is not None:
+                    result["executed_components"].append("rule4_team_irrigation")
     else:
         result["ventilation"] = _unassessed_ventilation(
             "not_requested", "The climate cycle was not requested; no ventilation assessment was performed.")
@@ -1330,9 +1349,35 @@ async def monitor_with_optional_image(
     if file is None:
         return response
     from agrisense.api import disease_predict
-    result = await disease_predict(file=file, crop_type=payload.crop,
-                                   stage=payload.stage, setting=payload.environment,
-                                   model_version=payload.disease_model_version)
+    from agrisense.registry import CROPS as DISEASE_MODEL_CROPS
+
+    def disease_unavailable(reason):
+        response["disease_monitoring"] = {
+            "status": "disease_inference_unavailable",
+            "image_received": True,
+            "image_validation": "not_established",
+            "prediction": None,
+            "rule5_guidance": None,
+            "reason": reason,
+        }
+        response["skipped_components"] = [x for x in response["skipped_components"]
+                                          if x not in ("disease_model_no_image", "rule5_no_prediction")]
+        response["skipped_components"].extend(["disease_model_unavailable", "rule5_no_prediction"])
+        response["status"] = "monitoring_partial_disease_unavailable"
+        return response
+
+    if payload.crop not in DISEASE_MODEL_CROPS:
+        return disease_unavailable("No disease model is registered for this crop; no fallback model was selected.")
+    try:
+        result = await disease_predict(file=file, crop_type=payload.crop,
+                                       stage=payload.stage, setting=payload.environment,
+                                       model_version=payload.disease_model_version)
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        # Inference and/or guidance may have failed after validation; receipt
+        # alone cannot be reported as image validity or a prediction.
+        return disease_unavailable("Disease inference or guidance did not complete; unrelated monitoring remains available.")
     response["disease_monitoring"] = result
     response["executed_components"].extend(["disease_model", "rule5_disease"])
     response["skipped_components"] = [x for x in response["skipped_components"]

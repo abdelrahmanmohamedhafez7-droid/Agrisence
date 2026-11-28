@@ -1,0 +1,680 @@
+{
+  "schema": "f02-b3-2-discovered-consumer-signatures/1",
+  "status": "PARTIAL_NOT_FEATURE_MATRIX_NOT_AN_EXECUTION_POLICY",
+  "description": "Actual callable signatures only: nested dictionaries, schemas, derived inputs and scientific method/temporal evidence still require field-level mapping. This file grants no authority.",
+  "climate_raw_inventory": "M3_F_F02_B3_2_PARTIAL_CLIMATE_INPUT_INVENTORY.json",
+  "consumers": [
+    {
+      "path": "rules/rule1_soil_analysis.py",
+      "callable": "analyze_soil",
+      "line": 37,
+      "parameters": [
+        {
+          "name": "payload",
+          "kind": "positional",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "now",
+          "kind": "keyword_only",
+          "annotation": "datetime | None",
+          "default": "None"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "rules/rule2_comprehensive.py",
+      "callable": "assess_crop",
+      "line": 896,
+      "parameters": [
+        {
+          "name": "crop_id",
+          "kind": "positional",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "crop",
+          "kind": "positional",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "environment",
+          "kind": "keyword_only",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "soil_result",
+          "kind": "keyword_only",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "measurement_methods",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "environmental_observations",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "weather",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "stage",
+          "kind": "keyword_only",
+          "annotation": "str | None",
+          "default": "None"
+        },
+        {
+          "name": "period",
+          "kind": "keyword_only",
+          "annotation": "str | None",
+          "default": "None"
+        },
+        {
+          "name": "context",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "rules/rule2_comprehensive.py",
+      "callable": "evaluate_crops",
+      "line": 1317,
+      "parameters": [
+        {
+          "name": "profile_data",
+          "kind": "positional",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "environment",
+          "kind": "keyword_only",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "soil_result",
+          "kind": "keyword_only",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "target_crop",
+          "kind": "keyword_only",
+          "annotation": "str | None",
+          "default": "None"
+        },
+        {
+          "name": "measurement_methods",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "environmental_observations",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "weather",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "stage",
+          "kind": "keyword_only",
+          "annotation": "str | None",
+          "default": "None"
+        },
+        {
+          "name": "period",
+          "kind": "keyword_only",
+          "annotation": "str | None",
+          "default": "None"
+        },
+        {
+          "name": "context",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "rules/rule3_dynamic.py",
+      "callable": "assess_greenhouse",
+      "line": 295,
+      "parameters": [
+        {
+          "name": "crop",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "stage",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "local_dt",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "air_t",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": null
+        },
+        {
+          "name": "air_rh",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": null
+        },
+        {
+          "name": "ppfd_series",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "co2",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": "None"
+        },
+        {
+          "name": "soil_result",
+          "kind": "positional",
+          "annotation": "Optional[Result]",
+          "default": "None"
+        },
+        {
+          "name": "outside_t",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": "None"
+        },
+        {
+          "name": "forecast",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "devices",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "now",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "outside_rh",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": "None"
+        },
+        {
+          "name": "ppfd_log",
+          "kind": "positional",
+          "annotation": null,
+          "default": "'24h'"
+        },
+        {
+          "name": "profile_file",
+          "kind": "positional",
+          "annotation": null,
+          "default": "DEFAULT_PROFILE_FILE"
+        },
+        {
+          "name": "light_conversion_info",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "rules/rule3_dynamic.py",
+      "callable": "compute_dli",
+      "line": 134,
+      "parameters": [
+        {
+          "name": "ppfd_series",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "expected_s",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "86400"
+        },
+        {
+          "name": "max_gap_s",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "900"
+        },
+        {
+          "name": "min_coverage",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "0.9"
+        },
+        {
+          "name": "max_ppfd",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "3000"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "rules/rule4_dynamic.py",
+      "callable": "greenhouse_irrigation_decision",
+      "line": 172,
+      "parameters": [
+        {
+          "name": "crop",
+          "kind": "positional",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "stage",
+          "kind": "positional",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "medium",
+          "kind": "positional",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "moisture",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": null
+        },
+        {
+          "name": "water_level",
+          "kind": "positional",
+          "annotation": "Optional[Reading]",
+          "default": null
+        },
+        {
+          "name": "dose",
+          "kind": "positional",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "state",
+          "kind": "positional",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "method",
+          "kind": "keyword_only",
+          "annotation": "str",
+          "default": null
+        },
+        {
+          "name": "now",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "profile_file",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "DEFAULT_PROFILE_FILE"
+        },
+        {
+          "name": "max_age_s",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "DEFAULT_MOISTURE_MAX_AGE_S"
+        },
+        {
+          "name": "tank_max_age_s",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "DEFAULT_TANK_MAX_AGE_S"
+        },
+        {
+          "name": "tank_unit",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "low_tank_pct",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "5.0"
+        },
+        {
+          "name": "actual_flow_ml",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "flow_tolerance_pct",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "15.0"
+        },
+        {
+          "name": "require_flow_feedback",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "False"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "rules/rule4_dynamic.py",
+      "callable": "open_field_advice",
+      "line": 396,
+      "parameters": [
+        {
+          "name": "crop",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "stage",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "area_m2",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "eto_mm_day",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "kc",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "efficiency",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "rain_mm",
+          "kind": "positional",
+          "annotation": null,
+          "default": "0.0"
+        },
+        {
+          "name": "effective_rain_mm",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "profile_file",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "DEFAULT_PROFILE_FILE"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "agrisense/rules_bridge.py",
+      "callable": "evaluate_disease_prediction",
+      "line": 86,
+      "parameters": [
+        {
+          "name": "prediction",
+          "kind": "positional",
+          "annotation": "dict",
+          "default": null
+        },
+        {
+          "name": "stage",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "setting",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "rh",
+          "kind": "keyword_only",
+          "annotation": "dict | None",
+          "default": "None"
+        },
+        {
+          "name": "now",
+          "kind": "keyword_only",
+          "annotation": null,
+          "default": "None"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "agrisense/rule5_guidance.py",
+      "callable": "disease_guidance",
+      "line": 23,
+      "parameters": [
+        {
+          "name": "crop",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "label",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "confidence",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        },
+        {
+          "name": "image_ok",
+          "kind": "positional",
+          "annotation": null,
+          "default": "True"
+        },
+        {
+          "name": "model_classes",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "rh",
+          "kind": "positional",
+          "annotation": "Reading",
+          "default": "None"
+        },
+        {
+          "name": "conf_threshold",
+          "kind": "positional",
+          "annotation": null,
+          "default": "DEFAULT_CONF"
+        },
+        {
+          "name": "rh_conflict_below",
+          "kind": "positional",
+          "annotation": null,
+          "default": "DEFAULT_RH_CONFLICT_BELOW"
+        },
+        {
+          "name": "now",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "stage",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "setting",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        },
+        {
+          "name": "guidance_data",
+          "kind": "positional",
+          "annotation": null,
+          "default": "None"
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "agrisense/images.py",
+      "callable": "read_upload",
+      "line": 15,
+      "parameters": [
+        {
+          "name": "raw",
+          "kind": "positional",
+          "annotation": "bytes",
+          "default": null
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "models/prediction_pipeline.py",
+      "callable": "PredictionPipeline.predict",
+      "line": 61,
+      "parameters": [
+        {
+          "name": "readings",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "models/cucumber_prediction_pipeline.py",
+      "callable": "CucumberPredictionPipeline.predict",
+      "line": 111,
+      "parameters": [
+        {
+          "name": "readings",
+          "kind": "positional",
+          "annotation": "list[dict]",
+          "default": null
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "agrisense/adapters.py",
+      "callable": "CucumberAdapter.predict",
+      "line": 79,
+      "parameters": [
+        {
+          "name": "image",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    },
+    {
+      "path": "agrisense/adapters.py",
+      "callable": "TomatoAdapter.predict",
+      "line": 108,
+      "parameters": [
+        {
+          "name": "image",
+          "kind": "positional",
+          "annotation": null,
+          "default": null
+        }
+      ],
+      "feature_semantics": "not exhaustively inventoried",
+      "eligibility": "not established"
+    }
+  ]
+}

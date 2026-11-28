@@ -2583,8 +2583,10 @@ def run_cycle(context: CycleContext):
                     "actuation_enabled": False,
                 }
 
+            from preprocessing.feature_compatibility import legacy_climate_disposition
             response = {
                 "status": "completed",
+                "input_compatibility": legacy_climate_disposition(),
                 "prediction": prediction,
                 "decisions": decisions,
                 "scope": {"farm": context.farm, "plot": context.plot},

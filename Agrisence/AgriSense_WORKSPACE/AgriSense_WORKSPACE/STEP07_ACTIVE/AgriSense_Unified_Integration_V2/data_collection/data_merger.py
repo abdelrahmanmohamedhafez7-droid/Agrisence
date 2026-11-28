@@ -69,6 +69,9 @@ class DataMerger:
             value = value.get("value")
         if isinstance(value, bool):
             raise ValueError(f"Feature '{feature}' must be numeric.")
+        if not isinstance(value, (int, float, str)):
+            from preprocessing.feature_compatibility import reject_b31_evidence
+            reject_b31_evidence(feature, value)
         try:
             number = float(value)
         except (TypeError, ValueError) as exc:

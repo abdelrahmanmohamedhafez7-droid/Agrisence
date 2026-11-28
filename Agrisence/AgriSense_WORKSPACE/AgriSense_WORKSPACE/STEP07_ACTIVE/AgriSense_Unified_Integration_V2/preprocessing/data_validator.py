@@ -54,8 +54,16 @@ class DataValidator:
             timestamps.append(self._timestamp(reading.get("timestamp"), index))
             row = []
             for feature in SELECTED_FEATURES:
+                raw_value = reading[feature]
+                # An evidence object is never an inference capability, even if
+                # it claims matching dimensions or a caller supplies flags.
+                if not isinstance(raw_value, (int, float, str)):
+                    from preprocessing.feature_compatibility import reject_b31_evidence
+                    reject_b31_evidence(feature, raw_value)
+                if isinstance(raw_value, bool):
+                    raise ValueError(f"Invalid numeric value for {feature} in reading {index}.")
                 try:
-                    value = float(reading[feature])
+                    value = float(raw_value)
                 except (TypeError, ValueError) as exc:
                     raise ValueError(f"Invalid numeric value for {feature} in reading {index}.") from exc
                 if not math.isfinite(value):

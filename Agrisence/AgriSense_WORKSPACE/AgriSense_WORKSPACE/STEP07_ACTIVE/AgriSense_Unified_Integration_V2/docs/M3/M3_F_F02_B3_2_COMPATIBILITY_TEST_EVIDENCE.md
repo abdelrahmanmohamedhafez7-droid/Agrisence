@@ -11,3 +11,7 @@ All commands were run from the backend root at B3.1 commit `4d7d5c9dac8763d3fefc
 * `sha256sum -c docs/M3/evidence/cp06-1/scientific-artifacts.sha256`: all **26 OK**, exit 0.
 
 Warnings in pytest runs are the existing Starlette TestClient httpx deprecation. New focused compatibility tests, supported-runtime exact eight and full original Rule 3 group, remaining model/rule/workflow and full backend tests have **not** passed or been run in a restored environment. The mixed crop routing test is an additional current failure, not covered by the eight-node result. Complete regression evidence, including B2/persistence and F01/IoT on the final implementation, remains required.
+
+## Execution continuation
+
+The earlier unsupported-runtime results above remain historical, not the current supported-runtime outcome. The separately documented local Python 3.12.12 reconstruction passed the exact eight failed Rule 3 nodes plus cucumber routing (9/9), the reconstructed full Rule 3 selection (135/135), model/disease/workflow/compatibility tests (173/173) and full `tests tests_disease` (3170 passed, one existing conditional skip). See `M3_F_F02_B3_2_EXECUTION_CONTINUATION_EVIDENCE.md` for precise commands, exclusions, durations and limitations. A complete feature matrix and authoritative executable compatibility remain incomplete; current tests do not establish B3.2 acceptance.

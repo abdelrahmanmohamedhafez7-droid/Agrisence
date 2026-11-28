@@ -204,6 +204,11 @@ def check_reading(
 
     value = reading.value
 
+    if not isinstance(value, (int, float, str, bool)):
+        from preprocessing.feature_compatibility import is_b31_evidence
+        if is_b31_evidence(value):
+            return False, "B3.1 evidence is not eligible as a rule scalar"
+
     if (
         isinstance(value, bool)
         or not isinstance(value, (int, float))
