@@ -39,3 +39,7 @@ Owner accepted bounded isolated B2; see [acceptance](M3_F_F02_B2_BOUNDED_OWNER_A
 ## 2026-11-26 — B3.1-R1 pure reference candidate
 
 Extended the existing offline mathematics with explicit immutable source/quality/transform evidence, strict dimensional boundaries and typed sensor-specific reference calculations, and added focused and preservation regressions. See [R1 evidence](M3_F_F02_B3_1_R1_MATHEMATICS_CLOSURE_EVIDENCE.md) and the [formula addendum](M3_F_SENSOR_FORMULA_AND_UNIT_REFERENCE_R1_ADDENDUM.md). `F02_B3_1_R1=READY_FOR_INDEPENDENT_REVIEW` only for bounded pure mathematics; B3.1 remains in progress and SM-R03/SM-R08 profile authority/dispatch are open for R2. The recorded full-ML Rule 3 failures remain pending supported-runtime rerun; `M3-B-RUNTIME-EXCEPTION-001` remains open. No B3.2/B4, physical calibration or actuation was started.
+
+### F02-B3.1-R2 partial offline guards — not acceptance-ready (2026-11-26)
+
+Added conservative result, catalog status, fit, counter and MQ guard checks and adversarial regressions. The trusted managed B2 snapshot, comprehensive catalog lifecycle and closed dispatcher are not implemented; reviewer findings R09–R13 remain partial, not resolved. `F02_B3_1_R2=PARTIAL_NOT_READY`, `F02_B3_1=IN_PROGRESS_NOT_ACCEPTED`. See [R2 evidence](M3_F_F02_B3_1_R2_PROFILE_AND_DISPATCH_EVIDENCE.md), [lifecycle limits](M3_F_SENSOR_PROFILE_LIFECYCLE_R2.md), and [not-ready acceptance handoff](M3_F_F02_B3_1_FINAL_ACCEPTANCE_CANDIDATE.md). B3.2 and B4 remain not started; full ML failure and runtime exception remain open.

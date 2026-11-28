@@ -265,9 +265,10 @@ def test_missing_boundary_never_called_full_day():
 def test_flow_reference_calibration_preserves_both_measurements():
     pulse=source('flow_pulses',100,'count',sensor='YF',channel='pulse',method='reference_run')
     volume=source('water_volume',500,'mL',sensor='reference',node='lab',channel='volume',method='graduated_reference')
-    out=m.fit_flow_reference(pulse,volume,profile=P,reference_instrument='synthetic beaker')
+    run=m.FlowCalibrationRun('synthetic-run','sim','greenhouse','node','pulse','lab','volume',T-timedelta(seconds=1),T+timedelta(seconds=1),1)
+    out=m.fit_flow_reference(pulse,volume,profile=P,reference_instrument='synthetic beaker',run=run)
     assert out.pulses_per_litre==200 and out.pulse_reference is pulse and out.volume_reference is volume
-    with pytest.raises(m.MeasurementRejected):m.fit_flow_reference(pulse,replace(volume,quality='fault'),profile=P,reference_instrument='x')
+    with pytest.raises(m.MeasurementRejected):m.fit_flow_reference(pulse,replace(volume,quality='fault'),profile=P,reference_instrument='x',run=run)
 
 
 @pytest.mark.parametrize('kind,value,unit',[('air_temperature',-40,'°C'),('air_temperature',185,'°F'),('relative_humidity',0,'%RH'),('relative_humidity',1,'fraction'),('pressure',300,'hPa'),('pressure',110000,'Pa')])

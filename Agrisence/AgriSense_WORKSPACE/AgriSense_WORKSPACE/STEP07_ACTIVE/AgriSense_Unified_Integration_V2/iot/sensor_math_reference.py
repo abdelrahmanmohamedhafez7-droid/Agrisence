@@ -538,6 +538,8 @@ class TransformEvidence:
     input_indexes: tuple[int, ...] = ()
     def __post_init__(self):
         _text(self.identity,'transformation');_text(self.version,'version')
+        allowed=('exact_units','bme280_driver_compensated_input','modbus_affine','bh1750_counts','linear_calibration','fao56_instantaneous_air_vpd','rule3_air_vpd_diagnostic','lux_ppfd_estimate','lux_irradiance_estimate','dli_civil_day_trapezoid','mq135_load_divider','mq135_gas_log_fit','same_boot_counter_delta','pulse_volume','pulse_flow','independent_float_switches','calibration')
+        if self.identity not in allowed or self.version!='1':raise MeasurementRejected('unsupported transformation identity/version')
         if self.profile is not None and not isinstance(self.profile,ProfileIdentity):raise MeasurementRejected('invalid profile identity')
         if not isinstance(self.parameters,tuple) or any(not isinstance(x,tuple) or len(x)!=2 or not all(isinstance(a,str) and a for a in x) for x in self.parameters):raise MeasurementRejected('immutable transformation parameters required')
         if not isinstance(self.input_indexes,tuple) or any(type(i) is not int or i<0 for i in self.input_indexes):raise MeasurementRejected('invalid input references')
@@ -557,13 +559,21 @@ class MeasurementResult:
     def __post_init__(self):
         for name in ('kind','unit','stage','status'):_text(getattr(self,name),name)
         if self.status not in ('supported','unsupported','rejected'):raise MeasurementRejected('invalid outcome')
+        if self.kind not in MEASUREMENT_UNITS or self.unit not in MEASUREMENT_UNITS[self.kind]:raise MeasurementRejected('invalid result kind or unit')
+        if self.stage not in ('decoded','converted','calibrated','derived','estimated'):raise MeasurementRejected('invalid result stage')
         if not isinstance(self.inputs,tuple) or not self.inputs or any(not isinstance(v,SourceEvidence) for v in self.inputs):raise MeasurementRejected('structured input evidence required')
         if not isinstance(self.transformations,tuple) or any(not isinstance(t,TransformEvidence) for t in self.transformations):raise MeasurementRejected('structured transformations required')
         if any(any(i>=len(self.inputs) for i in step.input_indexes) for step in self.transformations):raise MeasurementRejected('transformation input reference out of range')
         if self.model_eligible is not False:raise MeasurementRejected('model eligibility not established')
         if self.status=='supported' and self.value is None:raise MeasurementRejected('supported result requires value')
         if self.status!='supported' and (self.value is not None or not self.reason):raise MeasurementRejected('non-success requires reason and no value')
-        if isinstance(self.value,(int,float)):_number(self.value,'result')
+        if self.status=='supported':
+            if self.kind=='tank_state':
+                if self.stage!='derived' or self.value not in ('below_low','between_levels','above_high','contradiction','missing','uncommissioned','fault_or_unknown'):raise MeasurementRejected('invalid tank state result')
+            else:
+                _validate_unit_value(self.kind,self.unit,self.value)
+                if self.kind=='experimental_gas_concentration' and self.stage!='estimated':raise MeasurementRejected('gas estimate stage required')
+        elif not isinstance(self.reason,str) or not self.reason.strip():raise MeasurementRejected('explicit failure reason required')
 
 
 # Canonical units are listed once here; measurement method remains separate.
@@ -833,6 +843,7 @@ class DividerContext:
 
 def mq135_resistance(voltage: MeasurementResult, context: DividerContext) -> MeasurementResult:
     if not isinstance(voltage,MeasurementResult) or voltage.status!='supported' or (voltage.kind,voltage.unit)!=('voltage','V') or voltage.stage not in ('decoded','converted','calibrated') or not isinstance(context,DividerContext):raise MeasurementRejected('voltage measurement and circuit context required')
+    if len(voltage.inputs)!=1 or voltage.inputs[0].sensor!='MQ135' or voltage.inputs[0].method!='adc_calibrated':raise MeasurementRejected('MQ135 calibrated ADC source required')
     # voltage is the load voltage BEFORE attenuation/divider; context records
     # the electronics and confirms it can be represented at the ADC input.
     if voltage.value*context.divider_ratio/context.attenuation>context.adc_reference_v:raise MeasurementRejected('ADC input beyond reference')
@@ -872,6 +883,7 @@ class GasFit:
 
 def mq135_experimental_gas(resistance: MeasurementResult, temperature: MeasurementResult, humidity: MeasurementResult, *, fit: GasFit, policy: PairingPolicy) -> MeasurementResult:
     if not isinstance(fit,GasFit) or not isinstance(resistance,MeasurementResult) or resistance.status!='supported' or (resistance.kind,resistance.unit)!=('resistance','ohm') or resistance.value<=0:raise MeasurementRejected('resistance and experimental fit required')
+    if resistance.stage!='derived' or len(resistance.inputs)!=3 or resistance.inputs[0].sensor!='MQ135' or resistance.inputs[0].method!='adc_calibrated' or not resistance.transformations or resistance.transformations[-1].identity!='mq135_load_divider' or resistance.transformations[-1].version!='1':raise MeasurementRejected('MQ135 divider result required')
     paired=derive_air_vpd(temperature,humidity,policy)
     if paired.status!='supported' or any(e.quality not in ('ok','good') for e in resistance.inputs):
         raise MeasurementRejected('inadmissible gas reference quality')
@@ -935,7 +947,7 @@ class CounterObservation:
 def counter_delta(previous: CounterObservation, current: CounterObservation, *, modulus: int, classification: str, classification_evidence: str) -> MeasurementResult:
     if not isinstance(previous,CounterObservation) or not isinstance(current,CounterObservation):raise MeasurementRejected('counter observations required')
     a,b=previous.source,current.source
-    if (a.deployment,a.node,a.channel,a.location,a.sensor,a.method,previous.boot_id)!=(b.deployment,b.node,b.channel,b.location,b.sensor,b.method,current.boot_id) or _aware(a.observed_at)>=_aware(b.observed_at):raise MeasurementRejected('counter source/boot/time mismatch')
+    if (a.deployment,a.node,a.channel,a.location,a.sensor,a.method,a.profile,a.stage,a.unit,previous.boot_id)!=(b.deployment,b.node,b.channel,b.location,b.sensor,b.method,b.profile,b.stage,b.unit,current.boot_id) or _aware(a.observed_at)>=_aware(b.observed_at):raise MeasurementRejected('counter source/boot/time mismatch')
     if type(modulus) is not int or not 2<=modulus<=9007199254740991:raise MeasurementRejected('explicit supported modulus required')
     if classification not in ('no_wrap','confirmed_single_wrap'):raise MeasurementRejected('reset or ambiguous wrap')
     _text(classification_evidence,'trusted classification evidence')
@@ -999,9 +1011,10 @@ def fit_referenced_linear(points, *, profile: ProfileIdentity, instrument_refere
     if skew<0:raise MeasurementRejected('invalid fit pair skew')
     if len({_aware(p.input.observed_at) for p in points})!=len(points) or len({_aware(p.reference.observed_at) for p in points})!=len(points):raise MeasurementRejected('distinct reference observations required')
     first=points[0]
+    if first.input.kind!=first.reference.kind or first.input.deployment!=first.reference.deployment or first.input.location!=first.reference.location:raise MeasurementRejected('incompatible calibration quantity or context')
     for p in points:
         if abs((_aware(p.input.observed_at)-_aware(p.reference.observed_at)).total_seconds())>skew:raise MeasurementRejected('reference pair timestamps misaligned')
-        if (p.input.deployment,p.input.node,p.input.channel,p.input.kind,p.input.unit,p.input.method)!=(first.input.deployment,first.input.node,first.input.channel,first.input.kind,first.input.unit,first.input.method) or (p.reference.deployment,p.reference.node,p.reference.channel,p.reference.kind,p.reference.unit,p.reference.method)!=(first.reference.deployment,first.reference.node,first.reference.channel,first.reference.kind,first.reference.unit,first.reference.method):raise MeasurementRejected('incompatible fit measurements')
+        if (p.input.deployment,p.input.node,p.input.channel,p.input.kind,p.input.unit,p.input.method,p.input.location,p.input.sensor,p.input.profile)!=(first.input.deployment,first.input.node,first.input.channel,first.input.kind,first.input.unit,first.input.method,first.input.location,first.input.sensor,first.input.profile) or (p.reference.deployment,p.reference.node,p.reference.channel,p.reference.kind,p.reference.unit,p.reference.method,p.reference.location,p.reference.sensor,p.reference.profile)!=(first.reference.deployment,first.reference.node,first.reference.channel,first.reference.kind,first.reference.unit,first.reference.method,first.reference.location,first.reference.sensor,first.reference.profile):raise MeasurementRejected('incompatible fit measurements')
     fit=fit_linear_evidence(tuple((p.input.value,p.reference.value) for p in points),reference_id=instrument_reference,profile_id=profile.id,profile_version=profile.version)
     return ReferencedLinearFit(fit,profile,points,first.input.unit,first.reference.unit,instrument_reference,skew)
 
@@ -1018,22 +1031,45 @@ def derive_rule3_air_diagnostic(temperature: MeasurementResult, humidity: Measur
 
 
 @dataclass(frozen=True)
+class FlowCalibrationRun:
+    """Offline pairing description, not a trusted or approved run."""
+    run_id: str
+    deployment: str
+    location: str
+    pulse_node: str
+    pulse_channel: str
+    reference_node: str
+    reference_channel: str
+    start: datetime
+    end: datetime
+    max_skew_seconds: float
+    def __post_init__(self):
+        for n in ('run_id','deployment','location','pulse_node','pulse_channel','reference_node','reference_channel'):_text(getattr(self,n),n)
+        if (self.pulse_node,self.pulse_channel)==(self.reference_node,self.reference_channel) or _aware(self.start)>=_aware(self.end) or _number(self.max_skew_seconds,'max skew')<0:raise MeasurementRejected('invalid flow calibration run')
+
+
+@dataclass(frozen=True)
 class ReferencedFlowCalibration:
     pulses_per_litre: float
     pulse_reference: SourceEvidence
     volume_reference: SourceEvidence
     profile: ProfileIdentity
     reference_instrument: str
+    run: FlowCalibrationRun
     status: str = 'synthetic_or_unverified'
 
 
-def fit_flow_reference(pulse_reference: SourceEvidence, volume_reference: SourceEvidence, *, profile: ProfileIdentity, reference_instrument: str) -> ReferencedFlowCalibration:
+def fit_flow_reference(pulse_reference: SourceEvidence, volume_reference: SourceEvidence, *, profile: ProfileIdentity, reference_instrument: str, run: FlowCalibrationRun) -> ReferencedFlowCalibration:
     if not isinstance(pulse_reference,SourceEvidence) or not isinstance(volume_reference,SourceEvidence) or not isinstance(profile,ProfileIdentity):raise MeasurementRejected('reference observations and profile required')
     if pulse_reference.kind!='flow_pulses' or pulse_reference.unit!='count' or type(pulse_reference.value) is not int or volume_reference.kind!='water_volume' or volume_reference.unit not in ('L','mL') or pulse_reference.stage!='decoded' or volume_reference.stage!='decoded':raise MeasurementRejected('reference pulse and volume required')
     if pulse_reference.quality not in ('ok','good') or volume_reference.quality not in ('ok','good') or (pulse_reference.node,pulse_reference.channel)==(volume_reference.node,volume_reference.channel):raise MeasurementRejected('independent good reference required')
     _text(reference_instrument,'reference instrument')
+    if not isinstance(run,FlowCalibrationRun):raise MeasurementRejected('calibration run description required')
+    a,b=pulse_reference,volume_reference
+    if (a.deployment,b.deployment,a.location,b.location,a.node,a.channel,b.node,b.channel)!=(run.deployment,run.deployment,run.location,run.location,run.pulse_node,run.pulse_channel,run.reference_node,run.reference_channel):raise MeasurementRejected('reference measurements outside calibration scope')
+    if not (_aware(run.start)<=_aware(a.observed_at)<=_aware(run.end) and _aware(run.start)<=_aware(b.observed_at)<=_aware(run.end)) or abs((_aware(a.observed_at)-_aware(b.observed_at)).total_seconds())>run.max_skew_seconds:raise MeasurementRejected('flow reference interval or timing mismatch')
     volume=volume_reference.value if volume_reference.unit=='L' else _safe_output(volume_reference.value/1000,'reference volume',nonzero=volume_reference.value!=0)
-    return ReferencedFlowCalibration(reference_pulses_per_litre(pulse_reference.value,volume),pulse_reference,volume_reference,profile,reference_instrument)
+    return ReferencedFlowCalibration(reference_pulses_per_litre(pulse_reference.value,volume),pulse_reference,volume_reference,profile,reference_instrument,run)
 
 
 def bme280_compensated(source: SourceEvidence) -> MeasurementResult:

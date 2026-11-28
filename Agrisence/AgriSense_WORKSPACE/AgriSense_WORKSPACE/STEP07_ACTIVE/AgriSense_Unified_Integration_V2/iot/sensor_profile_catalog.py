@@ -74,11 +74,17 @@ def _profile(d):
         raise MeasurementRejected('unsupported formula')
     if d['verification_status'] not in _STATUSES or d['commissioning_status'] not in ('uncommissioned','synthetic','experimental','physically_commissioned'):
         raise MeasurementRejected('invalid status')
-    if d['verification_status']=='physical_calibration':
-        if d['commissioning_status']!='physically_commissioned' or not isinstance(d['calibration_evidence'],str) or not d['calibration_evidence'].strip():raise MeasurementRejected('physical evidence required')
-    elif d['commissioning_status']=='physically_commissioned':raise MeasurementRejected('inconsistent commissioning')
-    if d['verification_status']=='synthetic' and d['commissioning_status']!='synthetic':raise MeasurementRejected('synthetic commissioning mismatch')
-    if d['verification_status']=='experimental' and d['commissioning_status']!='experimental':raise MeasurementRejected('experimental commissioning mismatch')
+    # No physical commissioning is authorized by this offline reference catalog.
+    status_matrix={
+        'exact_conversion':'uncommissioned',
+        'documented_decoding':'uncommissioned',
+        'documented_uncommissioned':'uncommissioned',
+        'synthetic':'synthetic',
+        'experimental':'experimental',
+        'raw_only':'uncommissioned',
+    }
+    if status_matrix.get(d['verification_status'])!=d['commissioning_status']:
+        raise MeasurementRejected('unauthorized or inconsistent commissioning status')
     if d['calibration_evidence'] is not None:_text(d['calibration_evidence'],'calibration evidence')
     if not d['source_reference'].startswith(('https://','internal:')):raise MeasurementRejected('invalid source reference')
     a=d['applicability']
@@ -150,7 +156,11 @@ class ProfileCatalog:
         return p
 
     def resolve_binding(self, binding, *, now, sensor_model, input_stage):
-        """Resolve exact immutable B2 channel reference, not device-supplied selection."""
+        """Offline lookup only; caller-constructed binding is not authority.
+
+        Do not use for ingestion or trusted dispatch. Registry resolution and
+        configured approval have not yet been implemented.
+        """
         from iot.f02_registry import ChannelBinding
         if not isinstance(binding,ChannelBinding):raise MeasurementRejected('B2 channel binding required')
         if not binding.profile_id or not binding.profile_version:raise MeasurementRejected('binding has no profile reference')
