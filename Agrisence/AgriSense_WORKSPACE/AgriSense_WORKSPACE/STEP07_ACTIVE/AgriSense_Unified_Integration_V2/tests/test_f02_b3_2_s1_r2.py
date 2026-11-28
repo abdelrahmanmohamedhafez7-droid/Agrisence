@@ -174,4 +174,4 @@ def test_finite_ledger_tracks_real_consumers_and_tests():
         module, function=row['consumer'].rsplit('.',1)
         assert callable(getattr(importlib.import_module(module),function))
         assert Path(row['executable_test']).is_file()
-        assert row['remaining_gap']  # this ledger is deliberately partial
+        assert row['remaining_gap'].startswith('Historical R2 checkpoint')  # current status lives in R5 contract coverage

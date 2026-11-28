@@ -293,7 +293,7 @@
     "measurements.tds"
   ],
   "s1_soil_and_suitability": {
-    "disposition": "PARTIAL",
+    "disposition": "READY_FOR_INDEPENDENT_REVIEW",
     "components": {
       "rule1": "team_v1_2_4",
       "rule2": "rule2_comprehensive_v3",
@@ -446,7 +446,7 @@
       ],
       "method_notes": "EC saturated paste comparable; 1:1, 1:2 and substrate pour-through provisional; gravimetric moisture requires documented conversion and bulk density; unknown is not physical proof",
       "context_notes": "crop/environment/media eligibility; greenhouse stage/daypart observations; outdoor weather source/time/location; season, region, lifecycle and planting context use existing code",
-      "coverage": "partial: nested profile, weather, nutrition, structural fields and complete executable path coverage outstanding"
+      "coverage": "bounded R5 family ledger and independent path, schema and journey tests; not physical authorization"
     }
   },
   "s1_coverage_ledger": [
@@ -459,7 +459,7 @@
       "compatibility_decision": "typed optional excluded, core rejected",
       "boundary": "service and greenhouse adapter before Rule1",
       "executable_test": "tests/test_f02_b3_2_s1_r2.py",
-      "remaining_gap": "all journey and method axes not yet demonstrated"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "rules.rule2_comprehensive.assess_crop",
@@ -470,7 +470,7 @@
       "compatibility_decision": "typed input rejected; thresholds not observations",
       "boundary": "preplanting_service.evaluate_crops",
       "executable_test": "tests/test_f02_b3_2_s1_r2.py",
-      "remaining_gap": "validator-accepted crop/stage names outside the checked-in profile remain unmapped"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "rules.rule2_comprehensive._extract_weather_temperature",
@@ -481,7 +481,7 @@
       "compatibility_decision": "typed input rejected, not physical proof",
       "boundary": "preplanting early guard and evaluate_crops",
       "executable_test": "tests/test_f02_b3_2_s1_r2.py",
-      "remaining_gap": "complete independent audit of provider-carried context beyond checked source families remains open"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "rules.nutrition_assessment.assess_nutrition",
@@ -492,7 +492,7 @@
       "compatibility_decision": "typed entry unavailable with retained identity; no silent fallback",
       "boundary": "preplanting/monitoring assessed copy",
       "executable_test": "tests/test_f02_b3_2_s1_r1.py",
-      "remaining_gap": "all conflict and metadata combinations need review"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "rules.soil_texture.analyze_texture",
@@ -503,7 +503,7 @@
       "compatibility_decision": "typed entry unavailable; no invented values",
       "boundary": "preplanting/monitoring assessed copy",
       "executable_test": "tests/test_f02_b3_2_s1_r1.py",
-      "remaining_gap": "all provenance combinations need review"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "services.preplanting_service.evaluate_preplanting",
@@ -514,7 +514,7 @@
       "compatibility_decision": "optional excluded; core evidence rejected",
       "boundary": "preplanting request boundary",
       "executable_test": "tests/test_f02_b3_2_s1_r1.py",
-      "remaining_gap": "cross-product of applicable axes incomplete"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "api.unified_workflow._result",
@@ -525,7 +525,7 @@
       "compatibility_decision": "optional excluded; core evidence rejected",
       "boundary": "monitoring assessed copy",
       "executable_test": "tests/test_f02_b3_2_s1_r1.py",
-      "remaining_gap": "cross-product of applicable axes incomplete"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     },
     {
       "consumer": "rules.backend_adapter.evaluate_request",
@@ -536,7 +536,7 @@
       "compatibility_decision": "optional excluded; required/nonsoil typed evidence rejected",
       "boundary": "before greenhouse_request guard",
       "executable_test": "tests/test_f02_b3_2_s1_r2.py",
-      "remaining_gap": "full independent status and all scope/method axes incomplete"
+      "remaining_gap": "Historical R2 checkpoint; see R5 s1_contract_coverage and journey applicability for current bounded status"
     }
   ],
   "s1_contract_coverage": [
@@ -550,7 +550,10 @@
       "validation": "RANGES finite/range",
       "missing_behavior": "missing reading",
       "compatibility_disposition": "typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1.py"
+      "executable_test": "tests/test_f02_b3_2_s1.py::test_generated_rule1_fields_and_regression_code_ranges",
+      "required_optional_conditional": "optional in Rule1; four soil fields determine preplanting completeness",
+      "entry_point": "rules.rule1_soil_analysis.analyze_soil",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "rule2_reading",
@@ -562,7 +565,10 @@
       "validation": "quality and finite numeric",
       "missing_behavior": "criterion insufficient",
       "compatibility_disposition": "typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1.py"
+      "executable_test": "tests/test_f02_b3_2_s1.py::test_known_paths_are_anchored_and_raw_distinct",
+      "required_optional_conditional": "conditional on profile criterion",
+      "entry_point": "rules.rule2_comprehensive._soil_reading",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "rule2_soil_context",
@@ -574,7 +580,10 @@
       "validation": "allowed media gate",
       "missing_behavior": "optional if missing",
       "compatibility_disposition": "non-measurement typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1_r3.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_non_measurement_disposition",
+      "required_optional_conditional": "optional; growing medium gates applicability",
+      "entry_point": "rules.rule2_comprehensive.assess_crop",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "profile_method",
@@ -586,7 +595,10 @@
       "validation": "validator methods",
       "missing_behavior": "criterion missing or validator error",
       "compatibility_disposition": "non-measurement typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1_r3.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "required_optional_conditional": "conditional on validator and criterion",
+      "entry_point": "rules.rule2_comprehensive._criterion_soil",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "profile_media",
@@ -598,7 +610,10 @@
       "validation": "validator and eligibility gate",
       "missing_behavior": "validator error",
       "compatibility_disposition": "non-measurement typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1_r3.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
+      "required_optional_conditional": "conditional by crop and environment",
+      "entry_point": "rules.rule2_comprehensive.assess_crop",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "profile_bounds",
@@ -610,7 +625,10 @@
       "validation": "interpretation-specific validation",
       "missing_behavior": "criterion insufficient or validator error",
       "compatibility_disposition": "not an observation; typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1_r3.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_valid_interpretations_and_optional_fields",
+      "required_optional_conditional": "conditional on criterion interpretation",
+      "entry_point": "rules.rule2_comprehensive._criterion_soil",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "weather_provenance",
@@ -622,7 +640,10 @@
       "validation": "weather provenance and freshness",
       "missing_behavior": "unavailable or provisional",
       "compatibility_disposition": "non-measurement typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1_r3.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_non_measurement_disposition",
+      "required_optional_conditional": "conditional for weather eligibility",
+      "entry_point": "services.weather_provider.weather_scoring_eligible",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "weather_forecast",
@@ -634,7 +655,10 @@
       "validation": "unit, horizon and time checks",
       "missing_behavior": "forecast entry omitted",
       "compatibility_disposition": "typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1_r1.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_weather_consumer_field_families_against_actual_wind_contract",
+      "required_optional_conditional": "optional advisory forecast",
+      "entry_point": "services.weather_provider._validate_hourly_forecast_entries",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "greenhouse_observation",
@@ -646,7 +670,10 @@
       "validation": "quality/unit/sanity checks",
       "missing_behavior": "missing or insufficient criterion",
       "compatibility_disposition": "typed rejected",
-      "executable_test": "tests/test_f02_b3_2_s1.py"
+      "executable_test": "tests/test_f02_b3_2_s1.py::test_rule2_greenhouse_observation_paths",
+      "required_optional_conditional": "optional; greenhouse criterion dependent",
+      "entry_point": "rules.greenhouse_observations.inspect_observation",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "nutrition",
@@ -658,7 +685,10 @@
       "validation": "validate_nutrient",
       "missing_behavior": "ineligible or missing",
       "compatibility_disposition": "typed excluded; precedence retained",
-      "executable_test": "tests/test_f02_b3_2_s1_r1.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py::test_structured_rejection_preserves_precedence_with_bare_and_raw",
+      "required_optional_conditional": "optional; structured entry takes precedence",
+      "entry_point": "rules.nutrition_assessment.assess_nutrition",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
     },
     {
       "family": "texture",
@@ -670,7 +700,1484 @@
       "validation": "texture fraction contract",
       "missing_behavior": "classification unavailable",
       "compatibility_disposition": "typed excluded",
-      "executable_test": "tests/test_f02_b3_2_s1_r1.py"
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py::test_texture_typed_input_does_not_suppress_soil_or_nutrition",
+      "required_optional_conditional": "optional; all fractions required to classify",
+      "entry_point": "rules.soil_texture.analyze_texture",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule1_raw",
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "entry_point": {
+        "schema": "f02-b3-2-partial-rule1-field-inventory/1",
+        "status": "PARTIAL_NOT_A_COMPLETE_MATRIX_NOT_EXECUTION_AUTHORITY",
+        "source": "rules/rule1_soil_analysis.py RANGES and analyze_soil; config/core_component_registry.json active rule1",
+        "scope": "Nine individual numeric measurements; register, context, timestamp, quality and other nested inputs and all other consumers remain to be inventoried. Existing raw register mapping is legacy code, not evidence of physical device register layout.",
+        "features": [
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.soil_moisture",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_vwc",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "%VWC",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 100.0,
+              "unit": "%VWC"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.soil_temperature",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_temperature",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "°C",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": -40.0,
+              "max": 80.0,
+              "unit": "°C"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.ec",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_ec",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "µS/cm",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 20000.0,
+              "unit": "µS/cm"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.ph",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_ph",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "pH",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 3.0,
+              "max": 9.0,
+              "unit": "pH"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.nitrogen",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_nitrogen",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.phosphorus",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_phosphorus",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.potassium",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_potassium",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.salinity",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "unknown_sensor_quantity",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "sensor_unit",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": null,
+              "unit": "sensor_unit"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.tds",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "unknown_sensor_quantity",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "sensor_unit",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": null,
+              "unit": "sensor_unit"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          }
+        ]
+      },
+      "boundary_consumer": "rule1",
+      "path": "args[0].raw_registers.0x0007",
+      "category": "legacy_raw_register",
+      "expected_type_unit": "numeric raw register; engineering unit unknown",
+      "required_optional_conditional": "optional; only if corresponding measurement absent",
+      "validation": "pinned Rule1 raw mapping and range",
+      "missing_behavior": "absent reading missing; invalid numeric raises",
+      "compatibility_disposition": "typed unavailable; suppress rejected matching fallback",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py::test_optional_auxiliary_unknown_units_are_isolated",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "family": "rule1_context",
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "entry_point": {
+        "schema": "f02-b3-2-partial-rule1-field-inventory/1",
+        "status": "PARTIAL_NOT_A_COMPLETE_MATRIX_NOT_EXECUTION_AUTHORITY",
+        "source": "rules/rule1_soil_analysis.py RANGES and analyze_soil; config/core_component_registry.json active rule1",
+        "scope": "Nine individual numeric measurements; register, context, timestamp, quality and other nested inputs and all other consumers remain to be inventoried. Existing raw register mapping is legacy code, not evidence of physical device register layout.",
+        "features": [
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.soil_moisture",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_vwc",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "%VWC",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 100.0,
+              "unit": "%VWC"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.soil_temperature",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_temperature",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "°C",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": -40.0,
+              "max": 80.0,
+              "unit": "°C"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.ec",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_ec",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "µS/cm",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 20000.0,
+              "unit": "µS/cm"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.ph",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_ph",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "pH",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 3.0,
+              "max": 9.0,
+              "unit": "pH"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.nitrogen",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_nitrogen",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.phosphorus",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_phosphorus",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.potassium",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_potassium",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.salinity",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "unknown_sensor_quantity",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "sensor_unit",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": null,
+              "unit": "sensor_unit"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.tds",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "unknown_sensor_quantity",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "sensor_unit",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": null,
+              "unit": "sensor_unit"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          }
+        ]
+      },
+      "boundary_consumer": "rule1",
+      "path": "args[0].timestamp",
+      "category": "source_metadata_or_context",
+      "expected_type_unit": "ISO timestamp; max age seconds; source/mode/context strings",
+      "required_optional_conditional": "optional, timestamps default now",
+      "validation": "Rule1 timestamp, age and NPK mode validation",
+      "missing_behavior": "invalid/future raises; stale quality marked",
+      "compatibility_disposition": "typed metadata rejected, not authentication",
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py::test_s1_context_and_moisture_metadata_are_field_specific",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule1_protocol",
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "entry_point": {
+        "schema": "f02-b3-2-partial-rule1-field-inventory/1",
+        "status": "PARTIAL_NOT_A_COMPLETE_MATRIX_NOT_EXECUTION_AUTHORITY",
+        "source": "rules/rule1_soil_analysis.py RANGES and analyze_soil; config/core_component_registry.json active rule1",
+        "scope": "Nine individual numeric measurements; register, context, timestamp, quality and other nested inputs and all other consumers remain to be inventoried. Existing raw register mapping is legacy code, not evidence of physical device register layout.",
+        "features": [
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.soil_moisture",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_vwc",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "%VWC",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 100.0,
+              "unit": "%VWC"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.soil_temperature",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_temperature",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "°C",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": -40.0,
+              "max": 80.0,
+              "unit": "°C"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.ec",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_ec",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "µS/cm",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 20000.0,
+              "unit": "µS/cm"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.ph",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "soil_ph",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "pH",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 3.0,
+              "max": 9.0,
+              "unit": "pH"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.nitrogen",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_nitrogen",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.phosphorus",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_phosphorus",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.potassium",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "device_potassium",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "mg/kg",
+            "native_unit": "unverified device method and native unit",
+            "method": "device_reported_unverified by default; not laboratory plant-available nutrient",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": 2999.0,
+              "unit": "mg/kg"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.salinity",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "unknown_sensor_quantity",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "sensor_unit",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": null,
+              "unit": "sensor_unit"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          },
+          {
+            "consumer": "rule1_soil_analysis.analyze_soil",
+            "feature": "measurements.tds",
+            "required": "optional at Rule 1; missing is reported",
+            "quantity": "unknown_sensor_quantity",
+            "type": "finite scalar number, bool excluded",
+            "shape": "one scalar",
+            "order": "named object key; no ordering requirement",
+            "unit": "sensor_unit",
+            "native_unit": "unverified device method and native unit",
+            "method": "unverified device method",
+            "source": "request_payload_unverified or legacy raw_registers mapping; not trusted ingress",
+            "transform": "legacy mapping divides documented code register values; not physical register-map proof; unit conversion not inferred",
+            "calibration": "not established",
+            "scope": "caller workflow scope where provided; no physical location proof at Rule 1",
+            "quality": "legacy rule creates ok/stale based on payload timestamp; not instrument quality attestation",
+            "time": "payload timestamp or current time default; existing max_age_seconds policy; no new physical freshness claim",
+            "training_evidence": "not a trained model; agronomic method applicability not established",
+            "fixed_inventory": "ZTS-3002 inventory entry; channel method and calibration unverified",
+            "scientific_compatibility": "not established",
+            "missing_behavior": "listed as missing; partial or insufficient data",
+            "execution_restrictions": "legacy scalar advisory only; no B3.1 evidence confers authorization; no physical inference or actuation",
+            "code_range": {
+              "min": 0.0,
+              "max": null,
+              "unit": "sensor_unit"
+            },
+            "relevant_tests": [
+              "tests/test_rule1_rule2_preplanting.py",
+              "tests/test_f02_b3_2_continuation.py::test_actual_soil_consumer_rejects_evidence_not_raw_or_lab_assay"
+            ]
+          }
+        ]
+      },
+      "boundary_consumer": "rule1",
+      "path": "args[0].modbus.baud",
+      "category": "legacy_protocol_metadata",
+      "expected_type_unit": "caller-declared protocol metadata",
+      "required_optional_conditional": "optional",
+      "validation": "Rule1 passes supplied metadata through",
+      "missing_behavior": "legacy defaults; no hardware confirmation",
+      "compatibility_disposition": "typed metadata rejected",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_rule1_and_rule2_finite_mappings",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule2_reading_metadata",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+      "boundary_consumer": "rule2",
+      "path": "soil_result.readings.ec.unit",
+      "category": "reading_metadata",
+      "expected_type_unit": "unit/method/quality/source/time/confidence metadata",
+      "required_optional_conditional": "conditional on reading",
+      "validation": "_soil_reading and _criterion_soil",
+      "missing_behavior": "missing/invalid or stale unscored",
+      "compatibility_disposition": "non-measurement rejected, no source authentication",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_rule1_and_rule2_finite_mappings",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule2_auxiliary",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "soil_result.readings.tds.value",
+      "category": "auxiliary_measurement",
+      "expected_type_unit": "salinity/TDS sensor unit unknown",
+      "required_optional_conditional": "optional informational only",
+      "validation": "Rule1 and Rule2 informational classifiers",
+      "missing_behavior": "missing or invalid stays unavailable",
+      "compatibility_disposition": "no inferred physical quantity or crop score",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py::test_optional_auxiliary_unknown_units_are_isolated",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "family": "rule2_method",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "measurement_methods.ec",
+      "category": "measurement_method_declaration",
+      "expected_type_unit": "declared method string",
+      "required_optional_conditional": "optional; criterion dependent",
+      "validation": "existing EC and moisture compatibility tables",
+      "missing_behavior": "not comparable insufficient or provisional",
+      "compatibility_disposition": "method claim is not a measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_ec_method_declarations_are_never_physical_authority",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule2_conversion",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "soil_result.readings.soil_moisture.conversion_basis",
+      "category": "conversion_prerequisite",
+      "expected_type_unit": "bulk density and documented conversion claim",
+      "required_optional_conditional": "conditional for gravimetric method",
+      "validation": "_bulk_density_kg_m3 and _conversion_documented",
+      "missing_behavior": "without prerequisites non-comparable",
+      "compatibility_disposition": "typed prerequisite rejected; no physical calibration",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_documented_gravimetric_requirements_are_existing_engine_policy",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "family": "rule2_result_metadata",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "soil_result.npk_interpretation.mode",
+      "category": "soil_result_metadata",
+      "expected_type_unit": "status, completeness, invalid and NPK mode metadata",
+      "required_optional_conditional": "optional",
+      "validation": "Rule1 result/Rule2 classifiers",
+      "missing_behavior": "missing context not invented",
+      "compatibility_disposition": "typed context rejected",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_rule1_and_rule2_finite_mappings",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule2_selection",
+      "consumer": "rules.rule2_comprehensive.evaluate_crops",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "stage",
+      "category": "selection_context",
+      "expected_type_unit": "environment/crop/stage/period selector",
+      "required_optional_conditional": "conditional by profile and environment",
+      "validation": "existing Rule2 selectors",
+      "missing_behavior": "missing stage/daypart unscored",
+      "compatibility_disposition": "non-measurement selector",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_actual_v3_wrapper_rejects_typed_configuration_before_invoke",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "rule2_season_region",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "context.planting_intent_validation.mismatch_reason",
+      "category": "season_region_context",
+      "expected_type_unit": "date/intent/month/region and source context",
+      "required_optional_conditional": "optional advisory context",
+      "validation": "_season_region_block",
+      "missing_behavior": "missing context stays unknown",
+      "compatibility_disposition": "non-measurement caller context",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_non_measurement_disposition",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_metadata",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.metadata.display_name",
+      "category": "profile_metadata",
+      "expected_type_unit": "crop metadata and identifiers",
+      "required_optional_conditional": "validator dependent",
+      "validation": "validate_profiles and evaluate_crops",
+      "missing_behavior": "invalid profile rejected; absent optional fields not inferred",
+      "compatibility_disposition": "configuration, not measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_descriptor",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.open_field.measurements.ph.unit",
+      "category": "profile_measurement_descriptor",
+      "expected_type_unit": "unit/interpretation and descriptive notes",
+      "required_optional_conditional": "criterion dependent",
+      "validation": "profile_validator interpretation and criterion",
+      "missing_behavior": "unsupported or absent criterion insufficient",
+      "compatibility_disposition": "configuration, not observation",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_measurement_media",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.open_field.measurements.ph.media[0]",
+      "category": "profile_measurement_applicability",
+      "expected_type_unit": "criterion medium list",
+      "required_optional_conditional": "conditional by criterion",
+      "validation": "profile validator and allowed medium checks",
+      "missing_behavior": "absent constraint follows existing criterion",
+      "compatibility_disposition": "configuration not measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_provenance",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.open_field.measurements.ph.reference_ids[0]",
+      "category": "profile_measurement_provenance",
+      "expected_type_unit": "references/status/review metadata",
+      "required_optional_conditional": "optional or criterion dependent",
+      "validation": "profile_validator reference check",
+      "missing_behavior": "missing or unknown reference validation warning/error",
+      "compatibility_disposition": "not physical source verification",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_anchors",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.open_field.measurements.ph.value",
+      "category": "profile_measurement_threshold",
+      "expected_type_unit": "numeric anchors, values and tolerance",
+      "required_optional_conditional": "conditional by interpretation",
+      "validation": "existing profile validator and criterion",
+      "missing_behavior": "missing required anchors invalid or insufficient",
+      "compatibility_disposition": "threshold, not sensor data",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_valid_interpretations_and_optional_fields",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_air",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.greenhouse.environmental_requirements.air.vegetative.day.t[0]",
+      "category": "profile_air_threshold",
+      "expected_type_unit": "temperature/RH bound pair",
+      "required_optional_conditional": "conditional greenhouse stage/period",
+      "validation": "profile validator and air criterion",
+      "missing_behavior": "missing stage or period unscored",
+      "compatibility_disposition": "threshold is non-measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_environment",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.greenhouse.environmental_requirements.co2_ppm.min",
+      "category": "profile_environmental_threshold",
+      "expected_type_unit": "CO2 and DLI numeric thresholds",
+      "required_optional_conditional": "conditional greenhouse",
+      "validation": "profile validator and criterion",
+      "missing_behavior": "missing criterion insufficient",
+      "compatibility_disposition": "threshold is non-measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_weather_bound",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.open_field.weather.temperature_c.optimal[0]",
+      "category": "profile_weather_threshold",
+      "expected_type_unit": "temperature bounds °C",
+      "required_optional_conditional": "conditional open field",
+      "validation": "profile weather criterion",
+      "missing_behavior": "missing threshold insufficient",
+      "compatibility_disposition": "threshold is not an observation",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_weather_metadata",
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].crops.tomato.environments.open_field.weather.temperature_c.unit",
+      "category": "profile_weather_metadata",
+      "expected_type_unit": "unit/note/reference context",
+      "required_optional_conditional": "optional",
+      "validation": "profile validator and weather criterion",
+      "missing_behavior": "missing source not verified",
+      "compatibility_disposition": "non-measurement configuration",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "profile_reference",
+      "consumer": "rules.profile_validator.validate_profiles",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "args[0].schema_version",
+      "category": "reference_metadata",
+      "expected_type_unit": "schema version and reference metadata",
+      "required_optional_conditional": "conditional",
+      "validation": "profile_validator reference checks",
+      "missing_behavior": "missing/incomplete references not verified",
+      "compatibility_disposition": "caller configuration; no scientific approval",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "observation_metadata",
+      "consumer": "rules.greenhouse_observations.inspect_observation",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "environmental_observations.air_temperature.unit",
+      "category": "reading_metadata",
+      "expected_type_unit": "quality and unit metadata",
+      "required_optional_conditional": "conditional greenhouse observation",
+      "validation": "inspect_observation unit and quality",
+      "missing_behavior": "invalid/missing observation unscored",
+      "compatibility_disposition": "non-measurement metadata",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_non_measurement_disposition",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "observation_context",
+      "consumer": "rules.greenhouse_observations.inspect_observation",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "environmental_observations.stage",
+      "category": "structural_context",
+      "expected_type_unit": "stage/period selector",
+      "required_optional_conditional": "conditional greenhouse",
+      "validation": "existing air criterion",
+      "missing_behavior": "missing context unscored",
+      "compatibility_disposition": "non-measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_rule1_and_rule2_finite_mappings",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "weather_current_metadata",
+      "consumer": "services.weather_provider.weather_scoring_eligible",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "weather.unit_verified",
+      "category": "weather_current_metadata",
+      "expected_type_unit": "source/unit/status/freshness metadata",
+      "required_optional_conditional": "conditional weather",
+      "validation": "weather_scoring_eligible",
+      "missing_behavior": "missing, stale or unverified not scored",
+      "compatibility_disposition": "metadata unverified, not physical authority",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_rule1_and_rule2_finite_mappings",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "weather_forecast_metadata",
+      "consumer": "services.weather_provider._validate_hourly_forecast_entries",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "weather.hourly_forecast[0].wind_speed_ms_unit",
+      "category": "weather_forecast_metadata",
+      "expected_type_unit": "forecast time/unit metadata",
+      "required_optional_conditional": "optional",
+      "validation": "existing forecast validator",
+      "missing_behavior": "invalid entry excluded",
+      "compatibility_disposition": "non-measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_weather_consumer_field_families_against_actual_wind_contract",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "weather_aux",
+      "consumer": "services.weather_provider.weather_subfields_validated",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule2",
+      "path": "weather.wind_speed_ms",
+      "category": "external_weather_observation",
+      "expected_type_unit": "humidity, precipitation, wind scalar in declared units",
+      "required_optional_conditional": "optional advisory",
+      "validation": "weather subfield unit and range validators",
+      "missing_behavior": "invalid values unavailable",
+      "compatibility_disposition": "unknown physical semantics unavailable",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_unknown_weather_quantity_does_not_invent_training_semantics",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "family": "nutrition_metadata",
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "nutrition",
+      "path": "structured_nutrients.nitrogen.measurement_basis",
+      "category": "nutrient_metadata",
+      "expected_type_unit": "unit, method, verification, source, time, basis and sample metadata",
+      "required_optional_conditional": "conditional by mode",
+      "validation": "validate_nutrient and _supporting_evidence",
+      "missing_behavior": "incomplete metadata ineligible",
+      "compatibility_disposition": "non-measurement; typed structured entry unavailable, no fallback",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_nutrient_and_texture_metadata_are_distinct_from_values",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "texture_provenance",
+      "consumer": "rules.soil_texture.analyze_texture",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "texture",
+      "path": "args[0].particle_size.provenance",
+      "category": "texture_provenance",
+      "expected_type_unit": "caller provenance string",
+      "required_optional_conditional": "optional",
+      "validation": "analyze_texture",
+      "missing_behavior": "unverified user-supplied if absent",
+      "compatibility_disposition": "caller claim never verified lab",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_nutrient_and_texture_metadata_are_distinct_from_values",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "texture_context",
+      "consumer": "rules.soil_texture.analyze_texture",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "texture",
+      "path": "args[0].soil_type",
+      "category": "structural_context",
+      "expected_type_unit": "declared soil label/medium strings",
+      "required_optional_conditional": "optional",
+      "validation": "texture and medium normalization",
+      "missing_behavior": "unknown/absent never inferred",
+      "compatibility_disposition": "non-measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r5.py::test_texture_declared_context_is_not_measurement",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "preplanting_context",
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "preplanting",
+      "path": "args[0].environment",
+      "category": "structural_context",
+      "expected_type_unit": "environment/crop/stage/farm/plot and season selectors",
+      "required_optional_conditional": "environment required; others conditional",
+      "validation": "evaluate_preplanting existing checks",
+      "missing_behavior": "invalid environment rejected; missing optional not inferred",
+      "compatibility_disposition": "non-measurement",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_preplanting_capability_schema_has_exact_non_measurement_contracts",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "preplanting_capability",
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "preplanting",
+      "path": "args[0].greenhouse_capability.roof_coverage_percent",
+      "category": "structural_context",
+      "expected_type_unit": "declared capability number/string/bool",
+      "required_optional_conditional": "optional greenhouse only",
+      "validation": "CAPABILITY_FIELDS and _check",
+      "missing_behavior": "absent not assumed; invalid raises",
+      "compatibility_disposition": "advisory context only",
+      "executable_test": "tests/test_f02_b3_2_s1_r4.py::test_preplanting_capability_schema_has_exact_non_measurement_contracts",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "preplanting_soil",
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "entry_point": "services.preplanting_service.evaluate_preplanting",
+      "boundary_consumer": "rule1",
+      "path": "soil.measurements.ph",
+      "category": "measurement",
+      "expected_type_unit": "soil core and optional; direct/nested/raw",
+      "required_optional_conditional": "soil object required, numeric fields optional; four core completeness",
+      "validation": "Rule1, shared separator, active Rule2, nutrition and texture",
+      "missing_behavior": "core typed rejected; optional unavailable; no fallback",
+      "compatibility_disposition": "assessed copies and no control/disease invocation",
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py::test_actual_consumer_inputs_are_assessed_copies",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "monitoring_soil",
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "entry_point": "api.unified_workflow._result",
+      "boundary_consumer": "rule1",
+      "path": "soil.measurements.ph",
+      "category": "measurement",
+      "expected_type_unit": "same shared soil families",
+      "required_optional_conditional": "conditional monitoring soil",
+      "validation": "Rule1 plus nutrition/texture assessed copy",
+      "missing_behavior": "no soil -> awaiting sensor; optional isolated",
+      "compatibility_disposition": "Rule2 not invoked",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "family": "greenhouse_soil",
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "entry_point": "rules.backend_adapter.evaluate_request",
+      "boundary_consumer": "greenhouse_request",
+      "path": "args[0].context.soil_analysis.measurements.ph",
+      "category": "measurement",
+      "expected_type_unit": "same shared soil families",
+      "required_optional_conditional": "optional greenhouse soil, required safety separate",
+      "validation": "backend optional separator and registered Rule1",
+      "missing_behavior": "absent Rule1 skipped; typed core rejected",
+      "compatibility_disposition": "Rule3/Rule4 independent; no nutrition/texture invocation",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py::test_valid_backend_optional_evidence_preserves_other_rule_execution",
+      "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    }
+  ],
+  "s1_journey_applicability": [
+    {
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "entry_point": "api.unified_workflow._result",
+      "rule1": "registered via preplanting",
+      "rule2": "active v3 via preplanting",
+      "nutrition": "assessed optional",
+      "texture": "assessed optional",
+      "control_disease": "not invoked in preplanting",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "entry_point": "api.unified_workflow._result",
+      "rule1": "registered via preplanting",
+      "rule2": "active v3 via preplanting",
+      "nutrition": "assessed optional",
+      "texture": "assessed optional",
+      "control_disease": "not invoked in preplanting",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "entry_point": "api.unified_workflow._result",
+      "rule1": "direct monitoring",
+      "rule2": "not applicable in monitoring",
+      "nutrition": "assessed optional",
+      "texture": "assessed optional",
+      "control_disease": "independent monitoring applicability",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "entry_point": "api.unified_workflow._result",
+      "rule1": "registered via preplanting",
+      "rule2": "active v3 via preplanting",
+      "nutrition": "assessed optional",
+      "texture": "assessed optional",
+      "control_disease": "not invoked in preplanting",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "entry_point": "api.unified_workflow._result",
+      "rule1": "registered via preplanting",
+      "rule2": "active v3 via preplanting",
+      "nutrition": "assessed optional",
+      "texture": "assessed optional",
+      "control_disease": "not invoked in preplanting",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "disposition": "IMPLEMENTED_AND_VERIFIED"
+    },
+    {
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "entry_point": "api.unified_workflow._result",
+      "rule1": "direct monitoring",
+      "rule2": "not applicable in monitoring",
+      "nutrition": "assessed optional",
+      "texture": "assessed optional",
+      "control_disease": "independent monitoring applicability",
+      "executable_test": "tests/test_f02_b3_2_s1_r3.py::test_six_journeys_use_shared_optional_isolation",
+      "disposition": "IMPLEMENTED_AND_VERIFIED"
+    }
+  ],
+  "s1_boundary_non_applicability": [
+    {
+      "boundary": "monitoring",
+      "component": "rule2",
+      "disposition": "NOT_APPLICABLE_WITH_REASON",
+      "reason": "monitoring executes direct Rule1 and not Rule2"
+    },
+    {
+      "boundary": "preplanting",
+      "component": "control and disease",
+      "disposition": "NOT_APPLICABLE_WITH_REASON",
+      "reason": "preplanting does not execute irrigation control or disease"
+    },
+    {
+      "boundary": "direct greenhouse backend",
+      "component": "nutrition and texture",
+      "disposition": "NOT_APPLICABLE_WITH_REASON",
+      "reason": "adapter strips those inputs and does not call these components"
     }
   ],
   "dynamic_profile_grammar": [
@@ -3003,7 +4510,7 @@
     }
   ],
   "family_dispositions": {
-    "soil_and_suitability": "PARTIAL",
+    "soil_and_suitability": "READY_FOR_INDEPENDENT_REVIEW",
     "overall": "PARTIAL"
   },
   "contracts": {
@@ -6642,6 +8149,52 @@
       "compatibility_role": "non_measurement",
       "contract_group": "D_provenance_quality",
       "validation": "analyze_texture provenance labels"
+    },
+    "texture.context_soil_type": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional texture/medium context",
+      "source": "caller-declared, not physical proof",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "unknown or absent context is not inferred",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r5.py"
+      ],
+      "consumer": "rules.soil_texture.analyze_texture",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing label and medium normalization"
+    },
+    "texture.context_growing_medium": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional texture/medium context",
+      "source": "caller-declared, not physical proof",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "unknown or absent context is not inferred",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r5.py"
+      ],
+      "consumer": "rules.soil_texture.analyze_texture",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing label and medium normalization"
     },
     "rule2.context_month": {
       "quantity": null,
@@ -10551,6 +12104,16 @@
       "consumer": "texture",
       "pattern": "^args\\[0\\]\\.particle_size\\.provenance$",
       "feature": "texture.provenance"
+    },
+    {
+      "consumer": "texture",
+      "pattern": "^args\\[0\\]\\.soil_type$",
+      "feature": "texture.context_soil_type"
+    },
+    {
+      "consumer": "texture",
+      "pattern": "^args\\[0\\]\\.growing_medium$",
+      "feature": "texture.context_growing_medium"
     },
     {
       "consumer": "rule2",
@@ -27409,6 +28972,11 @@
     },
     {
       "consumer": "rule2",
+      "pattern": "^weather\\.humidity$",
+      "feature": "rule2.weather_field_humidity"
+    },
+    {
+      "consumer": "rule2",
       "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.humidity$",
       "feature": "rule2.weather_field_humidity"
     },
@@ -27425,6 +28993,11 @@
     {
       "consumer": "rule2",
       "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.precipitation$",
+      "feature": "rule2.weather_field_precipitation"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.precipitation_amount$",
       "feature": "rule2.weather_field_precipitation"
     },
     {
