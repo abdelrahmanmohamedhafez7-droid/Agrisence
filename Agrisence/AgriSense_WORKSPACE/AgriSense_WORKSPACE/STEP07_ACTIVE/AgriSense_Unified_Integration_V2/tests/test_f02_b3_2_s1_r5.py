@@ -67,6 +67,9 @@ def validate_ledger():
         assert row['final_disposition'] in {'IMPLEMENTED_AND_VERIFIED','EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED'}
         module,name=row['consumer'].rsplit('.',1)
         assert callable(getattr(importlib.import_module(module),name))
+        assert isinstance(row['entry_point'], str), row
+        module,name=row['entry_point'].rsplit('.',1)
+        assert callable(getattr(importlib.import_module(module),name)), row
         file,node=row['executable_test'].split('::',1)
         tree=ast.parse(Path(file).read_text())
         assert any(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==node for n in ast.walk(tree)), row
