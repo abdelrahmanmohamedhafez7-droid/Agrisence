@@ -55,3 +55,6 @@ Added bounded registry-resolved BME/BH/synthetic Modbus normalization, synthetic
 ### F02-B3.1-R2-B profile-schema closure candidate (2026-11-26)
 
 Added versioned pinned synthetic reference policies and profile-authorized execution for the remaining R1 transformation families, with actual B2 sensor normalization retained. Matrix covers all sixteen identities; offline input authentication and PA-03 remain R2-C. `F02_B3_1_R2_B=READY_FOR_INDEPENDENT_REVIEW`; B3.1 is not accepted. See [closure evidence](M3_F_F02_B3_1_R2_B_CLOSURE_EVIDENCE.md). R2-C, B3.2 and B4 remain not started; the previous ML failure remains open.
+
+### R2-C partial — NOT READY (2026-11-26)
+Added a managed, one-read-transaction current VPD slice with a narrow immutable evidence record, chained synthetic v5 scope policies, and RC-01/RC-02 boundary corrections. Historical capture, other trusted families, R09–R13 closure, complete PA-03 and changed-coefficient replacement remain open. See `M3_F_F02_B3_1_R2_C_INTEGRATION_CLOSURE_EVIDENCE.md` and `M3_F_F02_B3_1_FINAL_ACCEPTANCE_CANDIDATE_R2C.md`. Neither R2-C nor B3.1 is ready for acceptance; B3.2/B4 remain not started.

@@ -261,6 +261,36 @@ class RegistryProfileSnapshot:
     approval_document_sha256: str
 
 
+@dataclass(frozen=True)
+class CurrentSourceBinding:
+    """Operator-trusted harness role assignment, never device-supplied authority."""
+    role: str
+    principal: object
+    session_id: str
+    node: str
+    binding_revision: int
+    channel: str
+    profile_id: str
+    profile_version: str
+    profile_digest: str
+
+
+@dataclass(frozen=True)
+class CurrentIntegrationResult:
+    """Read-time evidence, not a capability or a durable ingestion token.
+
+    Construction of this public record does not authorize reuse. Only the
+    managed transaction entry point resolves current registry state.
+    """
+    deployment_mode: str
+    roles: tuple[str, ...]
+    sources: tuple[RegistryProfileSnapshot, ...]
+    source_results: tuple[object, ...]
+    calculation: object
+    approval_document_sha256: str
+    model_eligible: bool = False
+
+
 class ProfileAuthority:
     """Pinned operator configuration, not device data and not a signature.
 
@@ -355,6 +385,22 @@ class ProfileAuthority:
 
     def resolve_registry(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now):
         """Resolve from one owned B2 read transaction; no device profile override."""
+        from iot.f02_database import ProvisioningError
+        from iot.f02_sessions import Sessions
+        if type(sessions) is not Sessions:raise ProvisioningError('managed sessions required')
+        lease=sessions._registry._lease;c=lease._owned_connection()
+        if c.in_transaction:raise ProvisioningError('transaction ownership required')
+        try:
+            c.execute('BEGIN')
+            snapshot=self._resolve_registry_in_transaction(sessions,principal,session_id,tenant=tenant,farm=farm,plot=plot,node=node,binding_revision=binding_revision,channel=channel,now=now)
+            lease._commit()
+            return snapshot
+        except BaseException:
+            if c.in_transaction:lease._rollback()
+            raise
+
+    def _resolve_registry_in_transaction(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now):
+        """Internal only: caller owns one already-open read transaction."""
         from iot.f02_sessions import Sessions, validate_replay
         from iot.f02_b23_validation import validate_boundary
         from iot.f02_schema import validate_schema
@@ -366,57 +412,51 @@ class ProfileAuthority:
         _scope_key(farm,plot)
         if type(binding_revision) is not int or binding_revision<1:raise ProvisioningError('binding revision required')
         at=_aware(now);lease=sessions._registry._lease;c=lease._owned_connection()
-        if c.in_transaction:raise ProvisioningError('transaction ownership required')
-        try:
-            c.execute('BEGIN')
-            validate_schema(c,expected_environment=lease._environment)
-            validate_boundary(c,required=True);validate_replay(c,environment=lease._environment)
-            actual_node,actual_revision=sessions._authority(c,principal,node)
-            if (actual_node,actual_revision)!=(node,binding_revision):raise ProvisioningError('current binding unavailable')
-            row=c.execute("""SELECT s.boot_id,s.created_at_utc,b.created_at_utc FROM iot_session s JOIN iot_boot b
-                ON (s.mode,s.environment,s.node_id,s.boot_id)=(b.mode,b.environment,b.node_id,b.boot_id)
-                WHERE s.mode='simulation' AND s.environment=? AND s.node_id=? AND s.session_id=? AND s.state='active'
-                AND s.credential_version=? AND s.binding_revision=? AND b.state='active'""",(lease._environment,node,session_id,principal.credential_version,binding_revision)).fetchone()
-            if row is None:raise ProvisioningError('session unavailable')
-            rows=c.execute("""SELECT m.hardware_inventory_ref,r.measurement_type,r.method,r.declared_unit,m.canonical_unit,
-                r.calibration_ref,m.profile_id,m.profile_version,r.verification_status,br.created_at_utc
-                FROM iot_channel_revision r
-                JOIN iot_node n ON (n.mode,n.environment,n.node_id,n.tenant_id)=(r.mode,r.environment,r.node_id,r.tenant_id)
-                JOIN iot_plot p ON (p.mode,p.environment,p.tenant_id,p.farm_key,p.plot_key)=(r.mode,r.environment,r.tenant_id,r.farm_key,r.plot_key)
-                JOIN iot_tenant t ON (t.mode,t.environment,t.tenant_id)=(r.mode,r.environment,r.tenant_id)
-                JOIN iot_deployment d ON (d.mode,d.environment)=(r.mode,r.environment)
-                JOIN iot_binding_revision br ON (br.mode,br.environment,br.node_id,br.binding_revision,br.tenant_id)=(r.mode,r.environment,r.node_id,r.binding_revision,r.tenant_id)
-                JOIN iot_channel_grant g ON (g.mode,g.environment,g.node_id,g.binding_revision,g.channel_id)=(r.mode,r.environment,r.node_id,r.binding_revision,r.channel_id)
-                JOIN f02_registry_channel_metadata m ON (m.mode,m.environment,m.node_id,m.binding_revision,m.channel_id)=(r.mode,r.environment,r.node_id,r.binding_revision,r.channel_id)
-                WHERE r.mode='simulation' AND r.environment=? AND r.tenant_id=? AND r.farm_key=? AND r.plot_key=? AND r.node_id=? AND r.binding_revision=? AND r.channel_id=?
-                AND n.lifecycle='active' AND n.node_role='main' AND p.status='active' AND t.status='active' AND d.status='active' AND br.status='active'
-                AND r.status='enabled' AND g.grant_kind='telemetry_channel' AND g.status='active'""",(lease._environment,tenant,farm,plot,node,binding_revision,channel)).fetchall()
-            if len(rows)!=1:raise ProvisioningError('channel authority unavailable')
-            inventory,kind,method,native,canonical,base,pid,version,verification,binding_created=rows[0]
-            key=(lease._environment,tenant,farm,plot,node,binding_revision,channel,inventory)
-            b=self._bindings.get(key)
-            if b is None or not inventory or not pid or not version or base!=pid:raise MeasurementRejected('missing or conflicting approved registry metadata')
-            p=self._profiles.get((pid,version))
-            if p is None or self._states.get((pid,version))!='active' or (pid,version,p.digest,verification)!=(b['profile_id'],b['profile_version'],b['profile_digest'],b['registry_verification_status']):raise MeasurementRejected('registry profile approval mismatch')
-            if (p.sensor_model,p.input_stage,p.measurement_type,p.method,p.input_unit,p.output_unit)!=(b['sensor_model'],b['input_stage'],kind,method,native,canonical):raise MeasurementRejected('profile and registry mismatch')
-            if not p.valid_from<=at<p.valid_until:raise MeasurementRejected('profile outside validity')
-            snapshot=RegistryProfileSnapshot(
-                environment=lease._environment,tenant=tenant,farm=farm,plot=plot,node=node,
-                binding_revision=binding_revision,channel=channel,hardware_inventory_ref=inventory,
-                measurement_type=kind,method=method,native_unit=native,canonical_unit=canonical,
-                registry_verification_status=verification,registry_calibration_ref=base,
-                registry_profile_id=pid,registry_profile_version=version,
-                deployment_status='active',tenant_status='active',plot_status='active',node_role='main',
-                node_lifecycle='active',binding_status='active',channel_status='enabled',telemetry_grant_status='active',
-                session_id=session_id,boot_id=row[0],credential_version=principal.credential_version,
-                binding_created_at=_time(binding_created),session_created_at=_time(row[1]),boot_created_at=_time(row[2]),
-                profile=p,configured_sensor_model=b['sensor_model'],configured_input_stage=b['input_stage'],
-                configured_profile_digest=b['profile_digest'],configured_execution_context=b['execution_context'],approval_document_sha256=self._digest)
-            lease._commit()
-            return snapshot
-        except BaseException:
-            if c.in_transaction:lease._rollback()
-            raise
+        if not c.in_transaction:raise ProvisioningError('owned read transaction required')
+        validate_schema(c,expected_environment=lease._environment)
+        validate_boundary(c,required=True);validate_replay(c,environment=lease._environment)
+        actual_node,actual_revision=sessions._authority(c,principal,node)
+        if (actual_node,actual_revision)!=(node,binding_revision):raise ProvisioningError('current binding unavailable')
+        row=c.execute("""SELECT s.boot_id,s.created_at_utc,b.created_at_utc FROM iot_session s JOIN iot_boot b
+            ON (s.mode,s.environment,s.node_id,s.boot_id)=(b.mode,b.environment,b.node_id,b.boot_id)
+            WHERE s.mode='simulation' AND s.environment=? AND s.node_id=? AND s.session_id=? AND s.state='active'
+            AND s.credential_version=? AND s.binding_revision=? AND b.state='active'""",(lease._environment,node,session_id,principal.credential_version,binding_revision)).fetchone()
+        if row is None:raise ProvisioningError('session unavailable')
+        rows=c.execute("""SELECT m.hardware_inventory_ref,r.measurement_type,r.method,r.declared_unit,m.canonical_unit,
+            r.calibration_ref,m.profile_id,m.profile_version,r.verification_status,br.created_at_utc
+            FROM iot_channel_revision r
+            JOIN iot_node n ON (n.mode,n.environment,n.node_id,n.tenant_id)=(r.mode,r.environment,r.node_id,r.tenant_id)
+            JOIN iot_plot p ON (p.mode,p.environment,p.tenant_id,p.farm_key,p.plot_key)=(r.mode,r.environment,r.tenant_id,r.farm_key,r.plot_key)
+            JOIN iot_tenant t ON (t.mode,t.environment,t.tenant_id)=(r.mode,r.environment,r.tenant_id)
+            JOIN iot_deployment d ON (d.mode,d.environment)=(r.mode,r.environment)
+            JOIN iot_binding_revision br ON (br.mode,br.environment,br.node_id,br.binding_revision,br.tenant_id)=(r.mode,r.environment,r.node_id,r.binding_revision,r.tenant_id)
+            JOIN iot_channel_grant g ON (g.mode,g.environment,g.node_id,g.binding_revision,g.channel_id)=(r.mode,r.environment,r.node_id,r.binding_revision,r.channel_id)
+            JOIN f02_registry_channel_metadata m ON (m.mode,m.environment,m.node_id,m.binding_revision,m.channel_id)=(r.mode,r.environment,r.node_id,r.binding_revision,r.channel_id)
+            WHERE r.mode='simulation' AND r.environment=? AND r.tenant_id=? AND r.farm_key=? AND r.plot_key=? AND r.node_id=? AND r.binding_revision=? AND r.channel_id=?
+            AND n.lifecycle='active' AND n.node_role='main' AND p.status='active' AND t.status='active' AND d.status='active' AND br.status='active'
+            AND r.status='enabled' AND g.grant_kind='telemetry_channel' AND g.status='active'""",(lease._environment,tenant,farm,plot,node,binding_revision,channel)).fetchall()
+        if len(rows)!=1:raise ProvisioningError('channel authority unavailable')
+        inventory,kind,method,native,canonical,base,pid,version,verification,binding_created=rows[0]
+        key=(lease._environment,tenant,farm,plot,node,binding_revision,channel,inventory)
+        b=self._bindings.get(key)
+        if b is None or not inventory or not pid or not version or base!=pid:raise MeasurementRejected('missing or conflicting approved registry metadata')
+        p=self._profiles.get((pid,version))
+        if p is None or self._states.get((pid,version))!='active' or (pid,version,p.digest,verification)!=(b['profile_id'],b['profile_version'],b['profile_digest'],b['registry_verification_status']):raise MeasurementRejected('registry profile approval mismatch')
+        if (p.sensor_model,p.input_stage,p.measurement_type,p.method,p.input_unit,p.output_unit)!=(b['sensor_model'],b['input_stage'],kind,method,native,canonical):raise MeasurementRejected('profile and registry mismatch')
+        if not p.valid_from<=at<p.valid_until:raise MeasurementRejected('profile outside validity')
+        snapshot=RegistryProfileSnapshot(
+            environment=lease._environment,tenant=tenant,farm=farm,plot=plot,node=node,
+            binding_revision=binding_revision,channel=channel,hardware_inventory_ref=inventory,
+            measurement_type=kind,method=method,native_unit=native,canonical_unit=canonical,
+            registry_verification_status=verification,registry_calibration_ref=base,
+            registry_profile_id=pid,registry_profile_version=version,
+            deployment_status='active',tenant_status='active',plot_status='active',node_role='main',
+            node_lifecycle='active',binding_status='active',channel_status='enabled',telemetry_grant_status='active',
+            session_id=session_id,boot_id=row[0],credential_version=principal.credential_version,
+            binding_created_at=_time(binding_created),session_created_at=_time(row[1]),boot_created_at=_time(row[2]),
+            profile=p,configured_sensor_model=b['sensor_model'],configured_input_stage=b['input_stage'],
+            configured_profile_digest=b['profile_digest'],configured_execution_context=b['execution_context'],approval_document_sha256=self._digest)
+        return snapshot
 
     def normalize_registry(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
         """Narrow BME/BH/Modbus reference normalization, never event ingestion.
@@ -425,9 +465,13 @@ class ProfileAuthority:
         simulation policy observations must equal that clock exactly: no
         historical replay, future observations, or freshness inference.
         """
+        snapshot=self.resolve_registry(sessions,principal,session_id,tenant=tenant,farm=farm,plot=plot,node=node,binding_revision=binding_revision,channel=channel,now=now)
+        return self._normalize_snapshot(snapshot,now=now,observed_at=observed_at,value=value,quality=quality)
+
+    def _normalize_snapshot(self, snapshot, *, now, observed_at, value, quality):
         from iot.sensor_math_reference import SourceEvidence, ProfileIdentity, bme280_compensated, convert_measurement, decode_bh1750, decode_modbus, RegisterSpec
         from iot.f02_registry import _scope_key
-        snapshot=self.resolve_registry(sessions,principal,session_id,tenant=tenant,farm=farm,plot=plot,node=node,binding_revision=binding_revision,channel=channel,now=now)
+        node,channel,farm,plot=snapshot.node,snapshot.channel,snapshot.farm,snapshot.plot
         p=snapshot.profile;at=_aware(now);observed=_aware(observed_at)
         if snapshot.session_created_at<snapshot.binding_created_at or snapshot.session_created_at<snapshot.boot_created_at:
             raise MeasurementRejected('inconsistent binding, boot or session time')
@@ -458,6 +502,49 @@ class ProfileAuthority:
             last=replace(result.transformations[-1],profile=identity)
             result=replace(result,transformations=result.transformations[:-1]+(last,))
         return snapshot,result
+
+    def execute_current_vpd(self, sessions, *, tenant, farm, plot, now, policy_id,
+                            policy_version, policy_digest, role_bindings, readings):
+        """Narrow trusted-harness current VPD slice, not ingestion.
+
+        Role assignments, policy pin, clock and readings are supplied by the
+        trusted simulation operator/provider, not authenticated device input.
+        Both registry resolutions and computation share one owned read
+        transaction; no preconstructed result or envelope is accepted.
+        """
+        from iot.f02_database import ProvisioningError
+        from iot.f02_sessions import Sessions, SyntheticPrincipal
+        from iot.f02_registry import _scope_key
+        from iot.sensor_math_reference import MeasurementResult
+        if type(sessions) is not Sessions:raise ProvisioningError('managed sessions required')
+        if type(role_bindings) is not tuple or len(role_bindings)!=2 or any(type(x) is not CurrentSourceBinding for x in role_bindings):raise MeasurementRejected('two fixed source roles required')
+        if {b.role for b in role_bindings}!={'temperature','humidity'}:raise MeasurementRejected('exact VPD roles required')
+        if len({(b.node,b.binding_revision,b.channel) for b in role_bindings})!=2:raise MeasurementRejected('distinct source channels required')
+        if type(readings) is not dict or set(readings)!={'temperature','humidity'} or any(type(v) is not tuple or len(v)!=2 for v in readings.values()):raise MeasurementRejected('role readings must be value and quality')
+        policy=self._profiles.get((policy_id,policy_version))
+        if type(policy) is not ReferencePolicy or policy.formula not in ('fao56_instantaneous_air_vpd','rule3_air_vpd_diagnostic') or self._states.get((policy_id,policy_version))!='active' or policy.digest!=policy_digest:raise MeasurementRejected('approved VPD policy required')
+        if policy.parameters['location']!=_scope_key(farm,plot):raise MeasurementRejected('policy location does not match registry scope')
+        lease=sessions._registry._lease;c=lease._owned_connection()
+        if c.in_transaction:raise ProvisioningError('transaction ownership required')
+        try:
+            c.execute('BEGIN')
+            snapshots=[];normalized=[];inputs={}
+            for b in role_bindings:
+                if type(b.principal) is not SyntheticPrincipal:raise MeasurementRejected('synthetic principal required')
+                snap=self._resolve_registry_in_transaction(sessions,b.principal,b.session_id,tenant=tenant,farm=farm,plot=plot,node=b.node,binding_revision=b.binding_revision,channel=b.channel,now=now)
+                if (snap.profile.id,snap.profile.version,snap.profile.digest)!=(b.profile_id,b.profile_version,b.profile_digest):raise MeasurementRejected('configured source profile mismatch')
+                value,quality=readings[b.role]
+                _,result=self._normalize_snapshot(snap,now=now,observed_at=now,value=value,quality=quality)
+                if type(result) is not MeasurementResult or result.status!='supported':raise MeasurementRejected('unsupported source normalization')
+                snapshots.append(snap);normalized.append(result);inputs[b.role]=result
+            result=self.execute_reference(policy_id,policy_version,digest=policy_digest,now=now,**inputs)
+            if type(result) is not MeasurementResult or result.model_eligible is not False:raise MeasurementRejected('unexpected integrated output')
+            out=CurrentIntegrationResult('simulation',tuple(b.role for b in role_bindings),tuple(snapshots),tuple(normalized),result,self._digest)
+            lease._commit()
+            return out
+        except BaseException:
+            if c.in_transaction:lease._rollback()
+            raise
 
     def bme280_temperature(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
         """Compatibility name for the now-current strict BME temperature slice."""
@@ -664,7 +751,7 @@ def _reference_policy(d):
         schema(('timezone','max_gap','min_coverage','source_profile_id','source_profile_version','source_profile_digest','source_method'))
         try:ZoneInfo(text('timezone'))
         except (ZoneInfoNotFoundError,ValueError) as exc:raise MeasurementRejected('unknown time zone') from exc
-        if not 0<num('max_gap','s')<=86400 or not 0<=num('min_coverage','fraction')<=1:raise MeasurementRejected('invalid DLI policy')
+        if not 0<num('max_gap','s')<=86400 or not 0<num('min_coverage','fraction')<=1:raise MeasurementRejected('invalid DLI policy')
         m.ProfileIdentity(text('source_profile_id'),text('source_profile_version'),text('source_profile_digest'));text('source_method')
     elif f=='mq135_load_divider':
         schema(('topology','adc_reference','adc_context','attenuation','divider_ratio','circuit_reference'))
@@ -718,10 +805,21 @@ def _execute_reference_policy(p, inputs, now):
     def pairing():return m.PairingPolicy(read('max_skew'),q['location'],tuple(q['temperature_methods']),tuple(q['humidity_methods']))
     def role_check(name,item):
         role=p.roles[name]
-        if isinstance(item,m.CounterObservation):item=item.source
-        if not isinstance(item,(m.SourceEvidence,m.MeasurementResult)) or (item.kind,item.unit,item.stage)!=(role['kind'],role['unit'],role['stage']):raise MeasurementRejected('reference input role mismatch: '+name)
-        if isinstance(item,m.MeasurementResult) and item.status!='supported':raise MeasurementRejected('unsupported policy input')
-        sources=(item,) if isinstance(item,m.SourceEvidence) else item.inputs
+        # Record classes are part of the execution contract, not merely shape.
+        # In particular, downstream branches access result.inputs or source.value.
+        source_roles = {'mq135_load_divider': ('supply','load'),
+                        'independent_float_switches': ('low','high'),
+                        'referenced_flow_fit': ('pulse_reference','volume_reference')}
+        if f == 'same_boot_counter_delta':
+            if type(item) is not m.CounterObservation:raise MeasurementRejected('counter observation required: '+name)
+            item=item.source
+        elif name in source_roles.get(f,()):
+            if type(item) is not m.SourceEvidence:raise MeasurementRejected('source evidence required: '+name)
+        elif type(item) is not m.MeasurementResult:
+            raise MeasurementRejected('measurement result required: '+name)
+        if (item.kind,item.unit,item.stage)!=(role['kind'],role['unit'],role['stage']):raise MeasurementRejected('reference input role mismatch: '+name)
+        if type(item) is m.MeasurementResult and item.status!='supported':raise MeasurementRejected('unsupported policy input')
+        sources=(item,) if type(item) is m.SourceEvidence else item.inputs
         for source in sources:
             at=_aware(source.observed_at)
             if not p.valid_from<=at<p.valid_until or at>now:raise MeasurementRejected('reference observation outside policy time')
