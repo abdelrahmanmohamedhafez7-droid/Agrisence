@@ -136,7 +136,7 @@ def test_unavailable_climate_does_not_suppress_independent_rule4(tmp_path, monke
             r = client.post('/api/v1/readings', json=payload)
             assert r.status_code == 200, r.text
         def unavailable(_):
-            raise HTTPException(status_code=422, detail='model unavailable')
+            raise api_module.ClimateComponentUnavailable(status_code=422, detail='model unavailable')
         monkeypatch.setattr(api_module, 'run_cycle', unavailable)
         response = client.post('/api/v1/workflow/evaluate', json={
             'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato',

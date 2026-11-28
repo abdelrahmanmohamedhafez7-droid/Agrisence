@@ -1234,7 +1234,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             try:
                 cycle = api_module.run_cycle(cycle_context)
             except HTTPException as exc:
-                if exc.status_code not in (409, 422):
+                if not isinstance(exc, api_module.ClimateComponentUnavailable):
                     raise
                 # A missing/incompatible optional model must not suppress the
                 # separately evaluated irrigation and disease branches. A
@@ -1348,7 +1348,7 @@ async def monitor_with_optional_image(
         raise HTTPException(status_code=422,detail=str(exc)) from exc
     if file is None:
         return response
-    from agrisense.api import disease_predict
+    from agrisense.api import disease_predict, DiseaseComponentUnavailable
     from agrisense.registry import CROPS as DISEASE_MODEL_CROPS
 
     def disease_unavailable(reason):
@@ -1367,13 +1367,19 @@ async def monitor_with_optional_image(
         return response
 
     if payload.crop not in DISEASE_MODEL_CROPS:
+        # Do not hide an explicitly invalid MIME type or a requested model
+        # version behind the optional-component degradation response.
+        if file.content_type not in ('image/jpeg', 'image/png', 'application/octet-stream'):
+            raise HTTPException(415, 'Content type must be image/jpeg or image/png')
+        if payload.disease_model_version is not None:
+            raise HTTPException(422, 'No disease model is registered for this crop and requested version.')
         return disease_unavailable("No disease model is registered for this crop; no fallback model was selected.")
     try:
         result = await disease_predict(file=file, crop_type=payload.crop,
                                        stage=payload.stage, setting=payload.environment,
                                        model_version=payload.disease_model_version)
     except HTTPException as exc:
-        if exc.status_code != 503:
+        if not isinstance(exc, DiseaseComponentUnavailable):
             raise
         # Inference and/or guidance may have failed after validation; receipt
         # alone cannot be reported as image validity or a prediction.

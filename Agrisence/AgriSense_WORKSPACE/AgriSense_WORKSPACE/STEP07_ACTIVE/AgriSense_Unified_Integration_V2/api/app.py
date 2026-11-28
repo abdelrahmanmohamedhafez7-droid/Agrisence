@@ -2367,6 +2367,10 @@ def _cycle_ventilation(context, *, now, trusted_local_dt, cycle_local_dt,
     }
 
 
+class ClimateComponentUnavailable(HTTPException):
+    """Known optional climate component absence; preserves existing HTTP status."""
+
+
 @app.post("/api/v1/cycle")
 def run_cycle(context: CycleContext):
     global predictor, crop_router, models_loaded
@@ -2389,7 +2393,7 @@ def run_cycle(context: CycleContext):
             latest_time = latest["timestamp"].astimezone(timezone.utc)
             latest_age = (now - latest_time).total_seconds()
             if latest_age < -30 or latest_age > MAX_INPUT_AGE_SECONDS:
-                raise HTTPException(
+                raise ClimateComponentUnavailable(
                     status_code=409,
                     detail=(
                         f"Latest model reading is not fresh ({latest_age:.1f}s old). "
@@ -2406,7 +2410,7 @@ def run_cycle(context: CycleContext):
                 item["id"] for item in crop_router.list_crops() if item["enabled"]
             }
             if crop_id not in registered_crop_ids:
-                raise HTTPException(status_code=422, detail=f"No enabled prediction model is registered for crop {crop_id!r}.")
+                raise ClimateComponentUnavailable(status_code=422, detail=f"No enabled prediction model is registered for crop {crop_id!r}.")
             if crop_id == "tomato":
                 # Preserve the original tomato pipeline and backward compatibility.
                 if predictor is None:

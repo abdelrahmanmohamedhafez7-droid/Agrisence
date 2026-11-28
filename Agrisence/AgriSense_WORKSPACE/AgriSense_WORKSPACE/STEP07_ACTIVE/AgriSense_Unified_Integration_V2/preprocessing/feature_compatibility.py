@@ -23,6 +23,16 @@ _CONTRACTS = {
     'Iglob': ('irradiance', 'W/m²'),
     'rule3.ppfd': ('ppfd', 'µmol/m²/s'),
     'rule3.dli': ('dli', 'mol/m²'),
+    'rule1.soil_moisture': ('soil_vwc', '%VWC'),
+    'rule1.soil_temperature': ('soil_temperature', '°C'),
+    'rule1.ec': ('soil_ec', 'µS/cm'),
+    'rule1.ph': ('soil_ph', 'pH'),
+    'rule2.ph': ('soil_ph', 'pH'),
+    'rule2.ec': ('soil_ec', 'µS/cm'),
+    'rule3.air_temperature': ('air_temperature', '°C'),
+    'rule3.air_humidity': ('relative_humidity', '%RH'),
+    'rule4.flow': ('water_flow', 'mL/min'),
+    'rule4.tank_state': ('tank_state', 'discrete_state'),
     'rule4.soil_moisture': ('soil_vwc', '%VWC'),
     'rule4.water_level': ('continuous_water_level', '%'),
     'rule4.actual_flow_ml': ('water_volume', 'mL'),
@@ -43,13 +53,22 @@ class CompatibilityDecision:
     scientific_compatibility: str = 'not_established'
     physical_model_eligible: bool = False
     actuator_authorized: bool = False
+    # Independent questions, not caller-granted execution authority.
+    dimensional_status: str = 'not_established'
+    method_status: str = 'not_established'
+    provenance_status: str = 'not_established'
+    quality_status: str = 'not_established'
+    scope_status: str = 'not_established'
+    time_status: str = 'not_established'
+    source_classification: str = 'unverified'
+    execution_status: str = 'not_authorized'
 
 
 def _evidence_classes():
     # Lazy imports avoid loading F02 registry dependencies for legacy scalars.
-    from iot.sensor_math_reference import MeasurementResult, Quantity, SourceEvidence
+    from iot.sensor_math_reference import MeasurementResult, Quantity, SourceEvidence, DailyIntegral
     from iot.f02_measurement_context import SimulationEvidence
-    return MeasurementResult, Quantity, SourceEvidence, SimulationEvidence
+    return MeasurementResult, Quantity, SourceEvidence, SimulationEvidence, DailyIntegral
 
 
 def is_b31_evidence(value: Any) -> bool:
@@ -67,20 +86,26 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
     Original evidence is retained by identity for audit by the caller.
     """
     if feature not in _CONTRACTS:
-        return CompatibilityDecision(feature, 'unavailable', ('unknown_consumer_feature',), evidence, None)
+        return CompatibilityDecision(feature, 'unavailable', ('unknown_consumer_feature',), evidence, None, dimensional_status='unavailable_consumer')
     if evidence is None:
-        return CompatibilityDecision(feature, 'unavailable', ('missing_input',), evidence, None)
-    MeasurementResult, Quantity, SourceEvidence, SimulationEvidence = _evidence_classes()
-    if not isinstance(evidence, (MeasurementResult, Quantity, SourceEvidence, SimulationEvidence)):
-        return CompatibilityDecision(feature, 'unavailable', ('untrusted_or_legacy_input',), evidence, None)
+        return CompatibilityDecision(feature, 'unavailable', ('missing_input',), evidence, None, dimensional_status='missing_input', source_classification='missing')
+    MeasurementResult, Quantity, SourceEvidence, SimulationEvidence, DailyIntegral = _evidence_classes()
+    if not isinstance(evidence, (MeasurementResult, Quantity, SourceEvidence, SimulationEvidence, DailyIntegral)):
+        return CompatibilityDecision(feature, 'unavailable', ('untrusted_or_legacy_input',), evidence, None, dimensional_status='unverified_input', source_classification='legacy_or_foreign')
     expected_kind, expected_unit = _CONTRACTS[feature]
     reasons = ['b31_simulation_or_untrusted_evidence', 'commissioning_not_established']
     sources = ()
     subject = evidence
     if isinstance(evidence, SimulationEvidence):
         subject = evidence.calculation
-        if not isinstance(subject, MeasurementResult):
-            reasons.append('no_typed_measurement_result')
+    if isinstance(subject, DailyIntegral):
+        # These public fields can be forged; classification is diagnostic only.
+        if not subject.complete:
+            reasons.append('daily_coverage_incomplete')
+        reasons.append('daily_coverage_not_authoritative')
+        subject = subject.result
+    if isinstance(evidence, SimulationEvidence) and not isinstance(subject, MeasurementResult):
+        reasons.append('no_typed_measurement_result')
     if isinstance(subject, MeasurementResult):
         sources = subject.inputs
         kind, unit, stage = subject.kind, subject.unit, subject.stage
@@ -106,7 +131,9 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
             reasons.append('incompatible_quantity')
         if unit != expected_unit:
             reasons.append('incompatible_unit')
-    if stage == 'estimated':
+    if stage == 'estimated' or (isinstance(subject, MeasurementResult) and any(
+            step.identity in ('lux_ppfd_estimate', 'lux_irradiance_estimate', 'mq135_gas_log_fit')
+            for step in subject.transformations)):
         reasons.append('experimental_estimate')
     if feature == 'rule3.dli':
         reasons.append('daily_coverage_not_established')
@@ -146,8 +173,53 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
             reasons.append('freshness_not_established')
     elif isinstance(subject, Quantity):
         reasons.append('source_identity_not_structured')
+        if now is not None:
+            if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+                reasons.append('invalid_comparison_time')
+            elif subject.observed_at is not None and subject.observed_at.astimezone(timezone.utc) > now.astimezone(timezone.utc):
+                reasons.append('future_observation')
         reasons.append('freshness_not_established')
-    return CompatibilityDecision(feature, 'unavailable', tuple(dict.fromkeys(reasons)), evidence, dimensional)
+    reasons = tuple(dict.fromkeys(reasons))
+    dim_status = ('unknown_training_semantics' if expected_kind is None else
+                  'dimensionally_compatible' if dimensional else 'incompatible_quantity_or_unit')
+    method_status = ('incompatible' if 'incompatible_measurement_method' in reasons else
+                     'experimental' if 'experimental_estimate' in reasons else
+                     'reported_driver_compensated_unverified' if sources and feature in ('Tair', 'Rhair', 'Tout', 'Rhout') and all(x.sensor == 'BME280' and x.method == 'driver_compensated' for x in sources) else
+                     'unknown')
+    quality_status = ('invalid' if 'invalid_quality' in reasons else
+                      'reported_admissible_unverified' if sources or isinstance(subject, Quantity) else 'unknown')
+    scope_status = ('mismatch' if 'scope_mismatch' in reasons else
+                    'invalid' if 'invalid_scope' in reasons or 'incomplete_scope' in reasons else
+                    'reported_match_unverified' if sources and farm is not None else 'unknown')
+    time_status = ('invalid' if 'future_observation' in reasons or 'invalid_comparison_time' in reasons
+                   else 'freshness_not_established')
+    provenance_status = ('missing_profile' if 'missing_profile_identity' in reasons else
+                         'identity_claimed_unverified' if sources else 'unstructured')
+    # Even a forged wrapper claiming physical status can never establish it.
+    classification = ('experimental_estimate' if 'experimental_estimate' in reasons else
+                      'claimed_simulation_unverified' if isinstance(evidence, SimulationEvidence) and evidence.deployment_mode == 'simulation' else 'unverified')
+    scientific = ('incompatible' if dimensional is False or method_status == 'incompatible' else
+                  'unknown_training_semantics' if expected_kind is None else 'not_established')
+    return CompatibilityDecision(feature, 'unavailable', reasons, evidence, dimensional,
+                                 scientific_compatibility=scientific,
+                                 dimensional_status=dim_status, method_status=method_status,
+                                 provenance_status=provenance_status, quality_status=quality_status,
+                                 scope_status=scope_status, time_status=time_status,
+                                 source_classification=classification)
+
+
+def _sources(evidence: Any) -> tuple:
+    """Read immutable source claims consistently; never validate authority."""
+    MeasurementResult, _, SourceEvidence, SimulationEvidence, DailyIntegral = _evidence_classes()
+    if isinstance(evidence, SimulationEvidence):
+        evidence = evidence.calculation
+    if isinstance(evidence, DailyIntegral):
+        evidence = evidence.result
+    if isinstance(evidence, MeasurementResult):
+        return evidence.inputs
+    if isinstance(evidence, SourceEvidence):
+        return (evidence,)
+    return ()
 
 
 def reject_b31_evidence(feature: str, value: Any) -> None:
@@ -191,7 +263,7 @@ def assess_climate_window(readings: Any, *, farm: str, plot: str,
     from preprocessing.data_validator import DataValidator
     if not isinstance(readings, list) or len(readings) != REQUIRED_READINGS:
         return ClimateWindowDecision('unavailable', ('invalid_history_length',), (), readings)
-    rows, reasons, times = [], [], []
+    rows, reasons, times, profiles = [], [], [], {}
     for index, row in enumerate(readings):
         if not isinstance(row, dict):
             reasons.append('invalid_reading')
@@ -211,19 +283,25 @@ def assess_climate_window(readings: Any, *, farm: str, plot: str,
             reasons.append('missing_feature')
         if ts is not None:
             for decision in decisions:
-                obj = decision.evidence
-                if isinstance(obj, _evidence_classes()[0]):
-                    if any(abs((src.observed_at.astimezone(timezone.utc) - ts).total_seconds()) > MAX_EXTERNAL_SOURCE_SKEW_SECONDS for src in obj.inputs):
+                _, Quantity, _, SimulationEvidence, _ = _evidence_classes()
+                value = decision.evidence
+                if isinstance(value, SimulationEvidence):
+                    value = value.calculation
+                if isinstance(value, Quantity) and value.observed_at is not None:
+                    if abs((value.observed_at.astimezone(timezone.utc) - ts).total_seconds()) > MAX_EXTERNAL_SOURCE_SKEW_SECONDS:
                         reasons.append('evidence_time_not_aligned')
-            # One device cannot measure the same sample at two distinct
-            # locations simultaneously. Node identity is not proof of place.
-            indoor, outdoor = row.get('Tair'), row.get('Tout')
-            MeasurementResult = _evidence_classes()[0]
-            if isinstance(indoor, MeasurementResult) and isinstance(outdoor, MeasurementResult):
-                ids_in = {(x.deployment, x.node, x.sensor) for x in indoor.inputs if x.sensor == 'BME280'}
-                ids_out = {(x.deployment, x.node, x.sensor) for x in outdoor.inputs if x.sensor == 'BME280'}
-                if ids_in & ids_out:
-                    reasons.append('same_bme_indoor_outdoor')
+                for src in _sources(decision.evidence):
+                    if abs((src.observed_at.astimezone(timezone.utc) - ts).total_seconds()) > MAX_EXTERNAL_SOURCE_SKEW_SECONDS:
+                        reasons.append('evidence_time_not_aligned')
+                    key = (decision.consumer_feature, src.deployment, src.node, src.channel)
+                    if key in profiles and profiles[key] != src.profile:
+                        reasons.append('profile_discontinuity')
+                    profiles[key] = src.profile
+            # Wrapper identity does not change the underlying physical device.
+            ids_in = {(x.deployment, x.node, x.sensor) for name in ('Tair', 'Rhair') for x in _sources(row.get(name)) if x.sensor == 'BME280'}
+            ids_out = {(x.deployment, x.node, x.sensor) for name in ('Tout', 'Rhout') for x in _sources(row.get(name)) if x.sensor == 'BME280'}
+            if ids_in & ids_out:
+                reasons.append('same_bme_indoor_outdoor')
     for previous, current in zip(times, times[1:]):
         if previous is None or current is None:
             continue

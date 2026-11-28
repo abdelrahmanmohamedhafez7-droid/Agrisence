@@ -72,3 +72,7 @@ Owner accepted B3.1 as bounded simulation/reference at `4d7d5c9dac8763d3fefc293c
 ## B3.2 executable continuation (partial, NOT READY)
 
 A local CP06-compatible Python 3.12.12 runtime was reconstructed and real inference plus the previously failing nodes and full backend suite passed. Conservative evidence guards and partial workflow degradation behavior were implemented and tested. The feature matrix, comprehensive compatibility decisions and complete workflow integration are still missing, and the local environment is not a clean-host deployment proof. Exception `M3-B-RUNTIME-EXCEPTION-001` remains OPEN; B3.2 is **NOT READY**, not an acceptance candidate. B4 remains not started. See `M3_F_F02_B3_2_EXECUTION_CONTINUATION_EVIDENCE.md` and the build manifest.
+
+## B3.2 compatibility closure continuation — still NOT READY
+
+The retained local ML runtime passed preflight. Additional independent dimensional/method/quality/scope/time diagnostic fields, wrapper-aware window checks, soil-field partial inventory, archive digest checks, and typed optional-component failure handling were added. Final supported-runtime full suite: 3187 passed, one existing conditional skip, one warning, exit 0; exact eight prior ML failures and cucumber routing passed. This does not close FC-01–FC-05 or prove clean-host reproduction. B3.2 remains **NOT READY** with no acceptance candidate; `M3-B-RUNTIME-EXCEPTION-001` stays open. See `M3_F_F02_B3_2_CLOSURE_EVIDENCE.md` for individual dispositions and exact regression commands.

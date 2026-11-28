@@ -60,6 +60,10 @@ def get_image_guidance(crop_type:str):
     try:return image_guidance(crop_type)
     except ValueError as exc:raise HTTPException(422, str(exc)) from exc
 
+class DiseaseComponentUnavailable(HTTPException):
+    """Known unavailable disease model, distinct from contract/internal errors."""
+
+
 @app.post('/api/v1/disease/predict')
 async def disease_predict(
     file: UploadFile = File(...),
@@ -84,7 +88,9 @@ async def disease_predict(
     try:
         result=await run_in_threadpool(predict,crop_type,image,model_version)
         guidance=evaluate_disease_prediction(result,stage=stage,setting=setting)
-    except (ModelUnavailable,RegistryError,PredictionContractError,ComponentError) as exc:
+    except ModelUnavailable as exc:
+        raise DiseaseComponentUnavailable(503, str(exc)) from exc
+    except (RegistryError,PredictionContractError,ComponentError) as exc:
         raise HTTPException(503, str(exc)) from exc
     except Exception as exc:
         logger.exception('Disease inference failed for crop=%s',crop_type)

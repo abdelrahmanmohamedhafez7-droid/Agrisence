@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euxo pipefail
-R=/home/user/.cache/agrisence-b32
+R=${AGRISENCE_RUNTIME_ROOT:-/home/user/.cache/agrisence-b32}
 D=$R/deps
 mkdir -p "$R/src" "$D/include" "$D/lib"
 cd "$R/src"
@@ -12,10 +12,14 @@ echo 'ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece  openssl.
 test -f sqlite.tar.gz || fetch sqlite.tar.gz https://codeload.github.com/weiwenhao/nature-sqlite/tar.gz/refs/heads/main
 echo '33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4  sqlite.tar.gz' | sha256sum -c -
 test -f sqlite-header.tar.gz || fetch sqlite-header.tar.gz https://codeload.github.com/nodejs/node/tar.gz/d795edb56765d4ec743bcda5a0c1452bed74de0c
-fetch bzip.tar.gz https://codeload.github.com/libarchive/bzip2/tar.gz/refs/tags/bzip2-1.0.8
-fetch xz.tar.gz https://codeload.github.com/tukaani-project/xz/tar.gz/refs/tags/v5.4.1
-fetch ffi.tar.gz https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.4
-for f in zlib openssl sqlite bzip xz ffi; do mkdir -p "$f"; tar -xf "$f.tar.gz" -C "$f" --strip-components=1; done
+echo '6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d  sqlite-header.tar.gz' | sha256sum -c -
+test -f bzip.tar.gz || fetch bzip.tar.gz https://codeload.github.com/libarchive/bzip2/tar.gz/refs/tags/bzip2-1.0.8
+echo 'db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df  bzip.tar.gz' | sha256sum -c -
+test -f xz.tar.gz || fetch xz.tar.gz https://codeload.github.com/tukaani-project/xz/tar.gz/refs/tags/v5.4.1
+echo '65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1  xz.tar.gz' | sha256sum -c -
+test -f ffi.tar.gz || fetch ffi.tar.gz https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.4
+echo '828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867  ffi.tar.gz' | sha256sum -c -
+for f in zlib openssl sqlite bzip xz ffi; do test ! -e "$f"; mkdir "$f"; tar -xf "$f.tar.gz" -C "$f" --strip-components=1; done
 cd "$R/src/zlib"; ./configure --prefix="$D"; make -j2; make install
 cd "$R/src/openssl"; ./config --prefix="$D" --openssldir="$D/ssl" shared no-tests; make -j2; make install_sw
 cd "$R/src/sqlite"
