@@ -673,6 +673,2335 @@
       "executable_test": "tests/test_f02_b3_2_s1_r1.py"
     }
   ],
+  "dynamic_profile_grammar": [
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "id"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "display_name"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "scientific_name"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "category"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "lifecycle"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "planting_season"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "enabled"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "data_status"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "frost_sensitive"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "archived_legacy"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "aliases"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "aliases",
+        "$index"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "preferred_months"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "preferred_months",
+        "$index"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "supported_regions"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata",
+        "supported_regions",
+        "$index"
+      ],
+      "feature": "rule2.profile_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "supported_environments"
+      ],
+      "feature": "rule2.profile_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "supported_environments",
+        "$index"
+      ],
+      "feature": "rule2.profile_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "allowed_media"
+      ],
+      "feature": "rule2.profile_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "allowed_media",
+        "$index"
+      ],
+      "feature": "rule2.profile_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "min"
+      ],
+      "feature": "rule2.profile_ph_min",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "max"
+      ],
+      "feature": "rule2.profile_ph_max",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "methods"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "methods",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "methods_matric_potential"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "methods_matric_potential",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "media"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "media",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "reference_ids"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "reference_ids",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "review_status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "unit"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "interpretation"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "review_note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "honesty"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "calibration_requirement"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "methods_capacitance_calibration_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "methods_gravimetric_evidence_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "anchor_provenance"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "value"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "tolerance"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "critical_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "critical_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "stress_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "stress_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "good_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph",
+        "good_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "min"
+      ],
+      "feature": "rule2.profile_ec_min",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "max"
+      ],
+      "feature": "rule2.profile_ec_max",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "methods"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "methods",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "methods_matric_potential"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "methods_matric_potential",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "media"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "media",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "reference_ids"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "reference_ids",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "review_status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "unit"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "interpretation"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "review_note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "honesty"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "calibration_requirement"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "methods_capacitance_calibration_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "methods_gravimetric_evidence_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "anchor_provenance"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "value"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "tolerance"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "critical_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "critical_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "stress_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "stress_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "good_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec",
+        "good_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "min"
+      ],
+      "feature": "rule2.profile_soil_moisture_min",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "max"
+      ],
+      "feature": "rule2.profile_soil_moisture_max",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "methods"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "methods",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "methods_matric_potential"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "methods_matric_potential",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "media"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "media",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "reference_ids"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "reference_ids",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "review_status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "unit"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "interpretation"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "review_note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "honesty"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "calibration_requirement"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "methods_capacitance_calibration_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "methods_gravimetric_evidence_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "anchor_provenance"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "value"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "tolerance"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "critical_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "critical_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "stress_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "stress_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "good_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture",
+        "good_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "min"
+      ],
+      "feature": "rule2.profile_soil_temperature_min",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "max"
+      ],
+      "feature": "rule2.profile_soil_temperature_max",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "methods"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "methods",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "methods_matric_potential"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "methods_matric_potential",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_method",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "media"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "media",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_applicability",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "reference_ids"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "reference_ids",
+        "$index"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "review_status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "status"
+      ],
+      "feature": "rule2.profile_measurement_provenance",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "unit"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "interpretation"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "review_note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "note"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "honesty"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "calibration_requirement"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "methods_capacitance_calibration_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "methods_gravimetric_evidence_required"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "anchor_provenance"
+      ],
+      "feature": "rule2.profile_measurement_descriptor",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "value"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "tolerance"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "critical_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "critical_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "stress_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "stress_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "good_min"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature",
+        "good_max"
+      ],
+      "feature": "rule2.profile_measurement_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "optimal"
+      ],
+      "feature": "rule2.profile_weather_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "optimal",
+        "$index"
+      ],
+      "feature": "rule2.profile_weather_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "stress_min"
+      ],
+      "feature": "rule2.profile_weather_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "stress_max"
+      ],
+      "feature": "rule2.profile_weather_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "unit"
+      ],
+      "feature": "rule2.profile_weather_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "note"
+      ],
+      "feature": "rule2.profile_weather_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "review_note"
+      ],
+      "feature": "rule2.profile_weather_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "source_ids"
+      ],
+      "feature": "rule2.profile_weather_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c",
+        "source_ids",
+        "$index"
+      ],
+      "feature": "rule2.profile_weather_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air",
+        "$stage",
+        "$period",
+        "t"
+      ],
+      "feature": "rule2.profile_air_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air",
+        "$stage",
+        "$period",
+        "t",
+        "$index"
+      ],
+      "feature": "rule2.profile_air_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air",
+        "$stage",
+        "$period",
+        "rh"
+      ],
+      "feature": "rule2.profile_air_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air",
+        "$stage",
+        "$period",
+        "rh",
+        "$index"
+      ],
+      "feature": "rule2.profile_air_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "co2_ppm",
+        "min"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "co2_ppm",
+        "max"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "co2_ppm",
+        "good_min"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "co2_ppm",
+        "good_max"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "co2_ppm",
+        "high_quality_min"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "dli_mol",
+        "min"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "dli_mol",
+        "max"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "dli_mol",
+        "good_min"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "dli_mol",
+        "good_max"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "dli_mol",
+        "high_quality_min"
+      ],
+      "feature": "rule2.profile_environmental_threshold",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "schema_version"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "title"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "publisher"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "url"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "year"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "section"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "method"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "verified_by"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "verified_at"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "verified"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "description"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "source_type"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference",
+        "review_note"
+      ],
+      "feature": "rule2.reference_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    }
+  ],
   "family_dispositions": {
     "soil_and_suitability": "PARTIAL",
     "overall": "PARTIAL"
@@ -3532,6 +5861,788 @@
       "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
       "path": "soil_result.readings.soil_moisture.conversion_basis"
     },
+    "nutrition.metadata_nitrogen_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_verification_status": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_sample_reference": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_sample_depth": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_lab_extraction_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_reported_as": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_measurement_basis": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_nitrogen_medium_context": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_verification_status": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_sample_reference": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_sample_depth": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_lab_extraction_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_reported_as": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_measurement_basis": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_phosphorus_medium_context": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_verification_status": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_sample_reference": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_sample_depth": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_lab_extraction_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_reported_as": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_measurement_basis": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "nutrition.metadata_potassium_medium_context": {
+      "quantity": null,
+      "unit": null,
+      "category": "nutrient_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional or required by nutrient mode",
+      "source": "caller declaration; no independently authenticated provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing or malformed metadata prevents applicable eligibility",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.nutrition_assessment.validate_nutrient",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "validate_nutrient and _supporting_evidence"
+    },
+    "texture.provenance": {
+      "quantity": null,
+      "unit": null,
+      "category": "texture_provenance",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional caller declaration",
+      "source": "caller declaration, never system-verified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "unverified user supplied",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "rules.soil_texture.analyze_texture",
+      "compatibility_role": "non_measurement",
+      "contract_group": "D_provenance_quality",
+      "validation": "analyze_texture provenance labels"
+    },
     "rule2.context_month": {
       "quantity": null,
       "unit": null,
@@ -4922,6 +8033,604 @@
       "compatibility_role": "non_measurement",
       "contract_group": "C_provenance_metadata"
     },
+    "preplanting.capability_heat_load_kw": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "number",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_roof_coverage_percent": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "number",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_roof_insulation_installed": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "bool",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_ventilation_capacity_m3_h": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "number",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_ventilation_controls_present": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "bool",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_ventilation_type": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "str",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_wind_shield_installed": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "bool",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.capability_window_area_sqm": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "number",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional greenhouse advisory only",
+      "source": "caller-declared; no equipment or physical capability assumed",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent capability is not assumed; malformed rejected",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.greenhouse_structural_context.validate_greenhouse_capability",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "CAPABILITY_FIELDS and _check"
+    },
+    "preplanting.context_environment": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_target_crop": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_soil_type": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_growing_medium": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_stage": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_period": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_farm": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_farm_name": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_plot": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_plot_name": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_weather_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_weather_region": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_weather_latitude": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_weather_longitude": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_month": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_farm_region": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_planting_date": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
+    "preplanting.context_planting_intent": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional service context",
+      "source": "caller-declared context; scope comparison is not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r4.py"
+      ],
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "compatibility_role": "non_measurement",
+      "contract_group": "E_applicability_context",
+      "validation": "existing service selectors and validators"
+    },
     "rule2.air_temperature": {
       "quantity": "air_temperature",
       "unit": "°C",
@@ -5435,62 +9144,62 @@
     },
     {
       "consumer": "rule1",
-      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen(?:\\.value)?$",
       "feature": "nutrition.structured_nitrogen"
     },
     {
       "consumer": "rule1",
-      "pattern": "^soil\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^soil\\.nutrients\\.nitrogen(?:\\.value)?$",
       "feature": "nutrition.structured_nitrogen"
     },
     {
       "consumer": "rule1",
-      "pattern": "^payload\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^payload\\.nutrients\\.nitrogen(?:\\.value)?$",
       "feature": "nutrition.structured_nitrogen"
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen(?:\\.value)?$",
       "feature": "nutrition.structured_nitrogen"
     },
     {
       "consumer": "rule1",
-      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus(?:\\.value)?$",
       "feature": "nutrition.structured_phosphorus"
     },
     {
       "consumer": "rule1",
-      "pattern": "^soil\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^soil\\.nutrients\\.phosphorus(?:\\.value)?$",
       "feature": "nutrition.structured_phosphorus"
     },
     {
       "consumer": "rule1",
-      "pattern": "^payload\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^payload\\.nutrients\\.phosphorus(?:\\.value)?$",
       "feature": "nutrition.structured_phosphorus"
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus(?:\\.value)?$",
       "feature": "nutrition.structured_phosphorus"
     },
     {
       "consumer": "rule1",
-      "pattern": "^args\\[0\\]\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium(?:\\.value)?$",
       "feature": "nutrition.structured_potassium"
     },
     {
       "consumer": "rule1",
-      "pattern": "^soil\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^soil\\.nutrients\\.potassium(?:\\.value)?$",
       "feature": "nutrition.structured_potassium"
     },
     {
       "consumer": "rule1",
-      "pattern": "^payload\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^payload\\.nutrients\\.potassium(?:\\.value)?$",
       "feature": "nutrition.structured_potassium"
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium(?:\\.value)?$",
       "feature": "nutrition.structured_potassium"
     },
     {
@@ -5985,18 +9694,843 @@
     },
     {
       "consumer": "nutrition",
-      "pattern": "^structured_nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^structured_nutrients\\.nitrogen(?:\\.value)?$",
       "feature": "nutrition.structured_nitrogen"
     },
     {
-      "consumer": "nutrition",
-      "pattern": "^structured_nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
-      "feature": "nutrition.structured_phosphorus"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.unit$",
+      "feature": "nutrition.metadata_nitrogen_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.unit$",
+      "feature": "nutrition.metadata_nitrogen_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.unit$",
+      "feature": "nutrition.metadata_nitrogen_unit"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.unit$",
+      "feature": "nutrition.metadata_nitrogen_unit"
     },
     {
       "consumer": "nutrition",
-      "pattern": "^structured_nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "pattern": "^structured_nutrients\\.nitrogen\\.unit$",
+      "feature": "nutrition.metadata_nitrogen_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.method$",
+      "feature": "nutrition.metadata_nitrogen_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.method$",
+      "feature": "nutrition.metadata_nitrogen_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.method$",
+      "feature": "nutrition.metadata_nitrogen_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.method$",
+      "feature": "nutrition.metadata_nitrogen_method"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.method$",
+      "feature": "nutrition.metadata_nitrogen_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.verification_status$",
+      "feature": "nutrition.metadata_nitrogen_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.verification_status$",
+      "feature": "nutrition.metadata_nitrogen_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.verification_status$",
+      "feature": "nutrition.metadata_nitrogen_verification_status"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.verification_status$",
+      "feature": "nutrition.metadata_nitrogen_verification_status"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.verification_status$",
+      "feature": "nutrition.metadata_nitrogen_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.timestamp$",
+      "feature": "nutrition.metadata_nitrogen_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.timestamp$",
+      "feature": "nutrition.metadata_nitrogen_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.timestamp$",
+      "feature": "nutrition.metadata_nitrogen_timestamp"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.timestamp$",
+      "feature": "nutrition.metadata_nitrogen_timestamp"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.timestamp$",
+      "feature": "nutrition.metadata_nitrogen_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.sample_reference$",
+      "feature": "nutrition.metadata_nitrogen_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.sample_reference$",
+      "feature": "nutrition.metadata_nitrogen_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.sample_reference$",
+      "feature": "nutrition.metadata_nitrogen_sample_reference"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.sample_reference$",
+      "feature": "nutrition.metadata_nitrogen_sample_reference"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.sample_reference$",
+      "feature": "nutrition.metadata_nitrogen_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.sample_depth$",
+      "feature": "nutrition.metadata_nitrogen_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.sample_depth$",
+      "feature": "nutrition.metadata_nitrogen_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.sample_depth$",
+      "feature": "nutrition.metadata_nitrogen_sample_depth"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.sample_depth$",
+      "feature": "nutrition.metadata_nitrogen_sample_depth"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.sample_depth$",
+      "feature": "nutrition.metadata_nitrogen_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_nitrogen_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_nitrogen_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_nitrogen_lab_extraction_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_nitrogen_lab_extraction_method"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_nitrogen_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.source$",
+      "feature": "nutrition.metadata_nitrogen_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.source$",
+      "feature": "nutrition.metadata_nitrogen_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.source$",
+      "feature": "nutrition.metadata_nitrogen_source"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.source$",
+      "feature": "nutrition.metadata_nitrogen_source"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.source$",
+      "feature": "nutrition.metadata_nitrogen_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.reported_as$",
+      "feature": "nutrition.metadata_nitrogen_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.reported_as$",
+      "feature": "nutrition.metadata_nitrogen_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.reported_as$",
+      "feature": "nutrition.metadata_nitrogen_reported_as"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.reported_as$",
+      "feature": "nutrition.metadata_nitrogen_reported_as"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.reported_as$",
+      "feature": "nutrition.metadata_nitrogen_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.measurement_basis$",
+      "feature": "nutrition.metadata_nitrogen_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.measurement_basis$",
+      "feature": "nutrition.metadata_nitrogen_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.measurement_basis$",
+      "feature": "nutrition.metadata_nitrogen_measurement_basis"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.measurement_basis$",
+      "feature": "nutrition.metadata_nitrogen_measurement_basis"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.measurement_basis$",
+      "feature": "nutrition.metadata_nitrogen_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen\\.medium_context$",
+      "feature": "nutrition.metadata_nitrogen_medium_context"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen\\.medium_context$",
+      "feature": "nutrition.metadata_nitrogen_medium_context"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen\\.medium_context$",
+      "feature": "nutrition.metadata_nitrogen_medium_context"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen\\.medium_context$",
+      "feature": "nutrition.metadata_nitrogen_medium_context"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen\\.medium_context$",
+      "feature": "nutrition.metadata_nitrogen_medium_context"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus(?:\\.value)?$",
+      "feature": "nutrition.structured_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.unit$",
+      "feature": "nutrition.metadata_phosphorus_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.unit$",
+      "feature": "nutrition.metadata_phosphorus_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.unit$",
+      "feature": "nutrition.metadata_phosphorus_unit"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.unit$",
+      "feature": "nutrition.metadata_phosphorus_unit"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.unit$",
+      "feature": "nutrition.metadata_phosphorus_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.method$",
+      "feature": "nutrition.metadata_phosphorus_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.method$",
+      "feature": "nutrition.metadata_phosphorus_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.method$",
+      "feature": "nutrition.metadata_phosphorus_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.method$",
+      "feature": "nutrition.metadata_phosphorus_method"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.method$",
+      "feature": "nutrition.metadata_phosphorus_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.verification_status$",
+      "feature": "nutrition.metadata_phosphorus_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.verification_status$",
+      "feature": "nutrition.metadata_phosphorus_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.verification_status$",
+      "feature": "nutrition.metadata_phosphorus_verification_status"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.verification_status$",
+      "feature": "nutrition.metadata_phosphorus_verification_status"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.verification_status$",
+      "feature": "nutrition.metadata_phosphorus_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.timestamp$",
+      "feature": "nutrition.metadata_phosphorus_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.timestamp$",
+      "feature": "nutrition.metadata_phosphorus_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.timestamp$",
+      "feature": "nutrition.metadata_phosphorus_timestamp"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.timestamp$",
+      "feature": "nutrition.metadata_phosphorus_timestamp"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.timestamp$",
+      "feature": "nutrition.metadata_phosphorus_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.sample_reference$",
+      "feature": "nutrition.metadata_phosphorus_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.sample_reference$",
+      "feature": "nutrition.metadata_phosphorus_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.sample_reference$",
+      "feature": "nutrition.metadata_phosphorus_sample_reference"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.sample_reference$",
+      "feature": "nutrition.metadata_phosphorus_sample_reference"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.sample_reference$",
+      "feature": "nutrition.metadata_phosphorus_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.sample_depth$",
+      "feature": "nutrition.metadata_phosphorus_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.sample_depth$",
+      "feature": "nutrition.metadata_phosphorus_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.sample_depth$",
+      "feature": "nutrition.metadata_phosphorus_sample_depth"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.sample_depth$",
+      "feature": "nutrition.metadata_phosphorus_sample_depth"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.sample_depth$",
+      "feature": "nutrition.metadata_phosphorus_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_phosphorus_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_phosphorus_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_phosphorus_lab_extraction_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_phosphorus_lab_extraction_method"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_phosphorus_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.source$",
+      "feature": "nutrition.metadata_phosphorus_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.source$",
+      "feature": "nutrition.metadata_phosphorus_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.source$",
+      "feature": "nutrition.metadata_phosphorus_source"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.source$",
+      "feature": "nutrition.metadata_phosphorus_source"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.source$",
+      "feature": "nutrition.metadata_phosphorus_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.reported_as$",
+      "feature": "nutrition.metadata_phosphorus_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.reported_as$",
+      "feature": "nutrition.metadata_phosphorus_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.reported_as$",
+      "feature": "nutrition.metadata_phosphorus_reported_as"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.reported_as$",
+      "feature": "nutrition.metadata_phosphorus_reported_as"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.reported_as$",
+      "feature": "nutrition.metadata_phosphorus_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.measurement_basis$",
+      "feature": "nutrition.metadata_phosphorus_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.measurement_basis$",
+      "feature": "nutrition.metadata_phosphorus_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.measurement_basis$",
+      "feature": "nutrition.metadata_phosphorus_measurement_basis"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.measurement_basis$",
+      "feature": "nutrition.metadata_phosphorus_measurement_basis"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.measurement_basis$",
+      "feature": "nutrition.metadata_phosphorus_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus\\.medium_context$",
+      "feature": "nutrition.metadata_phosphorus_medium_context"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus\\.medium_context$",
+      "feature": "nutrition.metadata_phosphorus_medium_context"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus\\.medium_context$",
+      "feature": "nutrition.metadata_phosphorus_medium_context"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus\\.medium_context$",
+      "feature": "nutrition.metadata_phosphorus_medium_context"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus\\.medium_context$",
+      "feature": "nutrition.metadata_phosphorus_medium_context"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium(?:\\.value)?$",
       "feature": "nutrition.structured_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.unit$",
+      "feature": "nutrition.metadata_potassium_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.unit$",
+      "feature": "nutrition.metadata_potassium_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.unit$",
+      "feature": "nutrition.metadata_potassium_unit"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.unit$",
+      "feature": "nutrition.metadata_potassium_unit"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.unit$",
+      "feature": "nutrition.metadata_potassium_unit"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.method$",
+      "feature": "nutrition.metadata_potassium_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.method$",
+      "feature": "nutrition.metadata_potassium_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.method$",
+      "feature": "nutrition.metadata_potassium_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.method$",
+      "feature": "nutrition.metadata_potassium_method"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.method$",
+      "feature": "nutrition.metadata_potassium_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.verification_status$",
+      "feature": "nutrition.metadata_potassium_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.verification_status$",
+      "feature": "nutrition.metadata_potassium_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.verification_status$",
+      "feature": "nutrition.metadata_potassium_verification_status"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.verification_status$",
+      "feature": "nutrition.metadata_potassium_verification_status"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.verification_status$",
+      "feature": "nutrition.metadata_potassium_verification_status"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.timestamp$",
+      "feature": "nutrition.metadata_potassium_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.timestamp$",
+      "feature": "nutrition.metadata_potassium_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.timestamp$",
+      "feature": "nutrition.metadata_potassium_timestamp"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.timestamp$",
+      "feature": "nutrition.metadata_potassium_timestamp"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.timestamp$",
+      "feature": "nutrition.metadata_potassium_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.sample_reference$",
+      "feature": "nutrition.metadata_potassium_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.sample_reference$",
+      "feature": "nutrition.metadata_potassium_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.sample_reference$",
+      "feature": "nutrition.metadata_potassium_sample_reference"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.sample_reference$",
+      "feature": "nutrition.metadata_potassium_sample_reference"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.sample_reference$",
+      "feature": "nutrition.metadata_potassium_sample_reference"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.sample_depth$",
+      "feature": "nutrition.metadata_potassium_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.sample_depth$",
+      "feature": "nutrition.metadata_potassium_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.sample_depth$",
+      "feature": "nutrition.metadata_potassium_sample_depth"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.sample_depth$",
+      "feature": "nutrition.metadata_potassium_sample_depth"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.sample_depth$",
+      "feature": "nutrition.metadata_potassium_sample_depth"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_potassium_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_potassium_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_potassium_lab_extraction_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_potassium_lab_extraction_method"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.lab_extraction_method$",
+      "feature": "nutrition.metadata_potassium_lab_extraction_method"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.source$",
+      "feature": "nutrition.metadata_potassium_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.source$",
+      "feature": "nutrition.metadata_potassium_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.source$",
+      "feature": "nutrition.metadata_potassium_source"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.source$",
+      "feature": "nutrition.metadata_potassium_source"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.source$",
+      "feature": "nutrition.metadata_potassium_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.reported_as$",
+      "feature": "nutrition.metadata_potassium_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.reported_as$",
+      "feature": "nutrition.metadata_potassium_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.reported_as$",
+      "feature": "nutrition.metadata_potassium_reported_as"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.reported_as$",
+      "feature": "nutrition.metadata_potassium_reported_as"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.reported_as$",
+      "feature": "nutrition.metadata_potassium_reported_as"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.measurement_basis$",
+      "feature": "nutrition.metadata_potassium_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.measurement_basis$",
+      "feature": "nutrition.metadata_potassium_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.measurement_basis$",
+      "feature": "nutrition.metadata_potassium_measurement_basis"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.measurement_basis$",
+      "feature": "nutrition.metadata_potassium_measurement_basis"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.measurement_basis$",
+      "feature": "nutrition.metadata_potassium_measurement_basis"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium\\.medium_context$",
+      "feature": "nutrition.metadata_potassium_medium_context"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium\\.medium_context$",
+      "feature": "nutrition.metadata_potassium_medium_context"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium\\.medium_context$",
+      "feature": "nutrition.metadata_potassium_medium_context"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium\\.medium_context$",
+      "feature": "nutrition.metadata_potassium_medium_context"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium\\.medium_context$",
+      "feature": "nutrition.metadata_potassium_medium_context"
     },
     {
       "consumer": "texture",
@@ -6016,7 +10550,7 @@
     {
       "consumer": "texture",
       "pattern": "^args\\[0\\]\\.particle_size\\.provenance$",
-      "feature": "texture.particle_size"
+      "feature": "texture.provenance"
     },
     {
       "consumer": "rule2",
@@ -25062,6 +29596,156 @@
       "consumer": "rule2",
       "pattern": "^args\\[0\\]\\.reference_registry\\.watermelon\\.open_field\\.psu\\.year$",
       "feature": "rule2.reference_metadata"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.heat_load_kw$",
+      "feature": "preplanting.capability_heat_load_kw"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.roof_coverage_percent$",
+      "feature": "preplanting.capability_roof_coverage_percent"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.roof_insulation_installed$",
+      "feature": "preplanting.capability_roof_insulation_installed"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.ventilation_capacity_m3_h$",
+      "feature": "preplanting.capability_ventilation_capacity_m3_h"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.ventilation_controls_present$",
+      "feature": "preplanting.capability_ventilation_controls_present"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.ventilation_type$",
+      "feature": "preplanting.capability_ventilation_type"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.wind_shield_installed$",
+      "feature": "preplanting.capability_wind_shield_installed"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.greenhouse_capability\\.window_area_sqm$",
+      "feature": "preplanting.capability_window_area_sqm"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.environment$",
+      "feature": "preplanting.context_environment"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.target_crop$",
+      "feature": "preplanting.context_target_crop"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.soil_type$",
+      "feature": "preplanting.context_soil_type"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.growing_medium$",
+      "feature": "preplanting.context_growing_medium"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.stage$",
+      "feature": "preplanting.context_stage"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.period$",
+      "feature": "preplanting.context_period"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.farm$",
+      "feature": "preplanting.context_farm"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.farm_name$",
+      "feature": "preplanting.context_farm_name"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.plot$",
+      "feature": "preplanting.context_plot"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.plot_name$",
+      "feature": "preplanting.context_plot_name"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.weather_source$",
+      "feature": "preplanting.context_weather_source"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.weather_region$",
+      "feature": "preplanting.context_weather_region"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.weather_latitude$",
+      "feature": "preplanting.context_weather_latitude"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.weather_longitude$",
+      "feature": "preplanting.context_weather_longitude"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.month$",
+      "feature": "preplanting.context_month"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.farm_region$",
+      "feature": "preplanting.context_farm_region"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.planting_date$",
+      "feature": "preplanting.context_planting_date"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.planting_intent$",
+      "feature": "preplanting.context_planting_intent"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.measurement_methods\\.ph$",
+      "feature": "rule2.method_ph"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.measurement_methods\\.ec$",
+      "feature": "rule2.method_ec"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.measurement_methods\\.soil_moisture$",
+      "feature": "rule2.method_soil_moisture"
+    },
+    {
+      "consumer": "preplanting",
+      "pattern": "^args\\[0\\]\\.measurement_methods\\.soil_temperature$",
+      "feature": "rule2.method_soil_temperature"
     },
     {
       "consumer": "rule2",

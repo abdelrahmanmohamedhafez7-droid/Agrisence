@@ -1,0 +1,8 @@
+active: {'rule1': 'team_v1_2_4', 'rule2': 'rule2_comprehensive_v3', 'rule3': 'team_v1_2_4', 'rule4': 'team_v1_2_4'}
+previous_active: {'rule1': None, 'rule2': 'rule2_comprehensive_v2', 'rule3': None, 'rule4': None}
+rule1 team_v1_2_4 rules/rule1_soil_analysis.py ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089 OK
+rule2 team_v1_2_4 rules/rule2_crop_suitability.py 2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2 OK
+rule2 rule2_comprehensive_v2 components/team_rule2/rule2_comprehensive_v2/rule2_comprehensive_v2.py 480bc46553027a2132060a4d692b2cd1b4fbd1f01dd778e3b6a96a18e2cea07e OK
+rule2 rule2_comprehensive_v3 components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473 OK
+rule3 team_v1_2_4 rules/rule3_dynamic.py d97194000f3db6070013a7c86320d6a7fe04d2db7c4cc55f361947b50b64784b OK
+rule4 team_v1_2_4 rules/rule4_dynamic.py 50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2 OK

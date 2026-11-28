@@ -90,7 +90,7 @@ for name in ('nitrogen','phosphorus','potassium'):
   'tests':['tests/test_f02_b3_2_s1_r1.py']})
  for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
                         ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
-  alias([consumer], rf'^{root}\.nutrients\.{name}(?:\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$', 'nutrition.structured_'+name)
+  alias([consumer], rf'^{root}\.nutrients\.{name}(?:\.value)?$', 'nutrition.structured_'+name)
 contract('texture.particle_size', None, None, category='soil_texture_evidence',
          condition='optional; sand/silt/clay fractions required together for classification',
          source='caller-declared; not verified laboratory evidence',
@@ -131,11 +131,35 @@ for field in ('bulk_density_kg_m3','bulk_density_kg/m3','bulk_density_kg_per_m3'
     'scientific_evidence':'rules/rule2_comprehensive.py NRCS SSIR45 documented basis',
     'tests':['tests/test_f02_b3_2_s1_r1.py']})
  alias(['rule2'], rf'^soil_result\.readings\.soil_moisture\.{field}$', key)
+# Entry value is nutrient evidence; its unit/method/provenance/basis fields
+# are metadata and cannot themselves become physical observations.
 for name in ('nitrogen','phosphorus','potassium'):
- for root in ('structured_nutrients',):
-  alias(['nutrition'], rf'^{root}\.{name}(?:\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$', 'nutrition.structured_'+name)
-for field in ('sand_pct','silt_pct','clay_pct','provenance'):
+ alias(['nutrition'], rf'^structured_nutrients\.{name}(?:\.value)?$', 'nutrition.structured_'+name)
+ for field in ('unit','method','verification_status','timestamp','sample_reference',
+               'sample_depth','lab_extraction_method','source','reported_as',
+               'measurement_basis','medium_context'):
+  key='nutrition.metadata_'+name+'_'+field
+  contract(key,None,None,category='nutrient_metadata',condition='optional or required by nutrient mode',
+           source='caller declaration; no independently authenticated provenance')
+  contracts[key].update({'consumer':'rules.nutrition_assessment.validate_nutrient',
+    'compatibility_role':'non_measurement','contract_group':'D_provenance_quality',
+    'validation':'validate_nutrient and _supporting_evidence',
+    'missing_incompatible':'missing or malformed metadata prevents applicable eligibility',
+    'tests':['tests/test_f02_b3_2_s1_r4.py']})
+  for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+                        ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+                        ('structured_nutrients','nutrition')]:
+   alias([consumer],rf'^{root}\.nutrients\.{name}\.{field}$' if consumer != 'nutrition'
+         else rf'^{root}\.{name}\.{field}$',key)
+for field in ('sand_pct','silt_pct','clay_pct'):
  alias(['texture'], rf'^args\[0\]\.particle_size\.{field}$', 'texture.particle_size')
+contract('texture.provenance',None,None,category='texture_provenance',condition='optional caller declaration',
+         source='caller declaration, never system-verified')
+contracts['texture.provenance'].update({'consumer':'rules.soil_texture.analyze_texture',
+ 'compatibility_role':'non_measurement','contract_group':'D_provenance_quality',
+ 'validation':'analyze_texture provenance labels', 'missing_incompatible':'unverified user supplied',
+ 'tests':['tests/test_f02_b3_2_s1_r4.py']})
+alias(['texture'],r'^args\[0\]\.particle_size\.provenance$','texture.provenance')
 # Active Rule 2 season/region and method declarations are context, not
 # evidence of an observed quantity or authentication.
 for field in ('month','farm_region','month_source','farm_region_source','farm_region_trusted',
@@ -282,6 +306,50 @@ for crop_id, crop_profile in sorted(profile_data['crops'].items()):
     if criterion not in req: continue
     for field in ('min','max','good_min','good_max','high_quality_min'):
      alias(['rule2'],root+r'\.environmental_requirements\.'+criterion+r'\.'+field+'$', 'rule2.profile_environmental_threshold')
+# Finite grammar for dynamic profile identities. Placeholders are validated
+# against actual structured containers by the existing compatibility guard;
+# these are not wildcard string aliases and cannot authenticate a profile.
+dynamic_profile_grammar = []
+def profile_family(segments, feature):
+ dynamic_profile_grammar.append({'segments':segments, 'feature':feature,
+                                 'boundary':'rule2', 'execution':'typed evidence unavailable'})
+crop=['crops','$crop']
+env=crop+['environments','$environment']
+for field in profile_meta_scalar:
+ profile_family(crop+['metadata',field], 'rule2.profile_metadata')
+for field in profile_meta_list:
+ profile_family(crop+['metadata',field], 'rule2.profile_metadata')
+ profile_family(crop+['metadata',field,'$index'], 'rule2.profile_metadata')
+profile_family(crop+['supported_environments'],'rule2.profile_applicability')
+profile_family(crop+['supported_environments','$index'],'rule2.profile_applicability')
+profile_family(env+['allowed_media'],'rule2.profile_applicability')
+profile_family(env+['allowed_media','$index'],'rule2.profile_applicability')
+for measurement in ('ph','ec','soil_moisture','soil_temperature'):
+ base=env+['measurements',measurement]
+ for bound in ('min','max'):
+  profile_family(base+[bound], 'rule2.profile_'+measurement+'_'+bound)
+ for family, fields in profile_vocab.items():
+  for field in fields:
+   profile_family(base+[field], 'rule2.profile_'+family)
+   if field in profile_list_fields:
+    profile_family(base+[field,'$index'], 'rule2.profile_'+family)
+weather=env+['weather','temperature_c']
+for field in ('optimal',):
+ profile_family(weather+[field],'rule2.profile_weather_threshold')
+ profile_family(weather+[field,'$index'],'rule2.profile_weather_threshold')
+for field in ('stress_min','stress_max'): profile_family(weather+[field],'rule2.profile_weather_threshold')
+for field in ('unit','note','review_note'): profile_family(weather+[field],'rule2.profile_weather_metadata')
+profile_family(weather+['source_ids'],'rule2.profile_weather_metadata')
+profile_family(weather+['source_ids','$index'],'rule2.profile_weather_metadata')
+for metric in ('t','rh'):
+ profile_family(env+['environmental_requirements','air','$stage','$period',metric], 'rule2.profile_air_threshold')
+ profile_family(env+['environmental_requirements','air','$stage','$period',metric,'$index'], 'rule2.profile_air_threshold')
+for criterion in ('co2_ppm','dli_mol'):
+ for field in ('min','max','good_min','good_max','high_quality_min'):
+  profile_family(env+['environmental_requirements',criterion,field],'rule2.profile_environmental_threshold')
+profile_family(['schema_version'],'rule2.reference_metadata')
+for field in ('title','publisher','url','year','section','method','verified_by','verified_at','verified','description','source_type','review_note'):
+ profile_family(['reference_registry','$reference',field],'rule2.reference_metadata')
 # Source and quality metadata are not physical quantities. Explicit fields
 # correspond to weather_scoring_eligible and forecast-entry validation.
 for family, fields, root in (
@@ -378,6 +446,33 @@ for key, item in contracts.items():
                           'measurement_method_declaration','legacy_protocol_metadata','structural_context'):
   item.update({'compatibility_role':'non_measurement',
                'contract_group':'E_applicability_context' if item['category'] in ('structural_context','season_region_context') else 'C_provenance_metadata'})
+# Preplanting consumes capability and selector fields outside Rule2's argument
+# names. Generate exact contextual paths from the existing capability schema;
+# caller declarations remain advisory and are not measured evidence.
+from services.greenhouse_structural_context import CAPABILITY_FIELDS
+for field,spec in sorted(CAPABILITY_FIELDS.items()):
+ key='preplanting.capability_'+field
+ contract(key,None,None,category='structural_context',condition='optional greenhouse advisory only',
+          source='caller-declared; no equipment or physical capability assumed')
+ contracts[key].update({'consumer':'services.greenhouse_structural_context.validate_greenhouse_capability',
+   'compatibility_role':'non_measurement','contract_group':'E_applicability_context',
+   'input_type':spec['kind'], 'validation':'CAPABILITY_FIELDS and _check',
+   'missing_incompatible':'absent capability is not assumed; malformed rejected',
+   'tests':['tests/test_f02_b3_2_s1_r4.py']})
+ alias(['preplanting'],r'^args\[0\]\.greenhouse_capability\.'+re.escape(field)+'$',key)
+for field in ('environment','target_crop','soil_type','growing_medium','stage','period',
+              'farm','farm_name','plot','plot_name','weather_source','weather_region',
+              'weather_latitude','weather_longitude','month','farm_region','planting_date','planting_intent'):
+ key='preplanting.context_'+field
+ contract(key,None,None,category='structural_context',condition='conditional service context',
+          source='caller-declared context; scope comparison is not authentication')
+ contracts[key].update({'consumer':'services.preplanting_service.evaluate_preplanting',
+   'compatibility_role':'non_measurement','contract_group':'E_applicability_context',
+   'validation':'existing service selectors and validators',
+   'tests':['tests/test_f02_b3_2_s1_r4.py']})
+ alias(['preplanting'],r'^args\[0\]\.'+field+'$',key)
+for field in ('ph','ec','soil_moisture','soil_temperature'):
+ alias(['preplanting'],r'^args\[0\]\.measurement_methods\.'+field+'$', 'rule2.method_'+field)
 # Field-specific expected types and legacy behavior for generated families.
 profile_validation = {
  'measurement_method': ('nonempty string list element','validator requires nonempty methods list'),
@@ -526,7 +621,7 @@ s1_family_probes = [
 s1_contract_coverage=[dict(family=f,consumer=fn,boundary_consumer=c,path=p,category=cat,expected_type_unit=t,
  validation=v,missing_behavior=miss,compatibility_disposition=d,executable_test=test)
  for f,fn,c,p,cat,t,v,miss,d,test in s1_family_probes]
-m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 'family_dispositions':{'soil_and_suitability':'PARTIAL', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
+m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'PARTIAL', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
 output = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
 path = Path('config/f02_b3_2_feature_contracts.json')
 if sys.argv[1:] == ['--check']:

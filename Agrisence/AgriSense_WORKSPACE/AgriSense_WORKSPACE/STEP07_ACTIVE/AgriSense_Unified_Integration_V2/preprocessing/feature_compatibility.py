@@ -35,6 +35,15 @@ def _feature_matrix() -> dict:
             re.compile(alias['pattern'])
         except (KeyError, TypeError, re.error) as exc:
             raise ValueError('invalid compatibility path pattern') from exc
+    grammar = data.get('dynamic_profile_grammar', [])
+    if not isinstance(grammar, list):
+        raise ValueError('invalid dynamic profile grammar')
+    for entry in grammar:
+        if (not isinstance(entry, dict) or entry.get('boundary') != 'rule2'
+                or entry.get('feature') not in data['contracts']
+                or not isinstance(entry.get('segments'), list)
+                or not all(isinstance(token, str) and token for token in entry['segments'])):
+            raise ValueError('invalid dynamic profile grammar entry')
     return data
 
 
@@ -139,6 +148,16 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
             reasons.append('incompatible_quantity')
         if unit != expected_unit:
             reasons.append('exact_ec_unit_conversion_required' if exact_ec_conversion else 'incompatible_unit')
+    # B3.1 transformation and profile identities are caller-constructible
+    # diagnostic history, not a verified chain, signature or commissioning.
+    if isinstance(subject, MeasurementResult):
+        reasons.append('transformation_history_claimed_unverified' if subject.transformations
+                       else 'transformation_history_not_established')
+        if any(step.profile is None for step in subject.transformations):
+            reasons.append('transformation_profile_not_established')
+    elif isinstance(subject, Quantity):
+        reasons.append('transformation_history_claimed_unverified' if subject.transformations
+                       else 'transformation_history_not_established')
     if stage == 'estimated' or (isinstance(subject, MeasurementResult) and any(
             step.identity in ('lux_ppfd_estimate', 'lux_irradiance_estimate', 'mq135_gas_log_fit')
             for step in subject.transformations)):
@@ -369,49 +388,162 @@ def _compiled_path_pattern(pattern: str):
     return re.compile(pattern)
 
 
-def _consumer_feature(consumer: str, path: str) -> str:
-    """Resolve exact documented path patterns, never an authority decision."""
+def _resolve_dynamic_profile(profile: Any, segments: tuple) -> dict:
+    """Resolve a finite matrix grammar using actual, unambiguous key segments.
+
+    This is classification only. Validation is structural, not profile
+    approval or authority. A typed field can make the profile invalid; its
+    original object is still rejected by the guard without substitution.
+    """
+    grammar = _feature_matrix().get('dynamic_profile_grammar', [])
+    matches = []
+    for entry in grammar:
+        pattern = entry['segments']
+        if len(pattern) != len(segments):
+            continue
+        if all((isinstance(value, int) and not isinstance(value, bool) and value >= 0)
+               if token == '$index' else
+               (isinstance(value, str) and bool(value))
+               if token in ('$crop', '$environment', '$stage', '$period', '$reference') else
+               token == value for token, value in zip(pattern, segments)):
+            matches.append(entry)
+    if not matches:
+        return {'status': 'unmapped', 'feature': None}
+    features = {entry['feature'] for entry in matches}
+    if len(features) != 1:
+        return {'status': 'ambiguous', 'feature': None}
+    feature = next(iter(features))
+    if feature not in _feature_matrix()['contracts']:
+        return {'status': 'invalid_context', 'feature': None}
+    if not isinstance(profile, dict):
+        return {'status': 'invalid_context', 'feature': None}
+    try:
+        from rules.profile_validator import validate_profiles
+        validation = validate_profiles(profile)
+        valid = isinstance(validation, dict) and validation.get('valid') is True
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        valid = False
+    pattern = matches[0]['segments']
+    node = profile
+    crop = None
+    for i, (token, key) in enumerate(zip(pattern, segments)):
+        if token == '$environment':
+            if not isinstance(crop, dict) or key not in ('open_field', 'greenhouse'):
+                return {'status': 'invalid_context', 'feature': None}
+            supported = crop.get('supported_environments')
+            if not isinstance(supported, list) or key not in supported:
+                return {'status': 'invalid_context', 'feature': None}
+        if isinstance(node, dict):
+            if key not in node:
+                # Dynamic identities must really exist; an optional concrete
+                # leaf may be absent without inventing a value.
+                if token.startswith('$'):
+                    return {'status': 'missing_context', 'feature': None}
+                if i == len(segments)-1:
+                    return {'status': 'optional_absent' if valid else 'invalid_profile', 'feature': feature}
+                return {'status': 'missing_context', 'feature': None}
+            node = node[key]
+        elif isinstance(node, (list, tuple)) and isinstance(key, int) and not isinstance(key, bool):
+            if key >= len(node):
+                return {'status': 'missing_context', 'feature': None}
+            node = node[key]
+        else:
+            return {'status': 'invalid_context', 'feature': None}
+        if token == '$crop':
+            crop = node
+            if not isinstance(crop, dict):
+                return {'status': 'invalid_context', 'feature': None}
+        if token in ('$environment', '$stage', '$period', '$reference') and not isinstance(node, dict):
+            return {'status': 'invalid_context', 'feature': None}
+    return {'status': 'mapped' if valid else 'invalid_profile', 'feature': feature}
+
+
+def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
+                      segments: tuple | None = None) -> str:
+    """Resolve documented paths; structured dynamic identity is never authority."""
     matches = {item['feature'] for item in _feature_matrix()['path_aliases']
                if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(path)}
-    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'greenhouse_request', 'nutrition', 'texture'):
+    if consumer == 'rule2' and profile is not None and segments is not None:
+        possible_paths = []
+        for root in ('args[0]', 'profile_data'):
+            canonical = root
+            for key in segments:
+                canonical = (canonical + '[' + str(key) + ']' if isinstance(key, int) and not isinstance(key, bool)
+                             else _path_child(canonical, key))
+            possible_paths.append(canonical)
+        if path not in possible_paths:
+            raise ValueError('ambiguous structured profile path')
+        dynamic = _resolve_dynamic_profile(profile, segments)
+        if dynamic['status'] == 'ambiguous':
+            raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
+        # Never apply a textual static alias to a fabricated or malformed
+        # structured profile path. Its apparent dots may be part of a key.
+        if dynamic['status'] in ('unmapped', 'missing_context', 'invalid_context'):
+            return 'rule2.unmapped_input'
+        if dynamic['feature']:
+            matches.add(dynamic['feature'])
+    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
-        # Legacy non-S1 mappings keep their original ordering.
-        return next(item['feature'] for item in _feature_matrix()['path_aliases']
-                    if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(path))
+        if consumer not in ('rule1', 'rule2', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+            return next(item['feature'] for item in _feature_matrix()['path_aliases']
+                        if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(path))
+        return next(iter(matches))
     return f'{consumer}.unmapped_input'
 
 
-def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict | None = None, **kwargs: Any) -> None:
-    """Reject typed B3.1 objects before the existing scalar component runs.
+def _path_child(path: str, key: Any) -> str:
+    """Keep old display paths for plain keys; quote delimiter-bearing keys."""
+    if isinstance(key, str) and key and not any(c in key for c in '.[]"\\'):
+        return path + '.' + key
+    return path + '[' + json.dumps(key, ensure_ascii=False, default=repr) + ']'
 
-    Traverses only standard containers and the existing Reading/Result value
-    carriers; it does not introspect arbitrary objects, authenticate data, or
-    recognize provenance stripped from a naked scalar. No source is converted.
+
+def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict | None = None, **kwargs: Any) -> None:
+    """Reject typed evidence before existing scalar components run.
+
+    Dynamic Rule2 profile keys are retained as structured segments for
+    contextual resolution. Display strings do not define identity. No evidence
+    value is converted, no structural claim is authentication, and the
+    original object remains in the decision.
     """
     from rules.common import Reading, Result
     evidence_classes = _evidence_classes()
-    pending = [(f'args[{i}]', value) for i, value in enumerate(args)]
-    pending.extend((key, value) for key, value in kwargs.items())
+    if consumer == 'rule2' and args and 'profile_data' in kwargs:
+        raise ValueError('ambiguous Rule2 profile_data: positional and keyword supplied')
+    profile_root = ('args[0]' if args else 'profile_data') if consumer == 'rule2' else None
+    profile = (args[0] if args else kwargs.get('profile_data')) if consumer == 'rule2' else None
+    pending = [(f'args[{i}]', value, ()) for i, value in enumerate(args)]
+    pending.extend((key, value, ()) for key, value in kwargs.items())
     seen = set()
     while pending:
-        path, value = pending.pop()
+        path, value, parts = pending.pop()
+        root_is_profile = profile_root is not None and (path == profile_root or path.startswith(profile_root + '.') or path.startswith(profile_root + '['))
         if isinstance(value, evidence_classes):
-            feature = _consumer_feature(consumer, path)
-            raise EvidenceNotEligible(consumer, path, assess_candidate(feature, value, **(_assessment_context or {})))
+            if root_is_profile:
+                resolved = _resolve_dynamic_profile(profile, parts)
+                feature = _consumer_feature(consumer, path, profile=profile, segments=parts)
+                decision = assess_candidate(feature, value, **(_assessment_context or {}))
+                if resolved['status'] not in ('mapped', 'optional_absent'):
+                    from dataclasses import replace
+                    decision = replace(decision, reasons=decision.reasons + ('profile_context_' + resolved['status'],))
+            else:
+                feature = _consumer_feature(consumer, path)
+                decision = assess_candidate(feature, value, **(_assessment_context or {}))
+            raise EvidenceNotEligible(consumer, path, decision)
         if isinstance(value, (dict, list, tuple, Reading, Result)):
             identity = id(value)
             if identity in seen:
                 continue
             seen.add(identity)
             if isinstance(value, dict):
-                pending.extend((f'{path}.{key}', item) for key, item in value.items())
+                pending.extend((_path_child(path, key), item, parts + (key,)) for key, item in value.items())
             elif isinstance(value, (list, tuple)):
-                pending.extend((f'{path}[{i}]', item) for i, item in enumerate(value))
+                pending.extend((f'{path}[{i}]', item, parts + (i,)) for i, item in enumerate(value))
             elif isinstance(value, Reading):
-                pending.append((f'{path}.value', value.value))
+                pending.append((path + '.value', value.value, parts + ('value',)))
             else:
-                pending.append((f'{path}.details', value.details))
+                pending.append((path + '.details', value.details, parts + ('details',)))
 
 
 def legacy_consumer_disposition() -> dict:
@@ -531,7 +663,8 @@ def separate_optional_s1_evidence(soil: Any, *, farm: str | None = None,
             paths = _typed_paths(nutrients.get(name), 'soil.nutrients.' + name)
             if paths:
                 for path, evidence in paths:
-                    excluded.append((path, assess_candidate('nutrition.structured_' + name, evidence,
+                    feature = _consumer_feature('rule1', path)
+                    excluded.append((path, assess_candidate(feature, evidence,
                                                            farm=farm, plot=plot, now=now)))
                 # Explicit invalid structured entry wins over any bare scalar.
                 replacement[name] = {'value': None}
@@ -539,7 +672,8 @@ def separate_optional_s1_evidence(soil: Any, *, farm: str | None = None,
     paths = _typed_paths(soil.get('particle_size'), 'soil.particle_size')
     if paths:
         for path, evidence in paths:
-            texture.append((path, assess_candidate('texture.particle_size', evidence,
+            feature = _consumer_feature('texture', path.replace('soil.particle_size', 'args[0].particle_size', 1))
+            texture.append((path, assess_candidate(feature, evidence,
                                                  farm=farm, plot=plot, now=now)))
         clean['particle_size'] = None
     return clean, tuple(excluded), tuple(texture)

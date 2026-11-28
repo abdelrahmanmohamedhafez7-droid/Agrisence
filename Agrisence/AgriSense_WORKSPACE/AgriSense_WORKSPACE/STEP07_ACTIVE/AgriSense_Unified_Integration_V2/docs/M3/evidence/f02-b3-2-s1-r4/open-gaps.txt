@@ -1,0 +1,3 @@
+s1_contract_coverage rows: 11
+representative consumers: {'rules.rule1_soil_analysis.analyze_soil': 1, 'rules.rule2_comprehensive._soil_reading': 1, 'rules.rule2_comprehensive.assess_crop': 2, 'rules.rule2_comprehensive._criterion_soil': 2, 'services.weather_provider.weather_scoring_eligible': 1, 'services.weather_provider._validate_hourly_forecast_entries': 1, 'rules.greenhouse_observations.inspect_observation': 1, 'rules.nutrition_assessment.assess_nutrition': 1, 'rules.soil_texture.analyze_texture': 1}
+Missing independently derived per-family monitoring, preplanting, direct greenhouse boundary ledger; see R4 evidence.
