@@ -70,6 +70,7 @@ class Profile:
 
 def _profile(d):
     if not isinstance(d,dict):raise MeasurementRejected('profile object required')
+    if d.get('schema_version')=='3':return _reference_policy(d)
     extension=frozenset(d)==_PROFILE_KEYS|{'schema_version','register_encoding'}
     if frozenset(d)!=_PROFILE_KEYS and not extension:raise MeasurementRejected('incomplete or unknown profile fields')
     if extension and (d['schema_version']!='2' or d['formula']!='modbus_affine'):raise MeasurementRejected('unsupported profile extension')
@@ -150,6 +151,7 @@ class ProfileCatalog:
         records={}
         for raw in profiles:
             p=_profile(raw)
+            if type(p) is not Profile:raise MeasurementRejected('reference policies require ProfileAuthority')
             key=(p.id,p.version)
             if key in records and records[key].digest!=p.digest:raise MeasurementRejected('conflicting profile identity')
             records[key]=p
@@ -320,7 +322,7 @@ class ProfileAuthority:
                 logical=(b['environment'],b['node'],b['binding_revision'],b['channel'])
                 if key in bindings or any((v['environment'],v['node'],v['binding_revision'],v['channel'])==logical for v in bindings.values()):raise MeasurementRejected('ambiguous configured binding')
                 p=profiles.get((b['profile_id'],b['profile_version']))
-                if p is None or p.digest!=b['profile_digest'] or states[(p.id,p.version)]!='active' or (p.sensor_model,p.input_stage)!=(b['sensor_model'],b['input_stage']) or p.verification_status=='raw_only':raise MeasurementRejected('configuration/profile mismatch or inactive')
+                if type(p) is not Profile or p.digest!=b['profile_digest'] or states[(p.id,p.version)]!='active' or (p.sensor_model,p.input_stage)!=(b['sensor_model'],b['input_stage']) or p.verification_status=='raw_only':raise MeasurementRejected('configuration/profile mismatch or inactive')
                 if logical in prior_bindings and prior_bindings[logical]!=b:raise MeasurementRejected('configured binding history rewritten')
                 bindings[key]=dict(b)
             prior_bindings.update({(v['environment'],v['node'],v['binding_revision'],v['channel']):v for v in bindings.values()})
@@ -342,6 +344,14 @@ class ProfileAuthority:
         """Current catalog state for a retained identity, not authorization."""
         self.historical_profile(profile_id,version)
         return self._states[(profile_id,version)]
+
+    def execute_reference(self, profile_id, version, *, digest, now, **inputs):
+        """Operator-selected offline policy; input records are not authenticated."""
+        p=self._profiles.get((profile_id,version))
+        if type(p) is not ReferencePolicy or self._states.get((profile_id,version))!='active' or p.digest!=digest:
+            raise MeasurementRejected('active approved reference policy required')
+        if not p.valid_from<=_aware(now)<p.valid_until:raise MeasurementRejected('reference policy outside validity')
+        return _execute_reference_policy(p, inputs, _aware(now))
 
     def resolve_registry(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now):
         """Resolve from one owned B2 read transaction; no device profile override."""
@@ -441,6 +451,12 @@ class ProfileAuthority:
             result=decode_modbus(source,spec)
             if result.unit!=p.output_unit:result=convert_measurement(result,p.output_unit)
         else:raise MeasurementRejected('profile formula not implemented for registry normalization')
+        # The selected sensor profile authorizes the complete normalization
+        # chain, including exact conversion following BME/Modbus decoding.
+        from dataclasses import replace
+        if result.transformations:
+            last=replace(result.transformations[-1],profile=identity)
+            result=replace(result,transformations=result.transformations[:-1]+(last,))
         return snapshot,result
 
     def bme280_temperature(self, sessions, principal, session_id, *, tenant, farm, plot, node, binding_revision, channel, now, observed_at, value, quality):
@@ -529,3 +545,247 @@ def offline_reference_fit(operation, version, **arguments):
         _offline_args(version,arguments,('pulse_reference','volume_reference','profile','reference_instrument','run'))
         return m.fit_flow_reference(arguments['pulse_reference'],arguments['volume_reference'],profile=arguments['profile'],reference_instrument=arguments['reference_instrument'],run=arguments['run'])
     raise MeasurementRejected('unsupported reference fit')
+
+
+@dataclass(frozen=True)
+class ReferenceFitResult:
+    """Offline fitting evidence, not model or instrument authorization."""
+    profile: object
+    result: object
+    model_eligible: bool = False
+
+
+@dataclass(frozen=True)
+class ReferencePolicy:
+    """Schema 3 offline policy. Its input assertions are not authority."""
+    id: str
+    version: str
+    schema_version: str
+    formula: str
+    formula_version: str
+    execution_context: str
+    classification: str
+    valid_from: datetime
+    valid_until: datetime
+    evidence: str
+    roles: object
+    output: object
+    parameters: object
+    digest: str
+
+
+_POLICY_KEYS={'id','version','schema_version','formula','formula_version','execution_context','classification','valid_from','valid_until','evidence','roles','output','parameters','digest'}
+_POLICY_OUTPUTS={
+ 'linear_calibration':('air_temperature','°C','calibrated'),
+ 'lux_ppfd_estimate':('ppfd','µmol/m²/s','estimated'),
+ 'lux_irradiance_estimate':('irradiance','W/m²','estimated'),
+ 'fao56_instantaneous_air_vpd':('air_vpd','kPa','derived'),
+ 'rule3_air_vpd_diagnostic':('air_vpd','kPa','derived'),
+ 'dli_civil_day_trapezoid':('dli','mol/m²','derived'),
+ 'mq135_load_divider':('resistance','ohm','derived'),
+ 'mq135_gas_log_fit':('experimental_gas_concentration','ppm','estimated'),
+ 'same_boot_counter_delta':('flow_pulses','count','derived'),
+ 'pulse_volume':('water_volume','mL','derived'),
+ 'pulse_flow':('water_flow','mL/min','derived'),
+ 'independent_float_switches':('tank_state','discrete_state','derived'),
+ 'referenced_linear_fit':('reference_linear_fit','fit','derived'),
+ 'referenced_flow_fit':('reference_flow_fit','pulses/L','derived'),
+}
+_POLICY_ROLES={
+ 'linear_calibration':{'input':('air_temperature','°C','decoded')},
+ 'lux_ppfd_estimate':{'input':('illuminance','lux','decoded')},
+ 'lux_irradiance_estimate':{'input':('illuminance','lux','decoded')},
+ 'fao56_instantaneous_air_vpd':{'temperature':('air_temperature','°C','decoded'),'humidity':('relative_humidity','%RH','decoded')},
+ 'rule3_air_vpd_diagnostic':{'temperature':('air_temperature','°C','decoded'),'humidity':('relative_humidity','%RH','decoded')},
+ 'dli_civil_day_trapezoid':{'samples':('ppfd','µmol/m²/s','decoded')},
+ 'mq135_load_divider':{'voltage':('voltage','V','decoded'),'supply':('voltage','V','decoded'),'load':('resistance','ohm','decoded')},
+ 'mq135_gas_log_fit':{'resistance':('resistance','ohm','derived'),'temperature':('air_temperature','°C','decoded'),'humidity':('relative_humidity','%RH','decoded')},
+ 'same_boot_counter_delta':{'previous':('flow_pulses','count','decoded'),'current':('flow_pulses','count','decoded')},
+ 'pulse_volume':{'pulses':('flow_pulses','count','derived')},
+ 'pulse_flow':{'pulses':('flow_pulses','count','derived')},
+ 'independent_float_switches':{'low':('float_switch','boolean','decoded'),'high':('float_switch','boolean','decoded')},
+ 'referenced_linear_fit':{'points':('calibration_points','pairs','decoded')},
+ 'referenced_flow_fit':{'pulse_reference':('flow_pulses','count','decoded'),'volume_reference':('water_volume','mL','decoded')},
+}
+
+
+def _measure(params,name,unit,*,integer=False):
+    v=params.get(name)
+    if not isinstance(v,dict) or set(v)!={'value','unit'} or v['unit']!=unit:raise MeasurementRejected('invalid parameter dimensions: '+name)
+    if integer and type(v['value']) is not int:raise MeasurementRejected('integer parameter required: '+name)
+    _number(v['value'],name)
+    return v['value']
+
+
+def _reference_policy(d):
+    from iot import sensor_math_reference as m
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+    if set(d)!=_POLICY_KEYS:raise MeasurementRejected('invalid reference policy fields')
+    for key in ('id','version','evidence','formula','formula_version','execution_context','classification','digest'):_text(d[key],key)
+    f=d['formula'];params=d['parameters']
+    if d['schema_version']!='3' or f not in _POLICY_OUTPUTS or d['formula_version']!='1' or d['execution_context']!='offline_reference':raise MeasurementRejected('unsupported policy formula/version/context')
+    if d['digest']!=canonical_digest(d):raise MeasurementRejected('reference policy digest mismatch')
+    if not d['evidence'].startswith('internal:'):raise MeasurementRejected('synthetic policy evidence must be internal')
+    allowed_classes=('experimental',) if f in ('lux_ppfd_estimate','lux_irradiance_estimate','mq135_gas_log_fit') else ('synthetic','uncommissioned')
+    if d['classification'] not in allowed_classes:raise MeasurementRejected('invalid offline classification')
+    if not isinstance(params,dict) or not isinstance(d['roles'],dict) or not isinstance(d['output'],dict):raise MeasurementRejected('typed policy objects required')
+    expected_roles={name:{'kind':v[0],'unit':v[1],'stage':v[2]} for name,v in _POLICY_ROLES[f].items()}
+    if f=='linear_calibration':
+        role=d['roles'].get('input')
+        if set(d['roles'])!={'input'} or not isinstance(role,dict) or set(role)!={'kind','unit','stage'} or set(d['output'])!={'kind','unit','stage'}:raise MeasurementRejected('unsupported linear roles or output')
+        for v in tuple(role.values())+tuple(d['output'].values()):_text(v,'linear role or output')
+        if role['stage'] not in ('decoded','converted') or d['output']['stage']!='calibrated' or role['kind']!=d['output']['kind'] or role['kind'] not in m.MEASUREMENT_UNITS or role['unit'] not in m.MEASUREMENT_UNITS[role['kind']] or d['output']['unit'] not in m.MEASUREMENT_UNITS[role['kind']]:raise MeasurementRejected('unsupported linear roles or output')
+    else:
+        if set(d['roles'])!=set(expected_roles) or d['output']!=dict(zip(('kind','unit','stage'),_POLICY_OUTPUTS[f])):raise MeasurementRejected('unsupported role or output semantics')
+        for name,expected in expected_roles.items():
+            actual=d['roles'][name]
+            if not isinstance(actual,dict) or set(actual)!={'kind','unit','stage'} or (actual['kind'],actual['unit'])!=(expected['kind'],expected['unit']):raise MeasurementRejected('unsupported role semantics')
+            stages={'input':('decoded','converted','calibrated'), 'temperature':('decoded','converted','calibrated'), 'humidity':('decoded','converted','calibrated'), 'samples':('decoded','converted','calibrated','estimated'), 'voltage':('decoded','converted','calibrated'), 'pulses':('decoded','derived')}.get(name,(expected['stage'],))
+            if actual['stage'] not in stages:raise MeasurementRejected('unsupported input stage')
+    identity=m.ProfileIdentity(d['id'],d['version'],d['digest'])
+    def schema(fields):
+        if set(params)!=set(fields):raise MeasurementRejected('missing or extra policy parameters')
+    def text(name):return _text(params.get(name),name)
+    def num(name,unit,integer=False):return _measure(params,name,unit,integer=integer)
+    def pairing():
+        if not isinstance(params['temperature_methods'],list) or not isinstance(params['humidity_methods'],list):raise MeasurementRejected('method lists required')
+        return m.PairingPolicy(num('max_skew','s'),text('location'),tuple(params['temperature_methods']),tuple(params['humidity_methods']))
+    if f=='linear_calibration':
+        schema(('factor','offset','minimum','maximum','reference'))
+        r=d['roles']['input'];output=d['output']['unit'];factor_unit=f"{output}/{r['unit']}"
+        m.LinearCalibration(identity,r['kind'],r['unit'],output,num('factor',factor_unit),num('offset',output),factor_unit,output,num('minimum',r['unit']),num('maximum',r['unit']),d['classification'],text('reference'))
+    elif f in ('lux_ppfd_estimate','lux_irradiance_estimate'):
+        schema(('coefficient','minimum','maximum','spectrum_reference'))
+        quantity='ppfd' if f=='lux_ppfd_estimate' else 'irradiance';unit='µmol/m²/s/lux' if quantity=='ppfd' else 'lm/W'
+        m.LightEstimateSpec(identity,quantity,num('coefficient',unit),unit,num('minimum','lux'),num('maximum','lux'),text('spectrum_reference'),'experimental')
+    elif f in ('fao56_instantaneous_air_vpd','rule3_air_vpd_diagnostic'):
+        schema(('max_skew','location','temperature_methods','humidity_methods'));pairing()
+    elif f=='dli_civil_day_trapezoid':
+        schema(('timezone','max_gap','min_coverage','source_profile_id','source_profile_version','source_profile_digest','source_method'))
+        try:ZoneInfo(text('timezone'))
+        except (ZoneInfoNotFoundError,ValueError) as exc:raise MeasurementRejected('unknown time zone') from exc
+        if not 0<num('max_gap','s')<=86400 or not 0<=num('min_coverage','fraction')<=1:raise MeasurementRejected('invalid DLI policy')
+        m.ProfileIdentity(text('source_profile_id'),text('source_profile_version'),text('source_profile_digest'));text('source_method')
+    elif f=='mq135_load_divider':
+        schema(('topology','adc_reference','adc_context','attenuation','divider_ratio','circuit_reference'))
+        if text('topology')!='sensor_series_load_to_ground' or num('adc_reference','V')<=0 or num('attenuation','ratio')<=0 or not 0<num('divider_ratio','ratio')<=1:raise MeasurementRejected('invalid circuit policy')
+        text('adc_context');text('circuit_reference')
+    elif f=='mq135_gas_log_fit':
+        schema(('gas','r0','slope','intercept','ratio_min','ratio_max','concentration_min','concentration_max','temperature_min','temperature_max','humidity_min','humidity_max','fit_evidence','max_skew','location','temperature_methods','humidity_methods'))
+        m.GasFit(identity,text('gas'),num('r0','ohm'),num('slope','log_ratio/log_ppm'),num('intercept','log_ratio'),num('ratio_min','ratio'),num('ratio_max','ratio'),num('concentration_min','ppm'),num('concentration_max','ppm'),num('temperature_min','°C'),num('temperature_max','°C'),num('humidity_min','%RH'),num('humidity_max','%RH'),text('fit_evidence'),'experimental');pairing()
+    elif f=='same_boot_counter_delta':
+        schema(('encoding','modulus','classifications','classification_reference'))
+        if text('encoding')!='unsigned_modulo' or not 2<=num('modulus','count',True)<=9007199254740991:raise MeasurementRejected('invalid counter encoding')
+        if not isinstance(params['classifications'],list) or not params['classifications'] or any(type(x) is not str or x not in ('no_wrap','confirmed_single_wrap') for x in params['classifications']) or len(set(params['classifications']))!=len(params['classifications']):raise MeasurementRejected('invalid classifications')
+        text('classification_reference')
+    elif f in ('pulse_volume','pulse_flow'):
+        schema(('pulses_per_litre','minimum','maximum','reference','interval_semantics'))
+        if text('interval_semantics')!='bounded_same_boot':raise MeasurementRejected('unsupported interval semantics')
+        m.FlowCalibration(identity,num('pulses_per_litre','pulses/L'),num('minimum','count',True),num('maximum','count',True),text('reference'),d['classification'])
+    elif f=='referenced_linear_fit':
+        schema(('reference_instrument','max_skew','input_kind','input_unit','reference_unit','input_method','reference_method','location'))
+        for name in ('reference_instrument','input_kind','input_unit','reference_unit','input_method','reference_method','location'):text(name)
+        if params['input_kind'] not in m.MEASUREMENT_UNITS or params['input_unit'] not in m.MEASUREMENT_UNITS[params['input_kind']] or params['reference_unit'] not in m.MEASUREMENT_UNITS[params['input_kind']] or num('max_skew','s')<0:raise MeasurementRejected('invalid reference quantity or skew')
+    elif f=='referenced_flow_fit':
+        schema(('run_id','deployment','location','pulse_node','pulse_channel','reference_node','reference_channel','max_skew','reference_instrument','interval_semantics'))
+        if text('interval_semantics')!='bounded_run':raise MeasurementRejected('unsupported reference interval')
+        for name in ('run_id','deployment','location','pulse_node','pulse_channel','reference_node','reference_channel','reference_instrument'):text(name)
+        if (params['pulse_node'],params['pulse_channel'])==(params['reference_node'],params['reference_channel']) or num('max_skew','s')<0:raise MeasurementRejected('invalid reference roles or skew')
+    elif f=='independent_float_switches':
+        schema(('low_active_high','high_active_high','commissioned','tank_scope','max_skew','configuration_reference'))
+        if params['commissioned'] is not False:raise MeasurementRejected('physical commissioning not permitted')
+        m.SwitchConfiguration(params['low_active_high'],params['high_active_high'],False,text('tank_scope'),num('max_skew','s'),text('configuration_reference'))
+    start,end=_time(d['valid_from']),_time(d['valid_until'])
+    if start>=end:raise MeasurementRejected('invalid reference policy validity')
+    fields=dict(d,valid_from=start,valid_until=end,roles=_freeze(d['roles']),output=_freeze(d['output']),parameters=_freeze(params))
+    return ReferencePolicy(**fields)
+
+
+def _execute_reference_policy(p, inputs, now):
+    """Execute only the pinned policy; never accept caller-provided specs."""
+    from dataclasses import replace
+    from zoneinfo import ZoneInfo
+    from iot import sensor_math_reference as m
+    f=p.formula;q=p.parameters;identity=m.ProfileIdentity(p.id,p.version,p.digest)
+    extra={'dli_civil_day_trapezoid':('local_date',),'same_boot_counter_delta':('classification','classification_evidence'),
+           'pulse_volume':('interval_start','interval_end','boot_id'),'pulse_flow':('interval_start','interval_end','boot_id'),
+           'referenced_flow_fit':('interval_start','interval_end')}.get(f,())
+    if set(inputs)!=set(p.roles)|set(extra):raise MeasurementRejected('unexpected or missing input roles')
+    if 'interval_start' in inputs:
+        start,end=_aware(inputs['interval_start']),_aware(inputs['interval_end'])
+        if not p.valid_from<=start<end<=now or end>=p.valid_until:raise MeasurementRejected('reference interval outside policy time')
+    def read(n):return q[n]['value']
+    def pairing():return m.PairingPolicy(read('max_skew'),q['location'],tuple(q['temperature_methods']),tuple(q['humidity_methods']))
+    def role_check(name,item):
+        role=p.roles[name]
+        if isinstance(item,m.CounterObservation):item=item.source
+        if not isinstance(item,(m.SourceEvidence,m.MeasurementResult)) or (item.kind,item.unit,item.stage)!=(role['kind'],role['unit'],role['stage']):raise MeasurementRejected('reference input role mismatch: '+name)
+        if isinstance(item,m.MeasurementResult) and item.status!='supported':raise MeasurementRejected('unsupported policy input')
+        sources=(item,) if isinstance(item,m.SourceEvidence) else item.inputs
+        for source in sources:
+            at=_aware(source.observed_at)
+            if not p.valid_from<=at<p.valid_until or at>now:raise MeasurementRejected('reference observation outside policy time')
+    for name in p.roles:
+        if name=='points':
+            if not isinstance(inputs[name],tuple) or not inputs[name] or any(not isinstance(x,m.CalibrationPoint) for x in inputs[name]):raise MeasurementRejected('reference points required')
+            for point in inputs[name]:
+                if (point.input.kind,point.input.unit,point.input.method,point.input.location,point.reference.kind,point.reference.unit,point.reference.method,point.reference.location)!=(q['input_kind'],q['input_unit'],q['input_method'],q['location'],q['input_kind'],q['reference_unit'],q['reference_method'],q['location']):raise MeasurementRejected('reference point outside approved context')
+                for evidence in (point.input,point.reference):
+                    at=_aware(evidence.observed_at)
+                    if not p.valid_from<=at<p.valid_until or at>now:raise MeasurementRejected('reference point outside policy time')
+        elif name=='samples':
+            if not isinstance(inputs[name],(tuple,list)):raise MeasurementRejected('time-series inputs required')
+            for item in inputs[name]:
+                if not isinstance(item,(tuple,list)) or len(item)!=2:raise MeasurementRejected('timestamp/result pair required')
+                role_check(name,item[1]);r=item[1]
+                if len(r.inputs)!=1 or r.inputs[0].profile!=m.ProfileIdentity(q['source_profile_id'],q['source_profile_version'],q['source_profile_digest']) or r.inputs[0].method!=q['source_method']:
+                    raise MeasurementRejected('DLI source profile history mismatch')
+        else:role_check(name,inputs[name])
+    if f=='linear_calibration':
+        r=inputs['input']
+        if any(e.quality not in ('ok','good') for e in r.inputs):raise MeasurementRejected('adverse calibration source quality')
+        role=p.roles['input'];output=p.output['unit']
+        spec=m.LinearCalibration(identity,role['kind'],role['unit'],output,read('factor'),read('offset'),f"{output}/{role['unit']}",output,read('minimum'),read('maximum'),p.classification,q['reference'])
+        out=m.calibrate_measurement(r,spec)
+    elif f in ('lux_ppfd_estimate','lux_irradiance_estimate'):
+        quantity='ppfd' if f=='lux_ppfd_estimate' else 'irradiance';unit='µmol/m²/s/lux' if quantity=='ppfd' else 'lm/W'
+        spec=m.LightEstimateSpec(identity,quantity,read('coefficient'),unit,read('minimum'),read('maximum'),q['spectrum_reference'],'experimental')
+        out=m.estimate_light(inputs['input'],spec)
+    elif f in ('fao56_instantaneous_air_vpd','rule3_air_vpd_diagnostic'):
+        if f=='fao56_instantaneous_air_vpd':out=m.derive_air_vpd(inputs['temperature'],inputs['humidity'],pairing())
+        else:out=m.derive_rule3_air_diagnostic(inputs['temperature'],inputs['humidity'],pairing())
+    elif f=='dli_civil_day_trapezoid':
+        out=m.integrate_daily_ppfd(inputs['samples'],local_date=inputs['local_date'],timezone_info=ZoneInfo(q['timezone']),max_gap_seconds=read('max_gap'),min_coverage=read('min_coverage'))
+    elif f=='mq135_load_divider':
+        if any(e.quality not in ('ok','good') for e in inputs['voltage'].inputs+(inputs['supply'],inputs['load'])):raise MeasurementRejected('inadmissible circuit quality')
+        context=m.DividerContext(q['topology'],inputs['supply'],inputs['load'],read('adc_reference'),q['adc_context'],read('attenuation'),read('divider_ratio'),q['circuit_reference'])
+        out=m.mq135_resistance(inputs['voltage'],context)
+    elif f=='mq135_gas_log_fit':
+        spec=m.GasFit(identity,q['gas'],read('r0'),read('slope'),read('intercept'),read('ratio_min'),read('ratio_max'),read('concentration_min'),read('concentration_max'),read('temperature_min'),read('temperature_max'),read('humidity_min'),read('humidity_max'),q['fit_evidence'],'experimental')
+        out=m.mq135_experimental_gas(inputs['resistance'],inputs['temperature'],inputs['humidity'],fit=spec,policy=pairing())
+    elif f=='same_boot_counter_delta':
+        if inputs['classification'] not in q['classifications']:raise MeasurementRejected('classification outside approved policy')
+        out=m.counter_delta(inputs['previous'],inputs['current'],modulus=read('modulus'),classification=inputs['classification'],classification_evidence=inputs['classification_evidence'])
+    elif f in ('pulse_volume','pulse_flow'):
+        cal=m.FlowCalibration(identity,read('pulses_per_litre'),read('minimum'),read('maximum'),q['reference'],p.classification)
+        volume,flow=m.flow_measurement(inputs['pulses'],interval_start=inputs['interval_start'],interval_end=inputs['interval_end'],boot_id=inputs['boot_id'],calibration=cal)
+        out=volume if f=='pulse_volume' else flow
+    elif f=='referenced_linear_fit':
+        fitted=m.fit_referenced_linear(inputs['points'],profile=identity,instrument_reference=q['reference_instrument'],max_pair_skew_seconds=read('max_skew'))
+        return ReferenceFitResult(identity,fitted)
+    elif f=='referenced_flow_fit':
+        run=m.FlowCalibrationRun(q['run_id'],q['deployment'],q['location'],q['pulse_node'],q['pulse_channel'],q['reference_node'],q['reference_channel'],inputs['interval_start'],inputs['interval_end'],read('max_skew'))
+        fitted=m.fit_flow_reference(inputs['pulse_reference'],inputs['volume_reference'],profile=identity,reference_instrument=q['reference_instrument'],run=run)
+        return ReferenceFitResult(identity,fitted)
+    elif f=='independent_float_switches':
+        cfg=m.SwitchConfiguration(q['low_active_high'],q['high_active_high'],False,q['tank_scope'],read('max_skew'),q['configuration_reference'])
+        out=m.interpret_tank(inputs['low'],inputs['high'],cfg)
+    else:raise MeasurementRejected('unsupported policy')
+    # Preserve all upstream evidence; attach exact approved policy to its own
+    # last transformation even where the R1 function had no profile argument.
+    result=out.result if isinstance(out,m.DailyIntegral) else out
+    if (result.kind,result.unit,result.stage)!=(p.output['kind'],p.output['unit'],p.output['stage']) or not result.transformations or result.transformations[-1].identity!=f or result.model_eligible is not False:
+        raise MeasurementRejected('unexpected reference output')
+    step=replace(result.transformations[-1],profile=identity)
+    result=replace(result,transformations=result.transformations[:-1]+(step,))
+    return replace(out,result=result) if isinstance(out,m.DailyIntegral) else result

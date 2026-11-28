@@ -51,3 +51,7 @@ Added pinned immutable simulation profile history and retirement, managed B2 ses
 ### F02-B3.1-R2-B partial executable dispatch (2026-11-26)
 
 Added bounded registry-resolved BME/BH/synthetic Modbus normalization, synthetic Modbus profile schemas, PA-01/PA-02 candidate guards and offline fixed-branch arithmetic dispatch for all 16 R1 formulas. Full formula-specific pinned schemas and profile-authorized multi-input dispatch are not implemented: `F02_B3_1_R2_B=PARTIAL_NOT_READY`. See [R2-B evidence](M3_F_F02_B3_1_R2_B_FORMULA_DISPATCH_EVIDENCE.md). R2-C, B3.2 and B4 remain not started, and the earlier ML failure remains open.
+
+### F02-B3.1-R2-B profile-schema closure candidate (2026-11-26)
+
+Added versioned pinned synthetic reference policies and profile-authorized execution for the remaining R1 transformation families, with actual B2 sensor normalization retained. Matrix covers all sixteen identities; offline input authentication and PA-03 remain R2-C. `F02_B3_1_R2_B=READY_FOR_INDEPENDENT_REVIEW`; B3.1 is not accepted. See [closure evidence](M3_F_F02_B3_1_R2_B_CLOSURE_EVIDENCE.md). R2-C, B3.2 and B4 remain not started; the previous ML failure remains open.
