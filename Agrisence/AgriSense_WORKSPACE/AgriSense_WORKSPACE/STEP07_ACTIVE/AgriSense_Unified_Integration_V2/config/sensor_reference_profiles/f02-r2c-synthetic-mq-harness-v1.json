@@ -1,0 +1,47 @@
+{
+  "format": "f02-synthetic-mq-harness/1",
+  "environment": "sim",
+  "tenant": "t",
+  "farm": "farm",
+  "plot": "plot",
+  "source": {
+    "profile_id": "r2c-mq135-synthetic-adc",
+    "profile_version": "1",
+    "role": "mq_voltage",
+    "node": "synthetic-mq-provider",
+    "channel": "adc-voltage",
+    "sensor": "MQ135",
+    "method": "adc_calibrated",
+    "unit": "V",
+    "stage": "decoded",
+    "minimum": 0,
+    "maximum": 5
+  },
+  "circuit": {
+    "identity": "internal:synthetic-circuit",
+    "topology": "sensor_series_load_to_ground",
+    "supply_v": 5,
+    "load_ohm": 10000,
+    "adc_reference_v": 3.3,
+    "adc_context": "internal:synthetic-adc",
+    "attenuation": 1,
+    "divider_ratio": 0.5
+  },
+  "policies": {
+    "divider": {
+      "id": "r2bc-mq135_load_divider",
+      "version": "1",
+      "digest": "8937611d701421afec7f8f77e4d7afd2d6cdfe05340b2bb0b86a47c0947eecae"
+    },
+    "gas": {
+      "id": "r2c-sim-mq135-gas-converted",
+      "version": "1",
+      "digest": "3d07e97691d9bacc835093962739e1c2abb5f66a9ed6f1d9785ebd3100128a6e"
+    }
+  },
+  "ambient_roles": [
+    "temperature",
+    "humidity"
+  ],
+  "classification": "synthetic_not_calibrated"
+}

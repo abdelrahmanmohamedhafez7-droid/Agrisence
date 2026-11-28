@@ -1,0 +1,63 @@
+{
+  "format": "f02-synthetic-calibration-associations/1",
+  "revision": 1,
+  "associations": [
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 4,
+      "channel": "bme280-air_temperature-f",
+      "source_profile": {
+        "id": "bme280-air_temperature-f",
+        "version": "2",
+        "digest": "7082c45d44a0d204deefd3347810e4adca99b5fef910589850e177463ba10b1f"
+      },
+      "calibration_policy": {
+        "id": "r2c-sim-linear-converted",
+        "version": "1",
+        "digest": "9ae287053742ec9c7c871080585512ccf29a706c8eab5c6a6eca8df854050651"
+      }
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 7,
+      "channel": "bme280-air_temperature-c",
+      "source_profile": {
+        "id": "bme280-air_temperature-c",
+        "version": "1",
+        "digest": "456a21d5fff9c1c31acc2cebe98794a38d841a6772da0febc369103ea44fe21a"
+      },
+      "calibration_policy": {
+        "id": "r2c-sim-linear-converted",
+        "version": "1",
+        "digest": "9ae287053742ec9c7c871080585512ccf29a706c8eab5c6a6eca8df854050651"
+      }
+    },
+    {
+      "environment": "sim",
+      "tenant": "t",
+      "farm": "farm",
+      "plot": "plot",
+      "node": "n",
+      "binding_revision": 8,
+      "channel": "bme280-air_temperature-c",
+      "source_profile": {
+        "id": "bme280-air_temperature-c",
+        "version": "1",
+        "digest": "456a21d5fff9c1c31acc2cebe98794a38d841a6772da0febc369103ea44fe21a"
+      },
+      "calibration_policy": {
+        "id": "r2c-sim-linear-converted",
+        "version": "2",
+        "digest": "09d8341ad73d952f6eaeb12b872fb413574384bd4fa480fbf6396f5e92620fd6"
+      }
+    }
+  ]
+}

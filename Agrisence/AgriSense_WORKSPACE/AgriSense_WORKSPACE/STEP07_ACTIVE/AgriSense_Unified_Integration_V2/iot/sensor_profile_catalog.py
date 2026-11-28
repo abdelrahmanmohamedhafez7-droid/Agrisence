@@ -107,6 +107,9 @@ def _profile(d):
                    ('relative_humidity','fraction','%RH'),('relative_humidity','%RH','%RH'),
                    ('pressure','Pa','kPa'),('pressure','hPa','kPa'),('pressure','kPa','kPa'),
                    ('soil_ec','µS/cm','dS/m'),('soil_vwc','fraction','%VWC')}
+        if (d['sensor_model'],d['measurement_type'],d['method'],d['input_unit'],d['output_unit'],d['verification_status'],d['commissioning_status'])in (('synthetic-counter','flow_pulses','counter','count','count','synthetic','synthetic'),('synthetic-flow-run','flow_pulses','reference_run','count','count','synthetic','synthetic')):
+            supported.add(('flow_pulses','count','count'))
+            if type(a['minimum']) is not int or type(a['maximum']) is not int or not 0<=a['minimum']<=a['maximum']<=9007199254740991:raise MeasurementRejected('invalid synthetic counter range')
         if (d['measurement_type'],d['input_unit'],d['output_unit']) not in supported or d['input_stage']!='decoded' or d['coefficients']:
             raise MeasurementRejected('invalid exact conversion profile')
     if d['formula']=='bh1750_counts':
@@ -485,6 +488,10 @@ class ProfileAuthority:
         source=SourceEvidence(snapshot.environment,node,channel,_scope_key(farm,plot),p.sensor_model,p.measurement_type,p.method,value,p.input_unit,p.input_stage,quality,observed_at,identity)
         if (p.formula,p.formula_version,p.sensor_model,p.method)==('exact_units','1','BME280','driver_compensated') and p.measurement_type in ('air_temperature','relative_humidity','pressure'):
             result=convert_measurement(bme280_compensated(source),p.output_unit)
+        elif (p.formula,p.formula_version,p.sensor_model,p.measurement_type,p.method,p.input_unit,p.output_unit,p.verification_status) in (('exact_units','1','synthetic-counter','flow_pulses','counter','count','count','synthetic'),('exact_units','1','synthetic-flow-run','flow_pulses','reference_run','count','count','synthetic')):
+            # Typed simulation counter capture; no wire contract or invented decoding.
+            from iot.sensor_math_reference import source_result
+            result=source_result(source)
         elif (p.formula,p.formula_version)==('bh1750_counts','1'):
             mode={1:'high',2:'high2',3:'low'}[p.coefficients['mode']['value']]
             result=decode_bh1750(source,mode=mode,mtreg=p.coefficients['mtreg']['value'],profile=identity)

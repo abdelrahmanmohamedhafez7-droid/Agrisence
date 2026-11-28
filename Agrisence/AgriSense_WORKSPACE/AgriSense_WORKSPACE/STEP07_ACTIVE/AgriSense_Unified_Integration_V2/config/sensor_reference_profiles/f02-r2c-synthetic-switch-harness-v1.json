@@ -1,0 +1,27 @@
+{
+  "format": "f02-synthetic-switch-harness/1",
+  "environment": "sim",
+  "tenant": "t",
+  "farm": "farm",
+  "plot": "plot",
+  "profile_id": "r2c-synthetic-switch-source",
+  "profile_version": "1",
+  "sensor": "synthetic-switch",
+  "method": "switch",
+  "sources": {
+    "low": {
+      "node": "synthetic-tank-provider",
+      "channel": "low-switch"
+    },
+    "high": {
+      "node": "synthetic-tank-provider",
+      "channel": "high-switch"
+    }
+  },
+  "policy": {
+    "id": "r2c-sim-independent-switches",
+    "version": "1",
+    "digest": "0e356d94fab23ece475659c125049434e22e5ffffc4e459fa4a8572e5e003b0b"
+  },
+  "classification": "uncommissioned_not_actuator_authority"
+}

@@ -1,0 +1,44 @@
+{
+  "format": "f02-synthetic-reference-run/1",
+  "kind": "flow",
+  "environment": "sim",
+  "tenant": "t",
+  "farm": "farm",
+  "plot": "plot",
+  "run_id": "internal:synthetic-volume-run",
+  "start": "2026-01-01T00:00:00Z",
+  "end": "2026-01-01T00:01:00Z",
+  "source": {
+    "role": "cal_source",
+    "node": "n",
+    "channel": "synthetic-ref-pulse",
+    "binding_revision": 6,
+    "profile": {
+      "id": "r2c-synthetic-flow-run-pulse",
+      "version": "1",
+      "digest": "95df3ebf409d0567f40686cd94d0205224a39155b341b94acadcc2d3d933e779"
+    }
+  },
+  "reference": {
+    "role": "cal_reference",
+    "node": "synthetic-lab",
+    "channel": "volume",
+    "sensor": "synthetic-beaker",
+    "kind": "water_volume",
+    "unit": "mL",
+    "method": "graduated_reference",
+    "instrument": "internal:synthetic-beaker"
+  },
+  "points": [
+    {
+      "source": 100,
+      "reference": 500
+    }
+  ],
+  "policy": {
+    "id": "r2c-sim-flow-reference-fit",
+    "version": "1",
+    "digest": "415b115a31490c6a00aceb7e43197dda21c9405f6c866136bf3ed5a43870d3ce"
+  },
+  "classification": "synthetic_not_physical"
+}

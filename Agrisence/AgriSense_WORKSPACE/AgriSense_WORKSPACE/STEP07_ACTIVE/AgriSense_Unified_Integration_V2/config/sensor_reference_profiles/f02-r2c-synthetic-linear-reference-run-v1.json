@@ -1,0 +1,52 @@
+{
+  "format": "f02-synthetic-reference-run/1",
+  "kind": "linear",
+  "environment": "sim",
+  "tenant": "t",
+  "farm": "farm",
+  "plot": "plot",
+  "run_id": "internal:synthetic-linear-run",
+  "start": "2026-01-01T00:00:00Z",
+  "end": "2026-01-01T00:00:02Z",
+  "source": {
+    "role": "cal_source",
+    "node": "n",
+    "channel": "bme280-air_temperature-c",
+    "binding_revision": 4,
+    "profile": {
+      "id": "bme280-air_temperature-c",
+      "version": "1",
+      "digest": "456a21d5fff9c1c31acc2cebe98794a38d841a6772da0febc369103ea44fe21a"
+    }
+  },
+  "reference": {
+    "role": "cal_reference",
+    "node": "synthetic-lab",
+    "channel": "thermometer",
+    "sensor": "synthetic-thermometer",
+    "kind": "air_temperature",
+    "unit": "°C",
+    "method": "synthetic_reference",
+    "instrument": "internal:synthetic-thermometer"
+  },
+  "points": [
+    {
+      "source": 1,
+      "reference": 3
+    },
+    {
+      "source": 2,
+      "reference": 5
+    },
+    {
+      "source": 3,
+      "reference": 7
+    }
+  ],
+  "policy": {
+    "id": "r2c-sim-linear-reference-fit",
+    "version": "1",
+    "digest": "f6fe490839ef2392e7b70b688ed5a18e184ca6328d0eb707173cfc72ab39400c"
+  },
+  "classification": "synthetic_not_physical"
+}

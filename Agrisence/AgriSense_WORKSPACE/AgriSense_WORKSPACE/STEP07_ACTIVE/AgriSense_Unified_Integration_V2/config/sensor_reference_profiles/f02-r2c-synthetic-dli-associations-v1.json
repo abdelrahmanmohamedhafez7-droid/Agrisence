@@ -1,0 +1,18 @@
+{
+  "format": "f02-synthetic-dli-associations/1",
+  "revision": 1,
+  "associations": [
+    {
+      "dli": {
+        "id": "r2c-sim-bh1750-estimated-ppfd-dli",
+        "version": "1",
+        "digest": "59d50ce797122a65a94360f5cd63a93358bb57f8e405b43b18cf4ee31466122e"
+      },
+      "ppfd_estimate": {
+        "id": "r2bc-lux_ppfd_estimate",
+        "version": "1",
+        "digest": "01639d7e4dfd7078a16b5768f72756252d9e6978f42d7ee8f6253bb0ee4cfbdf"
+      }
+    }
+  ]
+}

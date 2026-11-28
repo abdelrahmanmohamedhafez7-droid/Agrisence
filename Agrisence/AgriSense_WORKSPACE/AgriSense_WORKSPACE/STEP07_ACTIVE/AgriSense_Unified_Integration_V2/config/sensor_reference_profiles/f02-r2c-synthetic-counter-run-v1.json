@@ -1,0 +1,44 @@
+{
+  "format": "f02-synthetic-counter-run/1",
+  "environment": "sim",
+  "tenant": "t",
+  "farm": "farm",
+  "plot": "plot",
+  "role": "counter",
+  "node": "n",
+  "channel": "synthetic-counter",
+  "binding_revision": 5,
+  "source_profile": {
+    "id": "r2c-synthetic-counter",
+    "version": "1",
+    "digest": "ab070f4a215b26182dc05f9e55e937b2467a641abeb31ef1f6bd47c4380ac9fc"
+  },
+  "run_id": "internal:synthetic-wrap-run",
+  "boot_id": "boot",
+  "start": "2026-01-01T00:00:00Z",
+  "end": "2026-01-01T00:01:00Z",
+  "previous": 98,
+  "current": 2,
+  "encoding": "unsigned_modulo",
+  "modulus": 100,
+  "classification": "confirmed_single_wrap",
+  "classification_reference": "internal:synthetic-wrap",
+  "policies": {
+    "counter_delta": {
+      "id": "r2bc-same_boot_counter_delta",
+      "version": "1",
+      "digest": "804927b22ba88978d05396e1f31c34513c77213859ca213bfa19e913260bf89e"
+    },
+    "volume": {
+      "id": "r2bc-pulse_volume",
+      "version": "1",
+      "digest": "e40397e6f95f804e3b1dac1f45eb1c940fd660c3bd8c6251775b6113bcc36d15"
+    },
+    "flow": {
+      "id": "r2bc-pulse_flow",
+      "version": "1",
+      "digest": "1bf8e35fa3ae51b32f181a297871a7663c2ae6ef08c70590814ce3ef4a2f0206"
+    }
+  },
+  "classification_scope": "trusted_fixture_not_physical"
+}

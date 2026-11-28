@@ -61,3 +61,6 @@ Added a managed, one-read-transaction current VPD slice with a narrow immutable 
 
 ### R2-C shared context increment — NOT READY (2026-11-26)
 Added managed, bounded context-owned current VPD, BH light estimate, captured-history experimental DLI and synthetic current linear slices. Preserved prior NOT READY evidence. MQ/flow/counter/switches/fits, full PA-03 and changed-coefficient replacement remain open. See `M3_F_F02_B3_1_R2_C_SHARED_CONTEXT_EVIDENCE.md`. B3.1 is not accepted; B3.2/B4 remain not started.
+
+### R2-C Priority B bounded candidate (2026-11-26)
+The shared context now covers synthetic MQ with managed ambient, fixed managed counter/flow and reference runs, uncommissioned independent switches, explicit binding/calibration replacement, DLI upstream-policy association and bounded result/history checks. See `M3_F_F02_B3_1_R2_C_PRIORITY_B_EVIDENCE.md` and `M3_F_F02_B3_1_BOUNDED_FINAL_ACCEPTANCE_CANDIDATE.md`. Independent review and owner acceptance remain pending; physical calibration, model compatibility/B3.2 and B4 remain future work. Historical NOT READY entries are preserved.
