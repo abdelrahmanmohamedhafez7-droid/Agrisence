@@ -282,7 +282,7 @@ def reject_b31_evidence(feature: str, value: Any) -> None:
     """Guard existing scalar consumers against accidentally promoting evidence."""
     if is_b31_evidence(value):
         decision = assess_candidate(feature, value)
-        raise ValueError(f"{feature}: B3.1 evidence is not eligible for this scalar consumer ({', '.join(decision.reasons)}).")
+        raise EvidenceNotEligible('climate_scalar', feature, decision)
 
 
 def legacy_climate_disposition() -> dict:

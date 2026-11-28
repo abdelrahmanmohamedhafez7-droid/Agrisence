@@ -65,6 +65,10 @@ class DataBuffer:
         clean = {}
         for feature in SELECTED_FEATURES:
             value = reading[feature]
+            # Do not coerce typed evidence or discard its diagnostic identity.
+            # This boundary can also be called directly, bypassing the merger.
+            from preprocessing.feature_compatibility import reject_b31_evidence
+            reject_b31_evidence(feature, value)
             if isinstance(value, bool):
                 raise ValueError(f"{feature} must be numeric.")
             try:

@@ -108,3 +108,7 @@ Starting `c38996522e0f50ca3a3cb9a59ac348a80395b263`, actual-profile tuple resolu
 ### F02-B3.2-S1-R5 — bounded software ready for independent review
 
 Start `fe8b79a44ff893a9b4d9525e1dc891e9969dd3fb`. Existing S1 ledger extended to 44 finite family rows, six journey records and three explicit non-applicable boundaries; independent expected-family and 413 concrete path probes, mutation/collision checks and retained R4 profile grammar/corpus tests pass. Fixed direct texture context and two existing injected-weather alias classifications without changing scalar or scientific policy. Final committed executable state `3f8b8bca701dc8350365e9d3b9b028e6fb112fc4`: focused 563 passed, full backend 3451 passed/1 existing conditional skip/1 warning; runtime preflight, 26 science hashes, six component digests, freeze and protected state pass. S1 READY FOR INDEPENDENT REVIEW only; B3.2 NOT READY pending other slices, clean-host runtime exception open, B4 not started. See `M3_F_F02_B3_2_S1_R5_CLOSURE_EVIDENCE.md`. No physical actuation, PR or merge.
+
+### F02-B3.2 S1 owner acceptance — bounded software only
+
+Owner accepted S1 executable `3f8b8bca701dc8350365e9d3b9b028e6fb112fc4` and evidence HEAD `e9c89f542f8423b7858ae0aeba5e131b7d0d7d84` as bounded software compatibility, and authorized S2 only. No physical calibration, scientific approval, device authentication, model eligibility or actuation follows. See `M3_F_F02_B3_2_S1_OWNER_ACCEPTANCE.md`; historical NOT READY evidence is retained.
