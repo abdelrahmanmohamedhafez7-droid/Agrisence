@@ -1,0 +1,36 @@
+# F02-B2 partial implementation — managed lease and pending registry identities
+
+Date: 2026-11-26. Starting HEAD `94bc97e32e23385e61a153dbb348e6b632c7b846`. **B2 is incomplete and not ready for independent acceptance.** This records what actually exists, not the full requested outcome. Nothing is wired to application startup or any network service.
+
+## Implemented boundaries
+
+* `iot.f02_managed_database.ManagedSimulation` takes the existing private sandbox and explicit simulation environment. It acquires a nonblocking exclusive cooperative POSIX lock and calls the existing B1 provenance, exact-schema, environment, vent version, fingerprint and sidecar validation while holding that lock. It persists an external active/dirty runtime marker **before opening its writer**, then owns a single connection with FK and CHECK enforcement, FULL sync and verified WAL. Existing B1 `reopen` rejects active/malformed managed records and accepts clean records.
+* Clean context exit rejects/rolls back an unowned open transaction, validates schema, checkpoints WAL, closes the connection, validates the sidecar-free database and only then updates its fingerprint and clean marker. It checks that the external record is unchanged while owned; provisioning provenance and B1 lifecycle remain intact. The fingerprint is recomputed at close, not per write. There is no public repin or recovery method. Exceptions and failures after the active marker leave it active/uncertain and future admission fails closed. Generation is bounded by the F01 safe integer. The lease and connection are process-local, not fork-safe or a thread-safe multi-connection registry; this is an unfinished experimental boundary, **not a usable ingestion runtime**.
+* `iot.f02_registry.Registry` contains a **partial** internal synthetic-administrator API: tenant creation, canonical plot ownership registration, pending main/camera node enrollment, and monotonic pending credential-reference allocation. These operations use `BEGIN IMMEDIATE` and write an audit record in the same transaction; audit errors roll back the mutation. Synthetic principal and inventory references are identifiers, not real credentials. The in-process administrator object is a trusted harness seam, not security against arbitrary code in the process. Cross-tenant plot claims and duplicate IDs are rejected through the existing schema; canonical scope is checked with the existing pump domain helper and F01 resource validator. No nodes or credentials are activated by this subset.
+* The synthetic lifecycle tests use direct private-connection SQL **only as a test fixture** to establish actual durable WAL writes; it is not a public registry API and is not evidence that arbitrary direct SQL is audited or authorized. There is no general-purpose write API in the managed lease, and no claim that same-process malicious code cannot reach its internals.
+
+## Required B2 work not implemented
+
+Node activation and lifecycle, channel registration/metadata, canonical-unit/profile-version immutable metadata, resource/capability grants, binding revisions and supersession, credential activation/suspension/revocation, boot/session operations, transactionally initialized stream cursors, cursor/history consistency checks, query/validation primitives, and all related isolation, fault and concurrent-writer tests are **not implemented**. No replay state may be recreated implicitly. The existing v1 channel revision has `declared_unit` and `calibration_ref` but no dedicated canonical unit and calibration profile version fields; an explicit additive/versioned schema strategy and migration/validation tests are still required, rather than silently modifying provisioned v1. This observation is not a completed schema migration. There is no session transition matrix to report because no session transitions were implemented. Process-level exclusive lease tests are not a substitute for the requested identity/boot/binding/revocation transaction races. An independent review-ready B2 status would be unsupported.
+
+## Executed evidence
+
+From `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2`, `/home/user/.cache/agrisence-f02/venv/bin/python` (Python 3.11.2, SQLite 3.40.1, pytest 9.2.0):
+
+```text
+python -m pytest -q tests/test_f02_b2_managed_database.py tests/test_f02_b2_registry_partial.py tests/test_f02_b1_3_database.py tests/test_f02_b1_schema.py tests/test_f02_b1_preflight.py tests/test_persistence.py tests/test_api_persistence.py tests/test_m3_e_vent_persistence.py tests/test_m3_e_vent_dual_window_migration.py tests/test_m3_e_vent_cp03cb_review.py
+227 passed, 1 warning, exit 0
+
+python -m pytest -q tests/test_patch_iot_base.py tests/test_f02_b_sensor_math_reference.py tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py
+624 passed, 1 warning, exit 0
+```
+
+The new focused tests separately passed **16** cases, exit 0. Both combined runs have one Starlette `httpx` deprecation warning; no skipped tests or failed tests in those runs. Full ML environment/full suite was not rebuilt; `M3-B-RUNTIME-EXCEPTION-001` remains open. The tests cover fresh admission, clean reopen and synthetic row persistence, fixture provenance, rejected wrong environment/missing history/file changes, held-lock rejection, a separately spawned process terminated after committing a synthetic row, clean separate-process restart, test-injected writer-open/publication and audit failures, and unfinished transaction rollback. They do **not** demonstrate production crash durability.
+
+## Failure windows and limitations
+
+The marker and SQLite transactions are separate; there is no cross-file atomicity. Failure before marking active leaves the previously validated ready database; failure after marking active, during a transaction, checkpoint or before clean publication leaves active/uncertain state, even if SQLite committed. A successful clean record publication may be visible although a subsequent filesystem error occurs; disk-full, `fsync`, crash/power-loss and uncertain rename outcomes were not tested. No automatic recovery or history recreation is provided. Coop `flock` excludes only cooperating programs, sidecar checks cannot prove no idle old writer, and malicious same-UID code and rollback of trusted records are outside the threat model. Protected anti-rollback, supervised interrupted-runtime recovery and old-binary exclusion remain F02-C/deployment gates. In particular, current lease validation is not sufficient for a future runtime with replay history: active boot/cursor/session consistency must be added before B2 can be considered complete.
+
+## Status
+
+`F02_B1=OWNER_ACCEPTED_BOUNDED_SIMULATION_FOUNDATION`; `MANAGED_DATABASE_LIFECYCLE=PARTIAL_EXPERIMENTAL_NOT_READY`; `F02_B2=PARTIAL_NOT_READY`; `F02_B3=PARTIAL_OFFLINE_REFERENCE_ONLY`; `F02_B4=NOT_STARTED`; `F02_B=IN_PROGRESS_NOT_ACCEPTED`; `F02_C=NOT_STARTED`; `F03=NOT_STARTED`; `SENSOR_CALIBRATION=PHYSICAL_VERIFICATION_PENDING`; `PRODUCTION_DATABASE_MIGRATION=NOT_AUTHORIZED`; `PHYSICAL_ACTUATION=NOT_AUTHORIZED`; `MERGE=NOT_AUTHORIZED`. SM-01 through SM-05 and the hardware-to-model matrix remain B3 prerequisites; no scientific artifacts or sensor equations changed.

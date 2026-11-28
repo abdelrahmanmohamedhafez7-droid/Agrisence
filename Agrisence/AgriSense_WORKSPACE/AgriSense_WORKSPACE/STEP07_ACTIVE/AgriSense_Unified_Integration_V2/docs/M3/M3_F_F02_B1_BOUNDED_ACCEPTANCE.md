@@ -1,0 +1,5 @@
+# F02-B1 bounded owner acceptance
+
+2026-11-26 — The owner accepted F02-B1 at `94bc97e32e23385e61a153dbb348e6b632c7b846` as a **bounded, isolated, quiescent simulation database foundation**, based on the independent review described in the owner's F02-B2 instruction. The reviewer checked the remote head/ancestry and six-file scope, coordinator and schema implementation, nonempty fixture and synthetic migration, cooperating-process concurrency, rollback/quarantine, DB-01 and DB-02; reported evidence was 158 B1-focused, 211 combined persistence/migration and 624 F01/IoT/sensor cases passing. Historical evidence is not modified.
+
+`F02_B1=OWNER_ACCEPTED_BOUNDED_SIMULATION_FOUNDATION`. This acceptance does not authorize production migration, physical trust/authentication, runtime ingestion, physical actuation, complete F02, F02-C/F03 or merge. B1's operational exclusion, quiescence, external provenance and no-power-loss/no-anti-rollback limitations remain in force. Owner separately authorized B2 implementation; B2 must be assessed on its own evidence.

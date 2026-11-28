@@ -159,7 +159,7 @@ def inspect_quiescent_snapshot(path: str | Path, *, sandbox_root: str | Path) ->
 
 
 @contextmanager
-def sandbox_startup_lock(directory: str | Path) -> Iterator[None]:
+def sandbox_startup_lock(directory: str | Path, *, blocking: bool = True) -> Iterator[None]:
     """Serialize cooperating processes in one private simulation directory.
 
     The caller must use exactly the same private directory for every cooperating
@@ -181,7 +181,10 @@ def sandbox_startup_lock(directory: str | Path) -> Iterator[None]:
         lockstat = os.fstat(fd)
         if not stat.S_ISREG(lockstat.st_mode) or lockstat.st_nlink != 1 or lockstat.st_uid != os.geteuid() or lockstat.st_mode & 0o077:
             raise SnapshotRejected('sandbox lock must be private, regular and singly linked')
-        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        except BlockingIOError as exc:
+            raise SnapshotRejected('sandbox ownership already held') from exc
         try:
             yield
         finally:

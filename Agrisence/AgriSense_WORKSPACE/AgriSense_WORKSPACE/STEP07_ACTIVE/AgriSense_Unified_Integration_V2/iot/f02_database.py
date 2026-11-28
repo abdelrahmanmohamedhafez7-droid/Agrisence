@@ -352,41 +352,52 @@ def migrate_copy(directory: str | Path, *, environment: str, source: str,
             raise
 
 
+def _reopen_locked(root: Path, environment: str) -> Path:
+    """Validate B1 provenance while caller owns the sandbox lock."""
+    record=_record_read(root/RECORD)
+    runtime=record.get('managed_runtime')
+    if runtime is not None:
+        if (not isinstance(runtime,dict) or set(runtime)!={'state','generation','closed_at_utc'} or
+            runtime.get('state')!='clean' or type(runtime.get('generation')) is not int or
+            not 1<=runtime['generation']<=9007199254740991 or not _valid_utc_timestamp(runtime.get('closed_at_utc'))):
+            raise ProvisioningError('runtime ownership interrupted or malformed')
+    if type(record.get('format')) is not int or record['format']!=1 or record.get('state')!='ready' or record.get('environment')!=environment:
+        raise ProvisioningError('missing, incomplete, or mismatched provisioning history')
+    provenance=record.get('provenance')
+    if not isinstance(provenance,dict) or provenance.get('kind') not in ('fresh_exclusive','moving','awaiting','synthetic'):
+        raise ProvisioningError('unknown provisioning provenance')
+    kind=provenance['kind']
+    expected_stages=['allocated']+([] if kind=='fresh_exclusive' else ['preflighted'])+['domain_initialized','schema_installed','deployment_initialized','validated','published']
+    lifecycle=record.get('lifecycle')
+    if (not isinstance(lifecycle,list) or len(lifecycle)!=len(expected_stages) or
+        any(not isinstance(item,dict) or set(item)!={'stage','at_utc'} or item['stage']!=expected or not _valid_utc_timestamp(item['at_utc'])
+            for item,expected in zip(lifecycle,expected_stages))):
+        raise ProvisioningError('missing or malformed initialization lifecycle')
+    if kind == 'fresh_exclusive':
+        if set(provenance)!={'kind'} or 'pre_domain_snapshot_sha256' in record:
+            raise ProvisioningError('malformed fresh provenance')
+    else:
+        if set(provenance)!={'kind','source_sha256'} or not _is_digest(provenance.get('source_sha256')) or not _is_digest(record.get('pre_domain_snapshot_sha256')):
+            raise ProvisioningError('missing copy provenance history')
+        if kind in FIXTURES and provenance['source_sha256'] != FIXTURES[kind][1]:
+            raise ProvisioningError('fixture provenance mismatch')
+        if kind == 'synthetic':
+            source_record=_record_read(root/SOURCE_RECORD)
+            if (type(source_record.get('format')) is not int or source_record['format']!=1 or
+                source_record.get('state')!='ready' or source_record.get('kind')!='synthetic_harness_backup' or
+                source_record.get('snapshot_sha256')!=provenance['source_sha256']):
+                raise ProvisioningError('missing synthetic source history')
+            _verify_fingerprint(root/SOURCE,source_record.get('fingerprint'))
+    path=root/DB_NAME
+    _verify_fingerprint(path,record.get('published_fingerprint'))
+    validated_hash=_readonly_f02(path,environment)
+    _verify_fingerprint(path,record.get('published_fingerprint'))
+    if validated_hash != record['published_fingerprint']['sha256']:
+        raise ProvisioningError('database changed after validation')
+    return path
+
+
 def reopen(directory: str | Path, *, environment: str) -> Path:
     root=_private_sandbox(directory);environment=_environment(environment)
     with sandbox_startup_lock(root):
-        record=_record_read(root/RECORD)
-        if type(record.get('format')) is not int or record['format']!=1 or record.get('state')!='ready' or record.get('environment')!=environment:
-            raise ProvisioningError('missing, incomplete, or mismatched provisioning history')
-        provenance=record.get('provenance')
-        if not isinstance(provenance,dict) or provenance.get('kind') not in ('fresh_exclusive','moving','awaiting','synthetic'):
-            raise ProvisioningError('unknown provisioning provenance')
-        kind=provenance['kind']
-        expected_stages=['allocated']+([] if kind=='fresh_exclusive' else ['preflighted'])+['domain_initialized','schema_installed','deployment_initialized','validated','published']
-        lifecycle=record.get('lifecycle')
-        if (not isinstance(lifecycle,list) or len(lifecycle)!=len(expected_stages) or
-            any(not isinstance(item,dict) or set(item)!={'stage','at_utc'} or item['stage']!=expected or not _valid_utc_timestamp(item['at_utc'])
-                for item,expected in zip(lifecycle,expected_stages))):
-            raise ProvisioningError('missing or malformed initialization lifecycle')
-        if kind == 'fresh_exclusive':
-            if set(provenance)!={'kind'} or 'pre_domain_snapshot_sha256' in record:
-                raise ProvisioningError('malformed fresh provenance')
-        else:
-            if set(provenance)!={'kind','source_sha256'} or not _is_digest(provenance.get('source_sha256')) or not _is_digest(record.get('pre_domain_snapshot_sha256')):
-                raise ProvisioningError('missing copy provenance history')
-            if kind in FIXTURES and provenance['source_sha256'] != FIXTURES[kind][1]:
-                raise ProvisioningError('fixture provenance mismatch')
-            if kind == 'synthetic':
-                source_record=_record_read(root/SOURCE_RECORD)
-                if (type(source_record.get('format')) is not int or source_record['format']!=1 or
-                    source_record.get('state')!='ready' or source_record.get('kind')!='synthetic_harness_backup' or
-                    source_record.get('snapshot_sha256')!=provenance['source_sha256']):
-                    raise ProvisioningError('missing synthetic source history')
-                _verify_fingerprint(root/SOURCE,source_record.get('fingerprint'))
-        path=root/DB_NAME
-        _verify_fingerprint(path,record.get('published_fingerprint'))
-        validated_hash=_readonly_f02(path,environment)
-        _verify_fingerprint(path,record.get('published_fingerprint'))
-        if validated_hash != record['published_fingerprint']['sha256']:
-            raise ProvisioningError('database changed after validation')
-        return path
+        return _reopen_locked(root,environment)

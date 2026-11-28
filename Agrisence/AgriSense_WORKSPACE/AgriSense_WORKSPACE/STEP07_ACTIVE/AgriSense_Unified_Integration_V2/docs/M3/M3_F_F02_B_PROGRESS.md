@@ -15,3 +15,7 @@ Added the isolated connection-only IoT schema v1, transaction-owned installer, e
 ## 2026-11-26 — F02-B1.3 isolated coordinator candidate
 
 Corrected unreleased v1 DB-01/DB-02 resource-key and digest checks and added an explicit quiescent-only simulation provisioning/coordinator candidate, isolated source provenance, lifecycle records, fail-closed quarantine and real-process/fault tests. See [B1.3 evidence](M3_F_F02_B1_3_DATABASE_COORDINATOR_EVIDENCE.md) for commands, results, observed exploratory failures and operating limitations. `F02_B1_3=READY_FOR_INDEPENDENT_REVIEW`; B1 remains unaccepted. No live startup, ingestion, production migration, physical actuation, B2/B4/F02-C/F03 or B3 defect closure is implied.
+
+## 2026-11-26 — bounded B1 accepted; B2 partial candidate
+
+The owner accepted B1 as a bounded isolated quiescent simulation foundation; see [acceptance](M3_F_F02_B1_BOUNDED_ACCEPTANCE.md). Added an experimental managed exclusive lease and a limited pending-identity registry subset with transactional audit. The requested B2 registry, capabilities, binding, boot/session and cursor lifecycle are not complete; `F02_B2=PARTIAL_NOT_READY`. See [B2 evidence](M3_F_F02_B2_REGISTRY_AND_SESSION_EVIDENCE.md) for exact scope, tests and failure windows. B3/B4 and F02-C/F03 remain unstarted beyond the previously recorded partial B3 reference; no production/physical/merge authorization.
