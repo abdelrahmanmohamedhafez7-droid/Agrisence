@@ -20,6 +20,8 @@ from typing import Any
 import rfc8785
 
 PROTOCOL_VERSION = "f01-msg/1.0"
+PROTOCOL_VERSION_V2 = "f01-msg/2.0"
+MAX_IMAGE_BYTES_V2 = 15 * 1024 * 1024
 MAX_SAFE_INTEGER = 2**53 - 1
 MAX_DOCUMENT_BYTES = 65536
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._~-]{0,127}\Z", re.ASCII)
@@ -190,6 +192,26 @@ class Command:
 
 
 @dataclass(frozen=True)
+class PumpRunParameters:
+    authorized_runtime_s: int | float
+
+
+@dataclass(frozen=True)
+class PumpStopParameters:
+    pass
+
+
+@dataclass(frozen=True)
+class WindowStateParameters:
+    desired_state: str
+
+
+@dataclass(frozen=True)
+class CommandV2(Command):
+    parameters: PumpRunParameters | PumpStopParameters | WindowStateParameters
+
+
+@dataclass(frozen=True)
 class CommandAck:
     command_id: str
     command_sha256: str
@@ -210,6 +232,24 @@ class CommandResult:
     outcome: str
     observed_at: str
     evidence: ResultEvidence
+
+
+@dataclass(frozen=True)
+class PumpResultEvidence(ResultEvidence):
+    delivered_ml: int | float
+    flow_ml_per_min: int | float
+    evidence_timestamp: str
+    calibration_provenance: str
+    synthetic: bool | None
+    execution_duration_s: int | float | None
+
+
+@dataclass(frozen=True)
+class WindowResultEvidence(ResultEvidence):
+    reported_state: str
+    reported_quality: str
+    evidence_timestamp: str
+    provenance: str
 
 
 @dataclass(frozen=True)
@@ -306,7 +346,7 @@ def _sha256(value: Any, name: str) -> str:
     return value
 
 
-def _resource(kind: Any, key: Any) -> Resource:
+def _resource(kind: Any, key: Any, *, require_scope: bool = False) -> Resource:
     resource_type = _choice(kind, "resource_type", ("pump", "window"))
     prefix = "v1:" if resource_type == "pump" else "vent_v1:"
     if not isinstance(key, str) or len(key) > 4096 or not key.startswith(prefix):
@@ -315,6 +355,8 @@ def _resource(kind: Any, key: Any) -> Resource:
     if not isinstance(parts, list) or len(parts) != (2 if resource_type == "pump" else 3):
         raise ContractRejected("resource_key: invalid resource scope")
     for scope in parts[:2]:
+        if scope is None and require_scope:
+            raise ContractRejected("resource_key: explicit farm and plot required")
         if scope is not None and (not isinstance(scope, str) or not scope.strip() or scope != scope.strip().lower()):
             raise ContractRejected("resource_key: noncanonical farm or plot")
     if resource_type == "window" and parts[2] not in ("a", "b"):
@@ -369,22 +411,100 @@ def _extended_body(kind: str, value: Any) -> Command | CommandAck | CommandResul
     raise ContractRejected("unsupported kind")
 
 
-def validate_message(raw: str | bytes, *, expected_deployment: Deployment) -> ValidatedMessage:
-    """Validate supported F01 message structures and digests against a boundary.
 
-    The expected deployment must come from trusted configuration, not the
-    message. This comparison does not authenticate or authorize the caller.
+def _finite_measure(value: Any, name: str, *, positive: bool = False) -> int | float:
+    if (isinstance(value, bool) or not isinstance(value, (int, float)) or
+            not math.isfinite(value) or value < 0 or (positive and value == 0)):
+        raise ContractRejected(f"{name}: finite {'positive' if positive else 'nonnegative'} number required")
+    return value
+
+
+def _v2_result_evidence(resource_type: str, outcome: str, raw: Any) -> ResultEvidence:
+    common = {"source", "quality"}
+    if outcome != "completed":
+        e = _object(raw, "result evidence", common)
+        return ResultEvidence(_text(e["source"], "source", 128),
+                              _choice(e["quality"], "quality", ("ok", "good", "fault", "stale", "unknown")))
+    if resource_type == "pump":
+        e = _object(raw, "pump result evidence", common | {"delivered_ml", "flow_ml_per_min", "evidence_timestamp", "calibration_provenance"},
+                    {"synthetic", "execution_duration_s"})
+        provenance = _choice(e["calibration_provenance"], "calibration_provenance", ("synthetic_fixture", "unverified"))
+        synthetic = e.get("synthetic")
+        if "synthetic" in e and not isinstance(synthetic, bool):
+            raise ContractRejected("synthetic: boolean required")
+        if provenance == "synthetic_fixture" and synthetic is not True:
+            raise ContractRejected("synthetic_fixture requires synthetic=true")
+        duration = (_finite_measure(e["execution_duration_s"], "execution_duration_s")
+                    if "execution_duration_s" in e else None)
+        return PumpResultEvidence(_text(e["source"], "source", 128),
+                                  _choice(e["quality"], "quality", ("ok", "good", "fault", "stale", "unknown")),
+                                  _finite_measure(e["delivered_ml"], "delivered_ml", positive=True),
+                                  _finite_measure(e["flow_ml_per_min"], "flow_ml_per_min", positive=True),
+                                  _timestamp(e["evidence_timestamp"], "evidence_timestamp"), provenance, synthetic, duration)
+    e = _object(raw, "window result evidence", common | {"reported_state", "reported_quality", "evidence_timestamp", "provenance"})
+    return WindowResultEvidence(_text(e["source"], "source", 128),
+                                _choice(e["quality"], "quality", ("ok", "good", "fault", "stale", "unknown")),
+                                _choice(e["reported_state"], "reported_state", ("open", "closed", "unknown")),
+                                _choice(e["reported_quality"], "reported_quality", ("ok", "uncertain", "unknown")),
+                                _timestamp(e["evidence_timestamp"], "evidence_timestamp"),
+                                _choice(e["provenance"], "provenance", ("synthetic_fixture", "user_declaration", "provider_estimate", "station_observation")))
+
+
+def _body_v2(kind: str, value: Any) -> tuple[Measurement, ...] | Heartbeat | Command | CommandAck | CommandResult | CaptureRequest | CaptureStatus | ImageUpload | ImageReceipt:
+    if kind == "command":
+        b = _object(value, "command body", {"command_id", "operation_id", "operation_version", "resource_type", "resource_key", "intent", "parameters", "expires_at"})
+        resource = _resource(b["resource_type"], b["resource_key"], require_scope=True)
+        intent = _choice(b["intent"], "intent", ("run", "stop", "set_state"))
+        if resource.resource_type == "pump" and intent == "run":
+            params = _object(b["parameters"], "pump run parameters", {"authorized_runtime_s"})
+            parsed_params = PumpRunParameters(_finite_measure(params["authorized_runtime_s"], "authorized_runtime_s", positive=True))
+        elif resource.resource_type == "pump" and intent == "stop":
+            _object(b["parameters"], "pump stop parameters", set())
+            parsed_params = PumpStopParameters()
+        elif resource.resource_type == "window" and intent == "set_state":
+            params = _object(b["parameters"], "window parameters", {"desired_state"})
+            parsed_params = WindowStateParameters(_choice(params["desired_state"], "desired_state", ("open", "closed")))
+        else:
+            raise ContractRejected("resource_type/intent mismatch")
+        version = _integer(b["operation_version"], "operation_version")
+        if version == 0:
+            raise ContractRejected("operation_version: positive integer required")
+        return CommandV2(_identifier(b["command_id"], "command_id"), _identifier(b["operation_id"], "operation_id"),
+                         version, resource, intent, _timestamp(b["expires_at"], "expires_at"), parsed_params)
+    if kind == "result":
+        b = _object(value, "result body", {"command_id", "command_sha256", "resource_type", "resource_key", "outcome", "observed_at", "evidence"})
+        resource = _resource(b["resource_type"], b["resource_key"], require_scope=True)
+        outcome = _choice(b["outcome"], "outcome", ("completed", "failed", "unknown"))
+        return CommandResult(_identifier(b["command_id"], "command_id"), _sha256(b["command_sha256"], "command_sha256"),
+                             resource, outcome, _timestamp(b["observed_at"], "observed_at"),
+                             _v2_result_evidence(resource.resource_type, outcome, b["evidence"]))
+    result = _body(kind, value)
+    if kind == "heartbeat":
+        _choice(result.status, "heartbeat status", ("online", "degraded", "offline", "unknown"))
+    if kind in ("image_upload", "image_receipt") and result.byte_length > MAX_IMAGE_BYTES_V2:
+        raise ContractRejected("byte_length: exceeds v2 image limit")
+    return result
+
+
+def validate_message(raw: str | bytes, *, expected_deployment: Deployment,
+                     expected_protocol_version: str = PROTOCOL_VERSION) -> ValidatedMessage:
+    """Validate one explicitly selected structural version; no negotiation.
+
+    The default is the historical v1 path. Callers must explicitly select v2;
+    neither version nor deployment comparison authenticates or authorizes.
     """
     if not isinstance(expected_deployment, Deployment):
         raise ContractRejected("trusted expected deployment required")
+    if expected_protocol_version not in (PROTOCOL_VERSION, PROTOCOL_VERSION_V2):
+        raise ContractRejected("unsupported expected protocol_version")
     wrapper = _object(parse_strict_json(raw), "wrapper", {"session_id", "content", "sha256"})
     session = _identifier(wrapper["session_id"], "session_id")
     content = _object(wrapper["content"], "content", {
         "protocol_version", "mode", "environment", "node_id", "boot_id", "direction",
         "stream", "sequence", "event_id", "kind", "binding_revision", "sent_at", "body",
     })
-    if content["protocol_version"] != PROTOCOL_VERSION:
-        raise ContractRejected("unsupported protocol_version")
+    if content["protocol_version"] != expected_protocol_version:
+        raise ContractRejected("unsupported or mismatched protocol_version")
     deployment = Deployment(content["mode"], content["environment"])
     if deployment != expected_deployment:
         raise ContractRejected("deployment mismatch")
@@ -402,7 +522,8 @@ def validate_message(raw: str | bytes, *, expected_deployment: Deployment) -> Va
     seq = _integer(content["sequence"], "sequence")
     revision = _integer(content["binding_revision"], "binding_revision")
     sent = _timestamp(content["sent_at"], "sent_at")
-    body = _body(kind, content["body"])
+    body = (_body_v2(kind, content["body"]) if expected_protocol_version == PROTOCOL_VERSION_V2
+            else _body(kind, content["body"]))
     digest = wrapper["sha256"]
     if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
         raise ContractRejected("sha256 must be lowercase hex")
@@ -413,12 +534,14 @@ def validate_message(raw: str | bytes, *, expected_deployment: Deployment) -> Va
     if not hmac.compare_digest(digest, actual):
         raise ContractRejected("content digest mismatch")
     return ValidatedMessage(deployment, node, boot, session, directions[kind], kind, kind, seq, event,
-                            revision, sent, PROTOCOL_VERSION, actual, body)
+                            revision, sent, expected_protocol_version, actual, body)
 
 
 def _matching_target(left: ValidatedMessage, right: ValidatedMessage) -> None:
     if not isinstance(left, ValidatedMessage) or not isinstance(right, ValidatedMessage):
         raise ContractRejected("validated messages required")
+    if left.protocol_version != right.protocol_version:
+        raise ContractRejected("correlation protocol version mismatch")
     if (left.deployment, left.node_id, left.boot_id, left.binding_revision) != (
             right.deployment, right.node_id, right.boot_id, right.binding_revision):
         raise ContractRejected("deployment, target boot or binding mismatch")
