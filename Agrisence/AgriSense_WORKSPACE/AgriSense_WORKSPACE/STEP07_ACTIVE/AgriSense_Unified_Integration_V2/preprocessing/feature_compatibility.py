@@ -457,40 +457,42 @@ def separate_optional_s1_evidence(soil: Any, *, farm: str | None = None,
     excluded, texture = [], []
     measurements = soil.get('measurements')
     raw = soil.get('raw_registers')
-    if isinstance(measurements, dict):
-        replacement = dict(measurements)
-        raw_copy = dict(raw) if isinstance(raw, dict) else None
-        suppressed_register = False
-        for name, register in (('nitrogen', '0x0004'), ('phosphorus', '0x0005'), ('potassium', '0x0006')):
-            val = measurements.get(name)
-            nested = isinstance(val, dict) and is_b31_evidence(val.get('value'))
-            if is_b31_evidence(val) or nested:
-                fallback = raw_copy is not None and register in raw_copy
-                for path, evidence in _typed_paths(val, 'soil.measurements.' + name):
-                    decision = assess_candidate('rule1.reported_' + name, evidence,
-                                                farm=farm, plot=plot, now=now)
-                    if fallback:
-                        from dataclasses import replace
-                        decision = replace(decision, reasons=decision.reasons + ('raw_register_fallback_suppressed',))
-                    excluded.append((path, decision))
-                del replacement[name]
+    replacement = dict(measurements) if isinstance(measurements, dict) else None
+    raw_copy = dict(raw) if isinstance(raw, dict) else None
+    suppressed_register = False
+    optional = (('nitrogen', '0x0004'), ('phosphorus', '0x0005'), ('potassium', '0x0006'),
+                ('salinity', '0x0007'), ('tds', '0x0008'))
+    for name, register in optional:
+        val = measurements.get(name) if isinstance(measurements, dict) else None
+        nested = isinstance(val, dict) and is_b31_evidence(val.get('value'))
+        rejected_measurement = is_b31_evidence(val) or nested
+        fallback = rejected_measurement and raw_copy is not None and register in raw_copy
+        feature = 'rule1.reported_' + name if name in ('nitrogen', 'phosphorus', 'potassium') else 'rule1.' + name
+        if rejected_measurement:
+            for path, evidence in _typed_paths(val, 'soil.measurements.' + name):
+                decision = assess_candidate(feature, evidence, farm=farm, plot=plot, now=now)
                 if fallback:
-                    # A typed register is independent evidence too: preserve its
-                    # identity instead of silently dropping it with the fallback.
-                    for path, evidence in _typed_paths(raw_copy[register], 'soil.raw_registers.' + register):
-                        from dataclasses import replace
-                        decision = assess_candidate('rule1.raw_' + name, evidence,
-                                                    farm=farm, plot=plot, now=now)
-                        decision = replace(decision, reasons=decision.reasons + ('raw_register_fallback_suppressed',))
-                        excluded.append((path, decision))
-                    del raw_copy[register]
-                    suppressed_register = True
+                    from dataclasses import replace
+                    decision = replace(decision, reasons=decision.reasons + ('raw_register_fallback_suppressed',))
+                excluded.append((path, decision))
+            del replacement[name]
+        raw_paths = (_typed_paths(raw_copy[register], 'soil.raw_registers.' + register)
+                     if raw_copy is not None and register in raw_copy else [])
+        if fallback or raw_paths:
+            for path, evidence in raw_paths:
+                from dataclasses import replace
+                decision = assess_candidate('rule1.raw_' + name, evidence, farm=farm, plot=plot, now=now)
+                reason = 'raw_register_fallback_suppressed' if fallback else 'raw_register_evidence_unavailable'
+                excluded.append((path, replace(decision, reasons=decision.reasons + (reason,))))
+            del raw_copy[register]
+            suppressed_register = True
+    if replacement is not None:
         clean['measurements'] = replacement
-        if suppressed_register:
-            clean['raw_registers'] = raw_copy
-            # Preserve Rule 1's original default despite suppressing a register.
-            if 'npk_mode' not in soil and raw and not raw_copy:
-                clean['npk_mode'] = 'ec_derived_placeholder'
+    if suppressed_register:
+        clean['raw_registers'] = raw_copy
+        # Retain Rule 1's original mode even if suppression empties the map.
+        if 'npk_mode' not in soil and raw and not raw_copy:
+            clean['npk_mode'] = 'ec_derived_placeholder'
     nutrients = soil.get('nutrients')
     if isinstance(nutrients, dict):
         replacement = dict(nutrients)

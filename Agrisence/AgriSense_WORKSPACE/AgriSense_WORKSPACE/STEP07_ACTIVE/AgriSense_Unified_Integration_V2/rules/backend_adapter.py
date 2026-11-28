@@ -21,7 +21,8 @@ from .common import (
     RESULT_SCHEMA_VERSION,
 )
 from services.core_component_registry import invoke
-from preprocessing.feature_compatibility import guard_consumer_evidence, legacy_consumer_disposition
+from preprocessing.feature_compatibility import (guard_consumer_evidence, legacy_consumer_disposition,
+    separate_optional_rule1_nutrients, separate_optional_s1_evidence, s1_unavailable_summary)
 
 def assess_greenhouse(*args, **kwargs):
     guard_consumer_evidence("rule3", *args, **kwargs)
@@ -307,7 +308,23 @@ def evaluate_request(request: dict[str, Any]) -> dict:
 
     if not isinstance(request, dict):
         raise ValueError("request must be a JSON object")
-    guard_consumer_evidence("greenhouse_request", request)
+    # Assess only the optional soil block before the existing whole-request
+    # guard; every other request field retains its original validation path.
+    excluded_direct, excluded_s1, excluded_texture = (), (), ()
+    assessment_context = {}
+    original_context = request.get("context")
+    if isinstance(original_context, dict) and isinstance(original_context.get("soil_analysis"), dict):
+        try:
+            comparison_time = _dt(request.get("now", datetime.now(timezone.utc)), "now")
+        except ValueError:
+            comparison_time = None  # normal request validation below still rejects it
+        assessment_context = {"farm": original_context.get("farm"), "plot": original_context.get("plot"),
+                              "now": comparison_time}
+        soil, excluded_direct = separate_optional_rule1_nutrients(original_context["soil_analysis"], **assessment_context)
+        soil, excluded_s1, excluded_texture = separate_optional_s1_evidence(soil, **assessment_context)
+        if excluded_direct or excluded_s1 or excluded_texture:
+            request = {**request, "context": {**original_context, "soil_analysis": soil}}
+    guard_consumer_evidence("greenhouse_request", request, _assessment_context=assessment_context)
 
     # API version is mandatory.
     if "api_version" not in request:
@@ -406,6 +423,11 @@ def evaluate_request(request: dict[str, Any]) -> dict:
         },
     }
 
+    if excluded_direct or excluded_s1 or excluded_texture:
+        output["input_compatibility"]["excluded_optional_evidence"] = s1_unavailable_summary(
+            tuple(('soil.measurements.' + name, decision) for name, decision in excluded_direct) + excluded_s1)
+        output["input_compatibility"]["excluded_texture_evidence"] = s1_unavailable_summary(excluded_texture)
+
     # Parse and validate all supplied sensor readings before either rule runs.
     air_temperature = _reading(readings, "air_temperature", now)
     air_humidity = _reading(readings, "air_humidity", now)
@@ -430,7 +452,11 @@ def evaluate_request(request: dict[str, Any]) -> dict:
     soil_result = None
     soil_payload = context.get("soil_analysis")
     if soil_payload is not None:
-        soil_dict = analyze_soil(soil_payload, now=now)
+        # This endpoint does not run nutrition or texture assessment.
+        rule1_payload = ({key: value for key, value in soil_payload.items()
+                          if key not in ("nutrients", "particle_size")}
+                         if isinstance(soil_payload, dict) else soil_payload)
+        soil_dict = analyze_soil(rule1_payload, now=now)
         soil_result = Result(
             rule="rule1_soil_analysis", status=soil_dict["status"],
             reasons=[soil_dict["invalid"][k] for k in soil_dict.get("invalid", {})],

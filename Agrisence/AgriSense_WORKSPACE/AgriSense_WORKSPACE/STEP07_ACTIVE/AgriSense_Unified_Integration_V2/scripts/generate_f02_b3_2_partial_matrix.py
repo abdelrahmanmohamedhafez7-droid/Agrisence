@@ -2,6 +2,7 @@
 import os
 import sys
 import json
+import re
 from pathlib import Path
 os.chdir(Path(__file__).resolve().parents[1])
 meta=json.loads(Path('artifacts/metadata.json').read_text()); conf=json.loads(Path('config/model_config.json').read_text()); inv=json.loads(Path('docs/M3/M3_F_F02_B3_2_PARTIAL_CLIMATE_INPUT_INVENTORY.json').read_text()); rule1=json.loads(Path('docs/M3/M3_F_F02_B3_2_PARTIAL_RULE1_FIELD_INVENTORY.json').read_text()); raw=meta['selected_features']; stats=('mean','std','min','max','change','rate')
@@ -172,6 +173,37 @@ for field,kind,unit in [('temperature_2m','air_temperature','°C'),
   'path':'weather.hourly_forecast[].'+field, 'scientific_evidence':'services/weather_provider.py and rules/rule2_comprehensive.py',
   'tests':['tests/test_f02_b3_2_s1_r1.py']})
  alias(['rule2'],rf'^weather\.hourly_forecast\[\d+\]\.{field}$',key)
+# Context-specific Rule2 inputs: configuration limits are not observations.
+for field in ('growing_medium', 'soil_type', 'environment'):
+ key = 'rule2.soil_context_' + field
+ contract(key, None, None, category='structural_context', condition='optional; medium gates applicability',
+          source='Rule1 soil_context; caller supplied, not authenticated')
+ contracts[key].update({'consumer':'rules.rule2_comprehensive.assess_crop', 'path':'soil_result.soil_context.'+field,
+                        'tests':['tests/test_f02_b3_2_s1_r2.py']})
+ alias(['rule2'], rf'^soil_result\.soil_context\.{field}$', key)
+# _extract_weather_temperature accepts these exact nested forms.
+for outer in ('air_temperature_c','air_temperature','temperature_2m','temperature','current_temperature','current'):
+ for inner in ('air_temperature_c','temperature_2m','value'):
+  alias(['rule2'], rf'^weather\.{outer}\.{inner}$', 'rule2.weather_temperature')
+# Enumerate profile paths present in the checked-in profile rather than giving
+# arbitrary nested keys sensor semantics. Values are *bounds*, not readings.
+profile_data = json.loads(Path('config/profiles_dynamic_draft.json').read_text())
+for crop_id, crop_profile in sorted(profile_data['crops'].items()):
+ for environment, env in sorted(crop_profile.get('environments', {}).items()):
+  for measurement, spec in sorted(env.get('measurements', {}).items()):
+   if measurement not in ('ph','ec','soil_moisture','soil_temperature') or not isinstance(spec, dict):
+    continue
+   for bound in ('min','max'):
+    if bound not in spec:
+     continue
+    key = 'rule2.profile_' + measurement + '_' + bound
+    if key not in contracts:
+     contract(key, None, None, category='profile_threshold', condition='conditional on crop/environment criterion',
+              source='configured profile bound; not a measurement or physical evidence')
+     contracts[key].update({'consumer':'rules.rule2_comprehensive._criterion_soil',
+                            'scientific_evidence':'existing profile; no new threshold',
+                            'tests':['tests/test_f02_b3_2_s1_r2.py']})
+    alias(['rule2'], rf'^args\[0\]\.crops\.{re.escape(crop_id)}\.environments\.{re.escape(environment)}\.measurements\.{measurement}\.{bound}$', key)
 # Greenhouse/air observations and open-field current temperature consumed by
 # active Rule2 v3. Exact roots reflect the early service and registry wrappers.
 for name, kind, unit in [('air_temperature','air_temperature','°C'),
@@ -238,7 +270,53 @@ s1 = {
   'context_notes':'crop/environment/media eligibility; greenhouse stage/daypart observations; outdoor weather source/time/location; season, region, lifecycle and planting context use existing code',
   'coverage':'partial: nested profile, weather, nutrition, structural fields and complete executable path coverage outstanding'},
 }
-m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 'family_dispositions':{'soil_and_suitability':'PARTIAL', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
+# Finite reviewed-so-far ledger: representative rows only, not a claim that
+# every dynamic read or journey axis is covered. Explicit gaps remain open.
+s1_ledger = []
+def ledger(consumer, family, representation, requirement, existing_contract, decision, boundary, test, gap):
+ s1_ledger.append(dict(consumer=consumer, family=family, representation=representation,
+     required_optional_conditional=requirement, existing_contract=existing_contract,
+     compatibility_decision=decision, boundary=boundary, executable_test=test, remaining_gap=gap))
+ledger('rules.rule1_soil_analysis.analyze_soil','numeric measurements and raw registers',
+       'legacy scalar; typed direct/nested/raw','optional in Rule1; four core for preplanting',
+       'RANGES and legacy fallback; no physical register verification','typed optional excluded, core rejected',
+       'service and greenhouse adapter before Rule1','tests/test_f02_b3_2_s1_r2.py',
+       'all journey and method axes not yet demonstrated')
+ledger('rules.rule2_comprehensive.assess_crop','soil context and profile bounds',
+       'soil_result context; configured crop/environment min and max','conditional on active profile',
+       'allowed_media and measurement criteria','typed input rejected; thresholds not observations',
+       'preplanting_service.evaluate_crops','tests/test_f02_b3_2_s1_r2.py',
+       'profile metadata, methods, weather provenance and other reads incomplete')
+ledger('rules.rule2_comprehensive._extract_weather_temperature','current weather temperature',
+       'weather root or accepted nested current dictionary','conditional open-field criterion',
+       'existing extractor and weather eligibility','typed input rejected, not physical proof',
+       'preplanting early guard and evaluate_crops','tests/test_f02_b3_2_s1_r2.py',
+       'complete nested provenance and forecast contextual mapping incomplete')
+ledger('rules.nutrition_assessment.assess_nutrition','structured N/P/K','structured declarations and bare readings',
+       'optional; structured entry takes precedence','validate_nutrient source/method rules',
+       'typed entry unavailable with retained identity; no silent fallback',
+       'preplanting/monitoring assessed copy','tests/test_f02_b3_2_s1_r1.py',
+       'all conflict and metadata combinations need review')
+ledger('rules.soil_texture.analyze_texture','particle size','sand/silt/clay and provenance',
+       'optional; all fractions required to classify','analyze_texture existing classifications',
+       'typed entry unavailable; no invented values','preplanting/monitoring assessed copy',
+       'tests/test_f02_b3_2_s1_r1.py','all provenance combinations need review')
+ledger('services.preplanting_service.evaluate_preplanting','preplanting soil',
+       'request soil and weather','conditional on requested journey',
+       'registry Rule1 and active Rule2; no control execution',
+       'optional excluded; core evidence rejected','preplanting request boundary',
+       'tests/test_f02_b3_2_s1_r1.py','cross-product of applicable axes incomplete')
+ledger('api.unified_workflow._result','monitoring soil','request soil',
+       'conditional monitoring journey','fixed direct Rule1, no Rule2',
+       'optional excluded; core evidence rejected','monitoring assessed copy',
+       'tests/test_f02_b3_2_s1_r1.py','cross-product of applicable axes incomplete')
+ledger('rules.backend_adapter.evaluate_request','greenhouse soil',
+       'request soil plus independent Rule3 and optional Rule4','soil optional; required greenhouse context retained',
+       'existing Rule1/Rule3/Rule4, no nutrition/texture execution',
+       'optional excluded; required/nonsoil typed evidence rejected',
+       'before greenhouse_request guard','tests/test_f02_b3_2_s1_r2.py',
+       'full independent status and all scope/method axes incomplete')
+m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 'family_dispositions':{'soil_and_suitability':'PARTIAL', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
 output = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
 path = Path('config/f02_b3_2_feature_contracts.json')
 if sys.argv[1:] == ['--check']:

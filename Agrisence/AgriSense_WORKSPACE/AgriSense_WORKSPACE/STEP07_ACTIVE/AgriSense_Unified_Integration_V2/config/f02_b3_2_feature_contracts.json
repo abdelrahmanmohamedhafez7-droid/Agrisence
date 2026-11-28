@@ -449,6 +449,96 @@
       "coverage": "partial: nested profile, weather, nutrition, structural fields and complete executable path coverage outstanding"
     }
   },
+  "s1_coverage_ledger": [
+    {
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "family": "numeric measurements and raw registers",
+      "representation": "legacy scalar; typed direct/nested/raw",
+      "required_optional_conditional": "optional in Rule1; four core for preplanting",
+      "existing_contract": "RANGES and legacy fallback; no physical register verification",
+      "compatibility_decision": "typed optional excluded, core rejected",
+      "boundary": "service and greenhouse adapter before Rule1",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py",
+      "remaining_gap": "all journey and method axes not yet demonstrated"
+    },
+    {
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "family": "soil context and profile bounds",
+      "representation": "soil_result context; configured crop/environment min and max",
+      "required_optional_conditional": "conditional on active profile",
+      "existing_contract": "allowed_media and measurement criteria",
+      "compatibility_decision": "typed input rejected; thresholds not observations",
+      "boundary": "preplanting_service.evaluate_crops",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py",
+      "remaining_gap": "profile metadata, methods, weather provenance and other reads incomplete"
+    },
+    {
+      "consumer": "rules.rule2_comprehensive._extract_weather_temperature",
+      "family": "current weather temperature",
+      "representation": "weather root or accepted nested current dictionary",
+      "required_optional_conditional": "conditional open-field criterion",
+      "existing_contract": "existing extractor and weather eligibility",
+      "compatibility_decision": "typed input rejected, not physical proof",
+      "boundary": "preplanting early guard and evaluate_crops",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py",
+      "remaining_gap": "complete nested provenance and forecast contextual mapping incomplete"
+    },
+    {
+      "consumer": "rules.nutrition_assessment.assess_nutrition",
+      "family": "structured N/P/K",
+      "representation": "structured declarations and bare readings",
+      "required_optional_conditional": "optional; structured entry takes precedence",
+      "existing_contract": "validate_nutrient source/method rules",
+      "compatibility_decision": "typed entry unavailable with retained identity; no silent fallback",
+      "boundary": "preplanting/monitoring assessed copy",
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py",
+      "remaining_gap": "all conflict and metadata combinations need review"
+    },
+    {
+      "consumer": "rules.soil_texture.analyze_texture",
+      "family": "particle size",
+      "representation": "sand/silt/clay and provenance",
+      "required_optional_conditional": "optional; all fractions required to classify",
+      "existing_contract": "analyze_texture existing classifications",
+      "compatibility_decision": "typed entry unavailable; no invented values",
+      "boundary": "preplanting/monitoring assessed copy",
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py",
+      "remaining_gap": "all provenance combinations need review"
+    },
+    {
+      "consumer": "services.preplanting_service.evaluate_preplanting",
+      "family": "preplanting soil",
+      "representation": "request soil and weather",
+      "required_optional_conditional": "conditional on requested journey",
+      "existing_contract": "registry Rule1 and active Rule2; no control execution",
+      "compatibility_decision": "optional excluded; core evidence rejected",
+      "boundary": "preplanting request boundary",
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py",
+      "remaining_gap": "cross-product of applicable axes incomplete"
+    },
+    {
+      "consumer": "api.unified_workflow._result",
+      "family": "monitoring soil",
+      "representation": "request soil",
+      "required_optional_conditional": "conditional monitoring journey",
+      "existing_contract": "fixed direct Rule1, no Rule2",
+      "compatibility_decision": "optional excluded; core evidence rejected",
+      "boundary": "monitoring assessed copy",
+      "executable_test": "tests/test_f02_b3_2_s1_r1.py",
+      "remaining_gap": "cross-product of applicable axes incomplete"
+    },
+    {
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "family": "greenhouse soil",
+      "representation": "request soil plus independent Rule3 and optional Rule4",
+      "required_optional_conditional": "soil optional; required greenhouse context retained",
+      "existing_contract": "existing Rule1/Rule3/Rule4, no nutrition/texture execution",
+      "compatibility_decision": "optional excluded; required/nonsoil typed evidence rejected",
+      "boundary": "before greenhouse_request guard",
+      "executable_test": "tests/test_f02_b3_2_s1_r2.py",
+      "remaining_gap": "full independent status and all scope/method axes incomplete"
+    }
+  ],
   "family_dispositions": {
     "soil_and_suitability": "PARTIAL",
     "overall": "PARTIAL"
@@ -3686,6 +3776,209 @@
       "consumer": "rules.rule2_comprehensive._forecast_exposure_features",
       "path": "weather.hourly_forecast[].time"
     },
+    "rule2.soil_context_growing_medium": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; medium gates applicability",
+      "source": "Rule1 soil_context; caller supplied, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.soil_context.growing_medium"
+    },
+    "rule2.soil_context_soil_type": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; medium gates applicability",
+      "source": "Rule1 soil_context; caller supplied, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.soil_context.soil_type"
+    },
+    "rule2.soil_context_environment": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; medium gates applicability",
+      "source": "Rule1 soil_context; caller supplied, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.soil_context.environment"
+    },
+    "rule2.profile_ec_max": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
+    "rule2.profile_ph_min": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
+    "rule2.profile_ph_max": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
+    "rule2.profile_soil_moisture_min": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
+    "rule2.profile_soil_moisture_max": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
+    "rule2.profile_soil_temperature_min": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
+    "rule2.profile_soil_temperature_max": {
+      "quantity": null,
+      "unit": null,
+      "category": "profile_threshold",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "conditional on crop/environment criterion",
+      "source": "configured profile bound; not a measurement or physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "existing profile; no new threshold",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r2.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil"
+    },
     "rule2.air_temperature": {
       "quantity": "air_temperature",
       "unit": "°C",
@@ -4991,6 +5284,1056 @@
       "consumer": "rule2",
       "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.time$",
       "feature": "rule2.forecast_time"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.soil_context\\.growing_medium$",
+      "feature": "rule2.soil_context_growing_medium"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.soil_context\\.soil_type$",
+      "feature": "rule2.soil_context_soil_type"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.soil_context\\.environment$",
+      "feature": "rule2.soil_context_environment"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature_c\\.air_temperature_c$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature_c\\.temperature_2m$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature_c\\.value$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature\\.air_temperature_c$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature\\.temperature_2m$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature\\.value$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature_2m\\.air_temperature_c$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature_2m\\.temperature_2m$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature_2m\\.value$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature\\.air_temperature_c$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature\\.temperature_2m$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature\\.value$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current_temperature\\.air_temperature_c$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current_temperature\\.temperature_2m$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current_temperature\\.value$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current\\.air_temperature_c$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current\\.temperature_2m$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current\\.value$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.citrus\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.cucumber\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.date_palm\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.eggplant\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.faba_bean\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.garlic\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.grapes\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.guava\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.lettuce\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.mango\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.melon\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.onion\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.pepper\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.potato\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.strawberry\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.sweet_potato\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.tomato\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.greenhouse\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.ec\\.max$",
+      "feature": "rule2.profile_ec_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.ph\\.min$",
+      "feature": "rule2.profile_ph_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.ph\\.max$",
+      "feature": "rule2.profile_ph_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.soil_moisture\\.min$",
+      "feature": "rule2.profile_soil_moisture_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.soil_moisture\\.max$",
+      "feature": "rule2.profile_soil_moisture_max"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.soil_temperature\\.min$",
+      "feature": "rule2.profile_soil_temperature_min"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.crops\\.watermelon\\.environments\\.open_field\\.measurements\\.soil_temperature\\.max$",
+      "feature": "rule2.profile_soil_temperature_max"
     },
     {
       "consumer": "rule2",
