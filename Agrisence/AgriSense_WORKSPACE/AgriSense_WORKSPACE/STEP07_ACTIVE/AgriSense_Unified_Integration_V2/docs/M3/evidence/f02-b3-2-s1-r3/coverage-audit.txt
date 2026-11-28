@@ -1,0 +1,6 @@
+checked_profile_crops 20 profile_leaf_paths 1736 unmapped 0 ambiguous 0
+profile_categories {'profile_air_threshold': 88, 'profile_applicability': 85, 'profile_environmental_threshold': 39, 'profile_measurement_applicability': 27, 'profile_measurement_descriptor': 331, 'profile_measurement_method': 256, 'profile_measurement_provenance': 226, 'profile_metadata': 350, 'profile_threshold': 189, 'profile_weather_metadata': 73, 'profile_weather_threshold': 72}
+profile_unmapped [] profile_ambiguous []
+structurally_valid_custom_profile True
+custom_profile_gap args[0].crops.custom_review.environments.open_field.measurements.ph.min rule2.unmapped_input
+This audit covers checked-in profile leaves only, not all actual dynamic input paths.

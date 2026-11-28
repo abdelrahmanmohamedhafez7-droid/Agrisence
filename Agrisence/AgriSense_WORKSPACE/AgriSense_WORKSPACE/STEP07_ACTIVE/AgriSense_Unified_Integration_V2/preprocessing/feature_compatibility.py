@@ -90,6 +90,13 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
     if not isinstance(evidence, (MeasurementResult, Quantity, SourceEvidence, SimulationEvidence, DailyIntegral)):
         return CompatibilityDecision(feature, 'unavailable', ('untrusted_or_legacy_input',), evidence, None, dimensional_status='unverified_input', source_classification='legacy_or_foreign')
     expected_kind, expected_unit = contracts[feature]['quantity'], contracts[feature]['unit']
+    # Configuration and metadata are not sensor/model features. Still reject
+    # typed evidence at the boundary, without claiming training semantics.
+    if contracts[feature].get('compatibility_role') == 'non_measurement':
+        return CompatibilityDecision(feature, 'unavailable',
+            ('typed_evidence_at_non_measurement_field', 'b31_simulation_or_untrusted_evidence'),
+            evidence, None, scientific_compatibility='non_measurement',
+            dimensional_status='non_measurement', source_classification='unverified')
     reasons = ['b31_simulation_or_untrusted_evidence', 'commissioning_not_established']
     sources = ()
     subject = evidence
@@ -121,7 +128,7 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
         kind = unit = stage = None
     if expected_kind is None:
         dimensional = None
-        reasons.append('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.salinity', 'rule2.tds', 'nutrition.', 'texture.')) else 'unknown_training_semantics')
+        reasons.append('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.', 'nutrition.', 'texture.')) else 'unknown_training_semantics')
     else:
         # Diagnostic only: B3.1's exact-unit implementation supports both EC
         # directions. Never convert or extract the rejected value here.
@@ -140,6 +147,23 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
         reasons.append('daily_coverage_not_established')
     if feature in ('rule4.soil_moisture', 'rule2.soil_moisture', 'rule1.nitrogen', 'rule1.phosphorus', 'rule1.potassium', 'rule2.nitrogen', 'rule2.phosphorus', 'rule2.potassium'):
         reasons.append('method_applicability_not_established')
+    if feature == 'rule2.soil_moisture':
+        # Reuse the pinned engine's comparability table against this matrix's
+        # VWC criterion. Typed objects carry no bulk-density/conversion record;
+        # no numeric evidence is extracted and no calibration is assumed.
+        from rules.rule2_comprehensive import _moisture_method_compatibility
+        claims = sources or ((subject,) if isinstance(subject, Quantity) else ())
+        for claim in claims:
+            status, reason = _moisture_method_compatibility(
+                claim.method, {'unit': expected_unit}, {'unit': claim.unit})
+            if reason:
+                reasons.append('moisture_' + reason)
+            if status == 'verified_comparable':
+                reasons.append('moisture_method_claimed_comparable_unverified')
+            elif status == 'provisional_non_comparable':
+                reasons.append('moisture_method_provisional')
+            elif status == 'not_comparable':
+                reasons.append('moisture_method_not_comparable')
     if feature == 'rule2.ec' and sources:
         from rules.rule2_comprehensive import EC_METHOD_COMPATIBILITY
         ec_methods = {EC_METHOD_COMPATIBILITY.get(x.method, 'not_comparable') for x in sources}
@@ -190,12 +214,12 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
                 reasons.append('future_observation')
         reasons.append('freshness_not_established')
     reasons = tuple(dict.fromkeys(reasons))
-    dim_status = (('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.salinity', 'rule2.tds', 'nutrition.', 'texture.')) else 'unknown_training_semantics') if expected_kind is None else
+    dim_status = (('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.', 'nutrition.', 'texture.')) else 'unknown_training_semantics') if expected_kind is None else
                   'dimensionally_compatible_exact_conversion_required' if 'exact_ec_unit_conversion_required' in reasons else
                   'dimensionally_compatible' if dimensional else 'incompatible_quantity_or_unit')
-    method_status = ('incompatible' if 'incompatible_measurement_method' in reasons or 'ec_method_not_comparable' in reasons else
-                     'provisional_non_comparable' if 'ec_method_provisional' in reasons else
-                     'reported_comparable_unverified' if 'ec_method_claimed_comparable_unverified' in reasons else
+    method_status = ('incompatible' if 'incompatible_measurement_method' in reasons or 'ec_method_not_comparable' in reasons or 'moisture_method_not_comparable' in reasons else
+                     'provisional_non_comparable' if 'ec_method_provisional' in reasons or 'moisture_method_provisional' in reasons else
+                     'reported_comparable_unverified' if 'ec_method_claimed_comparable_unverified' in reasons or 'moisture_method_claimed_comparable_unverified' in reasons else
                      'experimental' if 'experimental_estimate' in reasons else
                      'reported_driver_compensated_unverified' if sources and feature in ('Tair', 'Rhair', 'Tout', 'Rhout') and all(x.sensor == 'BME280' and x.method == 'driver_compensated' for x in sources) else
                      'unknown')
@@ -212,7 +236,7 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
     classification = ('experimental_estimate' if 'experimental_estimate' in reasons else
                       'claimed_simulation_unverified' if isinstance(evidence, SimulationEvidence) and evidence.deployment_mode == 'simulation' else 'unverified')
     scientific = ('incompatible' if dimensional is False or method_status == 'incompatible' else
-                  ('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.salinity', 'rule2.tds', 'nutrition.', 'texture.')) else 'unknown_training_semantics') if expected_kind is None else 'not_established')
+                  ('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.', 'nutrition.', 'texture.')) else 'unknown_training_semantics') if expected_kind is None else 'not_established')
     return CompatibilityDecision(feature, 'unavailable', reasons, evidence, dimensional,
                                  scientific_compatibility=scientific,
                                  dimensional_status=dim_status, method_status=method_status,
@@ -338,16 +362,23 @@ class EvidenceNotEligible(ValueError):
         super().__init__(f'{consumer}: B3.1 evidence at {path} is unavailable for scalar execution ({", ".join(decision.reasons)})')
 
 
+@lru_cache(maxsize=8192)
+def _compiled_path_pattern(pattern: str):
+    # Matrix families can exceed re's small global cache. Cache by pattern,
+    # not by matrix identity, so changed aliases are still evaluated.
+    return re.compile(pattern)
+
+
 def _consumer_feature(consumer: str, path: str) -> str:
     """Resolve exact documented path patterns, never an authority decision."""
     matches = {item['feature'] for item in _feature_matrix()['path_aliases']
-               if item['consumer'] == consumer and re.search(item['pattern'], path)}
+               if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(path)}
     if len(matches) > 1 and consumer in ('rule1', 'rule2', 'greenhouse_request', 'nutrition', 'texture'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
         # Legacy non-S1 mappings keep their original ordering.
         return next(item['feature'] for item in _feature_matrix()['path_aliases']
-                    if item['consumer'] == consumer and re.search(item['pattern'], path))
+                    if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(path))
     return f'{consumer}.unmapped_input'
 
 

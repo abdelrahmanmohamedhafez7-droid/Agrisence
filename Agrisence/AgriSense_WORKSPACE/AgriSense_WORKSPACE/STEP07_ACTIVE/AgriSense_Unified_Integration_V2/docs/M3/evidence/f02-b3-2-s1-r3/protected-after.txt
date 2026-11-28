@@ -1,0 +1,3 @@
+config/core_component_registry.json: OK
+rules/rule2_comprehensive.py: OK
+docs/M3/OWNER_HARDWARE_INVENTORY_V2.json: OK
