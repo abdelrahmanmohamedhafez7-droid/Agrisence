@@ -64,3 +64,7 @@ Added managed, bounded context-owned current VPD, BH light estimate, captured-hi
 
 ### R2-C Priority B bounded candidate (2026-11-26)
 The shared context now covers synthetic MQ with managed ambient, fixed managed counter/flow and reference runs, uncommissioned independent switches, explicit binding/calibration replacement, DLI upstream-policy association and bounded result/history checks. See `M3_F_F02_B3_1_R2_C_PRIORITY_B_EVIDENCE.md` and `M3_F_F02_B3_1_BOUNDED_FINAL_ACCEPTANCE_CANDIDATE.md`. Independent review and owner acceptance remain pending; physical calibration, model compatibility/B3.2 and B4 remain future work. Historical NOT READY entries are preserved.
+
+## F02-B3.1 owner acceptance and B3.2 partial investigation — 2026-11-26
+
+Owner accepted B3.1 as bounded simulation/reference at `4d7d5c9dac8763d3fefc293c66b0040f2cd7a582`; see `M3_F_F02_B3_1_BOUNDED_OWNER_ACCEPTANCE.md`. B3.2 is **NOT READY**: a partial ten-feature climate inventory and investigation were recorded, but the integrated compatibility boundary, complete model/rule inventory, supported runtime, six-journey integration verification and required full regressions remain open. The eight former failing nodes were rerun in the unsupported minimal environment and all still failed due to missing pandas/LightGBM; `M3-B-RUNTIME-EXCEPTION-001` remains open. See `M3_F_F02_B3_2_SENSOR_MODEL_RULE_COMPATIBILITY.md`, `M3_F_F02_B3_2_RUNTIME_RESTORATION_EVIDENCE.md` and `M3_F_F02_B3_2_COMPATIBILITY_TEST_EVIDENCE.md`. B4, F02-C, F03, physical commissioning and actuation were not started.

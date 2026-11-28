@@ -1,0 +1,399 @@
+{
+  "schema": "f02-b3-2-partial-climate-input-inventory/1",
+  "status": "INCOMPLETE_NOT_AN_EXECUTION_POLICY",
+  "scope": "Only ten raw climate model features; all other model/rule inputs and actual integrated boundary remain open. This file grants no authority.",
+  "reviewed_b3_1_commit": "4d7d5c9dac8763d3fefc293c66b0040f2cd7a582",
+  "evidence": [
+    "artifacts/metadata.json",
+    "artifacts/cucumber_ensemble_manifest.json",
+    "config/feature_mapping.json",
+    "config/feature_bounds.json",
+    "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+    "models/cucumber_prediction_pipeline.py"
+  ],
+  "raw_window": {
+    "shape": [
+      6,
+      10
+    ],
+    "interval_minutes": 5,
+    "forecast_horizon_minutes": 10
+  },
+  "features": [
+    {
+      "feature": "Tair",
+      "order_zero_based": 0,
+      "quantity_description": "indoor air temperature",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": "°C",
+      "unit_evidence_status": "expected_training_unit",
+      "local_sanity_bound": {
+        "min": -50,
+        "max": 60,
+        "unit": "°C",
+        "boundary_type": "broad_engineering_sanity_envelope",
+        "basis": "Conservative greenhouse air-temperature sensor plausibility envelope; not a crop target range."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "Tair",
+          "unit": "°C",
+          "unit_status": "expected_training_unit"
+        }
+      ],
+      "fixed_inventory_observation": "BME280",
+      "compatibility": "not established for physical model use",
+      "reason": "One BME280 must be located indoors and separately commissioned; sample location and time remain unverified.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Rhair",
+      "order_zero_based": 1,
+      "quantity_description": "indoor relative humidity",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": "%RH",
+      "unit_evidence_status": "expected_training_unit",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 100,
+        "unit": "%RH",
+        "boundary_type": "physical",
+        "basis": "Relative humidity is bounded from 0 to 100 percent."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "Rhair",
+          "unit": "%RH",
+          "unit_status": "expected_training_unit"
+        }
+      ],
+      "fixed_inventory_observation": "BME280",
+      "compatibility": "not established for physical model use",
+      "reason": "One BME280 must be located indoors and separately commissioned; sample location and time remain unverified.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "CO2air",
+      "order_zero_based": 2,
+      "quantity_description": "air carbon dioxide concentration",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": "ppm",
+      "unit_evidence_status": "expected_training_unit",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 10000,
+        "unit": "ppm",
+        "boundary_type": "broad_measurement_sanity_envelope",
+        "basis": "Non-negative CO2 concentration with a deliberately broad 10000 ppm input sanity ceiling; verify against the exact installed sensor datasheet."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "CO2air",
+          "unit": "ppm",
+          "unit_status": "expected_training_unit"
+        }
+      ],
+      "fixed_inventory_observation": "MQ135 is not a verified CO2 source",
+      "compatibility": "not established for physical model use",
+      "reason": "Gas-specific and calibrated CO2 evidence is unavailable from MQ135.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "VentLee",
+      "order_zero_based": 3,
+      "quantity_description": "lee-side vent feature",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": null,
+      "unit_evidence_status": "training_unit_not_documented",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 100,
+        "unit": "%",
+        "boundary_type": "physical_percentage",
+        "basis": "The model handover identifies lee-side ventilation as a percentage."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "VentLee",
+          "unit": null,
+          "unit_status": "training_unit_not_documented"
+        }
+      ],
+      "fixed_inventory_observation": "servo command is not position feedback",
+      "compatibility": "not established for physical model use",
+      "reason": "Training unit and measured positional semantics are unknown; wind/lee mapping needs evidence.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Ventwind",
+      "order_zero_based": 4,
+      "quantity_description": "wind-side vent feature",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": null,
+      "unit_evidence_status": "training_unit_not_documented",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 100,
+        "unit": "%",
+        "boundary_type": "physical_percentage",
+        "basis": "The model handover identifies wind-side ventilation as a percentage."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "legacy_indoor_payload",
+          "key": "Ventwind",
+          "unit": null,
+          "unit_status": "training_unit_not_documented"
+        }
+      ],
+      "fixed_inventory_observation": "servo command is not position feedback",
+      "compatibility": "not established for physical model use",
+      "reason": "Training unit and measured positional semantics are unknown; wind/lee mapping needs evidence.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Tout",
+      "order_zero_based": 5,
+      "quantity_description": "outdoor air temperature",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": "°C",
+      "unit_evidence_status": "expected_training_unit",
+      "local_sanity_bound": {
+        "min": -50,
+        "max": 60,
+        "unit": "°C",
+        "boundary_type": "broad_engineering_sanity_envelope",
+        "basis": "Conservative outdoor air-temperature sensor plausibility envelope; negative temperatures remain valid."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Tout",
+          "unit": "°C",
+          "unit_status": "expected_training_unit"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Tout",
+          "unit": "°C",
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ],
+      "fixed_inventory_observation": "one BME280 cannot supply simultaneous indoor and outdoor readings",
+      "compatibility": "not established for physical model use",
+      "reason": "An independently verified external observation or provider with suitable location and time is needed.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Rhout",
+      "order_zero_based": 6,
+      "quantity_description": "outdoor relative humidity",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": "%RH",
+      "unit_evidence_status": "expected_training_unit",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 100,
+        "unit": "%RH",
+        "boundary_type": "physical",
+        "basis": "Relative humidity is bounded from 0 to 100 percent."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Rhout",
+          "unit": "%RH",
+          "unit_status": "expected_training_unit"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Rhout",
+          "unit": "%RH",
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ],
+      "fixed_inventory_observation": "one BME280 cannot supply simultaneous indoor and outdoor readings",
+      "compatibility": "not established for physical model use",
+      "reason": "An independently verified external observation or provider with suitable location and time is needed.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Windsp",
+      "order_zero_based": 7,
+      "quantity_description": "outdoor wind feature",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": null,
+      "unit_evidence_status": "training_unit_not_documented",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": null,
+        "unit": "dataset unit (not documented)",
+        "boundary_type": "physical_lower_bound_only",
+        "basis": "Wind speed cannot be negative. An upper bound is intentionally omitted until the training/source unit is confirmed."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Windsp",
+          "unit": null,
+          "unit_status": "training_unit_not_documented"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Windsp",
+          "unit": null,
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ],
+      "fixed_inventory_observation": "no confirmed anemometer",
+      "compatibility": "not established for physical model use",
+      "reason": "Training units and provider comparability are unknown.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Rain",
+      "order_zero_based": 8,
+      "quantity_description": "outdoor rain feature",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": null,
+      "unit_evidence_status": "training_encoding_not_documented",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 1,
+        "allowed_values": [
+          0,
+          1
+        ],
+        "tolerance": 1e-06,
+        "unit": "binary indicator",
+        "boundary_type": "categorical_binary",
+        "basis": "The model development handover documents Rain as a 0/1 indicator; tiny floating-point serialization noise is normalized."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Rain",
+          "unit": null,
+          "unit_status": "training_encoding_not_documented"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Rain",
+          "unit": null,
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ],
+      "fixed_inventory_observation": "no confirmed rain sensor",
+      "compatibility": "not established for physical model use",
+      "reason": "Training encoding and provider comparability are unknown.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    },
+    {
+      "feature": "Iglob",
+      "order_zero_based": 9,
+      "quantity_description": "global solar irradiance",
+      "input_type": "finite numeric",
+      "shape": "one value per reading in a six-by-ten ordered window",
+      "expected_unit": "W/m²",
+      "unit_evidence_status": "not_interchangeable_with_lux_or_ppfd",
+      "local_sanity_bound": {
+        "min": 0,
+        "max": 2000,
+        "unit": "W/m²",
+        "boundary_type": "broad_measurement_sanity_envelope",
+        "basis": "Global solar radiation is non-negative; the 2000 W/m² ceiling is a broad sensor sanity limit, not a crop target."
+      },
+      "declared_sources": [
+        {
+          "sensor_id": "client_external_payload",
+          "key": "Iglob",
+          "unit": "W/m²",
+          "unit_status": "not_interchangeable_with_lux_or_ppfd"
+        },
+        {
+          "sensor_id": "weather_api",
+          "key": "Iglob",
+          "unit": "W/m²",
+          "unit_status": "must_be_verified_before_provider_activation"
+        }
+      ],
+      "fixed_inventory_observation": "BH1750 measures illuminance, not irradiance",
+      "compatibility": "not established for physical model use",
+      "reason": "Lux is not global radiation or verified PPFD; spectral, method and location comparability is unproven.",
+      "time_location_evidence": "six readings at five-minute intervals; source timestamps, freshness and location require verification",
+      "commissioning_and_calibration": "not established",
+      "quality": "not established",
+      "training_method": "unknown unless separately supported by documented artifact evidence",
+      "missing_handling": "mapping policy rejects missing required feature; not a new integrated provenance gate",
+      "synthetic_fixture_eligibility": "regression only, not physical evidence",
+      "physical_execution_eligible": false
+    }
+  ]
+}
