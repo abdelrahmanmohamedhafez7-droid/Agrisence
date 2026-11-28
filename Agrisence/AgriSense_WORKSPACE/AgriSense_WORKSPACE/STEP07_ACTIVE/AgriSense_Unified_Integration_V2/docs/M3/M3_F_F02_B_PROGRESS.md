@@ -7,3 +7,7 @@ Independent F02-A design accepted; owner authorized isolated F02-B. Inspected cu
 ## 2026-11-26 — F02-B1 partial snapshot inspection and process lock
 
 The owner authorized B1 only. Added a fail-closed offline quiescent-snapshot inspector and an unwired cooperating POSIX lock primitive, with synthetic, fixture-preservation, real-process lock and SQLite-backup experiments. The mandatory isolated provisioning, schema, IoT migration, version-1 reopen validation and coordinated startup path are **not implemented**. `F02_B1=PARTIAL_NOT_READY`; no F02 service may use these primitives as authorization or migration provenance. See [B1 evidence](M3_F_F02_B1_SQLITE_FOUNDATION_EVIDENCE.md) for exact tests, observed failure, unresolved requirements and deferred B3 findings SM-01–SM-05. No B2/B4/F02-C/F03 work was started.
+
+## 2026-11-26 — F02-B1.2 executable schema candidate
+
+Added the isolated connection-only IoT schema v1, transaction-owned installer, exact schema validation and real-SQL synthetic constraint/rollback tests. No provisioning, historical migration, startup wiring or runtime registry/ingest was implemented. See [B1.2 evidence](M3_F_F02_B1_2_SCHEMA_IMPLEMENTATION_EVIDENCE.md) for concrete tables, deviations, tests and limitations. `F02_B1_2=READY_FOR_INDEPENDENT_REVIEW`; B1.3 is not started and B1 as a whole is not accepted. SM-01–SM-05 remain deferred to B3.
