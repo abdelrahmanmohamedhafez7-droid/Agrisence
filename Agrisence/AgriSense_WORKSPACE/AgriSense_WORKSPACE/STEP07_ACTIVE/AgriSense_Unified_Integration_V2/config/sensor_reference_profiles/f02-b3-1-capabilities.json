@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "classification": "partial_offline_reference_not_model_authority",
+  "model_eligible": false,
+  "capabilities": [
+    {"hardware": "BME280", "measurements": ["air_temperature", "relative_humidity", "pressure"], "canonical_units": ["°C", "%RH", "kPa"], "stage": "driver_compensated", "status": "uncommissioned_reference"},
+    {"hardware": "ZTS-3002 variant unknown", "measurements": ["soil_temperature", "soil_vwc", "soil_ec", "soil_ph", "device_nitrogen", "device_phosphorus", "device_potassium"], "stage": "parameterized_registers", "status": "no_verified_register_map"},
+    {"hardware": "BH1750FVI", "measurements": ["illuminance"], "canonical_units": ["lux"], "status": "uncommissioned_reference"},
+    {"hardware": "MQ135", "measurements": ["cross_sensitive_resistance"], "canonical_units": ["ohm"], "status": "circuit_and_adc_unverified_not_co2"},
+    {"hardware": "YF-S401 variant unknown", "measurements": ["pulses", "volume", "flow"], "canonical_units": ["count", "mL", "mL/min"], "status": "caller_supplied_factor_not_commissioned"},
+    {"hardware": "two float switches", "measurements": ["discrete_tank_state"], "canonical_units": ["discrete_state"], "status": "polarity_and_mounting_uncommissioned_no_pump_authorization"}
+  ],
+  "climate_contract": {"ordered_features": ["Tair", "Rhair", "CO2air", "VentLee", "Ventwind", "Tout", "Rhout", "Windsp", "Rain", "Iglob"], "readings": 6, "interval_minutes": 5, "horizon_minutes": 10, "status": "compatibility_pending_b3_2"}
+}
