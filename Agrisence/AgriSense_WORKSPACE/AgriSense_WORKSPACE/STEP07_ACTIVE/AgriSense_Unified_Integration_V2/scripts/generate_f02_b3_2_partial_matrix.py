@@ -22,7 +22,10 @@ for key,kind,unit in [('rule3.air_temperature','air_temperature','°C'),('rule3.
 # Explicit patterns use path segments. Unknown fields fail closed; not a complete path inventory.
 aliases=[]
 def alias(consumers,pattern,feature):
- for consumer in consumers: aliases.append({'consumer':consumer,'pattern':pattern,'feature':feature})
+ for consumer in consumers:
+  # Generic greenhouse readings must never match nested Rule 1 soil fields.
+  p = r'^(?!args\[0\]\.context\.soil_analysis\.).*' + pattern if consumer == 'greenhouse_request' and pattern.startswith('(?:^|\\.)') else pattern
+  aliases.append({'consumer':consumer,'pattern':p,'feature':feature})
 # Rule 1 and Rule 2 paths are anchored to actual payload/soil-result roots;
 # identical leaf names in unrelated objects must not acquire soil semantics.
 s1_ranges = {x['feature'].split('.')[-1]: x['code_range'] for x in rule1['features']}
@@ -54,7 +57,9 @@ for name, limits in s1_ranges.items():
  for root in ('args\[0\]', 'payload', 'soil'):
   alias(['rule1'], rf'^{root}\.measurements\.{name}(?:\.value)?$', key)
   alias(['rule1'], rf'^{root}\.raw_registers\.{registers[name][0]}$', 'rule1.raw_' + name)
-for name in ('ph','ec','soil_moisture','soil_temperature','nitrogen','phosphorus','potassium'):
+for name in ('salinity', 'tds'):
+ contract('rule2.'+name, None, None, condition='optional informational auxiliary; unit unknown', category='auxiliary_measurement')
+for name in ('ph','ec','soil_moisture','soil_temperature','nitrogen','phosphorus','potassium','salinity','tds'):
  contracts['rule2.'+name].update({'consumer':'rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop',
    'path':'soil_result.readings.'+name, 'source':'Rule 1 result; scalar data not independently authenticated',
    'required_or_optional':'core profile-dependent criterion' if name in soil else 'contextual informational only; not an NPK crop score',
@@ -63,9 +68,110 @@ for name in ('ph','ec','soil_moisture','soil_temperature','nitrogen','phosphorus
    'scientific_evidence':'rules/rule2_comprehensive.py, crop profile; no new thresholds',
    'missing_incompatible':'criterion insufficient, excluded or provisional as selected by existing code',
    'tests':['tests/test_f02_b3_2_s1.py']})
- for root in ('soil_result', 'args\[0\]'):
+ for root in ('soil_result',):
   alias(['rule2'], rf'^{root}\.readings\.{name}(?:\.value)?$', 'rule2.' + name)
 
+# The greenhouse adapter receives its Rule 1 soil payload under this exact
+# request path, not under the separate Rule 3/4 readings namespace.
+for name, (address, divisor) in registers.items():
+ key = 'rule1.reported_' + name if name in ('nitrogen','phosphorus','potassium') else 'rule1.' + name
+ alias(['greenhouse_request'], rf'^args\[0\]\.context\.soil_analysis\.measurements\.{name}(?:\.value)?$', key)
+ alias(['greenhouse_request'], rf'^args\[0\]\.context\.soil_analysis\.raw_registers\.{address}$', 'rule1.raw_'+name)
+for name in ('nitrogen','phosphorus','potassium'):
+ contract('nutrition.structured_'+name, None, None, category='structured_nutrient_evidence',
+          condition='optional; structured entry takes precedence over bare reading',
+          source='caller-declared device or independent/lab; not authenticated',
+          method='nutrient-specific semantics in rules/nutrition_assessment.py')
+ contracts['nutrition.structured_'+name].update({'consumer':'rules.nutrition_assessment.assess_nutrition',
+  'path':'soil.nutrients.'+name, 'input_type':'structured object, not a scalar',
+  'scientific_evidence':'rules/nutrition_assessment.py validate_nutrient',
+  'missing_incompatible':'typed fields unavailable; structured precedence must not be replaced by bare or raw input',
+  'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+                        ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+  alias([consumer], rf'^{root}\.nutrients\.{name}(?:\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$', 'nutrition.structured_'+name)
+contract('texture.particle_size', None, None, category='soil_texture_evidence',
+         condition='optional; sand/silt/clay fractions required together for classification',
+         source='caller-declared; not verified laboratory evidence',
+         method='rules.soil_texture.analyze_texture')
+contracts['texture.particle_size'].update({'consumer':'rules.soil_texture.analyze_texture',
+  'path':'soil.particle_size', 'input_type':'structured particle percentages and provenance',
+  'missing_incompatible':'typed inputs unavailable; never extract or classify rejected evidence',
+  'tests':['tests/test_f02_b3_2_s1_r1.py']})
+# Explicit S1 metadata/context paths: these are not measurement quantities.
+for field in ('timestamp','max_age_seconds','source','sensor_model','npk_mode','soil_type','growing_medium','environment','modbus'):
+ key = 'rule1.context_'+field
+ contract(key, None, None, category='source_metadata_or_context',
+          condition='optional Rule 1 payload field; see pinned implementation for defaults',
+          source='caller-declared, not authenticated')
+ contracts[key].update({'consumer':'rules.rule1_soil_analysis.analyze_soil', 'path':field,
+    'scientific_evidence':'rules/rule1_soil_analysis.py', 'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+                       ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+  alias([consumer], rf'^{root}\.{field}$', key)
+for field in ('soil_moisture','soil_temperature','ec','ph','nitrogen','phosphorus','potassium','salinity','tds'):
+ for attribute in ('unit','method','quality','source','timestamp','confidence'):
+  key='rule2.reading_'+field+'_'+attribute
+  contract(key, None, None, category='reading_metadata', condition='optional; criterion dependent',
+           source='Rule 1 or caller-declared; never authority')
+  contracts[key].update({'consumer':'rules.rule2_comprehensive.assess_crop',
+    'path':'soil_result.readings.'+field+'.'+attribute,
+    'scientific_evidence':'rules/rule2_comprehensive.py', 'tests':['tests/test_f02_b3_2_s1_r1.py']})
+  alias(['rule2'], rf'^soil_result\.readings\.{field}\.{attribute}$', key)
+for field in ('bulk_density_kg_m3','bulk_density_kg/m3','bulk_density_kg_per_m3',
+              'bulk_density_g_cm3','bulk_density_g/cm3','bulk_density_g_per_cm3',
+              'conversion_documented','conversion_basis'):
+ key='rule2.moisture_'+field.replace('/','__per__')
+ contract(key,None,None,category='conversion_prerequisite',
+          condition='required for comparable gravimetric-to-volumetric conversion',
+          source='caller-declared; existing Rule2 guards apply')
+ contracts[key].update({'consumer':'rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented',
+    'path':'soil_result.readings.soil_moisture.'+field,
+    'scientific_evidence':'rules/rule2_comprehensive.py NRCS SSIR45 documented basis',
+    'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ alias(['rule2'], rf'^soil_result\.readings\.soil_moisture\.{field}$', key)
+for name in ('nitrogen','phosphorus','potassium'):
+ for root in ('structured_nutrients',):
+  alias(['nutrition'], rf'^{root}\.{name}(?:\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$', 'nutrition.structured_'+name)
+for field in ('sand_pct','silt_pct','clay_pct','provenance'):
+ alias(['texture'], rf'^args\[0\]\.particle_size\.{field}$', 'texture.particle_size')
+# Active Rule 2 season/region and method declarations are context, not
+# evidence of an observed quantity or authentication.
+for field in ('month','farm_region','month_source','farm_region_source','farm_region_trusted',
+              'planting_date','planting_intent','planting_date_source','planting_intent_validation'):
+ key='rule2.context_'+field
+ contract(key,None,None,category='season_region_context', condition='optional; application and lifecycle dependent',
+          source='caller or configured farm context; not physical authentication')
+ contracts[key].update({'consumer':'rules.rule2_comprehensive._season_region_block', 'path':'context.'+field,
+  'scientific_evidence':'rules/rule2_comprehensive.py and services/preplanting_service.py',
+  'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ alias(['rule2'],rf'^context\.{field}$',key)
+for field in ('ph','ec','soil_moisture','soil_temperature'):
+ key='rule2.method_'+field
+ contract(key,None,None,category='measurement_method_declaration',condition='optional; criterion dependent',
+          source='caller-declared method; physical verification not established')
+ contracts[key].update({'consumer':'rules.rule2_comprehensive._criterion_soil', 'path':'measurement_methods.'+field,
+  'scientific_evidence':'rules/rule2_comprehensive.py method tables', 'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ alias(['rule2'],rf'^measurement_methods\.{field}$',key)
+for field in ('protocol','baud','parity','data_bits','stop_bits','slave_id'):
+ key='rule1.modbus_'+field
+ contract(key,None,None,category='legacy_protocol_metadata',condition='optional default metadata only',
+          source='caller-declared; not verified device register documentation')
+ contracts[key].update({'consumer':'rules.rule1_soil_analysis.analyze_soil', 'path':'modbus.'+field,
+  'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+                       ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+  alias([consumer],rf'^{root}\.modbus\.{field}$',key)
+for field,kind,unit in [('temperature_2m','air_temperature','°C'),
+                        ('relative_humidity_pct','relative_humidity','%RH'),
+                        ('precipitation_mm',None,None),('wind_speed_kmh',None,None),('time',None,None)]:
+ key='rule2.forecast_'+field
+ contract(key,kind,unit,category='external_forecast', condition='optional advisory forecast; validated per entry',
+          source='weather provider or caller; unverified unless existing weather checks pass')
+ contracts[key].update({'consumer':'rules.rule2_comprehensive._forecast_exposure_features',
+  'path':'weather.hourly_forecast[].'+field, 'scientific_evidence':'services/weather_provider.py and rules/rule2_comprehensive.py',
+  'tests':['tests/test_f02_b3_2_s1_r1.py']})
+ alias(['rule2'],rf'^weather\.hourly_forecast\[\d+\]\.{field}$',key)
 # Greenhouse/air observations and open-field current temperature consumed by
 # active Rule2 v3. Exact roots reflect the early service and registry wrappers.
 for name, kind, unit in [('air_temperature','air_temperature','°C'),
@@ -79,7 +185,7 @@ for name, kind, unit in [('air_temperature','air_temperature','°C'),
    'path':'environmental_observations.'+name, 'scientific_evidence':'rules/greenhouse_observations.py and existing crop profiles',
    'missing_incompatible':'absent, invalid, wrong quality or missing stage/daypart is unscored',
    'tests':['tests/test_f02_b3_2_s1.py']})
- for root in ('args\[0\]', 'environmental_observations'):
+ for root in ('environmental_observations',):
   alias(['rule2'], rf'^{root}\.{name}(?:\.value)?$', key)
 contract('rule2.weather_temperature','air_temperature','°C',
          condition='open-field criterion, greenhouse external advisory only',
@@ -88,7 +194,7 @@ contracts['rule2.weather_temperature'].update({'consumer':'rule2_comprehensive_v
   'scientific_evidence':'rules/rule2_comprehensive.py and services/weather_provider.py',
   'missing_incompatible':'missing, stale, invalid or unverified not scored; legacy numeric provisional only',
   'tests':['tests/test_f02_b3_2_s1.py']})
-for root in ('args\[1\]', 'weather'):
+for root in ('weather',):
  for key in ('air_temperature_c','air_temperature','temperature_2m','temperature','current_temperature'):
   alias(['rule2'], rf'^{root}\.{key}(?:\.value)?$', 'rule2.weather_temperature')
 for name,feature in [('lux_series','rule3.lux'),('ppfd_series','rule3.ppfd'),('dli','rule3.dli'),('air_temperature','rule3.air_temperature'),('air_t','rule3.air_temperature'),('air_humidity','rule3.air_humidity'),('air_rh','rule3.air_humidity'),('outside_temperature','rule3.outside_temperature'),('outside_t','rule3.outside_temperature'),('outside_humidity','rule3.outside_humidity'),('outside_rh','rule3.outside_humidity'),('co2','rule3.co2')]:

@@ -1565,6 +1565,2127 @@
       "legacy_divisor": 1,
       "legacy_signed_16bit_rule": false
     },
+    "rule2.salinity": {
+      "quantity": null,
+      "unit": null,
+      "category": "auxiliary_measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "contextual informational only; not an NPK crop score",
+      "source": "Rule 1 result; scalar data not independently authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity"
+    },
+    "rule2.tds": {
+      "quantity": null,
+      "unit": null,
+      "category": "auxiliary_measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "contextual informational only; not an NPK crop score",
+      "source": "Rule 1 result; scalar data not independently authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds"
+    },
+    "nutrition.structured_nitrogen": {
+      "quantity": null,
+      "unit": null,
+      "category": "structured_nutrient_evidence",
+      "input_type": "structured object, not a scalar",
+      "shape": "scalar unless specified by consuming path",
+      "method": "nutrient-specific semantics in rules/nutrition_assessment.py",
+      "required_or_optional": "optional; structured entry takes precedence over bare reading",
+      "source": "caller-declared device or independent/lab; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/nutrition_assessment.py validate_nutrient",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "typed fields unavailable; structured precedence must not be replaced by bare or raw input",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.nutrition_assessment.assess_nutrition",
+      "path": "soil.nutrients.nitrogen"
+    },
+    "nutrition.structured_phosphorus": {
+      "quantity": null,
+      "unit": null,
+      "category": "structured_nutrient_evidence",
+      "input_type": "structured object, not a scalar",
+      "shape": "scalar unless specified by consuming path",
+      "method": "nutrient-specific semantics in rules/nutrition_assessment.py",
+      "required_or_optional": "optional; structured entry takes precedence over bare reading",
+      "source": "caller-declared device or independent/lab; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/nutrition_assessment.py validate_nutrient",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "typed fields unavailable; structured precedence must not be replaced by bare or raw input",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.nutrition_assessment.assess_nutrition",
+      "path": "soil.nutrients.phosphorus"
+    },
+    "nutrition.structured_potassium": {
+      "quantity": null,
+      "unit": null,
+      "category": "structured_nutrient_evidence",
+      "input_type": "structured object, not a scalar",
+      "shape": "scalar unless specified by consuming path",
+      "method": "nutrient-specific semantics in rules/nutrition_assessment.py",
+      "required_or_optional": "optional; structured entry takes precedence over bare reading",
+      "source": "caller-declared device or independent/lab; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/nutrition_assessment.py validate_nutrient",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "typed fields unavailable; structured precedence must not be replaced by bare or raw input",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.nutrition_assessment.assess_nutrition",
+      "path": "soil.nutrients.potassium"
+    },
+    "texture.particle_size": {
+      "quantity": null,
+      "unit": null,
+      "category": "soil_texture_evidence",
+      "input_type": "structured particle percentages and provenance",
+      "shape": "scalar unless specified by consuming path",
+      "method": "rules.soil_texture.analyze_texture",
+      "required_or_optional": "optional; sand/silt/clay fractions required together for classification",
+      "source": "caller-declared; not verified laboratory evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "typed inputs unavailable; never extract or classify rejected evidence",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.soil_texture.analyze_texture",
+      "path": "soil.particle_size"
+    },
+    "rule1.context_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "timestamp"
+    },
+    "rule1.context_max_age_seconds": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "max_age_seconds"
+    },
+    "rule1.context_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "source"
+    },
+    "rule1.context_sensor_model": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "sensor_model"
+    },
+    "rule1.context_npk_mode": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "npk_mode"
+    },
+    "rule1.context_soil_type": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "soil_type"
+    },
+    "rule1.context_growing_medium": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "growing_medium"
+    },
+    "rule1.context_environment": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "environment"
+    },
+    "rule1.context_modbus": {
+      "quantity": null,
+      "unit": null,
+      "category": "source_metadata_or_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional Rule 1 payload field; see pinned implementation for defaults",
+      "source": "caller-declared, not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule1_soil_analysis.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus"
+    },
+    "rule2.reading_soil_moisture_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture.unit"
+    },
+    "rule2.reading_soil_moisture_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture.method"
+    },
+    "rule2.reading_soil_moisture_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture.quality"
+    },
+    "rule2.reading_soil_moisture_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture.source"
+    },
+    "rule2.reading_soil_moisture_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture.timestamp"
+    },
+    "rule2.reading_soil_moisture_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture.confidence"
+    },
+    "rule2.reading_soil_temperature_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature.unit"
+    },
+    "rule2.reading_soil_temperature_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature.method"
+    },
+    "rule2.reading_soil_temperature_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature.quality"
+    },
+    "rule2.reading_soil_temperature_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature.source"
+    },
+    "rule2.reading_soil_temperature_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature.timestamp"
+    },
+    "rule2.reading_soil_temperature_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature.confidence"
+    },
+    "rule2.reading_ec_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec.unit"
+    },
+    "rule2.reading_ec_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec.method"
+    },
+    "rule2.reading_ec_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec.quality"
+    },
+    "rule2.reading_ec_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec.source"
+    },
+    "rule2.reading_ec_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec.timestamp"
+    },
+    "rule2.reading_ec_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec.confidence"
+    },
+    "rule2.reading_ph_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph.unit"
+    },
+    "rule2.reading_ph_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph.method"
+    },
+    "rule2.reading_ph_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph.quality"
+    },
+    "rule2.reading_ph_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph.source"
+    },
+    "rule2.reading_ph_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph.timestamp"
+    },
+    "rule2.reading_ph_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph.confidence"
+    },
+    "rule2.reading_nitrogen_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen.unit"
+    },
+    "rule2.reading_nitrogen_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen.method"
+    },
+    "rule2.reading_nitrogen_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen.quality"
+    },
+    "rule2.reading_nitrogen_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen.source"
+    },
+    "rule2.reading_nitrogen_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen.timestamp"
+    },
+    "rule2.reading_nitrogen_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen.confidence"
+    },
+    "rule2.reading_phosphorus_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus.unit"
+    },
+    "rule2.reading_phosphorus_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus.method"
+    },
+    "rule2.reading_phosphorus_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus.quality"
+    },
+    "rule2.reading_phosphorus_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus.source"
+    },
+    "rule2.reading_phosphorus_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus.timestamp"
+    },
+    "rule2.reading_phosphorus_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus.confidence"
+    },
+    "rule2.reading_potassium_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium.unit"
+    },
+    "rule2.reading_potassium_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium.method"
+    },
+    "rule2.reading_potassium_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium.quality"
+    },
+    "rule2.reading_potassium_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium.source"
+    },
+    "rule2.reading_potassium_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium.timestamp"
+    },
+    "rule2.reading_potassium_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium.confidence"
+    },
+    "rule2.reading_salinity_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity.unit"
+    },
+    "rule2.reading_salinity_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity.method"
+    },
+    "rule2.reading_salinity_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity.quality"
+    },
+    "rule2.reading_salinity_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity.source"
+    },
+    "rule2.reading_salinity_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity.timestamp"
+    },
+    "rule2.reading_salinity_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.salinity.confidence"
+    },
+    "rule2.reading_tds_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds.unit"
+    },
+    "rule2.reading_tds_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds.method"
+    },
+    "rule2.reading_tds_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds.quality"
+    },
+    "rule2.reading_tds_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds.source"
+    },
+    "rule2.reading_tds_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds.timestamp"
+    },
+    "rule2.reading_tds_confidence": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "Rule 1 or caller-declared; never authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.tds.confidence"
+    },
+    "rule2.moisture_bulk_density_kg_m3": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.bulk_density_kg_m3"
+    },
+    "rule2.moisture_bulk_density_kg__per__m3": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.bulk_density_kg/m3"
+    },
+    "rule2.moisture_bulk_density_kg_per_m3": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.bulk_density_kg_per_m3"
+    },
+    "rule2.moisture_bulk_density_g_cm3": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.bulk_density_g_cm3"
+    },
+    "rule2.moisture_bulk_density_g__per__cm3": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.bulk_density_g/cm3"
+    },
+    "rule2.moisture_bulk_density_g_per_cm3": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.bulk_density_g_per_cm3"
+    },
+    "rule2.moisture_conversion_documented": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.conversion_documented"
+    },
+    "rule2.moisture_conversion_basis": {
+      "quantity": null,
+      "unit": null,
+      "category": "conversion_prerequisite",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required for comparable gravimetric-to-volumetric conversion",
+      "source": "caller-declared; existing Rule2 guards apply",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py NRCS SSIR45 documented basis",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._bulk_density_kg_m3/_conversion_documented",
+      "path": "soil_result.readings.soil_moisture.conversion_basis"
+    },
+    "rule2.context_month": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.month"
+    },
+    "rule2.context_farm_region": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.farm_region"
+    },
+    "rule2.context_month_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.month_source"
+    },
+    "rule2.context_farm_region_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.farm_region_source"
+    },
+    "rule2.context_farm_region_trusted": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.farm_region_trusted"
+    },
+    "rule2.context_planting_date": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.planting_date"
+    },
+    "rule2.context_planting_intent": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.planting_intent"
+    },
+    "rule2.context_planting_date_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.planting_date_source"
+    },
+    "rule2.context_planting_intent_validation": {
+      "quantity": null,
+      "unit": null,
+      "category": "season_region_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; application and lifecycle dependent",
+      "source": "caller or configured farm context; not physical authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/preplanting_service.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._season_region_block",
+      "path": "context.planting_intent_validation"
+    },
+    "rule2.method_ph": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement_method_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "caller-declared method; physical verification not established",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py method tables",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil",
+      "path": "measurement_methods.ph"
+    },
+    "rule2.method_ec": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement_method_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "caller-declared method; physical verification not established",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py method tables",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil",
+      "path": "measurement_methods.ec"
+    },
+    "rule2.method_soil_moisture": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement_method_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "caller-declared method; physical verification not established",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py method tables",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil",
+      "path": "measurement_methods.soil_moisture"
+    },
+    "rule2.method_soil_temperature": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement_method_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional; criterion dependent",
+      "source": "caller-declared method; physical verification not established",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py method tables",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._criterion_soil",
+      "path": "measurement_methods.soil_temperature"
+    },
+    "rule1.modbus_protocol": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_protocol_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional default metadata only",
+      "source": "caller-declared; not verified device register documentation",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus.protocol"
+    },
+    "rule1.modbus_baud": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_protocol_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional default metadata only",
+      "source": "caller-declared; not verified device register documentation",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus.baud"
+    },
+    "rule1.modbus_parity": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_protocol_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional default metadata only",
+      "source": "caller-declared; not verified device register documentation",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus.parity"
+    },
+    "rule1.modbus_data_bits": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_protocol_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional default metadata only",
+      "source": "caller-declared; not verified device register documentation",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus.data_bits"
+    },
+    "rule1.modbus_stop_bits": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_protocol_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional default metadata only",
+      "source": "caller-declared; not verified device register documentation",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus.stop_bits"
+    },
+    "rule1.modbus_slave_id": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_protocol_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional default metadata only",
+      "source": "caller-declared; not verified device register documentation",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil",
+      "path": "modbus.slave_id"
+    },
+    "rule2.forecast_temperature_2m": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "external_forecast",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional advisory forecast; validated per entry",
+      "source": "weather provider or caller; unverified unless existing weather checks pass",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "services/weather_provider.py and rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._forecast_exposure_features",
+      "path": "weather.hourly_forecast[].temperature_2m"
+    },
+    "rule2.forecast_relative_humidity_pct": {
+      "quantity": "relative_humidity",
+      "unit": "%RH",
+      "category": "external_forecast",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional advisory forecast; validated per entry",
+      "source": "weather provider or caller; unverified unless existing weather checks pass",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "services/weather_provider.py and rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._forecast_exposure_features",
+      "path": "weather.hourly_forecast[].relative_humidity_pct"
+    },
+    "rule2.forecast_precipitation_mm": {
+      "quantity": null,
+      "unit": null,
+      "category": "external_forecast",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional advisory forecast; validated per entry",
+      "source": "weather provider or caller; unverified unless existing weather checks pass",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "services/weather_provider.py and rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._forecast_exposure_features",
+      "path": "weather.hourly_forecast[].precipitation_mm"
+    },
+    "rule2.forecast_wind_speed_kmh": {
+      "quantity": null,
+      "unit": null,
+      "category": "external_forecast",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional advisory forecast; validated per entry",
+      "source": "weather provider or caller; unverified unless existing weather checks pass",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "services/weather_provider.py and rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._forecast_exposure_features",
+      "path": "weather.hourly_forecast[].wind_speed_kmh"
+    },
+    "rule2.forecast_time": {
+      "quantity": null,
+      "unit": null,
+      "category": "external_forecast",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional advisory forecast; validated per entry",
+      "source": "weather provider or caller; unverified unless existing weather checks pass",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "services/weather_provider.py and rules/rule2_comprehensive.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1_r1.py"
+      ],
+      "consumer": "rules.rule2_comprehensive._forecast_exposure_features",
+      "path": "weather.hourly_forecast[].time"
+    },
     "rule2.air_temperature": {
       "quantity": "air_temperature",
       "unit": "°C",
@@ -1948,17 +4069,7 @@
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.ph(?:\\.value)?$",
-      "feature": "rule2.ph"
-    },
-    {
-      "consumer": "rule2",
       "pattern": "^soil_result\\.readings\\.ec(?:\\.value)?$",
-      "feature": "rule2.ec"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.ec(?:\\.value)?$",
       "feature": "rule2.ec"
     },
     {
@@ -1968,17 +4079,7 @@
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.soil_moisture(?:\\.value)?$",
-      "feature": "rule2.soil_moisture"
-    },
-    {
-      "consumer": "rule2",
       "pattern": "^soil_result\\.readings\\.soil_temperature(?:\\.value)?$",
-      "feature": "rule2.soil_temperature"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.soil_temperature(?:\\.value)?$",
       "feature": "rule2.soil_temperature"
     },
     {
@@ -1988,17 +4089,7 @@
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.nitrogen(?:\\.value)?$",
-      "feature": "rule2.nitrogen"
-    },
-    {
-      "consumer": "rule2",
       "pattern": "^soil_result\\.readings\\.phosphorus(?:\\.value)?$",
-      "feature": "rule2.phosphorus"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.phosphorus(?:\\.value)?$",
       "feature": "rule2.phosphorus"
     },
     {
@@ -2008,13 +4099,898 @@
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.readings\\.potassium(?:\\.value)?$",
-      "feature": "rule2.potassium"
+      "pattern": "^soil_result\\.readings\\.salinity(?:\\.value)?$",
+      "feature": "rule2.salinity"
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.air_temperature(?:\\.value)?$",
-      "feature": "rule2.air_temperature"
+      "pattern": "^soil_result\\.readings\\.tds(?:\\.value)?$",
+      "feature": "rule2.tds"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.soil_moisture(?:\\.value)?$",
+      "feature": "rule1.soil_moisture"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0000$",
+      "feature": "rule1.raw_soil_moisture"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.soil_temperature(?:\\.value)?$",
+      "feature": "rule1.soil_temperature"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0001$",
+      "feature": "rule1.raw_soil_temperature"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.ec(?:\\.value)?$",
+      "feature": "rule1.ec"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0002$",
+      "feature": "rule1.raw_ec"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.ph(?:\\.value)?$",
+      "feature": "rule1.ph"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0003$",
+      "feature": "rule1.raw_ph"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.nitrogen(?:\\.value)?$",
+      "feature": "rule1.reported_nitrogen"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0004$",
+      "feature": "rule1.raw_nitrogen"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.phosphorus(?:\\.value)?$",
+      "feature": "rule1.reported_phosphorus"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0005$",
+      "feature": "rule1.raw_phosphorus"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.potassium(?:\\.value)?$",
+      "feature": "rule1.reported_potassium"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0006$",
+      "feature": "rule1.raw_potassium"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.salinity(?:\\.value)?$",
+      "feature": "rule1.salinity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0007$",
+      "feature": "rule1.raw_salinity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.measurements\\.tds(?:\\.value)?$",
+      "feature": "rule1.tds"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.raw_registers\\.0x0008$",
+      "feature": "rule1.raw_tds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_nitrogen"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_phosphorus"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_potassium"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.timestamp$",
+      "feature": "rule1.context_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.timestamp$",
+      "feature": "rule1.context_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.timestamp$",
+      "feature": "rule1.context_timestamp"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.timestamp$",
+      "feature": "rule1.context_timestamp"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.max_age_seconds$",
+      "feature": "rule1.context_max_age_seconds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.max_age_seconds$",
+      "feature": "rule1.context_max_age_seconds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.max_age_seconds$",
+      "feature": "rule1.context_max_age_seconds"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.max_age_seconds$",
+      "feature": "rule1.context_max_age_seconds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.source$",
+      "feature": "rule1.context_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.source$",
+      "feature": "rule1.context_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.source$",
+      "feature": "rule1.context_source"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.source$",
+      "feature": "rule1.context_source"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.sensor_model$",
+      "feature": "rule1.context_sensor_model"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.sensor_model$",
+      "feature": "rule1.context_sensor_model"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.sensor_model$",
+      "feature": "rule1.context_sensor_model"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.sensor_model$",
+      "feature": "rule1.context_sensor_model"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.npk_mode$",
+      "feature": "rule1.context_npk_mode"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.npk_mode$",
+      "feature": "rule1.context_npk_mode"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.npk_mode$",
+      "feature": "rule1.context_npk_mode"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.npk_mode$",
+      "feature": "rule1.context_npk_mode"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.soil_type$",
+      "feature": "rule1.context_soil_type"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.soil_type$",
+      "feature": "rule1.context_soil_type"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.soil_type$",
+      "feature": "rule1.context_soil_type"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.soil_type$",
+      "feature": "rule1.context_soil_type"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.growing_medium$",
+      "feature": "rule1.context_growing_medium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.growing_medium$",
+      "feature": "rule1.context_growing_medium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.growing_medium$",
+      "feature": "rule1.context_growing_medium"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.growing_medium$",
+      "feature": "rule1.context_growing_medium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.environment$",
+      "feature": "rule1.context_environment"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.environment$",
+      "feature": "rule1.context_environment"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.environment$",
+      "feature": "rule1.context_environment"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.environment$",
+      "feature": "rule1.context_environment"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus$",
+      "feature": "rule1.context_modbus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus$",
+      "feature": "rule1.context_modbus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus$",
+      "feature": "rule1.context_modbus"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus$",
+      "feature": "rule1.context_modbus"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.unit$",
+      "feature": "rule2.reading_soil_moisture_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.method$",
+      "feature": "rule2.reading_soil_moisture_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.quality$",
+      "feature": "rule2.reading_soil_moisture_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.source$",
+      "feature": "rule2.reading_soil_moisture_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.timestamp$",
+      "feature": "rule2.reading_soil_moisture_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.confidence$",
+      "feature": "rule2.reading_soil_moisture_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature\\.unit$",
+      "feature": "rule2.reading_soil_temperature_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature\\.method$",
+      "feature": "rule2.reading_soil_temperature_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature\\.quality$",
+      "feature": "rule2.reading_soil_temperature_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature\\.source$",
+      "feature": "rule2.reading_soil_temperature_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature\\.timestamp$",
+      "feature": "rule2.reading_soil_temperature_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature\\.confidence$",
+      "feature": "rule2.reading_soil_temperature_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec\\.unit$",
+      "feature": "rule2.reading_ec_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec\\.method$",
+      "feature": "rule2.reading_ec_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec\\.quality$",
+      "feature": "rule2.reading_ec_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec\\.source$",
+      "feature": "rule2.reading_ec_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec\\.timestamp$",
+      "feature": "rule2.reading_ec_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec\\.confidence$",
+      "feature": "rule2.reading_ec_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ph\\.unit$",
+      "feature": "rule2.reading_ph_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ph\\.method$",
+      "feature": "rule2.reading_ph_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ph\\.quality$",
+      "feature": "rule2.reading_ph_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ph\\.source$",
+      "feature": "rule2.reading_ph_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ph\\.timestamp$",
+      "feature": "rule2.reading_ph_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ph\\.confidence$",
+      "feature": "rule2.reading_ph_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen\\.unit$",
+      "feature": "rule2.reading_nitrogen_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen\\.method$",
+      "feature": "rule2.reading_nitrogen_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen\\.quality$",
+      "feature": "rule2.reading_nitrogen_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen\\.source$",
+      "feature": "rule2.reading_nitrogen_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen\\.timestamp$",
+      "feature": "rule2.reading_nitrogen_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen\\.confidence$",
+      "feature": "rule2.reading_nitrogen_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus\\.unit$",
+      "feature": "rule2.reading_phosphorus_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus\\.method$",
+      "feature": "rule2.reading_phosphorus_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus\\.quality$",
+      "feature": "rule2.reading_phosphorus_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus\\.source$",
+      "feature": "rule2.reading_phosphorus_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus\\.timestamp$",
+      "feature": "rule2.reading_phosphorus_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus\\.confidence$",
+      "feature": "rule2.reading_phosphorus_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium\\.unit$",
+      "feature": "rule2.reading_potassium_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium\\.method$",
+      "feature": "rule2.reading_potassium_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium\\.quality$",
+      "feature": "rule2.reading_potassium_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium\\.source$",
+      "feature": "rule2.reading_potassium_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium\\.timestamp$",
+      "feature": "rule2.reading_potassium_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium\\.confidence$",
+      "feature": "rule2.reading_potassium_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.salinity\\.unit$",
+      "feature": "rule2.reading_salinity_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.salinity\\.method$",
+      "feature": "rule2.reading_salinity_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.salinity\\.quality$",
+      "feature": "rule2.reading_salinity_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.salinity\\.source$",
+      "feature": "rule2.reading_salinity_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.salinity\\.timestamp$",
+      "feature": "rule2.reading_salinity_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.salinity\\.confidence$",
+      "feature": "rule2.reading_salinity_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.tds\\.unit$",
+      "feature": "rule2.reading_tds_unit"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.tds\\.method$",
+      "feature": "rule2.reading_tds_method"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.tds\\.quality$",
+      "feature": "rule2.reading_tds_quality"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.tds\\.source$",
+      "feature": "rule2.reading_tds_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.tds\\.timestamp$",
+      "feature": "rule2.reading_tds_timestamp"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.tds\\.confidence$",
+      "feature": "rule2.reading_tds_confidence"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.bulk_density_kg_m3$",
+      "feature": "rule2.moisture_bulk_density_kg_m3"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.bulk_density_kg/m3$",
+      "feature": "rule2.moisture_bulk_density_kg__per__m3"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.bulk_density_kg_per_m3$",
+      "feature": "rule2.moisture_bulk_density_kg_per_m3"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.bulk_density_g_cm3$",
+      "feature": "rule2.moisture_bulk_density_g_cm3"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.bulk_density_g/cm3$",
+      "feature": "rule2.moisture_bulk_density_g__per__cm3"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.bulk_density_g_per_cm3$",
+      "feature": "rule2.moisture_bulk_density_g_per_cm3"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.conversion_documented$",
+      "feature": "rule2.moisture_conversion_documented"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture\\.conversion_basis$",
+      "feature": "rule2.moisture_conversion_basis"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.nitrogen(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_nitrogen"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.phosphorus(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_phosphorus"
+    },
+    {
+      "consumer": "nutrition",
+      "pattern": "^structured_nutrients\\.potassium(?:\\.(?:value|unit|method|verification_status|timestamp|sample_reference|sample_depth|lab_extraction_method|source|reported_as))?$",
+      "feature": "nutrition.structured_potassium"
+    },
+    {
+      "consumer": "texture",
+      "pattern": "^args\\[0\\]\\.particle_size\\.sand_pct$",
+      "feature": "texture.particle_size"
+    },
+    {
+      "consumer": "texture",
+      "pattern": "^args\\[0\\]\\.particle_size\\.silt_pct$",
+      "feature": "texture.particle_size"
+    },
+    {
+      "consumer": "texture",
+      "pattern": "^args\\[0\\]\\.particle_size\\.clay_pct$",
+      "feature": "texture.particle_size"
+    },
+    {
+      "consumer": "texture",
+      "pattern": "^args\\[0\\]\\.particle_size\\.provenance$",
+      "feature": "texture.particle_size"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.month$",
+      "feature": "rule2.context_month"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.farm_region$",
+      "feature": "rule2.context_farm_region"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.month_source$",
+      "feature": "rule2.context_month_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.farm_region_source$",
+      "feature": "rule2.context_farm_region_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.farm_region_trusted$",
+      "feature": "rule2.context_farm_region_trusted"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.planting_date$",
+      "feature": "rule2.context_planting_date"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.planting_intent$",
+      "feature": "rule2.context_planting_intent"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.planting_date_source$",
+      "feature": "rule2.context_planting_date_source"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^context\\.planting_intent_validation$",
+      "feature": "rule2.context_planting_intent_validation"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^measurement_methods\\.ph$",
+      "feature": "rule2.method_ph"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^measurement_methods\\.ec$",
+      "feature": "rule2.method_ec"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^measurement_methods\\.soil_moisture$",
+      "feature": "rule2.method_soil_moisture"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^measurement_methods\\.soil_temperature$",
+      "feature": "rule2.method_soil_temperature"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus\\.protocol$",
+      "feature": "rule1.modbus_protocol"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus\\.protocol$",
+      "feature": "rule1.modbus_protocol"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus\\.protocol$",
+      "feature": "rule1.modbus_protocol"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus\\.protocol$",
+      "feature": "rule1.modbus_protocol"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus\\.baud$",
+      "feature": "rule1.modbus_baud"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus\\.baud$",
+      "feature": "rule1.modbus_baud"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus\\.baud$",
+      "feature": "rule1.modbus_baud"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus\\.baud$",
+      "feature": "rule1.modbus_baud"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus\\.parity$",
+      "feature": "rule1.modbus_parity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus\\.parity$",
+      "feature": "rule1.modbus_parity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus\\.parity$",
+      "feature": "rule1.modbus_parity"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus\\.parity$",
+      "feature": "rule1.modbus_parity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus\\.data_bits$",
+      "feature": "rule1.modbus_data_bits"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus\\.data_bits$",
+      "feature": "rule1.modbus_data_bits"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus\\.data_bits$",
+      "feature": "rule1.modbus_data_bits"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus\\.data_bits$",
+      "feature": "rule1.modbus_data_bits"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus\\.stop_bits$",
+      "feature": "rule1.modbus_stop_bits"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus\\.stop_bits$",
+      "feature": "rule1.modbus_stop_bits"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus\\.stop_bits$",
+      "feature": "rule1.modbus_stop_bits"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus\\.stop_bits$",
+      "feature": "rule1.modbus_stop_bits"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.modbus\\.slave_id$",
+      "feature": "rule1.modbus_slave_id"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.modbus\\.slave_id$",
+      "feature": "rule1.modbus_slave_id"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.modbus\\.slave_id$",
+      "feature": "rule1.modbus_slave_id"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis\\.modbus\\.slave_id$",
+      "feature": "rule1.modbus_slave_id"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.temperature_2m$",
+      "feature": "rule2.forecast_temperature_2m"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.relative_humidity_pct$",
+      "feature": "rule2.forecast_relative_humidity_pct"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.precipitation_mm$",
+      "feature": "rule2.forecast_precipitation_mm"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.wind_speed_kmh$",
+      "feature": "rule2.forecast_wind_speed_kmh"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.hourly_forecast\\[\\d+\\]\\.time$",
+      "feature": "rule2.forecast_time"
     },
     {
       "consumer": "rule2",
@@ -2023,18 +4999,8 @@
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.air_humidity(?:\\.value)?$",
-      "feature": "rule2.air_humidity"
-    },
-    {
-      "consumer": "rule2",
       "pattern": "^environmental_observations\\.air_humidity(?:\\.value)?$",
       "feature": "rule2.air_humidity"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.co2_ppm(?:\\.value)?$",
-      "feature": "rule2.co2_ppm"
     },
     {
       "consumer": "rule2",
@@ -2043,38 +5009,8 @@
     },
     {
       "consumer": "rule2",
-      "pattern": "^args\\[0\\]\\.dli_mol(?:\\.value)?$",
-      "feature": "rule2.dli_mol"
-    },
-    {
-      "consumer": "rule2",
       "pattern": "^environmental_observations\\.dli_mol(?:\\.value)?$",
       "feature": "rule2.dli_mol"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[1\\]\\.air_temperature_c(?:\\.value)?$",
-      "feature": "rule2.weather_temperature"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[1\\]\\.air_temperature(?:\\.value)?$",
-      "feature": "rule2.weather_temperature"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[1\\]\\.temperature_2m(?:\\.value)?$",
-      "feature": "rule2.weather_temperature"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[1\\]\\.temperature(?:\\.value)?$",
-      "feature": "rule2.weather_temperature"
-    },
-    {
-      "consumer": "rule2",
-      "pattern": "^args\\[1\\]\\.current_temperature(?:\\.value)?$",
-      "feature": "rule2.weather_temperature"
     },
     {
       "consumer": "rule2",
@@ -2108,7 +5044,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.lux"
     },
     {
@@ -2123,7 +5059,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.ppfd"
     },
     {
@@ -2138,7 +5074,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.dli"
     },
     {
@@ -2153,7 +5089,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_temperature"
     },
     {
@@ -2168,7 +5104,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_temperature"
     },
     {
@@ -2183,7 +5119,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_humidity"
     },
     {
@@ -2198,7 +5134,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_humidity"
     },
     {
@@ -2213,7 +5149,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_temperature"
     },
     {
@@ -2228,7 +5164,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_temperature"
     },
     {
@@ -2243,7 +5179,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_humidity"
     },
     {
@@ -2258,7 +5194,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_humidity"
     },
     {
@@ -2273,7 +5209,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.co2"
     },
     {
@@ -2298,7 +5234,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)soil_moisture(?:\\.value)?$",
       "feature": "rule4.soil_moisture"
     },
     {
@@ -2333,7 +5269,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)water_level(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)water_level(?:\\.value)?$",
       "feature": "rule4.water_level"
     },
     {
@@ -2353,7 +5289,7 @@
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
+      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)actual_flow_ml(?:\\.value)?$",
       "feature": "rule4.actual_flow_ml"
     },
     {

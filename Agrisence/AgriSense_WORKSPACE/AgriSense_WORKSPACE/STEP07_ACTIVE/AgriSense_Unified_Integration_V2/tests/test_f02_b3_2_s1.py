@@ -134,34 +134,34 @@ def test_optional_nutrient_is_isolated_in_all_s1_journeys(environment,scenario):
 
 @pytest.mark.parametrize('name', ['air_temperature','air_humidity','co2_ppm','dli_mol'])
 def test_rule2_greenhouse_observation_paths(name):
-    assert _consumer_feature('rule2','args[0].'+name+'.value') == 'rule2.'+name
+    assert _consumer_feature('rule2','args[0].'+name+'.value') == 'rule2.unmapped_input'
     assert _consumer_feature('rule2','environmental_observations.'+name) == 'rule2.'+name
     assert _consumer_feature('rule2','weather.'+name) != 'rule2.'+name
 
 
 def test_rule2_weather_paths_are_not_soil_or_greenhouse_observations():
-    assert _consumer_feature('rule2','args[1].air_temperature_c') == 'rule2.weather_temperature'
+    assert _consumer_feature('rule2','args[1].air_temperature_c') == 'rule2.unmapped_input'
     assert _consumer_feature('rule2','weather.temperature.value') == 'rule2.weather_temperature'
     assert _consumer_feature('rule2','weather.unrelated.air_temperature_c') == 'rule2.unmapped_input'
 
 
 @pytest.mark.parametrize('name,reg',[('nitrogen','0x0004'),('phosphorus','0x0005'),('potassium','0x0006')])
-@pytest.mark.parametrize('scenario',['recommend_crop','monitor_existing_crop'])
-def test_actual_journey_does_not_replace_rejected_nutrient_with_raw(name,reg,scenario):
+@pytest.mark.parametrize('environment',['open_field','greenhouse'])
+@pytest.mark.parametrize('scenario',['recommend_crop','plant_selected_crop','monitor_existing_crop'])
+def test_actual_journey_does_not_replace_rejected_nutrient_with_raw(name,reg,scenario,environment):
     from api.unified_workflow import WorkflowRequest, _result
-    request = _req('open_field', scenario, None if scenario == 'recommend_crop' else 'tomato')
+    request = _req(environment, scenario, None if scenario == 'recommend_crop' else 'tomato')
     evidence = source_result(sample(kind='device_'+name,unit='mg/kg',value=100,sensor='ZTS-3002',method='unverified'))
     request['soil']['measurements'][name] = evidence
     request['soil']['raw_registers'] = {reg:123}
-    if scenario == 'recommend_crop':
-        with pytest.raises(EvidenceNotEligible) as exc:
-            _result(WorkflowRequest.model_validate(request))
-        assert exc.value.decision.evidence is evidence
-    else:
-        out = _result(WorkflowRequest.model_validate(request))
-        assert out['soil_monitoring']['status'] == 'input_evidence_unavailable'
-        assert 'rule1_team_soil_analysis' not in out['executed_components']
-        assert not out['safety']['actuator_execution_performed']
+    out = _result(WorkflowRequest.model_validate(request))
+    soil = out['soil_monitoring'] if scenario == 'monitor_existing_crop' else out['pre_planting']['results']['rule1']
+    info = soil['input_compatibility'] if scenario == 'monitor_existing_crop' else out['pre_planting']['input_compatibility']
+    assert name not in soil['readings'] and reg not in soil['raw_registers']
+    assert soil['readings']['ph']['value']==6.2
+    assert 'raw_register_fallback_suppressed' in info['excluded_optional_evidence'][0]['reasons']
+    assert request['soil']['measurements'][name] is evidence
+    assert not out['safety']['actuator_execution_performed']
 
 
 @pytest.mark.parametrize('environment',['open_field','greenhouse'])

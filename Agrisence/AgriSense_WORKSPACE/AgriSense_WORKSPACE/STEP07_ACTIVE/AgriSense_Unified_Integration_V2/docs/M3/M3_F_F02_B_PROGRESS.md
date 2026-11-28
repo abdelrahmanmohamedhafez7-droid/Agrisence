@@ -88,3 +88,7 @@ Added an explicitly partial versioned diagnostic field matrix with reproducible 
 ## B3.2 S1 soil and suitability — partial, NOT READY
 
 Focused only on Rule 1 and active Rule 2 v3: added nine code-grounded Rule 1 measurement/register records, narrower diagnostic paths, EC exact-conversion classification, service scope/time diagnostics, and direct optional nutrient isolation in monitoring. Full supported-runtime suite: **3285 passed, 1 existing conditional skip, 1 warning, exit 0**. Structured optional nutrient isolation, complete Rule 2 v3 field/path inventory, backend soil mappings and full S1 journey variations remain open; no S1 or B3.2 acceptance candidate. Other slices remain untouched. See `M3_F_F02_B3_2_S1_SOIL_AND_SUITABILITY_EVIDENCE.md`.
+
+## B3.2 S1-R1 structured nutrient continuation — partial, NOT READY
+
+The identified preplanting structured-NPK blocker now isolates typed evidence without numeric extraction or bare/raw promotion. Monitoring no longer re-enters original nutrient/texture payloads; matching raw fallbacks are suppressed in assessed copies, while unrelated soil work continues. The two cited unmapped paths and additional S1 metadata paths were addressed. Final focused suite **452 passed**; full supported-runtime suite **3340 passed, 1 existing conditional skip, 1 warning, exit 0**. Direct greenhouse-backend optional isolation, complete active Rule 2/soil field/path contracts and all journey combinations remain open. S1 and B3.2 remain NOT READY; no acceptance candidate. See `M3_F_F02_B3_2_S1_R1_CLOSURE_EVIDENCE.md`.

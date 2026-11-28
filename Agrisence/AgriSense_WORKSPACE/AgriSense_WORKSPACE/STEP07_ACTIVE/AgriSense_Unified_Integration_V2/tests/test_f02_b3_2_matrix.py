@@ -101,9 +101,11 @@ def test_no_raw_register_fallback_for_rejected_optional_nutrient():
     from services.preplanting_service import evaluate_preplanting
     n = source_result(sample(kind='device_nitrogen',unit='mg/kg',value=100,sensor='ZTS-3002',method='unverified'))
     soil={'measurements':{'ph':6.2,'nitrogen':n},'raw_registers':{'0x0004':88}}
-    with pytest.raises(EvidenceNotEligible) as exc:
-        evaluate_preplanting({'environment':'open_field','soil':soil})
-    assert exc.value.decision.evidence is n
+    out = evaluate_preplanting({'environment':'open_field','soil':soil})
+    assert soil['measurements']['nitrogen'] is n and soil['raw_registers']['0x0004']==88
+    assert 'nitrogen' not in out['results']['rule1']['readings']
+    assert out['results']['rule1']['readings']['ph']['value']==6.2
+    assert 'raw_register_fallback_suppressed' in out['input_compatibility']['excluded_optional_evidence'][0]['reasons']
 
 
 def test_alternate_irrigation_and_ventilation_reject_evidence_before_conversion():

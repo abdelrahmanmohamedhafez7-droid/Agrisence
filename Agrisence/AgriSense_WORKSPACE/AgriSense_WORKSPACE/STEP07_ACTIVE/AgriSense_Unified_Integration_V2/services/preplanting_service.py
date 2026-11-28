@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from services.core_component_registry import invoke
 from preprocessing.feature_compatibility import (guard_consumer_evidence, legacy_consumer_disposition,
-                                                 separate_optional_rule1_nutrients)
+                                                 separate_optional_rule1_nutrients, separate_optional_s1_evidence,
+                                                 s1_unavailable_summary, annotate_s1_nutrition_unavailability)
 from services.weather_provider import resolve_weather, WeatherProviderError, load_farm_locations
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 from services.greenhouse_structural_context import (
@@ -425,15 +426,18 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     weather is reported as unavailable (nothing is silently substituted).
     """
     excluded_nutrients = ()
+    excluded_s1 = ()
+    excluded_texture = ()
     if isinstance(payload, dict):
         assessment_context = {"farm": payload.get("farm") or payload.get("farm_name"),
                               "plot": payload.get("plot") or payload.get("plot_name"),
                               "now": datetime.now(timezone.utc)}
         soil, excluded_nutrients = separate_optional_rule1_nutrients(payload.get("soil"), **assessment_context)
-        if excluded_nutrients:
+        soil, excluded_s1, excluded_texture = separate_optional_s1_evidence(soil, **assessment_context)
+        if excluded_nutrients or excluded_s1 or excluded_texture:
             payload = {**payload, "soil": soil}
         guard_consumer_evidence("rule1", payload.get("soil"), _assessment_context=assessment_context)
-        guard_consumer_evidence("rule2", payload.get("greenhouse_observations"), payload.get("weather"), _assessment_context=assessment_context)
+        guard_consumer_evidence("rule2", environmental_observations=payload.get("greenhouse_observations"), weather=payload.get("weather"), _assessment_context=assessment_context)
     guard_consumer_evidence("preplanting", payload)
     environment = payload.get("environment")
     if environment not in {"open_field", "greenhouse"}:
@@ -450,7 +454,10 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     soil_type = soil_payload.get("soil_type")
     if soil_type is not None and (not isinstance(soil_type, str) or not soil_type.strip()):
         raise ValueError("soil_type must be a non-empty string when provided")
-    soil_result = analyze_soil(soil_payload)
+    # Rule 1 ignores nutrition and texture records: pass only its own view.
+    rule1_payload = {key: value for key, value in soil_payload.items()
+                     if key not in ("nutrients", "particle_size")}
+    soil_result = analyze_soil(rule1_payload)
     path = profile_file or Path(__file__).resolve().parents[1] / "config" / "profiles_dynamic_draft.json"
     validation = validate_profile_file(path)
     if not validation.get("valid"):
@@ -549,19 +556,24 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     # --- M3-C: structured nutrient provenance/eligibility + bounded nutrition assessment ---
     # (structured nutrient entries live on the soil payload; Rule 1 never re-enters them)
     # Soil texture advisory is optional context; absence never blocks evaluation.
+    nutrition_input = soil_payload.get("nutrients")
+    guard_consumer_evidence("nutrition", structured_nutrients=nutrition_input)
     nutrition_assessment = assess_nutrition(
         soil_result,
-        structured_nutrients=soil_payload.get("nutrients"),
+        structured_nutrients=nutrition_input,
         environment=environment,
         crop=payload.get("target_crop"),
         stage=payload.get("stage"),
         medium=medium,
     )
-    soil_texture = analyze_texture({
-        "soil_type": soil_payload.get("soil_type"),
-        "growing_medium": soil_payload.get("growing_medium"),
-        "particle_size": soil_payload.get("particle_size"),
-    })
+    annotate_s1_nutrition_unavailability(nutrition_assessment, excluded_s1)
+    texture_input = {"soil_type": soil_payload.get("soil_type"),
+                     "growing_medium": soil_payload.get("growing_medium"),
+                     "particle_size": soil_payload.get("particle_size")}
+    guard_consumer_evidence("texture", texture_input)
+    soil_texture = ({"status": "input_evidence_unavailable", "classification": None,
+                     "input_compatibility": s1_unavailable_summary(excluded_texture)}
+                    if excluded_texture else analyze_texture(texture_input))
 
     # --- required vs optional completeness semantics (never force partial) ---
     rule1_missing = soil_result.get("missing") or []
@@ -608,6 +620,8 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                  "physical_model_eligible": False}
                 for field, decision in excluded_nutrients
             ],
+            "excluded_optional_evidence": s1_unavailable_summary(excluded_s1),
+            "excluded_texture_evidence": s1_unavailable_summary(excluded_texture),
         },
         "environment": environment,
         "results": {"rule1": soil_result, "rule2": rule2,

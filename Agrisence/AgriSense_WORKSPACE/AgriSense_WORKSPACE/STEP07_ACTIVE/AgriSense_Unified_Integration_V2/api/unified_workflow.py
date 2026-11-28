@@ -19,7 +19,8 @@ from services.weather_provider import resolve_weather, WeatherProviderError
 from rules.common import Reading
 from services.core_component_registry import invoke
 from preprocessing.feature_compatibility import (guard_consumer_evidence, EvidenceNotEligible, legacy_consumer_disposition,
-                                                 separate_optional_rule1_nutrients)
+                                                 separate_optional_rule1_nutrients, separate_optional_s1_evidence,
+                                                 s1_unavailable_summary, annotate_s1_nutrition_unavailability)
 from rules.rule1_soil_analysis import analyze_soil
 from rules.nutrition_assessment import assess_nutrition
 from rules.soil_texture import analyze_texture
@@ -1095,6 +1096,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                        growing_medium=item.growing_medium or payload.get("growing_medium"))
         assessment_context = {"farm": effective_farm, "plot": effective_plot, "now": datetime.now(timezone.utc)}
         payload, excluded_nutrients = separate_optional_rule1_nutrients(payload, **assessment_context)
+        payload, excluded_s1, excluded_texture = separate_optional_s1_evidence(payload, **assessment_context)
         try:
             guard_consumer_evidence("rule1", payload, _assessment_context=assessment_context)
         except EvidenceNotEligible as exc:
@@ -1108,7 +1110,9 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             result["skipped_components"].extend(["rule1_incompatible_evidence", "nutrition_incompatible_evidence"])
             payload = None
         if payload is not None:
-            result["soil_monitoring"] = analyze_soil(payload)
+            rule1_payload = {key: value for key, value in payload.items()
+                             if key not in ("nutrients", "particle_size")}
+            result["soil_monitoring"] = analyze_soil(rule1_payload)
             result["soil_monitoring"]["input_compatibility"] = {
                 **legacy_consumer_disposition(),
                 "excluded_optional_measurements": [
@@ -1118,6 +1122,8 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                      "time_status": decision.time_status, "quality_status": decision.quality_status,
                      "provenance_status": decision.provenance_status, "physical_model_eligible": False}
                     for field, decision in excluded_nutrients],
+                "excluded_optional_evidence": s1_unavailable_summary(excluded_s1),
+                "excluded_texture_evidence": s1_unavailable_summary(excluded_texture),
             }
             result["executed_components"].append("rule1_team_soil_analysis")
         # M3-C: structured per-nutrient provenance/eligibility + bounded nutrition
@@ -1125,19 +1131,25 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         # Monitoring never re-runs pre-planting Rule 2 ranking; it only exposes
         # the optional bounded nutrition assessment and texture context.
         if payload is not None:
-            result["nutrition_assessment"] = assess_nutrition(
+            nutrition_input = payload.get("nutrients")
+            guard_consumer_evidence("nutrition", structured_nutrients=nutrition_input)
+            nutrition_result = assess_nutrition(
                 result["soil_monitoring"],
-                structured_nutrients=item.soil.get("nutrients"),
+                structured_nutrients=nutrition_input,
                 environment=item.environment,
                 crop=item.crop,
                 stage=item.stage,
-                medium=(item.growing_medium or (item.soil or {}).get("growing_medium")),
-            ).get("nutrition_assessment")
-            result["soil_texture"] = analyze_texture({
-                "soil_type": item.soil_type or payload.get("soil_type"),
-                "growing_medium": item.growing_medium or payload.get("growing_medium"),
-                "particle_size": (item.soil or {}).get("particle_size"),
-            })
+                medium=payload.get("growing_medium"),
+            )
+            annotate_s1_nutrition_unavailability(nutrition_result, excluded_s1)
+            result["nutrition_assessment"] = nutrition_result.get("nutrition_assessment")
+            texture_input = {"soil_type": payload.get("soil_type"),
+                             "growing_medium": payload.get("growing_medium"),
+                             "particle_size": payload.get("particle_size")}
+            guard_consumer_evidence("texture", texture_input)
+            result["soil_texture"] = ({"status": "input_evidence_unavailable", "classification": None,
+                                       "input_compatibility": s1_unavailable_summary(excluded_texture)}
+                                      if excluded_texture else analyze_texture(texture_input))
     else:
         result["soil_monitoring"] = {"status":"awaiting_7in1_soil_sensor_data"}
         result["skipped_components"].append("rule1_missing_soil_data")

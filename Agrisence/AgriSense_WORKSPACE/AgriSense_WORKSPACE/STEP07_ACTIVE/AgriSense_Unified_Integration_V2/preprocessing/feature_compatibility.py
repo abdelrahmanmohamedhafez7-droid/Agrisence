@@ -121,7 +121,7 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
         kind = unit = stage = None
     if expected_kind is None:
         dimensional = None
-        reasons.append('unknown_quantity_semantics' if feature.startswith('rule1.') else 'unknown_training_semantics')
+        reasons.append('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.salinity', 'rule2.tds', 'nutrition.', 'texture.')) else 'unknown_training_semantics')
     else:
         # Diagnostic only: B3.1's exact-unit implementation supports both EC
         # directions. Never convert or extract the rejected value here.
@@ -190,7 +190,7 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
                 reasons.append('future_observation')
         reasons.append('freshness_not_established')
     reasons = tuple(dict.fromkeys(reasons))
-    dim_status = (('unknown_quantity_semantics' if feature.startswith('rule1.') else 'unknown_training_semantics') if expected_kind is None else
+    dim_status = (('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.salinity', 'rule2.tds', 'nutrition.', 'texture.')) else 'unknown_training_semantics') if expected_kind is None else
                   'dimensionally_compatible_exact_conversion_required' if 'exact_ec_unit_conversion_required' in reasons else
                   'dimensionally_compatible' if dimensional else 'incompatible_quantity_or_unit')
     method_status = ('incompatible' if 'incompatible_measurement_method' in reasons or 'ec_method_not_comparable' in reasons else
@@ -212,7 +212,7 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
     classification = ('experimental_estimate' if 'experimental_estimate' in reasons else
                       'claimed_simulation_unverified' if isinstance(evidence, SimulationEvidence) and evidence.deployment_mode == 'simulation' else 'unverified')
     scientific = ('incompatible' if dimensional is False or method_status == 'incompatible' else
-                  ('unknown_quantity_semantics' if feature.startswith('rule1.') else 'unknown_training_semantics') if expected_kind is None else 'not_established')
+                  ('unknown_quantity_semantics' if feature.startswith(('rule1.', 'rule2.salinity', 'rule2.tds', 'nutrition.', 'texture.')) else 'unknown_training_semantics') if expected_kind is None else 'not_established')
     return CompatibilityDecision(feature, 'unavailable', reasons, evidence, dimensional,
                                  scientific_compatibility=scientific,
                                  dimensional_status=dim_status, method_status=method_status,
@@ -342,7 +342,7 @@ def _consumer_feature(consumer: str, path: str) -> str:
     """Resolve exact documented path patterns, never an authority decision."""
     matches = {item['feature'] for item in _feature_matrix()['path_aliases']
                if item['consumer'] == consumer and re.search(item['pattern'], path)}
-    if len(matches) > 1 and consumer in ('rule1', 'rule2'):
+    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'greenhouse_request', 'nutrition', 'texture'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
         # Legacy non-S1 mappings keep their original ordering.
@@ -416,3 +416,129 @@ def separate_optional_rule1_nutrients(soil: Any, *, farm: str | None = None, plo
     for key, _ in excluded:
         del clean_measurements[key]
     return {**soil, 'measurements': clean_measurements}, tuple(excluded)
+
+
+def _typed_paths(value: Any, prefix: str) -> list[tuple[str, Any]]:
+    """Collect typed evidence in supported carriers without reading its value."""
+    from rules.common import Reading, Result
+    result, pending, seen = [], [(prefix, value)], set()
+    while pending:
+        path, item = pending.pop()
+        if is_b31_evidence(item):
+            result.append((path, item))
+        elif isinstance(item, (dict, list, tuple, Reading, Result)):
+            if id(item) in seen:
+                continue
+            seen.add(id(item))
+            if isinstance(item, dict):
+                pending.extend((f'{path}.{key}', val) for key, val in item.items())
+            elif isinstance(item, (list, tuple)):
+                pending.extend((f'{path}[{idx}]', val) for idx, val in enumerate(item))
+            elif isinstance(item, Reading):
+                pending.append((path + '.value', item.value))
+            else:
+                pending.append((path + '.details', item.details))
+    return result
+
+
+def separate_optional_s1_evidence(soil: Any, *, farm: str | None = None,
+                                  plot: str | None = None, now: datetime | None = None):
+    """Isolate optional structured/nested evidence; never allow silent fallback.
+
+    The invalid structured sentinel keeps the existing nutrition engine's
+    structured-entry precedence, including when bare/register values coexist.
+    The returned decisions retain the original evidence by identity. The input
+    is not mutated and no typed numeric value is extracted. Other fields stay
+    subject to the usual fail-closed guard.
+    """
+    if not isinstance(soil, dict):
+        return soil, (), ()
+    clean = dict(soil)
+    excluded, texture = [], []
+    measurements = soil.get('measurements')
+    raw = soil.get('raw_registers')
+    if isinstance(measurements, dict):
+        replacement = dict(measurements)
+        raw_copy = dict(raw) if isinstance(raw, dict) else None
+        suppressed_register = False
+        for name, register in (('nitrogen', '0x0004'), ('phosphorus', '0x0005'), ('potassium', '0x0006')):
+            val = measurements.get(name)
+            nested = isinstance(val, dict) and is_b31_evidence(val.get('value'))
+            if is_b31_evidence(val) or nested:
+                fallback = raw_copy is not None and register in raw_copy
+                for path, evidence in _typed_paths(val, 'soil.measurements.' + name):
+                    decision = assess_candidate('rule1.reported_' + name, evidence,
+                                                farm=farm, plot=plot, now=now)
+                    if fallback:
+                        from dataclasses import replace
+                        decision = replace(decision, reasons=decision.reasons + ('raw_register_fallback_suppressed',))
+                    excluded.append((path, decision))
+                del replacement[name]
+                if fallback:
+                    # A typed register is independent evidence too: preserve its
+                    # identity instead of silently dropping it with the fallback.
+                    for path, evidence in _typed_paths(raw_copy[register], 'soil.raw_registers.' + register):
+                        from dataclasses import replace
+                        decision = assess_candidate('rule1.raw_' + name, evidence,
+                                                    farm=farm, plot=plot, now=now)
+                        decision = replace(decision, reasons=decision.reasons + ('raw_register_fallback_suppressed',))
+                        excluded.append((path, decision))
+                    del raw_copy[register]
+                    suppressed_register = True
+        clean['measurements'] = replacement
+        if suppressed_register:
+            clean['raw_registers'] = raw_copy
+            # Preserve Rule 1's original default despite suppressing a register.
+            if 'npk_mode' not in soil and raw and not raw_copy:
+                clean['npk_mode'] = 'ec_derived_placeholder'
+    nutrients = soil.get('nutrients')
+    if isinstance(nutrients, dict):
+        replacement = dict(nutrients)
+        for name in ('nitrogen', 'phosphorus', 'potassium'):
+            paths = _typed_paths(nutrients.get(name), 'soil.nutrients.' + name)
+            if paths:
+                for path, evidence in paths:
+                    excluded.append((path, assess_candidate('nutrition.structured_' + name, evidence,
+                                                           farm=farm, plot=plot, now=now)))
+                # Explicit invalid structured entry wins over any bare scalar.
+                replacement[name] = {'value': None}
+        clean['nutrients'] = replacement
+    paths = _typed_paths(soil.get('particle_size'), 'soil.particle_size')
+    if paths:
+        for path, evidence in paths:
+            texture.append((path, assess_candidate('texture.particle_size', evidence,
+                                                 farm=farm, plot=plot, now=now)))
+        clean['particle_size'] = None
+    return clean, tuple(excluded), tuple(texture)
+
+
+def s1_unavailable_summary(decisions) -> list[dict]:
+    """Serialize diagnostics, not the original (potentially arbitrary) object."""
+    return [{'path': path, 'status': 'unavailable_not_used', 'reasons': list(d.reasons),
+             'feature': d.consumer_feature, 'dimensional_status': d.dimensional_status,
+             'method_status': d.method_status, 'scope_status': d.scope_status,
+             'time_status': d.time_status, 'quality_status': d.quality_status,
+             'provenance_status': d.provenance_status, 'physical_model_eligible': False,
+             'actuator_authorized': False} for path, d in decisions]
+
+
+def annotate_s1_nutrition_unavailability(assessment: dict, decisions) -> None:
+    """Make the internal sentinel visible as unavailable, not an input error.
+
+    The real nutrition engine already excluded the sentinel from eligible
+    records. This annotation does not recalculate eligibility or compare values.
+    """
+    block = assessment.get('nutrition_assessment') if isinstance(assessment, dict) else None
+    if not isinstance(block, dict):
+        return
+    for name in ('nitrogen', 'phosphorus', 'potassium'):
+        prefix = 'soil.nutrients.' + name
+        selected = [(path, d) for path, d in decisions if path == prefix or path.startswith(prefix + '.') or path.startswith(prefix + '[')]
+        if not selected:
+            continue
+        for record in block.get('ineligible', []):
+            if record.get('nutrient') == name:
+                record['eligibility'] = 'input_evidence_unavailable'
+                record['errors'] = ['Structured typed evidence was not used; no numeric value was extracted.']
+                record['conflict_status'] = 'not_assessable_rejected_evidence'
+                record['input_compatibility'] = s1_unavailable_summary(selected)
