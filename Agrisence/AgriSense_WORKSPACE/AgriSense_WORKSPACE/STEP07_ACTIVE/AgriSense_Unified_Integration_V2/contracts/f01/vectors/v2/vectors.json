@@ -1,0 +1,580 @@
+{
+  "format": "f01-interoperability-vectors/2",
+  "expected_source": "cyberphone node-es6 commit 32a48195b9b20fe67b1795e39e4509f14d860b45",
+  "deployment": {
+    "mode": "simulation",
+    "environment": "lab-sim"
+  },
+  "vectors": [
+    {
+      "id": "command_window_a",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"command\",\"sequence\":2,\"event_id\":\"evt-sim-main-1-command-2\",\"kind\":\"command\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-a\",\"operation_id\":\"sim-op-sim-c-a\",\"operation_version\":1,\"resource_type\":\"window\",\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"a\\\"]\",\"intent\":\"set_state\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"parameters\":{\"desired_state\":\"open\"}}},\"sha256\":\"7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-a\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"intent\":\"set_state\",\"operation_id\":\"sim-op-sim-c-a\",\"operation_version\":1,\"parameters\":{\"desired_state\":\"open\"},\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"a\\\"]\",\"resource_type\":\"window\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-command-2\",\"kind\":\"command\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":2,\"stream\":\"command\"}",
+      "sha256": "7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "command_window_b",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"command\",\"sequence\":3,\"event_id\":\"evt-sim-main-1-command-3\",\"kind\":\"command\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-b\",\"operation_id\":\"sim-op-sim-c-b\",\"operation_version\":1,\"resource_type\":\"window\",\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"b\\\"]\",\"intent\":\"set_state\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"parameters\":{\"desired_state\":\"closed\"}}},\"sha256\":\"e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-b\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"intent\":\"set_state\",\"operation_id\":\"sim-op-sim-c-b\",\"operation_version\":1,\"parameters\":{\"desired_state\":\"closed\"},\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"b\\\"]\",\"resource_type\":\"window\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-command-3\",\"kind\":\"command\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"command\"}",
+      "sha256": "e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "command_pump",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"command\",\"sequence\":1,\"event_id\":\"evt-sim-main-1-command-1\",\"kind\":\"command\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-p\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":1,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"intent\":\"run\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"parameters\":{\"authorized_runtime_s\":20.0}}},\"sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"intent\":\"run\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":1,\"parameters\":{\"authorized_runtime_s\":20},\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-command-1\",\"kind\":\"command\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":1,\"stream\":\"command\"}",
+      "sha256": "f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "ack",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"ack\",\"sequence\":2,\"event_id\":\"evt-sim-main-1-ack-2\",\"kind\":\"ack\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-a\",\"command_sha256\":\"7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142\",\"status\":\"received\"}},\"sha256\":\"a7f702400cd78d2a5bbae7a9302ff295db490410d88a5e9b858ad2305fe87f6b\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-a\",\"command_sha256\":\"7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142\",\"status\":\"received\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-ack-2\",\"kind\":\"ack\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":2,\"stream\":\"ack\"}",
+      "sha256": "a7f702400cd78d2a5bbae7a9302ff295db490410d88a5e9b858ad2305fe87f6b",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":3,\"event_id\":\"evt-sim-main-1-result-3\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-a\",\"command_sha256\":\"7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142\",\"resource_type\":\"window\",\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"a\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:20Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"open\",\"reported_quality\":\"uncertain\",\"evidence_timestamp\":\"2026-01-02T10:00:20Z\",\"provenance\":\"synthetic_fixture\"},\"result_kind\":\"window_set_state\"}},\"sha256\":\"36c7a575bc9faf623b55d7575ab648b06520150f5b8af1026a6a7e0e219685e0\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-a\",\"command_sha256\":\"7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:20Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_quality\":\"uncertain\",\"reported_state\":\"open\",\"source\":\"synthetic_fixture\"},\"observed_at\":\"2026-01-02T10:00:20Z\",\"outcome\":\"completed\",\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"a\\\"]\",\"resource_type\":\"window\",\"result_kind\":\"window_set_state\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-3\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"result\"}",
+      "sha256": "36c7a575bc9faf623b55d7575ab648b06520150f5b8af1026a6a7e0e219685e0",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "capture_request",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"capture_request\",\"sequence\":1,\"event_id\":\"evt-sim-camera-1-capture_request-1\",\"kind\":\"capture_request\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"expires_at\":\"2026-01-02T10:01:00Z\"}},\"sha256\":\"4fdad5af9903890d1f21f95ab2dd2f2c3ab6a87ae2b894cfbb0f2fa0b4af6285\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"capture_id\":\"sim-cap-1\",\"expires_at\":\"2026-01-02T10:01:00Z\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-capture_request-1\",\"kind\":\"capture_request\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":1,\"stream\":\"capture_request\"}",
+      "sha256": "4fdad5af9903890d1f21f95ab2dd2f2c3ab6a87ae2b894cfbb0f2fa0b4af6285",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "capture_status",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"capture_status\",\"sequence\":2,\"event_id\":\"evt-sim-camera-1-capture_status-2\",\"kind\":\"capture_status\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"status\":\"captured\"}},\"sha256\":\"c038b27c27792e6788ad740897efbe689af4c0b7330ac871810ad79dcb9b3869\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"capture_id\":\"sim-cap-1\",\"status\":\"captured\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-capture_status-2\",\"kind\":\"capture_status\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":2,\"stream\":\"capture_status\"}",
+      "sha256": "c038b27c27792e6788ad740897efbe689af4c0b7330ac871810ad79dcb9b3869",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "image_upload",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"image_upload\",\"sequence\":3,\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"byte_length\":30,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\"}},\"sha256\":\"f5f721f3c84a87c597a241ed1f313afc86eab8add7b4ef232081c05440323069\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":30,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"image_upload\"}",
+      "sha256": "f5f721f3c84a87c597a241ed1f313afc86eab8add7b4ef232081c05440323069",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "image_receipt",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"image_receipt\",\"sequence\":4,\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"receipt_id\":\"sim-receipt-1\",\"media_type\":\"image/jpeg\",\"byte_length\":30,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"status\":\"durable\"}},\"sha256\":\"09992b2bb3e24cb32a809259ef42bbef7184610b9ea2fa8740b9b82cde80498e\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":30,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"receipt_id\":\"sim-receipt-1\",\"status\":\"durable\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":4,\"stream\":\"image_receipt\"}",
+      "sha256": "09992b2bb3e24cb32a809259ef42bbef7184610b9ea2fa8740b9b82cde80498e",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "command_pump_stop",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"command\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-command-4\",\"kind\":\"command\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:25Z\",\"body\":{\"command_id\":\"sim-c-p-stop\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":2,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"intent\":\"stop\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"parameters\":{}}},\"sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p-stop\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"intent\":\"stop\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":2,\"parameters\":{},\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-command-4\",\"kind\":\"command\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:25Z\",\"sequence\":4,\"stream\":\"command\"}",
+      "sha256": "dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"running\",\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"synthetic\":true},\"result_kind\":\"pump_run\"}},\"sha256\":\"cfd2f40e1b28e7c73a97c71650230378815ae3270a72347e25de4087621e99f2\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"running\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_run\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":4,\"stream\":\"result\"}",
+      "sha256": "cfd2f40e1b28e7c73a97c71650230378815ae3270a72347e25de4087621e99f2",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "telemetry",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"telemetry\",\"sequence\":7,\"event_id\":\"evt-7\",\"kind\":\"telemetry\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"readings\":[{\"channel_id\":\"sim-air-t\",\"value\":25,\"unit\":\"°C\",\"quality\":\"ok\",\"provenance\":\"synthetic_fixture\",\"observed_at\":\"2026-01-02T10:00:00Z\"}]}},\"sha256\":\"1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"readings\":[{\"channel_id\":\"sim-air-t\",\"observed_at\":\"2026-01-02T10:00:00Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"ok\",\"unit\":\"°C\",\"value\":25}]},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-7\",\"kind\":\"telemetry\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":7,\"stream\":\"telemetry\"}",
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "heartbeat",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "ack_window_b",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"ack\",\"sequence\":3,\"event_id\":\"evt-sim-main-1-ack-3\",\"kind\":\"ack\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-b\",\"command_sha256\":\"e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374\",\"status\":\"received\"}},\"sha256\":\"9355e6c47b1bfa69f4a3276dafcde1b5c822dc6a319ea443f0d143de8f91606f\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-b\",\"command_sha256\":\"e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374\",\"status\":\"received\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-ack-3\",\"kind\":\"ack\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"ack\"}",
+      "sha256": "9355e6c47b1bfa69f4a3276dafcde1b5c822dc6a319ea443f0d143de8f91606f",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_window_b",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":5,\"event_id\":\"evt-sim-main-1-result-5\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-b\",\"command_sha256\":\"e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374\",\"resource_type\":\"window\",\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"b\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:20Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"closed\",\"reported_quality\":\"uncertain\",\"evidence_timestamp\":\"2026-01-02T10:00:20Z\",\"provenance\":\"synthetic_fixture\"},\"result_kind\":\"window_set_state\"}},\"sha256\":\"e86c6d797234d7462969c9f1e3d016d3ac7de99979cb693064e284ccef389f71\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-b\",\"command_sha256\":\"e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:20Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_quality\":\"uncertain\",\"reported_state\":\"closed\",\"source\":\"synthetic_fixture\"},\"observed_at\":\"2026-01-02T10:00:20Z\",\"outcome\":\"completed\",\"resource_key\":\"vent_v1:[\\\"demo-farm\\\",\\\"demo-plot\\\",\\\"b\\\"]\",\"resource_type\":\"window\",\"result_kind\":\"window_set_state\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-5\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":5,\"stream\":\"result\"}",
+      "sha256": "e86c6d797234d7462969c9f1e3d016d3ac7de99979cb693064e284ccef389f71",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump_stop",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":6,\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"stopped\",\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"synthetic\":true},\"result_kind\":\"pump_stop\"}},\"sha256\":\"1f34c332d3104f3652d905fe30fc1631b5a38d78df37a4457e4d958691afed11\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"stopped\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_stop\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":6,\"stream\":\"result\"}",
+      "sha256": "1f34c332d3104f3652d905fe30fc1631b5a38d78df37a4457e4d958691afed11",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "operation_evidence",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":25,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"c74584c64a7b8c85ea7e9c76932916f873f60d57c4c0cf3420ee4d7d866f32bf\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":25,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "c74584c64a7b8c85ea7e9c76932916f873f60d57c4c0cf3420ee4d7d866f32bf",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump_failed",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"failed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"device\",\"quality\":\"unknown\"},\"result_kind\":\"pump_run\"}},\"sha256\":\"adb814b41b892a88a67db2368d9a4f7e76494c64b06ad606c5e313ef7d092ec5\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"evidence\":{\"quality\":\"unknown\",\"source\":\"device\"},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"failed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_run\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":4,\"stream\":\"result\"}",
+      "sha256": "adb814b41b892a88a67db2368d9a4f7e76494c64b06ad606c5e313ef7d092ec5",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump_unknown",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"unknown\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"device\",\"quality\":\"unknown\"},\"result_kind\":\"pump_run\"}},\"sha256\":\"685b8b6da5fbec1582eb6a5c651b722a956427fdb2e76fd4445c89b1a5bba1fd\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"evidence\":{\"quality\":\"unknown\",\"source\":\"device\"},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"unknown\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_run\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":4,\"stream\":\"result\"}",
+      "sha256": "685b8b6da5fbec1582eb6a5c651b722a956427fdb2e76fd4445c89b1a5bba1fd",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump_wrong_state",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"stopped\",\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"synthetic\":true},\"result_kind\":\"pump_run\"}},\"sha256\":\"f49b434212cae74330741cdf42e5bb5f374d71d0e80006ec0caa1a80d401c583\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"stopped\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_run\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":4,\"stream\":\"result\"}",
+      "sha256": "f49b434212cae74330741cdf42e5bb5f374d71d0e80006ec0caa1a80d401c583",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "reported_state/result_kind mismatch"
+    },
+    {
+      "id": "result_pump_stop_failed",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":6,\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"failed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"device\",\"quality\":\"unknown\"},\"result_kind\":\"pump_stop\"}},\"sha256\":\"e9e67afd0b5b60f75129847543378250f0a45ba9c1698378d800e25f52a64db1\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"evidence\":{\"quality\":\"unknown\",\"source\":\"device\"},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"failed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_stop\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":6,\"stream\":\"result\"}",
+      "sha256": "e9e67afd0b5b60f75129847543378250f0a45ba9c1698378d800e25f52a64db1",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump_stop_unknown",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":6,\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"unknown\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"device\",\"quality\":\"unknown\"},\"result_kind\":\"pump_stop\"}},\"sha256\":\"6008dba110be4e07e6fa47b41b38d3fff84d28f49d81938c3cc535963dee4fe2\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"evidence\":{\"quality\":\"unknown\",\"source\":\"device\"},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"unknown\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_stop\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":6,\"stream\":\"result\"}",
+      "sha256": "6008dba110be4e07e6fa47b41b38d3fff84d28f49d81938c3cc535963dee4fe2",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "result_pump_stop_wrong_state",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":6,\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"running\",\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"synthetic\":true},\"result_kind\":\"pump_stop\"}},\"sha256\":\"7cdfd2b68bdf6ceaa04aac21de65db2c8817ad02374e4f4adc2d8f4b4723cd9f\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"running\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_stop\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":6,\"stream\":\"result\"}",
+      "sha256": "7cdfd2b68bdf6ceaa04aac21de65db2c8817ad02374e4f4adc2d8f4b4723cd9f",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "reported_state/result_kind mismatch"
+    },
+    {
+      "id": "operation_bad_delivered_ml",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":0,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"25fb4e7d28127f057c2dc2b2bd9c4f4c2978c563b8ded82a9c79635731831ccb\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":0,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "25fb4e7d28127f057c2dc2b2bd9c4f4c2978c563b8ded82a9c79635731831ccb",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "delivered_ml"
+    },
+    {
+      "id": "operation_bad_flow_ml_per_min",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":25,\"flow_ml_per_min\":0,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"4d2e6d1264ee607425b783f6637040c6de4dbb96bd51b72ef43288bfbb37298b\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":25,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":0,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "4d2e6d1264ee607425b783f6637040c6de4dbb96bd51b72ef43288bfbb37298b",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "flow_ml_per_min"
+    },
+    {
+      "id": "operation_bad_quality",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"excellent\",\"delivered_ml\":25,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"9b94d1cb17055aefe41663866f5e1866a238609e11a4c3a2f185b91117cfe4d6\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":25,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"excellent\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "9b94d1cb17055aefe41663866f5e1866a238609e11a4c3a2f185b91117cfe4d6",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "quality"
+    },
+    {
+      "id": "operation_bad_calibration_provenance",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":25,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"provider_estimate\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"93027227c79675fd611caa09ea4a8d596ba041ae985fc095a420ded6a1c6e6d7\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"provider_estimate\",\"delivered_ml\":25,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "93027227c79675fd611caa09ea4a8d596ba041ae985fc095a420ded6a1c6e6d7",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "calibration_provenance"
+    },
+    {
+      "id": "operation_bad_synthetic",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":25,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":false,\"execution_duration_s\":15}}},\"sha256\":\"37c4918b22f9cd05d64cdc6a3bfb6487ea092493bb621d6154a358f4a3616c04\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":25,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":false},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "37c4918b22f9cd05d64cdc6a3bfb6487ea092493bb621d6154a358f4a3616c04",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "synthetic_fixture requires synthetic=true"
+    },
+    {
+      "id": "operation_bad_evidence_timestamp",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"operation_evidence\",\"sequence\":1,\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":25,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"0001-01-01T00:00:00+00:01\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"1c8946dcc1ce7f5653aa05f6bd39a6eee1616eb23ea19840bcb2185c120492b8\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":25,\"evidence_timestamp\":\"0001-01-01T00:00:00+00:01\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":3,\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-operation-evidence-1\",\"kind\":\"operation_evidence\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":1,\"stream\":\"operation_evidence\"}",
+      "sha256": "1c8946dcc1ce7f5653aa05f6bd39a6eee1616eb23ea19840bcb2185c120492b8",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "UTC-unrepresentable"
+    },
+    {
+      "id": "image_upload_0",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"image_upload\",\"sequence\":3,\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"byte_length\":0,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\"}},\"sha256\":\"80bb24ab9b5bc66eeb531107e3d30097bc94bc6e74f5fedb98ee732764804b3d\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":0,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"image_upload\"}",
+      "sha256": "80bb24ab9b5bc66eeb531107e3d30097bc94bc6e74f5fedb98ee732764804b3d",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length"
+    },
+    {
+      "id": "image_upload_1",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"image_upload\",\"sequence\":3,\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"byte_length\":1,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\"}},\"sha256\":\"24d4b472b3d1d320d96a2d8cff3dc7dd00255d6d321fdd40648a4e8c9f31bdf0\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":1,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"image_upload\"}",
+      "sha256": "24d4b472b3d1d320d96a2d8cff3dc7dd00255d6d321fdd40648a4e8c9f31bdf0",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "image_upload_15728640",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"image_upload\",\"sequence\":3,\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"byte_length\":15728640,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\"}},\"sha256\":\"ca2ce8b688843dedf25b25ad730a7e2f009fec6ba56966639a0d5b50ed3ac7df\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":15728640,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"image_upload\"}",
+      "sha256": "ca2ce8b688843dedf25b25ad730a7e2f009fec6ba56966639a0d5b50ed3ac7df",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "image_upload_15728641",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"image_upload\",\"sequence\":3,\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"byte_length\":15728641,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\"}},\"sha256\":\"d90d6ac60c17fd62e660c581165ae840fe8b40585c9bb904a26776f00f0dd609\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":15728641,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_upload-3\",\"kind\":\"image_upload\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":3,\"stream\":\"image_upload\"}",
+      "sha256": "d90d6ac60c17fd62e660c581165ae840fe8b40585c9bb904a26776f00f0dd609",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length"
+    },
+    {
+      "id": "image_receipt_0",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"image_receipt\",\"sequence\":4,\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"receipt_id\":\"sim-receipt-1\",\"media_type\":\"image/jpeg\",\"byte_length\":0,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"status\":\"durable\"}},\"sha256\":\"17f452d99b5b46ec6b02b9ee389ee171ad8d21880c53e9820df938660e47812c\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":0,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"receipt_id\":\"sim-receipt-1\",\"status\":\"durable\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":4,\"stream\":\"image_receipt\"}",
+      "sha256": "17f452d99b5b46ec6b02b9ee389ee171ad8d21880c53e9820df938660e47812c",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length"
+    },
+    {
+      "id": "image_receipt_1",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"image_receipt\",\"sequence\":4,\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"receipt_id\":\"sim-receipt-1\",\"media_type\":\"image/jpeg\",\"byte_length\":1,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"status\":\"durable\"}},\"sha256\":\"d064acaa9f0c6b2708a975c32b33e51e4efbe588ebd5f84524f83c172e309f12\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":1,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"receipt_id\":\"sim-receipt-1\",\"status\":\"durable\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":4,\"stream\":\"image_receipt\"}",
+      "sha256": "d064acaa9f0c6b2708a975c32b33e51e4efbe588ebd5f84524f83c172e309f12",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "image_receipt_15728640",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"image_receipt\",\"sequence\":4,\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"receipt_id\":\"sim-receipt-1\",\"media_type\":\"image/jpeg\",\"byte_length\":15728640,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"status\":\"durable\"}},\"sha256\":\"e84f7dc424e0541e071d7c1814662979f5512768a30b12c1aff017b18d2cdec8\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":15728640,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"receipt_id\":\"sim-receipt-1\",\"status\":\"durable\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":4,\"stream\":\"image_receipt\"}",
+      "sha256": "e84f7dc424e0541e071d7c1814662979f5512768a30b12c1aff017b18d2cdec8",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "image_receipt_15728641",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-camera-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"image_receipt\",\"sequence\":4,\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"capture_id\":\"sim-cap-1\",\"receipt_id\":\"sim-receipt-1\",\"media_type\":\"image/jpeg\",\"byte_length\":15728641,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"status\":\"durable\"}},\"sha256\":\"216163202c4579076e6b930b5ddbb58e85b1706d124c1ff9be2e8147b2070fe9\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"byte_length\":15728641,\"bytes_sha256\":\"bb47f5c369c2161038105ae99860e60840530375feee4c7d87f80e914676010a\",\"capture_id\":\"sim-cap-1\",\"media_type\":\"image/jpeg\",\"receipt_id\":\"sim-receipt-1\",\"status\":\"durable\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-camera-1-image_receipt-4\",\"kind\":\"image_receipt\",\"mode\":\"simulation\",\"node_id\":\"sim-camera-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":4,\"stream\":\"image_receipt\"}",
+      "sha256": "216163202c4579076e6b930b5ddbb58e85b1706d124c1ff9be2e8147b2070fe9",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length"
+    },
+    {
+      "id": "utc_min",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"0001-01-01T00:00:00Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"de9d76d01739ff0c2cca9fc57bdaf1f71a991ac8f2b8dba28974f5381ccde3ee\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"0001-01-01T00:00:00Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "de9d76d01739ff0c2cca9fc57bdaf1f71a991ac8f2b8dba28974f5381ccde3ee",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "utc_max",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"9999-12-31T23:59:59Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"9cd7371cf18b672b8f6b7f38855d6c175fb2f05373166363f74999630f7039fb\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"9999-12-31T23:59:59Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "9cd7371cf18b672b8f6b7f38855d6c175fb2f05373166363f74999630f7039fb",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "utc_overflow",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"9999-12-31T23:59:59-00:01\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"afb37b21c94041cc49922d09227eb53f2a7a11616ac2028a24503f0df9374b64\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"9999-12-31T23:59:59-00:01\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "afb37b21c94041cc49922d09227eb53f2a7a11616ac2028a24503f0df9374b64",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "timestamp",
+      "rejection_reason": "UTC-unrepresentable"
+    },
+    {
+      "id": "null_scope",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"command\",\"sequence\":1,\"event_id\":\"evt-sim-main-1-command-1\",\"kind\":\"command\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-p\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":1,\"resource_type\":\"pump\",\"resource_key\":\"v1:[null,\\\"plot\\\"]\",\"intent\":\"run\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"parameters\":{\"authorized_runtime_s\":20.0}}},\"sha256\":\"49df6cb0bc41d60950596454c9be4d448cc467c52c83993b958ceea4e8208121\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"intent\":\"run\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":1,\"parameters\":{\"authorized_runtime_s\":20},\"resource_key\":\"v1:[null,\\\"plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-command-1\",\"kind\":\"command\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":1,\"stream\":\"command\"}",
+      "sha256": "49df6cb0bc41d60950596454c9be4d448cc467c52c83993b958ceea4e8208121",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "resource_key"
+    },
+    {
+      "id": "noncanonical_scope",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"down\",\"stream\":\"command\",\"sequence\":1,\"event_id\":\"evt-sim-main-1-command-1\",\"kind\":\"command\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"command_id\":\"sim-c-p\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":1,\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"Farm\\\",\\\"plot\\\"]\",\"intent\":\"run\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"parameters\":{\"authorized_runtime_s\":20.0}}},\"sha256\":\"4123203196eb26b3a82ef772dae35f9c7124f5366e03ae1a4d91d12cd890e621\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"expires_at\":\"2026-01-02T10:01:00Z\",\"intent\":\"run\",\"operation_id\":\"sim-op-sim-c-p\",\"operation_version\":1,\"parameters\":{\"authorized_runtime_s\":20},\"resource_key\":\"v1:[\\\"Farm\\\",\\\"plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"down\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-command-1\",\"kind\":\"command\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":1,\"stream\":\"command\"}",
+      "sha256": "4123203196eb26b3a82ef772dae35f9c7124f5366e03ae1a4d91d12cd890e621",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "resource_key"
+    },
+    {
+      "id": "negative_zero",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"telemetry\",\"sequence\":7,\"event_id\":\"evt-7\",\"kind\":\"telemetry\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"readings\":[{\"channel_id\":\"sim-air-t\",\"value\":-0.0,\"unit\":\"°C\",\"quality\":\"ok\",\"provenance\":\"synthetic_fixture\",\"observed_at\":\"2026-01-02T10:00:00Z\"}]}},\"sha256\":\"a4af5a28aee947a7ef7acdaaf95717fc4943da2e80cda818193fd887aa66f057\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"readings\":[{\"channel_id\":\"sim-air-t\",\"observed_at\":\"2026-01-02T10:00:00Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"ok\",\"unit\":\"°C\",\"value\":0}]},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-7\",\"kind\":\"telemetry\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":7,\"stream\":\"telemetry\"}",
+      "sha256": "a4af5a28aee947a7ef7acdaaf95717fc4943da2e80cda818193fd887aa66f057",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "unicode_exponent_safe_integer",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"telemetry\",\"sequence\":9007199254740991,\"event_id\":\"evt-7\",\"kind\":\"telemetry\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"readings\":[{\"channel_id\":\"sim-air-t\",\"value\":1e-07,\"unit\":\"°C 🌱\",\"quality\":\"ok\",\"provenance\":\"水\",\"observed_at\":\"2026-01-02T10:00:00Z\"}]}},\"sha256\":\"015c3f455666a4345c8d479c0802782ce4fb75b7c025f4ce53f49c97c38b1c3c\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"readings\":[{\"channel_id\":\"sim-air-t\",\"observed_at\":\"2026-01-02T10:00:00Z\",\"provenance\":\"水\",\"quality\":\"ok\",\"unit\":\"°C 🌱\",\"value\":1e-7}]},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-7\",\"kind\":\"telemetry\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":9007199254740991,\"stream\":\"telemetry\"}",
+      "sha256": "015c3f455666a4345c8d479c0802782ce4fb75b7c025f4ce53f49c97c38b1c3c",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "new_session_same_content",
+      "wire_json": "{\"session_id\":\"reconnected\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "v3_requires_explicit_selection",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "reject",
+      "rejection_category": "version",
+      "rejection_reason": "protocol_version"
+    },
+    {
+      "id": "v2_not_v3",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/2.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/2.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "version",
+      "rejection_reason": "protocol_version"
+    },
+    {
+      "id": "legacy_v2_compatible",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/2.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"heartbeat\",\"sequence\":0,\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:00Z\",\"body\":{\"status\":\"online\",\"firmware_version\":\"sim-1\"}},\"sha256\":\"a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"firmware_version\":\"sim-1\",\"status\":\"online\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-heart-0\",\"kind\":\"heartbeat\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/2.0\",\"sent_at\":\"2026-01-02T10:00:00Z\",\"sequence\":0,\"stream\":\"heartbeat\"}",
+      "sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "legacy_v2_pump_result",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/2.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"64c7bcf0b89537983b2aa47dd53c146b95b9c5044e864ce54392fd257f510b5d\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"delivered_ml\":25,\"flow_ml_per_min\":100,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"calibration_provenance\":\"synthetic_fixture\",\"synthetic\":true,\"execution_duration_s\":15}}},\"sha256\":\"4166753e8f83d2c307e5fdb9896974a735400bdcbe497fe25cab8af0e2944a88\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"64c7bcf0b89537983b2aa47dd53c146b95b9c5044e864ce54392fd257f510b5d\",\"evidence\":{\"calibration_provenance\":\"synthetic_fixture\",\"delivered_ml\":25,\"evidence_timestamp\":\"2026-01-02T10:00:30Z\",\"execution_duration_s\":15,\"flow_ml_per_min\":100,\"quality\":\"unknown\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/2.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":4,\"stream\":\"result\"}",
+      "sha256": "4166753e8f83d2c307e5fdb9896974a735400bdcbe497fe25cab8af0e2944a88",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "duplicate_keys",
+      "wire_json": "{\"x\":1,\"x\":2}",
+      "canonical_content_utf8": null,
+      "sha256": null,
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "duplicate JSON object key"
+    },
+    {
+      "id": "underflow",
+      "wire_json": "{\"x\":1e-9999}",
+      "canonical_content_utf8": null,
+      "sha256": null,
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "binary64"
+    },
+    {
+      "id": "malformed",
+      "wire_json": "{\"x\":",
+      "canonical_content_utf8": null,
+      "sha256": null,
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "invalid JSON"
+    },
+    {
+      "id": "run_result_for_stop",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":4,\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"running\",\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"synthetic\":true},\"result_kind\":\"pump_run\"}},\"sha256\":\"6f889519c5703996053f922422feced7d6168dfd256675d63823f6087329a518\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p-stop\",\"command_sha256\":\"dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"running\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_run\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-4\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":4,\"stream\":\"result\"}",
+      "sha256": "6f889519c5703996053f922422feced7d6168dfd256675d63823f6087329a518",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    },
+    {
+      "id": "stop_result_for_run",
+      "wire_json": "{\"session_id\":\"session-1\",\"content\":{\"protocol_version\":\"f01-msg/3.0\",\"mode\":\"simulation\",\"environment\":\"lab-sim\",\"node_id\":\"sim-main-1\",\"boot_id\":\"boot-1\",\"direction\":\"up\",\"stream\":\"result\",\"sequence\":6,\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"binding_revision\":3,\"sent_at\":\"2026-01-02T10:00:30Z\",\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"resource_type\":\"pump\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"outcome\":\"completed\",\"observed_at\":\"2026-01-02T10:00:30Z\",\"evidence\":{\"source\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"stopped\",\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"synthetic\":true},\"result_kind\":\"pump_stop\"}},\"sha256\":\"a9c41d3e80377ff2f7f6f25023ccd78e642d3dedd7416b94de9bf5033970dda9\"}",
+      "canonical_content_utf8": "{\"binding_revision\":3,\"body\":{\"command_id\":\"sim-c-p\",\"command_sha256\":\"f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121\",\"evidence\":{\"evidence_timestamp\":\"2026-01-02T10:00:10Z\",\"provenance\":\"synthetic_fixture\",\"quality\":\"unknown\",\"reported_state\":\"stopped\",\"source\":\"synthetic_fixture\",\"synthetic\":true},\"observed_at\":\"2026-01-02T10:00:30Z\",\"outcome\":\"completed\",\"resource_key\":\"v1:[\\\"demo-farm\\\",\\\"demo-plot\\\"]\",\"resource_type\":\"pump\",\"result_kind\":\"pump_stop\"},\"boot_id\":\"boot-1\",\"direction\":\"up\",\"environment\":\"lab-sim\",\"event_id\":\"evt-sim-main-1-result-6\",\"kind\":\"result\",\"mode\":\"simulation\",\"node_id\":\"sim-main-1\",\"protocol_version\":\"f01-msg/3.0\",\"sent_at\":\"2026-01-02T10:00:30Z\",\"sequence\":6,\"stream\":\"result\"}",
+      "sha256": "a9c41d3e80377ff2f7f6f25023ccd78e642d3dedd7416b94de9bf5033970dda9",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null
+    }
+  ],
+  "correlations": [
+    {
+      "command": "command_pump",
+      "response": "legacy_v2_pump_result",
+      "expected": "reject",
+      "reason": "correlation protocol version mismatch"
+    },
+    {
+      "command": "command_pump_stop",
+      "response": "run_result_for_stop",
+      "expected": "reject",
+      "reason": "result_kind/command intent mismatch"
+    },
+    {
+      "command": "command_pump",
+      "response": "stop_result_for_run",
+      "expected": "reject",
+      "reason": "result_kind/command intent mismatch"
+    },
+    {
+      "command": "command_pump",
+      "response": "result_pump",
+      "expected": "accept"
+    },
+    {
+      "command": "command_pump_stop",
+      "response": "result_pump_stop",
+      "expected": "accept"
+    }
+  ]
+}
