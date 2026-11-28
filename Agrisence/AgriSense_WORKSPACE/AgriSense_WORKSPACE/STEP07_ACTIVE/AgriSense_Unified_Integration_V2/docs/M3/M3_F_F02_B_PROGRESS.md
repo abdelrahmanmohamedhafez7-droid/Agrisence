@@ -19,3 +19,7 @@ Corrected unreleased v1 DB-01/DB-02 resource-key and digest checks and added an 
 ## 2026-11-26 — bounded B1 accepted; B2 partial candidate
 
 The owner accepted B1 as a bounded isolated quiescent simulation foundation; see [acceptance](M3_F_F02_B1_BOUNDED_ACCEPTANCE.md). Added an experimental managed exclusive lease and a limited pending-identity registry subset with transactional audit. The requested B2 registry, capabilities, binding, boot/session and cursor lifecycle are not complete; `F02_B2=PARTIAL_NOT_READY`. See [B2 evidence](M3_F_F02_B2_REGISTRY_AND_SESSION_EVIDENCE.md) for exact scope, tests and failure windows. B3/B4 and F02-C/F03 remain unstarted beyond the previously recorded partial B3 reference; no production/physical/merge authorization.
+
+## 2026-11-26 — F02-B2.2 registry/binding candidate
+
+Added an explicitly installed versioned registry extension without rewriting IoT v1, complete synthetic node/credential transitions, immutable revision metadata, canonical scope/capability bindings and transactional audit, plus owner-thread enforcement. See [B2.2 evidence](M3_F_F02_B2_2_REGISTRY_BINDING_CAPABILITY_EVIDENCE.md) for exact behavior, test results and limitations. `F02_B2_2=READY_FOR_INDEPENDENT_REVIEW`; B2 remains unaccepted and B2.3 has not started. No ingestion, physical or production work is implied.

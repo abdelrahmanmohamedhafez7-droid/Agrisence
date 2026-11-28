@@ -180,7 +180,7 @@ def _backup(source: Path, dest: Path) -> None:
     finally: s.close()
 
 
-def _readonly_f02(path: Path, environment: str) -> None:
+def _readonly_f02(path: Path, environment: str) -> str:
     before = _file_identity(path);before_hash = _hash(path)
     # Immutable SQLite reports DELETE journal mode even for a WAL header;
     # inspect the persistent read/write-version bytes before opening.
@@ -194,6 +194,8 @@ def _readonly_f02(path: Path, environment: str) -> None:
         if c.execute('PRAGMA user_version').fetchone()[0] != 2:
             raise ProvisioningError('unsupported vent user_version')
         validate_schema(c,expected_environment=environment)
+        from iot.f02_registry_extension import validate_extension
+        validate_extension(c)
     except (sqlite3.DatabaseError, SchemaError) as exc:
         raise ProvisioningError('invalid or incompatible IoT schema') from exc
     finally: c.close()

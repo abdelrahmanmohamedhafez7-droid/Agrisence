@@ -1,14 +1,15 @@
 """Experimental exclusive simulation lease, not a service or recovery tool.
 
 The lease admits only B1-provisioned quiescent databases and leaves interrupted
-ownership fail-closed. No public mutation interface is exposed in this partial
-checkpoint. It does not establish anti-rollback or physical authentication.
+ownership fail-closed. There is no general-purpose SQL or repin interface.
+It does not establish anti-rollback or physical authentication.
 """
 from __future__ import annotations
 
 import os
 from pathlib import Path
 import copy
+import threading
 
 from iot.f02_b1_preflight import _private_sandbox, sandbox_startup_lock
 from iot.f02_database import (
@@ -21,7 +22,8 @@ from iot.f02_schema import MAX_SAFE, validate_schema
 class ManagedSimulation:
     """Exclusive cooperating lease; context exit publishes only on clean close.
 
-    The held lock spans admission through publication. No generic SQL, repin,
+    The held lock spans admission through publication; its SQLite connection
+    belongs exclusively to the entering process and thread. No generic SQL, repin,
     or recovery API is exposed. Incomplete runtime ownership requires separate
     reviewed recovery. An exception inside the context intentionally leaves an
     active/uncertain marker, even if a transaction has rolled back.
@@ -34,12 +36,14 @@ class ManagedSimulation:
         self._pid = None
         self._entered = False
         self._active_record = None
+        self._thread = None
 
     def __enter__(self):
         if self._entered:
             raise ProvisioningError('lease cannot be entered twice')
         self._entered = True
         self._pid = os.getpid()
+        self._thread = threading.get_ident()
         self._lock = sandbox_startup_lock(self._root, blocking=False)
         self._lock.__enter__()
         try:
@@ -61,6 +65,8 @@ class ManagedSimulation:
             if self._conn.execute('PRAGMA user_version').fetchone()[0] != 2:
                 raise ProvisioningError('unsupported vent schema version')
             validate_schema(self._conn, expected_environment=self._environment)
+            from iot.f02_registry_extension import validate_extension
+            validate_extension(self._conn)
             return self
         except BaseException:
             if self._conn is not None:
@@ -70,9 +76,16 @@ class ManagedSimulation:
             self._lock = None
             raise
 
+    def install_registry_extension(self, *, _fail_at=None):
+        """Explicitly add the reviewed simulation registry extension once."""
+        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
+            raise ProvisioningError("lease owner process and thread required")
+        from iot.f02_registry_extension import _install_extension
+        _install_extension(self._conn, expected_environment=self._environment, fail_at=_fail_at)
+
     def __exit__(self, typ, value, tb):
-        if self._pid != os.getpid():
-            raise ProvisioningError('lease cannot cross a fork')
+        if self._pid != os.getpid() or self._thread != threading.get_ident():
+            raise ProvisioningError('lease must close on its owner process and thread')
         try:
             if self._conn is not None:
                 if self._conn.in_transaction:
@@ -81,6 +94,8 @@ class ManagedSimulation:
                         raise ProvisioningError('unowned transaction at shutdown')
                 if typ is None:
                     validate_schema(self._conn, expected_environment=self._environment)
+                    from iot.f02_registry_extension import validate_extension
+                    validate_extension(self._conn)
                     result = self._conn.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
                     if result is None or result[0] != 0 or result[1] != result[2]:
                         raise ProvisioningError('WAL checkpoint incomplete')
