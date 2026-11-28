@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 from services.core_component_registry import invoke
+from preprocessing.feature_compatibility import guard_consumer_evidence, legacy_consumer_disposition
 from services.weather_provider import resolve_weather, WeatherProviderError, load_farm_locations
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 from services.greenhouse_structural_context import (
@@ -11,9 +12,11 @@ from services.greenhouse_structural_context import (
 )
 
 def analyze_soil(*args, **kwargs):
+    guard_consumer_evidence("rule1", *args, **kwargs)
     return invoke("rule1", *args, **kwargs)
 
 def evaluate_crops(*args, **kwargs):
+    guard_consumer_evidence("rule2", *args, **kwargs)
     return invoke("rule2", *args, **kwargs)
 from rules.profile_validator import validate_profile_file
 from rules.backend_adapter import _load_profile_data
@@ -420,6 +423,10 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     never scored. With neither an injected payload nor a configured source,
     weather is reported as unavailable (nothing is silently substituted).
     """
+    if isinstance(payload, dict):
+        guard_consumer_evidence("rule1", payload.get("soil"))
+        guard_consumer_evidence("rule2", payload.get("greenhouse_observations"), payload.get("weather"))
+    guard_consumer_evidence("preplanting", payload)
     environment = payload.get("environment")
     if environment not in {"open_field", "greenhouse"}:
         raise ValueError("environment must be 'open_field' or 'greenhouse'")
@@ -581,6 +588,7 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     return {
         "api_version": "1.0",
         "workflow": "pre_planting",
+        "input_compatibility": legacy_consumer_disposition(),
         "environment": environment,
         "results": {"rule1": soil_result, "rule2": rule2,
                     "rule3": {"observation_only": True, "evaluated": False,

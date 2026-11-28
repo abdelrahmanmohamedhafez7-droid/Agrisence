@@ -18,6 +18,7 @@ from typing import Any as AnyT
 from services.weather_provider import resolve_weather, WeatherProviderError
 from rules.common import Reading
 from services.core_component_registry import invoke
+from preprocessing.feature_compatibility import (guard_consumer_evidence, EvidenceNotEligible, legacy_consumer_disposition)
 from rules.rule1_soil_analysis import analyze_soil
 from rules.nutrition_assessment import assess_nutrition
 from rules.soil_texture import analyze_texture
@@ -330,6 +331,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     - The effective farm/plot scope is the request-level scope. A block
       supplied with a different scope fails earlier in _resolve_effective_scope.
     """
+    guard_consumer_evidence("irrigation", item.irrigation)
     effective_scope = _resolve_effective_scope(item)
     effective_farm, effective_plot = effective_scope
     block = dict(item.irrigation or {})
@@ -928,6 +930,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         "scenario_id": f"{item.environment}:{scenario}:{item.crop or 'discovery'}",
         "environment": item.environment,
         "scenario": scenario,
+        "input_compatibility": legacy_consumer_disposition(),
         "declared_execution_plan": declared_plan,
         "crop": item.crop,
         "data_sources": {
@@ -1089,25 +1092,34 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         payload.update(environment=item.environment,
                        soil_type=item.soil_type or payload.get("soil_type"),
                        growing_medium=item.growing_medium or payload.get("growing_medium"))
-        result["soil_monitoring"] = analyze_soil(payload)
-        result["executed_components"].append("rule1_team_soil_analysis")
+        try:
+            guard_consumer_evidence("rule1", payload)
+        except EvidenceNotEligible as exc:
+            result["soil_monitoring"] = {"status": "input_evidence_unavailable", "reason": str(exc),
+                                         "execution_authorized": False}
+            result["skipped_components"].extend(["rule1_incompatible_evidence", "nutrition_incompatible_evidence"])
+            payload = None
+        if payload is not None:
+            result["soil_monitoring"] = analyze_soil(payload)
+            result["executed_components"].append("rule1_team_soil_analysis")
         # M3-C: structured per-nutrient provenance/eligibility + bounded nutrition
         # assessment (separate from Rule 2 suitability) and texture advisory.
         # Monitoring never re-runs pre-planting Rule 2 ranking; it only exposes
         # the optional bounded nutrition assessment and texture context.
-        result["nutrition_assessment"] = assess_nutrition(
-            result["soil_monitoring"],
-            structured_nutrients=item.soil.get("nutrients"),
-            environment=item.environment,
-            crop=item.crop,
-            stage=item.stage,
-            medium=(item.growing_medium or (item.soil or {}).get("growing_medium")),
-        ).get("nutrition_assessment")
-        result["soil_texture"] = analyze_texture({
-            "soil_type": item.soil_type or payload.get("soil_type"),
-            "growing_medium": item.growing_medium or payload.get("growing_medium"),
-            "particle_size": (item.soil or {}).get("particle_size"),
-        })
+        if payload is not None:
+            result["nutrition_assessment"] = assess_nutrition(
+                result["soil_monitoring"],
+                structured_nutrients=item.soil.get("nutrients"),
+                environment=item.environment,
+                crop=item.crop,
+                stage=item.stage,
+                medium=(item.growing_medium or (item.soil or {}).get("growing_medium")),
+            ).get("nutrition_assessment")
+            result["soil_texture"] = analyze_texture({
+                "soil_type": item.soil_type or payload.get("soil_type"),
+                "growing_medium": item.growing_medium or payload.get("growing_medium"),
+                "particle_size": (item.soil or {}).get("particle_size"),
+            })
     else:
         result["soil_monitoring"] = {"status":"awaiting_7in1_soil_sensor_data"}
         result["skipped_components"].append("rule1_missing_soil_data")

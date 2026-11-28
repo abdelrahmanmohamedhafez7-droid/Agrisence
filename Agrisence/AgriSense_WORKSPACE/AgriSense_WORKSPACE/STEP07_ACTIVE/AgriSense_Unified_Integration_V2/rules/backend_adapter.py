@@ -21,15 +21,19 @@ from .common import (
     RESULT_SCHEMA_VERSION,
 )
 from services.core_component_registry import invoke
+from preprocessing.feature_compatibility import guard_consumer_evidence, legacy_consumer_disposition
 
 def assess_greenhouse(*args, **kwargs):
+    guard_consumer_evidence("rule3", *args, **kwargs)
     return invoke("rule3", *args, **kwargs)
 
 def analyze_soil(*args, **kwargs):
+    guard_consumer_evidence("rule1", *args, **kwargs)
     return invoke("rule1", *args, **kwargs)
 from .light_conversion import convert_lux_series_to_ppfd
 
 def greenhouse_irrigation_decision(*args, **kwargs):
+    guard_consumer_evidence("rule4", *args, **kwargs)
     return invoke("rule4", *args, **kwargs)
 from .profile_validator import validate_profile_file
 
@@ -303,6 +307,7 @@ def evaluate_request(request: dict[str, Any]) -> dict:
 
     if not isinstance(request, dict):
         raise ValueError("request must be a JSON object")
+    guard_consumer_evidence("greenhouse_request", request)
 
     # API version is mandatory.
     if "api_version" not in request:
@@ -387,6 +392,7 @@ def evaluate_request(request: dict[str, Any]) -> dict:
         "api_version": API_VERSION,
         "request_id": request.get("request_id"),
         "mode": "greenhouse_monitoring",
+        "input_compatibility": legacy_consumer_disposition(),
         "generated_at": now.isoformat(),
         "profile_validation": profile_validation,
         "results": {},

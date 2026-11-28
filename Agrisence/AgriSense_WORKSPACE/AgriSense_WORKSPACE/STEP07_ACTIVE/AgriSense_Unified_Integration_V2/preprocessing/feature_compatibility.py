@@ -29,6 +29,11 @@ _CONTRACTS = {
     'rule1.ph': ('soil_ph', 'pH'),
     'rule2.ph': ('soil_ph', 'pH'),
     'rule2.ec': ('soil_ec', 'µS/cm'),
+    'rule2.soil_moisture': ('soil_vwc', '%VWC'),
+    'rule2.soil_temperature': ('soil_temperature', '°C'),
+    'rule2.nitrogen': ('plant_available_nitrogen', 'mg/kg'),
+    'rule2.phosphorus': ('plant_available_phosphorus', 'mg/kg'),
+    'rule2.potassium': ('plant_available_potassium', 'mg/kg'),
     'rule3.air_temperature': ('air_temperature', '°C'),
     'rule3.air_humidity': ('relative_humidity', '%RH'),
     'rule4.flow': ('water_flow', 'mL/min'),
@@ -137,7 +142,7 @@ def assess_candidate(feature: str, evidence: Any, *, farm: str | None = None,
         reasons.append('experimental_estimate')
     if feature == 'rule3.dli':
         reasons.append('daily_coverage_not_established')
-    if feature in ('rule4.soil_moisture', 'rule1.nitrogen', 'rule1.phosphorus', 'rule1.potassium'):
+    if feature in ('rule4.soil_moisture', 'rule2.soil_moisture', 'rule1.nitrogen', 'rule1.phosphorus', 'rule1.potassium', 'rule2.nitrogen', 'rule2.phosphorus', 'rule2.potassium'):
         reasons.append('method_applicability_not_established')
     if sources:
         if any(x.quality not in ('ok', 'good') for x in sources):
@@ -312,3 +317,71 @@ def assess_climate_window(readings: Any, *, farm: str, plot: str,
             reasons.append('invalid_interval')
     reasons.append('physical_model_eligibility_not_established')
     return ClimateWindowDecision('unavailable', tuple(dict.fromkeys(reasons)), tuple(rows), readings)
+
+
+class EvidenceNotEligible(ValueError):
+    """A typed measurement reached a scalar-only consumer boundary.
+
+    The decision retains the exact original object for the in-process caller;
+    it is neither an authentication result nor a public serialization format.
+    """
+    def __init__(self, consumer: str, path: str, decision: CompatibilityDecision):
+        self.consumer, self.path, self.decision = consumer, path, decision
+        super().__init__(f'{consumer}: B3.1 evidence at {path} is unavailable for scalar execution ({", ".join(decision.reasons)})')
+
+
+def _consumer_feature(consumer: str, path: str) -> str:
+    """Map known field positions to existing diagnostic contracts, not permissions."""
+    if consumer in ('rule1', 'rule2'):
+        for field in ('soil_moisture', 'soil_temperature', 'nitrogen', 'phosphorus', 'potassium', 'ph', 'ec'):
+            if field in path.split('.'):
+                return f'{consumer}.{field}'
+    if consumer in ('rule3', 'greenhouse_request'):
+        if 'ppfd_series' in path or 'lux_series' in path: return 'rule3.ppfd'
+        if 'dli' in path: return 'rule3.dli'
+        if 'air_temperature' in path or path.startswith('args[3]'): return 'rule3.air_temperature'
+        if 'air_humidity' in path or path.startswith('args[4]'): return 'rule3.air_humidity'
+    if consumer in ('rule4', 'irrigation'):
+        if 'actual_flow_ml' in path: return 'rule4.actual_flow_ml'
+        if 'water_level' in path or path.startswith('args[4]'): return 'rule4.water_level'
+        if 'moisture' in path or path.startswith('args[3]'): return 'rule4.soil_moisture'
+    return f'{consumer}.unmapped_input'
+
+
+def guard_consumer_evidence(consumer: str, *args: Any, **kwargs: Any) -> None:
+    """Reject typed B3.1 objects before the existing scalar component runs.
+
+    Traverses only standard containers and the existing Reading/Result value
+    carriers; it does not introspect arbitrary objects, authenticate data, or
+    recognize provenance stripped from a naked scalar. No source is converted.
+    """
+    from rules.common import Reading, Result
+    evidence_classes = _evidence_classes()
+    pending = [(f'args[{i}]', value) for i, value in enumerate(args)]
+    pending.extend((key, value) for key, value in kwargs.items())
+    seen = set()
+    while pending:
+        path, value = pending.pop()
+        if isinstance(value, evidence_classes):
+            feature = _consumer_feature(consumer, path)
+            raise EvidenceNotEligible(consumer, path, assess_candidate(feature, value))
+        if isinstance(value, (dict, list, tuple, Reading, Result)):
+            identity = id(value)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            if isinstance(value, dict):
+                pending.extend((f'{path}.{key}', item) for key, item in value.items())
+            elif isinstance(value, (list, tuple)):
+                pending.extend((f'{path}[{i}]', item) for i, item in enumerate(value))
+            elif isinstance(value, Reading):
+                pending.append((f'{path}.value', value.value))
+            else:
+                pending.append((f'{path}.details', value.details))
+
+
+def legacy_consumer_disposition() -> dict:
+    """Label the preserved legacy scalar path; not proof of a physical source."""
+    return {'input_classification': 'legacy_scalar_unverified',
+            'scientific_compatibility': 'not_established',
+            'physical_model_eligible': False, 'actuator_authorized': False}

@@ -85,6 +85,8 @@ def guidance_coverage() -> dict:
 
 def evaluate_disease_prediction(prediction: dict, *, stage=None, setting=None,
                                 rh:dict|None=None, now=None) -> dict:
+    from preprocessing.feature_compatibility import guard_consumer_evidence, legacy_consumer_disposition
+    guard_consumer_evidence('rule5', prediction, rh=rh)
     crop=prediction['crop_type']
     crop_setting(crop, setting or 'greenhouse')
     label=prediction.get('rule_label')
@@ -118,6 +120,7 @@ def evaluate_disease_prediction(prediction: dict, *, stage=None, setting=None,
     details['agronomist_approved']=False
     details['diagnosis_confirmed']=False
     details['guidance_only_no_actuation']=True
+    details['input_compatibility']=legacy_consumer_disposition()
     return res
 
 def evaluate_rule(rule_number:int, payload:dict) -> dict:
