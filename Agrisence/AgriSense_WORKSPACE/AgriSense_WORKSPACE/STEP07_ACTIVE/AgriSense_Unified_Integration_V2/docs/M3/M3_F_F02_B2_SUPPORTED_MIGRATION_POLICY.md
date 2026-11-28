@@ -1,0 +1,14 @@
+# F02-B2 bounded simulation migration policy
+
+2026-11-26. Owner-authorized boundary for isolated, private, synthetic simulation environments only. B1 `94bc97e32e23385e61a153dbb348e6b632c7b846` is accepted as a bounded foundation; this policy does not authorize production migration or recovery.
+
+| Path | Policy and tested operation |
+|---|---|
+| A | Fresh explicitly provisioned B1 database: explicitly call `ManagedSimulation.install_b23_from_verified_v1()` before enrollment or use of `SimulationExecutor`. |
+| B | Independently verified, fingerprint-matching **unextended** v1 with historical records: `install_b23_from_verified_v1()` records the existing legacy identities and atomically installs both extensions; no fabricated payloads or metadata. Source and B1 lifecycle provenance must already be independently established. |
+| C | Already-extended B2.2 with complete, consistent extension evidence: explicitly call `install_b23_boundary()`; records remain unchanged, and no exception identity is inferred from an absence. |
+| D | Already-extended experimental B2.2 with missing payload/channel metadata and unverifiable origin: **unsupported, fail closed, unchanged**. Never repair, repin, reset, fabricate origin or auto-grandfather. An independently verified migration of valuable history needs separate review; a replacement environment requires explicit authorization, a separate identity and must never overwrite the old environment. |
+
+`tests/test_f02_b2_3_r1.py` independently exercises A/B/C and D. B contains a nonempty historical vent snapshot, old audit identities and a historical channel without fabricated metadata. C contains nonempty audits and channel metadata. D checks byte-level database SHA-256, unchanged provenance/lifecycle/published fingerprint and failed executor admission without record changes. In the separate test of catching a rejected install *inside* a valid lease, the ordinary clean close advances the runtime generation by one: this is expected lifecycle bookkeeping, not migration history or repinning. Failed admission before a lease is active changes no record. An ambiguous commit is different: it poisons the lease and leaves the active interruption record, disallowing normal reopen and clean publication.
+
+A B1 verified source must follow the existing quiescent-source or SQLite-backup rules, not a raw copy of an active WAL database. A fingerprint is not an independently trusted historical origin if all trusted records are rolled back together. Never alter the application database or frozen fixtures in place. The lock coordinates participating processes only; old or uncoordinated binaries must be operationally excluded. POSIX filesystem assumptions, managed record/SQLite non-atomicity, backup, supervised recovery, anti-rollback, power loss and storage failure remain future operational gates. No evidence here authorizes live credentials, HTTP/MQTT or physical devices.

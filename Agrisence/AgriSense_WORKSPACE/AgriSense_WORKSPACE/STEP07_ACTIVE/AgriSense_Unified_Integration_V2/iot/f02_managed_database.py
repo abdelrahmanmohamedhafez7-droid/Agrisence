@@ -7,6 +7,7 @@ It does not establish anti-rollback or physical authentication.
 from __future__ import annotations
 
 import os
+import sqlite3
 from pathlib import Path
 import copy
 import threading
@@ -17,6 +18,14 @@ from iot.f02_database import (
     _readonly_f02, _readonly, _record_read, _record_write, _reopen_locked, _writer,
 )
 from iot.f02_schema import MAX_SAFE, validate_schema
+
+
+def _commit_connection(connection):
+    connection.commit()
+
+
+def _rollback_connection(connection):
+    connection.rollback()
 
 
 class ManagedSimulation:
@@ -93,36 +102,71 @@ class ManagedSimulation:
             self._lock = None
             raise
 
-    def _commit(self):
-        """Commit under lease; a commit error makes subsequent ownership uncertain."""
-        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
-            raise ProvisioningError('lease owner process and thread required')
+    def _owned_connection(self, *, allow_uncertain=False):
+        """Centralized runtime profile, liveness, thread and uncertainty gate."""
+        if (not self._entered or self._conn is None or self._lock is None or
+            not isinstance(self._active_record,dict) or self._active_record.get('state')!='ready' or
+            self._active_record.get('environment')!=self._environment or
+            not isinstance(self._active_record.get('managed_runtime'),dict) or
+            self._active_record['managed_runtime'].get('state')!='active' or
+            self._pid != os.getpid() or self._thread != threading.get_ident() or type(self._require_b23) is not bool):
+            raise ProvisioningError('managed simulation lease required')
+        if self._uncertain and not allow_uncertain:
+            raise ProvisioningError('uncertain runtime ownership')
         try:
-            self._conn.commit()
+            self._conn.in_transaction  # closed connections raise before any operation
+        except sqlite3.ProgrammingError as exc:
+            self._uncertain=True
+            raise ProvisioningError('managed connection is closed') from exc
+        if not allow_uncertain:
+            try:
+                profile = (self._conn.execute('PRAGMA foreign_keys').fetchone(),
+                           self._conn.execute('PRAGMA ignore_check_constraints').fetchone(),
+                           self._conn.execute('PRAGMA query_only').fetchone(),
+                           self._conn.execute('PRAGMA synchronous').fetchone(),
+                           self._conn.execute('PRAGMA journal_mode').fetchone(),
+                           self._conn.execute('PRAGMA user_version').fetchone())
+                if profile[:4] != ((1,), (0,), (0,), (2,)) or profile[4][0].lower() != 'wal' or profile[5] != (2,):
+                    raise ProvisioningError('invalid managed SQLite runtime profile')
+            except BaseException:
+                self._uncertain=True
+                raise
+        return self._conn
+
+    def _commit(self):
+        """Commit error leaves ownership uncertain even if rollback succeeds."""
+        c=self._owned_connection()
+        try:
+            _commit_connection(c)
         except BaseException:
-            self._uncertain = True
+            self._uncertain=True
+            raise
+
+    def _rollback(self):
+        c=self._owned_connection(allow_uncertain=True)
+        try:
+            _rollback_connection(c)
+        except BaseException:
+            self._uncertain=True
             raise
 
     def install_registry_extension(self, *, _fail_at=None):
         """Explicitly add the reviewed simulation registry extension once."""
-        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
-            raise ProvisioningError("lease owner process and thread required")
+        c=self._owned_connection()
         from iot.f02_registry_extension import _install_extension
-        _install_extension(self._conn, expected_environment=self._environment, fail_at=_fail_at)
+        _install_extension(c, expected_environment=self._environment, commit=self._commit, rollback=self._rollback, fail_at=_fail_at)
 
     def install_b23_from_verified_v1(self, *, _fail_at=None):
         """Atomically classify existing v1 history before either extension exists."""
-        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
-            raise ProvisioningError('lease owner process and thread required')
+        c=self._owned_connection()
         from iot.f02_b23_validation import _install_from_verified_v1
-        _install_from_verified_v1(self._conn, environment=self._environment, fail_at=_fail_at)
+        _install_from_verified_v1(c, environment=self._environment, commit=self._commit, rollback=self._rollback, fail_at=_fail_at)
 
     def install_b23_boundary(self, *, _fail_at=None):
         """Explicitly establish the B2.3 history-validation boundary."""
-        if self._conn is None or self._pid != os.getpid() or self._thread != threading.get_ident():
-            raise ProvisioningError('lease owner process and thread required')
+        c=self._owned_connection()
         from iot.f02_b23_validation import _install_boundary
-        _install_boundary(self._conn, environment=self._environment, fail_at=_fail_at)
+        _install_boundary(c, environment=self._environment, commit=self._commit, rollback=self._rollback, fail_at=_fail_at)
 
     def __exit__(self, typ, value, tb):
         if self._pid != os.getpid() or self._thread != threading.get_ident():
@@ -131,8 +175,9 @@ class ManagedSimulation:
             if self._uncertain:
                 raise ProvisioningError('uncertain commit; runtime cannot publish')
             if self._conn is not None:
+                self._owned_connection()
                 if self._conn.in_transaction:
-                    self._conn.rollback()
+                    self._rollback()
                     if typ is None:
                         raise ProvisioningError('unowned transaction at shutdown')
                 if typ is None:

@@ -34,8 +34,9 @@ DDL = (
 )
 
 
-def _objects(c):
-    return tuple(sorted(tuple(r) for r in c.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL AND (lower(name) LIKE 'f02_registry_%' OR lower(tbl_name) LIKE 'f02_registry_%')")))
+def _objects(c, schema='main'):
+    if schema not in ('main','temp'):raise ValueError('invalid schema')
+    return tuple(sorted(tuple(r) for r in c.execute(f"SELECT type,name,tbl_name,sql FROM {schema}.sqlite_schema WHERE sql IS NOT NULL AND (lower(name) GLOB 'f02_registry_*' OR lower(tbl_name) GLOB 'f02_registry_*')")))
 
 
 def _reference():
@@ -49,6 +50,7 @@ REFERENCE=_reference()
 
 
 def validate_extension(c, *, required=False):
+    if _objects(c,'temp'):raise SchemaError('conflicting temporary registry extension objects')
     objects=_objects(c)
     if not objects:
         if required:raise SchemaError('registry extension is required')
@@ -59,7 +61,7 @@ def validate_extension(c, *, required=False):
     return True
 
 
-def _install_extension(c, *, expected_environment, fail_at=None):
+def _install_extension(c, *, expected_environment, commit, rollback, fail_at=None):
     """Caller owns managed lease; DDL and marker commit or rollback together."""
     if c.in_transaction:raise SchemaError('extension requires transaction ownership')
     if c.execute('PRAGMA foreign_keys').fetchone()!=(1,) or c.execute('PRAGMA ignore_check_constraints').fetchone()!=(0,):
@@ -68,6 +70,7 @@ def _install_extension(c, *, expected_environment, fail_at=None):
         c.execute('BEGIN IMMEDIATE')
         if c.execute('PRAGMA user_version').fetchone()!=(2,):raise SchemaError('unsupported vent version')
         validate_schema(c,expected_environment=expected_environment)
+        if _objects(c,'temp'):raise SchemaError('conflicting temporary registry extension objects')
         if _objects(c):raise SchemaError('extension already exists or is partial')
         for i,sql in enumerate(DDL):
             c.execute(sql)
@@ -75,7 +78,7 @@ def _install_extension(c, *, expected_environment, fail_at=None):
         c.execute("INSERT INTO f02_registry_ext_meta VALUES ('registry_extension',1)")
         if fail_at == 'marker':raise RuntimeError('synthetic extension fault')
         validate_extension(c,required=True)
-        c.commit()
+        commit()
     except BaseException:
-        if c.in_transaction:c.rollback()
+        if c.in_transaction:rollback()
         raise

@@ -5,7 +5,7 @@ Concurrency means concurrent submissions; SQLite writes are deliberately
 serialized on one connection under the exclusive managed process lease.
 """
 from __future__ import annotations
-import concurrent.futures
+from concurrent.futures import CancelledError, TimeoutError
 from dataclasses import fields
 import queue
 import threading
@@ -41,6 +41,53 @@ def _check_request_bounds(args, kwargs):
         visit(key);visit(value)
 
 
+class ResultHandle:
+    """Bounded result wait/cancellation, deliberately without callbacks.
+
+    Cancellation succeeds only before the owner starts the operation. Once
+    started it cannot cancel a potentially committed SQLite transaction.
+    """
+    def __init__(self, owner_thread):
+        self._owner_thread=owner_thread
+        self._condition=threading.Condition()
+        self._state='pending'
+        self._value=None
+        self._error=None
+
+    def cancel(self):
+        with self._condition:
+            if self._state!='pending':return False
+            self._state='cancelled';self._condition.notify_all();return True
+
+    def cancelled(self):
+        with self._condition:return self._state=='cancelled'
+
+    def done(self):
+        with self._condition:return self._state in ('cancelled','finished')
+
+    def result(self, timeout=None):
+        if threading.current_thread() is self._owner_thread:
+            raise ProvisioningError('owner thread cannot wait for submitted work')
+        with self._condition:
+            if not self._condition.wait_for(lambda:self._state in ('cancelled','finished'),timeout):
+                raise TimeoutError()
+            if self._state=='cancelled':raise CancelledError()
+            if self._error is not None:raise self._error
+            return self._value
+
+    def _begin(self):
+        with self._condition:
+            if self._state=='cancelled':return False
+            if self._state!='pending':raise RuntimeError('invalid result state')
+            self._state='running';return True
+
+    def _finish(self, *, value=None, error=None):
+        with self._condition:
+            if self._state!='running':raise RuntimeError('invalid result state')
+            self._value=value;self._error=error;self._state='finished'
+            self._condition.notify_all()
+
+
 class SimulationExecutor:
     def __init__(self, directory, *, environment: str, capacity: int=64):
         if type(capacity) is not int or not 1<=capacity<=256:raise ValueError('capacity must be 1..256')
@@ -71,20 +118,20 @@ class SimulationExecutor:
                     job=self._queue.get()
                     if job is None:break
                     target,name,args,kwargs,future=job
-                    if not future.set_running_or_notify_cancel():continue
+                    if not future._begin():continue
                     current=future
                     try:
                         obj=registry if target=='registry' else sessions
-                        future.set_result(getattr(obj,name)(*args,**kwargs))
+                        future._finish(value=getattr(obj,name)(*args,**kwargs))
                     except Exception as exc:
-                        future.set_exception(exc)
+                        future._finish(error=exc)
                         if lease._uncertain:raise
                     finally:
                         if future.done():current=None
         except BaseException as exc:
             self._error=exc
             if current is not None and not current.done():
-                current.set_exception(ProvisioningError('executor interrupted during operation'))
+                current._finish(error=ProvisioningError('executor interrupted during operation'))
         finally:
             with self._mutex:self._accepting=False
             self._started.set()
@@ -93,13 +140,15 @@ class SimulationExecutor:
                 except queue.Empty:break
                 if job is not None:
                     f=job[-1]
-                    if f.set_running_or_notify_cancel():f.set_exception(ProvisioningError('executor stopped before execution'))
+                    if f._begin():f._finish(error=ProvisioningError('executor stopped before execution'))
 
     def _submit(self,target,name,args,kwargs):
+        if threading.current_thread() is self._thread:
+            raise ProvisioningError('owner thread cannot submit work')
         _check_request_bounds(args,kwargs)
         with self._mutex:
             if not self._accepting:raise ProvisioningError('executor not accepting work')
-            future=concurrent.futures.Future()
+            future=ResultHandle(self._thread)
             try:self._queue.put_nowait((target,name,args,kwargs,future))
             except queue.Full as exc:raise ProvisioningError('executor queue full') from exc
             return future
@@ -126,10 +175,10 @@ class SimulationExecutor:
         return self._submit('sessions','replay_state',(principal,boot_id),{'claimed_node':claimed_node})
 
     def __exit__(self,typ,value,tb):
-        with self._mutex:
-            accepting=self._accepting;self._accepting=False
         if threading.current_thread() is self._thread:
             raise ProvisioningError('owner thread cannot synchronously stop itself')
+        with self._mutex:
+            accepting=self._accepting;self._accepting=False
         if accepting:
             while self._thread.is_alive():
                 try:

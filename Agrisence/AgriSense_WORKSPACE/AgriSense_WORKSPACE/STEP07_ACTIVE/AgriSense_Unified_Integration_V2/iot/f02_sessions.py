@@ -128,7 +128,7 @@ class Sessions:
             self._registry._lease._commit()
             return result
         except BaseException:
-            if c.in_transaction:c.rollback()
+            if c.in_transaction:self._registry._lease._rollback()
             raise
 
     @staticmethod
@@ -176,9 +176,9 @@ class Sessions:
     def revoke_session(self,principal: SyntheticPrincipal,session_id: str,*,claimed_node: str | None=None):
         _identifier(session_id,'session_id')
         def work(c,node,revision):
-            cur=c.execute("UPDATE iot_session SET state='revoked',superseded_at_utc=? WHERE mode='simulation' AND environment=? AND node_id=? AND session_id=? AND state='active'",(_now(),principal.environment,node,session_id))
-            if cur.rowcount!=1:raise ProvisioningError('session not active')
-            return {'node_id':node,'session_id':session_id,'old':'active','new':'revoked','binding_revision':revision}
+            cur=c.execute("UPDATE iot_session SET state='revoked',superseded_at_utc=? WHERE mode='simulation' AND environment=? AND node_id=? AND session_id=? AND credential_version=? AND binding_revision=? AND state='active'",(_now(),principal.environment,node,session_id,principal.credential_version,revision))
+            if cur.rowcount!=1:raise ProvisioningError('session authority unavailable')
+            return {'node_id':node,'session_id':session_id,'old':'active','new':'revoked','credential_version':principal.credential_version,'binding_revision':revision}
         self._operate(principal,claimed_node,'session_revoked',work)
 
     def authorize_session(self,principal: SyntheticPrincipal,session_id: str,*,claimed_node: str | None=None) -> SessionAuthority:
@@ -194,10 +194,10 @@ class Sessions:
             if row is None or row[1]!=principal.credential_version or row[2]!=revision:
                 raise ProvisioningError('session authority unavailable')
             values=dict(c.execute("SELECT stream,last_sequence FROM iot_stream_cursor WHERE mode='simulation' AND environment=? AND node_id=? AND boot_id=?",(principal.environment,node,row[0])).fetchall())
-            c.commit()
+            self._registry._lease._commit()
             return SessionAuthority(node,row[0],session_id,row[1],row[2],ReplayState(node,row[0],values['telemetry'],values['heartbeat']))
         except BaseException:
-            if c.in_transaction:c.rollback()
+            if c.in_transaction:self._registry._lease._rollback()
             raise
 
     def replay_state(self,principal: SyntheticPrincipal,boot_id: str,*,claimed_node: str | None=None) -> ReplayState:
@@ -211,8 +211,8 @@ class Sessions:
             node,_=self._authority(c,principal,claimed_node)
             rows=c.execute("SELECT stream,last_sequence FROM iot_stream_cursor WHERE mode='simulation' AND environment=? AND node_id=? AND boot_id=?",(principal.environment,node,boot_id)).fetchall()
             if len(rows)!=2:raise ProvisioningError('boot unavailable')
-            values=dict(rows);c.commit()
+            values=dict(rows);self._registry._lease._commit()
             return ReplayState(node,boot_id,values['telemetry'],values['heartbeat'])
         except BaseException:
-            if c.in_transaction:c.rollback()
+            if c.in_transaction:self._registry._lease._rollback()
             raise

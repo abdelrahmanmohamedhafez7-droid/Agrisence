@@ -8,8 +8,6 @@ from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 import json
-import os
-import threading
 import uuid
 
 from iot.f01_contracts import _identifier, _resource
@@ -43,9 +41,7 @@ class Registry:
         self._connection()
 
     def _connection(self):
-        if self._lease._conn is None or self._lease._lock is None or self._lease._pid != os.getpid() or self._lease._thread != threading.get_ident():
-            raise ProvisioningError('managed simulation lease required')
-        return self._lease._conn
+        return self._lease._owned_connection()
 
     def _audit(self, c, action, node_id, details):
         from iot.f02_registry_extension import validate_extension
@@ -86,7 +82,7 @@ class Registry:
             return result
         except BaseException:
             if c.in_transaction:
-                c.rollback()
+                self._lease._rollback()
             raise
 
     def create_tenant(self, tenant_id: str) -> None:
@@ -352,6 +348,11 @@ def _resolve_principal(self: Registry, principal_ref: str, version: int) -> str:
     _identifier(principal_ref,'principal_ref')
     if type(version) is not int or not 1<=version<=MAX_SAFE:raise ProvisioningError('invalid credential version')
     c=self._connection();env=self._lease._environment
+    validate_extension(c)
+    from iot.f02_b23_validation import validate_boundary
+    if validate_boundary(c):
+        from iot.f02_sessions import validate_replay
+        validate_replay(c,environment=env)
     rows=c.execute("""SELECT cr.node_id FROM iot_credential_ref cr
         JOIN iot_node n ON (n.mode,n.environment,n.node_id)=(cr.mode,cr.environment,cr.node_id)
         JOIN iot_tenant t ON (t.mode,t.environment,t.tenant_id)=(n.mode,n.environment,n.tenant_id)

@@ -25,8 +25,9 @@ DDL=(
 )
 
 
-def _objects(c):
-    return tuple(sorted(tuple(row) for row in c.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL AND (name GLOB 'f02_b23_*' OR tbl_name GLOB 'f02_b23_*')")))
+def _objects(c, schema='main'):
+    if schema not in ('main','temp'):raise ValueError('invalid schema')
+    return tuple(sorted(tuple(row) for row in c.execute(f"SELECT type,name,tbl_name,sql FROM {schema}.sqlite_schema WHERE sql IS NOT NULL AND (lower(name) GLOB 'f02_b23_*' OR lower(tbl_name) GLOB 'f02_b23_*')")))
 
 
 def _ref():
@@ -95,10 +96,13 @@ def _audit_and_metadata(c):
 
 
 def validate_boundary(c,*,required=False):
+    if _objects(c,'temp'):raise ProvisioningError('conflicting temporary B2.3 boundary objects')
     objects=_objects(c)
     if not objects:
         if required:raise ProvisioningError('B2.3 boundary required')
         return False
+    from iot.f02_schema import _iot_objects
+    if _iot_objects(c,'temp'):raise ProvisioningError('conflicting temporary IoT objects')
     if objects!=REFERENCE or c.execute('SELECT component,version FROM f02_b23_meta').fetchall()!=[('b23_boundary',1)]:
         raise ProvisioningError('invalid B2.3 boundary schema or version')
     validate_extension(c,required=True)
@@ -110,11 +114,12 @@ def validate_boundary(c,*,required=False):
     return True
 
 
-def _install_boundary(c,*,environment,fail_at=None):
+def _install_boundary(c,*,environment,commit,rollback,fail_at=None):
     if c.in_transaction:raise ProvisioningError('transaction ownership required')
     try:
         c.execute('BEGIN IMMEDIATE')
         validate_schema(c,expected_environment=environment);validate_extension(c,required=True)
+        if _objects(c,'temp'):raise ProvisioningError('conflicting temporary B2.3 boundary objects')
         if _objects(c):raise ProvisioningError('boundary already exists or is partial')
         audits,channels=_audit_and_metadata(c)
         if audits or channels:
@@ -130,13 +135,13 @@ def _install_boundary(c,*,environment,fail_at=None):
         validate_boundary(c,required=True)
         from iot.f02_sessions import validate_replay
         validate_replay(c,environment=environment)
-        c.commit()
+        commit()
     except BaseException:
-        if c.in_transaction:c.rollback()
+        if c.in_transaction:rollback()
         raise
 
 
-def _install_from_verified_v1(c, *, environment, fail_at=None):
+def _install_from_verified_v1(c, *, environment, commit, rollback, fail_at=None):
     """Add both extensions atomically while trusted v1 is known unextended.
 
     Caller has already verified B1 external fingerprint under exclusive lock.
@@ -149,6 +154,7 @@ def _install_from_verified_v1(c, *, environment, fail_at=None):
         c.execute('BEGIN IMMEDIATE')
         validate_schema(c,expected_environment=environment)
         if c.execute('PRAGMA user_version').fetchone()!=(2,):raise ProvisioningError('unsupported vent version')
+        if _objects(c,'temp') or extension_objects(c,'temp'):raise ProvisioningError('conflicting temporary extension objects')
         if _objects(c) or extension_objects(c):raise ProvisioningError('verified unextended v1 required')
         audits=[]
         for audit_id,details in c.execute('SELECT audit_id,details_json FROM iot_registry_audit'):
@@ -169,7 +175,7 @@ def _install_from_verified_v1(c, *, environment, fail_at=None):
         validate_boundary(c,required=True)
         from iot.f02_sessions import validate_replay
         validate_replay(c,environment=environment)
-        c.commit()
+        commit()
     except BaseException:
-        if c.in_transaction:c.rollback()
+        if c.in_transaction:rollback()
         raise
