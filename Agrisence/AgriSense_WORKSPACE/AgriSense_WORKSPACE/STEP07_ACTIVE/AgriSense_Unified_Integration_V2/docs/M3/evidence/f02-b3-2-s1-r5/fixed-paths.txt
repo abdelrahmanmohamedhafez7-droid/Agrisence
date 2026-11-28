@@ -1,0 +1,4 @@
+texture args[0].soil_type: R4=['texture.unmapped_input']; R5=texture.context_soil_type; category=structural_context
+texture args[0].growing_medium: R4=['texture.unmapped_input']; R5=texture.context_growing_medium; category=structural_context
+rule2 weather.humidity: R4=['rule2.unmapped_input']; R5=rule2.weather_field_humidity; category=external_weather_observation
+rule2 weather.precipitation_amount: R4=['rule2.unmapped_input']; R5=rule2.weather_field_precipitation; category=external_weather_observation

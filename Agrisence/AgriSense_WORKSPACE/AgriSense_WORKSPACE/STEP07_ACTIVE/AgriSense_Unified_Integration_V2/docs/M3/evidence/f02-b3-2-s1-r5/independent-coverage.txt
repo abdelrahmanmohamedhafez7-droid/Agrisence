@@ -1,0 +1,5 @@
+independently enumerated concrete path probes: {'test_rule1_and_rule2_finite_mappings': 209, 'test_nutrition_texture_and_preplanting_family_inventory': 158, 'test_observation_and_weather_consumers_have_finite_expected_families': 46} total 413
+mapping result: 0 unmapped, 0 ambiguous, 0 wrong category or expected feature in these exact probes
+ledger family count: 44 with independent exact family/category oracle and executable nodes
+journeys: 6; explicitly non-applicable boundary cases: 3
+profile corpus: 1736 leaves and full finite grammar tested separately by R4; no claim over arbitrary future structures
