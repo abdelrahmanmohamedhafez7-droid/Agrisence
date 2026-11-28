@@ -107,8 +107,10 @@ def test_monitoring_rejects_typed_soil_without_suppressing_independent_component
     from services.persistence import GreenhouseStore
     monkeypatch.setattr(api_module, 'store', GreenhouseStore(tmp_path/'app.sqlite'))
     req = _req(environment, 'monitor_existing_crop', 'tomato')
-    evidence = source_result(sample(kind='device_nitrogen', unit='mg/kg', value=100, sensor='ZTS-3002', method='unverified'))
-    req['soil']['measurements']['nitrogen'] = evidence
+    # The required core field remains fail-closed. Optional nutrient handling
+    # is tested separately now that partial monitoring is supported.
+    evidence = source_result(sample(kind='soil_ph', unit='pH', value=6.2, sensor='ZTS-3002', method='unverified'))
+    req['soil']['measurements']['ph'] = evidence
     out = _result(WorkflowRequest.model_validate(req))
     assert out['soil_monitoring']['status'] == 'input_evidence_unavailable'
     assert 'rule1_team_soil_analysis' not in out['executed_components']

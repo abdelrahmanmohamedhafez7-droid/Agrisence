@@ -292,6 +292,167 @@
     "measurements.salinity",
     "measurements.tds"
   ],
+  "s1_soil_and_suitability": {
+    "disposition": "PARTIAL",
+    "components": {
+      "rule1": "team_v1_2_4",
+      "rule2": "rule2_comprehensive_v3",
+      "rollback_rule2": "rule2_comprehensive_v2",
+      "historical_rule2": "team_v1_2_4",
+      "monitoring_rule1": "direct rules.rule1_soil_analysis.analyze_soil"
+    },
+    "rule1_fields": {
+      "soil_moisture": {
+        "measurement_path": "measurements.soil_moisture",
+        "raw_register_path": "raw_registers.0x0000",
+        "legacy_divisor": 10,
+        "code_range": {
+          "min": 0.0,
+          "max": 100.0,
+          "unit": "%VWC"
+        },
+        "engineering_unit": "%VWC",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "soil_temperature": {
+        "measurement_path": "measurements.soil_temperature",
+        "raw_register_path": "raw_registers.0x0001",
+        "legacy_divisor": 10,
+        "code_range": {
+          "min": -40.0,
+          "max": 80.0,
+          "unit": "°C"
+        },
+        "engineering_unit": "°C",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "ec": {
+        "measurement_path": "measurements.ec",
+        "raw_register_path": "raw_registers.0x0002",
+        "legacy_divisor": 1,
+        "code_range": {
+          "min": 0.0,
+          "max": 20000.0,
+          "unit": "µS/cm"
+        },
+        "engineering_unit": "µS/cm",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "ph": {
+        "measurement_path": "measurements.ph",
+        "raw_register_path": "raw_registers.0x0003",
+        "legacy_divisor": 10,
+        "code_range": {
+          "min": 3.0,
+          "max": 9.0,
+          "unit": "pH"
+        },
+        "engineering_unit": "pH",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "nitrogen": {
+        "measurement_path": "measurements.nitrogen",
+        "raw_register_path": "raw_registers.0x0004",
+        "legacy_divisor": 1,
+        "code_range": {
+          "min": 0.0,
+          "max": 2999.0,
+          "unit": "mg/kg"
+        },
+        "engineering_unit": "mg/kg",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "phosphorus": {
+        "measurement_path": "measurements.phosphorus",
+        "raw_register_path": "raw_registers.0x0005",
+        "legacy_divisor": 1,
+        "code_range": {
+          "min": 0.0,
+          "max": 2999.0,
+          "unit": "mg/kg"
+        },
+        "engineering_unit": "mg/kg",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "potassium": {
+        "measurement_path": "measurements.potassium",
+        "raw_register_path": "raw_registers.0x0006",
+        "legacy_divisor": 1,
+        "code_range": {
+          "min": 0.0,
+          "max": 2999.0,
+          "unit": "mg/kg"
+        },
+        "engineering_unit": "mg/kg",
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "salinity": {
+        "measurement_path": "measurements.salinity",
+        "raw_register_path": "raw_registers.0x0007",
+        "legacy_divisor": 1,
+        "code_range": {
+          "min": 0.0,
+          "max": null,
+          "unit": "sensor_unit"
+        },
+        "engineering_unit": null,
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      },
+      "tds": {
+        "measurement_path": "measurements.tds",
+        "raw_register_path": "raw_registers.0x0008",
+        "legacy_divisor": 1,
+        "code_range": {
+          "min": 0.0,
+          "max": null,
+          "unit": "sensor_unit"
+        },
+        "engineering_unit": null,
+        "execution": "legacy scalars only; typed evidence unavailable; no physical authority"
+      }
+    },
+    "rule1_context": {
+      "timestamp": "ISO8601 timezone required; default current time; >5s future raises; max_age_seconds marks stale",
+      "max_age_seconds": "finite nonnegative; defaults 1800 seconds",
+      "source": "caller value defaults ZTS-3002; not source verification",
+      "sensor_model": "caller value defaults ZTS-3002; not a device identity proof",
+      "npk_mode": "ec_derived_placeholder, device_reported_unverified, independent_sensor, lab_tested; caller claim only",
+      "soil_type": "optional descriptive context, no sensor inference",
+      "growing_medium": "optional context; service validates crop/environment media",
+      "environment": "optional Rule 1 context; service requires open_field or greenhouse",
+      "modbus": "caller-supplied metadata/default only; not a verified physical map"
+    },
+    "rule2": {
+      "soil_criteria": [
+        "ph",
+        "ec",
+        "soil_moisture",
+        "soil_temperature"
+      ],
+      "auxiliary_context": [
+        "nitrogen",
+        "phosphorus",
+        "potassium",
+        "salinity",
+        "tds"
+      ],
+      "sources": [
+        "rules/rule2_comprehensive.py",
+        "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py",
+        "rules/greenhouse_observations.py",
+        "services/weather_provider.py",
+        "rules/nutrition_assessment.py",
+        "rules/soil_texture.py"
+      ],
+      "method_notes": "EC saturated paste comparable; 1:1, 1:2 and substrate pour-through provisional; gravimetric moisture requires documented conversion and bulk density; unknown is not physical proof",
+      "context_notes": "crop/environment/media eligibility; greenhouse stage/daypart observations; outdoor weather source/time/location; season, region, lifecycle and planting context use existing code",
+      "coverage": "partial: nested profile, weather, nutrition, structural fields and complete executable path coverage outstanding"
+    }
+  },
+  "family_dispositions": {
+    "soil_and_suitability": "PARTIAL",
+    "overall": "PARTIAL"
+  },
   "contracts": {
     "Tair": {
       "quantity": "air_temperature",
@@ -490,17 +651,24 @@
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
       "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.soil_moisture",
+      "code_range": {
+        "min": 0.0,
+        "max": 100.0,
+        "unit": "%VWC"
+      }
     },
     "rule1.soil_temperature": {
       "quantity": "soil_temperature",
@@ -509,17 +677,24 @@
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
       "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.soil_temperature",
+      "code_range": {
+        "min": -40.0,
+        "max": 80.0,
+        "unit": "°C"
+      }
     },
     "rule1.ec": {
       "quantity": "soil_ec",
@@ -528,17 +703,24 @@
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
       "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.ec",
+      "code_range": {
+        "min": 0.0,
+        "max": 20000.0,
+        "unit": "µS/cm"
+      }
     },
     "rule1.ph": {
       "quantity": "soil_ph",
@@ -547,17 +729,24 @@
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
       "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.ph",
+      "code_range": {
+        "min": 3.0,
+        "max": 9.0,
+        "unit": "pH"
+      }
     },
     "rule2.soil_moisture": {
       "quantity": "soil_vwc",
@@ -565,18 +754,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "core profile-dependent criterion",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_moisture"
     },
     "rule2.soil_temperature": {
       "quantity": "soil_temperature",
@@ -584,18 +775,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "core profile-dependent criterion",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.soil_temperature"
     },
     "rule2.ec": {
       "quantity": "soil_ec",
@@ -603,18 +796,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "core profile-dependent criterion",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ec"
     },
     "rule2.ph": {
       "quantity": "soil_ph",
@@ -622,18 +817,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional to Rule 1; criterion-specific to Rule 2",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "core profile-dependent criterion",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.ph"
     },
     "rule1.nitrogen": {
       "quantity": "plant_available_nitrogen",
@@ -660,18 +857,25 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "device_reported_unverified",
-      "required_or_optional": "optional device-reported reading, not plant-available laboratory assay",
-      "source": "unverified",
+      "method": "not established; NPK mode is an unverified caller claim",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.nitrogen",
+      "code_range": {
+        "min": 0.0,
+        "max": 2999.0,
+        "unit": "mg/kg"
+      }
     },
     "rule2.nitrogen": {
       "quantity": "plant_available_nitrogen",
@@ -679,18 +883,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional; method dependent",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "contextual informational only; not an NPK crop score",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.nitrogen"
     },
     "rule1.phosphorus": {
       "quantity": "plant_available_phosphorus",
@@ -717,18 +923,25 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "device_reported_unverified",
-      "required_or_optional": "optional device-reported reading, not plant-available laboratory assay",
-      "source": "unverified",
+      "method": "not established; NPK mode is an unverified caller claim",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.phosphorus",
+      "code_range": {
+        "min": 0.0,
+        "max": 2999.0,
+        "unit": "mg/kg"
+      }
     },
     "rule2.phosphorus": {
       "quantity": "plant_available_phosphorus",
@@ -736,18 +949,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional; method dependent",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "contextual informational only; not an NPK crop score",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.phosphorus"
     },
     "rule1.potassium": {
       "quantity": "plant_available_potassium",
@@ -774,18 +989,25 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "device_reported_unverified",
-      "required_or_optional": "optional device-reported reading, not plant-available laboratory assay",
-      "source": "unverified",
+      "method": "not established; NPK mode is an unverified caller claim",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.potassium",
+      "code_range": {
+        "min": 0.0,
+        "max": 2999.0,
+        "unit": "mg/kg"
+      }
     },
     "rule2.potassium": {
       "quantity": "plant_available_potassium",
@@ -793,18 +1015,20 @@
       "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
-      "method": "not established",
-      "required_or_optional": "optional; method dependent",
-      "source": "unverified",
+      "method": "profile method list and EC/moisture method compatibility tables; not physical commissioning",
+      "required_or_optional": "contextual informational only; not an NPK crop score",
+      "source": "Rule 1 result; scalar data not independently authenticated",
       "profile_transformation": "not established unless explicit in source evidence",
-      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
-      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "time_scope_quality": "quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp",
+      "scientific_evidence": "rules/rule2_comprehensive.py, crop profile; no new thresholds",
       "fixed_inventory": "see inventory V2; no additional source assumed",
-      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "missing_incompatible": "criterion insufficient, excluded or provisional as selected by existing code",
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
-        "tests/test_f02_b3_2_matrix.py"
-      ]
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "soil_result.readings.potassium"
     },
     "rule3.air_temperature": {
       "quantity": "air_temperature",
@@ -1090,78 +1314,792 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ]
+    },
+    "rule1.raw_soil_moisture": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0000",
+      "legacy_divisor": 10,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.raw_soil_temperature": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0001",
+      "legacy_divisor": 10,
+      "legacy_signed_16bit_rule": true
+    },
+    "rule1.raw_ec": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0002",
+      "legacy_divisor": 1,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.raw_ph": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0003",
+      "legacy_divisor": 10,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.raw_nitrogen": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0004",
+      "legacy_divisor": 1,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.raw_phosphorus": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0005",
+      "legacy_divisor": 1,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.raw_potassium": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0006",
+      "legacy_divisor": 1,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.salinity": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.salinity",
+      "code_range": {
+        "min": 0.0,
+        "max": null,
+        "unit": "sensor_unit"
+      }
+    },
+    "rule1.raw_salinity": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0007",
+      "legacy_divisor": 1,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule1.tds": {
+      "quantity": null,
+      "unit": null,
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature",
+      "source": "legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established",
+      "scientific_evidence": "pinned Rule1 legacy code; no physical register-map, method or calibration proof",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rules.rule1_soil_analysis.analyze_soil, team_v1_2_4",
+      "path": "measurements.tds",
+      "code_range": {
+        "min": 0.0,
+        "max": null,
+        "unit": "sensor_unit"
+      }
+    },
+    "rule1.raw_tds": {
+      "quantity": null,
+      "unit": null,
+      "category": "legacy_raw_register",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "legacy divisor; not verified physical mapping",
+      "required_or_optional": "optional raw fallback only when decoded field is absent",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "legacy_register": "0x0008",
+      "legacy_divisor": 1,
+      "legacy_signed_16bit_rule": false
+    },
+    "rule2.air_temperature": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "greenhouse only; profile and stage/daypart dependent",
+      "source": "caller observation; no verified physical provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/greenhouse_observations.py and existing crop profiles",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent, invalid, wrong quality or missing stage/daypart is unscored",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "environmental_observations.air_temperature"
+    },
+    "rule2.air_humidity": {
+      "quantity": "relative_humidity",
+      "unit": "%RH",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "greenhouse only; profile and stage/daypart dependent",
+      "source": "caller observation; no verified physical provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/greenhouse_observations.py and existing crop profiles",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent, invalid, wrong quality or missing stage/daypart is unscored",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "environmental_observations.air_humidity"
+    },
+    "rule2.co2_ppm": {
+      "quantity": "co2_concentration",
+      "unit": "ppm",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "greenhouse only; profile and stage/daypart dependent",
+      "source": "caller observation; no verified physical provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/greenhouse_observations.py and existing crop profiles",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent, invalid, wrong quality or missing stage/daypart is unscored",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "environmental_observations.co2_ppm"
+    },
+    "rule2.dli_mol": {
+      "quantity": "dli",
+      "unit": "mol/m²/day",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "greenhouse only; profile and stage/daypart dependent",
+      "source": "caller observation; no verified physical provenance",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/greenhouse_observations.py and existing crop profiles",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "absent, invalid, wrong quality or missing stage/daypart is unscored",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop",
+      "path": "environmental_observations.dli_mol"
+    },
+    "rule2.weather_temperature": {
+      "quantity": "air_temperature",
+      "unit": "°C",
+      "category": "measurement",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "open-field criterion, greenhouse external advisory only",
+      "source": "weather provider or caller; verified freshness and provenance required by existing weather service",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "rules/rule2_comprehensive.py and services/weather_provider.py",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "missing, stale, invalid or unverified not scored; legacy numeric provisional only",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_s1.py"
+      ],
+      "consumer": "rule2_comprehensive_v3 -> _weather_criterion"
     }
   },
   "path_aliases": [
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
+      "pattern": "^args\\[0\\]\\.measurements\\.soil_moisture(?:\\.value)?$",
       "feature": "rule1.soil_moisture"
     },
     {
-      "consumer": "rule2",
-      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
-      "feature": "rule2.soil_moisture"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0000$",
+      "feature": "rule1.raw_soil_moisture"
     },
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)soil_temperature(?:\\.value)?$",
+      "pattern": "^payload\\.measurements\\.soil_moisture(?:\\.value)?$",
+      "feature": "rule1.soil_moisture"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0000$",
+      "feature": "rule1.raw_soil_moisture"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.soil_moisture(?:\\.value)?$",
+      "feature": "rule1.soil_moisture"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0000$",
+      "feature": "rule1.raw_soil_moisture"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.soil_temperature(?:\\.value)?$",
       "feature": "rule1.soil_temperature"
     },
     {
-      "consumer": "rule2",
-      "pattern": "(?:^|\\.)soil_temperature(?:\\.value)?$",
-      "feature": "rule2.soil_temperature"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0001$",
+      "feature": "rule1.raw_soil_temperature"
     },
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)ec(?:\\.value)?$",
+      "pattern": "^payload\\.measurements\\.soil_temperature(?:\\.value)?$",
+      "feature": "rule1.soil_temperature"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0001$",
+      "feature": "rule1.raw_soil_temperature"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.soil_temperature(?:\\.value)?$",
+      "feature": "rule1.soil_temperature"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0001$",
+      "feature": "rule1.raw_soil_temperature"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.ec(?:\\.value)?$",
       "feature": "rule1.ec"
     },
     {
-      "consumer": "rule2",
-      "pattern": "(?:^|\\.)ec(?:\\.value)?$",
-      "feature": "rule2.ec"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0002$",
+      "feature": "rule1.raw_ec"
     },
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)ph(?:\\.value)?$",
+      "pattern": "^payload\\.measurements\\.ec(?:\\.value)?$",
+      "feature": "rule1.ec"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0002$",
+      "feature": "rule1.raw_ec"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.ec(?:\\.value)?$",
+      "feature": "rule1.ec"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0002$",
+      "feature": "rule1.raw_ec"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.ph(?:\\.value)?$",
       "feature": "rule1.ph"
     },
     {
-      "consumer": "rule2",
-      "pattern": "(?:^|\\.)ph(?:\\.value)?$",
-      "feature": "rule2.ph"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0003$",
+      "feature": "rule1.raw_ph"
     },
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)nitrogen(?:\\.value)?$",
+      "pattern": "^payload\\.measurements\\.ph(?:\\.value)?$",
+      "feature": "rule1.ph"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0003$",
+      "feature": "rule1.raw_ph"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.ph(?:\\.value)?$",
+      "feature": "rule1.ph"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0003$",
+      "feature": "rule1.raw_ph"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.nitrogen(?:\\.value)?$",
       "feature": "rule1.reported_nitrogen"
     },
     {
-      "consumer": "rule2",
-      "pattern": "(?:^|\\.)nitrogen(?:\\.value)?$",
-      "feature": "rule2.nitrogen"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0004$",
+      "feature": "rule1.raw_nitrogen"
     },
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)phosphorus(?:\\.value)?$",
+      "pattern": "^payload\\.measurements\\.nitrogen(?:\\.value)?$",
+      "feature": "rule1.reported_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0004$",
+      "feature": "rule1.raw_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.nitrogen(?:\\.value)?$",
+      "feature": "rule1.reported_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0004$",
+      "feature": "rule1.raw_nitrogen"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.phosphorus(?:\\.value)?$",
       "feature": "rule1.reported_phosphorus"
     },
     {
-      "consumer": "rule2",
-      "pattern": "(?:^|\\.)phosphorus(?:\\.value)?$",
-      "feature": "rule2.phosphorus"
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0005$",
+      "feature": "rule1.raw_phosphorus"
     },
     {
       "consumer": "rule1",
-      "pattern": "(?:^|\\.)potassium(?:\\.value)?$",
+      "pattern": "^payload\\.measurements\\.phosphorus(?:\\.value)?$",
+      "feature": "rule1.reported_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0005$",
+      "feature": "rule1.raw_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.phosphorus(?:\\.value)?$",
+      "feature": "rule1.reported_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0005$",
+      "feature": "rule1.raw_phosphorus"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.potassium(?:\\.value)?$",
       "feature": "rule1.reported_potassium"
     },
     {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0006$",
+      "feature": "rule1.raw_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.measurements\\.potassium(?:\\.value)?$",
+      "feature": "rule1.reported_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0006$",
+      "feature": "rule1.raw_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.potassium(?:\\.value)?$",
+      "feature": "rule1.reported_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0006$",
+      "feature": "rule1.raw_potassium"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.salinity(?:\\.value)?$",
+      "feature": "rule1.salinity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0007$",
+      "feature": "rule1.raw_salinity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.measurements\\.salinity(?:\\.value)?$",
+      "feature": "rule1.salinity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0007$",
+      "feature": "rule1.raw_salinity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.salinity(?:\\.value)?$",
+      "feature": "rule1.salinity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0007$",
+      "feature": "rule1.raw_salinity"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.measurements\\.tds(?:\\.value)?$",
+      "feature": "rule1.tds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^args\\[0\\]\\.raw_registers\\.0x0008$",
+      "feature": "rule1.raw_tds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.measurements\\.tds(?:\\.value)?$",
+      "feature": "rule1.tds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^payload\\.raw_registers\\.0x0008$",
+      "feature": "rule1.raw_tds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.measurements\\.tds(?:\\.value)?$",
+      "feature": "rule1.tds"
+    },
+    {
+      "consumer": "rule1",
+      "pattern": "^soil\\.raw_registers\\.0x0008$",
+      "feature": "rule1.raw_tds"
+    },
+    {
       "consumer": "rule2",
-      "pattern": "(?:^|\\.)potassium(?:\\.value)?$",
+      "pattern": "^soil_result\\.readings\\.ph(?:\\.value)?$",
+      "feature": "rule2.ph"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.ph(?:\\.value)?$",
+      "feature": "rule2.ph"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.ec(?:\\.value)?$",
+      "feature": "rule2.ec"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.ec(?:\\.value)?$",
+      "feature": "rule2.ec"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_moisture(?:\\.value)?$",
+      "feature": "rule2.soil_moisture"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.soil_moisture(?:\\.value)?$",
+      "feature": "rule2.soil_moisture"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.soil_temperature(?:\\.value)?$",
+      "feature": "rule2.soil_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.soil_temperature(?:\\.value)?$",
+      "feature": "rule2.soil_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.nitrogen(?:\\.value)?$",
+      "feature": "rule2.nitrogen"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.nitrogen(?:\\.value)?$",
+      "feature": "rule2.nitrogen"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.phosphorus(?:\\.value)?$",
+      "feature": "rule2.phosphorus"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.phosphorus(?:\\.value)?$",
+      "feature": "rule2.phosphorus"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^soil_result\\.readings\\.potassium(?:\\.value)?$",
       "feature": "rule2.potassium"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.readings\\.potassium(?:\\.value)?$",
+      "feature": "rule2.potassium"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.air_temperature(?:\\.value)?$",
+      "feature": "rule2.air_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^environmental_observations\\.air_temperature(?:\\.value)?$",
+      "feature": "rule2.air_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.air_humidity(?:\\.value)?$",
+      "feature": "rule2.air_humidity"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^environmental_observations\\.air_humidity(?:\\.value)?$",
+      "feature": "rule2.air_humidity"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.co2_ppm(?:\\.value)?$",
+      "feature": "rule2.co2_ppm"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^environmental_observations\\.co2_ppm(?:\\.value)?$",
+      "feature": "rule2.co2_ppm"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[0\\]\\.dli_mol(?:\\.value)?$",
+      "feature": "rule2.dli_mol"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^environmental_observations\\.dli_mol(?:\\.value)?$",
+      "feature": "rule2.dli_mol"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[1\\]\\.air_temperature_c(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[1\\]\\.air_temperature(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[1\\]\\.temperature_2m(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[1\\]\\.temperature(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^args\\[1\\]\\.current_temperature(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature_c(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.air_temperature(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature_2m(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.temperature(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
+    },
+    {
+      "consumer": "rule2",
+      "pattern": "^weather\\.current_temperature(?:\\.value)?$",
+      "feature": "rule2.weather_temperature"
     },
     {
       "consumer": "rule3",

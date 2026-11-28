@@ -84,3 +84,7 @@ The existing preplanting and backend-adapter wrappers now assess and reject B3.1
 ## B3.2 matrix-driven checkpoint — still NOT READY
 
 Added an explicitly partial versioned diagnostic field matrix with reproducible engineered feature ordering, connected subset path mappings, distinct native lux and estimate diagnostics, narrow optional Rule1 typed-NPK exclusion, and public simulation/ventilation guards. Full supported-runtime regression: **3228 passed, 1 existing conditional skip, 1 warning, exit 0**. Complete 11-family contracts, comprehensive consumer mapping and six evidence-aware journeys remain open. `M3-B-RUNTIME-EXCEPTION-001` remains open; no B3.2 acceptance candidate, physical authority or B4. See `M3_F_F02_B3_2_MATRIX_INTEGRATION_EVIDENCE.md`.
+
+## B3.2 S1 soil and suitability — partial, NOT READY
+
+Focused only on Rule 1 and active Rule 2 v3: added nine code-grounded Rule 1 measurement/register records, narrower diagnostic paths, EC exact-conversion classification, service scope/time diagnostics, and direct optional nutrient isolation in monitoring. Full supported-runtime suite: **3285 passed, 1 existing conditional skip, 1 warning, exit 0**. Structured optional nutrient isolation, complete Rule 2 v3 field/path inventory, backend soil mappings and full S1 journey variations remain open; no S1 or B3.2 acceptance candidate. Other slices remain untouched. See `M3_F_F02_B3_2_S1_SOIL_AND_SUITABILITY_EVIDENCE.md`.

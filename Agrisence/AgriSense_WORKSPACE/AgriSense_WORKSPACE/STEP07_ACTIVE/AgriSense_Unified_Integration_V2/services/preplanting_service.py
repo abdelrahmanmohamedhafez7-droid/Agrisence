@@ -426,11 +426,14 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
     """
     excluded_nutrients = ()
     if isinstance(payload, dict):
-        soil, excluded_nutrients = separate_optional_rule1_nutrients(payload.get("soil"))
+        assessment_context = {"farm": payload.get("farm") or payload.get("farm_name"),
+                              "plot": payload.get("plot") or payload.get("plot_name"),
+                              "now": datetime.now(timezone.utc)}
+        soil, excluded_nutrients = separate_optional_rule1_nutrients(payload.get("soil"), **assessment_context)
         if excluded_nutrients:
             payload = {**payload, "soil": soil}
-        guard_consumer_evidence("rule1", payload.get("soil"))
-        guard_consumer_evidence("rule2", payload.get("greenhouse_observations"), payload.get("weather"))
+        guard_consumer_evidence("rule1", payload.get("soil"), _assessment_context=assessment_context)
+        guard_consumer_evidence("rule2", payload.get("greenhouse_observations"), payload.get("weather"), _assessment_context=assessment_context)
     guard_consumer_evidence("preplanting", payload)
     environment = payload.get("environment")
     if environment not in {"open_field", "greenhouse"}:
@@ -599,6 +602,9 @@ def evaluate_preplanting(payload: dict, profile_file: str | Path | None = None) 
                 {"path": "soil.measurements." + field,
                  "status": "unavailable_not_used", "reasons": list(decision.reasons),
                  "dimensional_status": decision.dimensional_status,
+                 "method_status": decision.method_status, "scope_status": decision.scope_status,
+                 "time_status": decision.time_status, "quality_status": decision.quality_status,
+                 "provenance_status": decision.provenance_status,
                  "physical_model_eligible": False}
                 for field, decision in excluded_nutrients
             ],

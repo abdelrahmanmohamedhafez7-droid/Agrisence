@@ -18,7 +18,8 @@ from typing import Any as AnyT
 from services.weather_provider import resolve_weather, WeatherProviderError
 from rules.common import Reading
 from services.core_component_registry import invoke
-from preprocessing.feature_compatibility import (guard_consumer_evidence, EvidenceNotEligible, legacy_consumer_disposition)
+from preprocessing.feature_compatibility import (guard_consumer_evidence, EvidenceNotEligible, legacy_consumer_disposition,
+                                                 separate_optional_rule1_nutrients)
 from rules.rule1_soil_analysis import analyze_soil
 from rules.nutrition_assessment import assess_nutrition
 from rules.soil_texture import analyze_texture
@@ -1092,15 +1093,32 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
         payload.update(environment=item.environment,
                        soil_type=item.soil_type or payload.get("soil_type"),
                        growing_medium=item.growing_medium or payload.get("growing_medium"))
+        assessment_context = {"farm": effective_farm, "plot": effective_plot, "now": datetime.now(timezone.utc)}
+        payload, excluded_nutrients = separate_optional_rule1_nutrients(payload, **assessment_context)
         try:
-            guard_consumer_evidence("rule1", payload)
+            guard_consumer_evidence("rule1", payload, _assessment_context=assessment_context)
         except EvidenceNotEligible as exc:
             result["soil_monitoring"] = {"status": "input_evidence_unavailable", "reason": str(exc),
-                                         "execution_authorized": False}
+                "execution_authorized": False,
+                "input_compatibility": {"path": exc.path, "feature": exc.decision.consumer_feature,
+                    "reasons": list(exc.decision.reasons), "dimensional_status": exc.decision.dimensional_status,
+                    "method_status": exc.decision.method_status, "scope_status": exc.decision.scope_status,
+                    "time_status": exc.decision.time_status, "quality_status": exc.decision.quality_status,
+                    "provenance_status": exc.decision.provenance_status, "physical_model_eligible": False}}
             result["skipped_components"].extend(["rule1_incompatible_evidence", "nutrition_incompatible_evidence"])
             payload = None
         if payload is not None:
             result["soil_monitoring"] = analyze_soil(payload)
+            result["soil_monitoring"]["input_compatibility"] = {
+                **legacy_consumer_disposition(),
+                "excluded_optional_measurements": [
+                    {"path": "soil.measurements." + field, "status": "unavailable_not_used",
+                     "reasons": list(decision.reasons), "dimensional_status": decision.dimensional_status,
+                     "method_status": decision.method_status, "scope_status": decision.scope_status,
+                     "time_status": decision.time_status, "quality_status": decision.quality_status,
+                     "provenance_status": decision.provenance_status, "physical_model_eligible": False}
+                    for field, decision in excluded_nutrients],
+            }
             result["executed_components"].append("rule1_team_soil_analysis")
         # M3-C: structured per-nutrient provenance/eligibility + bounded nutrition
         # assessment (separate from Rule 2 suitability) and texture advisory.

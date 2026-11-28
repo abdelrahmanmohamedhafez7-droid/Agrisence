@@ -23,11 +23,74 @@ for key,kind,unit in [('rule3.air_temperature','air_temperature','°C'),('rule3.
 aliases=[]
 def alias(consumers,pattern,feature):
  for consumer in consumers: aliases.append({'consumer':consumer,'pattern':pattern,'feature':feature})
-for f in soil:
- alias(['rule1','rule2'],rf'(?:^|\.){f}(?:\.value)?$',None) # filled below
- aliases[-2]['feature']='rule1.'+f;aliases[-1]['feature']='rule2.'+f
-for n in ('nitrogen','phosphorus','potassium'):
- alias(['rule1'],rf'(?:^|\.){n}(?:\.value)?$','rule1.reported_'+n);alias(['rule2'],rf'(?:^|\.){n}(?:\.value)?$','rule2.'+n)
+# Rule 1 and Rule 2 paths are anchored to actual payload/soil-result roots;
+# identical leaf names in unrelated objects must not acquire soil semantics.
+s1_ranges = {x['feature'].split('.')[-1]: x['code_range'] for x in rule1['features']}
+registers = {name: (f'0x{i:04x}', 10 if i in (0, 1, 3) else 1)
+             for i, name in enumerate(s1_ranges)}
+for name, limits in s1_ranges.items():
+ if name in ('salinity', 'tds'):
+  contract('rule1.' + name, None, None, method='engineering unit unknown',
+           condition='optional auxiliary field; missing reported')
+ key = 'rule1.reported_' + name if name in ('nitrogen','phosphorus','potassium') else 'rule1.' + name
+ contracts[key].update({
+  'consumer':'rules.rule1_soil_analysis.analyze_soil, team_v1_2_4',
+  'path':'measurements.' + name, 'code_range':limits,
+  'required_or_optional':'optional for Rule 1; core preplanting completeness requires ph/ec/soil_moisture/soil_temperature',
+  'source':'legacy client scalar or explicitly supplied raw-register fallback; not authenticated physical evidence',
+  'method':'not established; NPK mode is an unverified caller claim' if name in ('nitrogen','phosphorus','potassium') else 'not established',
+  'time_scope_quality':'timestamp default now; max_age_seconds default 1800; stale marked by Rule 1, physical provenance not established',
+  'scientific_evidence':'pinned Rule1 legacy code; no physical register-map, method or calibration proof',
+  'missing_incompatible':'missing in output; invalid range/nonfinite in invalid; typed evidence rejected or optional NPK excluded',
+  'tests':['tests/test_f02_b3_2_s1.py'],
+ })
+ if name in ('salinity','tds'):
+  contracts[key]['unit'] = None  # code output says sensor_unit, not an engineering unit
+ contract('rule1.raw_' + name, None, None, category='legacy_raw_register',
+          condition='optional raw fallback only when decoded field is absent',
+          method='legacy divisor; not verified physical mapping')
+ contracts['rule1.raw_' + name].update({'legacy_register':registers[name][0], 'legacy_divisor':registers[name][1],
+    'legacy_signed_16bit_rule':name == 'soil_temperature', 'tests':['tests/test_f02_b3_2_s1.py']})
+ for root in ('args\[0\]', 'payload', 'soil'):
+  alias(['rule1'], rf'^{root}\.measurements\.{name}(?:\.value)?$', key)
+  alias(['rule1'], rf'^{root}\.raw_registers\.{registers[name][0]}$', 'rule1.raw_' + name)
+for name in ('ph','ec','soil_moisture','soil_temperature','nitrogen','phosphorus','potassium'):
+ contracts['rule2.'+name].update({'consumer':'rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop',
+   'path':'soil_result.readings.'+name, 'source':'Rule 1 result; scalar data not independently authenticated',
+   'required_or_optional':'core profile-dependent criterion' if name in soil else 'contextual informational only; not an NPK crop score',
+   'time_scope_quality':'quality ok/good/None accepted by _soil_reading; stale/invalid not scored; Rule1 supplies timestamp',
+   'method':'profile method list and EC/moisture method compatibility tables; not physical commissioning',
+   'scientific_evidence':'rules/rule2_comprehensive.py, crop profile; no new thresholds',
+   'missing_incompatible':'criterion insufficient, excluded or provisional as selected by existing code',
+   'tests':['tests/test_f02_b3_2_s1.py']})
+ for root in ('soil_result', 'args\[0\]'):
+  alias(['rule2'], rf'^{root}\.readings\.{name}(?:\.value)?$', 'rule2.' + name)
+
+# Greenhouse/air observations and open-field current temperature consumed by
+# active Rule2 v3. Exact roots reflect the early service and registry wrappers.
+for name, kind, unit in [('air_temperature','air_temperature','°C'),
+                         ('air_humidity','relative_humidity','%RH'),
+                         ('co2_ppm','co2_concentration','ppm'),
+                         ('dli_mol','dli','mol/m²/day')]:
+ key = 'rule2.'+name
+ contract(key, kind, unit, condition='greenhouse only; profile and stage/daypart dependent',
+          source='caller observation; no verified physical provenance', method='not established')
+ contracts[key].update({'consumer':'rule2_comprehensive_v3 -> rules.rule2_comprehensive.assess_crop',
+   'path':'environmental_observations.'+name, 'scientific_evidence':'rules/greenhouse_observations.py and existing crop profiles',
+   'missing_incompatible':'absent, invalid, wrong quality or missing stage/daypart is unscored',
+   'tests':['tests/test_f02_b3_2_s1.py']})
+ for root in ('args\[0\]', 'environmental_observations'):
+  alias(['rule2'], rf'^{root}\.{name}(?:\.value)?$', key)
+contract('rule2.weather_temperature','air_temperature','°C',
+         condition='open-field criterion, greenhouse external advisory only',
+         source='weather provider or caller; verified freshness and provenance required by existing weather service')
+contracts['rule2.weather_temperature'].update({'consumer':'rule2_comprehensive_v3 -> _weather_criterion',
+  'scientific_evidence':'rules/rule2_comprehensive.py and services/weather_provider.py',
+  'missing_incompatible':'missing, stale, invalid or unverified not scored; legacy numeric provisional only',
+  'tests':['tests/test_f02_b3_2_s1.py']})
+for root in ('args\[1\]', 'weather'):
+ for key in ('air_temperature_c','air_temperature','temperature_2m','temperature','current_temperature'):
+  alias(['rule2'], rf'^{root}\.{key}(?:\.value)?$', 'rule2.weather_temperature')
 for name,feature in [('lux_series','rule3.lux'),('ppfd_series','rule3.ppfd'),('dli','rule3.dli'),('air_temperature','rule3.air_temperature'),('air_t','rule3.air_temperature'),('air_humidity','rule3.air_humidity'),('air_rh','rule3.air_humidity'),('outside_temperature','rule3.outside_temperature'),('outside_t','rule3.outside_temperature'),('outside_humidity','rule3.outside_humidity'),('outside_rh','rule3.outside_humidity'),('co2','rule3.co2')]:
  alias(['rule3','greenhouse_request','ventilation'],rf'(?:^|\.){name}(?:\[\d+\])*(?:\.value)?$',feature)
 for consumers,name,feature in [(['rule4','irrigation','rule4_simulation','greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['rule4','irrigation','rule4_simulation'],'moisture','rule4.soil_moisture'),(['rule4','irrigation','rule4_simulation','greenhouse_request'],'water_level','rule4.water_level'),(['rule4','irrigation','rule4_simulation','greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
@@ -39,7 +102,37 @@ for consumer in ('rule3','rule4','rule4_simulation'):
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]
 assert len(tomato)==120 and len(cucumber)==122
-m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 'contracts':contracts,'path_aliases':aliases}
+# S1 documentation remains explicitly incomplete until every consumed nested
+# field and journey has executable coverage. No other family's status changes.
+s1 = {
+ 'disposition':'PARTIAL',
+ 'components':{'rule1':'team_v1_2_4','rule2':'rule2_comprehensive_v3',
+               'rollback_rule2':'rule2_comprehensive_v2', 'historical_rule2':'team_v1_2_4',
+               'monitoring_rule1':'direct rules.rule1_soil_analysis.analyze_soil'},
+ 'rule1_fields': {name: {'measurement_path':'measurements.'+name, 'raw_register_path':'raw_registers.'+registers[name][0],
+   'legacy_divisor':registers[name][1], 'code_range':limits,
+   'engineering_unit':None if name in ('salinity','tds') else limits['unit'],
+   'execution':'legacy scalars only; typed evidence unavailable; no physical authority'} for name,limits in s1_ranges.items()},
+ 'rule1_context': {
+  'timestamp':'ISO8601 timezone required; default current time; >5s future raises; max_age_seconds marks stale',
+  'max_age_seconds':'finite nonnegative; defaults 1800 seconds',
+  'source':'caller value defaults ZTS-3002; not source verification',
+  'sensor_model':'caller value defaults ZTS-3002; not a device identity proof',
+  'npk_mode':'ec_derived_placeholder, device_reported_unverified, independent_sensor, lab_tested; caller claim only',
+  'soil_type':'optional descriptive context, no sensor inference',
+  'growing_medium':'optional context; service validates crop/environment media',
+  'environment':'optional Rule 1 context; service requires open_field or greenhouse',
+  'modbus':'caller-supplied metadata/default only; not a verified physical map'},
+ 'rule2': {
+  'soil_criteria':['ph','ec','soil_moisture','soil_temperature'],
+  'auxiliary_context':['nitrogen','phosphorus','potassium','salinity','tds'],
+  'sources':['rules/rule2_comprehensive.py','components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py',
+             'rules/greenhouse_observations.py','services/weather_provider.py','rules/nutrition_assessment.py','rules/soil_texture.py'],
+  'method_notes':'EC saturated paste comparable; 1:1, 1:2 and substrate pour-through provisional; gravimetric moisture requires documented conversion and bulk density; unknown is not physical proof',
+  'context_notes':'crop/environment/media eligibility; greenhouse stage/daypart observations; outdoor weather source/time/location; season, region, lifecycle and planting context use existing code',
+  'coverage':'partial: nested profile, weather, nutrition, structural fields and complete executable path coverage outstanding'},
+}
+m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 'family_dispositions':{'soil_and_suitability':'PARTIAL', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
 output = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
 path = Path('config/f02_b3_2_feature_contracts.json')
 if sys.argv[1:] == ['--check']:
