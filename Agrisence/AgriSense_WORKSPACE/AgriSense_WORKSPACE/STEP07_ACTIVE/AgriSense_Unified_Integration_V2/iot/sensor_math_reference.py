@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 import math
 from typing import Literal
+from types import MappingProxyType
 
 from rules.common import Reading, convert_unit, to_vwc_pct
 from rules.rule3_dynamic import compute_dli
@@ -188,6 +189,7 @@ def air_vpd_kpa(temp_c, rh_pct):
 
 
 def decode_register(raw, *, signed: bool, profile: Coefficients, now) -> Quantity:
+    if not isinstance(profile,Coefficients):raise MeasurementRejected('coefficient profile required')
     if isinstance(raw,bool) or not isinstance(raw,int) or not 0 <= raw <= 65535 or not isinstance(signed,bool):
         raise MeasurementRejected('16-bit integer and explicit signedness required')
     n = raw-65536 if signed and raw >= 32768 else raw
@@ -234,8 +236,12 @@ def estimate_ppfd(q: Quantity, p: Coefficients, now) -> Quantity:
     _check_profile(q,p,now)
     if p.output_unit != 'µmol/m²/s' or p.offset != 0 or q.value < 0 or p.factor <= 0:
         raise MeasurementRejected('invalid PPFD estimate profile')
-    samples,_ = convert_lux_series_to_ppfd([{'timestamp':_aware(now),'unit':q.unit,'value':q.value,'quality':q.source_quality,'source':q.provenance}],
-      {'enabled':True,'lux_to_ppfd_factor':p.factor,'spectrum_profile':p.provenance,'status':'estimated'})
+    try:
+        samples,_ = convert_lux_series_to_ppfd([{'timestamp':_aware(now),'unit':q.unit,'value':q.value,'quality':q.source_quality,'source':q.provenance}],
+          {'enabled':True,'lux_to_ppfd_factor':p.factor,'spectrum_profile':p.provenance,'status':'estimated'})
+    except (ValueError,TypeError,OverflowError,ZeroDivisionError) as exc:
+        raise MeasurementRejected('inadmissible PPFD estimate') from exc
+    if not samples:raise MeasurementRejected('no admissible PPFD sample')
     return replace(q,kind='ppfd',value=samples[0][1].value,unit=p.output_unit,stage='estimated',profile_id=p.profile_id,profile_version=p.version,input_provenance=q.input_provenance+(p.provenance,),transformations=q.transformations+('lux_ppfd_estimate:1',),derivation_status='experimental_estimate')
 
 
@@ -475,3 +481,595 @@ def interpret_switches(low: SwitchReading, high: SwitchReading) -> TankState:
     elif low.quality!='ok' or high.quality!='ok':state='fault_or_unknown'
     else:state=tank_float_state_independent(low.value,high.value,low_active_high=low.active_high,high_active_high=high.active_high,commissioned=True)
     return TankState(state,low,high)
+
+# R1 strict reference interface. Legacy Quantity/primitive functions above are
+# retained for old callers, never an ingestion or quality authority boundary.
+# All source and profile references below are immutable structured records.
+
+@dataclass(frozen=True)
+class ProfileIdentity:
+    id: str
+    version: str
+    digest: str
+    def __post_init__(self):
+        _text(self.id,'profile id');_text(self.version,'profile version')
+        if not isinstance(self.digest,str) or len(self.digest)!=64 or any(c not in '0123456789abcdef' for c in self.digest):
+            raise MeasurementRejected('profile SHA-256 required')
+
+
+@dataclass(frozen=True)
+class SourceEvidence:
+    deployment: str
+    node: str
+    channel: str
+    location: str
+    sensor: str
+    kind: str
+    method: str
+    value: float | int | bool | None | tuple[int, ...]
+    unit: str
+    stage: str
+    quality: str
+    observed_at: datetime
+    profile: ProfileIdentity | None = None
+    def __post_init__(self):
+        if self.profile is not None and not isinstance(self.profile,ProfileIdentity):raise MeasurementRejected('invalid source profile')
+        for name in ('deployment','node','channel','location','sensor','kind','method','unit'):_text(getattr(self,name),name)
+        if self.quality not in ('ok','good','fault','stale','unknown'):raise MeasurementRejected('quality not in F01 contract')
+        if self.stage not in ('raw','decoded'):raise MeasurementRejected('invalid source stage')
+        _aware(self.observed_at)
+        if self.kind=='float_switch':
+            if self.unit!='boolean' or (self.value is not None and type(self.value) is not bool):raise MeasurementRejected('invalid discrete observation')
+        elif self.unit=='register':
+            if self.stage!='raw' or not isinstance(self.value,tuple) or not self.value or any(type(v) is not int or not 0<=v<=65535 for v in self.value):raise MeasurementRejected('invalid raw registers')
+        else:
+            _number(self.value,'source value')
+            if self.unit=='count' and (type(self.value) is not int or not 0<=self.value<=9007199254740991):raise MeasurementRejected('invalid count')
+            if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+            elif (self.kind,self.unit) not in (('illuminance','count'),('flow_pulses','count')):raise MeasurementRejected('unsupported raw value')
+
+
+@dataclass(frozen=True)
+class TransformEvidence:
+    identity: str
+    version: str
+    profile: ProfileIdentity | None
+    parameters: tuple[tuple[str, str], ...] = ()
+    input_indexes: tuple[int, ...] = ()
+    def __post_init__(self):
+        _text(self.identity,'transformation');_text(self.version,'version')
+        if self.profile is not None and not isinstance(self.profile,ProfileIdentity):raise MeasurementRejected('invalid profile identity')
+        if not isinstance(self.parameters,tuple) or any(not isinstance(x,tuple) or len(x)!=2 or not all(isinstance(a,str) and a for a in x) for x in self.parameters):raise MeasurementRejected('immutable transformation parameters required')
+        if not isinstance(self.input_indexes,tuple) or any(type(i) is not int or i<0 for i in self.input_indexes):raise MeasurementRejected('invalid input references')
+
+
+@dataclass(frozen=True)
+class MeasurementResult:
+    kind: str
+    value: float | int | str | None
+    unit: str
+    stage: str
+    status: str
+    inputs: tuple[SourceEvidence, ...]
+    transformations: tuple[TransformEvidence, ...]
+    reason: str | None = None
+    model_eligible: bool = False
+    def __post_init__(self):
+        for name in ('kind','unit','stage','status'):_text(getattr(self,name),name)
+        if self.status not in ('supported','unsupported','rejected'):raise MeasurementRejected('invalid outcome')
+        if not isinstance(self.inputs,tuple) or not self.inputs or any(not isinstance(v,SourceEvidence) for v in self.inputs):raise MeasurementRejected('structured input evidence required')
+        if not isinstance(self.transformations,tuple) or any(not isinstance(t,TransformEvidence) for t in self.transformations):raise MeasurementRejected('structured transformations required')
+        if any(any(i>=len(self.inputs) for i in step.input_indexes) for step in self.transformations):raise MeasurementRejected('transformation input reference out of range')
+        if self.model_eligible is not False:raise MeasurementRejected('model eligibility not established')
+        if self.status=='supported' and self.value is None:raise MeasurementRejected('supported result requires value')
+        if self.status!='supported' and (self.value is not None or not self.reason):raise MeasurementRejected('non-success requires reason and no value')
+        if isinstance(self.value,(int,float)):_number(self.value,'result')
+
+
+# Canonical units are listed once here; measurement method remains separate.
+MEASUREMENT_UNITS = MappingProxyType({
+ 'air_temperature':('°C','°F','K'),'soil_temperature':('°C','°F','K'),
+ 'relative_humidity':('%RH','fraction'),'pressure':('kPa','hPa','Pa'),
+ 'soil_vwc':('%VWC','fraction'),'soil_ec':('dS/m','µS/cm'),
+ 'soil_ph':('pH',),'device_nitrogen':('mg/kg',),'device_phosphorus':('mg/kg',),'device_potassium':('mg/kg',),
+ 'illuminance':('lux',),'ppfd':('µmol/m²/s',),'irradiance':('W/m²',),'dli':('mol/m²',),
+ 'voltage':('V','mV'),'resistance':('ohm','kohm'),'flow_pulses':('count',),
+ 'water_volume':('mL','L'),'water_flow':('mL/min','L/min'), 'air_vpd':('kPa',),
+ 'float_switch':('boolean',),'tank_state':('discrete_state',), 'experimental_gas_concentration':('ppm',)})
+CANONICAL_UNITS=MappingProxyType({k:v[0] for k,v in MEASUREMENT_UNITS.items()})
+
+
+def _validate_unit_value(kind,unit,value):
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+    v=_number(value,'measurement')
+    if 0<abs(v)<__import__('sys').float_info.min:raise MeasurementRejected('subnormal measurement outside supported numeric domain')
+    if kind in ('air_temperature','soil_temperature'):
+        c=(v-32)*5/9 if unit=='°F' else v-273.15 if unit=='K' else v
+        if not math.isfinite(c) or c < -273.15:raise MeasurementRejected('invalid absolute temperature')
+    elif kind in ('relative_humidity','soil_vwc'):
+        if not 0<=v<=(1 if unit=='fraction' else 100):raise MeasurementRejected('invalid fraction or percentage')
+    elif kind=='soil_ph':
+        if not 0<=v<=14:raise MeasurementRejected('invalid pH')
+    elif v<0:raise MeasurementRejected('negative measurement')
+    if kind=='flow_pulses' and (type(value) is not int or value>9007199254740991):raise MeasurementRejected('invalid pulse count')
+    return v
+
+
+def _safe_output(value, name, *, nonzero=False):
+    n=_number(value,name)
+    if nonzero and (n==0 or (0<abs(n)<__import__('sys').float_info.min)):raise MeasurementRejected(name+': underflow')
+    return n
+
+
+def source_result(source: SourceEvidence) -> MeasurementResult:
+    if not isinstance(source,SourceEvidence):raise MeasurementRejected('source evidence required')
+    if source.stage!='decoded' or source.kind=='float_switch':raise MeasurementRejected('decoded numeric source required')
+    return MeasurementResult(source.kind,source.value,source.unit,'decoded','supported',(source,),())
+
+
+def _step(result, *, identity, value, kind, unit, stage, profile=None, parameters=()):
+    if not isinstance(result,MeasurementResult) or result.status!='supported':raise MeasurementRejected('supported result required')
+    _validate_unit_value(kind,unit,value)
+    return MeasurementResult(kind,value,unit,stage,'supported',result.inputs,result.transformations+(TransformEvidence(identity,'1',profile,parameters,tuple(range(len(result.inputs)))),))
+
+
+def convert_measurement(result: MeasurementResult, target_unit: str) -> MeasurementResult:
+    if not isinstance(result,MeasurementResult) or result.status!='supported' or result.stage!='decoded':raise MeasurementRejected('decoded input required; no double conversion')
+    v=_validate_unit_value(result.kind,result.unit,result.value);kind=result.kind;src=result.unit
+    if target_unit not in MEASUREMENT_UNITS[kind]:raise MeasurementRejected('wrong target unit')
+    if kind in ('air_temperature','soil_temperature'):
+        c=(v-32)*5/9 if src=='°F' else v-273.15 if src=='K' else v
+        out=c*9/5+32 if target_unit=='°F' else c+273.15 if target_unit=='K' else c
+    else:
+        factors={'Pa':.001,'hPa':.1,'kPa':1,'%RH':1,'fraction':100,'%VWC':1,'µS/cm':.001,'dS/m':1,
+                 'mV':.001,'V':1,'kohm':1000,'ohm':1,'L':1000,'mL':1,'L/min':1000,'mL/min':1}
+        a=factors.get(src,1);b=factors.get(target_unit,1)
+        out=_safe_output(v*a/b,'conversion',nonzero=v!=0)
+    return _step(result,identity='exact_units',value=_safe_output(out,'conversion'),kind=kind,unit=target_unit,stage='converted',parameters=(('from',src),('to',target_unit)))
+
+
+@dataclass(frozen=True)
+class RegisterSpec:
+    register_ref: str
+    width: int
+    signed: bool
+    byte_order: str
+    word_order: str
+    scale: float
+    offset: float
+    scale_unit: str
+    offset_unit: str
+    raw_min: int
+    raw_max: int
+    decoded_min: float
+    decoded_max: float
+    kind: str
+    unit: str
+    sensor_variant: str
+    method: str
+    profile: ProfileIdentity
+    def __post_init__(self):
+        for n in ('register_ref','kind','unit','sensor_variant','method'):_text(getattr(self,n),n)
+        if type(self.width) is not int or self.width not in (16,32) or type(self.signed) is not bool or self.byte_order not in ('big','little') or self.word_order not in ('big','little'):raise MeasurementRejected('invalid register encoding')
+        if not isinstance(self.profile,ProfileIdentity):raise MeasurementRejected('profile identity required')
+        if self.scale_unit!=f'{self.unit}/count' or self.offset_unit!=self.unit:raise MeasurementRejected('invalid coefficient units')
+        a=_safe_output(self.scale,'scale',nonzero=True);_number(self.offset,'offset')
+        low=-(2**(self.width-1)) if self.signed else 0;high=2**(self.width-1)-1 if self.signed else 2**self.width-1
+        if type(self.raw_min) is not int or type(self.raw_max) is not int or not low<=self.raw_min<=self.raw_max<=high:raise MeasurementRejected('invalid raw limits')
+        if a==0 or _number(self.decoded_min,'decoded min')>_number(self.decoded_max,'decoded max'):raise MeasurementRejected('invalid scale or decoded limits')
+        _validate_unit_value(self.kind,self.unit,self.decoded_min);_validate_unit_value(self.kind,self.unit,self.decoded_max)
+
+
+def decode_modbus(source: SourceEvidence, spec: RegisterSpec) -> MeasurementResult:
+    if not isinstance(source,SourceEvidence) or not isinstance(spec,RegisterSpec) or source.stage!='raw' or source.unit!='register' or source.kind!=spec.kind or source.method!=spec.method or source.sensor!=spec.sensor_variant:
+        raise MeasurementRejected('register source/spec mismatch')
+    words=source.value if spec.word_order=='big' else source.value[::-1]
+    raw=int.from_bytes(b''.join(x.to_bytes(2,spec.byte_order) for x in words),'big',signed=spec.signed)
+    _safe_output(raw*spec.scale,'decoded scaling',nonzero=raw!=0)
+    q=decode_modbus_registers(source.value,width=spec.width,signed=spec.signed,byte_order=spec.byte_order,word_order=spec.word_order,scale=spec.scale,offset=spec.offset,raw_min=spec.raw_min,raw_max=spec.raw_max,decoded_min=spec.decoded_min,decoded_max=spec.decoded_max,kind=spec.kind,unit=spec.unit,source=source.channel,quality='ok',method=spec.method,observed_at=source.observed_at)
+    step=TransformEvidence('modbus_affine','1',spec.profile,(('register',spec.register_ref),('width',str(spec.width)),('signed',str(spec.signed)),('byte_order',spec.byte_order),('word_order',spec.word_order),('scale',repr(spec.scale)),('offset',repr(spec.offset)),('scale_unit',spec.scale_unit),('offset_unit',spec.offset_unit),('raw_min',str(spec.raw_min)),('raw_max',str(spec.raw_max)),('decoded_min',repr(spec.decoded_min)),('decoded_max',repr(spec.decoded_max))),(0,))
+    _validate_unit_value(spec.kind,spec.unit,q.value)
+    return MeasurementResult(spec.kind,q.value,spec.unit,'decoded','supported',(source,),(step,))
+
+
+def decode_bh1750(source: SourceEvidence, *, mode: str, mtreg: int, profile: ProfileIdentity) -> MeasurementResult:
+    if not isinstance(source,SourceEvidence) or source.kind!='illuminance' or source.unit!='count' or source.stage!='raw' or source.sensor!='BH1750FVI' or source.method!='raw_register' or not isinstance(profile,ProfileIdentity):raise MeasurementRejected('BH1750 raw evidence and profile required')
+    if type(source.value) is not int or not 0<=source.value<=65535:raise MeasurementRejected('invalid BH1750 count')
+    if type(mtreg) is not int or not 31<=mtreg<=254 or mode not in ('high','high2','low'):raise MeasurementRejected('invalid BH1750 configuration')
+    step=TransformEvidence('bh1750_counts','1',profile,(('mode',mode),('mtreg',str(mtreg))),(0,))
+    if source.value==65535:return MeasurementResult('illuminance',None,'lux','decoded','unsupported',(source,),(step,),reason='saturated raw count')
+    value=bh1750_lux(source.value,mode=mode,mtreg=mtreg,driver_state='raw_counts').value
+    return MeasurementResult('illuminance',value,'lux','decoded','supported',(source,),(step,))
+
+
+@dataclass(frozen=True)
+class LinearCalibration:
+    profile: ProfileIdentity
+    input_kind: str
+    input_unit: str
+    output_unit: str
+    factor: float
+    offset: float
+    factor_unit: str
+    offset_unit: str
+    minimum: float
+    maximum: float
+    status: str
+    reference: str
+    def __post_init__(self):
+        if not isinstance(self.profile,ProfileIdentity):raise MeasurementRejected('profile identity required')
+        for name in ('input_kind','input_unit','output_unit'):_text(getattr(self,name),name)
+        if self.input_kind not in MEASUREMENT_UNITS or self.input_unit not in MEASUREMENT_UNITS[self.input_kind] or self.output_unit not in MEASUREMENT_UNITS[self.input_kind]:raise MeasurementRejected('calibration kind/unit mismatch')
+        if self.factor_unit!=f'{self.output_unit}/{self.input_unit}' or self.offset_unit!=self.output_unit:raise MeasurementRejected('invalid coefficient dimensions')
+        if _safe_output(self.factor,'factor',nonzero=True)==0 or _number(self.minimum,'minimum')>_number(self.maximum,'maximum'):raise MeasurementRejected('invalid linear calibration')
+        _number(self.offset,'offset');_text(self.reference,'reference')
+        if self.status not in ('synthetic','experimental','uncommissioned'):raise MeasurementRejected('only offline reference calibration supported')
+
+
+def calibrate_measurement(result: MeasurementResult, spec: LinearCalibration) -> MeasurementResult:
+    if not isinstance(result,MeasurementResult) or result.status!='supported' or result.stage not in ('decoded','converted') or not isinstance(spec,LinearCalibration) or (result.kind,result.unit)!=(spec.input_kind,spec.input_unit):raise MeasurementRejected('calibration input mismatch')
+    if not spec.minimum<=result.value<=spec.maximum:raise MeasurementRejected('outside calibration range')
+    product=_safe_output(result.value*spec.factor,'calibration product',nonzero=result.value!=0)
+    value=_safe_output(product+spec.offset,'calibration result')
+    return _step(result,identity='linear_calibration',value=value,kind=result.kind,unit=spec.output_unit,stage='calibrated',profile=spec.profile,parameters=(('status',spec.status),('reference',spec.reference),('factor',repr(spec.factor)),('offset',repr(spec.offset)),('factor_unit',spec.factor_unit),('offset_unit',spec.offset_unit),('minimum',repr(spec.minimum)),('maximum',repr(spec.maximum))))
+
+
+@dataclass(frozen=True)
+class PairingPolicy:
+    max_skew_seconds: float
+    location: str
+    temperature_methods: tuple[str,...]
+    humidity_methods: tuple[str,...]
+    def __post_init__(self):
+        if _number(self.max_skew_seconds,'max skew')<0:raise MeasurementRejected('invalid max skew')
+        _text(self.location,'location')
+        for methods in (self.temperature_methods,self.humidity_methods):
+            if not isinstance(methods,tuple) or not methods:raise MeasurementRejected('explicit allowed methods required')
+            for m in methods:_text(m,'method')
+
+
+def derive_air_vpd(temperature: MeasurementResult, humidity: MeasurementResult, policy: PairingPolicy) -> MeasurementResult:
+    if not isinstance(policy,PairingPolicy) or not isinstance(temperature,MeasurementResult) or not isinstance(humidity,MeasurementResult):raise MeasurementRejected('temperature, humidity and pairing policy required')
+    if (temperature.kind,temperature.unit,humidity.kind,humidity.unit)!=('air_temperature','°C','relative_humidity','%RH') or temperature.status!='supported' or humidity.status!='supported' or temperature.stage not in ('decoded','converted','calibrated') or humidity.stage not in ('decoded','converted','calibrated') or len(temperature.inputs)!=1 or len(humidity.inputs)!=1:raise MeasurementRejected('canonical single-source inputs required')
+    t,h=temperature.inputs[0],humidity.inputs[0]
+    if (t.node,t.channel)==(h.node,h.channel) or t.deployment!=h.deployment or t.location!=policy.location or h.location!=policy.location or t.method not in policy.temperature_methods or h.method not in policy.humidity_methods or abs((_aware(t.observed_at)-_aware(h.observed_at)).total_seconds())>policy.max_skew_seconds:
+        raise MeasurementRejected('incompatible location, method or timestamps')
+    step=TransformEvidence('fao56_instantaneous_air_vpd','1',None,(('max_skew_seconds',repr(policy.max_skew_seconds)),('location',policy.location)),(0,1))
+    steps=tuple(replace(x,input_indexes=(0,)) for x in temperature.transformations)+tuple(replace(x,input_indexes=(1,)) for x in humidity.transformations)+(step,);inputs=(t,h)
+    if any(x.quality not in ('ok','good') for x in inputs):return MeasurementResult('air_vpd',None,'kPa','derived','unsupported',inputs,steps,reason='inadmissible source quality')
+    return MeasurementResult('air_vpd',air_vpd_kpa(temperature.value,humidity.value),'kPa','derived','supported',inputs,steps)
+
+
+@dataclass(frozen=True)
+class LightEstimateSpec:
+    profile: ProfileIdentity
+    quantity: str
+    coefficient: float
+    coefficient_unit: str
+    minimum_lux: float
+    maximum_lux: float
+    spectrum_reference: str
+    status: str
+    def __post_init__(self):
+        if not isinstance(self.profile,ProfileIdentity):raise MeasurementRejected('profile identity required')
+        if self.quantity not in ('ppfd','irradiance'):raise MeasurementRejected('unsupported light estimate')
+        expected='µmol/m²/s/lux' if self.quantity=='ppfd' else 'lm/W'
+        if self.coefficient_unit!=expected or _safe_output(self.coefficient,'coefficient',nonzero=True)<=0:raise MeasurementRejected('invalid light coefficient')
+        if not 0<=_number(self.minimum_lux,'min lux')<=_number(self.maximum_lux,'max lux'):raise MeasurementRejected('invalid light range')
+        _text(self.spectrum_reference,'spectrum reference')
+        if self.status!='experimental':raise MeasurementRejected('light estimate must be experimental')
+
+
+def estimate_light(result: MeasurementResult, spec: LightEstimateSpec) -> MeasurementResult:
+    if not isinstance(result,MeasurementResult) or result.status!='supported' or result.kind!='illuminance' or result.unit!='lux' or result.stage not in ('decoded','converted','calibrated') or not isinstance(spec,LightEstimateSpec):raise MeasurementRejected('normalized lux and explicit estimate profile required')
+    if not spec.minimum_lux<=result.value<=spec.maximum_lux:raise MeasurementRejected('outside estimate range')
+    params=(('coefficient',repr(spec.coefficient)),('coefficient_unit',spec.coefficient_unit),('spectrum_reference',spec.spectrum_reference),('minimum_lux',repr(spec.minimum_lux)),('maximum_lux',repr(spec.maximum_lux)))
+    identity='lux_ppfd_estimate' if spec.quantity=='ppfd' else 'lux_irradiance_estimate'
+    unit='µmol/m²/s' if spec.quantity=='ppfd' else 'W/m²'
+    step=TransformEvidence(identity,'1',spec.profile,params,tuple(range(len(result.inputs))))
+    if any(e.quality not in ('ok','good') for e in result.inputs):
+        return MeasurementResult(spec.quantity,None,unit,'estimated','unsupported',result.inputs,result.transformations+(step,),reason='inadmissible source quality')
+    value=result.value*spec.coefficient if spec.quantity=='ppfd' else result.value/spec.coefficient
+    return _step(result,identity=identity,value=_safe_output(value,'light estimate',nonzero=result.value!=0),kind=spec.quantity,unit=unit,stage='estimated',profile=spec.profile,parameters=params)
+
+
+@dataclass(frozen=True)
+class DailyIntegral:
+    result: MeasurementResult
+    period_start: datetime
+    period_end: datetime
+    covered_seconds: float
+    expected_seconds: float
+    coverage: float
+    excluded_intervals: int
+    coverage_acceptable: bool
+    complete: bool
+
+
+def integrate_daily_ppfd(samples, *, local_date, timezone_info, max_gap_seconds, min_coverage=0.9) -> DailyIntegral:
+    if not isinstance(samples,(tuple,list)) or len(samples)<2 or len(samples)>10000:raise MeasurementRejected('bounded PPFD series required')
+    pairs=[];sources=[];reference=None;steps=None;last=None
+    for item in samples:
+        if not isinstance(item,(tuple,list)) or len(item)!=2:raise MeasurementRejected('timestamp/result pair required')
+        ts,r=item;ts=_aware(ts)
+        if not isinstance(r,MeasurementResult) or r.status!='supported' or r.kind!='ppfd' or r.unit!='µmol/m²/s' or r.stage not in ('decoded','converted','calibrated','estimated') or len(r.inputs)!=1:raise MeasurementRejected('single-source PPFD result required')
+        e=r.inputs[0]
+        if _aware(e.observed_at)!=ts:raise MeasurementRejected('timestamp/evidence mismatch')
+        ident=(e.deployment,e.node,e.channel,e.location,e.sensor,e.method,e.profile,r.stage)
+        if reference is None:reference=ident;steps=r.transformations
+        if ident!=reference or r.transformations!=steps:raise MeasurementRejected('incompatible PPFD history or profile')
+        if last is not None and ts<=last:raise MeasurementRejected('duplicate or out-of-order timestamp')
+        last=ts;sources.append(e)
+        quality='ok' if e.quality in ('ok','good') else e.quality
+        q=Quantity('ppfd',r.value,'µmol/m²/s','decoded',e.channel,source_quality=quality,observed_at=e.observed_at,method=e.method)
+        pairs.append((ts,q))
+    data=integrate_ppfd_day(pairs,local_date=local_date,timezone_info=timezone_info,max_gap_seconds=max_gap_seconds,min_coverage=min_coverage)
+    params=(('start',data['period_start'].isoformat()),('end',data['period_end'].isoformat()),('max_gap_s',repr(max_gap_seconds)),('min_coverage',repr(min_coverage)))
+    step=TransformEvidence('dli_civil_day_trapezoid','1',None,params,tuple(range(len(sources))))
+    value=_safe_output(data['dli_mol'],'DLI')
+    history=tuple(replace(x,input_indexes=tuple(range(len(sources)))) for x in steps)
+    result=MeasurementResult('dli',value,'mol/m²','derived','supported',tuple(sources),history+(step,))
+    return DailyIntegral(result,data['period_start'],data['period_end'],data['covered_seconds'],data['period_seconds'],data['coverage'],data['rejected_intervals'],data['coverage']>=min_coverage,data['covered_seconds']==data['period_seconds'] and data['rejected_intervals']==0)
+
+
+@dataclass(frozen=True)
+class DividerContext:
+    topology: str
+    supply: SourceEvidence
+    load: SourceEvidence
+    adc_reference_v: float
+    adc_context: str
+    attenuation: float
+    divider_ratio: float
+    circuit_reference: str
+    def __post_init__(self):
+        if self.topology!='sensor_series_load_to_ground':raise MeasurementRejected('unsupported divider topology')
+        if not isinstance(self.supply,SourceEvidence) or not isinstance(self.load,SourceEvidence) or (self.supply.kind,self.supply.unit,self.supply.stage)!=('voltage','V','decoded') or (self.load.kind,self.load.unit,self.load.stage)!=('resistance','ohm','decoded') or self.supply.value<=0 or self.load.value<=0:raise MeasurementRejected('supply and load source evidence required')
+        for n in ('adc_reference_v','attenuation','divider_ratio'):
+            if _safe_output(getattr(self,n),n,nonzero=True)<=0:raise MeasurementRejected('positive circuit quantities required')
+        if self.divider_ratio>1:raise MeasurementRejected('divider ratio must be <= 1')
+        _text(self.adc_context,'ADC context');_text(self.circuit_reference,'circuit reference')
+
+
+def mq135_resistance(voltage: MeasurementResult, context: DividerContext) -> MeasurementResult:
+    if not isinstance(voltage,MeasurementResult) or voltage.status!='supported' or (voltage.kind,voltage.unit)!=('voltage','V') or voltage.stage not in ('decoded','converted','calibrated') or not isinstance(context,DividerContext):raise MeasurementRejected('voltage measurement and circuit context required')
+    # voltage is the load voltage BEFORE attenuation/divider; context records
+    # the electronics and confirms it can be represented at the ADC input.
+    if voltage.value*context.divider_ratio/context.attenuation>context.adc_reference_v:raise MeasurementRejected('ADC input beyond reference')
+    if len(voltage.inputs)!=1 or voltage.inputs[0].deployment!=context.supply.deployment or voltage.inputs[0].deployment!=context.load.deployment:raise MeasurementRejected('circuit evidence deployment mismatch')
+    value=mq_resistance(context.supply.value,voltage.value,context.load.value)
+    params=tuple((name,str(getattr(context,name))) for name in ('topology','adc_reference_v','adc_context','attenuation','divider_ratio','circuit_reference'))
+    inputs=voltage.inputs+(context.supply,context.load)
+    return MeasurementResult('resistance',value,'ohm','derived','supported',inputs,voltage.transformations+(TransformEvidence('mq135_load_divider','1',None,params,(0,1,2)),))
+
+
+@dataclass(frozen=True)
+class GasFit:
+    profile: ProfileIdentity
+    gas: str
+    r0_ohm: float
+    slope: float
+    intercept: float
+    ratio_min: float
+    ratio_max: float
+    concentration_min: float
+    concentration_max: float
+    temperature_min: float
+    temperature_max: float
+    humidity_min: float
+    humidity_max: float
+    fit_evidence: str
+    status: str
+    def __post_init__(self):
+        if not isinstance(self.profile,ProfileIdentity) or self.status!='experimental':raise MeasurementRejected('experimental profile required')
+        _text(self.gas,'target gas');_text(self.fit_evidence,'fit evidence')
+        if _safe_output(self.r0_ohm,'r0',nonzero=True)<=0 or _safe_output(self.slope,'slope',nonzero=True)==0:raise MeasurementRejected('invalid gas fit')
+        _number(self.intercept,'intercept')
+        for lo,hi in ((self.ratio_min,self.ratio_max),(self.concentration_min,self.concentration_max)):
+            if not 0<_number(lo,'minimum')<=_number(hi,'maximum'):raise MeasurementRejected('invalid fit range')
+        if not -40<=_number(self.temperature_min,'temperature min')<=_number(self.temperature_max,'temperature max')<=85 or not 0<=_number(self.humidity_min,'humidity min')<=_number(self.humidity_max,'humidity max')<=100:raise MeasurementRejected('invalid environmental applicability')
+
+
+def mq135_experimental_gas(resistance: MeasurementResult, temperature: MeasurementResult, humidity: MeasurementResult, *, fit: GasFit, policy: PairingPolicy) -> MeasurementResult:
+    if not isinstance(fit,GasFit) or not isinstance(resistance,MeasurementResult) or resistance.status!='supported' or (resistance.kind,resistance.unit)!=('resistance','ohm') or resistance.value<=0:raise MeasurementRejected('resistance and experimental fit required')
+    paired=derive_air_vpd(temperature,humidity,policy)
+    if paired.status!='supported' or any(e.quality not in ('ok','good') for e in resistance.inputs):
+        raise MeasurementRejected('inadmissible gas reference quality')
+    if resistance.inputs[0].deployment!=temperature.inputs[0].deployment or resistance.inputs[0].location!=policy.location or any(abs((_aware(resistance.inputs[0].observed_at)-_aware(ambient.inputs[0].observed_at)).total_seconds())>policy.max_skew_seconds for ambient in (temperature,humidity)):raise MeasurementRejected('gas and ambient evidence misaligned')
+    if not fit.temperature_min<=temperature.value<=fit.temperature_max or not fit.humidity_min<=humidity.value<=fit.humidity_max:raise MeasurementRejected('outside environmental applicability')
+    ratio=_safe_output(resistance.value/fit.r0_ohm,'gas ratio',nonzero=True)
+    if not fit.ratio_min<=ratio<=fit.ratio_max:raise MeasurementRejected('outside ratio range')
+    value=mq_estimate(resistance.value,fit.r0_ohm,fit.slope,fit.intercept,experimental=True)
+    if not fit.concentration_min<=value<=fit.concentration_max:raise MeasurementRejected('outside fitted concentration range')
+    params=tuple((n,str(getattr(fit,n))) for n in ('gas','r0_ohm','slope','intercept','ratio_min','ratio_max','concentration_min','concentration_max','temperature_min','temperature_max','humidity_min','humidity_max','fit_evidence','status'))
+    n=len(resistance.inputs)
+    steps=resistance.transformations+tuple(replace(x,input_indexes=(n,)) for x in temperature.transformations)+tuple(replace(x,input_indexes=(n+1,)) for x in humidity.transformations)+(TransformEvidence('mq135_gas_log_fit','1',fit.profile,params,tuple(range(n+2))),)
+    return MeasurementResult('experimental_gas_concentration',value,'ppm','estimated','supported',resistance.inputs+temperature.inputs+humidity.inputs,steps)
+
+
+@dataclass(frozen=True)
+class FlowCalibration:
+    profile: ProfileIdentity
+    pulses_per_litre: float
+    min_pulses: int
+    max_pulses: int
+    reference: str
+    status: str
+    def __post_init__(self):
+        if not isinstance(self.profile,ProfileIdentity) or _safe_output(self.pulses_per_litre,'K',nonzero=True)<=0:raise MeasurementRejected('positive K and profile required')
+        if type(self.min_pulses) is not int or type(self.max_pulses) is not int or not 0<=self.min_pulses<=self.max_pulses<=9007199254740991:raise MeasurementRejected('invalid pulse range')
+        _text(self.reference,'calibration reference')
+        if self.status not in ('synthetic','uncommissioned'):raise MeasurementRejected('offline calibration status required')
+
+
+def reference_pulses_per_litre(pulses, volume_litres):
+    if type(pulses) is not int or not 0<pulses<=9007199254740991:raise MeasurementRejected('positive safe integer reference pulses required')
+    volume=_number(volume_litres,'reference volume')
+    if volume<=0:raise MeasurementRejected('positive reference volume required')
+    return _safe_output(pulses/volume,'K',nonzero=True)
+
+
+def flow_measurement(pulses: MeasurementResult, *, interval_start, interval_end, boot_id, calibration: FlowCalibration):
+    if not isinstance(pulses,MeasurementResult) or pulses.status!='supported' or pulses.kind!='flow_pulses' or pulses.unit!='count' or type(pulses.value) is not int or not isinstance(calibration,FlowCalibration):raise MeasurementRejected('pulse measurement and calibration required')
+    if not calibration.min_pulses<=pulses.value<=calibration.max_pulses:raise MeasurementRejected('outside flow applicability')
+    _text(boot_id,'boot id');start=_aware(interval_start);end=_aware(interval_end)
+    elapsed_seconds=(end-start).total_seconds()
+    if elapsed_seconds<=0 or _aware(pulses.inputs[-1].observed_at)!=end:raise MeasurementRejected('invalid pulse interval or end timestamp')
+    if len(pulses.inputs)==2 and (_aware(pulses.inputs[0].observed_at)!=start or not any(('boot_id',boot_id) in step.parameters for step in pulses.transformations)):
+        raise MeasurementRejected('counter interval or boot mismatch')
+    volume,flow=flow_from_pulses(pulses.value,calibration.pulses_per_litre,elapsed_seconds)
+    params=(('K',repr(calibration.pulses_per_litre)),('K_unit','pulses/L'),('elapsed_seconds',repr(elapsed_seconds)),('interval_start',start.isoformat()),('interval_end',end.isoformat()),('boot_id',boot_id),('reference',calibration.reference),('status',calibration.status))
+    return (_step(pulses,identity='pulse_volume',value=volume,kind='water_volume',unit='mL',stage='derived',profile=calibration.profile,parameters=params),
+            _step(pulses,identity='pulse_flow',value=flow,kind='water_flow',unit='mL/min',stage='derived',profile=calibration.profile,parameters=params))
+
+
+@dataclass(frozen=True)
+class CounterObservation:
+    source: SourceEvidence
+    boot_id: str
+    def __post_init__(self):
+        if not isinstance(self.source,SourceEvidence) or self.source.kind!='flow_pulses' or self.source.unit!='count' or type(self.source.value) is not int:raise MeasurementRejected('counter source required')
+        _text(self.boot_id,'boot id')
+
+
+def counter_delta(previous: CounterObservation, current: CounterObservation, *, modulus: int, classification: str, classification_evidence: str) -> MeasurementResult:
+    if not isinstance(previous,CounterObservation) or not isinstance(current,CounterObservation):raise MeasurementRejected('counter observations required')
+    a,b=previous.source,current.source
+    if (a.deployment,a.node,a.channel,a.location,a.sensor,a.method,previous.boot_id)!=(b.deployment,b.node,b.channel,b.location,b.sensor,b.method,current.boot_id) or _aware(a.observed_at)>=_aware(b.observed_at):raise MeasurementRejected('counter source/boot/time mismatch')
+    if type(modulus) is not int or not 2<=modulus<=9007199254740991:raise MeasurementRejected('explicit supported modulus required')
+    if classification not in ('no_wrap','confirmed_single_wrap'):raise MeasurementRejected('reset or ambiguous wrap')
+    _text(classification_evidence,'trusted classification evidence')
+    delta=pulse_counter_delta(a.value,b.value,same_boot=True,confirmed_wrap=classification=='confirmed_single_wrap',modulus=modulus)
+    step=TransformEvidence('same_boot_counter_delta','1',None,(('boot_id',previous.boot_id),('modulus',str(modulus)),('classification',classification),('classification_evidence',classification_evidence)),(0,1))
+    return MeasurementResult('flow_pulses',delta,'count','derived','supported',(a,b),(step,))
+
+
+@dataclass(frozen=True)
+class SwitchConfiguration:
+    low_active_high: bool
+    high_active_high: bool
+    commissioned: bool
+    tank_scope: str
+    max_skew_seconds: float
+    configuration_reference: str
+    def __post_init__(self):
+        if any(type(v) is not bool for v in (self.low_active_high,self.high_active_high,self.commissioned)):raise MeasurementRejected('explicit switch polarities and commissioning required')
+        _text(self.tank_scope,'tank scope');_text(self.configuration_reference,'configuration reference')
+        if _number(self.max_skew_seconds,'max skew')<0:raise MeasurementRejected('invalid skew')
+
+
+def interpret_tank(low: SourceEvidence, high: SourceEvidence, configuration: SwitchConfiguration) -> MeasurementResult:
+    if not isinstance(low,SourceEvidence) or not isinstance(high,SourceEvidence) or not isinstance(configuration,SwitchConfiguration) or low.kind!='float_switch' or high.kind!='float_switch':raise MeasurementRejected('two float observations and configuration required')
+    if low.deployment!=high.deployment or low.location!=configuration.tank_scope or high.location!=configuration.tank_scope or (low.node,low.channel)==(high.node,high.channel):raise MeasurementRejected('incompatible tank scope or duplicate switch')
+    if abs((_aware(low.observed_at)-_aware(high.observed_at)).total_seconds())>configuration.max_skew_seconds:raise MeasurementRejected('switch observations misaligned')
+    if not configuration.commissioned:state='uncommissioned'
+    elif low.value is None or high.value is None:state='missing'
+    elif low.quality not in ('ok','good') or high.quality not in ('ok','good'):state='fault_or_unknown'
+    else:state=tank_float_state_independent(low.value,high.value,low_active_high=configuration.low_active_high,high_active_high=configuration.high_active_high,commissioned=True)
+    step=TransformEvidence('independent_float_switches','1',None,(('low_active_high',str(configuration.low_active_high)),('high_active_high',str(configuration.high_active_high)),('commissioned',str(configuration.commissioned)),('tank_scope',configuration.tank_scope),('max_skew_seconds',repr(configuration.max_skew_seconds)),('configuration_reference',configuration.configuration_reference)),(0,1))
+    return MeasurementResult('tank_state',state,'discrete_state','derived','supported',(low,high),(step,))
+
+
+@dataclass(frozen=True)
+class CalibrationPoint:
+    input: SourceEvidence
+    reference: SourceEvidence
+    def __post_init__(self):
+        if not isinstance(self.input,SourceEvidence) or not isinstance(self.reference,SourceEvidence) or self.input.stage!='decoded' or self.reference.stage!='decoded':raise MeasurementRejected('decoded input and reference evidence required')
+        if self.input.quality not in ('ok','good') or self.reference.quality not in ('ok','good'):raise MeasurementRejected('calibration quality unsuitable')
+        if (self.input.deployment,self.input.node,self.input.channel)==(self.reference.deployment,self.reference.node,self.reference.channel):raise MeasurementRejected('independent reference instrument required')
+
+
+@dataclass(frozen=True)
+class ReferencedLinearFit:
+    fit: LinearFitEvidence
+    profile: ProfileIdentity
+    points: tuple[CalibrationPoint,...]
+    input_unit: str
+    reference_unit: str
+    instrument_reference: str
+    max_pair_skew_seconds: float
+
+
+def fit_referenced_linear(points, *, profile: ProfileIdentity, instrument_reference: str, max_pair_skew_seconds: float) -> ReferencedLinearFit:
+    if not isinstance(points,tuple) or len(points)<3 or len(points)>10000 or any(not isinstance(p,CalibrationPoint) for p in points):raise MeasurementRejected('at least three immutable reference points required')
+    if not isinstance(profile,ProfileIdentity):raise MeasurementRejected('profile identity required')
+    _text(instrument_reference,'reference instrument')
+    skew=_number(max_pair_skew_seconds,'max pair skew')
+    if skew<0:raise MeasurementRejected('invalid fit pair skew')
+    if len({_aware(p.input.observed_at) for p in points})!=len(points) or len({_aware(p.reference.observed_at) for p in points})!=len(points):raise MeasurementRejected('distinct reference observations required')
+    first=points[0]
+    for p in points:
+        if abs((_aware(p.input.observed_at)-_aware(p.reference.observed_at)).total_seconds())>skew:raise MeasurementRejected('reference pair timestamps misaligned')
+        if (p.input.deployment,p.input.node,p.input.channel,p.input.kind,p.input.unit,p.input.method)!=(first.input.deployment,first.input.node,first.input.channel,first.input.kind,first.input.unit,first.input.method) or (p.reference.deployment,p.reference.node,p.reference.channel,p.reference.kind,p.reference.unit,p.reference.method)!=(first.reference.deployment,first.reference.node,first.reference.channel,first.reference.kind,first.reference.unit,first.reference.method):raise MeasurementRejected('incompatible fit measurements')
+    fit=fit_linear_evidence(tuple((p.input.value,p.reference.value) for p in points),reference_id=instrument_reference,profile_id=profile.id,profile_version=profile.version)
+    return ReferencedLinearFit(fit,profile,points,first.input.unit,first.reference.unit,instrument_reference,skew)
+
+
+def derive_rule3_air_diagnostic(temperature: MeasurementResult, humidity: MeasurementResult, policy: PairingPolicy) -> MeasurementResult:
+    """Reference the frozen Rule 3 formula without changing its behavior."""
+    from rules.rule3_dynamic import _vpd_kpa_air_estimate
+    validated=derive_air_vpd(temperature,humidity,policy)
+    old=validated.transformations[-1]
+    step=TransformEvidence('rule3_air_vpd_diagnostic','1',None,old.parameters,old.input_indexes)
+    if validated.status!='supported':return replace(validated,transformations=validated.transformations[:-1]+(step,))
+    value=_safe_output(_vpd_kpa_air_estimate(temperature.value,humidity.value),'Rule 3 VPD')
+    return replace(validated,value=value,transformations=validated.transformations[:-1]+(step,))
+
+
+@dataclass(frozen=True)
+class ReferencedFlowCalibration:
+    pulses_per_litre: float
+    pulse_reference: SourceEvidence
+    volume_reference: SourceEvidence
+    profile: ProfileIdentity
+    reference_instrument: str
+    status: str = 'synthetic_or_unverified'
+
+
+def fit_flow_reference(pulse_reference: SourceEvidence, volume_reference: SourceEvidence, *, profile: ProfileIdentity, reference_instrument: str) -> ReferencedFlowCalibration:
+    if not isinstance(pulse_reference,SourceEvidence) or not isinstance(volume_reference,SourceEvidence) or not isinstance(profile,ProfileIdentity):raise MeasurementRejected('reference observations and profile required')
+    if pulse_reference.kind!='flow_pulses' or pulse_reference.unit!='count' or type(pulse_reference.value) is not int or volume_reference.kind!='water_volume' or volume_reference.unit not in ('L','mL') or pulse_reference.stage!='decoded' or volume_reference.stage!='decoded':raise MeasurementRejected('reference pulse and volume required')
+    if pulse_reference.quality not in ('ok','good') or volume_reference.quality not in ('ok','good') or (pulse_reference.node,pulse_reference.channel)==(volume_reference.node,volume_reference.channel):raise MeasurementRejected('independent good reference required')
+    _text(reference_instrument,'reference instrument')
+    volume=volume_reference.value if volume_reference.unit=='L' else _safe_output(volume_reference.value/1000,'reference volume',nonzero=volume_reference.value!=0)
+    return ReferencedFlowCalibration(reference_pulses_per_litre(pulse_reference.value,volume),pulse_reference,volume_reference,profile,reference_instrument)
+
+
+def bme280_compensated(source: SourceEvidence) -> MeasurementResult:
+    """Accept only explicitly compensated driver output, not raw Bosch ADC."""
+    if not isinstance(source,SourceEvidence) or source.sensor!='BME280' or source.method!='driver_compensated' or source.stage!='decoded' or source.kind not in ('air_temperature','relative_humidity','pressure'):
+        raise MeasurementRejected('BME280 compensated driver output required')
+    value=_validate_unit_value(source.kind,source.unit,source.value)
+    if source.kind=='air_temperature':
+        canonical=(value-32)*5/9 if source.unit=='°F' else value-273.15 if source.unit=='K' else value
+        if not -40<=canonical<=85:raise MeasurementRejected('outside BME280 operating temperature')
+    elif source.kind=='relative_humidity':
+        percent=value*100 if source.unit=='fraction' else value
+        if not 0<=percent<=100:raise MeasurementRejected('outside humidity range')
+    else:
+        kpa=value/1000 if source.unit=='Pa' else value/10 if source.unit=='hPa' else value
+        if not 30<=kpa<=110:raise MeasurementRejected('outside BME280 pressure range')
+    result=source_result(source)
+    return replace(result,transformations=(TransformEvidence('bme280_driver_compensated_input','1',source.profile,(),(0,)),))
+
+
+# Compatibility-only entry points normalize malformed-input/math exceptions.
+# They do not become trusted evidence interfaces as a result of this wrapper.
+def _legacy_rejection_boundary(function):
+    from functools import wraps
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        try:return function(*args, **kwargs)
+        except MeasurementRejected:raise
+        except (IndexError,TypeError,OverflowError,ZeroDivisionError,ValueError) as exc:
+            raise MeasurementRejected(f'{function.__name__}: invalid measurement input or arithmetic') from exc
+    return wrapped
+
+for _legacy_name in ('exact_convert','air_vpd_kpa','decode_register','apply_linear','fit_linear','bh1750_lux',
+                     'estimate_ppfd','estimate_irradiance','dli_reference','mq_resistance','mq_estimate',
+                     'flow_from_pulses','pulse_counter_delta','tank_float_state','air_vpd_measurement',
+                     'tank_float_state_independent','integrate_ppfd_day','decode_modbus_registers',
+                     'fit_linear_evidence','interpret_switches'):
+    globals()[_legacy_name]=_legacy_rejection_boundary(globals()[_legacy_name])
+del _legacy_name

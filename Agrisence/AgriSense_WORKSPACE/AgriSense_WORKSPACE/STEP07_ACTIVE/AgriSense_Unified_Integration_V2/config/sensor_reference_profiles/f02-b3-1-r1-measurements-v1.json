@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0.0",
+  "status": "offline_math_candidate_not_profile_authority",
+  "unit_definition_source": "iot.sensor_math_reference.MEASUREMENT_UNITS",
+  "kinds": {
+    "air_temperature": {
+      "canonical": "°C",
+      "units": [
+        "°C",
+        "°F",
+        "K"
+      ]
+    },
+    "soil_temperature": {
+      "canonical": "°C",
+      "units": [
+        "°C",
+        "°F",
+        "K"
+      ]
+    },
+    "relative_humidity": {
+      "canonical": "%RH",
+      "units": [
+        "%RH",
+        "fraction"
+      ]
+    },
+    "pressure": {
+      "canonical": "kPa",
+      "units": [
+        "kPa",
+        "hPa",
+        "Pa"
+      ]
+    },
+    "soil_vwc": {
+      "canonical": "%VWC",
+      "units": [
+        "%VWC",
+        "fraction"
+      ]
+    },
+    "soil_ec": {
+      "canonical": "dS/m",
+      "units": [
+        "dS/m",
+        "µS/cm"
+      ]
+    },
+    "soil_ph": {
+      "canonical": "pH",
+      "units": [
+        "pH"
+      ]
+    },
+    "device_nitrogen": {
+      "canonical": "mg/kg",
+      "units": [
+        "mg/kg"
+      ]
+    },
+    "device_phosphorus": {
+      "canonical": "mg/kg",
+      "units": [
+        "mg/kg"
+      ]
+    },
+    "device_potassium": {
+      "canonical": "mg/kg",
+      "units": [
+        "mg/kg"
+      ]
+    },
+    "illuminance": {
+      "canonical": "lux",
+      "units": [
+        "lux"
+      ]
+    },
+    "ppfd": {
+      "canonical": "µmol/m²/s",
+      "units": [
+        "µmol/m²/s"
+      ]
+    },
+    "irradiance": {
+      "canonical": "W/m²",
+      "units": [
+        "W/m²"
+      ]
+    },
+    "dli": {
+      "canonical": "mol/m²",
+      "units": [
+        "mol/m²"
+      ]
+    },
+    "voltage": {
+      "canonical": "V",
+      "units": [
+        "V",
+        "mV"
+      ]
+    },
+    "resistance": {
+      "canonical": "ohm",
+      "units": [
+        "ohm",
+        "kohm"
+      ]
+    },
+    "flow_pulses": {
+      "canonical": "count",
+      "units": [
+        "count"
+      ]
+    },
+    "water_volume": {
+      "canonical": "mL",
+      "units": [
+        "mL",
+        "L"
+      ]
+    },
+    "water_flow": {
+      "canonical": "mL/min",
+      "units": [
+        "mL/min",
+        "L/min"
+      ]
+    },
+    "air_vpd": {
+      "canonical": "kPa",
+      "units": [
+        "kPa"
+      ]
+    },
+    "float_switch": {
+      "canonical": "boolean",
+      "units": [
+        "boolean"
+      ]
+    },
+    "tank_state": {
+      "canonical": "discrete_state",
+      "units": [
+        "discrete_state"
+      ]
+    },
+    "experimental_gas_concentration": {
+      "canonical": "ppm",
+      "units": [
+        "ppm"
+      ]
+    }
+  },
+  "transformations": [
+    {
+      "id": "exact_units",
+      "version": "1"
+    },
+    {
+      "id": "bme280_driver_compensated_input",
+      "version": "1"
+    },
+    {
+      "id": "modbus_affine",
+      "version": "1"
+    },
+    {
+      "id": "bh1750_counts",
+      "version": "1"
+    },
+    {
+      "id": "linear_calibration",
+      "version": "1"
+    },
+    {
+      "id": "fao56_instantaneous_air_vpd",
+      "version": "1"
+    },
+    {
+      "id": "rule3_air_vpd_diagnostic",
+      "version": "1"
+    },
+    {
+      "id": "lux_ppfd_estimate",
+      "version": "1"
+    },
+    {
+      "id": "lux_irradiance_estimate",
+      "version": "1"
+    },
+    {
+      "id": "dli_civil_day_trapezoid",
+      "version": "1"
+    },
+    {
+      "id": "mq135_load_divider",
+      "version": "1"
+    },
+    {
+      "id": "mq135_gas_log_fit",
+      "version": "1"
+    },
+    {
+      "id": "same_boot_counter_delta",
+      "version": "1"
+    },
+    {
+      "id": "pulse_volume",
+      "version": "1"
+    },
+    {
+      "id": "pulse_flow",
+      "version": "1"
+    },
+    {
+      "id": "independent_float_switches",
+      "version": "1"
+    }
+  ],
+  "quality_contract": [
+    "ok",
+    "good",
+    "fault",
+    "stale",
+    "unknown"
+  ],
+  "all_model_eligible": false,
+  "runtime_profile_authorization": "deferred_to_B3.1-R2"
+}
