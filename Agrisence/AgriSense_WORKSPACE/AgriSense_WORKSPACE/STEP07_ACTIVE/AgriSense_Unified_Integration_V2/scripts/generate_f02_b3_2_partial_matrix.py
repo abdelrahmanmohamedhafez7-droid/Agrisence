@@ -720,10 +720,10 @@ for field in ('unit','timestamp','method','quality','source'):
  s3alias('ventilation',r'ppfd_series\[\d+\]\[1\]\.'+field,'rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata',vent)
 s3alias('ventilation',r'ppfd_series\[\d+\]\[0\]','rule3.ppfd_sample_time','timestamp',vent)
 for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
-for field,cat in [('provenance','device_declaration'),('hazard_state','device_declaration'),('quality','reading_metadata'),('timestamp','timestamp'),('scope','scope_metadata'),('scope.farm','scope_metadata'),('scope.plot','scope_metadata'),('wind_speed_m_s','advisory_context'),('rain_mm','advisory_context')]:
+for field,cat in [('provenance','reading_metadata'),('hazard_state','device_declaration'),('quality','reading_metadata'),('timestamp','timestamp'),('scope','scope_metadata'),('scope.farm','scope_metadata'),('scope.plot','scope_metadata'),('wind_speed_m_s','advisory_context'),('rain_mm','advisory_context')]:
  s3alias('ventilation',r'weather_safety\.'+re.escape(field),'s3.weather_'+field.replace('.','_'),cat,vent)
 for field in ('reported_state','reported_quality','last_transition_at','initialization_confirmed','last_command_attempt_at','awaiting_reconciliation','active_command_stale','active_ventilation_reasons','active_command','active_operations','position_trusted','last_confirmed_reported_state','legacy_reconciliation_pending'):
- cat='timestamp' if field.endswith('_at') else 'device_declaration'
+ cat='timestamp' if field.endswith('_at') else ('reading_metadata' if field=='reported_quality' else 'device_declaration')
  s3alias('ventilation',r'reported_state\.'+field,'s3.position_'+field,cat,vent)
 for root in ('active_command','active_operations\[\d+\]'):
  for field in ('command_id','event_id','version','status'):
@@ -751,7 +751,7 @@ for name in ('now','tank_max_age_s','low_tank_pct'):
 for row in tuple(s3_contract_coverage):
  if row['consumer']=='ventilation' and any(row['path_pattern'].startswith('^'+root) for root in ('air_t','air_rh','outside_t','outside_rh','weather_safety')):
   s3alias('vent_lifecycle',row['path_pattern'][1:-1],row['feature'],row['category'],'services.vent_simulation.VentSimulation.create_operation')
-for name,cat in [('event_id','device_declaration'),('operation_id','device_declaration'),('expected_version','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('window','scope_metadata'),('crop','applicability_context'),('stage','applicability_context'),('environment','applicability_context'),('desired_state','device_declaration'),('manual_override_id','device_declaration'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('now','timestamp'),('reported_state','device_declaration'),('reported_quality','device_declaration'),('evidence_timestamp','timestamp'),('provenance','device_declaration')]:
+for name,cat in [('event_id','device_declaration'),('operation_id','device_declaration'),('expected_version','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('window','scope_metadata'),('crop','applicability_context'),('stage','applicability_context'),('environment','applicability_context'),('desired_state','device_declaration'),('manual_override_id','device_declaration'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('now','timestamp'),('reported_state','device_declaration'),('reported_quality','reading_metadata'),('evidence_timestamp','timestamp'),('provenance','reading_metadata')]:
  s3alias('vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat,
   'services.vent_simulation.VentSimulation.confirm_result' if name in ('reported_state','reported_quality','evidence_timestamp','provenance') else
   ('services.vent_simulation.VentSimulation.start_operation' if name in ('operation_id','expected_version') else 'services.vent_simulation.VentSimulation.create_operation'))

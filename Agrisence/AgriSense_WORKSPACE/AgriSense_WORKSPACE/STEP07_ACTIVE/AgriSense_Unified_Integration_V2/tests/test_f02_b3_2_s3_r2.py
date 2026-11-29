@@ -338,3 +338,28 @@ def test_unexpected_nested_farm_location_failure_is_not_timezone_fallback(tmp_pa
     before=dump(store)
     with TestClient(api_module.app,raise_server_exceptions=False) as client:r=client.post('/api/v1/workflow/evaluate',json=payload)
     assert r.status_code==500 and 'secret' not in r.text and dump(store)==before
+
+
+@pytest.mark.parametrize('root,field,category',[
+ ('tank.level_pct','value','measurement'),('tank.level_pct','unit','reading_metadata'),('tank.level_pct','timestamp','timestamp'),('tank.level_pct','quality','reading_metadata'),('tank.level_pct','source','reading_metadata'),
+ ('tank.float_switch','state','device_declaration'),('tank.float_switch','polarity','device_declaration'),('tank.float_switch','timestamp','timestamp'),('tank.float_switch','quality','reading_metadata'),('tank.float_switch','source','reading_metadata'),
+ ('network','availability','device_declaration'),('network','timestamp','timestamp'),('network','quality','reading_metadata'),('network','source','reading_metadata'),
+ ('alternative','name','device_declaration'),('alternative','availability','device_declaration'),('alternative','timestamp','timestamp'),('alternative','quality','reading_metadata'),('alternative','source','reading_metadata')])
+@pytest.mark.parametrize('boundary',['simulation','workflow','resolver','create','transition'])
+def test_actual_water_source_boundaries_preserve_typed_identity(tmp_path,boundary,root,field,category):
+    from services.water_source import resolve_water_source
+    from services.rule4_simulation import simulation_irrigation_decision
+    import api.unified_workflow as wf
+    e=source_result(sample());inner={field:e};group,_,sub=root.partition('.')
+    ws={'type':'tank' if group=='tank' else group,group:{sub:inner} if sub else inner}
+    store=GreenhouseStore(tmp_path/'water.sqlite');sim=PumpSimulation(store);before=dump(store)
+    calls={'simulation':(lambda:simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='capacitive_calibrated',water_source=ws),'water_source.'),
+           'workflow':(lambda:wf._independent_rule4(wf.WorkflowRequest(environment='greenhouse',scenario='monitor_existing_crop',crop='tomato',irrigation={'water_source':ws})),'args[0].water_source.'),
+           'resolver':(lambda:resolve_water_source(ws),'water_source.'),
+           'create':(lambda:sim.create_operation(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={'water_source':ws},simulation=True,simulation_confirmed=True),'irrigation.water_source.'),
+           'transition':(lambda:sim.transition('missing',event_type='start',event_id='e',expected_version=1,evidence={'water_source':ws},simulation=True,simulation_confirmed=True),'evidence.water_source.')}
+    call,prefix=calls[boundary]
+    with pytest.raises(EvidenceNotEligible) as exc:call()
+    assert exc.value.path==prefix+root+'.'+field and exc.value.decision.evidence is e
+    assert _feature_matrix()['contracts'][exc.value.decision.consumer_feature]['category']==category
+    assert not exc.value.decision.actuator_authorized and dump(store)==before

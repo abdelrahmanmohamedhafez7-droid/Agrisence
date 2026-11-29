@@ -126,15 +126,15 @@ def expected():
     for name,cat in [('event_id','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('max_daily_ml','safety_configuration'),('max_cycle_ml','safety_configuration'),('max_run_s','safety_configuration'),('nominal_flow_ml_per_min','safety_configuration'),('tolerance_pct','safety_configuration'),('reason','advisory_context'),('now','timestamp')]:
         yield 'pump_policy',name,'s3.pump_policy_'+name,cat
     for field in WEATHER:
-        cat='timestamp' if field=='timestamp' else ('scope_metadata' if field.startswith('scope.') else ('reading_metadata' if field=='quality' else ('advisory_context' if field in ('wind_speed_m_s','rain_mm') else 'device_declaration')))
+        cat='timestamp' if field=='timestamp' else ('scope_metadata' if field.startswith('scope.') else ('reading_metadata' if field in ('quality','provenance') else ('advisory_context' if field in ('wind_speed_m_s','rain_mm') else 'device_declaration')))
         yield 'vent_lifecycle','weather_safety.'+field,'s3.weather_'+field.replace('.','_'),cat
-    for name,cat in [('event_id','device_declaration'),('operation_id','device_declaration'),('expected_version','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('window','scope_metadata'),('crop','applicability_context'),('stage','applicability_context'),('environment','applicability_context'),('desired_state','device_declaration'),('manual_override_id','device_declaration'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('now','timestamp'),('reported_state','device_declaration'),('reported_quality','device_declaration'),('evidence_timestamp','timestamp'),('provenance','device_declaration')]:
+    for name,cat in [('event_id','device_declaration'),('operation_id','device_declaration'),('expected_version','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('window','scope_metadata'),('crop','applicability_context'),('stage','applicability_context'),('environment','applicability_context'),('desired_state','device_declaration'),('manual_override_id','device_declaration'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('now','timestamp'),('reported_state','device_declaration'),('reported_quality','reading_metadata'),('evidence_timestamp','timestamp'),('provenance','reading_metadata')]:
         yield 'vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat
     for field in WEATHER:
-        cat='timestamp' if field=='timestamp' else ('scope_metadata' if field.startswith('scope.') else ('reading_metadata' if field=='quality' else ('advisory_context' if field in ('wind_speed_m_s','rain_mm') else 'device_declaration')))
+        cat='timestamp' if field=='timestamp' else ('scope_metadata' if field.startswith('scope.') else ('reading_metadata' if field in ('quality','provenance') else ('advisory_context' if field in ('wind_speed_m_s','rain_mm') else 'device_declaration')))
         yield 'ventilation','weather_safety.'+field,'s3.weather_'+field.replace('.','_'),cat
     for field in POSITION:
-        yield 'ventilation','reported_state.'+field,'s3.position_'+field,'timestamp' if field.endswith('_at') else 'device_declaration'
+        yield 'ventilation','reported_state.'+field,'s3.position_'+field,'timestamp' if field.endswith('_at') else ('reading_metadata' if field=='reported_quality' else 'device_declaration')
     for field in POLICY:
         yield 'ventilation','policy.'+field,'s3.vent_policy_'+field,'safety_configuration'
     for root in ('air_t','air_rh','outside_t','outside_rh','co2'):

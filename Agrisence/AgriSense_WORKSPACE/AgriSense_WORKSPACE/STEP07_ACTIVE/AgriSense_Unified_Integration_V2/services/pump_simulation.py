@@ -528,7 +528,7 @@ class PumpSimulation:
             return None
         try:
             return json.loads(row["payload"])
-        except Exception as exc:
+        except (ValueError, TypeError) as exc:
             raise PumpSimulationError(
                 f"stored payload for operation {operation_id!r} is unreadable ({exc}); "
                 "refusing to silently reinterpret it"
@@ -551,7 +551,7 @@ class PumpSimulation:
         for row in rows:
             try:
                 records.append(json.loads(row["payload"]))
-            except Exception as exc:
+            except (ValueError, TypeError) as exc:
                 raise PumpSimulationError(
                     f"stored payload for a resource {resource_key!r} operation is unreadable ({exc}); "
                     "refusing to silently reinterpret it"
