@@ -1,0 +1,2 @@
+POST_CONFIRMATION_INTEGRITY=PASS
+preflight=PASS pip_check=PASS freeze=identical science=26/26 core=6/6 protected=identical original=identical generator=PASS diff_check=PASS

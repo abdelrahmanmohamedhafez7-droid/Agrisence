@@ -112,3 +112,7 @@ Start `fe8b79a44ff893a9b4d9525e1dc891e9969dd3fb`. Existing S1 ledger extended to
 ### F02-B3.2 S1 owner acceptance — bounded software only
 
 Owner accepted S1 executable `3f8b8bca701dc8350365e9d3b9b028e6fb112fc4` and evidence HEAD `e9c89f542f8423b7858ae0aeba5e131b7d0d7d84` as bounded software compatibility, and authorized S2 only. No physical calibration, scientific approval, device authentication, model eligibility or actuation follows. See `M3_F_F02_B3_2_S1_OWNER_ACCEPTANCE.md`; historical NOT READY evidence is retained.
+
+### F02-B3.2 S2 climate/light checkpoint — incomplete
+
+The owner-accepted bounded S1 remains unchanged. S2 consumer inventory and direct climate-buffer typed-evidence identity guards were added; registered Rule3 positional measurement/context mappings remain reproducibly incomplete. The committed-state full backend regression had one reproducible midnight-dependent trusted-dose test failure, documented without modifying irrigation; a later full confirmation on the same executable commit passed 3486 tests with the existing skip and warning. See `M3_F_F02_B3_2_S2_CLIMATE_AND_LIGHT_EVIDENCE.md` and its logs for exact tested SHAs, exclusions, counts and integrity evidence. S2 is **not ready**; S3–S5 and B4 remain pending.

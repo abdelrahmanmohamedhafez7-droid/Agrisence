@@ -1,0 +1,12 @@
+args[0] => rule3.unmapped_input
+args[1] => rule3.unmapped_input
+args[2] => rule3.unmapped_input
+args[5][0][1].value => rule3.unmapped_input
+args[6].value => rule3.unmapped_input
+args[8].value => rule3.unmapped_input
+args[9].temp_10m => rule3.unmapped_input
+args[10].vent.healthy => rule3.unmapped_input
+args[12].value => rule3.unmapped_input
+forecast.temp_10m => rule3.unmapped_input
+devices.vent.healthy => rule3.unmapped_input
+ACTUAL_REGISTERED_ADAPTER: EvidenceNotEligible args[6].value rule3.unmapped_input identity: True eligible: False

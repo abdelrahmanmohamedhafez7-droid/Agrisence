@@ -1,0 +1,21 @@
+Backend working directory: Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+R=/home/user/.cache/agrisence-b32
+D=$(mktemp -d) # a new directory for each pytest process
+export AGRISENCE_DB_PATH="$D/app.sqlite" PYTHONPATH="$R/pytest-plugin:$PWD" PYTEST_PLUGINS=cp06_torch_first
+export LD_LIBRARY_PATH="$R/deps/lib:$R/deps/lib64" YOLO_AUTOINSTALL=False CUDA_VISIBLE_DEVICES=-1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 TF_CPP_MIN_LOG_LEVEL=2
+P="$R/venv/bin/python"
+Individual exact pytest commands and timings are at the top/bottom of the respective result files.
+bash scripts/f02_b3_2_runtime/runtime.sh --preflight
+$P -m pip check
+$P -m pip freeze --all
+sha256sum -c docs/M3/evidence/cp06-1/scientific-artifacts.sha256
+sha256sum config/core_component_registry.json rules/rule2_comprehensive.py docs/M3/OWNER_HARDWARE_INVENTORY_V2.json
+# core-before/after: SHA-256 each artifact from config/core_component_registry.json; compare selection and pin
+$P -W ignore::SyntaxWarning scripts/generate_f02_b3_2_partial_matrix.py --check
+git diff --check
+# original checkout, separately from isolated branch:
+git -C /home/user/Agrisence rev-parse HEAD
+(cd /home/user/Agrisence && git status --porcelain=v1 -z | sha256sum)
+(cd /home/user/Agrisence && git diff --binary | sha256sum)
+(cd /home/user/Agrisence && git ls-files --others --exclude-standard -z | sort -z | xargs -0 -r sha256sum | sha256sum)
