@@ -392,3 +392,21 @@ def test_invalid_caller_timestamp_is_input_unavailable_not_internal_error(tmp_pa
         r=client.post('/api/v1/workflow/evaluate',json={'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','irrigation':block})
     assert r.status_code==200 and r.json()['rule4_independent']['status']=='insufficient_data'
     assert 'timestamp' in r.json()['rule4_independent']['reason'] and dump(store)==before
+
+
+@pytest.mark.parametrize('seam',['load','decision'])
+def test_simulation_configuration_failure_does_not_leak_private_detail(tmp_path,monkeypatch,seam):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as app
+    import api.unified_workflow as workflow
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    store=GreenhouseStore(tmp_path/'config.sqlite');monkeypatch.setattr(app,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now));block.update(simulation=True,simulation_confirmed=True)
+    def fail(*a,**k):raise workflow.Rule4SimulationError('synthetic secret /private/database/path')
+    monkeypatch.setattr(workflow,'load_simulation_thresholds' if seam=='load' else 'simulation_irrigation_decision',fail)
+    before=dump(store)
+    with TestClient(app.app) as client:r=client.post('/api/v1/workflow/evaluate',json={'environment':'open_field','scenario':'monitor_existing_crop','crop':'tomato','irrigation':block})
+    assert r.status_code==200,r.text
+    outcome=r.json()['rule4_independent'];assert outcome['status']=='insufficient_data' and not outcome['pump_command_sent']
+    assert 'secret' not in r.text and '/private/database/path' not in r.text and dump(store)==before

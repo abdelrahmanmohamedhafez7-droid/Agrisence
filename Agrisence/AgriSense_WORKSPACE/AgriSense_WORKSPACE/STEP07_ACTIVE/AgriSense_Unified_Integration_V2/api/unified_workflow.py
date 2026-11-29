@@ -464,8 +464,9 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     if simulation:
         try:
             simulation_profiles = load_simulation_thresholds()
-        except Rule4SimulationError as exc:
-            sim_error = str(exc)
+        except Rule4SimulationError:
+            # Config file errors may include local paths; never echo them.
+            sim_error = "Software-only simulation configuration is unavailable or invalid"
 
     # --- Load the authoritative scoped state from persistent storage ---
     import api.app as api_module
@@ -698,7 +699,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "evaluated": False,
             "status": "insufficient_data",
             "missing": ["simulation_config"],
-            "reason": f"Software-only simulation opt-in failed: {sim_error}",
+            "reason": sim_error,
             "pump_command_sent": False,
             "farm": farm,
             "plot": plot,
@@ -762,12 +763,12 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 low_tank_pct=prod_low_tank_pct, actual_flow_ml=actual_flow_ml,
                 require_flow_feedback=bool(require_flow_feedback),
             )
-    except Rule4SimulationError as exc:
+    except Rule4SimulationError:
         return {
             "evaluated": False,
             "status": "insufficient_data",
             "missing": ["simulation_config"],
-            "reason": str(exc),
+            "reason": "Software-only simulation configuration is unavailable or invalid",
             "pump_command_sent": False,
             "farm": farm,
             "plot": plot,
