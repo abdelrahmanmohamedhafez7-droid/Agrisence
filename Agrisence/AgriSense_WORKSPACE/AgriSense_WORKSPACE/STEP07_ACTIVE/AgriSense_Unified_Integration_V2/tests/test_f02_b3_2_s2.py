@@ -1,7 +1,6 @@
 """Independent S2 inventory, mutation and real scalar-boundary probes.
 
-Unmapped Rule3 context is documented as an open blocker, not a successful
-classification: typed evidence remains rejected before registered execution.
+Rule3 context and measurements remain distinct, unavailable, and non-authoritative.
 """
 import ast
 import copy
@@ -127,27 +126,29 @@ def test_engineered_feature_order_and_scaling_contract():
     assert len(M['tomato_catboost_code_order'])==120
 
 
-@pytest.mark.parametrize('consumer,path,kwargs', [
- ('rule3','args[0]',None), ('rule3','args[1]',None), ('rule3','args[2]',None),
- ('rule3','forecast.temp_10m',{'forecast':{'temp_10m':None}}),
- ('rule3','devices.vent.healthy',{'devices':{'vent':{'healthy':None}}}),
- ('greenhouse_request','args[0].config.forecast.rh_10m',None),
+@pytest.mark.parametrize('consumer,path,feature,kwargs', [
+ ('rule3','args[0]','rule3.context_crop',None), ('rule3','args[1]','rule3.context_stage',None),
+ ('rule3','args[2]','rule3.context_local_dt',None),
+ ('rule3','forecast.temp_10m','rule3.forecast_temp_10m',{'forecast':{'temp_10m':None}}),
+ ('rule3','devices.vent.healthy','rule3.device_healthy',{'devices':{'vent':{'healthy':None}}}),
+ ('greenhouse_request','args[0].config.forecast.rh_10m','rule3.forecast_rh_10m',None),
 ])
-def test_rule3_context_and_forecast_mappings(consumer,path,kwargs):
-    # Reproduces a classification gap rather than asserting S2 complete.
-    assert _consumer_feature(consumer,path)==consumer+'.unmapped_input'
+def test_rule3_context_and_forecast_mappings(consumer,path,feature,kwargs):
+    assert _consumer_feature(consumer,path)==feature
     evidence=source_result(sample())
     if kwargs:
         if 'forecast' in kwargs: kwargs['forecast']['temp_10m']=evidence
         else: kwargs['devices']['vent']['healthy']=evidence
         with pytest.raises(EvidenceNotEligible) as exc: guard_consumer_evidence(consumer,**kwargs)
         assert exc.value.decision.evidence is evidence
-        assert exc.value.decision.consumer_feature==consumer+'.unmapped_input'
+        assert exc.value.decision.consumer_feature==feature
+        assert exc.value.decision.dimensional_status=='non_measurement'
+        assert not exc.value.decision.physical_model_eligible
 
 
-@pytest.mark.parametrize('position,expected_path', [(5,'args[5][0][1].value'),
-    (6,'args[6].value'), (8,'args[8].value'), (12,'args[12].value')])
-def test_actual_rule3_positional_measurement_gap(position, expected_path):
+@pytest.mark.parametrize('position,expected_path,feature', [(5,'args[5][0][1].value','rule3.ppfd'),
+    (6,'args[6].value','rule3.co2'), (8,'args[8].value','rule3.outside_temperature'), (12,'args[12].value','rule3.outside_humidity')])
+def test_actual_rule3_positional_measurement_gap(position, expected_path, feature):
     from rules.backend_adapter import assess_greenhouse
     from rules.common import Reading
     evidence=source_result(sample())
@@ -157,5 +158,5 @@ def test_actual_rule3_positional_measurement_gap(position, expected_path):
     with pytest.raises(EvidenceNotEligible) as exc:
         assess_greenhouse(*args)
     assert exc.value.path==expected_path
-    assert exc.value.decision.consumer_feature=='rule3.unmapped_input'
+    assert exc.value.decision.consumer_feature==feature
     assert exc.value.decision.evidence is evidence and not exc.value.decision.physical_model_eligible

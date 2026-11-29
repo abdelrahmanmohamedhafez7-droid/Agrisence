@@ -25,8 +25,19 @@ from preprocessing.feature_compatibility import (guard_consumer_evidence, legacy
     separate_optional_rule1_nutrients, separate_optional_s1_evidence, s1_unavailable_summary)
 
 def assess_greenhouse(*args, **kwargs):
-    guard_consumer_evidence("rule3", *args, **kwargs)
-    return invoke("rule3", *args, **kwargs)
+    # Resolve only the active, digest-verified trusted component. Inspecting
+    # its real signature does not invoke it; the same verified callable is
+    # called only after binding and compatibility checks have succeeded.
+    from inspect import signature, Parameter
+    from services.core_component_registry import selected, _load_callable, _validate_result, CoreComponentError
+    key, entry = selected("rule3")
+    fn = _load_callable("rule3", key, entry)
+    sig = signature(fn)
+    if any(p.kind in (Parameter.VAR_POSITIONAL, Parameter.VAR_KEYWORD) for p in sig.parameters.values()):
+        raise CoreComponentError("Rule3 compatibility requires an explicit registered signature")
+    sig.bind_partial(*args, **kwargs)  # duplicate and unsupported arguments fail before invocation
+    guard_consumer_evidence("rule3", *args, _rule3_signature=sig, **kwargs)
+    return _validate_result("rule3", fn(*args, **kwargs))
 
 def analyze_soil(*args, **kwargs):
     guard_consumer_evidence("rule1", *args, **kwargs)

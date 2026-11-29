@@ -530,10 +530,63 @@ for root in ('weather',):
  for key in ('air_temperature_c','air_temperature','temperature_2m','temperature','current_temperature'):
   alias(['rule2'], rf'^{root}\.{key}(?:\.value)?$', 'rule2.weather_temperature')
 for name,feature in [('lux_series','rule3.lux'),('ppfd_series','rule3.ppfd'),('dli','rule3.dli'),('air_temperature','rule3.air_temperature'),('air_t','rule3.air_temperature'),('air_humidity','rule3.air_humidity'),('air_rh','rule3.air_humidity'),('outside_temperature','rule3.outside_temperature'),('outside_t','rule3.outside_temperature'),('outside_humidity','rule3.outside_humidity'),('outside_rh','rule3.outside_humidity'),('co2','rule3.co2')]:
- alias(['rule3','greenhouse_request','ventilation'],rf'(?:^|\.){name}(?:\[\d+\])*(?:\.value)?$',feature)
+ alias(['ventilation'],rf'(?:^|\.){name}(?:\[\d+\])*(?:\.value)?$',feature)
+ if name in ('lux_series','ppfd_series','air_temperature','air_humidity','outside_temperature','outside_humidity','co2'):
+  alias(['greenhouse_request'],rf'^args\[0\]\.readings\.{name}(?:\[\d+\])*(?:\.value)?$',feature)
+# Real Rule3 signature is bound and positional roots normalized at runtime.
+# Explicit anchored families keep arbitrary unrelated fields unmapped.
+for name,feature in [('air_t','rule3.air_temperature'),('air_rh','rule3.air_humidity'),
+                     ('outside_t','rule3.outside_temperature'),('outside_rh','rule3.outside_humidity'),('co2','rule3.co2')]:
+ alias(['rule3'],rf'^{name}(?:\.value)?$',feature)
+alias(['rule3'],r'^ppfd_series(?:\[\d+\]\[1\])?(?:\.value)?$','rule3.ppfd')
+# Preserved legacy classification-only path used by the existing matrix tests.
+alias(['rule3'],r'^args\[0\]\.readings\.lux_series\[\d+\]\.value$','rule3.lux')
+
+def rule3_nonmeasurement(key,category):
+ contract(key,None,None,category=category,condition='consumer-specific metadata/configuration')
+ contracts[key]['compatibility_role']='non_measurement'
+ contracts[key]['contract_group']='S2_rule3_non_measurement'
+
+for name,category in [('crop','applicability_context'),('stage','applicability_context'),
+ ('local_dt','timestamp'),('now','timestamp'),('ppfd_log','scientific_configuration'),
+ ('profile_file','scientific_configuration'),('soil_status','advisory_context')]:
+ key='rule3.context_'+name;rule3_nonmeasurement(key,category)
+ root='soil_result.status' if name=='soil_status' else name
+ alias(['rule3'],r'^'+re.escape(root)+r'$',key)
+for field in ('temp_10m','rh_10m'):
+ key='rule3.forecast_'+field;rule3_nonmeasurement(key,'derived_prediction')
+ alias(['rule3'],rf'^forecast\.{field}$',key)
+ alias(['greenhouse_request'],rf'^args\[0\]\.config\.forecast\.{field}$',key)
+for field in ('readable','healthy','state','last_changed_at'):
+ key='rule3.device_'+field;rule3_nonmeasurement(key,'timestamp' if field=='last_changed_at' else 'device_declaration')
+ alias(['rule3'],rf'^devices\.(?:vent|fan)\.{field}$',key)
+ alias(['greenhouse_request'],rf'^args\[0\]\.config\.devices\.(?:vent|fan)\.{field}$',key)
+for field in ('unit','timestamp','method','quality','source'):
+ key='rule3.reading_'+field;rule3_nonmeasurement(key,'timestamp' if field=='timestamp' else 'reading_metadata')
+ alias(['rule3'],rf'^(?:air_t|air_rh|outside_t|outside_rh|co2)\.{field}$',key)
+ alias(['rule3'],rf'^ppfd_series\[\d+\]\[1\]\.{field}$',key)
+ alias(['greenhouse_request'],rf'^args\[0\]\.readings\.(?:air_temperature|air_humidity|outside_temperature|outside_humidity|co2|ppfd_series\[\d+\]|lux_series\[\d+\])\.{field}$',key)
+key='rule3.ppfd_sample_time';rule3_nonmeasurement(key,'timestamp')
+alias(['rule3'],r'^ppfd_series\[\d+\]\[0\]$',key)
+key='rule3.ppfd_sample';rule3_nonmeasurement(key,'light_series_container')
+alias(['rule3'],r'^ppfd_series\[\d+\]$',key)
+key='rule3.device_context';rule3_nonmeasurement(key,'device_declaration')
+alias(['rule3'],r'^devices\.(?:vent|fan)$',key)
+alias(['greenhouse_request'],r'^args\[0\]\.config\.devices\.(?:vent|fan)$',key)
+for field in ('input_unit','output_unit','conversion','lux_to_ppfd_factor','spectrum_profile','status','calibration_reference','warning','samples_converted'):
+ key='rule3.light_info_'+field;rule3_nonmeasurement(key,'scientific_configuration')
+ alias(['rule3'],rf'^light_conversion_info\.{field}$',key)
+# Whole typed containers are rejected too, without calling them measurements.
+for name,category in [('forecast','derived_prediction'),('devices','device_declaration'),('soil_result','advisory_context'),('light_conversion_info','scientific_configuration')]:
+ key='rule3.context_'+name;rule3_nonmeasurement(key,category);alias(['rule3'],rf'^{name}$',key)
+ if name in ('forecast','devices'):
+  alias(['greenhouse_request'],rf'^args\[0\]\.config\.{name}$',key)
+for request_path,target in [('context.crop','crop'),('context.stage','stage'),('context.local_datetime','local_dt'),('now','now'),('config.ppfd_log','ppfd_log'),('profile_file','profile_file')]:
+ alias(['greenhouse_request'],r'^args\[0\]\.'+re.escape(request_path)+r'$','rule3.context_'+target)
+
 for consumers,name,feature in [(['rule4','irrigation','rule4_simulation','greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['rule4','irrigation','rule4_simulation'],'moisture','rule4.soil_moisture'),(['rule4','irrigation','rule4_simulation','greenhouse_request'],'water_level','rule4.water_level'),(['rule4','irrigation','rule4_simulation','greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
  alias(consumers,rf'(?:^|\.){name}(?:\.value)?$',feature)
-for consumer in ('rule3','rule4','rule4_simulation'):
+for consumer in ('rule4','rule4_simulation'):
  alias([consumer],r'^args\[3\](?:\.value)?$', 'rule3.air_temperature' if consumer=='rule3' else 'rule4.soil_moisture')
  alias([consumer],r'^args\[4\](?:\.value)?$', 'rule3.air_humidity' if consumer=='rule3' else 'rule4.water_level')
 # Exact generated engineering labels describe implementation order, not training provenance.
@@ -794,20 +847,32 @@ rows2=[
  ('workflow','api.unified_workflow._result','api.unified_workflow._result','greenhouse monitor / independent Rule4','workflow_applicability','conditional','greenhouse monitor opt-in','six-sample buffer, route and explicit unavailable','no added ingestion or authentication','per farm/plot buffer','not training provenance','fixed inventory only','missing history -> awaiting; known model unavailable -> explicit unavailable','independent Rule4/disease continue where permitted','tests/test_f02_b3_2_feature_compatibility.py::test_unavailable_climate_does_not_suppress_independent_rule4'),
 ]
 for row in rows2:s2row(*row)
-# Actual positional registered-adapter calls expose gaps beyond forecast/context:
-# rejection remains fail-closed but the precise semantic feature is not mapped.
+# The six prior S2 checkpoint gaps are closed only for the explicitly audited
+# current signature and the supported request representations, not future code.
 for row in s2_contract_coverage:
- if row['family'] in ('rule3_outside','rule3_co2','lux_ppfd'):
-  row['final_disposition']='INCOMPLETE_WITH_REPRODUCTION'
-  row['compatibility_decision'] += '; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input'
-  row['executable_test']=S2+'test_actual_rule3_positional_measurement_gap'
+ if row['family'] in ('rule3_outside','rule3_co2','lux_ppfd','rule3_forecast','rule3_context','rule3_device'):
+  row['final_disposition']='EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED'
+  row['compatibility_decision']='supported positional/keyword paths classified; typed evidence rejected with original identity and no authority'
+  row['executable_test']='tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke'
+# Independent tests compare these names and semantics with the verified active
+# callable and transcribed concrete paths; this generated catalog is not oracle.
+s2_rule3_parameters = [
+ {'parameter':name,'semantic_category':category,'contract_test':'tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke',
+  'path_test':'tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations',
+  'disposition':'EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED'}
+ for name,category in [('crop','applicability_context'),('stage','applicability_context'),('local_dt','timestamp'),
+ ('air_t','measurement'),('air_rh','measurement'),('ppfd_series','measurement'),('co2','measurement'),
+ ('soil_result','advisory_context'),('outside_t','measurement'),('forecast','derived_prediction'),
+ ('devices','device_declaration'),('now','timestamp'),('outside_rh','measurement'),
+ ('ppfd_log','scientific_configuration'),('profile_file','scientific_configuration'),
+ ('light_conversion_info','scientific_configuration')]]
 s2_journey_applicability=[{'environment':e,'scenario':sc,
  'climate_rule3':'applicable only when greenhouse monitoring explicitly requests climate cycle' if (e,sc)==('greenhouse','monitor_existing_crop') else 'not applicable',
  'reason':'existing workflow routing; preplanting never invokes climate/control and open-field monitoring is weather-context only',
  'executable_test':'tests/test_six_journey_contracts.py',
  'disposition':'IMPLEMENTED_AND_VERIFIED' if (e,sc)==('greenhouse','monitor_existing_crop') else 'NOT_APPLICABLE_WITH_REASON'}
  for e in ('open_field','greenhouse') for sc in ('recommend_crop','plant_selected_crop','monitor_existing_crop')]
-m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 's2_contract_coverage':s2_contract_coverage, 's2_journey_applicability':s2_journey_applicability, 's1_journey_applicability':s1_journey_applicability, 's1_boundary_non_applicability':s1_boundary_non_applicability, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'READY_FOR_INDEPENDENT_REVIEW', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
+m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 's2_contract_coverage':s2_contract_coverage, 's2_rule3_parameters':s2_rule3_parameters, 's2_journey_applicability':s2_journey_applicability, 's1_journey_applicability':s1_journey_applicability, 's1_boundary_non_applicability':s1_boundary_non_applicability, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'READY_FOR_INDEPENDENT_REVIEW', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
 output = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
 path = Path('config/f02_b3_2_feature_contracts.json')
 if sys.argv[1:] == ['--check']:

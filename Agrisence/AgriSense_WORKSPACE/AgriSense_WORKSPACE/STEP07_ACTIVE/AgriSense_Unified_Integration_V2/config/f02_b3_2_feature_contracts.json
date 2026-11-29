@@ -1522,9 +1522,9 @@
       "training_semantics": "no provenance proof",
       "inventory_availability": "single BME cannot provide both",
       "missing_incompatible": "missing outside disables associated advice",
-      "compatibility_decision": "typed unavailable; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input",
-      "executable_test": "tests/test_f02_b3_2_s2.py::test_actual_rule3_positional_measurement_gap",
-      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
+      "compatibility_decision": "supported positional/keyword paths classified; typed evidence rejected with original identity and no authority",
+      "executable_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     },
     {
       "family": "rule3_co2",
@@ -1540,9 +1540,9 @@
       "training_semantics": "no physical source verification",
       "inventory_availability": "no verified CO2 in inventory",
       "missing_incompatible": "missing invalid insufficient",
-      "compatibility_decision": "typed unavailable; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input",
-      "executable_test": "tests/test_f02_b3_2_s2.py::test_actual_rule3_positional_measurement_gap",
-      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
+      "compatibility_decision": "supported positional/keyword paths classified; typed evidence rejected with original identity and no authority",
+      "executable_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     },
     {
       "family": "lux_ppfd",
@@ -1558,9 +1558,9 @@
       "training_semantics": "no verified physical spectral fit",
       "inventory_availability": "BH1750 lux only",
       "missing_incompatible": "missing/mixed/incompatible rejected or insufficient",
-      "compatibility_decision": "not Iglob, typed evidence unavailable; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input",
-      "executable_test": "tests/test_f02_b3_2_s2.py::test_actual_rule3_positional_measurement_gap",
-      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
+      "compatibility_decision": "supported positional/keyword paths classified; typed evidence rejected with original identity and no authority",
+      "executable_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     },
     {
       "family": "dli",
@@ -1612,9 +1612,9 @@
       "training_semantics": "model training semantics remain bounded",
       "inventory_availability": "depends on complete climate history",
       "missing_incompatible": "absent or invalid advisory unavailable",
-      "compatibility_decision": "typed unavailable, no actuation",
-      "executable_test": "tests/test_f02_b3_2_s2.py::test_rule3_context_and_forecast_mappings",
-      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
+      "compatibility_decision": "supported positional/keyword paths classified; typed evidence rejected with original identity and no authority",
+      "executable_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     },
     {
       "family": "rule3_context",
@@ -1630,9 +1630,9 @@
       "training_semantics": "not training input",
       "inventory_availability": "no device inference",
       "missing_incompatible": "unknown crop/stage insufficient or rejected",
-      "compatibility_decision": "typed metadata rejected",
-      "executable_test": "tests/test_f02_b3_2_s2.py::test_rule3_context_and_forecast_mappings",
-      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
+      "compatibility_decision": "supported positional/keyword paths classified; typed evidence rejected with original identity and no authority",
+      "executable_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     },
     {
       "family": "rule3_device",
@@ -1648,9 +1648,9 @@
       "training_semantics": "not a training feature",
       "inventory_availability": "servo command is not verified position",
       "missing_incompatible": "missing/unhealthy blocks action",
-      "compatibility_decision": "typed metadata rejected; no actuation",
-      "executable_test": "tests/test_f02_b3_2_s2.py::test_rule3_context_and_forecast_mappings",
-      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
+      "compatibility_decision": "supported positional/keyword paths classified; typed evidence rejected with original identity and no authority",
+      "executable_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     },
     {
       "family": "rule3_soil",
@@ -1687,6 +1687,120 @@
       "compatibility_decision": "independent Rule4/disease continue where permitted",
       "executable_test": "tests/test_f02_b3_2_feature_compatibility.py::test_unavailable_climate_does_not_suppress_independent_rule4",
       "final_disposition": "IMPLEMENTED_AND_VERIFIED"
+    }
+  ],
+  "s2_rule3_parameters": [
+    {
+      "parameter": "crop",
+      "semantic_category": "applicability_context",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "stage",
+      "semantic_category": "applicability_context",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "local_dt",
+      "semantic_category": "timestamp",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "air_t",
+      "semantic_category": "measurement",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "air_rh",
+      "semantic_category": "measurement",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "ppfd_series",
+      "semantic_category": "measurement",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "co2",
+      "semantic_category": "measurement",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "soil_result",
+      "semantic_category": "advisory_context",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "outside_t",
+      "semantic_category": "measurement",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "forecast",
+      "semantic_category": "derived_prediction",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "devices",
+      "semantic_category": "device_declaration",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "now",
+      "semantic_category": "timestamp",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "outside_rh",
+      "semantic_category": "measurement",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "ppfd_log",
+      "semantic_category": "scientific_configuration",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "profile_file",
+      "semantic_category": "scientific_configuration",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+    },
+    {
+      "parameter": "light_conversion_info",
+      "semantic_category": "scientific_configuration",
+      "contract_test": "tests/test_f02_b3_2_s2_r1.py::test_all_rule3_parameters_reject_typed_evidence_before_invoke",
+      "path_test": "tests/test_f02_b3_2_s2_r1.py::test_independent_paths_categories_signature_and_supported_representations",
+      "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     }
   ],
   "s2_journey_applicability": [
@@ -9940,6 +10054,720 @@
         "tests/test_f02_b3_2_s1.py"
       ],
       "consumer": "rule2_comprehensive_v3 -> _weather_criterion"
+    },
+    "rule3.context_crop": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_stage": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_local_dt": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_now": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_ppfd_log": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_profile_file": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_soil_status": {
+      "quantity": null,
+      "unit": null,
+      "category": "advisory_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.forecast_temp_10m": {
+      "quantity": null,
+      "unit": null,
+      "category": "derived_prediction",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.forecast_rh_10m": {
+      "quantity": null,
+      "unit": null,
+      "category": "derived_prediction",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.device_readable": {
+      "quantity": null,
+      "unit": null,
+      "category": "device_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.device_healthy": {
+      "quantity": null,
+      "unit": null,
+      "category": "device_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.device_state": {
+      "quantity": null,
+      "unit": null,
+      "category": "device_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.device_last_changed_at": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.reading_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.reading_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.reading_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.reading_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.reading_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.ppfd_sample_time": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.ppfd_sample": {
+      "quantity": null,
+      "unit": null,
+      "category": "light_series_container",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.device_context": {
+      "quantity": null,
+      "unit": null,
+      "category": "device_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_input_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_output_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_conversion": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_lux_to_ppfd_factor": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_spectrum_profile": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_status": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_calibration_reference": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_warning": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.light_info_samples_converted": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_forecast": {
+      "quantity": null,
+      "unit": null,
+      "category": "derived_prediction",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_devices": {
+      "quantity": null,
+      "unit": null,
+      "category": "device_declaration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_soil_result": {
+      "quantity": null,
+      "unit": null,
+      "category": "advisory_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule3.context_light_conversion_info": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-specific metadata/configuration",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_group": "S2_rule3_non_measurement"
     }
   },
   "path_aliases": [
@@ -31019,29 +31847,14 @@
       "feature": "rule2.weather_temperature"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.lux"
-    },
-    {
-      "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.lux"
-    },
-    {
       "consumer": "ventilation",
       "pattern": "(?:^|\\.)lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.lux"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.ppfd"
-    },
-    {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.ppfd"
+      "pattern": "^args\\[0\\]\\.readings\\.lux_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.lux"
     },
     {
       "consumer": "ventilation",
@@ -31049,14 +31862,9 @@
       "feature": "rule3.ppfd"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.dli"
-    },
-    {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)dli(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.dli"
+      "pattern": "^args\\[0\\]\\.readings\\.ppfd_series(?:\\[\\d+\\])*(?:\\.value)?$",
+      "feature": "rule3.ppfd"
     },
     {
       "consumer": "ventilation",
@@ -31064,28 +31872,13 @@
       "feature": "rule3.dli"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.air_temperature"
-    },
-    {
-      "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.air_temperature"
-    },
-    {
       "consumer": "ventilation",
       "pattern": "(?:^|\\.)air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_temperature"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.air_temperature"
-    },
-    {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^args\\[0\\]\\.readings\\.air_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_temperature"
     },
     {
@@ -31094,28 +31887,13 @@
       "feature": "rule3.air_temperature"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.air_humidity"
-    },
-    {
-      "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.air_humidity"
-    },
-    {
       "consumer": "ventilation",
       "pattern": "(?:^|\\.)air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_humidity"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.air_humidity"
-    },
-    {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)air_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^args\\[0\\]\\.readings\\.air_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.air_humidity"
     },
     {
@@ -31124,28 +31902,13 @@
       "feature": "rule3.air_humidity"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.outside_temperature"
-    },
-    {
-      "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.outside_temperature"
-    },
-    {
       "consumer": "ventilation",
       "pattern": "(?:^|\\.)outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_temperature"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.outside_temperature"
-    },
-    {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_t(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^args\\[0\\]\\.readings\\.outside_temperature(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_temperature"
     },
     {
@@ -31154,28 +31917,13 @@
       "feature": "rule3.outside_temperature"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.outside_humidity"
-    },
-    {
-      "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.outside_humidity"
-    },
-    {
       "consumer": "ventilation",
       "pattern": "(?:^|\\.)outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_humidity"
     },
     {
-      "consumer": "rule3",
-      "pattern": "(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
-      "feature": "rule3.outside_humidity"
-    },
-    {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)outside_rh(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^args\\[0\\]\\.readings\\.outside_humidity(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.outside_humidity"
     },
     {
@@ -31184,19 +31932,344 @@
       "feature": "rule3.outside_humidity"
     },
     {
-      "consumer": "rule3",
+      "consumer": "ventilation",
       "pattern": "(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.co2"
     },
     {
       "consumer": "greenhouse_request",
-      "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
+      "pattern": "^args\\[0\\]\\.readings\\.co2(?:\\[\\d+\\])*(?:\\.value)?$",
       "feature": "rule3.co2"
     },
     {
-      "consumer": "ventilation",
-      "pattern": "(?:^|\\.)co2(?:\\[\\d+\\])*(?:\\.value)?$",
+      "consumer": "rule3",
+      "pattern": "^air_t(?:\\.value)?$",
+      "feature": "rule3.air_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^air_rh(?:\\.value)?$",
+      "feature": "rule3.air_humidity"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^outside_t(?:\\.value)?$",
+      "feature": "rule3.outside_temperature"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^outside_rh(?:\\.value)?$",
+      "feature": "rule3.outside_humidity"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^co2(?:\\.value)?$",
       "feature": "rule3.co2"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series(?:\\[\\d+\\]\\[1\\])?(?:\\.value)?$",
+      "feature": "rule3.ppfd"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^args\\[0\\]\\.readings\\.lux_series\\[\\d+\\]\\.value$",
+      "feature": "rule3.lux"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^crop$",
+      "feature": "rule3.context_crop"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^stage$",
+      "feature": "rule3.context_stage"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^local_dt$",
+      "feature": "rule3.context_local_dt"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^now$",
+      "feature": "rule3.context_now"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_log$",
+      "feature": "rule3.context_ppfd_log"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^profile_file$",
+      "feature": "rule3.context_profile_file"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^soil_result\\.status$",
+      "feature": "rule3.context_soil_status"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^forecast\\.temp_10m$",
+      "feature": "rule3.forecast_temp_10m"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.forecast\\.temp_10m$",
+      "feature": "rule3.forecast_temp_10m"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^forecast\\.rh_10m$",
+      "feature": "rule3.forecast_rh_10m"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.forecast\\.rh_10m$",
+      "feature": "rule3.forecast_rh_10m"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^devices\\.(?:vent|fan)\\.readable$",
+      "feature": "rule3.device_readable"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.devices\\.(?:vent|fan)\\.readable$",
+      "feature": "rule3.device_readable"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^devices\\.(?:vent|fan)\\.healthy$",
+      "feature": "rule3.device_healthy"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.devices\\.(?:vent|fan)\\.healthy$",
+      "feature": "rule3.device_healthy"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^devices\\.(?:vent|fan)\\.state$",
+      "feature": "rule3.device_state"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.devices\\.(?:vent|fan)\\.state$",
+      "feature": "rule3.device_state"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^devices\\.(?:vent|fan)\\.last_changed_at$",
+      "feature": "rule3.device_last_changed_at"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.devices\\.(?:vent|fan)\\.last_changed_at$",
+      "feature": "rule3.device_last_changed_at"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^(?:air_t|air_rh|outside_t|outside_rh|co2)\\.unit$",
+      "feature": "rule3.reading_unit"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]\\[1\\]\\.unit$",
+      "feature": "rule3.reading_unit"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.readings\\.(?:air_temperature|air_humidity|outside_temperature|outside_humidity|co2|ppfd_series\\[\\d+\\]|lux_series\\[\\d+\\])\\.unit$",
+      "feature": "rule3.reading_unit"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^(?:air_t|air_rh|outside_t|outside_rh|co2)\\.timestamp$",
+      "feature": "rule3.reading_timestamp"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]\\[1\\]\\.timestamp$",
+      "feature": "rule3.reading_timestamp"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.readings\\.(?:air_temperature|air_humidity|outside_temperature|outside_humidity|co2|ppfd_series\\[\\d+\\]|lux_series\\[\\d+\\])\\.timestamp$",
+      "feature": "rule3.reading_timestamp"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^(?:air_t|air_rh|outside_t|outside_rh|co2)\\.method$",
+      "feature": "rule3.reading_method"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]\\[1\\]\\.method$",
+      "feature": "rule3.reading_method"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.readings\\.(?:air_temperature|air_humidity|outside_temperature|outside_humidity|co2|ppfd_series\\[\\d+\\]|lux_series\\[\\d+\\])\\.method$",
+      "feature": "rule3.reading_method"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^(?:air_t|air_rh|outside_t|outside_rh|co2)\\.quality$",
+      "feature": "rule3.reading_quality"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]\\[1\\]\\.quality$",
+      "feature": "rule3.reading_quality"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.readings\\.(?:air_temperature|air_humidity|outside_temperature|outside_humidity|co2|ppfd_series\\[\\d+\\]|lux_series\\[\\d+\\])\\.quality$",
+      "feature": "rule3.reading_quality"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^(?:air_t|air_rh|outside_t|outside_rh|co2)\\.source$",
+      "feature": "rule3.reading_source"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]\\[1\\]\\.source$",
+      "feature": "rule3.reading_source"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.readings\\.(?:air_temperature|air_humidity|outside_temperature|outside_humidity|co2|ppfd_series\\[\\d+\\]|lux_series\\[\\d+\\])\\.source$",
+      "feature": "rule3.reading_source"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]\\[0\\]$",
+      "feature": "rule3.ppfd_sample_time"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^ppfd_series\\[\\d+\\]$",
+      "feature": "rule3.ppfd_sample"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^devices\\.(?:vent|fan)$",
+      "feature": "rule3.device_context"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.devices\\.(?:vent|fan)$",
+      "feature": "rule3.device_context"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.input_unit$",
+      "feature": "rule3.light_info_input_unit"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.output_unit$",
+      "feature": "rule3.light_info_output_unit"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.conversion$",
+      "feature": "rule3.light_info_conversion"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.lux_to_ppfd_factor$",
+      "feature": "rule3.light_info_lux_to_ppfd_factor"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.spectrum_profile$",
+      "feature": "rule3.light_info_spectrum_profile"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.status$",
+      "feature": "rule3.light_info_status"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.calibration_reference$",
+      "feature": "rule3.light_info_calibration_reference"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.warning$",
+      "feature": "rule3.light_info_warning"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info\\.samples_converted$",
+      "feature": "rule3.light_info_samples_converted"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^forecast$",
+      "feature": "rule3.context_forecast"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.forecast$",
+      "feature": "rule3.context_forecast"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^devices$",
+      "feature": "rule3.context_devices"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.devices$",
+      "feature": "rule3.context_devices"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^soil_result$",
+      "feature": "rule3.context_soil_result"
+    },
+    {
+      "consumer": "rule3",
+      "pattern": "^light_conversion_info$",
+      "feature": "rule3.context_light_conversion_info"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.crop$",
+      "feature": "rule3.context_crop"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.stage$",
+      "feature": "rule3.context_stage"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.local_datetime$",
+      "feature": "rule3.context_local_dt"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.now$",
+      "feature": "rule3.context_now"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config\\.ppfd_log$",
+      "feature": "rule3.context_ppfd_log"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.profile_file$",
+      "feature": "rule3.context_profile_file"
     },
     {
       "consumer": "rule4",
@@ -31272,16 +32345,6 @@
       "consumer": "greenhouse_request",
       "pattern": "^(?!args\\[0\\]\\.context\\.soil_analysis\\.).*(?:^|\\.)actual_flow_ml(?:\\.value)?$",
       "feature": "rule4.actual_flow_ml"
-    },
-    {
-      "consumer": "rule3",
-      "pattern": "^args\\[3\\](?:\\.value)?$",
-      "feature": "rule3.air_temperature"
-    },
-    {
-      "consumer": "rule3",
-      "pattern": "^args\\[4\\](?:\\.value)?$",
-      "feature": "rule3.air_humidity"
     },
     {
       "consumer": "rule4",
