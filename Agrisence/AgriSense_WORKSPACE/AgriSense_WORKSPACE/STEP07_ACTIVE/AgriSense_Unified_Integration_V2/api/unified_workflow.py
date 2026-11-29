@@ -313,6 +313,10 @@ def _decode_state(state: dict, name: str = "state") -> dict:
     return out
 
 
+class IrrigationInputError(ValueError):
+    """A specifically validated caller input error, not an internal failure."""
+
+
 def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     """Independent Rule 4 evaluation for greenhouse monitoring.
 
@@ -407,9 +411,9 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             from datetime import datetime as _dt
             ts_parsed = _dt.fromisoformat(ts.replace("Z", "+00:00")) if isinstance(ts, str) else ts
         except ValueError:
-            raise ValueError(f"{name}.timestamp must be ISO-8601")
+            raise IrrigationInputError(f"{name}.timestamp must be ISO-8601")
         if ts_parsed is not None and ts_parsed.tzinfo is None:
-            raise ValueError(f"{name}.timestamp must include timezone information")
+            raise IrrigationInputError(f"{name}.timestamp must include timezone information")
         return Reading(
             value=raw.get("value"), unit=raw.get("unit") or "",
             method=raw.get("method"), timestamp=ts_parsed,
@@ -440,7 +444,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     raw_claim = block.get("state")
     if raw_claim is not None:
         if not isinstance(raw_claim, dict):
-            raise ValueError("state must be an object when supplied")
+            raise IrrigationInputError("state must be an object when supplied")
         try:
             client_claim = _decode_state(raw_claim, "state")
         except ValueError as exc:
@@ -1324,7 +1328,7 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
     else:
         try:
             rule4_out = _independent_rule4(item)
-        except ValueError as exc:
+        except (EvidenceNotEligible, IrrigationInputError) as exc:
             rule4_out = {"evaluated": False, "status": "insufficient_data",
                          "reason": str(exc), "pump_command_sent": False,
                          "independent_of_climate_model": True}

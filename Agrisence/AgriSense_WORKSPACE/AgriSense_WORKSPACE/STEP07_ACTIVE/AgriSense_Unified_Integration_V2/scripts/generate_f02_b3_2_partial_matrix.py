@@ -585,8 +585,6 @@ for request_path,target in [('context.crop','crop'),('context.stage','stage'),('
 
 # Bounded S3 ledger: actual pinned Rule4 signature and directly read fields.
 # The independent oracle is transcribed separately in test_f02_b3_2_s3_rule4.py.
-for consumers,name,feature in [(['greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['greenhouse_request'],'water_level','rule4.water_level'),(['greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
- alias(consumers,rf'(?:^|\.){name}(?:\.value)?$',feature)
 for idx,feature in [(3,'rule4.soil_moisture'),(4,'rule4.water_level')]:
  alias(['rule4_simulation'],rf'^args\[{idx}\](?:\.value)?$',feature)
 rule4_categories = {
@@ -619,6 +617,11 @@ for root,fields in [('dose',('dose_ml','wait_s','max_cycle_ml','max_daily_ml','m
   key='rule4.'+root+'_'+field
   rule4_context(key,category)
   alias(['rule4'],rf'^{root}\.{field}$',key)
+# Rule4 dose/state fields describe declared configuration and accounting, not sensors.
+for field, unit in [('dose_ml','mL'),('wait_s','s'),('max_cycle_ml','mL'),('max_daily_ml','mL'),('max_run_s','s'),('flow_ml_per_min','mL/min'),('min_response_pct','%VWC')]:
+ contracts['rule4.dose_'+field]['unit']=unit
+for field, unit in [('daily_used_ml','mL'),('cycle_used_ml','mL'),('last_dose_ml','mL'),('prev_moisture_vwc_pct','%VWC')]:
+ contracts['rule4.state_'+field]['unit']=unit
 # S3-R1: exact supported path roots; unrelated names remain unmapped. The
 # independent oracle lives in tests, not in these generator declarations.
 s3_contract_coverage = []
@@ -628,15 +631,16 @@ def s3alias(consumer,path,feature,category,entry,unit=None,representation='scala
   if category != 'measurement': contracts[feature]['compatibility_role']='non_measurement'
  alias([consumer],'^'+path+'$',feature)
  s3_contract_coverage.append({'consumer':consumer,'path_pattern':'^'+path+'$','feature':feature,
-  'category':category,'entry_point':entry,'representation':representation,'unit':unit,
-  'applicability':'consumer-specific, see entry point', 'validation':'existing consumer validation; typed evidence rejected',
-  'source_method_profile_time_quality_scope':'declared context; no physical provenance or authority established',
-  'missing_behavior':'existing consumer fail-closed or explicit unavailable',
+  'category':category,'entry_point':entry,'representation':representation,'unit':unit or contracts[feature].get('unit'),
+  'applicability':'conditional on this exact entry point and path',
+  'validation':'legacy input follows '+entry+' validation; B3.1 typed evidence rejected without extraction',
+  'source_method_profile_time_quality_scope':('caller-declared or internal simulation context; not authentication or physical calibration; '+contracts[feature].get('method','not established')),
+  'missing_behavior':'existing '+entry+' handles missing/invalid; typed evidence unavailable',
   'test':'tests/test_f02_b3_2_s3_r1.py','disposition':'PARTIAL_PENDING_INDEPENDENT_REVIEW'})
 # Rule4 simulation argument roots and workflow block are separate actual paths.
 sim='services.rule4_simulation.simulation_irrigation_decision'
 workflow='api.unified_workflow._independent_rule4'
-for consumer,prefix,entry in [('rule4_simulation','',sim),('irrigation',r'args\[0\]\.',workflow)]:
+for consumer,prefix,entry in [('rule4_simulation','',sim),('irrigation',r'args\[0\]\.',workflow),('pump_create',r'irrigation\.','services.pump_simulation.PumpSimulation.create_operation')]:
  for name,feature in [('moisture','rule4.soil_moisture'),('water_level','rule4.water_level'),('actual_flow_ml','rule4.actual_flow_ml')]:
   s3alias(consumer,prefix+name+(r'(?:\.value)?' if name != 'actual_flow_ml' else ''),feature,'measurement',entry)
  for name in ('moisture','water_level'):
@@ -649,18 +653,20 @@ for consumer,prefix,entry in [('rule4_simulation','',sim),('irrigation',r'args\[
    s3alias(consumer,prefix+root+r'\.'+field,'rule4.'+root+'_'+field,category,entry)
  simfields={'crop':'applicability_context','stage':'applicability_context','medium':'applicability_context','method':'applicability_context','now':'timestamp','profile_file':'scientific_configuration','max_age_s':'safety_configuration','tank_max_age_s':'safety_configuration','tank_unit':'safety_configuration','low_tank_pct':'safety_configuration','flow_tolerance_pct':'safety_configuration','require_flow_feedback':'safety_configuration','simulation_profiles':'scientific_configuration','environment':'applicability_context'}
  workflowfields={'medium':'applicability_context','moisture_method':'applicability_context','farm':'scope_metadata','plot':'scope_metadata','tank_unit':'safety_configuration','low_tank_pct':'safety_configuration','tank_max_age_s':'safety_configuration','require_flow_feedback':'safety_configuration','simulation':'advisory_context','simulation_confirmed':'advisory_context'}
- for name,cat in (simfields if consumer=='rule4_simulation' else workflowfields).items():
-  feature='s3.'+consumer+'_'+name
+ pumpfields={k:workflowfields[k] for k in ('medium','moisture_method','tank_unit','require_flow_feedback')}
+ for name,cat in (simfields if consumer=='rule4_simulation' else (pumpfields if consumer=='pump_create' else workflowfields)).items():
+  feature='s3.'+consumer+('_irrigation_' if consumer=='pump_create' else '_')+name
   s3alias(consumer,prefix+name,feature,cat,entry)
 # Dynamic simulation profile IDs are resolved from actual structured keys in
 # guard_consumer_evidence; this finite vocabulary is not a wildcard authority.
 s3_simulation_profile_fields = ('media','method','unit','start','target','stop','key','source')
+rule4_context('s3.sim_profile_entry','scientific_configuration')
 for field in s3_simulation_profile_fields:
  key='s3.sim_profile_'+field
  contract(key,None,None,category='scientific_configuration',condition='selected provisional simulation profile only')
  contracts[key]['compatibility_role']='non_measurement'
 # The water-source specification is independently shared by the two callers.
-for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('water_source','water_source','services.water_source.resolve_water_source')]:
+for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('pump_create',r'irrigation\.water_source','services.pump_simulation.PumpSimulation.create_operation'),('pump_transition',r'evidence\.water_source','services.pump_simulation.PumpSimulation.transition'),('water_source','water_source','services.water_source.resolve_water_source')]:
  for suffix,cat in [('', 'advisory_context'),('type','advisory_context'),('tank','advisory_context'),('tank.level_pct','advisory_context'),('tank.float_switch','advisory_context'),('network','advisory_context'),('alternative','advisory_context')]:
   name='water_source' if not suffix else 'water_source.'+suffix
   s3alias(consumer,prefix+(r'\.'+re.escape(suffix) if suffix else ''),'s3.water_'+name.replace('.','_'),cat,entry)
@@ -669,6 +675,36 @@ for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigati
    cat='measurement' if group=='tank.level_pct' and field=='value' else ('timestamp' if field=='timestamp' else 'device_declaration')
    key='rule4.water_level' if cat=='measurement' else 's3.water_'+group.replace('.','_')+'_'+field
    s3alias(consumer,prefix+r'\.'+re.escape(group)+r'\.'+field,key,cat,entry)
+# Direct greenhouse endpoint consumes its own context/readings/config roots.
+backend='rules.backend_adapter.evaluate_request'
+for name,feature in [('soil_moisture','rule4.soil_moisture'),('water_level','rule4.water_level')]:
+ for suffix in ('',r'\.value'):
+  s3alias('greenhouse_request',r'args\[0\]\.readings\.'+name+suffix,feature,'measurement',backend)
+ for field in ('unit','timestamp','method','quality','source'):
+  s3alias('greenhouse_request',r'args\[0\]\.readings\.'+name+r'\.'+field,'rule4.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata',backend)
+for name in ('medium','moisture_method'):
+ s3alias('greenhouse_request',r'args\[0\]\.context\.'+name,'s3.backend_'+name,'applicability_context',backend)
+s3alias('greenhouse_request',r'args\[0\]\.config\.irrigation','s3.backend_irrigation','advisory_context',backend)
+for name in ('tank_unit','low_tank_pct','flow_tolerance_pct','require_flow_feedback'):
+ s3alias('greenhouse_request',r'args\[0\]\.config\.irrigation\.'+name,'s3.backend_'+name,'safety_configuration',backend)
+s3alias('greenhouse_request',r'args\[0\]\.config\.irrigation\.actual_flow_ml','rule4.actual_flow_ml','measurement',backend)
+for root,fields in [('dose',('dose_ml','wait_s','max_cycle_ml','max_daily_ml','max_run_s','flow_ml_per_min','min_response_pct')),('state',('daily_used_ml','cycle_used_ml','irrigating','last_dose_time','last_dose_ml','prev_moisture_vwc_pct'))]:
+ s3alias('greenhouse_request',r'args\[0\]\.config\.irrigation\.'+root,'rule4.context_'+root,'dose_configuration' if root=='dose' else 'irrigation_state',backend)
+ for field in fields:
+  cat='timestamp' if field=='last_dose_time' else ('dose_configuration' if root=='dose' else 'irrigation_state')
+  s3alias('greenhouse_request',r'args\[0\]\.config\.irrigation\.'+root+r'\.'+field,'rule4.'+root+'_'+field,cat,backend)
+# Pump simulation lifecycle has separate create and transition boundaries.
+for name,cat in [('event_id','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('crop','applicability_context'),('stage','applicability_context'),('environment','applicability_context'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('now','timestamp'),('payload','advisory_context')]:
+ s3alias('pump_create',name,'s3.pump_create_'+name,cat,'services.pump_simulation.PumpSimulation.create_operation')
+s3alias('pump_create','irrigation','s3.pump_irrigation','advisory_context','services.pump_simulation.PumpSimulation.create_operation')
+for name,cat in [('operation_id','device_declaration'),('event_type','device_declaration'),('event_id','device_declaration'),('expected_version','device_declaration'),('now','timestamp'),('farm','scope_metadata'),('plot','scope_metadata'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('evidence','advisory_context')]:
+ s3alias('pump_transition',name,'s3.pump_transition_'+name,cat,'services.pump_simulation.PumpSimulation.transition')
+for name,cat in [('delivered_ml','measurement'),('flow_ml_per_min','measurement'),('quality','reading_metadata'),('timestamp','timestamp'),('calibration_provenance','reading_metadata'),('synthetic','advisory_context'),('execution_duration_s','advisory_context'),('reason','advisory_context'),('water_level','advisory_context')]:
+ key='rule4.actual_flow_ml' if name=='delivered_ml' else ('rule4.flow' if name=='flow_ml_per_min' else 's3.pump_evidence_'+name)
+ s3alias('pump_transition',r'evidence\.'+name,key,cat,'services.pump_simulation.PumpSimulation.transition')
+for name in ('value','unit','quality','timestamp','source'):
+ key='rule4.water_level' if name=='value' else 'rule4.reading_'+name
+ s3alias('pump_transition',r'evidence\.water_level\.'+name,key,'measurement' if name=='value' else ('timestamp' if name=='timestamp' else 'reading_metadata'),'services.pump_simulation.PumpSimulation.transition')
 # Ventilation signature and directly read policy/weather/projection fields.
 vent='services.vent_controller.evaluate_vent_decision'
 ventmeasure={'air_t':'rule3.air_temperature','air_rh':'rule3.air_humidity','outside_t':'rule3.outside_temperature','outside_rh':'rule3.outside_humidity','co2':'rule3.co2','ppfd_series':'rule3.ppfd'}
@@ -709,6 +745,15 @@ for field in ('temp_10m','rh_10m'):
  s3alias('ventilation',r'rule3_result\.details\.forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
 for name in ('now','tank_max_age_s','low_tank_pct'):
  s3alias('water_source',name,'s3.water_arg_'+name,'timestamp' if name=='now' else 'safety_configuration','services.water_source.resolve_water_source')
+# The lifecycle shares these exact climate/weather contracts with the
+# controller but is independently guarded before replay/fingerprinting.
+for row in tuple(s3_contract_coverage):
+ if row['consumer']=='ventilation' and any(row['path_pattern'].startswith('^'+root) for root in ('air_t','air_rh','outside_t','outside_rh','weather_safety')):
+  s3alias('vent_lifecycle',row['path_pattern'][1:-1],row['feature'],row['category'],'services.vent_simulation.VentSimulation.create_operation')
+for name,cat in [('event_id','device_declaration'),('operation_id','device_declaration'),('expected_version','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('window','scope_metadata'),('crop','applicability_context'),('stage','applicability_context'),('environment','applicability_context'),('desired_state','device_declaration'),('manual_override_id','device_declaration'),('simulation','safety_configuration'),('simulation_confirmed','safety_configuration'),('now','timestamp'),('reported_state','device_declaration'),('reported_quality','device_declaration'),('evidence_timestamp','timestamp'),('provenance','device_declaration')]:
+ s3alias('vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat,
+  'services.vent_simulation.VentSimulation.confirm_result' if name in ('reported_state','reported_quality','evidence_timestamp','provenance') else
+  ('services.vent_simulation.VentSimulation.start_operation' if name in ('operation_id','expected_version') else 'services.vent_simulation.VentSimulation.create_operation'))
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]

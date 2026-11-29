@@ -1317,6 +1317,11 @@ class PumpSimulation:
         caller-supplied dose, limits, runtime, flow or tolerance. Caller state is
         never trusted; only the server-owned simulated-ledger projection is.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('pump_create', event_id=event_id, farm=farm, plot=plot, crop=crop,
+                                stage=stage, environment=environment, irrigation=irrigation,
+                                simulation=simulation, simulation_confirmed=simulation_confirmed,
+                                now=now, payload=payload)
         if not isinstance(event_id, str) or not event_id.strip():
             raise PumpSimulationError("event_id is required")
         event_id = event_id.strip()
@@ -1745,6 +1750,11 @@ class PumpSimulation:
     def transition(self, operation_id, *, event_type, event_id, expected_version,
                   now=None, evidence=None, farm=None, plot=None,
                   simulation=None, simulation_confirmed=None) -> dict:
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('pump_transition', operation_id=operation_id, event_type=event_type,
+                                event_id=event_id, expected_version=expected_version, now=now,
+                                evidence=evidence, farm=farm, plot=plot, simulation=simulation,
+                                simulation_confirmed=simulation_confirmed)
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise PumpSimulationError("operation_id is required")
         if not isinstance(event_type, str) or event_type not in VALID_EVENT_TYPES:

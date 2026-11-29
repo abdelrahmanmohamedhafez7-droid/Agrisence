@@ -2215,6 +2215,13 @@ class VentSimulation:
         evidence, effective policy, weather safety context, decision identity,
         creation time and expiry constraints. Never a public endpoint.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle', event_id=event_id, farm=farm, plot=plot,
+                                crop=crop, stage=stage, environment=environment, air_t=air_t,
+                                air_rh=air_rh, outside_t=outside_t, outside_rh=outside_rh,
+                                weather_safety=weather_safety, desired_state=desired_state,
+                                window=window, manual_override_id=manual_override_id, now=now,
+                                simulation=simulation, simulation_confirmed=simulation_confirmed)
         _require_opt_in(simulation, simulation_confirmed, field="create_operation")
         event_id = _require_client_event_id(event_id)
         if not isinstance(crop, str) or not crop.strip():
@@ -2953,6 +2960,12 @@ class VentSimulation:
         protects this operation's movement only, never creates a blanket
         hazard-dependent fault policy.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle', event_id=event_id, operation_id=operation_id,
+                                farm=farm, plot=plot, expected_version=expected_version,
+                                air_t=air_t, air_rh=air_rh, outside_t=outside_t, outside_rh=outside_rh,
+                                weather_safety=weather_safety, window=window, now=now,
+                                simulation=simulation, simulation_confirmed=simulation_confirmed)
         _require_opt_in(simulation, simulation_confirmed, field="start_operation")
         event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
@@ -3211,6 +3224,13 @@ class VentSimulation:
         evidence and marks the position uncertain/unknown — never a false
         successful position.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle', event_id=event_id, operation_id=operation_id,
+                                farm=farm, plot=plot, expected_version=expected_version,
+                                reported_state=reported_state, reported_quality=reported_quality,
+                                evidence_timestamp=evidence_timestamp, provenance=provenance,
+                                window=window, now=now, simulation=simulation,
+                                simulation_confirmed=simulation_confirmed)
         _require_opt_in(simulation, simulation_confirmed, field="confirm_result")
         event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
