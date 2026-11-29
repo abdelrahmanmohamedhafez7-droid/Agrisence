@@ -355,7 +355,8 @@ def test_unexpected_irrigation_value_error_is_not_relabelled_as_absence(tmp_path
     def defective(_item):raise ValueError('internal irrigation defect')
     monkeypatch.setattr(workflow,'_independent_rule4',defective)
     req=workflow.WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato',irrigation={})
-    with pytest.raises(ValueError,match='internal irrigation defect'):workflow._result(req)
+    with pytest.raises(workflow.IrrigationInternalError) as exc:workflow._result(req)
+    assert isinstance(exc.value.__cause__,ValueError) and str(exc.value.__cause__)=='internal irrigation defect'
 
 
 @pytest.mark.parametrize('environment,scenario',[('open_field','recommend_crop'),('open_field','plant_selected_crop'),('greenhouse','recommend_crop'),('greenhouse','plant_selected_crop')])

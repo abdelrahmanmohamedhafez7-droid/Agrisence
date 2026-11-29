@@ -363,3 +363,32 @@ def test_actual_water_source_boundaries_preserve_typed_identity(tmp_path,boundar
     assert exc.value.path==prefix+root+'.'+field and exc.value.decision.evidence is e
     assert _feature_matrix()['contracts'][exc.value.decision.consumer_feature]['category']==category
     assert not exc.value.decision.actuator_authorized and dump(store)==before
+
+
+@pytest.mark.parametrize('kind',[RuntimeError,ValueError])
+def test_unexpected_workflow_irrigation_defect_is_500_not_client_422(tmp_path,monkeypatch,kind):
+    from fastapi.testclient import TestClient
+    import api.app as app
+    import api.unified_workflow as workflow
+    store=GreenhouseStore(tmp_path/'bug.sqlite');monkeypatch.setattr(app,'store',store)
+    def fail(*a,**k):raise kind('secret internal /database/path')
+    monkeypatch.setattr(workflow,'_independent_rule4',fail)
+    before=dump(store)
+    with TestClient(app.app,raise_server_exceptions=False) as client:
+        r=client.post('/api/v1/workflow/evaluate',json={'environment':'open_field','scenario':'monitor_existing_crop','crop':'tomato','irrigation':{}})
+    assert r.status_code==500 and r.json()['detail']=='Internal irrigation service failure'
+    assert 'secret' not in r.text and dump(store)==before
+
+
+def test_invalid_caller_timestamp_is_input_unavailable_not_internal_error(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as app
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    store=GreenhouseStore(tmp_path/'input.sqlite');monkeypatch.setattr(app,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now));block['moisture']['timestamp']=123
+    before=dump(store)
+    with TestClient(app.app) as client:
+        r=client.post('/api/v1/workflow/evaluate',json={'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','irrigation':block})
+    assert r.status_code==200 and r.json()['rule4_independent']['status']=='insufficient_data'
+    assert 'timestamp' in r.json()['rule4_independent']['reason'] and dump(store)==before

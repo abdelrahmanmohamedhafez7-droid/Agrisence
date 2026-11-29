@@ -426,6 +426,12 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             "plot": plot,
         }
 
+    def _claim_float(value, name):
+        try:
+            return float(value)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise IrrigationInputError(f"{name} must be numeric") from exc
+
     def _reading(raw, name):
         if isinstance(raw, Reading):
             return raw
@@ -434,6 +440,8 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             from datetime import datetime as _dt
             ts_parsed = _dt.fromisoformat(ts.replace("Z", "+00:00")) if isinstance(ts, str) else ts
         except ValueError:
+            raise IrrigationInputError(f"{name}.timestamp must be ISO-8601")
+        if ts_parsed is not None and not isinstance(ts_parsed, _dt):
             raise IrrigationInputError(f"{name}.timestamp must be ISO-8601")
         if ts_parsed is not None and ts_parsed.tzinfo is None:
             raise IrrigationInputError(f"{name}.timestamp must include timezone information")
@@ -587,36 +595,36 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         # Claim conflicts: caller-supplied constraint values that differ from
         # the effective server-governed policy — reported as ignored claims,
         # never used for decision semantics.
-        if caller_low_tank_pct is not None and abs(float(caller_low_tank_pct) - float(low_tank_pct)) > 1e-9:
+        if caller_low_tank_pct is not None and abs(_claim_float(caller_low_tank_pct, 'low_tank_pct') - float(low_tank_pct)) > 1e-9:
             claim_conflicts.append(
                 f"caller-supplied low_tank_pct={caller_low_tank_pct} is server-governed ({low_tank_pct}); ignored"
             )
-        if caller_tank_max_age_s is not None and abs(float(caller_tank_max_age_s) - float(tank_max_age_s)) > 1e-9:
+        if caller_tank_max_age_s is not None and abs(_claim_float(caller_tank_max_age_s, 'tank_max_age_s') - float(tank_max_age_s)) > 1e-9:
             claim_conflicts.append(
                 f"caller-supplied tank_max_age_s={caller_tank_max_age_s} is server-governed ({tank_max_age_s}); ignored"
             )
-        if caller_wait_s is not None and abs(float(caller_wait_s) - float(wait_s)) > 1e-9:
+        if caller_wait_s is not None and abs(_claim_float(caller_wait_s, 'wait_s') - float(wait_s)) > 1e-9:
             claim_conflicts.append(
                 f"caller-supplied wait_s={caller_wait_s} is server-governed ({wait_s}); ignored"
             )
-        if caller_min_response_pct is not None and abs(float(caller_min_response_pct) - float(min_response_pct)) > 1e-9:
+        if caller_min_response_pct is not None and abs(_claim_float(caller_min_response_pct, 'min_response_pct') - float(min_response_pct)) > 1e-9:
             claim_conflicts.append(
                 f"caller-supplied min_response_pct={caller_min_response_pct} is server-governed ({min_response_pct}); ignored"
             )
         if policy_source == "persisted":
-            if caller_max_daily_ml is not None and abs(float(caller_max_daily_ml) - float(effective_policy["max_daily_ml"])) > 1e-9:
+            if caller_max_daily_ml is not None and abs(_claim_float(caller_max_daily_ml, 'max_daily_ml') - float(effective_policy["max_daily_ml"])) > 1e-9:
                 claim_conflicts.append(
                     f"caller-supplied max_daily_ml={caller_max_daily_ml} is server-governed ({effective_policy['max_daily_ml']}); ignored"
                 )
-            if caller_max_cycle_ml is not None and abs(float(caller_max_cycle_ml) - float(effective_policy["max_cycle_ml"])) > 1e-9:
+            if caller_max_cycle_ml is not None and abs(_claim_float(caller_max_cycle_ml, 'max_cycle_ml') - float(effective_policy["max_cycle_ml"])) > 1e-9:
                 claim_conflicts.append(
                     f"caller-supplied max_cycle_ml={caller_max_cycle_ml} is server-governed ({effective_policy['max_cycle_ml']}); ignored"
                 )
-            if caller_max_run_s is not None and abs(float(caller_max_run_s) - float(effective_policy["max_run_s"])) > 1e-9:
+            if caller_max_run_s is not None and abs(_claim_float(caller_max_run_s, 'max_run_s') - float(effective_policy["max_run_s"])) > 1e-9:
                 claim_conflicts.append(
                     f"caller-supplied max_run_s={caller_max_run_s} is server-governed ({effective_policy['max_run_s']}); ignored"
                 )
-            if caller_flow_ml_per_min is not None and abs(float(caller_flow_ml_per_min) - float(effective_policy["nominal_flow_ml_per_min"])) > 1e-9:
+            if caller_flow_ml_per_min is not None and abs(_claim_float(caller_flow_ml_per_min, 'flow_ml_per_min') - float(effective_policy["nominal_flow_ml_per_min"])) > 1e-9:
                 claim_conflicts.append(
                     f"caller-supplied flow_ml_per_min={caller_flow_ml_per_min} is server-governed ({effective_policy['nominal_flow_ml_per_min']}); ignored"
                 )
@@ -744,7 +752,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         else:
             # Production path: the production rule's caller-supplied threshold
             # is unchanged (production contract, not the M3-D simulation gate).
-            prod_low_tank_pct = (float(caller_low_tank_pct)
+            prod_low_tank_pct = (_claim_float(caller_low_tank_pct, 'low_tank_pct')
                                  if caller_low_tank_pct is not None
                                  else DEFAULT_LOW_TANK_PCT)
             result = invoke(
@@ -1361,6 +1369,12 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
             rule4_out = {"evaluated": False, "status": "insufficient_data",
                          "reason": str(exc), "pump_command_sent": False,
                          "independent_of_climate_model": True}
+        except IrrigationInternalError:
+            raise
+        except Exception as exc:
+            # Only specifically validated caller errors above are public input
+            # failures; other defects must not be surfaced as 422/insufficient.
+            raise IrrigationInternalError("Unexpected irrigation service failure") from exc
         result["rule4_independent"] = rule4_out
         if rule4_out.get("evaluated"):
             if "rule4_team_irrigation" not in result["executed_components"]:
