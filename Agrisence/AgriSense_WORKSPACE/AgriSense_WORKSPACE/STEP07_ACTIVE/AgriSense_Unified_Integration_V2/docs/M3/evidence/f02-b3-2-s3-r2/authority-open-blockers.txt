@@ -1,0 +1,5 @@
+EXECUTABLE_HEAD=d5ccedcb3e17cc206f65d7e544feff20890bee8e
+COMMAND: $P docs/M3/evidence/f02-b3-2-s3-r2/authority-open-blockers.py
+malformed location timezone: None (None enables store.trusted_tz fallback)
+invalid numeric policy accepted: persisted {'max_daily_ml': -1.0, 'max_cycle_ml': -2.0, 'max_run_s': -3.0, 'nominal_flow_ml_per_min': -4.0, 'tolerance_pct': -5.0, 'low_tank_pct': -100.0, 'tank_max_age_s': -7.0, 'wait_s': -8.0, 'min_response_pct': -9.0}
+EXIT=0

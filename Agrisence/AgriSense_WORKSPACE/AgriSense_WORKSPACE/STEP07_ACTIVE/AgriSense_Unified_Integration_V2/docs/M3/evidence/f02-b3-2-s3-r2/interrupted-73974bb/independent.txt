@@ -1,0 +1,4 @@
+EXECUTABLE_HEAD=73974bbc7ecd3f3d103a605a7189d4def70be339
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r1.py tests/test_f02_b3_2_matrix.py --tb=short
+DB=/tmp/tmp.8s0tQUqtr0/app.sqlite
+..................................................................

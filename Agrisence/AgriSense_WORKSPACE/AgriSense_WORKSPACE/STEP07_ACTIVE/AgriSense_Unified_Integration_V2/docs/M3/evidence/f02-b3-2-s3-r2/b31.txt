@@ -1,0 +1,13 @@
+EXECUTABLE_HEAD=d5ccedcb3e17cc206f65d7e544feff20890bee8e
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_1_r1_math.py tests/test_f02_b3_1_r2_partial_guards.py tests/test_f02_b3_1_r2a_authority.py tests/test_f02_b3_1_r2b_closure.py tests/test_f02_b3_1_r2b_partial_dispatch.py tests/test_f02_b3_1_r2c_partial_integration.py tests/test_f02_b3_1_r2c_priority_b.py tests/test_f02_b3_1_r2c_shared_context.py tests/test_f02_b3_1_sensor_math.py --tb=short
+DB=/tmp/tmp.s56tWg1Fa8/app.sqlite
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+........................................................................ [ 72%]
+........................................................................ [ 86%]
+.................................................................        [100%]
+497 passed in 27.37s
+WALL_SECONDS=31.185
+EXIT=0
