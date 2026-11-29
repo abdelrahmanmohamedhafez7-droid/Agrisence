@@ -1121,11 +1121,14 @@ def evaluate_vent_decision(
       PROFILEING IS INTERNAL; never a public configuration/approval mechanism.
     """
     from preprocessing.feature_compatibility import guard_consumer_evidence
-    guard_consumer_evidence('ventilation', air_t=air_t, air_rh=air_rh,
-                            outside_t=outside_t, outside_rh=outside_rh,
-                            forecast=forecast, weather_safety=weather_safety,
-                            co2=co2, ppfd_series=ppfd_series, soil_result=soil_result,
-                            rule3_result=rule3_result)
+    guard_consumer_evidence('ventilation', crop=crop, stage=stage, local_dt=local_dt,
+                            air_t=air_t, air_rh=air_rh, environment=environment,
+                            outside_t=outside_t, outside_rh=outside_rh, forecast=forecast,
+                            weather_safety=weather_safety, reported_state=reported_state, policy=policy,
+                            farm=farm, plot=plot, window=window, reference_now=reference_now,
+                            rule3_result=rule3_result, co2=co2, ppfd_series=ppfd_series,
+                            soil_result=soil_result, light_conversion_info=light_conversion_info,
+                            ppfd_log=ppfd_log, profile_data=profile_data, profile_file=profile_file)
     if reference_now is None:
         reference_now = datetime.now(timezone.utc)
     if not isinstance(reference_now, datetime) or reference_now.tzinfo is None or reference_now.utcoffset() is None:

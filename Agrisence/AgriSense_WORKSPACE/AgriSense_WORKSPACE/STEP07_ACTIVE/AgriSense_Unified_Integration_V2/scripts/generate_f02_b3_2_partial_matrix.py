@@ -530,7 +530,6 @@ for root in ('weather',):
  for key in ('air_temperature_c','air_temperature','temperature_2m','temperature','current_temperature'):
   alias(['rule2'], rf'^{root}\.{key}(?:\.value)?$', 'rule2.weather_temperature')
 for name,feature in [('lux_series','rule3.lux'),('ppfd_series','rule3.ppfd'),('dli','rule3.dli'),('air_temperature','rule3.air_temperature'),('air_t','rule3.air_temperature'),('air_humidity','rule3.air_humidity'),('air_rh','rule3.air_humidity'),('outside_temperature','rule3.outside_temperature'),('outside_t','rule3.outside_temperature'),('outside_humidity','rule3.outside_humidity'),('outside_rh','rule3.outside_humidity'),('co2','rule3.co2')]:
- alias(['ventilation'],rf'(?:^|\.){name}(?:\[\d+\])*(?:\.value)?$',feature)
  if name in ('lux_series','ppfd_series','air_temperature','air_humidity','outside_temperature','outside_humidity','co2'):
   alias(['greenhouse_request'],rf'^args\[0\]\.readings\.{name}(?:\[\d+\])*(?:\.value)?$',feature)
 # Real Rule3 signature is bound and positional roots normalized at runtime.
@@ -586,7 +585,7 @@ for request_path,target in [('context.crop','crop'),('context.stage','stage'),('
 
 # Bounded S3 ledger: actual pinned Rule4 signature and directly read fields.
 # The independent oracle is transcribed separately in test_f02_b3_2_s3_rule4.py.
-for consumers,name,feature in [(['irrigation','rule4_simulation','greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['irrigation','rule4_simulation'],'moisture','rule4.soil_moisture'),(['irrigation','rule4_simulation','greenhouse_request'],'water_level','rule4.water_level'),(['irrigation','rule4_simulation','greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
+for consumers,name,feature in [(['greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['greenhouse_request'],'water_level','rule4.water_level'),(['greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
  alias(consumers,rf'(?:^|\.){name}(?:\.value)?$',feature)
 for idx,feature in [(3,'rule4.soil_moisture'),(4,'rule4.water_level')]:
  alias(['rule4_simulation'],rf'^args\[{idx}\](?:\.value)?$',feature)
@@ -620,6 +619,96 @@ for root,fields in [('dose',('dose_ml','wait_s','max_cycle_ml','max_daily_ml','m
   key='rule4.'+root+'_'+field
   rule4_context(key,category)
   alias(['rule4'],rf'^{root}\.{field}$',key)
+# S3-R1: exact supported path roots; unrelated names remain unmapped. The
+# independent oracle lives in tests, not in these generator declarations.
+s3_contract_coverage = []
+def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
+ if feature not in contracts:
+  contract(feature,None,unit,category=category,condition='see actual consumer validation',source='declared or simulated; not verified physical evidence')
+  if category != 'measurement': contracts[feature]['compatibility_role']='non_measurement'
+ alias([consumer],'^'+path+'$',feature)
+ s3_contract_coverage.append({'consumer':consumer,'path_pattern':'^'+path+'$','feature':feature,
+  'category':category,'entry_point':entry,'representation':representation,'unit':unit,
+  'applicability':'consumer-specific, see entry point', 'validation':'existing consumer validation; typed evidence rejected',
+  'source_method_profile_time_quality_scope':'declared context; no physical provenance or authority established',
+  'missing_behavior':'existing consumer fail-closed or explicit unavailable',
+  'test':'tests/test_f02_b3_2_s3_r1.py','disposition':'PARTIAL_PENDING_INDEPENDENT_REVIEW'})
+# Rule4 simulation argument roots and workflow block are separate actual paths.
+sim='services.rule4_simulation.simulation_irrigation_decision'
+workflow='api.unified_workflow._independent_rule4'
+for consumer,prefix,entry in [('rule4_simulation','',sim),('irrigation',r'args\[0\]\.',workflow)]:
+ for name,feature in [('moisture','rule4.soil_moisture'),('water_level','rule4.water_level'),('actual_flow_ml','rule4.actual_flow_ml')]:
+  s3alias(consumer,prefix+name+(r'(?:\.value)?' if name != 'actual_flow_ml' else ''),feature,'measurement',entry)
+ for name in ('moisture','water_level'):
+  for field in ('unit','timestamp','method','quality','source'):
+   s3alias(consumer,prefix+name+r'\.'+field,'rule4.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata',entry)
+ for root,fields in [('dose',('dose_ml','wait_s','max_cycle_ml','max_daily_ml','max_run_s','flow_ml_per_min','min_response_pct')),('state',('daily_used_ml','cycle_used_ml','irrigating','last_dose_time','last_dose_ml','prev_moisture_vwc_pct','cycle_active'))]:
+  s3alias(consumer,prefix+root,'rule4.context_'+root,'dose_configuration' if root=='dose' else 'irrigation_state',entry)
+  for field in fields:
+   category='timestamp' if field=='last_dose_time' else ('dose_configuration' if root=='dose' else 'irrigation_state')
+   s3alias(consumer,prefix+root+r'\.'+field,'rule4.'+root+'_'+field,category,entry)
+ simfields={'crop':'applicability_context','stage':'applicability_context','medium':'applicability_context','method':'applicability_context','now':'timestamp','profile_file':'scientific_configuration','max_age_s':'safety_configuration','tank_max_age_s':'safety_configuration','tank_unit':'safety_configuration','low_tank_pct':'safety_configuration','flow_tolerance_pct':'safety_configuration','require_flow_feedback':'safety_configuration','simulation_profiles':'scientific_configuration','environment':'applicability_context'}
+ workflowfields={'medium':'applicability_context','moisture_method':'applicability_context','farm':'scope_metadata','plot':'scope_metadata','tank_unit':'safety_configuration','low_tank_pct':'safety_configuration','tank_max_age_s':'safety_configuration','require_flow_feedback':'safety_configuration','simulation':'advisory_context','simulation_confirmed':'advisory_context'}
+ for name,cat in (simfields if consumer=='rule4_simulation' else workflowfields).items():
+  feature='s3.'+consumer+'_'+name
+  s3alias(consumer,prefix+name,feature,cat,entry)
+# Dynamic simulation profile IDs are resolved from actual structured keys in
+# guard_consumer_evidence; this finite vocabulary is not a wildcard authority.
+s3_simulation_profile_fields = ('media','method','unit','start','target','stop','key','source')
+for field in s3_simulation_profile_fields:
+ key='s3.sim_profile_'+field
+ contract(key,None,None,category='scientific_configuration',condition='selected provisional simulation profile only')
+ contracts[key]['compatibility_role']='non_measurement'
+# The water-source specification is independently shared by the two callers.
+for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('water_source','water_source','services.water_source.resolve_water_source')]:
+ for suffix,cat in [('', 'advisory_context'),('type','advisory_context'),('tank','advisory_context'),('tank.level_pct','advisory_context'),('tank.float_switch','advisory_context'),('network','advisory_context'),('alternative','advisory_context')]:
+  name='water_source' if not suffix else 'water_source.'+suffix
+  s3alias(consumer,prefix+(r'\.'+re.escape(suffix) if suffix else ''),'s3.water_'+name.replace('.','_'),cat,entry)
+ for group,fields in [('tank.level_pct',('value','unit','timestamp','quality','source')),('tank.float_switch',('state','polarity','timestamp','quality','source')),('network',('availability','timestamp','quality','source')),('alternative',('name','availability','timestamp','quality','source'))]:
+  for field in fields:
+   cat='measurement' if group=='tank.level_pct' and field=='value' else ('timestamp' if field=='timestamp' else 'device_declaration')
+   key='rule4.water_level' if cat=='measurement' else 's3.water_'+group.replace('.','_')+'_'+field
+   s3alias(consumer,prefix+r'\.'+re.escape(group)+r'\.'+field,key,cat,entry)
+# Ventilation signature and directly read policy/weather/projection fields.
+vent='services.vent_controller.evaluate_vent_decision'
+ventmeasure={'air_t':'rule3.air_temperature','air_rh':'rule3.air_humidity','outside_t':'rule3.outside_temperature','outside_rh':'rule3.outside_humidity','co2':'rule3.co2','ppfd_series':'rule3.ppfd'}
+ventcategories={'crop':'applicability_context','stage':'applicability_context','local_dt':'timestamp','environment':'applicability_context','forecast':'derived_prediction','weather_safety':'advisory_context','reported_state':'device_declaration','policy':'safety_configuration','farm':'scope_metadata','plot':'scope_metadata','window':'scope_metadata','reference_now':'timestamp','rule3_result':'advisory_context','soil_result':'advisory_context','light_conversion_info':'scientific_configuration','ppfd_log':'scientific_configuration','profile_data':'scientific_configuration','profile_file':'scientific_configuration'}
+for name,feature in ventmeasure.items():
+ s3alias('ventilation',name+(r'(?:\[\d+\]\[1\])?(?:\.value)?' if name=='ppfd_series' else r'(?:\.value)?'),feature,'measurement',vent)
+for name,cat in ventcategories.items():s3alias('ventilation',name,'s3.vent_'+name,cat,vent)
+for name in ('air_t','air_rh','outside_t','outside_rh','co2'):
+ for field in ('unit','timestamp','method','quality','source'):
+  s3alias('ventilation',name+r'\.'+field,'rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata',vent)
+for field in ('unit','timestamp','method','quality','source'):
+ s3alias('ventilation',r'ppfd_series\[\d+\]\[1\]\.'+field,'rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata',vent)
+s3alias('ventilation',r'ppfd_series\[\d+\]\[0\]','rule3.ppfd_sample_time','timestamp',vent)
+for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+for field,cat in [('provenance','device_declaration'),('hazard_state','device_declaration'),('quality','reading_metadata'),('timestamp','timestamp'),('scope','scope_metadata'),('scope.farm','scope_metadata'),('scope.plot','scope_metadata'),('wind_speed_m_s','advisory_context'),('rain_mm','advisory_context')]:
+ s3alias('ventilation',r'weather_safety\.'+re.escape(field),'s3.weather_'+field.replace('.','_'),cat,vent)
+for field in ('reported_state','reported_quality','last_transition_at','initialization_confirmed','last_command_attempt_at','awaiting_reconciliation','active_command_stale','active_ventilation_reasons','active_command','active_operations','position_trusted','last_confirmed_reported_state','legacy_reconciliation_pending'):
+ cat='timestamp' if field.endswith('_at') else 'device_declaration'
+ s3alias('ventilation',r'reported_state\.'+field,'s3.position_'+field,cat,vent)
+for root in ('active_command','active_operations\[\d+\]'):
+ for field in ('command_id','event_id','version','status'):
+  s3alias('ventilation',r'reported_state\.'+root+r'\.'+field,'s3.position_operation_'+field,'device_declaration',vent)
+s3alias('ventilation',r'reported_state\.active_ventilation_reasons\[\d+\]','s3.position_reason','device_declaration',vent)
+for field in ('version','acknowledgment_deadline_s','movement_deadline_s','result_deadline_s','min_open_dwell_s','min_closed_dwell_s','min_transition_interval_s','anti_chatter_interval_s','hysteresis_band_c','open_temperature_c','close_temperature_c','states_supported','control_enabled','simulation','simulation_confirmed','status_allowed'):
+ s3alias('ventilation',r'policy\.'+field,'s3.vent_policy_'+field,'safety_configuration',vent)
+s3alias('ventilation',r'policy\.states_supported\[\d+\]','s3.vent_policy_states_supported','safety_configuration',vent)
+for field in ('input_unit','output_unit','conversion','lux_to_ppfd_factor','spectrum_profile','status','calibration_reference','warning','samples_converted'):
+ s3alias('ventilation',r'light_conversion_info\.'+field,'rule3.light_info_'+field,'scientific_configuration',vent)
+for field in ('rule','status','missing','reasons','references','data_sources','details','details.targets','details.factors','details.forecast'):
+ s3alias('ventilation',r'rule3_result\.'+re.escape(field),'s3.vent_rule3_'+field.replace('.','_'),'advisory_context',vent)
+for field in ('missing','reasons','references','data_sources'):
+ s3alias('ventilation',r'rule3_result\.'+field+r'\[\d+\]','s3.vent_rule3_'+field,'advisory_context',vent)
+for field in ('t','rh'):
+ s3alias('ventilation',r'rule3_result\.details\.targets\.'+field+r'(?:\[\d+\])?','s3.vent_rule3_target_'+field,'advisory_context',vent)
+for field in ('temp','rh'):
+ s3alias('ventilation',r'rule3_result\.details\.factors\.'+field,'s3.vent_rule3_factor_'+field,'advisory_context',vent)
+for field in ('temp_10m','rh_10m'):
+ s3alias('ventilation',r'rule3_result\.details\.forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+for name in ('now','tank_max_age_s','low_tank_pct'):
+ s3alias('water_source',name,'s3.water_arg_'+name,'timestamp' if name=='now' else 'safety_configuration','services.water_source.resolve_water_source')
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]
@@ -903,7 +992,7 @@ s2_journey_applicability=[{'environment':e,'scenario':sc,
  'executable_test':'tests/test_six_journey_contracts.py',
  'disposition':'IMPLEMENTED_AND_VERIFIED' if (e,sc)==('greenhouse','monitor_existing_crop') else 'NOT_APPLICABLE_WITH_REASON'}
  for e in ('open_field','greenhouse') for sc in ('recommend_crop','plant_selected_crop','monitor_existing_crop')]
-m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 's2_contract_coverage':s2_contract_coverage, 's2_rule3_parameters':s2_rule3_parameters, 's3_rule4_parameters':s3_rule4_parameters, 's2_journey_applicability':s2_journey_applicability, 's1_journey_applicability':s1_journey_applicability, 's1_boundary_non_applicability':s1_boundary_non_applicability, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'READY_FOR_INDEPENDENT_REVIEW', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
+m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 's2_contract_coverage':s2_contract_coverage, 's2_rule3_parameters':s2_rule3_parameters, 's3_rule4_parameters':s3_rule4_parameters, 's3_contract_coverage':s3_contract_coverage, 's3_simulation_profile_fields':s3_simulation_profile_fields, 's2_journey_applicability':s2_journey_applicability, 's1_journey_applicability':s1_journey_applicability, 's1_boundary_non_applicability':s1_boundary_non_applicability, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'READY_FOR_INDEPENDENT_REVIEW', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
 output = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
 path = Path('config/f02_b3_2_feature_contracts.json')
 if sys.argv[1:] == ['--check']:

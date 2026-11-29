@@ -518,10 +518,10 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
             return 'rule2.unmapped_input'
         if dynamic['feature']:
             matches.add(dynamic['feature'])
-    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'rule4', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
-        if consumer not in ('rule1', 'rule2', 'rule3', 'rule4', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+        if consumer not in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
             return next(item['feature'] for item in _feature_matrix()['path_aliases']
                         if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(lookup_path))
         return next(iter(matches))
@@ -548,8 +548,10 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
     evidence_classes = _evidence_classes()
     if consumer == 'rule2' and args and 'profile_data' in kwargs:
         raise ValueError('ambiguous Rule2 profile_data: positional and keyword supplied')
-    profile_root = ('args[0]' if args else 'profile_data') if consumer == 'rule2' else None
-    profile = (args[0] if args else kwargs.get('profile_data')) if consumer == 'rule2' else None
+    profile_root = (('args[0]' if args else 'profile_data') if consumer == 'rule2' else
+                    ('profile_data' if consumer == 'ventilation' else None))
+    profile = ((args[0] if args else kwargs.get('profile_data')) if consumer == 'rule2' else
+               (kwargs.get('profile_data') if consumer == 'ventilation' else None))
     pending = [(f'args[{i}]', value, ()) for i, value in enumerate(args)]
     pending.extend((key, value, ()) for key, value in kwargs.items())
     seen = set()
@@ -557,13 +559,28 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
         path, value, parts = pending.pop()
         root_is_profile = profile_root is not None and (path == profile_root or path.startswith(profile_root + '.') or path.startswith(profile_root + '['))
         if isinstance(value, evidence_classes):
-            if root_is_profile:
+            if root_is_profile and parts:
                 resolved = _resolve_dynamic_profile(profile, parts)
-                feature = _consumer_feature(consumer, path, profile=profile, segments=parts)
+                if consumer == 'rule2':
+                    feature = _consumer_feature(consumer, path, profile=profile, segments=parts)
+                else:
+                    if resolved['status'] == 'ambiguous':
+                        raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
+                    feature = resolved['feature'] or 'ventilation.unmapped_input'
                 decision = assess_candidate(feature, value, **(_assessment_context or {}))
                 if resolved['status'] not in ('mapped', 'optional_absent'):
                     from dataclasses import replace
                     decision = replace(decision, reasons=decision.reasons + ('profile_context_' + resolved['status'],))
+            elif consumer == 'rule4_simulation' and (path.startswith('simulation_profiles.') or path.startswith('simulation_profiles[')) and len(parts) == 2:
+                # A caller-provided dictionary key must really exist and its
+                # profile must be an object; dotted key names are never parsed.
+                profiles = kwargs.get('simulation_profiles')
+                profile_id, field = parts
+                valid = (isinstance(profiles, dict) and isinstance(profile_id, str)
+                         and bool(profile_id) and isinstance(profiles.get(profile_id), dict)
+                         and field in _feature_matrix().get('s3_simulation_profile_fields', ()))
+                feature = 's3.sim_profile_' + field if valid else 'rule4_simulation.unmapped_input'
+                decision = assess_candidate(feature, value, **(_assessment_context or {}))
             else:
                 feature = _consumer_feature(consumer, path, rule3_signature=_rule3_signature, rule4_signature=_rule4_signature)
                 decision = assess_candidate(feature, value, **(_assessment_context or {}))
@@ -578,14 +595,16 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
             elif isinstance(value, (list, tuple)):
                 pending.extend((f'{path}[{i}]', item, parts + (i,)) for i, item in enumerate(value))
             elif isinstance(value, Reading):
-                if consumer in ('rule3', 'rule4', 'greenhouse_request'):
+                if consumer in ('rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'ventilation', 'greenhouse_request'):
                     for field in ('unit', 'timestamp', 'method', 'quality', 'source'):
                         pending.append((path + '.' + field, getattr(value, field), parts + (field,)))
                 pending.append((path + '.value', value.value, parts + ('value',)))
             else:
                 pending.append((path + '.details', value.details, parts + ('details',)))
-                if consumer == 'rule3':
+                if consumer in ('rule3', 'ventilation'):
                     pending.append((path + '.status', value.status, parts + ('status',)))
+                if consumer == 'ventilation':
+                    pending.extend((path + '.' + field, getattr(value, field), parts + (field,)) for field in ('rule', 'missing', 'reasons', 'references', 'data_sources'))
 
 
 def legacy_consumer_disposition() -> dict:

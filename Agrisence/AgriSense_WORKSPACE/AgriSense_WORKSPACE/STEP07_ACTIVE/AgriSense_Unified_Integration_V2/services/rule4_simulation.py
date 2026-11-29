@@ -484,9 +484,13 @@ def simulation_irrigation_decision(
     simulated decision as an ordinary production one.
     """
     from preprocessing.feature_compatibility import guard_consumer_evidence
-    guard_consumer_evidence('rule4_simulation', moisture=moisture, water_level=water_level,
-                            dose=dose, state=state, actual_flow_ml=actual_flow_ml,
-                            water_source=water_source)
+    guard_consumer_evidence('rule4_simulation', crop=crop, stage=stage, medium=medium,
+                            moisture=moisture, water_level=water_level, dose=dose, state=state,
+                            method=method, now=now, profile_file=profile_file, max_age_s=max_age_s,
+                            tank_max_age_s=tank_max_age_s, tank_unit=tank_unit, low_tank_pct=low_tank_pct,
+                            actual_flow_ml=actual_flow_ml, flow_tolerance_pct=flow_tolerance_pct,
+                            require_flow_feedback=require_flow_feedback, simulation_profiles=simulation_profiles,
+                            environment=environment, water_source=water_source)
     if not isinstance(simulation_profiles, dict) or not simulation_profiles:
         raise Rule4SimulationError(
             "simulation mode requires an explicit simulation_profiles mapping; "

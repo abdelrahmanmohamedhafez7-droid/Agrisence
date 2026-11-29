@@ -293,6 +293,9 @@ def resolve_water_source(spec: Any, *, now=None, tank_max_age_s: int = 600,
     Centralizes the structured-quality/provenance contract so direct service
     calls cannot bypass the workflow wrapper.
     """
+    from preprocessing.feature_compatibility import guard_consumer_evidence
+    guard_consumer_evidence("water_source", water_source=spec, now=now,
+                            tank_max_age_s=tank_max_age_s, low_tank_pct=low_tank_pct)
     now = now or datetime.now(timezone.utc)
     if not isinstance(spec, dict):
         return _result(False, AVAILABILITY_UNKNOWN, "water_source must be an object")
