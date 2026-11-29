@@ -794,6 +794,13 @@ rows2=[
  ('workflow','api.unified_workflow._result','api.unified_workflow._result','greenhouse monitor / independent Rule4','workflow_applicability','conditional','greenhouse monitor opt-in','six-sample buffer, route and explicit unavailable','no added ingestion or authentication','per farm/plot buffer','not training provenance','fixed inventory only','missing history -> awaiting; known model unavailable -> explicit unavailable','independent Rule4/disease continue where permitted','tests/test_f02_b3_2_feature_compatibility.py::test_unavailable_climate_does_not_suppress_independent_rule4'),
 ]
 for row in rows2:s2row(*row)
+# Actual positional registered-adapter calls expose gaps beyond forecast/context:
+# rejection remains fail-closed but the precise semantic feature is not mapped.
+for row in s2_contract_coverage:
+ if row['family'] in ('rule3_outside','rule3_co2','lux_ppfd'):
+  row['final_disposition']='INCOMPLETE_WITH_REPRODUCTION'
+  row['compatibility_decision'] += '; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input'
+  row['executable_test']=S2+'test_actual_rule3_positional_measurement_gap'
 s2_journey_applicability=[{'environment':e,'scenario':sc,
  'climate_rule3':'applicable only when greenhouse monitoring explicitly requests climate cycle' if (e,sc)==('greenhouse','monitor_existing_crop') else 'not applicable',
  'reason':'existing workflow routing; preplanting never invokes climate/control and open-field monitoring is weather-context only',

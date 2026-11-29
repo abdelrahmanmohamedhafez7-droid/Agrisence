@@ -1522,9 +1522,9 @@
       "training_semantics": "no provenance proof",
       "inventory_availability": "single BME cannot provide both",
       "missing_incompatible": "missing outside disables associated advice",
-      "compatibility_decision": "typed unavailable",
-      "executable_test": "tests/test_f02_b3_2_feature_compatibility.py::test_window_scope_cadence_and_same_bme_are_diagnostic_only",
-      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+      "compatibility_decision": "typed unavailable; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input",
+      "executable_test": "tests/test_f02_b3_2_s2.py::test_actual_rule3_positional_measurement_gap",
+      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
     },
     {
       "family": "rule3_co2",
@@ -1540,9 +1540,9 @@
       "training_semantics": "no physical source verification",
       "inventory_availability": "no verified CO2 in inventory",
       "missing_incompatible": "missing invalid insufficient",
-      "compatibility_decision": "typed unavailable",
-      "executable_test": "tests/test_f02_b3_2_feature_compatibility.py::test_quantity_and_unit_are_not_interchangeable",
-      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+      "compatibility_decision": "typed unavailable; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input",
+      "executable_test": "tests/test_f02_b3_2_s2.py::test_actual_rule3_positional_measurement_gap",
+      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
     },
     {
       "family": "lux_ppfd",
@@ -1558,9 +1558,9 @@
       "training_semantics": "no verified physical spectral fit",
       "inventory_availability": "BH1750 lux only",
       "missing_incompatible": "missing/mixed/incompatible rejected or insufficient",
-      "compatibility_decision": "not Iglob, typed evidence unavailable",
-      "executable_test": "tests/test_f02_b3_2_matrix.py::test_lux_ppfd_irradiance_and_dli_are_distinct_no_authority",
-      "final_disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
+      "compatibility_decision": "not Iglob, typed evidence unavailable; positional Rule3 evidence is rejected but mapped to rule3.unmapped_input",
+      "executable_test": "tests/test_f02_b3_2_s2.py::test_actual_rule3_positional_measurement_gap",
+      "final_disposition": "INCOMPLETE_WITH_REPRODUCTION"
     },
     {
       "family": "dli",

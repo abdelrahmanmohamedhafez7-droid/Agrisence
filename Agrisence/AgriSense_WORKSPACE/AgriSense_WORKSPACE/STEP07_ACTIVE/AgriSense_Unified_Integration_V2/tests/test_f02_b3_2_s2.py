@@ -143,3 +143,19 @@ def test_rule3_context_and_forecast_mappings(consumer,path,kwargs):
         with pytest.raises(EvidenceNotEligible) as exc: guard_consumer_evidence(consumer,**kwargs)
         assert exc.value.decision.evidence is evidence
         assert exc.value.decision.consumer_feature==consumer+'.unmapped_input'
+
+
+@pytest.mark.parametrize('position,expected_path', [(5,'args[5][0][1].value'),
+    (6,'args[6].value'), (8,'args[8].value'), (12,'args[12].value')])
+def test_actual_rule3_positional_measurement_gap(position, expected_path):
+    from rules.backend_adapter import assess_greenhouse
+    from rules.common import Reading
+    evidence=source_result(sample())
+    args=['tomato','vegetative',datetime.now(timezone.utc),None,None]
+    args += [None] * (position+1-len(args))
+    args[position] = [(datetime.now(timezone.utc),Reading(evidence,'°C'))] if position==5 else Reading(evidence,'°C')
+    with pytest.raises(EvidenceNotEligible) as exc:
+        assess_greenhouse(*args)
+    assert exc.value.path==expected_path
+    assert exc.value.decision.consumer_feature=='rule3.unmapped_input'
+    assert exc.value.decision.evidence is evidence and not exc.value.decision.physical_model_eligible

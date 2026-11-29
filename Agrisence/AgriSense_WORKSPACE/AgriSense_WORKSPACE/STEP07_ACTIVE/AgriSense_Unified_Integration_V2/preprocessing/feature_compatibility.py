@@ -378,7 +378,13 @@ class EvidenceNotEligible(ValueError):
     """
     def __init__(self, consumer: str, path: str, decision: CompatibilityDecision):
         self.consumer, self.path, self.decision = consumer, path, decision
-        super().__init__(f'{consumer}: B3.1 evidence at {path} is unavailable for scalar execution ({", ".join(decision.reasons)})')
+        if consumer == 'climate_scalar':
+            # Preserve the established scalar-boundary error text as well as
+            # retaining the decision and original evidence for in-process use.
+            message = f'{path}: B3.1 evidence is not eligible for this scalar consumer ({", ".join(decision.reasons)}).'
+        else:
+            message = f'{consumer}: B3.1 evidence at {path} is unavailable for scalar execution ({", ".join(decision.reasons)})'
+        super().__init__(message)
 
 
 @lru_cache(maxsize=8192)
