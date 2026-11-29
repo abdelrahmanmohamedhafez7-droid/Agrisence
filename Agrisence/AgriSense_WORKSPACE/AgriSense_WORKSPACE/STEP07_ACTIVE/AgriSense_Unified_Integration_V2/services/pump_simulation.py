@@ -50,6 +50,7 @@ The module performs NO physical actuation of any kind.
 from __future__ import annotations
 
 import json
+import sqlite3
 import math
 import os
 from datetime import datetime, timezone, timedelta
@@ -427,7 +428,7 @@ def resolve_effective_policy(conn, resource_key, dose=None):
             "SELECT * FROM pump_simulation_policies WHERE resource_key=?",
             (resource_key,),
         ).fetchone()
-    except Exception as exc:
+    except sqlite3.Error as exc:
         raise PumpSimulationError(
             f"persisted policy for resource {resource_key!r} is unreadable: {exc}"
         ) from exc
@@ -452,7 +453,7 @@ def resolve_effective_policy(conn, resource_key, dose=None):
                 "changes_audit": audit,
                 "source": "persisted",
             }
-        except Exception as exc:
+        except (ValueError, TypeError, KeyError, IndexError) as exc:
             raise PumpSimulationError(
                 f"persisted policy for resource {resource_key!r} is unreadable or malformed: {exc}"
             ) from exc

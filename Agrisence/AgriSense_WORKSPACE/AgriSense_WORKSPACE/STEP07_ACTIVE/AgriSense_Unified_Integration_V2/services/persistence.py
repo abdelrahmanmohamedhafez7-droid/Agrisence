@@ -786,7 +786,11 @@ class GreenhouseStore:
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
         if row is None:
             return None
-        state = self.validate_irrigation_state(json.loads(row["payload"]))
+        try:
+            state = self.validate_irrigation_state(json.loads(row["payload"]))
+        except (ValueError, TypeError) as exc:
+            # Corrupt authoritative state is unavailable, never an empty baseline.
+            raise PersistenceError("persisted irrigation state is unreadable or invalid") from exc
         saved_day = state.get("daily_date")
         requested_day = local_date.isoformat()
         if saved_day == requested_day:

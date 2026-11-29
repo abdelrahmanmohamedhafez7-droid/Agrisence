@@ -75,3 +75,93 @@ def test_water_source_semantics_independent_oracle(root,field,category,consumer,
     path=prefix+root+'.'+field;feature=_consumer_feature(consumer,path)
     assert feature!='%s.unmapped_input'%consumer
     assert _feature_matrix()['contracts'][feature]['category']==category
+
+
+@pytest.mark.parametrize('seam,simulation', [('timezone',True),('projection',True),('policy',True),('production',False)])
+@pytest.mark.parametrize('error_type',[RuntimeError,ValueError])
+@pytest.mark.parametrize('endpoint',['evaluate','monitor'])
+def test_inner_unexpected_errors_are_internal_sanitized_and_read_only(tmp_path,monkeypatch,seam,simulation,error_type,endpoint):
+    import json
+    from datetime import datetime, timezone
+    from fastapi.testclient import TestClient
+    import api.app as api_module
+    import api.unified_workflow as workflow
+    from test_m3_d_safety_contracts import _mk_block, _tank
+    store=GreenhouseStore(tmp_path/'s.sqlite');monkeypatch.setattr(api_module,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now))
+    if simulation:block.update(simulation=True,simulation_confirmed=True)
+    def boom(*a,**k):raise error_type('secret /private/path password=not-real')
+    if seam=='timezone':monkeypatch.setattr(api_module,'_trusted_farm_timezone',boom)
+    elif seam=='projection':monkeypatch.setattr(workflow.PumpSimulation,'project_simulation_state',boom)
+    elif seam=='policy':monkeypatch.setattr(workflow,'resolve_effective_policy',boom)
+    else:monkeypatch.setattr(store,'get_irrigation_state',boom)
+    payload={'environment':'open_field' if simulation else 'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','stage':'vegetative','irrigation':block,'farm':'f','plot':'p'}
+    before=dump(store)
+    with TestClient(api_module.app,raise_server_exceptions=False) as client:
+        r=client.post('/api/v1/workflow/evaluate',json=payload) if endpoint=='evaluate' else client.post('/api/v1/workflow/monitor',data={'request_json':json.dumps(payload)})
+    assert r.status_code==500, r.text
+    assert r.json()['detail']=='Internal irrigation service failure'
+    assert '/private/path' not in r.text and 'password' not in r.text
+    assert dump(store)==before
+
+
+@pytest.mark.parametrize('seam,simulation', [('projection',True),('policy',True),('production',False),('timezone',True)])
+def test_expected_service_unavailability_is_explicit_safe_and_sanitized(tmp_path,monkeypatch,seam,simulation):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as api_module
+    import api.unified_workflow as workflow
+    from services.pump_simulation import PumpSimulationError
+    from services.persistence import PersistenceError
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    store=GreenhouseStore(tmp_path/'s.sqlite');monkeypatch.setattr(api_module,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now))
+    if simulation:block.update(simulation=True,simulation_confirmed=True)
+    def fail(*a,**k):raise (PersistenceError if seam=='production' else PumpSimulationError)('private database /secret/db')
+    if seam=='timezone':monkeypatch.setattr(api_module,'_trusted_farm_timezone',fail)
+    elif seam=='projection':monkeypatch.setattr(workflow.PumpSimulation,'project_simulation_state',fail)
+    elif seam=='policy':monkeypatch.setattr(workflow,'resolve_effective_policy',fail)
+    else:monkeypatch.setattr(store,'get_irrigation_state',fail)
+    payload={'environment':'open_field' if simulation else 'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','irrigation':block,'farm':'f','plot':'p'}
+    before=dump(store)
+    with TestClient(api_module.app) as client:r=client.post('/api/v1/workflow/evaluate',json=payload)
+    assert r.status_code==200,r.text
+    result=r.json()['rule4_independent'];assert result['evaluated'] is False and result['pump_command_sent'] is False
+    assert result['failure_kind']=='service_unavailable' and '/secret/db' not in r.text and dump(store)==before
+
+
+def test_corrupt_production_state_is_unavailable_not_empty_and_is_read_only(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as api_module
+    from test_m3_d_safety_contracts import _mk_block,_legacy
+    store=GreenhouseStore(tmp_path/'corrupt.sqlite');monkeypatch.setattr(api_module,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_level=_legacy(now))
+    key=store.irrigation_key('tomato','mineral_soil','capacitive_calibrated',farm='f',plot='p')
+    with store._connect() as conn:
+        conn.execute('INSERT INTO irrigation_states(state_key,crop,medium,method,payload,updated_at) VALUES(?,?,?,?,?,?)',(key,'tomato','mineral_soil','capacitive_calibrated','{bad',now.isoformat()))
+    before=dump(store);payload={'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','irrigation':block,'farm':'f','plot':'p'}
+    with TestClient(api_module.app) as client:r=client.post('/api/v1/workflow/evaluate',json=payload)
+    assert r.status_code==200,r.text
+    outcome=r.json()['rule4_independent'];assert outcome['evaluated'] is False and outcome['failure_kind']=='service_unavailable'
+    assert outcome['pump_command_sent'] is False and dump(store)==before
+
+
+def test_low_tank_claim_never_bypasses_lifecycle_policy_or_creates_operation(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as api_module
+    from services.pump_simulation import PumpSimulationError, DEFAULT_LOW_TANK_PCT
+    from test_m3_d_safety_contracts import _mk_block,_legacy
+    store=GreenhouseStore(tmp_path/'authority.sqlite');monkeypatch.setattr(api_module,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_level=_legacy(now,value=DEFAULT_LOW_TANK_PCT/2));block['low_tank_pct']=0
+    payload={'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','stage':'vegetative','irrigation':block,'farm':'f','plot':'p'}
+    before=dump(store)
+    with TestClient(api_module.app) as client:r=client.post('/api/v1/workflow/evaluate',json=payload)
+    assert r.status_code==200,r.text
+    assert r.json()['safety']['pump_command_sent'] is False and r.json()['safety']['actuator_execution_performed'] is False
+    assert r.json()['rule4_independent']['pump_command_sent'] is False and dump(store)==before
+    sim=PumpSimulation(store)
+    with pytest.raises(PumpSimulationError):
+        sim.create_operation(event_id='unsafe',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation=block,simulation=True,simulation_confirmed=True,now=now)
+    assert sim.list_operations()==[] and dump(store)==before

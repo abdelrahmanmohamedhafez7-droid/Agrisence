@@ -8,6 +8,7 @@ leaf image. This module never interprets weather without configured thresholds.
 from __future__ import annotations
 
 import json
+import sqlite3
 from typing import Any, Literal
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -28,7 +29,7 @@ from services.preplanting_service import evaluate_preplanting
 from services.profile_service import ProfileService
 from services.workflow_graph import plan_for, WorkflowGraphError
 from services.outdoor_weather_screening import screen_outdoor_weather, provisional_combined_ranking
-from services.persistence import GreenhouseStore
+from services.persistence import GreenhouseStore, PersistenceError
 from services.greenhouse_structural_context import (
     validate_greenhouse_capability as _validate_gh_capability,
     greenhouse_structural_context_block as _gh_structural_block,
@@ -317,6 +318,28 @@ class IrrigationInputError(ValueError):
     """A specifically validated caller input error, not an internal failure."""
 
 
+class IrrigationInternalError(RuntimeError):
+    """Unexpected internal irrigation failure, never a caller input error."""
+
+
+class IrrigationServiceUnavailable(RuntimeError):
+    """Known unavailable or malformed authoritative service state."""
+
+
+def _irrigation_dependency_call(label, call, *args, **kwargs):
+    """Classify known storage failures; unexpected defects remain internal.
+
+    Preserve server-side exception chaining, never public details; no failure
+    substitutes an empty authoritative state or weaker policy.
+    """
+    try:
+        return call(*args, **kwargs)
+    except (PumpSimulationError, PersistenceError, sqlite3.Error) as exc:
+        raise IrrigationServiceUnavailable(label) from exc
+    except Exception as exc:
+        raise IrrigationInternalError("Unexpected irrigation service failure") from exc
+
+
 def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     """Independent Rule 4 evaluation for greenhouse monitoring.
 
@@ -459,12 +482,15 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             }
     # P0-1: calendar-day boundaries come from the trusted per-farm timezone,
     # never from the system-local clock (now.astimezone() with no zone argument).
-    farm_tz = None
+    import api.app as api_module_tz
     try:
-        import api.app as api_module_tz
-        farm_tz = api_module_tz._trusted_farm_timezone(farm)
-    except Exception:
-        farm_tz = None
+        farm_tz = _irrigation_dependency_call(
+            "trusted farm timezone", api_module_tz._trusted_farm_timezone, farm)
+    except IrrigationServiceUnavailable:
+        return {"evaluated": False, "status": "insufficient_data",
+                "missing": ["trusted_timezone"], "failure_kind": "service_unavailable",
+                "reason": "Trusted farm timezone unavailable; no irrigation decision was made",
+                "pump_command_sent": False, "farm": farm, "plot": plot}
     effective_tz = farm_tz or store.trusted_tz
     now_local = now.astimezone(effective_tz)
     local_date = now_local.date()
@@ -477,14 +503,16 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         # simulation path — never the production irrigation ledger. Read-only:
         # the evaluate-only workflow never mutates simulation lifecycle state.
         try:
-            pump_sim = PumpSimulation(store)
-            sim_projection = pump_sim.project_simulation_state(farm, plot, now=now)
-        except Exception as exc:
+            pump_sim = _irrigation_dependency_call("simulation ledger", PumpSimulation, store)
+            sim_projection = _irrigation_dependency_call(
+                "simulation ledger", pump_sim.project_simulation_state, farm, plot, now=now)
+        except IrrigationServiceUnavailable:
             return {
                 "evaluated": False,
                 "status": "insufficient_data",
                 "missing": ["state"],
-                "reason": f"Simulation ledger unavailable: {exc}",
+                "reason": "Simulation ledger unavailable; no irrigation decision was made",
+                "failure_kind": "service_unavailable",
                 "pump_command_sent": False,
                 "farm": farm,
                 "plot": plot,
@@ -530,22 +558,21 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         # Genuinely absent → documented first-operation defaults (validated
         # dose). Malformed/unreadable persisted policy → fail closed (never a
         # positive recommendation based on more permissive defaults).
-        try:
+        def _read_effective_policy():
             with store._lock, store._connect() as conn:
-                effective_policy, policy_source = resolve_effective_policy(
-                    conn,
-                    resource_key(
-                        (farm or "").strip().lower() or None,
-                        (plot or "").strip().lower() or None,
-                    ),
-                    dose=dose,
-                )
-        except Exception as exc:
+                return resolve_effective_policy(
+                    conn, resource_key((farm or "").strip().lower() or None,
+                                       (plot or "").strip().lower() or None), dose=dose)
+        try:
+            effective_policy, policy_source = _irrigation_dependency_call(
+                "simulation policy", _read_effective_policy)
+        except IrrigationServiceUnavailable:
             return {
                 "evaluated": False,
                 "status": "insufficient_data",
                 "missing": ["policy"],
-                "reason": f"Effective simulation policy unavailable: {exc}",
+                "reason": "Effective simulation policy unavailable; no irrigation decision was made",
+                "failure_kind": "service_unavailable",
                 "pump_command_sent": False,
                 "farm": farm,
                 "plot": plot,
@@ -612,14 +639,16 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
             dose["max_cycle_ml"] = float(effective_policy["max_cycle_ml"])
     else:
         try:
-            persisted = store.get_irrigation_state(item.crop, medium, moisture_method, now_local,
-                                                  farm=farm, plot=plot, timezone=farm_tz)
-        except Exception as exc:
+            persisted = _irrigation_dependency_call(
+                "persisted irrigation state", store.get_irrigation_state,
+                item.crop, medium, moisture_method, now_local, farm=farm, plot=plot, timezone=farm_tz)
+        except IrrigationServiceUnavailable:
             return {
                 "evaluated": False,
                 "status": "insufficient_data",
                 "missing": ["state"],
-                "reason": f"Persisted irrigation state unavailable: {exc}",
+                "reason": "Persisted irrigation state unavailable; no irrigation decision was made",
+                "failure_kind": "service_unavailable",
                 "pump_command_sent": False,
                 "farm": farm,
                 "plot": plot,
@@ -1369,6 +1398,8 @@ def evaluate_workflow(payload: WorkflowRequest):
         return _result(payload)
     except HTTPException:
         raise
+    except IrrigationInternalError as exc:
+        raise HTTPException(status_code=500, detail="Internal irrigation service failure") from exc
     except (ValueError,WorkflowGraphError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
@@ -1390,6 +1421,8 @@ async def monitor_with_optional_image(
         if payload.scenario != "monitor_existing_crop":
             raise ValueError("Multipart monitor only accepts monitor_existing_crop")
         response = _result(payload)
+    except IrrigationInternalError as exc:
+        raise HTTPException(status_code=500, detail="Internal irrigation service failure") from exc
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
     if file is None:
