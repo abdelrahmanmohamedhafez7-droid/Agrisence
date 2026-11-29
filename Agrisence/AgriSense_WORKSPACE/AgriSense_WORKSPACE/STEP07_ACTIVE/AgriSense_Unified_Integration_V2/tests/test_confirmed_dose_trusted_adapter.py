@@ -133,26 +133,61 @@ def test_trusted_adapter_scope_isolation_and_duplicate_across_scopes(tmp_path, m
     assert state["daily_used_ml"] == 120.0
 
 
-def test_trusted_adapter_out_of_order_event_does_not_roll_back(tmp_path, monkeypatch):
+def _assert_out_of_order_contract(tmp_path, monkeypatch, *, newest, older, expected_daily):
+    # Fixed historical times cannot violate the store's >now+60s future gate.
+    # The default store timezone is trusted UTC, never the submitted offset.
     client, store = _client(monkeypatch, tmp_path)
-    # today's delivery recorded first (newest)
+    assert store.trusted_tz == timezone.utc
+    latest = client.post("/api/v1/irrigation/confirmed-dose",
+                         json=_payload(event_id="evt-new", delivered_ml=200.0, timestamp=newest),
+                         headers=ADAPTER)
+    assert latest.status_code == 200, latest.text
+    assert latest.json()["actuation_enabled"] is False
+    latest_time = latest.json()["state"]["last_dose_time"]
+    assert datetime.fromisoformat(latest_time).astimezone(timezone.utc) == newest
     res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(event_id="evt-new", delivered_ml=200.0,
-                                    timestamp=NOW - timedelta(minutes=5)),
+                      json=_payload(event_id="evt-old", delivered_ml=150.0, timestamp=older),
                       headers=ADAPTER)
     assert res.status_code == 200, res.text
-    # a yesterday event arrives afterwards: recorded, never rolled back
-    res = client.post("/api/v1/irrigation/confirmed-dose",
-                      json=_payload(event_id="evt-old", delivered_ml=150.0,
-                                    timestamp=NOW - timedelta(days=1)),
-                      headers=ADAPTER)
-    assert res.status_code == 200, res.text
+    assert res.json()["actuation_enabled"] is False
     state = res.json()["state"]
     assert state["event_recorded"]["out_of_order"] is True
-    assert state["daily_date"] == NOW.date().isoformat()
-    assert state["daily_used_ml"] == 200.0  # never reduced
-    assert state["cycle_used_ml"] == 350.0  # conservative cumulative total
-    assert state["last_dose_time"] is not None
+    assert state["daily_date"] == newest.astimezone(store.trusted_tz).date().isoformat()
+    assert state["daily_used_ml"] == expected_daily
+    assert state["cycle_used_ml"] == 350.0
+    assert state["last_dose_time"] == latest_time
+    assert _event_count(store) == 2
+    # The same payload without the configured token never creates an event.
+    denied = client.post("/api/v1/irrigation/confirmed-dose",
+                         json=_payload(event_id="evt-untrusted", timestamp=older))
+    assert denied.status_code == 403
+    assert _event_count(store) == 2
+
+
+def test_trusted_adapter_out_of_order_event_does_not_roll_back(tmp_path, monkeypatch):
+    reference = datetime(2020, 1, 2, 12, 0, tzinfo=timezone.utc)
+    _assert_out_of_order_contract(tmp_path, monkeypatch,
+        newest=reference-timedelta(minutes=5), older=reference-timedelta(days=1), expected_daily=200.0)
+
+
+def test_trusted_adapter_same_day_out_of_order_accumulates(tmp_path, monkeypatch):
+    reference = datetime(2020, 1, 2, 12, 0, tzinfo=timezone.utc)
+    _assert_out_of_order_contract(tmp_path, monkeypatch,
+        newest=reference-timedelta(minutes=5), older=reference-timedelta(minutes=10), expected_daily=350.0)
+
+
+def test_trusted_adapter_utc_midnight_out_of_order_uses_latest_delivery_day(tmp_path, monkeypatch):
+    # At 00:03, the former NOW-5m newest event was on the previous UTC day.
+    reference = datetime(2020, 1, 2, 0, 3, tzinfo=timezone.utc)
+    # Both actual delivery timestamps fall on January 1, hence both count.
+    _assert_out_of_order_contract(tmp_path, monkeypatch,
+        newest=reference-timedelta(minutes=5), older=reference-timedelta(days=1), expected_daily=350.0)
+
+
+def test_trusted_adapter_midnight_crossing_events_keep_latest_day(tmp_path, monkeypatch):
+    reference = datetime(2020, 1, 2, 0, 3, tzinfo=timezone.utc)
+    _assert_out_of_order_contract(tmp_path, monkeypatch,
+        newest=reference-timedelta(minutes=1), older=reference-timedelta(minutes=5), expected_daily=200.0)
 
 
 def test_trusted_adapter_response_marks_actuation_disabled(tmp_path, monkeypatch):
