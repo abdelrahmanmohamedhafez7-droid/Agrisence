@@ -1,0 +1,6 @@
+_consumer_feature('irrigation', 'args[0].dose.flow_ml_per_min') = 'irrigation.unmapped_input'
+_consumer_feature('rule4_simulation', 'state.daily_used_ml') = 'rule4_simulation.unmapped_input'
+_consumer_feature('rule4_simulation', 'water_source.tank.float_switch.state') = 'rule4_simulation.unmapped_input'
+_consumer_feature('ventilation', 'weather_safety.hazard_state') = 'ventilation.unmapped_input'
+_consumer_feature('ventilation', 'reported_state.reported_quality') = 'ventilation.unmapped_input'
+_consumer_feature('ventilation', 'policy.min_transition_interval_s') = 'ventilation.unmapped_input'

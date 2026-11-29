@@ -1,0 +1,6 @@
+COMMAND: env -u PYTHONPATH bash scripts/f02_b3_2_runtime/runtime.sh --preflight
+No broken requirements found.
+3.12.12 (main, Nov 29 2026, 17:07:14) [GCC 12.2.0] OpenSSL 3.0.20 7 Apr 2026 3.50.4 1.3.1 2.11.0+cu130 0.26.0+cu130 2.20.0 5.1.0
+LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  /home/user/.cache/agrisence-b32/runtime-preflight-freeze.txt
+EXIT_CODE=0
