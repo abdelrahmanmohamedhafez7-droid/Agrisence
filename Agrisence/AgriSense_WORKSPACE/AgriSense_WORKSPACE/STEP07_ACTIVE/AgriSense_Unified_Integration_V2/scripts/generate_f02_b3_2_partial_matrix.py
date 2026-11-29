@@ -720,8 +720,14 @@ for field in ('unit','timestamp','method','quality','source'):
  s3alias('ventilation',r'ppfd_series\[\d+\]\[1\]\.'+field,'rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata',vent)
 s3alias('ventilation',r'ppfd_series\[\d+\]\[0\]','rule3.ppfd_sample_time','timestamp',vent)
 for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
-for field,cat in [('provenance','reading_metadata'),('hazard_state','device_declaration'),('quality','reading_metadata'),('timestamp','timestamp'),('scope','scope_metadata'),('scope.farm','scope_metadata'),('scope.plot','scope_metadata'),('wind_speed_m_s','advisory_context'),('rain_mm','advisory_context')]:
+for field,cat in [('provenance','reading_metadata'),('hazard_state','device_declaration'),('quality','reading_metadata'),('timestamp','timestamp'),('scope','scope_metadata'),('scope.farm','scope_metadata'),('scope.plot','scope_metadata'),('wind_speed_m_s','measurement'),('rain_mm','measurement')]:
  s3alias('ventilation',r'weather_safety\.'+re.escape(field),'s3.weather_'+field.replace('.','_'),cat,vent)
+contracts['s3.weather_wind_speed_m_s']['quantity']='wind_speed'
+contracts['s3.weather_wind_speed_m_s']['unit']='m/s'
+contracts['s3.weather_rain_mm']['quantity']='rainfall'
+contracts['s3.weather_rain_mm']['unit']='mm'
+for row in s3_contract_coverage:
+ if row['feature'] in ('s3.weather_wind_speed_m_s','s3.weather_rain_mm'):row['unit']=contracts[row['feature']]['unit']
 for field in ('reported_state','reported_quality','last_transition_at','initialization_confirmed','last_command_attempt_at','awaiting_reconciliation','active_command_stale','active_ventilation_reasons','active_command','active_operations','position_trusted','last_confirmed_reported_state','legacy_reconciliation_pending'):
  cat='timestamp' if field.endswith('_at') else ('reading_metadata' if field=='reported_quality' else 'device_declaration')
  s3alias('ventilation',r'reported_state\.'+field,'s3.position_'+field,cat,vent)

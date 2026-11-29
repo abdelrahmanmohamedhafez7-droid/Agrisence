@@ -425,3 +425,11 @@ def test_unexpected_climate_prediction_defect_is_not_client_error_or_leaked(cycl
     r=env.client.post('/api/v1/'+endpoint,json=payload)
     assert r.status_code==500,r.text
     assert 'synthetic secret' not in r.text and '/private/path' not in r.text and dump(env.store)==before
+
+
+@pytest.mark.parametrize('field,kind,unit',[('wind_speed_m_s','wind_speed','m/s'),('rain_mm','rainfall','mm')])
+@pytest.mark.parametrize('consumer',['ventilation','vent_lifecycle'])
+def test_weather_numeric_diagnostics_are_measurements_not_advisory_claims(field,kind,unit,consumer):
+    feature=_consumer_feature(consumer,'weather_safety.'+field)
+    row=_feature_matrix()['contracts'][feature]
+    assert feature=='s3.weather_'+field and row['category']=='measurement' and row['quantity']==kind and row['unit']==unit

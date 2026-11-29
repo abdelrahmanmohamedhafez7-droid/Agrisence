@@ -7739,10 +7739,10 @@
       "consumer": "ventilation",
       "path_pattern": "^weather_safety\\.wind_speed_m_s$",
       "feature": "s3.weather_wind_speed_m_s",
-      "category": "advisory_context",
+      "category": "measurement",
       "entry_point": "services.vent_controller.evaluate_vent_decision",
       "representation": "scalar or documented object",
-      "unit": null,
+      "unit": "m/s",
       "applicability": "conditional on this exact entry point and path",
       "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
@@ -7754,10 +7754,10 @@
       "consumer": "ventilation",
       "path_pattern": "^weather_safety\\.rain_mm$",
       "feature": "s3.weather_rain_mm",
-      "category": "advisory_context",
+      "category": "measurement",
       "entry_point": "services.vent_controller.evaluate_vent_decision",
       "representation": "scalar or documented object",
-      "unit": null,
+      "unit": "mm",
       "applicability": "conditional on this exact entry point and path",
       "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
@@ -9474,10 +9474,10 @@
       "consumer": "vent_lifecycle",
       "path_pattern": "^weather_safety\\.wind_speed_m_s$",
       "feature": "s3.weather_wind_speed_m_s",
-      "category": "advisory_context",
+      "category": "measurement",
       "entry_point": "services.vent_simulation.VentSimulation.assess_operation_safety",
       "representation": "scalar or documented object",
-      "unit": null,
+      "unit": "m/s",
       "applicability": "conditional on this exact entry point and path",
       "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
@@ -9494,10 +9494,10 @@
       "consumer": "vent_lifecycle",
       "path_pattern": "^weather_safety\\.rain_mm$",
       "feature": "s3.weather_rain_mm",
-      "category": "advisory_context",
+      "category": "measurement",
       "entry_point": "services.vent_simulation.VentSimulation.assess_operation_safety",
       "representation": "scalar or documented object",
-      "unit": null,
+      "unit": "mm",
       "applicability": "conditional on this exact entry point and path",
       "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
@@ -22373,9 +22373,9 @@
       "compatibility_role": "non_measurement"
     },
     "s3.weather_wind_speed_m_s": {
-      "quantity": null,
-      "unit": null,
-      "category": "advisory_context",
+      "quantity": "wind_speed",
+      "unit": "m/s",
+      "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
       "method": "not established",
@@ -22389,13 +22389,12 @@
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
-      ],
-      "compatibility_role": "non_measurement"
+      ]
     },
     "s3.weather_rain_mm": {
-      "quantity": null,
-      "unit": null,
-      "category": "advisory_context",
+      "quantity": "rainfall",
+      "unit": "mm",
+      "category": "measurement",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
       "method": "not established",
@@ -22409,8 +22408,7 @@
       "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
-      ],
-      "compatibility_role": "non_measurement"
+      ]
     },
     "s3.position_reported_state": {
       "quantity": null,
