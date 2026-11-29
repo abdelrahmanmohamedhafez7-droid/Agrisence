@@ -410,3 +410,18 @@ def test_simulation_configuration_failure_does_not_leak_private_detail(tmp_path,
     assert r.status_code==200,r.text
     outcome=r.json()['rule4_independent'];assert outcome['status']=='insufficient_data' and not outcome['pump_command_sent']
     assert 'secret' not in r.text and '/private/database/path' not in r.text and dump(store)==before
+
+
+@pytest.mark.parametrize('exception',[RuntimeError,ValueError])
+@pytest.mark.parametrize('endpoint',['cycle','workflow/evaluate'])
+def test_unexpected_climate_prediction_defect_is_not_client_error_or_leaked(cycle_env,monkeypatch,exception,endpoint):
+    from test_m3_e_climate_cycle_vent import _buffer,FARM,PLOT
+    env=cycle_env;_buffer(env)
+    def fail(*a,**k):raise exception('synthetic secret /private/path')
+    monkeypatch.setattr(env.predictor,'predict',fail)
+    before=dump(env.store)
+    payload={'crop':'tomato','stage':'vegetative','farm':FARM,'plot':PLOT}
+    if endpoint!='cycle':payload.update(environment='greenhouse',scenario='monitor_existing_crop',run_climate_cycle=True)
+    r=env.client.post('/api/v1/'+endpoint,json=payload)
+    assert r.status_code==500,r.text
+    assert 'synthetic secret' not in r.text and '/private/path' not in r.text and dump(env.store)==before

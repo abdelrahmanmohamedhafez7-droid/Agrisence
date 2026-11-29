@@ -2423,15 +2423,24 @@ def run_cycle(context: CycleContext):
                 if not getattr(predictor, "is_loaded", models_loaded):
                     predictor.load_components()
                     models_loaded = True
-                prediction = predictor.predict(history)
+                try:
+                    prediction = predictor.predict(history)
+                except HTTPException:
+                    raise
+                except Exception as exc:
+                    log.exception("Climate prediction failed")
+                    raise HTTPException(status_code=500, detail="Internal climate prediction failure") from exc
             else:
                 if crop_router is None:
                     from models.crop_model_router import CropModelRouter
                     crop_router = CropModelRouter()
                 try:
                     prediction = crop_router.predict(crop_id, history)
-                except KeyError as exc:
-                    raise HTTPException(status_code=422, detail=str(exc)) from exc
+                except HTTPException:
+                    raise
+                except Exception as exc:
+                    log.exception("Climate prediction failed")
+                    raise HTTPException(status_code=500, detail="Internal climate prediction failure") from exc
             models_loaded = True
             latest_ts = latest_time.isoformat()
 
