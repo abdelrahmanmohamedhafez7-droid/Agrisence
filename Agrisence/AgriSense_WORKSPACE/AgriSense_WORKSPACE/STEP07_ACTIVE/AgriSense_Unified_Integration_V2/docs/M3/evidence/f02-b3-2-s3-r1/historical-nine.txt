@@ -1,0 +1,13 @@
+EXECUTABLE_HEAD=b050c952dda0494306aa88779827f179a632675b
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_m3_b_rule3_end_to_end.py::test_rule3_tomato_end_to_end_strict tests/test_m3_b_rule3_end_to_end.py::test_rule3_cucumber_end_to_end_strict tests/test_m3_b_rule3_end_to_end.py::test_rule3_workflow_evaluate_entry_point\[tomato\] tests/test_m3_b_rule3_end_to_end.py::test_rule3_workflow_evaluate_entry_point\[cucumber\] tests/test_m3_b_rule3_end_to_end.py::test_rule3_farm_plot_isolation_workflow tests/test_m3_b_rule3_end_to_end.py::test_rule3_with_ppfd_series_complete_dli tests/test_m3_b_rule3_end_to_end.py::test_rule3_positive_cooling_branch_proposed_action_present_non_executable tests/test_m3_b_rule3_end_to_end.py::test_rule3_disabled_control_never_executable_even_when_device_ready tests/test_api_crop_routing.py::test_cucumber_crop_uses_its_own_real_ensemble_through_api --tb=short
+DB=/tmp/tmp.Pyk7YqxaZM/app.sqlite
+.........                                                                [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 1 warning in 9.46s
+WALL_SECONDS=14.297
+EXIT=0

@@ -1,0 +1,28 @@
+COMMAND: sha256sum -c docs/M3/evidence/cp06-1/scientific-artifacts.sha256
+artifacts/catboost_tair.cbm: OK
+artifacts/cucumber_ensemble_manifest.json: OK
+artifacts/cucumber_models/rhair_extratrees.npz: OK
+artifacts/cucumber_models/rhair_lightgbm.txt: OK
+artifacts/cucumber_models/rhair_xgboost.json: OK
+artifacts/cucumber_models/tair_extratrees.npz: OK
+artifacts/cucumber_models/tair_lightgbm.txt: OK
+artifacts/cucumber_models/tair_xgboost.json: OK
+artifacts/feature_scaler.json: OK
+artifacts/gru_model.keras: OK
+artifacts/metadata.json: OK
+artifacts/target_scaler.json: OK
+models/cucumber/v1/README.md: OK
+models/cucumber/v1/bestmodel.pt: OK
+models/cucumber/v1/environment.json: OK
+models/cucumber/v1/frozen_policy.json: OK
+models/cucumber/v1/inference.py: OK
+models/cucumber/v1/lesion_detector_yolo11n.pt: OK
+models/cucumber/v1/package_manifest.json: OK
+models/cucumber/v1/portable_preprocessing.py: OK
+models/cucumber/v1/requirements.txt: OK
+models/cucumber/v1/verify_standalone.py: OK
+models/tomato/v1/best_finetuned_model.pth: OK
+models/tomato/v1/class_names.json: OK
+models/tomato/v1/original_requirements.txt: OK
+models/tomato/v1/original_streamlit_app.py: OK
+EXIT=0
