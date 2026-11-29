@@ -165,3 +165,176 @@ def test_low_tank_claim_never_bypasses_lifecycle_policy_or_creates_operation(tmp
     with pytest.raises(PumpSimulationError):
         sim.create_operation(event_id='unsafe',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation=block,simulation=True,simulation_confirmed=True,now=now)
     assert sim.list_operations()==[] and dump(store)==before
+
+
+def test_real_calibrated_counter_to_s3_consumers_never_becomes_delivery(tmp_path):
+    from dataclasses import replace
+    from datetime import timedelta
+    import iot.sensor_math_reference as m
+    import api.unified_workflow as workflow
+    from services.rule4_simulation import simulation_irrigation_decision
+    from test_f02_b3_1_r1_math import source,T,P
+    start=source('flow_pulses',98,'count',sensor='YF-unverified',method='counter',time=T)
+    end=replace(start,value=2,observed_at=T+timedelta(seconds=60))
+    a,b=m.CounterObservation(start,'synthetic-boot'),m.CounterObservation(end,'synthetic-boot')
+    pulses=m.counter_delta(a,b,modulus=100,classification='confirmed_single_wrap',classification_evidence='synthetic observation')
+    cal=m.FlowCalibration(P,200,0,1000,'synthetic only','synthetic')
+    volume,rate=m.flow_measurement(pulses,interval_start=T,interval_end=end.observed_at,boot_id='synthetic-boot',calibration=cal)
+    assert pulses.value==4 and volume.value==pytest.approx(20) and rate.value==pytest.approx(20)
+    assert (volume.kind,volume.unit,rate.kind,rate.unit)==('water_volume','mL','water_flow','mL/min')
+    store=GreenhouseStore(tmp_path/'s.sqlite');sim=PumpSimulation(store);before=dump(store)
+    for e in (pulses,volume,rate):
+        calls=[(lambda: simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='capacitive_calibrated',actual_flow_ml=e),'actual_flow_ml','rule4.actual_flow_ml'),
+          (lambda: sim.transition('missing',event_type='confirm',event_id='evt',expected_version=1,evidence={'delivered_ml':e},simulation=True,simulation_confirmed=True),'evidence.delivered_ml','rule4.actual_flow_ml'),
+          (lambda: sim.create_operation(event_id='evt',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={'dose':{'flow_ml_per_min':e}},simulation=True,simulation_confirmed=True),'irrigation.dose.flow_ml_per_min','rule4.dose_flow_ml_per_min')]
+        for call,path,feature in calls:
+            with pytest.raises(EvidenceNotEligible) as exc:call()
+            assert exc.value.path==path and exc.value.decision.consumer_feature==feature and exc.value.decision.evidence is e
+            assert not exc.value.decision.actuator_authorized and not exc.value.decision.physical_model_eligible
+    assert dump(store)==before and sim.list_operations()==[]
+    for bad in (dict(classification='reset',classification_evidence='synthetic'),dict(classification='no_wrap',classification_evidence='synthetic')):
+        with pytest.raises(m.MeasurementRejected):m.counter_delta(a,b,modulus=100,**bad)
+    with pytest.raises(m.MeasurementRejected):m.counter_delta(a,replace(b,boot_id='other'),modulus=100,classification='confirmed_single_wrap',classification_evidence='synthetic')
+    with pytest.raises(m.MeasurementRejected):m.flow_measurement(pulses,interval_start=T,interval_end=T,boot_id='synthetic-boot',calibration=cal)
+    with pytest.raises(m.MeasurementRejected):m.FlowCalibration(P,0,0,1000,'synthetic','synthetic')
+    bad_source=replace(end,quality='fault')
+    bad_pulses=m.counter_delta(a,m.CounterObservation(bad_source,'synthetic-boot'),modulus=100,classification='confirmed_single_wrap',classification_evidence='synthetic')
+    bad_volume,_=m.flow_measurement(bad_pulses,interval_start=T,interval_end=end.observed_at,boot_id='synthetic-boot',calibration=cal)
+    with pytest.raises(EvidenceNotEligible) as exc:simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='capacitive_calibrated',actual_flow_ml=bad_volume)
+    assert exc.value.decision.evidence is bad_volume and 'invalid_quality' in exc.value.decision.reasons
+
+
+@pytest.mark.parametrize('low,high,quality,commissioned,expected',[(False,False,'ok',True,'below_low'),(True,False,'ok',True,'between_levels'),(True,True,'ok',True,'above_high'),(False,True,'ok',True,'contradiction'),(None,False,'ok',True,'missing'),(True,True,'fault',True,'fault_or_unknown'),(True,True,'ok',False,'uncommissioned')])
+def test_actual_two_float_result_is_never_continuous_tank_or_authority(low,high,quality,commissioned,expected):
+    import iot.sensor_math_reference as m
+    from test_f02_b3_1_r1_math import source
+    from services.rule4_simulation import simulation_irrigation_decision
+    from rules.rule4_dynamic import _tank_state
+    from test_f02_b3_1_r1_math import T
+    l=source('float_switch',low,'boolean',channel='low',sensor='float',method='switch',location='tank',quality=quality)
+    h=source('float_switch',high,'boolean',channel='high',sensor='float',method='switch',location='tank')
+    result=m.interpret_tank(l,h,m.SwitchConfiguration(True,True,commissioned,'tank',1,'synthetic fixture'))
+    assert result.value==expected and result.unit=='discrete_state' and _tank_state(result,T,600,'%')[0]=='unknown'
+    with pytest.raises(EvidenceNotEligible) as exc:simulation_irrigation_decision('tomato','vegetative','soil',None,result,{}, {},method='capacitive_calibrated')
+    assert exc.value.decision.evidence is result and exc.value.decision.consumer_feature=='rule4.water_level' and not exc.value.decision.actuator_authorized
+
+
+# The actual greenhouse journey shares the existing cycle fixture and predictor.
+from test_m3_e_climate_cycle_vent import cycle_env
+
+
+@pytest.mark.parametrize('level',[80.0,5.0])
+def test_open_field_monitoring_independent_irrigation_unsafe_water_and_no_mutation(tmp_path,monkeypatch,level):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as api_module
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    store=GreenhouseStore(tmp_path/'journey.sqlite');monkeypatch.setattr(api_module,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now,value=level));block.update(simulation=True,simulation_confirmed=True)
+    payload={'environment':'open_field','scenario':'monitor_existing_crop','crop':'tomato','farm':'f','plot':'p','irrigation':block}
+    before=dump(store)
+    with TestClient(api_module.app) as client:r=client.post('/api/v1/workflow/evaluate',json=payload)
+    assert r.status_code==200,r.text
+    b=r.json();irrigation=b['rule4_independent'];assert irrigation['independent_of_climate_model'] is True and not irrigation['pump_command_sent']
+    assert b['ventilation']['status']=='not_applicable' and b['disease_monitoring']['status']=='awaiting_leaf_image'
+    assert not b['safety']['actuator_execution_performed'] and not b['safety']['pump_command_sent'] and dump(store)==before
+    if level<20: assert (irrigation.get('details') or {}).get('decision')!='irrigate_recommended'
+
+
+@pytest.mark.parametrize('condition',['missing_weather','foreign_weather','missing_position'])
+def test_greenhouse_monitoring_unsafe_vent_is_independent_and_read_only(cycle_env,condition):
+    from test_m3_e_climate_cycle_vent import _buffer,_initialize,_evidence,FARM,PLOT
+    from test_m3_d_safety_contracts import _mk_block,_legacy
+    env=cycle_env;_buffer(env)
+    if condition!='missing_position':_initialize(env,'a')
+    ev=_evidence(env)
+    if condition=='missing_weather':ev.pop('weather_safety')
+    if condition=='foreign_weather':ev['weather_safety']['scope']['plot']='other'
+    # Missing weather is represented by omitted whole safety context; schemas
+    # reject an incomplete supplied object before the climate cycle.
+    context={} if condition=='missing_weather' else {'ventilation_safety':ev}
+    block=_mk_block(env.now,water_level=_legacy(env.now));block.update(simulation=True,simulation_confirmed=True)
+    payload={'environment':'greenhouse','scenario':'monitor_existing_crop','crop':'tomato','stage':'vegetative','farm':FARM,'plot':PLOT,'run_climate_cycle':True,'climate_context':context,'irrigation':block}
+    before=dump(env.store);r=env.client.post('/api/v1/workflow/evaluate',json=payload)
+    assert r.status_code==200,r.text
+    b=r.json();assert b['rule4_independent']['evaluated'] is True and not b['rule4_independent']['pump_command_sent']
+    vent=b['ventilation'];assert vent['decision']['authorized_movement'] is None and vent['command'] is None and not vent['executed']
+    assert b['disease_monitoring']['status']=='awaiting_leaf_image' and not b['safety']['actuator_execution_performed'] and dump(env.store)==before
+
+
+# Independently transcribed actual keyword roots; guards precede all conversion,
+# fingerprints, reads, reconciliation and mutation for each listed boundary.
+VENT_SIGNATURES={
+ 'initialize_state':('farm','plot','state','quality','initialization_evidence','event_id','simulation','simulation_confirmed','window','now'),
+ 'create_operation':('event_id','farm','plot','crop','stage','environment','air_t','air_rh','outside_t','outside_rh','weather_safety','desired_state','window','manual_override_id','now','simulation','simulation_confirmed'),
+ 'activate_override':('farm','plot','window','requested_position','operator','reason','duration_s','event_id','now','simulation','simulation_confirmed'),
+ 'release_override':('override_id','event_id','farm','plot','window','expected_version','now','operator','simulation','simulation_confirmed'),
+ 'acknowledge_operation':('event_id','operation_id','farm','plot','expected_version','simulation','simulation_confirmed','window','now'),
+ 'start_operation':('event_id','operation_id','farm','plot','expected_version','air_t','air_rh','outside_t','outside_rh','weather_safety','simulation','simulation_confirmed','window','now'),
+ 'mark_result_pending':('event_id','operation_id','farm','plot','expected_version','simulation','simulation_confirmed','window','now'),
+ 'confirm_result':('event_id','operation_id','farm','plot','expected_version','reported_state','reported_quality','evidence_timestamp','provenance','simulation','simulation_confirmed','window','now'),
+ 'fail_operation':('event_id','operation_id','farm','plot','expected_version','reason','evidence','simulation','simulation_confirmed','window','now'),
+ 'cancel_operation':('event_id','operation_id','farm','plot','expected_version','reason','simulation','simulation_confirmed','window','now'),
+ 'assess_operation_safety':('operation_id','farm','plot','window','air_t','air_rh','outside_t','outside_rh','weather_safety','now'),
+}
+
+
+def test_independent_vent_lifecycle_signatures_and_ledger_entry_points():
+    matrix=_feature_matrix()
+    for method,expected in VENT_SIGNATURES.items():
+        assert tuple(inspect.signature(getattr(VentSimulation,method)).parameters)[1:]==expected
+        for name in expected:
+            feature=_consumer_feature('vent_lifecycle',name)
+            assert feature!='vent_lifecycle.unmapped_input',(method,name)
+            rows=[row for row in matrix['s3_contract_coverage'] if row['consumer']=='vent_lifecycle' and __import__('re').fullmatch(row['path_pattern'],name)]
+            assert len(rows)==1 and 'services.vent_simulation.VentSimulation.'+method in rows[0]['actual_entry_points']
+
+
+@pytest.mark.parametrize('method,field',[(m,f) for m,fields in VENT_SIGNATURES.items() for f in fields])
+def test_each_lifecycle_parameter_rejects_typed_without_db_access(tmp_path,monkeypatch,method,field):
+    store=GreenhouseStore(tmp_path/'params.sqlite');sim=VentSimulation(store);e=source_result(sample())
+    def forbidden(*a,**k):raise AssertionError('database touched before typed evidence rejection')
+    monkeypatch.setattr(store,'_connect',forbidden)
+    signature=inspect.signature(getattr(sim,method));kwargs={name:None for name,p in signature.parameters.items() if p.default is inspect.Parameter.empty}
+    kwargs[field]=e
+    with pytest.raises(EvidenceNotEligible) as ex:getattr(sim,method)(**kwargs)
+    assert ex.value.path==field and ex.value.decision.evidence is e and ex.value.decision.consumer_feature!='vent_lifecycle.unmapped_input'
+
+
+def test_metadata_omission_mutation_is_caught_at_real_consumer(monkeypatch):
+    import textwrap
+    import preprocessing.feature_compatibility as compat
+    from rules.common import Reading
+    from services.rule4_simulation import simulation_irrigation_decision
+    e=source_result(sample()); reading=Reading(20,'%VWC',quality=e)
+    def call():return simulation_irrigation_decision('tomato','vegetative','soil',reading,None,{}, {},method='capacitive_calibrated')
+    def oracle():
+        with pytest.raises(EvidenceNotEligible) as exc:call()
+        assert exc.value.path=='moisture.quality' and exc.value.decision.evidence is e
+    oracle()
+    source=textwrap.dedent(inspect.getsource(compat.guard_consumer_evidence))
+    needle="for field in ('unit', 'timestamp', 'method', 'quality', 'source'):"
+    assert source.count(needle)==1
+    namespace=dict(vars(compat));exec(compile(source.replace(needle,"for field in ('unit', 'timestamp', 'method', 'source'):",1),'<mutation>','exec'),namespace)
+    mutated=namespace['guard_consumer_evidence']
+    class EscapedGuard(Exception):pass
+    def wrapped(*a,**k):mutated(*a,**k);raise EscapedGuard('typed quality escaped')
+    monkeypatch.setattr(compat,'guard_consumer_evidence',wrapped)
+    with pytest.raises(EscapedGuard):oracle()
+
+
+@pytest.mark.parametrize('exception',[RuntimeError,ValueError])
+def test_unexpected_nested_farm_location_failure_is_not_timezone_fallback(tmp_path,monkeypatch,exception):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import services.weather_provider as weather
+    import api.app as api_module
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    store=GreenhouseStore(tmp_path/'tz.sqlite');monkeypatch.setattr(api_module,'store',store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now));block.update(simulation=True,simulation_confirmed=True)
+    def fail(*a,**k):raise exception('secret nested lookup')
+    monkeypatch.setattr(weather,'load_farm_locations',fail)
+    payload={'environment':'open_field','scenario':'monitor_existing_crop','crop':'tomato','farm':'f','plot':'p','irrigation':block}
+    before=dump(store)
+    with TestClient(api_module.app,raise_server_exceptions=False) as client:r=client.post('/api/v1/workflow/evaluate',json=payload)
+    assert r.status_code==500 and 'secret' not in r.text and dump(store)==before

@@ -1,5 +1,6 @@
 """Regenerate/check the explicitly partial diagnostic matrix, not authority."""
 import os
+import ast
 import sys
 import json
 import re
@@ -761,6 +762,56 @@ for name,cat in [('provenance','reading_metadata'),('synthetic','advisory_contex
  s3alias('vent_lifecycle',r'initialization_evidence\.'+name,'s3.vent_initialization_'+name,cat,'services.vent_simulation.VentSimulation.initialize_state')
 for name,cat in [('event_id','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('max_daily_ml','safety_configuration'),('max_cycle_ml','safety_configuration'),('max_run_s','safety_configuration'),('nominal_flow_ml_per_min','safety_configuration'),('tolerance_pct','safety_configuration'),('reason','advisory_context'),('now','timestamp')]:
  s3alias('pump_policy',name,'s3.pump_policy_'+name,cat,'services.pump_simulation.PumpSimulation.set_policy')
+# Improve audited water-source and synthetic-initialization descriptions without
+# pretending that unaudited legacy validation is a universal field schema.
+water_details = {
+ 'value': ('required for continuous tank mode', 'finite numeric 0..100, strictly above the effective low-tank threshold', 'missing/invalid/low level -> unknown or unavailable; no percentage inferred'),
+ 'unit': ('required for continuous tank mode', "explicit '%' string", 'missing or other unit -> unknown, never converted'),
+ 'timestamp': ('required for structured positive evidence', 'timezone-aware ISO timestamp or datetime, within configured age and future slack', 'missing/invalid/future -> unknown; stale -> stale'),
+ 'quality': ('required for structured positive evidence', "explicit 'ok' or 'healthy'", 'missing or unsuitable quality -> faulted'),
+ 'source': ('optional provenance in the implementation', 'retained as declared provenance, not authenticated', 'missing source does not itself block the existing resolver'),
+ 'state': ('required for single-float mode', "'open' or 'closed'", 'missing/invalid -> unknown'),
+ 'polarity': ('required for single-float mode', "'closed_when_sufficient' or 'closed_when_low'", 'missing/invalid -> unknown; never inferred'),
+ 'availability': ('required for network or alternative mode', 'explicit source-specific availability state', 'unavailable/unknown/faulted or invalid -> no positive availability'),
+ 'name': ('required for alternative mode', 'nonempty identity in SUPPORTED_ALTERNATIVE_NAMES', 'missing/unsupported -> unknown'),
+}
+vent_ast=ast.parse(Path('services/vent_simulation.py').read_text())
+vent_class=next(n for n in vent_ast.body if isinstance(n,ast.ClassDef) and n.name=='VentSimulation')
+vent_names={'initialize_state','create_operation','activate_override','release_override','acknowledge_operation','start_operation','mark_result_pending','confirm_result','fail_operation','cancel_operation','assess_operation_safety'}
+vent_args={n.name:{a.arg for a in n.args.posonlyargs+n.args.args+n.args.kwonlyargs if a.arg!='self'} for n in vent_class.body if isinstance(n,ast.FunctionDef) and n.name in vent_names}
+policy_units={'max_daily_ml':'mL','max_cycle_ml':'mL','max_run_s':'s','nominal_flow_ml_per_min':'mL/min','tolerance_pct':'%'}
+for row in s3_contract_coverage:
+ path=row['path_pattern'][1:-1].replace(r'\.', '.')
+ if row['consumer']=='vent_lifecycle':
+  root=re.match(r'^[a-z_]+',path).group(0)
+  entries=['services.vent_simulation.VentSimulation.'+n for n in sorted(vent_args) if root in vent_args[n]]
+  if entries:
+   row['entry_point']=entries[0];row['actual_entry_points']=entries
+ if row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path:
+  field=path.rsplit('.',1)[-1]
+  if field in water_details:
+   required,validation,missing=water_details[field]
+   row['applicability']=required+' when '+path+' is used'
+   row['validation']=validation+'; typed B3.1 evidence rejected without extraction'
+   row['missing_behavior']=missing
+   row['authority_restriction']='source declaration is unverified; neither availability nor typed evidence authorizes physical actuation'
+   row['test']='tests/test_f02_b3_2_s3_r2.py::test_water_source_semantics_independent_oracle; tests/test_m3_d_water_source.py'
+ if row['consumer']=='pump_policy':
+  name=path;row['unit']=policy_units.get(name)
+  if name in policy_units:
+   contracts[row['feature']]['unit']=policy_units[name]
+   row['applicability']='required positive operational limit' if name!='tolerance_pct' else 'optional; existing default applies when absent'
+   row['validation']='finite positive number' if name!='tolerance_pct' else 'finite number between 0 and 100'
+   row['missing_behavior']='invalid limit rejects policy change before reconciliation; optional tolerance uses existing default'
+  row['authority_restriction']='audited software simulation policy; hard safety controls are not caller-editable through this method'
+  row['test']='tests/test_f02_b3_2_s3_r2.py::test_pump_policy_guard_before_mutation; tests/test_m3_d_pump_simulation.py'
+ if row['feature'].startswith('s3.vent_initialization_'):
+  name=path.rsplit('.',1)[-1]
+  row['applicability']='required nonempty provenance' if name=='provenance' else 'one of synthetic or synthetic_fixture must be literal true'
+  row['validation']='nonempty provenance string' if name=='provenance' else 'literal true in at least one supported synthetic flag'
+  row['missing_behavior']='initialization rejected before persistence; no assumed initial position'
+  row['authority_restriction']='synthetic initialization is not physical position confirmation'
+  row['test']='tests/test_f02_b3_2_s3_r2.py::test_initialization_typed_evidence_rejected_before_mutation_and_reconciliation'
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]
