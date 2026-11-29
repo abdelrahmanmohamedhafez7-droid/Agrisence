@@ -42,7 +42,7 @@ def expected():
     for consumer,prefix in [('rule4_simulation','water_source.'),('irrigation','args[0].water_source.'),('pump_create','irrigation.water_source.'),('pump_transition','evidence.water_source.'),('water_source','water_source.')]:
         for root,fields in WATER.items():
             for field in fields:
-                cat='measurement' if root=='tank.level_pct' and field=='value' else ('timestamp' if field=='timestamp' else 'device_declaration')
+                cat='measurement' if root=='tank.level_pct' and field=='value' else ('timestamp' if field=='timestamp' else ('reading_metadata' if field in ('unit','quality','source') else 'device_declaration'))
                 feature='rule4.water_level' if cat=='measurement' else 's3.water_'+root.replace('.','_')+'_'+field
                 yield consumer,prefix+root+'.'+field,feature,cat
     for root,feature in [('soil_moisture','rule4.soil_moisture'),('water_level','rule4.water_level')]:
@@ -119,6 +119,12 @@ def expected():
             yield 'vent_lifecycle',name+'.'+field,'rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata'
     yield 'vent_lifecycle','weather_safety','s3.vent_weather_safety','advisory_context'
     yield 'vent_lifecycle','weather_safety.scope','s3.weather_scope','scope_metadata'
+    for name,cat in [('state','device_declaration'),('quality','reading_metadata'),('initialization_evidence','advisory_context'),('requested_position','device_declaration'),('operator','device_declaration'),('reason','advisory_context'),('duration_s','safety_configuration'),('override_id','device_declaration'),('evidence','advisory_context')]:
+        yield 'vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat
+    for name,cat in [('provenance','reading_metadata'),('synthetic','advisory_context'),('synthetic_fixture','advisory_context')]:
+        yield 'vent_lifecycle','initialization_evidence.'+name,'s3.vent_initialization_'+name,cat
+    for name,cat in [('event_id','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('max_daily_ml','safety_configuration'),('max_cycle_ml','safety_configuration'),('max_run_s','safety_configuration'),('nominal_flow_ml_per_min','safety_configuration'),('tolerance_pct','safety_configuration'),('reason','advisory_context'),('now','timestamp')]:
+        yield 'pump_policy',name,'s3.pump_policy_'+name,cat
     for field in WEATHER:
         cat='timestamp' if field=='timestamp' else ('scope_metadata' if field.startswith('scope.') else ('reading_metadata' if field=='quality' else ('advisory_context' if field in ('wind_speed_m_s','rain_mm') else 'device_declaration')))
         yield 'vent_lifecycle','weather_safety.'+field,'s3.weather_'+field.replace('.','_'),cat

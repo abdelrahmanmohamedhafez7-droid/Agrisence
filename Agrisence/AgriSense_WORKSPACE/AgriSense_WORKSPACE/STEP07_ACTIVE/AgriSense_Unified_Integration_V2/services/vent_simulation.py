@@ -802,6 +802,19 @@ class VentSimulation:
         conservative timing basis (the controller treats it as the only
         timing evidence until a confirmed transition occurs).
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                farm=farm,
+                                plot=plot,
+                                state=state,
+                                quality=quality,
+                                initialization_evidence=initialization_evidence,
+                                event_id=event_id,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                window=window,
+                                now=now,
+                                )
         _require_opt_in(simulation, simulation_confirmed, field="initialize_state")
         if not isinstance(state, str):
             raise VentSimulationError("state is required and must be 'open' or 'closed'")
@@ -1819,6 +1832,20 @@ class VentSimulation:
         override per normalized scope, and one transactional insert of
         state + audit event. Never issues any physical command.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                farm=farm,
+                                plot=plot,
+                                window=window,
+                                requested_position=requested_position,
+                                operator=operator,
+                                reason=reason,
+                                duration_s=duration_s,
+                                event_id=event_id,
+                                now=now,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                )
         self._override_opt_in(simulation, simulation_confirmed, "activation")
         try:
             scope_n = normalize_override_scope(window)
@@ -2024,6 +2051,19 @@ class VentSimulation:
         version optimistically, records the audit event, and keeps the
         original activation payload forever.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                override_id=override_id,
+                                event_id=event_id,
+                                farm=farm,
+                                plot=plot,
+                                window=window,
+                                expected_version=expected_version,
+                                now=now,
+                                operator=operator,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                )
         self._override_opt_in(simulation, simulation_confirmed, "release")
         override_id = override_id.strip() if isinstance(override_id, str) else ""
         if not override_id:
@@ -2605,6 +2645,19 @@ class VentSimulation:
         This is not a stop command or evidence of a physical stop. It reads the
         operation, lane, fault and controller assessment from one snapshot.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                operation_id=operation_id,
+                                farm=farm,
+                                plot=plot,
+                                window=window,
+                                air_t=air_t,
+                                air_rh=air_rh,
+                                outside_t=outside_t,
+                                outside_rh=outside_rh,
+                                weather_safety=weather_safety,
+                                now=now,
+                                )
         from services.vent_fault_assessment import _assess_lane
         key, farm_n, plot_n, window_n = self._key(farm, plot, window)
         at = self._now(now)
@@ -2878,6 +2931,18 @@ class VentSimulation:
         now=None,
     ):
         """Record the acknowledgement of an awaiting_ack operation."""
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                event_id=event_id,
+                                operation_id=operation_id,
+                                farm=farm,
+                                plot=plot,
+                                expected_version=expected_version,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                window=window,
+                                now=now,
+                                )
         _require_opt_in(simulation, simulation_confirmed, field="acknowledge_operation")
         event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
@@ -3143,6 +3208,18 @@ class VentSimulation:
         now=None,
     ):
         """Record that movement completed and the result is pending."""
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                event_id=event_id,
+                                operation_id=operation_id,
+                                farm=farm,
+                                plot=plot,
+                                expected_version=expected_version,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                window=window,
+                                now=now,
+                                )
         _require_opt_in(simulation, simulation_confirmed, field="mark_result_pending")
         event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
@@ -3393,6 +3470,20 @@ class VentSimulation:
         Pre-movement failure preserves the previously confirmed position.
         Post-movement failure marks the position uncertain/unknown (lost result).
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                event_id=event_id,
+                                operation_id=operation_id,
+                                farm=farm,
+                                plot=plot,
+                                expected_version=expected_version,
+                                reason=reason,
+                                evidence=evidence,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                window=window,
+                                now=now,
+                                )
         _require_opt_in(simulation, simulation_confirmed, field="fail_operation")
         event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():
@@ -3486,6 +3577,19 @@ class VentSimulation:
         now=None,
     ):
         """Cancel a pre-movement operation (preserves the previous position)."""
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('vent_lifecycle',
+                                event_id=event_id,
+                                operation_id=operation_id,
+                                farm=farm,
+                                plot=plot,
+                                expected_version=expected_version,
+                                reason=reason,
+                                simulation=simulation,
+                                simulation_confirmed=simulation_confirmed,
+                                window=window,
+                                now=now,
+                                )
         _require_opt_in(simulation, simulation_confirmed, field="cancel_operation")
         event_id = _require_client_event_id(event_id)
         if not isinstance(operation_id, str) or not operation_id.strip():

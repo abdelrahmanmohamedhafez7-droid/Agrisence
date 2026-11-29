@@ -1682,6 +1682,11 @@ class PumpSimulation:
         Never erases existing usage or reservations: future operations bind to
         the new policy; existing records keep their (immutable) original limits.
         """
+        from preprocessing.feature_compatibility import guard_consumer_evidence
+        guard_consumer_evidence('pump_policy', event_id=event_id, farm=farm, plot=plot,
+                                max_daily_ml=max_daily_ml, max_cycle_ml=max_cycle_ml,
+                                max_run_s=max_run_s, nominal_flow_ml_per_min=nominal_flow_ml_per_min,
+                                tolerance_pct=tolerance_pct, reason=reason, now=now)
         if not isinstance(event_id, str) or not event_id.strip():
             raise PumpSimulationError("event_id is required")
         event_id = event_id.strip()

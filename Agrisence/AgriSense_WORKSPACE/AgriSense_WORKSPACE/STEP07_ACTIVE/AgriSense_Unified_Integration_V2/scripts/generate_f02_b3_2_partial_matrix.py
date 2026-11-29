@@ -672,7 +672,7 @@ for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigati
   s3alias(consumer,prefix+(r'\.'+re.escape(suffix) if suffix else ''),'s3.water_'+name.replace('.','_'),cat,entry)
  for group,fields in [('tank.level_pct',('value','unit','timestamp','quality','source')),('tank.float_switch',('state','polarity','timestamp','quality','source')),('network',('availability','timestamp','quality','source')),('alternative',('name','availability','timestamp','quality','source'))]:
   for field in fields:
-   cat='measurement' if group=='tank.level_pct' and field=='value' else ('timestamp' if field=='timestamp' else 'device_declaration')
+   cat='measurement' if group=='tank.level_pct' and field=='value' else ('timestamp' if field=='timestamp' else ('reading_metadata' if field in ('unit','quality','source') else 'device_declaration'))
    key='rule4.water_level' if cat=='measurement' else 's3.water_'+group.replace('.','_')+'_'+field
    s3alias(consumer,prefix+r'\.'+re.escape(group)+r'\.'+field,key,cat,entry)
 # Direct greenhouse endpoint consumes its own context/readings/config roots.
@@ -754,6 +754,13 @@ for name,cat in [('event_id','device_declaration'),('operation_id','device_decla
  s3alias('vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat,
   'services.vent_simulation.VentSimulation.confirm_result' if name in ('reported_state','reported_quality','evidence_timestamp','provenance') else
   ('services.vent_simulation.VentSimulation.start_operation' if name in ('operation_id','expected_version') else 'services.vent_simulation.VentSimulation.create_operation'))
+# Explicit additional lifecycle context and synthetic initialization evidence.
+for name,cat in [('state','device_declaration'),('quality','reading_metadata'),('initialization_evidence','advisory_context'),('requested_position','device_declaration'),('operator','device_declaration'),('reason','advisory_context'),('duration_s','safety_configuration'),('override_id','device_declaration'),('evidence','advisory_context')]:
+ s3alias('vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat,'services.vent_simulation.VentSimulation.lifecycle')
+for name,cat in [('provenance','reading_metadata'),('synthetic','advisory_context'),('synthetic_fixture','advisory_context')]:
+ s3alias('vent_lifecycle',r'initialization_evidence\.'+name,'s3.vent_initialization_'+name,cat,'services.vent_simulation.VentSimulation.initialize_state')
+for name,cat in [('event_id','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('max_daily_ml','safety_configuration'),('max_cycle_ml','safety_configuration'),('max_run_s','safety_configuration'),('nominal_flow_ml_per_min','safety_configuration'),('tolerance_pct','safety_configuration'),('reason','advisory_context'),('now','timestamp')]:
+ s3alias('pump_policy',name,'s3.pump_policy_'+name,cat,'services.pump_simulation.PumpSimulation.set_policy')
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]

@@ -518,10 +518,10 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
             return 'rule2.unmapped_input'
         if dynamic['feature']:
             matches.add(dynamic['feature'])
-    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'vent_lifecycle', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'pump_policy', 'vent_lifecycle', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
-        if consumer not in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'vent_lifecycle', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+        if consumer not in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'pump_policy', 'vent_lifecycle', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
             return next(item['feature'] for item in _feature_matrix()['path_aliases']
                         if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(lookup_path))
         return next(iter(matches))
@@ -601,7 +601,7 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
             elif isinstance(value, (list, tuple)):
                 pending.extend((f'{path}[{i}]', item, parts + (i,)) for i, item in enumerate(value))
             elif isinstance(value, Reading):
-                if consumer in ('rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'vent_lifecycle', 'ventilation', 'greenhouse_request'):
+                if consumer in ('rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'pump_policy', 'vent_lifecycle', 'ventilation', 'greenhouse_request'):
                     for field in ('unit', 'timestamp', 'method', 'quality', 'source'):
                         pending.append((path + '.' + field, getattr(value, field), parts + (field,)))
                 pending.append((path + '.value', value.value, parts + ('value',)))
