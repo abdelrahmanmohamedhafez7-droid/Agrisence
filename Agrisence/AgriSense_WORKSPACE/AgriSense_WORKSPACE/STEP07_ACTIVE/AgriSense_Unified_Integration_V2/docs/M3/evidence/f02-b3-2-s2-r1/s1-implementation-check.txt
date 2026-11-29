@@ -1,0 +1,44 @@
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+..........F............................................................. [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 63%]
+........................................................................ [ 76%]
+........................................................................ [ 89%]
+...........................................................              [100%]
+=================================== FAILURES ===================================
+____________ test_generated_rule1_fields_and_regression_code_ranges ____________
+tests/test_f02_b3_2_s1.py:22: in test_generated_rule1_fields_and_regression_code_ranges
+    subprocess.run([sys.executable, str(ROOT/'scripts/generate_f02_b3_2_partial_matrix.py'), '--check'], check=True)
+/home/user/.cache/agrisence-b32/python312/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['/home/user/.cache/agrisence-b32/venv/bin/python', '/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py', '--check']' returned non-zero exit status 1.
+----------------------------- Captured stderr call -----------------------------
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:58: SyntaxWarning: invalid escape sequence '\['
+  for root in ('args\[0\]', 'payload', 'soil'):
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:91: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:110: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:149: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:199: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+partial matrix differs from generated output
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s1.py::test_generated_rule1_fields_and_regression_code_ranges
+1 failed, 562 passed, 1 warning in 12.95s

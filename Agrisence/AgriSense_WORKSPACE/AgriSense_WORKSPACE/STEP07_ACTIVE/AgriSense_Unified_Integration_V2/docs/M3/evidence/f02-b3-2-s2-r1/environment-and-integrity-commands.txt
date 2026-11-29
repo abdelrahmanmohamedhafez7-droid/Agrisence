@@ -1,0 +1,20 @@
+Backend working directory: Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+R=/home/user/.cache/agrisence-b32
+D=$(mktemp -d) # a new temporary directory for each pytest process
+export AGRISENCE_DB_PATH="$D/app.sqlite" PYTHONPATH="$R/pytest-plugin:$PWD" PYTEST_PLUGINS=cp06_torch_first
+export LD_LIBRARY_PATH="$R/deps/lib:$R/deps/lib64" YOLO_AUTOINSTALL=False CUDA_VISIBLE_DEVICES=-1
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 TF_CPP_MIN_LOG_LEVEL=2
+P="$R/venv/bin/python"
+The precise commands, tested HEAD, pytest summary, wall time and exit status for each final process appear in s2-focused.txt, s1-focused.txt, historical-nine.txt, trusted-dose.txt, collection.txt and full-final.txt.
+$P -W ignore::SyntaxWarning scripts/generate_f02_b3_2_partial_matrix.py --check
+bash scripts/f02_b3_2_runtime/runtime.sh --preflight
+$P -m pip check
+$P -m pip freeze --all
+sha256sum -c docs/M3/evidence/cp06-1/scientific-artifacts.sha256
+sha256sum config/core_component_registry.json rules/rule2_comprehensive.py docs/M3/OWNER_HARDWARE_INVENTORY_V2.json
+# Compare all six artifact SHA-256 values and active/previous selections in registry against their pins.
+# In original dirty checkout:
+git rev-parse HEAD
+git status --porcelain=v1 -z | sha256sum
+git diff --binary | sha256sum
+git ls-files --others --exclude-standard -z | sort -z | xargs -0 -r sha256sum | sha256sum
