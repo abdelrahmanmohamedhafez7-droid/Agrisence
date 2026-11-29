@@ -473,28 +473,29 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple) -> dict:
 
 
 def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
-                      segments: tuple | None = None, rule3_signature=None) -> str:
+                      segments: tuple | None = None, rule3_signature=None, rule4_signature=None) -> str:
     """Resolve documented paths; structured dynamic identity is never authority.
 
     Rule3 positional roots are normalized using the verified active callable's
     actual signature. The original diagnostic path is never changed.
     """
     lookup_path = path
-    match = re.match(r'^args\[(\d+)\](?=$|[.\[])', path) if consumer == 'rule3' else None
+    match = re.match(r'^args\[(\d+)\](?=$|[.\[])', path) if consumer in ('rule3', 'rule4') else None
     # One pre-existing diagnostic-only request alias is retained for backwards
     # compatibility; it is not a supported Rule3 crop representation.
-    if match and not path.startswith('args[0].readings.'):
-        if rule3_signature is None:
+    if match and not (consumer == 'rule3' and path.startswith('args[0].readings.')):
+        signature_for_consumer = rule3_signature if consumer == 'rule3' else rule4_signature
+        if signature_for_consumer is None:
             from inspect import signature
             from services.core_component_registry import selected, _load_callable
-            key, entry = selected('rule3')
-            rule3_signature = signature(_load_callable('rule3', key, entry))
+            key, entry = selected(consumer)
+            signature_for_consumer = signature(_load_callable(consumer, key, entry))
         from inspect import Parameter
-        parameters = tuple(rule3_signature.parameters.values())
+        parameters = tuple(signature_for_consumer.parameters.values())
         index = int(match.group(1))
         positional = [p for p in parameters if p.kind in (Parameter.POSITIONAL_ONLY, Parameter.POSITIONAL_OR_KEYWORD)]
         if any(p.kind == Parameter.VAR_POSITIONAL for p in parameters) or index >= len(positional):
-            return 'rule3.unmapped_input'
+            return f'{consumer}.unmapped_input'
         lookup_path = positional[index].name + path[match.end():]
     matches = {item['feature'] for item in _feature_matrix()['path_aliases']
                if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(lookup_path)}
@@ -517,10 +518,10 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
             return 'rule2.unmapped_input'
         if dynamic['feature']:
             matches.add(dynamic['feature'])
-    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+    if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'rule4', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
-        if consumer not in ('rule1', 'rule2', 'rule3', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
+        if consumer not in ('rule1', 'rule2', 'rule3', 'rule4', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
             return next(item['feature'] for item in _feature_matrix()['path_aliases']
                         if item['consumer'] == consumer and _compiled_path_pattern(item['pattern']).search(lookup_path))
         return next(iter(matches))
@@ -535,7 +536,7 @@ def _path_child(path: str, key: Any) -> str:
 
 
 def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict | None = None,
-                            _rule3_signature=None, **kwargs: Any) -> None:
+                            _rule3_signature=None, _rule4_signature=None, **kwargs: Any) -> None:
     """Reject typed evidence before existing scalar components run.
 
     Dynamic Rule2 profile keys are retained as structured segments for
@@ -564,7 +565,7 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
                     from dataclasses import replace
                     decision = replace(decision, reasons=decision.reasons + ('profile_context_' + resolved['status'],))
             else:
-                feature = _consumer_feature(consumer, path, rule3_signature=_rule3_signature)
+                feature = _consumer_feature(consumer, path, rule3_signature=_rule3_signature, rule4_signature=_rule4_signature)
                 decision = assess_candidate(feature, value, **(_assessment_context or {}))
             raise EvidenceNotEligible(consumer, path, decision)
         if isinstance(value, (dict, list, tuple, Reading, Result)):
@@ -577,7 +578,7 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
             elif isinstance(value, (list, tuple)):
                 pending.extend((f'{path}[{i}]', item, parts + (i,)) for i, item in enumerate(value))
             elif isinstance(value, Reading):
-                if consumer in ('rule3', 'greenhouse_request'):
+                if consumer in ('rule3', 'rule4', 'greenhouse_request'):
                     for field in ('unit', 'timestamp', 'method', 'quality', 'source'):
                         pending.append((path + '.' + field, getattr(value, field), parts + (field,)))
                 pending.append((path + '.value', value.value, parts + ('value',)))

@@ -1803,6 +1803,127 @@
       "disposition": "EXPLICIT_UNAVAILABLE_HANDLING_VERIFIED"
     }
   ],
+  "s3_rule4_parameters": [
+    {
+      "parameter": "crop",
+      "semantic_category": "applicability_context",
+      "feature": "rule4.context_crop",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "stage",
+      "semantic_category": "applicability_context",
+      "feature": "rule4.context_stage",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "medium",
+      "semantic_category": "applicability_context",
+      "feature": "rule4.context_medium",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "moisture",
+      "semantic_category": "measurement",
+      "feature": "rule4.soil_moisture",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "water_level",
+      "semantic_category": "measurement",
+      "feature": "rule4.water_level",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "dose",
+      "semantic_category": "dose_configuration",
+      "feature": "rule4.context_dose",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "state",
+      "semantic_category": "irrigation_state",
+      "feature": "rule4.context_state",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "method",
+      "semantic_category": "applicability_context",
+      "feature": "rule4.context_method",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "now",
+      "semantic_category": "timestamp",
+      "feature": "rule4.context_now",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "profile_file",
+      "semantic_category": "scientific_configuration",
+      "feature": "rule4.context_profile_file",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "max_age_s",
+      "semantic_category": "safety_configuration",
+      "feature": "rule4.context_max_age_s",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "tank_max_age_s",
+      "semantic_category": "safety_configuration",
+      "feature": "rule4.context_tank_max_age_s",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "tank_unit",
+      "semantic_category": "safety_configuration",
+      "feature": "rule4.context_tank_unit",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "low_tank_pct",
+      "semantic_category": "safety_configuration",
+      "feature": "rule4.context_low_tank_pct",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "actual_flow_ml",
+      "semantic_category": "measurement",
+      "feature": "rule4.actual_flow_ml",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "flow_tolerance_pct",
+      "semantic_category": "safety_configuration",
+      "feature": "rule4.context_flow_tolerance_pct",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    },
+    {
+      "parameter": "require_flow_feedback",
+      "semantic_category": "safety_configuration",
+      "feature": "rule4.context_require_flow_feedback",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "source": "rules/rule4_dynamic.py:greenhouse_irrigation_decision"
+    }
+  ],
   "s2_journey_applicability": [
     {
       "environment": "open_field",
@@ -10768,6 +10889,646 @@
       ],
       "compatibility_role": "non_measurement",
       "contract_group": "S2_rule3_non_measurement"
+    },
+    "rule4.context_crop": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_stage": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_medium": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_dose": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_state": {
+      "quantity": null,
+      "unit": null,
+      "category": "irrigation_state",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_now": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_profile_file": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_max_age_s": {
+      "quantity": null,
+      "unit": null,
+      "category": "safety_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_tank_max_age_s": {
+      "quantity": null,
+      "unit": null,
+      "category": "safety_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_tank_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "safety_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_low_tank_pct": {
+      "quantity": null,
+      "unit": null,
+      "category": "safety_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_flow_tolerance_pct": {
+      "quantity": null,
+      "unit": null,
+      "category": "safety_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.context_require_flow_feedback": {
+      "quantity": null,
+      "unit": null,
+      "category": "safety_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.reading_unit": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.reading_timestamp": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.reading_method": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.reading_quality": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.reading_source": {
+      "quantity": null,
+      "unit": null,
+      "category": "reading_metadata",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_dose_ml": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_wait_s": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_max_cycle_ml": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_max_daily_ml": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_max_run_s": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_flow_ml_per_min": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.dose_min_response_pct": {
+      "quantity": null,
+      "unit": null,
+      "category": "dose_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.state_daily_used_ml": {
+      "quantity": null,
+      "unit": null,
+      "category": "irrigation_state",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.state_cycle_used_ml": {
+      "quantity": null,
+      "unit": null,
+      "category": "irrigation_state",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.state_irrigating": {
+      "quantity": null,
+      "unit": null,
+      "category": "irrigation_state",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.state_last_dose_time": {
+      "quantity": null,
+      "unit": null,
+      "category": "timestamp",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.state_last_dose_ml": {
+      "quantity": null,
+      "unit": null,
+      "category": "irrigation_state",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
+    },
+    "rule4.state_prev_moisture_vwc_pct": {
+      "quantity": null,
+      "unit": null,
+      "category": "irrigation_state",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "consumer-dependent; typed evidence rejected",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement"
     }
   },
   "path_aliases": [
@@ -32272,11 +33033,6 @@
       "feature": "rule3.context_profile_file"
     },
     {
-      "consumer": "rule4",
-      "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
-      "feature": "rule4.soil_moisture"
-    },
-    {
       "consumer": "irrigation",
       "pattern": "(?:^|\\.)soil_moisture(?:\\.value)?$",
       "feature": "rule4.soil_moisture"
@@ -32292,11 +33048,6 @@
       "feature": "rule4.soil_moisture"
     },
     {
-      "consumer": "rule4",
-      "pattern": "(?:^|\\.)moisture(?:\\.value)?$",
-      "feature": "rule4.soil_moisture"
-    },
-    {
       "consumer": "irrigation",
       "pattern": "(?:^|\\.)moisture(?:\\.value)?$",
       "feature": "rule4.soil_moisture"
@@ -32305,11 +33056,6 @@
       "consumer": "rule4_simulation",
       "pattern": "(?:^|\\.)moisture(?:\\.value)?$",
       "feature": "rule4.soil_moisture"
-    },
-    {
-      "consumer": "rule4",
-      "pattern": "(?:^|\\.)water_level(?:\\.value)?$",
-      "feature": "rule4.water_level"
     },
     {
       "consumer": "irrigation",
@@ -32327,11 +33073,6 @@
       "feature": "rule4.water_level"
     },
     {
-      "consumer": "rule4",
-      "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
-      "feature": "rule4.actual_flow_ml"
-    },
-    {
       "consumer": "irrigation",
       "pattern": "(?:^|\\.)actual_flow_ml(?:\\.value)?$",
       "feature": "rule4.actual_flow_ml"
@@ -32347,16 +33088,6 @@
       "feature": "rule4.actual_flow_ml"
     },
     {
-      "consumer": "rule4",
-      "pattern": "^args\\[3\\](?:\\.value)?$",
-      "feature": "rule4.soil_moisture"
-    },
-    {
-      "consumer": "rule4",
-      "pattern": "^args\\[4\\](?:\\.value)?$",
-      "feature": "rule4.water_level"
-    },
-    {
       "consumer": "rule4_simulation",
       "pattern": "^args\\[3\\](?:\\.value)?$",
       "feature": "rule4.soil_moisture"
@@ -32365,6 +33096,191 @@
       "consumer": "rule4_simulation",
       "pattern": "^args\\[4\\](?:\\.value)?$",
       "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^crop$",
+      "feature": "rule4.context_crop"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^stage$",
+      "feature": "rule4.context_stage"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^medium$",
+      "feature": "rule4.context_medium"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^moisture$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^water_level$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose$",
+      "feature": "rule4.context_dose"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state$",
+      "feature": "rule4.context_state"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^method$",
+      "feature": "rule4.context_method"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^now$",
+      "feature": "rule4.context_now"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^profile_file$",
+      "feature": "rule4.context_profile_file"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^max_age_s$",
+      "feature": "rule4.context_max_age_s"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^tank_max_age_s$",
+      "feature": "rule4.context_tank_max_age_s"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^tank_unit$",
+      "feature": "rule4.context_tank_unit"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^low_tank_pct$",
+      "feature": "rule4.context_low_tank_pct"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^actual_flow_ml$",
+      "feature": "rule4.actual_flow_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^flow_tolerance_pct$",
+      "feature": "rule4.context_flow_tolerance_pct"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^require_flow_feedback$",
+      "feature": "rule4.context_require_flow_feedback"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^moisture\\.value$",
+      "feature": "rule4.soil_moisture"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^water_level\\.value$",
+      "feature": "rule4.water_level"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^(?:moisture|water_level)\\.unit$",
+      "feature": "rule4.reading_unit"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^(?:moisture|water_level)\\.timestamp$",
+      "feature": "rule4.reading_timestamp"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^(?:moisture|water_level)\\.method$",
+      "feature": "rule4.reading_method"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^(?:moisture|water_level)\\.quality$",
+      "feature": "rule4.reading_quality"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^(?:moisture|water_level)\\.source$",
+      "feature": "rule4.reading_source"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.dose_ml$",
+      "feature": "rule4.dose_dose_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.wait_s$",
+      "feature": "rule4.dose_wait_s"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.max_cycle_ml$",
+      "feature": "rule4.dose_max_cycle_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.max_daily_ml$",
+      "feature": "rule4.dose_max_daily_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.max_run_s$",
+      "feature": "rule4.dose_max_run_s"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.flow_ml_per_min$",
+      "feature": "rule4.dose_flow_ml_per_min"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^dose\\.min_response_pct$",
+      "feature": "rule4.dose_min_response_pct"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state\\.daily_used_ml$",
+      "feature": "rule4.state_daily_used_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state\\.cycle_used_ml$",
+      "feature": "rule4.state_cycle_used_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state\\.irrigating$",
+      "feature": "rule4.state_irrigating"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state\\.last_dose_time$",
+      "feature": "rule4.state_last_dose_time"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state\\.last_dose_ml$",
+      "feature": "rule4.state_last_dose_ml"
+    },
+    {
+      "consumer": "rule4",
+      "pattern": "^state\\.prev_moisture_vwc_pct$",
+      "feature": "rule4.state_prev_moisture_vwc_pct"
     }
   ]
 }

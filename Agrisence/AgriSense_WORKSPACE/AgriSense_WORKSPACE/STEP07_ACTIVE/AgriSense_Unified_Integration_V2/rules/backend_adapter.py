@@ -45,8 +45,16 @@ def analyze_soil(*args, **kwargs):
 from .light_conversion import convert_lux_series_to_ppfd
 
 def greenhouse_irrigation_decision(*args, **kwargs):
-    guard_consumer_evidence("rule4", *args, **kwargs)
-    return invoke("rule4", *args, **kwargs)
+    from inspect import signature, Parameter
+    from services.core_component_registry import selected, _load_callable, _validate_result, CoreComponentError
+    key, entry = selected("rule4")
+    fn = _load_callable("rule4", key, entry)
+    sig = signature(fn)
+    if any(p.kind in (Parameter.VAR_POSITIONAL, Parameter.VAR_KEYWORD) for p in sig.parameters.values()):
+        raise CoreComponentError("Rule4 compatibility requires an explicit registered signature")
+    sig.bind_partial(*args, **kwargs)
+    guard_consumer_evidence("rule4", *args, _rule4_signature=sig, **kwargs)
+    return _validate_result("rule4", fn(*args, **kwargs))
 from .profile_validator import validate_profile_file
 
 API_VERSION = "1.0"

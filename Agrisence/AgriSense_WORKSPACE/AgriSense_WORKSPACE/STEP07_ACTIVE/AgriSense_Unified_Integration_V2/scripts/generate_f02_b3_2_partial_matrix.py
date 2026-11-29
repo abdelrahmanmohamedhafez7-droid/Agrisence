@@ -584,11 +584,42 @@ for name,category in [('forecast','derived_prediction'),('devices','device_decla
 for request_path,target in [('context.crop','crop'),('context.stage','stage'),('context.local_datetime','local_dt'),('now','now'),('config.ppfd_log','ppfd_log'),('profile_file','profile_file')]:
  alias(['greenhouse_request'],r'^args\[0\]\.'+re.escape(request_path)+r'$','rule3.context_'+target)
 
-for consumers,name,feature in [(['rule4','irrigation','rule4_simulation','greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['rule4','irrigation','rule4_simulation'],'moisture','rule4.soil_moisture'),(['rule4','irrigation','rule4_simulation','greenhouse_request'],'water_level','rule4.water_level'),(['rule4','irrigation','rule4_simulation','greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
+# Bounded S3 ledger: actual pinned Rule4 signature and directly read fields.
+# The independent oracle is transcribed separately in test_f02_b3_2_s3_rule4.py.
+for consumers,name,feature in [(['irrigation','rule4_simulation','greenhouse_request'],'soil_moisture','rule4.soil_moisture'),(['irrigation','rule4_simulation'],'moisture','rule4.soil_moisture'),(['irrigation','rule4_simulation','greenhouse_request'],'water_level','rule4.water_level'),(['irrigation','rule4_simulation','greenhouse_request'],'actual_flow_ml','rule4.actual_flow_ml')]:
  alias(consumers,rf'(?:^|\.){name}(?:\.value)?$',feature)
-for consumer in ('rule4','rule4_simulation'):
- alias([consumer],r'^args\[3\](?:\.value)?$', 'rule3.air_temperature' if consumer=='rule3' else 'rule4.soil_moisture')
- alias([consumer],r'^args\[4\](?:\.value)?$', 'rule3.air_humidity' if consumer=='rule3' else 'rule4.water_level')
+for idx,feature in [(3,'rule4.soil_moisture'),(4,'rule4.water_level')]:
+ alias(['rule4_simulation'],rf'^args\[{idx}\](?:\.value)?$',feature)
+rule4_categories = {
+ 'crop':'applicability_context','stage':'applicability_context','medium':'applicability_context',
+ 'moisture':'measurement','water_level':'measurement','dose':'dose_configuration','state':'irrigation_state',
+ 'method':'applicability_context','now':'timestamp','profile_file':'scientific_configuration',
+ 'max_age_s':'safety_configuration','tank_max_age_s':'safety_configuration','tank_unit':'safety_configuration',
+ 'low_tank_pct':'safety_configuration','actual_flow_ml':'measurement','flow_tolerance_pct':'safety_configuration',
+ 'require_flow_feedback':'safety_configuration'}
+rule4_measurements={'moisture':'rule4.soil_moisture','water_level':'rule4.water_level','actual_flow_ml':'rule4.actual_flow_ml'}
+s3_rule4_parameters=[]
+def rule4_context(key,category):
+ contract(key,None,None,category=category,condition='consumer-dependent; typed evidence rejected')
+ contracts[key]['compatibility_role']='non_measurement'
+for name,category in rule4_categories.items():
+ feature=rule4_measurements.get(name,'rule4.context_'+name)
+ if name not in rule4_measurements: rule4_context(feature,category)
+ alias(['rule4'],rf'^{name}$',feature)
+ s3_rule4_parameters.append({'parameter':name,'semantic_category':category,'feature':feature,
+     'disposition':'PARTIAL_PENDING_INDEPENDENT_REVIEW', 'source':'rules/rule4_dynamic.py:greenhouse_irrigation_decision'})
+for name in ('moisture','water_level'):
+ alias(['rule4'],rf'^{name}\.value$',rule4_measurements[name])
+for field in ('unit','timestamp','method','quality','source'):
+ key='rule4.reading_'+field
+ rule4_context(key,'timestamp' if field=='timestamp' else 'reading_metadata')
+ alias(['rule4'],rf'^(?:moisture|water_level)\.{field}$',key)
+for root,fields in [('dose',('dose_ml','wait_s','max_cycle_ml','max_daily_ml','max_run_s','flow_ml_per_min','min_response_pct')),('state',('daily_used_ml','cycle_used_ml','irrigating','last_dose_time','last_dose_ml','prev_moisture_vwc_pct'))]:
+ for field in fields:
+  category=('timestamp' if field=='last_dose_time' else ('dose_configuration' if root=='dose' else 'irrigation_state'))
+  key='rule4.'+root+'_'+field
+  rule4_context(key,category)
+  alias(['rule4'],rf'^{root}\.{field}$',key)
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]
@@ -872,7 +903,7 @@ s2_journey_applicability=[{'environment':e,'scenario':sc,
  'executable_test':'tests/test_six_journey_contracts.py',
  'disposition':'IMPLEMENTED_AND_VERIFIED' if (e,sc)==('greenhouse','monitor_existing_crop') else 'NOT_APPLICABLE_WITH_REASON'}
  for e in ('open_field','greenhouse') for sc in ('recommend_crop','plant_selected_crop','monitor_existing_crop')]
-m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 's2_contract_coverage':s2_contract_coverage, 's2_rule3_parameters':s2_rule3_parameters, 's2_journey_applicability':s2_journey_applicability, 's1_journey_applicability':s1_journey_applicability, 's1_boundary_non_applicability':s1_boundary_non_applicability, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'READY_FOR_INDEPENDENT_REVIEW', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
+m={'schema':'f02-b3-2-feature-contracts/1','status':'PARTIAL_NOT_COMPLETE_NOT_AUTHORITY', 'limitations':['Only explicitly listed aliases are integrated; nested configuration, all rule paths, disease preprocessing and full workflows remain unverified.','Model-derived names document current code order, not proof of opaque training semantics.','No field grants model, device or physical authority.'], 'raw_climate_order':raw,'climate_window':conf['input'], 'tomato_catboost_code_order':tomato,'cucumber_ensemble_code_order':cucumber,'rule1_numeric_fields':[x['feature'] for x in rule1['features']], 's1_soil_and_suitability':s1, 's1_coverage_ledger':s1_ledger, 's1_contract_coverage':s1_contract_coverage, 's2_contract_coverage':s2_contract_coverage, 's2_rule3_parameters':s2_rule3_parameters, 's3_rule4_parameters':s3_rule4_parameters, 's2_journey_applicability':s2_journey_applicability, 's1_journey_applicability':s1_journey_applicability, 's1_boundary_non_applicability':s1_boundary_non_applicability, 'dynamic_profile_grammar':dynamic_profile_grammar, 'family_dispositions':{'soil_and_suitability':'READY_FOR_INDEPENDENT_REVIEW', 'overall':'PARTIAL'}, 'contracts':contracts,'path_aliases':aliases}
 output = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
 path = Path('config/f02_b3_2_feature_contracts.json')
 if sys.argv[1:] == ['--check']:
