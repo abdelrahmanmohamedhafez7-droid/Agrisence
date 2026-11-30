@@ -1275,6 +1275,27 @@ def _ventilation_family(path):
    validation='finite numeric prediction in '+bounds+' inclusive; early warning only',missing_behavior='absent field allowed if other usable forecast exists; invalid value makes forecast unavailable')
  return None
 
+def _vent_lifecycle_family(path):
+ # These inputs occur only at create, start and read-only safety assessment;
+ # the mutation boundaries additionally require literal double opt-in and
+ # recompute the controller against scoped persisted state.
+ item=_ventilation_family(path)
+ p=path.replace(r'\.', '.')
+ if item is None or not p.startswith(('air_t','air_rh','outside_t','outside_rh','weather_safety')):return None
+ item=dict(item)
+ item['contract_family']='vent_lifecycle_'+item['contract_family'][len('vent_'):]
+ item['applicability']='create/start revalidation and read-only in-flight safety assessment only; '+item['applicability']
+ item['source_method_profile_time_quality_scope']='unverified declared simulation input bound to lifecycle resource scope; fresh controller assessment is recomputed from persisted state'
+ item['authority_restriction']='software-only lifecycle; declared evidence is not physical measurement, weather verification or actuation authority'
+ item['test']='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_climate_oracle; tests/test_m3_e_vent_simulation.py'
+ if p=='weather_safety':
+  item['validation']='create/start require nonempty object; controller validates weather eligibility in create/start and safety assessment'
+  item['missing_behavior']='missing/non-object create/start rejects; absent or invalid assessment weather is not movement-eligible'
+ elif p.endswith('.method'):
+  item['validation']='controller does not impose method restriction; canonical replay for Reading omits method while mapping serialization retains present keys'
+  item['missing_behavior']='missing method alone does not reject controller reading; method is not physical provenance'
+ return item
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':return _policy_family(path)
  if consumer=='water_source':return _water_family(path)
@@ -1284,6 +1305,7 @@ def _s3_family_assignment(consumer,path):
  if consumer=='pump_create':return _pump_create_family(path)
  if consumer=='pump_transition':return _pump_transition_family(path)
  if consumer=='ventilation':return _ventilation_family(path)
+ if consumer=='vent_lifecycle':return _vent_lifecycle_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
@@ -1476,25 +1498,8 @@ for row in s3_contract_coverage:
   row['missing_behavior']='initialization rejected before persistence; no assumed initial position'
   row['authority_restriction']='synthetic initialization is not physical position confirmation'
   row['test']='tests/test_f02_b3_2_s3_r2.py::test_initialization_typed_evidence_rejected_before_mutation_and_reconciliation'
-# S3-R3 weather descriptions remain pending migration to explicit families.
-weather_contracts = {
- 'weather_safety': ('explicit weather safety object required for simulation movement eligibility', 'missing or invalid object blocks weather eligibility'),
- 'weather_safety.provenance': ('explicit synthetic_fixture, user_declaration, provider_estimate or station_observation', 'missing or invalid provenance blocks weather eligibility'),
- 'weather_safety.hazard_state': ('explicit clear, adverse or unknown hazard state; only clear is eligible', 'missing, invalid, adverse or unknown blocks weather eligibility'),
- 'weather_safety.quality': ('explicit ok or good quality', 'missing or invalid quality blocks weather eligibility'),
- 'weather_safety.timestamp': ('timezone-aware timestamp, not future and no more than 1800 seconds old', 'missing, invalid, future or stale timestamp blocks weather eligibility'),
- 'weather_safety.scope': ('explicit farm/plot object matching the normalized request scope', 'missing, invalid or mismatched scope blocks weather eligibility'),
- 'weather_safety.scope.farm': ('normalized farm scope must match normalized request farm', 'omitted or None is allowed only when request farm is unscoped; invalid or mismatched farm blocks weather eligibility'),
- 'weather_safety.scope.plot': ('normalized plot scope must match normalized request plot', 'omitted or None is allowed only when request plot is unscoped; invalid or mismatched plot blocks weather eligibility'),
- 'weather_safety.wind_speed_m_s': ('optional finite numeric diagnostic in [0, 200] m/s', 'absent allowed; invalid or out-of-range value blocks weather eligibility'),
- 'weather_safety.rain_mm': ('optional finite numeric diagnostic in [0, 1000] mm', 'absent allowed; invalid or out-of-range value blocks weather eligibility'),
-}
-for row in s3_contract_coverage:
- path=row['path_pattern'][1:-1].replace(r'\.', '.')
- if row['consumer']=='vent_lifecycle' and path in weather_contracts:
-  row['validation'],row['missing_behavior']=weather_contracts[path]
-  row['authority_restriction']='weather is a declared simulation safety input; never physical weather verification or actuation authority'
-  row['test']='tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle'
+# R3 weather validation is now assigned by the consumer-specific family
+# functions at row creation, retaining the independently tested behavior.
 # R4 water-source container contracts: common resolver branches, not readings.
 # Root absence is caller-specific: simulation/workflow/create may select the
 # separately supported water_level path; transition requires fresh start evidence.

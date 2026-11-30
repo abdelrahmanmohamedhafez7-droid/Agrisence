@@ -1,0 +1,24 @@
+PARENT_HEAD=d768c80ce4e00eca44597cd9f94a948fa3842d61 (uncommitted vent lifecycle climate subgroup)
+DB=/tmp/tmp.xXESZfmuOM/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r6.py tests/test_f02_b3_2_s3_r5.py tests/test_f02_b3_2_s3_r4.py tests/test_f02_b3_2_s3_r3.py tests/test_m3_e_vent_simulation.py tests/test_m3_e_vent_dual_window.py --tb=short
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 43%]
+........................................................................ [ 51%]
+........................................................................ [ 60%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 86%]
+........................................................................ [ 94%]
+............................................                             [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+836 passed, 1 warning in 14.15s
+WALL_SECONDS=17.271
+EXIT=0

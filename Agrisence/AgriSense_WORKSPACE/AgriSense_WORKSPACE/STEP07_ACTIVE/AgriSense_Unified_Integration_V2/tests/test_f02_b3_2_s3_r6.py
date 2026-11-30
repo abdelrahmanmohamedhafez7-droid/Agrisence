@@ -967,3 +967,110 @@ def test_real_dli_interval_validation_does_not_treat_lux_as_ppfd():
     with pytest.raises(ValueError):compute_dli([(now.replace(tzinfo=None),series[0][1]),series[1]],expected_s=60)
     rejected=compute_dli([(now,Reading(value=100,unit='µmol/m²/s',quality='fault')),series[1]],expected_s=60)
     assert not rejected['complete'] and rejected['rejected_intervals']==1
+
+
+def vent_lifecycle_climate_expected():
+    expected={}
+    for path,fields in {**vent_climate_expected(),**vent_weather_expected()}.items():
+        if path.startswith('forecast'):continue
+        feature,category,family,unit,quantity=fields
+        expected[path]=(feature,category,'vent_lifecycle_'+family[len('vent_'):],unit,quantity)
+    return expected
+
+
+def check_vent_lifecycle_climate_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    from services.vent_simulation import VentSimulation
+    methods=('assess_operation_safety','create_operation','start_operation')
+    for method in methods:
+        params=inspect.signature(getattr(VentSimulation,method)).parameters
+        assert all(k in params for k in ('air_t','air_rh','outside_t','outside_rh','weather_safety'))
+    expected=vent_lifecycle_climate_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='vent_lifecycle']
+    assert len(expected)==38
+    seen=set()
+    for path,fields in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert row['actual_entry_points']==['services.vent_simulation.VentSimulation.'+name for name in methods]
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('vent_lifecycle',path)==fields[0]
+    assert len(seen)==34
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'air_t.method'))
+    assert row['validation']=='controller does not impose method restriction; canonical replay for Reading omits method while mapping serialization retains present keys'
+    assert row['missing_behavior']=='missing method alone does not reject controller reading; method is not physical provenance'
+    return True
+
+
+def test_vent_lifecycle_climate_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_lifecycle_climate_oracle(_feature_matrix(),actual_resolver=True)
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing','method_applicability'])
+def test_vent_lifecycle_climate_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='vent_lifecycle' and re.fullmatch(r['path_pattern'],'air_t.method'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation=='method_applicability':row['actual_entry_points'].append('wrong')
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],'air_t.method'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_lifecycle_climate_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_lifecycle_climate_expected().items()])
+def test_vent_lifecycle_create_climate_guard(tmp_path,path,feature):
+    from datetime import datetime,timezone
+    from rules.common import Reading
+    from services.vent_simulation import VentSimulation
+    from services.persistence import GreenhouseStore
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());root,*tail=path.split('.')
+    kwargs=dict(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',air_t=None,air_rh=None,weather_safety={},simulation=True,simulation_confirmed=True)
+    if not tail:kwargs[root]=evidence
+    elif root=='weather_safety':
+        node=kwargs[root]
+        for part in tail[:-1]:node=node.setdefault(part,{})
+        node[tail[-1]]=evidence
+    else:
+        reading=Reading(value=20,unit='°C',timestamp=datetime.now(timezone.utc),quality='ok',source='synthetic_fixture')
+        setattr(reading,tail[0],evidence);kwargs[root]=reading
+    sim=VentSimulation(GreenhouseStore(tmp_path/'test.sqlite'))
+    with pytest.raises(EvidenceNotEligible) as exc:sim.create_operation(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('method',['start_operation','assess_operation_safety'])
+def test_vent_lifecycle_other_climate_boundaries_guard_before_store(tmp_path,monkeypatch,method):
+    from services.vent_simulation import VentSimulation
+    from services.persistence import GreenhouseStore
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    store=GreenhouseStore(tmp_path/'test.sqlite');sim=VentSimulation(store);evidence=source_result(sample())
+    def forbidden(*args,**kwargs):raise AssertionError('typed input must fail before store access')
+    monkeypatch.setattr(store,'_connect',forbidden)
+    kwargs=dict(operation_id='op',farm='f',plot='p',window='a',air_t=None,air_rh=None,weather_safety={'scope':{'farm':evidence}})
+    if method=='start_operation':kwargs.update(event_id='e',expected_version=1,simulation=True,simulation_confirmed=True)
+    with pytest.raises(EvidenceNotEligible) as exc:getattr(sim,method)(**kwargs)
+    assert exc.value.path=='weather_safety.scope.farm' and exc.value.decision.evidence is evidence
+
+
+def test_lifecycle_reading_replay_fingerprint_method_is_representation_specific():
+    from rules.common import Reading
+    from services.vent_simulation import _reading_to_dict
+    assert 'method' not in _reading_to_dict(Reading(value=20,unit='°C',method='declared'))
+    assert _reading_to_dict({'value':20,'unit':'°C','method':'declared'})['method']=='declared'
