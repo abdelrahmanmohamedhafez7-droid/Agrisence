@@ -1182,6 +1182,26 @@ def _ventilation_family(path):
    source_method_profile_time_quality_scope='internal Rule3 assessment, its diagnostic metadata and profile-derived target context; not authenticated measurements',
    authority_restriction='internal assessment is advisory; controller independently checks measurements, weather, profile and position; no physical actuation',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_rule3_family_oracle; tests/test_m3_e_vent_controller.py')
+ context={
+  'crop':('crop','nonblank string','required eligibility context','normalized lowercase and matched to enabled crop greenhouse profile','missing, blank, disabled or absent crop blocks decision'),
+  'stage':('stage','profile stage key','required eligibility context','must occur in selected greenhouse air profile with day/night target shape','missing or unconfigured stage blocks decision'),
+  'environment':('environment','literal string','optional, default greenhouse','controller eligibility requires exact greenhouse environment','non-greenhouse blocks vent decision; no open-field actuator'),
+  'local_dt':('local_time','aware datetime or ISO timestamp','required','parsed and required aware; selects day or night profile targets','missing, malformed or naive local time raises contract/parse error'),
+  'reference_now':('reference_time','aware datetime','optional','provided clock must be an aware datetime; used for freshness and projection checks','None uses UTC now; invalid or naive clock raises contract error'),
+  'farm':('farm_scope','optional nonblank string','optional','validate_scope strips and lowercases provided string; used for resource and weather scope','None allowed for unscoped request; blank or nonstring raises contract error'),
+  'plot':('plot_scope','optional nonblank string','optional','validate_scope strips and lowercases provided string; used for resource and weather scope','None allowed for unscoped request; blank or nonstring raises contract error'),
+  'window':('window','optional window identity','optional','validate_window accepts a, b or legacy after normalization','None selects legacy/aggregate context; invalid or blank window raises contract error'),
+  'soil_result':('soil_result','internal result or None','optional Rule3 context','forwarded only when controller invokes Rule3; controller does not independently validate soil result structure','absent allowed; delegated assessment determines its effect'),
+  'ppfd_log':('ppfd_log','declared log mode','optional','accepted by controller signature but not forwarded in its _rule3_result invocation','omitted defaults 24h; controller does not use supplied mode in its Rule3 call'),
+  'profile_data':('profile_data','internal profile mapping or None','optional internal context','used for crop/stage and settings when provided; otherwise profile is loaded; structured typed paths resolved by existing profile grammar','missing loads configured profile; malformed or unavailable profile blocks eligibility; not a public approval'),
+  'profile_file':('profile_file','internal path or None','optional internal context','used by profile loader and forwarded to registry Rule3 call; not a public policy override','None uses existing default profile; unavailable or malformed profile blocks assessment'),
+ }
+ if p in context:
+  family,rep,app,val,miss=context[p]
+  return dict(common,contract_family='vent_context_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='request eligibility/scope or internal assessment context; selected profiles and registry remain authoritative for their own contracts',
+   authority_restriction='read-only simulation controller; context and profiles are not physical approval or actuation',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_context_family_oracle; tests/test_m3_e_vent_controller.py')
  if p=='policy':
   return dict(common,contract_family='vent_policy_override',representation='mapping or None',quantity=None,unit=None,applicability='optional internal service override',
    validation='merged with documented default policy; profile targets overwrite any supplied open/close thresholds; complete policy checked by validate_policy',

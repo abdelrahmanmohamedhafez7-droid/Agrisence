@@ -790,3 +790,79 @@ def test_real_rule3_payload_minimal_shape_does_not_authenticate_metadata():
     for invalid in ({}, {'status':'ok','details':{}}, {'status':'ok','details':{'targets':{'t':[1], 'rh':[1,2]},'factors':{}}},
                     {'status':'ok','details':{'targets':{'t':[1,2],'rh':[1,2]},'factors':None}}):
         with pytest.raises(VentControllerError):_validate_rule3_payload(invalid)
+
+
+def vent_context_expected():
+    fields={'crop':('applicability_context','crop'),'stage':('applicability_context','stage'),'environment':('applicability_context','environment'),
+            'local_dt':('timestamp','local_time'),'reference_now':('timestamp','reference_time'),'farm':('scope_metadata','farm_scope'),
+            'plot':('scope_metadata','plot_scope'),'window':('scope_metadata','window'),'soil_result':('advisory_context','soil_result'),
+            'ppfd_log':('scientific_configuration','ppfd_log'),'profile_data':('scientific_configuration','profile_data'),'profile_file':('scientific_configuration','profile_file')}
+    return {name:('s3.vent_'+name,category,'vent_context_'+family,None,None) for name,(category,family) in fields.items()}
+
+
+def check_vent_context_family_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    expected=vent_context_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation']
+    assert len(expected)==12
+    for path,fields in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0]
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('ventilation',path)==fields[0]
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'ppfd_log'))
+    assert row['validation']=='accepted by controller signature but not forwarded in its _rule3_result invocation'
+    assert row['missing_behavior']=='omitted defaults 24h; controller does not use supplied mode in its Rule3 call'
+    return True
+
+
+def test_vent_context_family_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_context_family_oracle(_feature_matrix(),actual_resolver=True)
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_vent_context_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='ventilation' and re.fullmatch(r['path_pattern'],'ppfd_log'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],'ppfd_log'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_context_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_context_expected().items()])
+def test_vent_context_actual_boundary_rejects_typed_evidence(path,feature):
+    from datetime import datetime,timezone
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());kwargs=dict(crop='tomato',stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None)
+    kwargs[path]=evidence
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def test_vent_context_real_scope_and_log_forwarding():
+    import ast
+    from pathlib import Path
+    from services.vent_contracts import validate_scope,VentContractError
+    assert validate_scope(' F ',' P ','A')=={'farm':'f','plot':'p','window':'a'}
+    with pytest.raises(VentContractError):validate_scope(' ',None,None)
+    with pytest.raises(VentContractError):validate_scope('f','p','other')
+    tree=ast.parse(Path('services/vent_controller.py').read_text())
+    func=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='evaluate_vent_decision')
+    calls=[n for n in ast.walk(func) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='_rule3_result']
+    assert len(calls)==1 and 'ppfd_log' not in {kw.arg for kw in calls[0].keywords}
