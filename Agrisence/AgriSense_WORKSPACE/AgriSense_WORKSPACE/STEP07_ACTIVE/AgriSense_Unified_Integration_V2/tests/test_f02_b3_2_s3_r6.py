@@ -592,3 +592,101 @@ def test_weather_scope_allows_matching_absent_components_not_fabricated_scope():
     assert _validate_weather_safety(weather,now,{'farm':None,'plot':None})['eligible_for_movement']
     assert not _validate_weather_safety(weather,now,{'farm':'f','plot':None})['eligible_for_movement']
     assert not _validate_weather_safety({**weather,'scope':None},now,{'farm':None,'plot':None})['eligible_for_movement']
+
+
+def vent_projection_expected():
+    expected={'reported_state':('s3.vent_reported_state','device_declaration','vent_projection_object',None,None)}
+    fields={'reported_state':('state','device_declaration'),'reported_quality':('quality','reading_metadata'),
+            'last_transition_at':('transition_time','timestamp'),'last_command_attempt_at':('attempt_time','timestamp'),
+            'initialization_confirmed':('initialized','device_declaration'),'awaiting_reconciliation':('reconciliation_flag','device_declaration'),
+            'active_command_stale':('stale_flag','device_declaration'),'active_ventilation_reasons':('reasons','device_declaration'),
+            'active_command':('command','device_declaration'),'active_operations':('operations','device_declaration'),
+            'position_trusted':('trusted','device_declaration'),'last_confirmed_reported_state':('historical','device_declaration'),
+            'legacy_reconciliation_pending':('legacy_pending','device_declaration')}
+    for name,(family,category) in fields.items():expected['reported_state.'+name]=('s3.position_'+name,category,'vent_projection_'+family,None,None)
+    for group in ('active_command','active_operations[0]','active_operations[1]'):
+        for name in ('command_id','event_id','version','status'):
+            family='command_id' if group=='active_command' and name=='command_id' else 'operation_status' if name=='status' else 'operation_'+name
+            expected['reported_state.'+group+'.'+name]=('s3.position_operation_'+name,'device_declaration','vent_projection_'+family,None,None)
+    expected['reported_state.active_ventilation_reasons[0]']=('s3.position_reason','device_declaration','vent_projection_reason_item',None,None)
+    expected['reported_state.active_ventilation_reasons[1]']=expected['reported_state.active_ventilation_reasons[0]']
+    return expected
+
+
+def check_vent_projection_family_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    expected=vent_projection_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation']
+    assert len(expected)==28
+    seen=set()
+    for path,fields in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('ventilation',path)==fields[0]
+    assert len(seen)==23
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'reported_state.active_command.command_id'))
+    assert row['validation']=='active_command command_id must be a nonblank string'
+    assert row['missing_behavior']=='missing or blank command id blocks projection'
+    return True
+
+
+def test_vent_projection_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_vent_projection_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('ventilation','reported_state.unknown')=='ventilation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_vent_projection_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='ventilation' and re.fullmatch(r['path_pattern'],'reported_state.active_command.command_id'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],'reported_state.active_command.command_id'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_projection_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_projection_expected().items()])
+def test_vent_projection_real_boundary_rejects_typed_evidence(path,feature):
+    from datetime import datetime,timezone
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());kwargs=dict(crop='tomato',stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None)
+    tail=path[len('reported_state'):].lstrip('.')
+    if not tail:kwargs['reported_state']=evidence
+    elif tail.startswith('active_operations['):
+        index=int(tail[len('active_operations[')]);name=tail.split('.')[1];ops=[{},{}];ops[index][name]=evidence;kwargs['reported_state']={'active_operations':ops}
+    elif tail.startswith('active_ventilation_reasons['):
+        index=int(tail[-2]);reasons=['a','b'];reasons[index]=evidence;kwargs['reported_state']={'active_ventilation_reasons':reasons}
+    elif tail.startswith('active_command.'):kwargs['reported_state']={'active_command':{tail.split('.')[1]:evidence}}
+    else:kwargs['reported_state']={tail:evidence}
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def test_vent_projection_real_validator_history_and_operation_interlocks():
+    from datetime import datetime,timezone
+    from services.vent_controller import _validate_reported_projection
+    now=datetime(2026,1,1,tzinfo=timezone.utc)
+    missing,diagnostic=_validate_reported_projection({'reported_state':'closed','reported_quality':'ok'},now)
+    assert missing is not None and diagnostic['missing_history']
+    complete={'reported_state':'closed','reported_quality':'ok','initialization_confirmed':True}
+    assert not _validate_reported_projection(complete,now)[1]['blocked']
+    assert _validate_reported_projection({**complete,'active_command':{}},now)[1]['blocked']
+    assert _validate_reported_projection({**complete,'active_operations':[{'status':'moving'}]},now)[1]['blocked']
+    assert _validate_reported_projection({**complete,'position_trusted':True,'active_operations':[{'status':'moving'}]},now)[1]['blocked']
+    assert _validate_reported_projection({**complete,'awaiting_reconciliation':'true'},now)[1]['blocked']

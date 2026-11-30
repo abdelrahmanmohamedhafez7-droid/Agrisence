@@ -1114,6 +1114,45 @@ def _ventilation_family(path):
    source_method_profile_time_quality_scope='explicit caller-declared provenance, quality, timestamp and normalized farm/plot scope; no physical verification',
    authority_restriction='declared simulation safety input; never physical weather verification or actuation authority',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_weather_family_oracle; tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle')
+ if p=='reported_state' or p.startswith('reported_state.'):
+  suffix=p[len('reported_state'):].lstrip('.')
+  # Values are service projection data, not independently authenticated public
+  # claims. A no-history projection returns before deeper validation.
+  fields={
+   '':('object','mapping or None','internal state projection','state/quality validation, confirmed-history, active-command and trust contradiction checks','missing/non-object blocks; missing history marked explicitly and cannot authorize ordinary movement'),
+   'reported_state':('state','state literal','required for projection','validate_reported_state accepts open, closed or unknown','missing/invalid blocks; unknown cannot authorize movement'),
+   'reported_quality':('quality','quality literal','optional in projection','validate_reported_quality checks quality; unknown and uncertain block ordinary movement','omitted defaults unknown; invalid or untrusted quality blocks movement'),
+   'last_transition_at':('transition_time','aware datetime or ISO timestamp','optional if initialization confirmed','validate_timestamp and reject future time; state age supports dwell checks','missing without initialization produces explicit missing-history status'),
+   'last_command_attempt_at':('attempt_time','aware datetime or ISO timestamp','optional with history','when reached, validate timestamp and reject future time','missing allowed; malformed or future value blocks projection'),
+   'initialization_confirmed':('initialized','boolean or None','optional','when present must be boolean; true supplies explicit initialization history','omitted/None becomes false; false without transition time marks missing history'),
+   'awaiting_reconciliation':('reconciliation_flag','boolean or None','optional with history','when reached must be boolean; true denotes pending reconciliation','absent defaults false; malformed value blocks projection'),
+   'active_command_stale':('stale_flag','boolean or None','optional with history','when reached must be boolean; true implies pending reconciliation','absent defaults false; malformed value blocks projection'),
+   'active_ventilation_reasons':('reasons','list of strings or None','optional with history','when reached each reason must be temperature_cooling or humidity_dehumidification','None allowed; malformed or unsupported list blocks projection'),
+   r'active_ventilation_reasons\[\d+\]':('reason_item','string','optional indexed reason','when reached must be temperature_cooling or humidity_dehumidification','unsupported reason blocks projection'),
+   'active_command':('command','mapping or None','optional with history','when reached object requires nonblank command_id; presence blocks ordinary movement; status influences trust contradiction','absent allowed; malformed command blocks projection'),
+   'active_operations':('operations','list of mappings or None','optional with history','when reached list entries must be mappings; nonempty list blocks ordinary movement and status affects trust','absent becomes empty; malformed list blocks projection'),
+   'position_trusted':('trusted','boolean or None','optional with history','when reached boolean claim checked for contradictions with position, history and active operations','absent derives a conservative position distinction; contradictory true claim blocks projection'),
+   'last_confirmed_reported_state':('historical','historical position value','optional historical display','_apply_position_distinction retains value as historical, without independent type validation','None falls back to known reported position for historical display only'),
+   'legacy_reconciliation_pending':('legacy_pending','truthy value','optional internal interlock','used as boolean condition in legacy reconciliation gates, without separate type validation','absent defaults false; truthy claim may block eligibility'),
+  }
+  if suffix in fields:
+   family,rep,app,val,miss=fields[suffix]
+  else:
+   import re as _re
+   match=_re.fullmatch(r'active_command\.(command_id|event_id|version|status)',suffix)
+   listmatch=_re.fullmatch(r'active_operations\\\[\\d\+\\\]\.(command_id|event_id|version|status)',suffix)
+   if not match and not listmatch:return None
+   field=(match or listmatch).group(1)
+   if match and field=='command_id':
+    family='command_id';rep='nonblank string';app='when active command supplied and validation reaches it';val='active_command command_id must be a nonblank string';miss='missing or blank command id blocks projection'
+   elif field=='status':
+    family='operation_status';rep='operation status value';app='when active command or operation supplied';val='status is used by position-trust contradiction checks; not independently validated as a status enum here';miss='missing/unsupported status contradicts trusted-current claim and is not inferred'
+   else:
+    family='operation_'+field;rep='internal operation metadata';app='when active command or operation supplied';val='metadata is retained in projection or carried in active list; no independent field validation at this controller boundary';miss='missing metadata is not used as authorization proof'
+  return dict(common,contract_family='vent_projection_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='internal service projection with scoped state/history; caller assertion is not authenticated current position',
+   authority_restriction='read-only controller projection; historical position and trust claims never authorize physical actuation',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_projection_family_oracle; tests/test_m3_e_vent_controller.py')
  if p=='policy':
   return dict(common,contract_family='vent_policy_override',representation='mapping or None',quantity=None,unit=None,applicability='optional internal service override',
    validation='merged with documented default policy; profile targets overwrite any supplied open/close thresholds; complete policy checked by validate_policy',
