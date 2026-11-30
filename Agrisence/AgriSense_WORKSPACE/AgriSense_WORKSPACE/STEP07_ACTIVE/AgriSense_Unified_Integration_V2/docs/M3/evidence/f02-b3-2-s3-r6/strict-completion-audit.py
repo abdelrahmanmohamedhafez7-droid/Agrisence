@@ -25,8 +25,14 @@ PROOF_TESTS = (
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
 EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py', 'tests/test_f02_b3_2_s3_r13_simulation.py', 'tests/test_f02_b3_2_s3_r14_representation.py', 'tests/test_f02_b3_2_s3_r14_shared_carrier.py', 'tests/test_f02_b3_2_s3_r14_downstream.py', 'tests/test_f02_b3_2_s3_r14_audit.py', 'tests/test_f02_b3_2_s3_r14_rounding_discovery.py', 'tests/test_f02_b3_2_s3_r15_numerical.py', 'tests/test_f02_b3_2_s3_r15_confirmation_discovery.py', 'tests/test_f02_b3_2_s3_r15_audit.py', 'tests/test_f02_b3_2_s3_r16_numerical.py', 'tests/test_f02_b3_2_s3_r16_audit.py')
+# R17 bounded evidence, including the documented unresolved flow observation;
+# none of these probes asserts closure of the numerical or global obligations.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
+    'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
+    'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
+    'test_f02_b3_2_s3_r17_simulation': (99, 'feeab099ff180e234b16263488f9fde49060234e66f8132924e7a7310964b40b'),
     'test_f02_b3_2_s3_r16_numerical': (15, '4c2b4e0bde08917cbf9d5de63b40c8b4f7c5748f0156ae4d93aa5993b04efe88'),
     'test_f02_b3_2_s3_r16_audit': (5, '7a96094a4f991637e5d5670957576e9f102c4991699f26ce2da644661b90d9cd'),
     'test_f02_b3_2_s3_r15_audit': (5, '425eb12a379728e492f65e4ae069a3fe0e1011c9acfb0a81083390c83d5015c4'),
