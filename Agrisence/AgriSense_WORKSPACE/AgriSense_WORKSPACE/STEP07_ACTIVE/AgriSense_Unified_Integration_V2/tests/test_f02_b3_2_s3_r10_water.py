@@ -214,14 +214,21 @@ def test_water_reading_metadata_traversed_in_source(field):
     assert err.value.path=='water_source.network.source.'+field and err.value.decision.evidence is e and not err.value.decision.actuator_authorized
 
 
-def test_water_two_float_reference_cannot_be_promoted_to_single_switch_or_percentage():
+def test_water_two_float_reference_cannot_be_promoted_to_single_switch_or_percentage(tmp_path):
     from services.water_source import resolve_water_source
     from preprocessing.feature_compatibility import EvidenceNotEligible
-    from test_f02_b3_2_s2_r1 import all_wrappers
-    e=all_wrappers()['SimulationEvidence'];spec=fixture('float_switch');spec['tank']['float_switch']['state']=e
-    with pytest.raises(EvidenceNotEligible) as err:resolve_water_source(spec,now=NOW)
-    assert err.value.decision.evidence is e and not err.value.decision.actuator_authorized
-    assert err.value.path=='water_source.tank.float_switch.state'
+    from iot.f02_managed_database import ManagedSimulation
+    from test_f02_b3_1_r2c_priority_b import provision_v4,auth,sessions,switch_context,T
+    root=provision_v4(tmp_path);clock=[T]
+    with ManagedSimulation(root,environment='sim') as lease:
+        with switch_context(auth(),sessions(lease),clock) as context:
+            switches=context.capture_switches({'low':(True,'good'),'high':(False,'good')})
+            evidence=context.evidence(context.interpret_switches(switches['low'],switches['high']))
+            assert evidence.calculation.unit=='discrete_state' and not evidence.context_details[0].pump_authorized
+            spec=fixture('float_switch');spec['tank']['float_switch']['state']=evidence
+            with pytest.raises(EvidenceNotEligible) as err:resolve_water_source(spec,now=NOW)
+            assert err.value.decision.evidence is evidence and not err.value.decision.actuator_authorized
+            assert err.value.path=='water_source.tank.float_switch.state'
 
 
 def test_water_result_status_omission_mutation_is_detected(monkeypatch):
