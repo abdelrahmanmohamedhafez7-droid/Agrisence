@@ -247,3 +247,40 @@ def test_missing_climate_model_preserves_independent_irrigation(cycle_env, monke
     assert body['rule4_independent']['evaluated'] is True and not body['rule4_independent']['pump_command_sent']
     assert body['disease_monitoring']['status']=='awaiting_leaf_image'
     assert not body['safety']['actuator_execution_performed'] and dump(env.store)==before
+
+
+@pytest.mark.parametrize('environment,scenario', [('open_field','plant_selected_crop'),('open_field','recommend_crop'),('greenhouse','plant_selected_crop'),('greenhouse','recommend_crop')])
+def test_preplant_journey_control_rejection_and_evaluation_are_durable_read_only(tmp_path,monkeypatch,environment,scenario):
+    from fastapi.testclient import TestClient
+    import api.app as app
+    from services.persistence import GreenhouseStore
+    from test_f02_b3_2_s3_r2 import dump
+    from test_six_journey_contracts import _req
+    store=GreenhouseStore(tmp_path/'store.sqlite');monkeypatch.setattr(app,'store',store)
+    req=_req(environment,scenario,crop='tomato' if scenario=='plant_selected_crop' else None)
+    before=dump(store)
+    with TestClient(app.app) as client:
+        rejected=client.post('/api/v1/workflow/evaluate',json={**req,'run_climate_cycle':True,'irrigation':{}})
+        assert rejected.status_code==422 and dump(store)==before
+        result=client.post('/api/v1/workflow/evaluate',json=req)
+    assert result.status_code==200,result.text
+    b=result.json();assert b['ventilation']['status']=='not_applicable'
+    assert not b['safety']['pump_command_sent'] and not b['safety']['actuator_execution_performed']
+    assert dump(store)==before
+
+
+@pytest.mark.parametrize('environment',['open_field','greenhouse'])
+def test_unqualified_monitoring_irrigation_unavailable_without_mutation(tmp_path,monkeypatch,environment):
+    from fastapi.testclient import TestClient
+    import api.app as app
+    from services.persistence import GreenhouseStore
+    from test_f02_b3_2_s3_r2 import dump
+    store=GreenhouseStore(tmp_path/'store.sqlite');monkeypatch.setattr(app,'store',store)
+    request={'environment':environment,'scenario':'monitor_existing_crop','crop':'tomato','farm':'f','plot':'p','irrigation':{'simulation':True,'simulation_confirmed':True}}
+    before=dump(store)
+    with TestClient(app.app) as client: result=client.post('/api/v1/workflow/evaluate',json=request)
+    assert result.status_code==200,result.text
+    b=result.json();assert not b['rule4_independent']['evaluated']
+    assert b['rule4_independent']['status'] in ('insufficient_data','unavailable')
+    assert not b['rule4_independent']['pump_command_sent'] and not b['safety']['actuator_execution_performed']
+    assert dump(store)==before
