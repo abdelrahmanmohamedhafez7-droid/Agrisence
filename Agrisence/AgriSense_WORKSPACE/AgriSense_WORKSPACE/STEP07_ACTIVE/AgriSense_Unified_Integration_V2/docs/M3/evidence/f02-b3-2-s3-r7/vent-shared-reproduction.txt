@@ -1,0 +1,5 @@
+HEAD=4fda56160730a570ad66df9d3ac5c4d04fca24d0
+VENT_ELIGIBILITY_ERROR= None TARGETS= {'daypart': 'day', 't': [20.0, 30.0], 'rh': [40.0, 70.0]} SETTINGS= None
+RULE2_PROFILE_VALID= False
+VENT_TARGET_RESOLUTION= {'status': 'invalid_profile', 'feature': 'rule2.profile_air_threshold'}
+RULE2_ONLY_PH_VENT_RESOLUTION= {'status': 'invalid_profile', 'feature': 'rule2.profile_ph_min'}

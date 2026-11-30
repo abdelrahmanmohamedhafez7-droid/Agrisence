@@ -1447,7 +1447,8 @@ for field,(rep,val,missing,unit,quantity) in sim_profile_semantics.items():
   authority_restriction='simulation diagnostic/configuration only; no production threshold approval or physical actuation',
   test='tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary')
 # Additional actual controller profile settings; use the existing structured
-# profile grammar and preserve its Rule2 entries unchanged.
+# profile grammar and preserve its Rule2 entries unchanged. Ventilation
+# resolves only its own paths; Rule2-only fields are not controller inputs.
 for field in ('settings','rule3','min_cooling_delta_c','min_humidity_ratio_delta_gkg','rh_vent_max_outside_warmer_c','max_vent_cooling_below_target_c'):
  feature='s3.vent_profile_'+field
  units={'min_cooling_delta_c':('temperature_difference','°C'),'min_humidity_ratio_delta_gkg':('humidity_ratio_difference','g/kg'),'rh_vent_max_outside_warmer_c':('temperature_difference','°C'),'max_vent_cooling_below_target_c':('temperature_difference','°C')}
@@ -1465,7 +1466,8 @@ for field in ('settings','rule3','min_cooling_delta_c','min_humidity_ratio_delta
  dynamic_profile_grammar.append({'segments':segments,'feature':feature,'boundary':'ventilation','execution':'typed evidence unavailable'})
 # Controller target lookup has four actual greenhouse/air layout combinations,
 # including legacy fallbacks. These are structured segments, never regex on
-# a rendered profile key; existing Rule2 target compatibility remains shared.
+# a rendered profile key; its stage key follows actual mapping-key semantics.
+# The feature vocabulary is shared with Rule2, not its path validity rules.
 for env_path in (['environments','greenhouse'], ['greenhouse']):
  for air_path in (['environmental_requirements','air'], ['air']):
   for period in ('day','night'):

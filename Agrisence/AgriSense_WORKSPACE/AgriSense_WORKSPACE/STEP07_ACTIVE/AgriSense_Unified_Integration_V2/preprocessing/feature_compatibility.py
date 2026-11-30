@@ -402,7 +402,77 @@ def _compiled_path_pattern(pattern: str):
     return re.compile(pattern)
 
 
-def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = 'rule2') -> dict:
+def _vent_profile_context_status(profile: Any, context: dict | None, segments: tuple) -> str:
+    """Assess only controller-consumed local context, never Rule2 approval.
+
+    A mapped status is a diagnostic of the selected local crop/daypart and
+    effective settings only; it says nothing about the separate Rule3 file,
+    scientific approval or actuator authority. Never coerce typed evidence.
+    """
+    if context is None:
+        return 'context_unassessed'
+    from services.vent_controller import _validate_crop_stage, _profile_targets_for_daypart, _rule3_settings
+    try:
+        eligibility, error = _validate_crop_stage(profile, context.get('crop'), context.get('stage'), context.get('environment', 'greenhouse'))
+        if eligibility is None or error:
+            return 'invalid_profile'
+        settings, error = _rule3_settings(profile)
+        if settings is None or error:
+            return 'invalid_profile'
+        local_dt = context.get('local_dt')
+        if isinstance(local_dt, str):
+            local_dt = datetime.fromisoformat(local_dt.replace('Z', '+00:00'))
+        if not isinstance(local_dt, datetime) or local_dt.tzinfo is None or local_dt.utcoffset() is None:
+            return 'context_unassessed'
+        period = 'day' if 6 <= local_dt.hour < 18 else 'night'
+        # The guard visits the complete supplied mapping. A supported legacy
+        # branch, another crop/stage, or the other daypart can exist but not be
+        # selected by this invocation. Do not confuse that with ambiguity.
+        if len(segments) >= 2 and segments[0] == 'crops':
+            if segments[1] != eligibility['crop_key']:
+                return 'not_selected'
+            tail = segments[2:]
+            crop_def = eligibility['crop_def']
+            current_env = (crop_def.get('environments', {}) or {}).get('greenhouse')
+            if tail[:1] == ('greenhouse',):
+                if current_env is not None:
+                    return 'not_selected'
+                remaining = tail[1:]
+            elif tail[:2] == ('environments', 'greenhouse'):
+                if current_env is None:
+                    return 'not_selected'
+                remaining = tail[2:]
+            else:
+                remaining = ()
+            env = eligibility['env_def']
+            current_air = (env.get('environmental_requirements', {}) or {}).get('air')
+            if remaining[:2] == ('environmental_requirements', 'air'):
+                if current_air is None:
+                    return 'not_selected'
+                after_air = remaining[2:]
+            elif remaining[:1] == ('air',):
+                if current_air is not None:
+                    return 'not_selected'
+                after_air = remaining[1:]
+            else:
+                after_air = ()
+            if after_air and after_air[0] != context.get('stage'):
+                return 'not_selected'
+            if len(after_air) > 1 and after_air[1] in ('day', 'night') and after_air[1] != period:
+                return 'not_selected'
+        stage_air = eligibility['stage_air']
+        target = stage_air.get(period)
+        if _typed_paths(target, 'selected_target'):
+            return 'unassessed_typed_evidence'
+        if _profile_targets_for_daypart(stage_air, local_dt) is None:
+            return 'invalid_profile'
+        return 'mapped'
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return 'invalid_profile'
+
+
+def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = 'rule2',
+                             profile_context: dict | None = None) -> dict:
     """Resolve a finite matrix grammar using actual, unambiguous key segments.
 
     This is classification only. Validation is structural, not profile
@@ -412,27 +482,20 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
     grammar = _feature_matrix().get('dynamic_profile_grammar', [])
     matches = []
     for entry in grammar:
-        if entry['boundary'] != 'rule2' and entry['boundary'] != boundary:
+        if entry['boundary'] != boundary:
             continue
         pattern = entry['segments']
         if len(pattern) != len(segments):
             continue
         if all((isinstance(value, int) and not isinstance(value, bool) and value >= 0)
                if token == '$index' else
-               isinstance(value, str) if token == '$vent_stage' else
+               True if token == '$vent_stage' else
                (isinstance(value, str) and bool(value))
                if token in ('$crop', '$environment', '$stage', '$period', '$reference') else
                token == value for token, value in zip(pattern, segments)):
             matches.append(entry)
     if not matches:
         return {'status': 'unmapped', 'feature': None}
-    # Consumer-specific grammar takes precedence over shared Rule2 grammar:
-    # the ventilation consumer accepts documented legacy layouts and does not
-    # require Rule2's supported_environments declaration.
-    if boundary == 'ventilation':
-        specific = [entry for entry in matches if entry['boundary'] == 'ventilation']
-        if specific:
-            matches = specific
     features = {entry['feature'] for entry in matches}
     if len(features) != 1:
         return {'status': 'ambiguous', 'feature': None}
@@ -441,12 +504,15 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
         return {'status': 'invalid_context', 'feature': None}
     if not isinstance(profile, dict):
         return {'status': 'invalid_context', 'feature': None}
-    try:
-        from rules.profile_validator import validate_profiles
-        validation = validate_profiles(profile)
-        valid = isinstance(validation, dict) and validation.get('valid') is True
-    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
-        valid = False
+    if boundary == 'ventilation':
+        validity = _vent_profile_context_status(profile, profile_context, segments)
+    else:
+        try:
+            from rules.profile_validator import validate_profiles
+            validation = validate_profiles(profile)
+            validity = 'mapped' if isinstance(validation, dict) and validation.get('valid') is True else 'invalid_profile'
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+            validity = 'invalid_profile'
     pattern = matches[0]['segments']
     node = profile
     crop = None
@@ -458,13 +524,17 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
             if not isinstance(supported, list) or key not in supported:
                 return {'status': 'invalid_context', 'feature': None}
         if isinstance(node, dict):
-            if key not in node:
+            try:
+                present = key in node
+            except TypeError:  # fabricated unhashable segment cannot be a mapping key
+                return {'status': 'invalid_context', 'feature': None}
+            if not present:
                 # Dynamic identities must really exist; an optional concrete
                 # leaf may be absent without inventing a value.
                 if token.startswith('$'):
                     return {'status': 'missing_context', 'feature': None}
                 if i == len(segments)-1:
-                    return {'status': 'optional_absent' if valid else 'invalid_profile', 'feature': feature}
+                    return {'status': 'optional_absent' if validity == 'mapped' else validity, 'feature': feature}
                 return {'status': 'missing_context', 'feature': None}
             node = node[key]
         elif isinstance(node, (list, tuple)) and isinstance(key, int) and not isinstance(key, bool):
@@ -481,7 +551,7 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
                 and not isinstance(node, dict)
                 and not (boundary == 'ventilation' and i == len(segments)-1)):
             return {'status': 'invalid_context', 'feature': None}
-    return {'status': 'mapped' if valid else 'invalid_profile', 'feature': feature}
+    return {'status': validity, 'feature': feature}
 
 
 def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
@@ -612,7 +682,8 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
         root_is_profile = profile_root is not None and (path == profile_root or path.startswith(profile_root + '.') or path.startswith(profile_root + '['))
         if isinstance(value, evidence_classes):
             if root_is_profile and parts:
-                resolved = _resolve_dynamic_profile(profile, parts, boundary=consumer)
+                resolved = _resolve_dynamic_profile(profile, parts, boundary=consumer,
+                                                    profile_context=kwargs if consumer == 'ventilation' else None)
                 feature = _consumer_feature(consumer, path, profile=profile, segments=parts)
                 decision = assess_candidate(feature, value, **(_assessment_context or {}))
                 if resolved['status'] not in ('mapped', 'optional_absent'):

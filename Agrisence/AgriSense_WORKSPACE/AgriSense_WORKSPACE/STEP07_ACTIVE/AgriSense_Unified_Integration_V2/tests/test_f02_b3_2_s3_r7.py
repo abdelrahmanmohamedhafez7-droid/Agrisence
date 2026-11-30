@@ -144,3 +144,114 @@ def test_simulation_unsupported_nested_values_and_competing_binding(monkeypatch)
     monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
     with pytest.raises(ValueError,match='ambiguous compatibility'):
         c._consumer_feature('rule4_simulation',path,profile=profiles,segments=(42,'start'))
+
+
+def vent_profile(stage='vegetative', modern_env=False, modern_air=False):
+    air={stage:{'day':{'t':[20,30],'rh':[40,70]}, 'night':{'t':[18,25],'rh':[45,75]}}}
+    env={'environmental_requirements':{'air':air}} if modern_air else {'air':air}
+    crop={'environments':{'greenhouse':env}} if modern_env else {'greenhouse':env}
+    return {'crops':{'tomato':crop}}
+
+
+def vent_segments(stage, modern_env=False, modern_air=False, period='day', metric='t'):
+    return ('crops','tomato') + (('environments','greenhouse') if modern_env else ('greenhouse',)) + (('environmental_requirements','air') if modern_air else ('air',)) + (stage,period,metric,0)
+
+
+def vent_context(stage='vegetative', hour=12):
+    from datetime import datetime,timezone
+    return {'crop':'tomato','stage':stage,'environment':'greenhouse','local_dt':datetime(2026,1,1,hour,tzinfo=timezone.utc)}
+
+
+@pytest.mark.parametrize('stage',('vegetative','', 'flower.day[0]', 1,False,None,1.5,('flower','day')))
+@pytest.mark.parametrize('modern_env,modern_air',[(False,False),(False,True),(True,False),(True,True)])
+def test_vent_actual_layout_stage_identity_and_context(stage,modern_env,modern_air):
+    from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart,evaluate_vent_decision
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile,EvidenceNotEligible
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    p=vent_profile(stage,modern_env,modern_air);ctx=vent_context(stage);seg=vent_segments(stage,modern_env,modern_air)
+    eligible,error=_validate_crop_stage(p,'tomato',stage,'greenhouse')
+    assert error is None and _profile_targets_for_daypart(eligible['stage_air'],ctx['local_dt'])['t']==[20.,30.]
+    assert _resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=ctx)=={'status':'mapped','feature':'rule2.profile_air_threshold'}
+    e=source_result(sample());target=p
+    for part in seg[:-1]:target=target[part]
+    target[seg[-1]]=e
+    with pytest.raises(EvidenceNotEligible) as exc:
+        evaluate_vent_decision(**ctx,air_t=None,air_rh=None,profile_data=p)
+    assert exc.value.decision.evidence is e and exc.value.decision.consumer_feature=='rule2.profile_air_threshold'
+    assert 'profile_context_unassessed_typed_evidence' in exc.value.decision.reasons
+    assert not exc.value.decision.actuator_authorized
+
+
+def test_vent_rejects_rule2_only_fields_without_inheriting_feature():
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile,EvidenceNotEligible
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    p=vent_profile(modern_env=True,modern_air=True);env=p['crops']['tomato']['environments']['greenhouse']
+    e=source_result(sample());env['measurements']={'ph':{'min':e}}
+    seg=('crops','tomato','environments','greenhouse','measurements','ph','min')
+    assert _resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=vent_context())['status']=='unmapped'
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**vent_context(),air_t=None,air_rh=None,profile_data=p)
+    assert exc.value.decision.evidence is e and exc.value.decision.consumer_feature=='ventilation.unmapped_input'
+    assert 'profile_context_unmapped' in exc.value.decision.reasons
+
+
+def test_vent_legacy_and_modern_precedence_is_selection_not_ambiguity():
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile
+    from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart
+    p=vent_profile();crop=p['crops']['tomato'];legacy=crop['greenhouse']
+    modern=vent_profile(modern_env=True,modern_air=True)['crops']['tomato']['environments']['greenhouse']
+    modern['air']={'vegetative':{'day':{'t':[1,2],'rh':[3,4]}}}
+    crop['environments']={'greenhouse':modern};ctx=vent_context()
+    selection,error=_validate_crop_stage(p,'tomato','vegetative','greenhouse')
+    assert error is None and selection['env_def'] is modern
+    assert _profile_targets_for_daypart(selection['stage_air'],ctx['local_dt'])['t']==[20,30]
+    for seg in (vent_segments('vegetative',False,False),vent_segments('vegetative',True,False)):
+        assert _resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=ctx)['status']=='not_selected'
+    assert _resolve_dynamic_profile(p,vent_segments('vegetative',True,True),boundary='ventilation',profile_context=ctx)['status']=='mapped'
+    crop['environments']['greenhouse']=None
+    assert _validate_crop_stage(p,'tomato','vegetative','greenhouse')[0]['env_def'] is legacy
+    assert _resolve_dynamic_profile(p,vent_segments('vegetative',False,False),boundary='ventilation',profile_context=ctx)['status']=='mapped'
+
+
+@pytest.mark.parametrize('mutation',['missing_crop','disabled','missing_stage','bad_target','bad_settings','missing_clock'])
+def test_vent_local_profile_context_does_not_claim_invalid_or_unassessed_is_valid(mutation):
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile
+    p=vent_profile();ctx=vent_context();seg=vent_segments('vegetative')
+    if mutation=='missing_crop':ctx['crop']='cucumber'
+    if mutation=='disabled':p['crops']['tomato']['metadata']={'enabled':False}
+    if mutation=='missing_stage':ctx['stage']='other'
+    if mutation=='bad_target':p['crops']['tomato']['greenhouse']['air']['vegetative']['day']['rh']=[-1,80]
+    if mutation=='bad_settings':p['settings']={'rule3':{'min_cooling_delta_c':-1}}
+    if mutation=='missing_clock':ctx['local_dt']=None
+    resolved=_resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=ctx)
+    assert resolved['status']==('context_unassessed' if mutation=='missing_clock' else 'invalid_profile')
+
+
+def test_vent_profile_file_is_separate_rule3_input_and_never_local_fallback(tmp_path):
+    from pathlib import Path
+    from test_m3_e_vent_controller import _decide
+    base=json.loads(Path('config/profiles_dynamic_draft.json').read_text())
+    other=copy.deepcopy(base)
+    other['crops']['tomato']['environments']['greenhouse']['environmental_requirements']['air']['vegetative']['day']['t']=[20,30]
+    file=tmp_path/'rule3.json';file.write_text(json.dumps(other))
+    conflict=_decide(profile_data=base,profile_file=file)
+    assert conflict['status']=='blocked' and 'rule3_targets_inconsistent' in conflict['missing']
+    assert conflict['rule3_assessment']=='frozen_registry_rule3' and conflict['safe_to_move'] is False
+    consistent=_decide(profile_data=other,profile_file=file)
+    assert consistent['rule3_assessment']=='frozen_registry_rule3' and 'rule3_targets_inconsistent' not in consistent['missing']
+    absent=_decide(profile_data=other,profile_file=tmp_path/'missing.json')
+    assert absent['status']=='blocked' and 'rule3_assessment' in absent['missing'] and absent['safe_to_move'] is False
+
+
+def test_vent_dynamic_competing_feature_is_genuine_ambiguity(monkeypatch):
+    from preprocessing import feature_compatibility as c
+    p=vent_profile();seg=vent_segments('vegetative');ctx=vent_context()
+    matrix=copy.deepcopy(c._feature_matrix())
+    entry=next(x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation' and x['segments']==['crops','$crop','greenhouse','air','$vent_stage','day','t','$index'])
+    matrix['dynamic_profile_grammar'].append({**entry,'feature':'s3.vent_profile_rule3'})
+    monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
+    assert c._resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=ctx)['status']=='ambiguous'
+    with pytest.raises(ValueError,match='ambiguous compatibility'):
+        c._consumer_feature('ventilation','profile_data.crops.tomato.greenhouse.air.vegetative.day.t[0]',profile=p,segments=seg)

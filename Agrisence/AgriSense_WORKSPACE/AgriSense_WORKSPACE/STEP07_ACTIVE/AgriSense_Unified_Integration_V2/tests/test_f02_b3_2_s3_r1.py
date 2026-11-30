@@ -259,7 +259,9 @@ def test_vent_profile_uses_existing_structured_grammar():
         evaluate_vent_decision(crop='tomato',stage='vegetative',local_dt=NOW,air_t=None,air_rh=None,profile_data=p)
     assert ex.value.decision.evidence is e and ex.value.decision.consumer_feature=='rule2.profile_air_threshold'
     assert '["tomato.review[0]"]' in ex.value.path and '["flower.day[0]"]' in ex.value.path
-    assert 'profile_context_invalid_profile' in ex.value.decision.reasons
+    # The evidence is in a different crop from the selected tomato profile.
+    # It remains rejected, but that unrelated entry is not the selected profile.
+    assert 'profile_context_not_selected' in ex.value.decision.reasons
 
 
 def test_direct_backend_and_pump_boundaries_reject_before_conversion(tmp_path):

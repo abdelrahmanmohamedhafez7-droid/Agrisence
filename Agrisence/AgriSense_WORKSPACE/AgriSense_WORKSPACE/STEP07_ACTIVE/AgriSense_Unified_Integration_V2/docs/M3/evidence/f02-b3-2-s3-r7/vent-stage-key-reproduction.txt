@@ -1,0 +1,5 @@
+HEAD=4fda561; uncommitted shared-grammar correction present
+stage= 1 eligibility_error= None target= {'daypart': 'day', 't': [20.0, 30.0], 'rh': [40.0, 70.0]} resolver= {'status': 'unmapped', 'feature': None}
+stage= False eligibility_error= None target= {'daypart': 'day', 't': [20.0, 30.0], 'rh': [40.0, 70.0]} resolver= {'status': 'unmapped', 'feature': None}
+stage= None eligibility_error= None target= {'daypart': 'day', 't': [20.0, 30.0], 'rh': [40.0, 70.0]} resolver= {'status': 'unmapped', 'feature': None}
+stage= ('flower', 'day') eligibility_error= None target= {'daypart': 'day', 't': [20.0, 30.0], 'rh': [40.0, 70.0]} resolver= {'status': 'unmapped', 'feature': None}
