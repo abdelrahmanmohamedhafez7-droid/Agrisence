@@ -1745,3 +1745,20 @@ def test_vent_lifecycle_historical_bidirectional_oracle_rejects_mutation(mutatio
     else:alias['feature']='rule3.air_temperature'
     monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
     with pytest.raises((AssertionError,ValueError)):check_vent_lifecycle_historical_bidirectional_oracle(matrix)
+
+
+def test_interim_r6_audit_is_fail_closed_on_unestablished_or_failed_inputs():
+    import runpy
+    from pathlib import Path
+    from preprocessing.feature_compatibility import _feature_matrix
+    audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
+    matrix=copy.deepcopy(_feature_matrix())
+    assert audit['ledger_issues'](matrix)==[]
+    assert not audit['completion_status']([],0,audit['UNESTABLISHED'])
+    assert not audit['completion_status']([],1,())
+    assert not audit['completion_status'](['missing'],0,())
+    row=next(r for r in matrix['s3_contract_coverage'] if r['consumer']=='vent_lifecycle')
+    row.pop('contract_family')
+    assert any('missing explicit family' in issue for issue in audit['ledger_issues'](matrix))
+    row['validation']='legacy input follows altered consumer'
+    assert any('generic validation' in issue for issue in audit['ledger_issues'](matrix))
