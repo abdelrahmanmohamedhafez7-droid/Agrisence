@@ -228,3 +228,57 @@ def test_missing_policy_for_existing_operation_is_not_first_operation(tmp_path):
         with pytest.raises(PumpSimulationError):resolve_effective_policy(conn,key,dose=_irrigation_block(now)['dose'])
     with pytest.raises(PumpSimulationError):_start(sim,op,now+timedelta(seconds=2))
     assert dump(store)==before
+
+
+def test_independent_dose_contract_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    from rules.rule4_dynamic import _validate_dose_config
+    matrix=_feature_matrix();base={'dose_ml':1,'wait_s':0,'max_cycle_ml':1,'max_daily_ml':1,'max_run_s':1,'flow_ml_per_min':1}
+    assert _validate_dose_config(base)[0]
+    expected={'dose_ml':'required finite positive number in mL','wait_s':'required finite non-negative number in seconds','max_cycle_ml':'required finite positive cycle limit in mL','max_daily_ml':'required finite positive daily limit in mL','max_run_s':'required finite positive run limit in seconds','flow_ml_per_min':'required finite positive configured flow in mL/min','min_response_pct':'optional finite percentage between 0 and 100 inclusive'}
+    for field,description in expected.items():
+        rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='rule4_simulation' and r['feature']=='rule4.dose_'+field]
+        assert len(rows)==1 and rows[0]['validation']==description
+        bad={**base,field:-1};assert not _validate_dose_config(bad)[0]
+        if field!='min_response_pct':
+            missing={**base};missing.pop(field);assert not _validate_dose_config(missing)[0]
+        else:assert not _validate_dose_config({**base,field:101})[0]
+
+
+def test_independent_weather_contract_oracle():
+    from datetime import datetime,timezone
+    from services.vent_controller import _validate_weather_safety
+    from preprocessing.feature_compatibility import _feature_matrix
+    now=datetime.now(timezone.utc);scope={'farm':'f','plot':'p'}
+    weather={'provenance':'synthetic_fixture','hazard_state':'clear','quality':'ok','timestamp':now.isoformat(),'scope':scope}
+    assert _validate_weather_safety(weather,now,scope)['eligible_for_movement']
+    for field,value in [('provenance',None),('hazard_state','unknown'),('quality','fault'),('timestamp',None),('scope',None),('wind_speed_m_s',201),('rain_mm',1001)]:
+        assert not _validate_weather_safety({**weather,field:value},now,scope)['eligible_for_movement']
+    for field in ('farm','plot'):
+        assert not _validate_weather_safety({**weather,'scope':{**scope,field:'other'}},now,scope)['eligible_for_movement']
+    matrix=_feature_matrix()
+    for consumer in ('ventilation','vent_lifecycle'):
+        for feature in ('s3.vent_weather_safety','s3.weather_provenance','s3.weather_hazard_state','s3.weather_quality','s3.weather_timestamp','s3.weather_scope','s3.weather_scope_farm','s3.weather_scope_plot','s3.weather_wind_speed_m_s','s3.weather_rain_mm'):
+            rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']==consumer and r['feature']==feature]
+            assert len(rows)==1 and not rows[0]['validation'].startswith('legacy input follows ') and not rows[0]['missing_behavior'].startswith('existing ')
+            assert 'physical' in rows[0]['authority_restriction']
+
+
+def test_ledger_mutations_on_semantics_and_aliases_are_detected():
+    import copy
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=_feature_matrix()
+    def audit(matrix):
+        rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation' and r['path_pattern']==r'^weather_safety\.hazard_state$']
+        assert len(rows)==1
+        r=rows[0]
+        assert r['feature']=='s3.weather_hazard_state' and r['category']=='device_declaration'
+        assert r['validation']=='explicit clear, adverse or unknown hazard state; only clear is eligible'
+        assert r['missing_behavior']=='missing, invalid, adverse or unknown blocks weather eligibility'
+    audit(m)
+    for what in ('mapping','category','validation','missing','family'):
+        changed=copy.deepcopy(m)
+        row=next(r for r in changed['s3_contract_coverage'] if r['consumer']=='ventilation' and r['path_pattern']==r'^weather_safety\.hazard_state$')
+        if what=='family':changed['s3_contract_coverage'].remove(row)
+        else:row[{'mapping':'feature','category':'category','validation':'validation','missing':'missing_behavior'}[what]]='wrong'
+        with pytest.raises(AssertionError):audit(changed)

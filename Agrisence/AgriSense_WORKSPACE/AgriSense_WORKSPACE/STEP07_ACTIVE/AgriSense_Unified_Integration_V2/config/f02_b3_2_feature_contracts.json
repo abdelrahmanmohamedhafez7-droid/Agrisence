@@ -2144,11 +2144,12 @@
       "representation": "scalar or documented object",
       "unit": "mL",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "required finite positive number in mL",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid dose rejects the simulation decision",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -2159,11 +2160,12 @@
       "representation": "scalar or documented object",
       "unit": "s",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "required finite non-negative number in seconds",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid wait rejects the simulation decision",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -2174,11 +2176,12 @@
       "representation": "scalar or documented object",
       "unit": "mL",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "required finite positive cycle limit in mL",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid limit rejects the simulation decision",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -2189,11 +2192,12 @@
       "representation": "scalar or documented object",
       "unit": "mL",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "required finite positive daily limit in mL",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid limit rejects the simulation decision",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -2204,11 +2208,12 @@
       "representation": "scalar or documented object",
       "unit": "s",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "required finite positive run limit in seconds",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid limit rejects the simulation decision",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -2219,11 +2224,12 @@
       "representation": "scalar or documented object",
       "unit": "mL/min",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "required finite positive configured flow in mL/min",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid flow rejects the simulation decision",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -2234,11 +2240,12 @@
       "representation": "scalar or documented object",
       "unit": "%VWC",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "optional finite percentage between 0 and 100 inclusive",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "invalid value rejects; absent value uses existing 0.5 default",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "direct simulation input only; lifecycle recomputes under server policy; never physical authority"
     },
     {
       "consumer": "rule4_simulation",
@@ -6949,11 +6956,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit weather safety object required for simulation movement eligibility",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid object blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7639,11 +7647,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit synthetic_fixture, user_declaration, provider_estimate or station_observation",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid provenance blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7654,11 +7663,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit clear, adverse or unknown hazard state; only clear is eligible",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing, invalid, adverse or unknown blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7669,11 +7679,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit ok or good quality",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or invalid quality blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7684,11 +7695,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "timezone-aware timestamp, not future and no more than 1800 seconds old",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing, invalid, future or stale timestamp blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7699,11 +7711,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit farm/plot object matching the normalized request scope",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing, invalid or mismatched scope blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7714,11 +7727,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "farm scope must match normalized request farm",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or mismatched farm blocks scoped weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7729,11 +7743,12 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "plot scope must match normalized request plot",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "missing or mismatched plot blocks scoped weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7744,11 +7759,12 @@
       "representation": "scalar or documented object",
       "unit": "m/s",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "optional finite numeric diagnostic in [0, 200] m/s",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "absent allowed; invalid or out-of-range value blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -7759,11 +7775,12 @@
       "representation": "scalar or documented object",
       "unit": "mm",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction",
+      "validation": "optional finite numeric diagnostic in [0, 1000] mm",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
-      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
+      "missing_behavior": "absent allowed; invalid or out-of-range value blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
+      "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "ventilation",
@@ -8919,16 +8936,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit weather safety object required for simulation movement eligibility",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing or invalid object blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9339,16 +9357,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit synthetic_fixture, user_declaration, provider_estimate or station_observation",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing or invalid provenance blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9359,16 +9378,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit clear, adverse or unknown hazard state; only clear is eligible",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing, invalid, adverse or unknown blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9379,16 +9399,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit ok or good quality",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing or invalid quality blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9399,16 +9420,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "timezone-aware timestamp, not future and no more than 1800 seconds old",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing, invalid, future or stale timestamp blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9419,16 +9441,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "explicit farm/plot object matching the normalized request scope",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing, invalid or mismatched scope blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9439,16 +9462,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "farm scope must match normalized request farm",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing or mismatched farm blocks scoped weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9459,16 +9483,17 @@
       "representation": "scalar or documented object",
       "unit": null,
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "plot scope must match normalized request plot",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "missing or mismatched plot blocks scoped weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9479,16 +9504,17 @@
       "representation": "scalar or documented object",
       "unit": "m/s",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "optional finite numeric diagnostic in [0, 200] m/s",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "absent allowed; invalid or out-of-range value blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",
@@ -9499,16 +9525,17 @@
       "representation": "scalar or documented object",
       "unit": "mm",
       "applicability": "conditional on this exact entry point and path",
-      "validation": "legacy input follows services.vent_simulation.VentSimulation.create_operation validation; B3.1 typed evidence rejected without extraction",
+      "validation": "optional finite numeric diagnostic in [0, 1000] mm",
       "source_method_profile_time_quality_scope": "caller-declared or internal simulation context; not authentication or physical calibration; not established",
-      "missing_behavior": "existing services.vent_simulation.VentSimulation.create_operation handles missing/invalid; typed evidence unavailable",
-      "test": "tests/test_f02_b3_2_s3_r1.py",
+      "missing_behavior": "absent allowed; invalid or out-of-range value blocks weather eligibility",
+      "test": "tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW",
       "actual_entry_points": [
         "services.vent_simulation.VentSimulation.assess_operation_safety",
         "services.vent_simulation.VentSimulation.create_operation",
         "services.vent_simulation.VentSimulation.start_operation"
-      ]
+      ],
+      "authority_restriction": "weather is a declared simulation safety input; never physical weather verification or actuation authority"
     },
     {
       "consumer": "vent_lifecycle",

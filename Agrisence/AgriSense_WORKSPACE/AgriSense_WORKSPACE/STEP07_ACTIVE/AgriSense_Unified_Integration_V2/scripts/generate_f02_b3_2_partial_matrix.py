@@ -818,6 +818,40 @@ for row in s3_contract_coverage:
   row['missing_behavior']='initialization rejected before persistence; no assumed initial position'
   row['authority_restriction']='synthetic initialization is not physical position confirmation'
   row['test']='tests/test_f02_b3_2_s3_r2.py::test_initialization_typed_evidence_rejected_before_mutation_and_reconciliation'
+# S3-R3: independently checked shared contracts for the direct simulation
+# dose validator and explicit ventilation weather-safety validator. These do
+# not assert that all paths in the ledger have been audited.
+dose_contracts = {
+ 'dose_ml': ('required finite positive number in mL', 'missing or invalid dose rejects the simulation decision'),
+ 'wait_s': ('required finite non-negative number in seconds', 'missing or invalid wait rejects the simulation decision'),
+ 'max_cycle_ml': ('required finite positive cycle limit in mL', 'missing or invalid limit rejects the simulation decision'),
+ 'max_daily_ml': ('required finite positive daily limit in mL', 'missing or invalid limit rejects the simulation decision'),
+ 'max_run_s': ('required finite positive run limit in seconds', 'missing or invalid limit rejects the simulation decision'),
+ 'flow_ml_per_min': ('required finite positive configured flow in mL/min', 'missing or invalid flow rejects the simulation decision'),
+ 'min_response_pct': ('optional finite percentage between 0 and 100 inclusive', 'invalid value rejects; absent value uses existing 0.5 default'),
+}
+weather_contracts = {
+ 'weather_safety': ('explicit weather safety object required for simulation movement eligibility', 'missing or invalid object blocks weather eligibility'),
+ 'weather_safety.provenance': ('explicit synthetic_fixture, user_declaration, provider_estimate or station_observation', 'missing or invalid provenance blocks weather eligibility'),
+ 'weather_safety.hazard_state': ('explicit clear, adverse or unknown hazard state; only clear is eligible', 'missing, invalid, adverse or unknown blocks weather eligibility'),
+ 'weather_safety.quality': ('explicit ok or good quality', 'missing or invalid quality blocks weather eligibility'),
+ 'weather_safety.timestamp': ('timezone-aware timestamp, not future and no more than 1800 seconds old', 'missing, invalid, future or stale timestamp blocks weather eligibility'),
+ 'weather_safety.scope': ('explicit farm/plot object matching the normalized request scope', 'missing, invalid or mismatched scope blocks weather eligibility'),
+ 'weather_safety.scope.farm': ('farm scope must match normalized request farm', 'missing or mismatched farm blocks scoped weather eligibility'),
+ 'weather_safety.scope.plot': ('plot scope must match normalized request plot', 'missing or mismatched plot blocks scoped weather eligibility'),
+ 'weather_safety.wind_speed_m_s': ('optional finite numeric diagnostic in [0, 200] m/s', 'absent allowed; invalid or out-of-range value blocks weather eligibility'),
+ 'weather_safety.rain_mm': ('optional finite numeric diagnostic in [0, 1000] mm', 'absent allowed; invalid or out-of-range value blocks weather eligibility'),
+}
+for row in s3_contract_coverage:
+ path=row['path_pattern'][1:-1].replace(r'\.', '.')
+ if row['consumer']=='rule4_simulation' and path.startswith('dose.') and path[5:] in dose_contracts:
+  row['validation'],row['missing_behavior']=dose_contracts[path[5:]]
+  row['authority_restriction']='direct simulation input only; lifecycle recomputes under server policy; never physical authority'
+  row['test']='tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle'
+ if row['consumer'] in ('ventilation','vent_lifecycle') and path in weather_contracts:
+  row['validation'],row['missing_behavior']=weather_contracts[path]
+  row['authority_restriction']='weather is a declared simulation safety input; never physical weather verification or actuation authority'
+  row['test']='tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle'
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]
