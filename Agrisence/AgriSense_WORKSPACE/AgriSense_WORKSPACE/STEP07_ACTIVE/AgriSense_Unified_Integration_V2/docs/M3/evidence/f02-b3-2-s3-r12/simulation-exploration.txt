@@ -1,0 +1,11 @@
+moisture-value OverflowError int too large to convert to float
+water-value OverflowError int too large to convert to float
+moisture-age OverflowError int too large to convert to float
+tank-age OverflowError int too large to convert to float
+dose OverflowError int too large to convert to float
+cycle-result status needs_adjustment decision irrigate_recommended pump False
+threshold OverflowError int too large to convert to float
+low_tank OverflowError int too large to convert to float
+prev_moisture OverflowError int too large to convert to float
+flow_actual OverflowError int too large to convert to float
+flow_tolerance OverflowError int too large to convert to float

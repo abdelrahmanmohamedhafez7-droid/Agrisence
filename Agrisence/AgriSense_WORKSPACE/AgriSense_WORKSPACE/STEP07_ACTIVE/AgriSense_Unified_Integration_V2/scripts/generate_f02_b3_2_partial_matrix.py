@@ -768,7 +768,7 @@ def _sim_irrigation_family(path):
   'last_dose_time':('when supplied, aware datetime no later than now','invalid produces state_invalid; None means no prior dose',None),
   'last_dose_ml':('when last_dose_time is supplied, finite positive number','missing/invalid with prior dose produces state_invalid; not required without prior dose','mL'),
   'prev_moisture_vwc_pct':('when last_dose_time is supplied and wait passed, finite number 0..100','missing/invalid after prior dose produces state_invalid; not required without prior dose','%VWC'),
-  'cycle_active':('coerced with bool at hysteresis stage; not independently type-validated','omitted defaults false; caller declaration is not authoritative persisted state',None),
+  'cycle_active':('boolean; checked before hysteresis','omitted defaults false; invalid returns state_invalid; caller declaration is not authoritative persisted state',None),
  }
  if p=='state':
   return dict(common,contract_family='simulation_state_object',representation='mapping',quantity=None,unit=None,applicability='required',
@@ -790,7 +790,7 @@ def _sim_irrigation_family(path):
   'low_tank_pct':('low_tank_threshold','number of percent','%','optional','legacy tank comparison requires finite numeric 0 inclusive to 100 exclusive; structured resolver uses its own threshold rules','invalid blocks or returns insufficient_data; default is 5'),
   'actual_flow_ml':('delivered_volume_feedback','nonnegative finite number','mL','conditional after prior dose','_flow_feedback_check compares reported volume against last dose and tolerance','missing allowed unless feedback required; invalid or out of tolerance gives flow_fault'),
   'flow_tolerance_pct':('flow_tolerance','finite percentage','%','conditional on feedback','_flow_feedback_check accepts 0..100 inclusive','default 15; invalid value faults when feedback checked'),
-  'require_flow_feedback':('feedback_requirement','truthy flag',None,'optional','used in conditional after prior dose; direct simulation does not separately validate boolean type','default false; truthy request with absent feedback gives flow_fault'),
+  'require_flow_feedback':('feedback_requirement','boolean',None,'optional','boolean required; used in conditional after prior dose','default false; invalid value returns insufficient_data; true with absent feedback gives flow_fault'),
   'simulation_profiles':('simulation_profiles','nonempty mapping',None,'required','direct selected profile must match medium/method, percent unit and ordered finite thresholds','missing/empty raises Rule4SimulationError; no matching or invalid threshold returns insufficient_data'),
   'environment':('environment_selector','profile environment name',None,'optional','crop and medium are selected against requested environment profile; stage checked where available','default greenhouse; unsupported crop/environment returns insufficient_data'),
  }

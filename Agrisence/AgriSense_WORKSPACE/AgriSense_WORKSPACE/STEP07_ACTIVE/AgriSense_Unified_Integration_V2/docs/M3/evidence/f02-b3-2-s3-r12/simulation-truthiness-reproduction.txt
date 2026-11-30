@@ -1,0 +1,52 @@
+HEAD=73e676b4ad3879f83ca7c40f4efafb76debd007f plus overflow candidate only
+COMMAND pytest non_boolean flag tests
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_non_boolean_control_carriers_are_not_interpreted_as_flags[dict-cycle_active] _
+tests/test_f02_b3_2_s3_r12_simulation.py:51: in test_non_boolean_control_carriers_are_not_interpreted_as_flags
+    assert r.status=='insufficient_data' and r.details['decision'] in ('state_invalid','insufficient_data') and r.details['pump_on'] is False
+E   AssertionError: assert ('needs_adjustment' == 'insufficient_data'
+E
+E     - insufficient_data
+E     + needs_adjustment)
+_ test_non_boolean_control_carriers_are_not_interpreted_as_flags[dict-require_flow_feedback] _
+tests/test_f02_b3_2_s3_r12_simulation.py:51: in test_non_boolean_control_carriers_are_not_interpreted_as_flags
+    assert r.status=='insufficient_data' and r.details['decision'] in ('state_invalid','insufficient_data') and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'flow_fault' in ('state_invalid', 'insufficient_data'))
+_ test_non_boolean_control_carriers_are_not_interpreted_as_flags[list-cycle_active] _
+tests/test_f02_b3_2_s3_r12_simulation.py:51: in test_non_boolean_control_carriers_are_not_interpreted_as_flags
+    assert r.status=='insufficient_data' and r.details['decision'] in ('state_invalid','insufficient_data') and r.details['pump_on'] is False
+E   AssertionError: assert ('needs_adjustment' == 'insufficient_data'
+E
+E     - insufficient_data
+E     + needs_adjustment)
+_ test_non_boolean_control_carriers_are_not_interpreted_as_flags[list-require_flow_feedback] _
+tests/test_f02_b3_2_s3_r12_simulation.py:51: in test_non_boolean_control_carriers_are_not_interpreted_as_flags
+    assert r.status=='insufficient_data' and r.details['decision'] in ('state_invalid','insufficient_data') and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'flow_fault' in ('state_invalid', 'insufficient_data'))
+_ test_non_boolean_control_carriers_are_not_interpreted_as_flags[result-cycle_active] _
+tests/test_f02_b3_2_s3_r12_simulation.py:51: in test_non_boolean_control_carriers_are_not_interpreted_as_flags
+    assert r.status=='insufficient_data' and r.details['decision'] in ('state_invalid','insufficient_data') and r.details['pump_on'] is False
+E   AssertionError: assert ('needs_adjustment' == 'insufficient_data'
+E
+E     - insufficient_data
+E     + needs_adjustment)
+_ test_non_boolean_control_carriers_are_not_interpreted_as_flags[result-require_flow_feedback] _
+tests/test_f02_b3_2_s3_r12_simulation.py:51: in test_non_boolean_control_carriers_are_not_interpreted_as_flags
+    assert r.status=='insufficient_data' and r.details['decision'] in ('state_invalid','insufficient_data') and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'flow_fault' in ('state_invalid', 'insufficient_data'))
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_non_boolean_control_carriers_are_not_interpreted_as_flags[dict-cycle_active]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_non_boolean_control_carriers_are_not_interpreted_as_flags[dict-require_flow_feedback]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_non_boolean_control_carriers_are_not_interpreted_as_flags[list-cycle_active]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_non_boolean_control_carriers_are_not_interpreted_as_flags[list-require_flow_feedback]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_non_boolean_control_carriers_are_not_interpreted_as_flags[result-cycle_active]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_non_boolean_control_carriers_are_not_interpreted_as_flags[result-require_flow_feedback]
+6 failed, 11 deselected in 0.27s
+EXIT=1

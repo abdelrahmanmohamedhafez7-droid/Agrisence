@@ -1,0 +1,125 @@
+HEAD=73e676b4ad3879f83ca7c40f4efafb76debd007f
+COMMAND pytest -q tests/test_f02_b3_2_s3_r12_simulation.py --tb=short
+.....FFFFFF                                                              [100%]
+=================================== FAILURES ===================================
+_ test_unrepresentable_numeric_values_fail_closed_without_overflow[moisture_value] _
+tests/test_f02_b3_2_s3_r12_simulation.py:38: in test_unrepresentable_numeric_values_fail_closed_without_overflow
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:507: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:286: in _simulation_decision_body
+    ok, why = check_reading(
+rules/common.py:215: in check_reading
+    or not math.isfinite(float(value))
+                         ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+_ test_unrepresentable_numeric_values_fail_closed_without_overflow[tank_value] _
+tests/test_f02_b3_2_s3_r12_simulation.py:38: in test_unrepresentable_numeric_values_fail_closed_without_overflow
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:507: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:341: in _simulation_decision_body
+    tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:114: in _tank_state
+    ok, why = check_reading(
+rules/common.py:215: in check_reading
+    or not math.isfinite(float(value))
+                         ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+_ test_unrepresentable_numeric_values_fail_closed_without_overflow[moisture_age] _
+tests/test_f02_b3_2_s3_r12_simulation.py:38: in test_unrepresentable_numeric_values_fail_closed_without_overflow
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:507: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:286: in _simulation_decision_body
+    ok, why = check_reading(
+rules/common.py:247: in check_reading
+    fresh = is_reading_fresh(
+rules/common.py:161: in is_reading_fresh
+    or not math.isfinite(float(max_age_seconds))
+                         ^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+__ test_unrepresentable_numeric_values_fail_closed_without_overflow[tank_age] __
+tests/test_f02_b3_2_s3_r12_simulation.py:38: in test_unrepresentable_numeric_values_fail_closed_without_overflow
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:507: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:341: in _simulation_decision_body
+    tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:114: in _tank_state
+    ok, why = check_reading(
+rules/common.py:247: in check_reading
+    fresh = is_reading_fresh(
+rules/common.py:161: in is_reading_fresh
+    or not math.isfinite(float(max_age_seconds))
+                         ^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+____ test_unrepresentable_numeric_values_fail_closed_without_overflow[dose] ____
+tests/test_f02_b3_2_s3_r12_simulation.py:38: in test_unrepresentable_numeric_values_fail_closed_without_overflow
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:507: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:270: in _simulation_decision_body
+    ok, reason, missing = _validate_dose_config(dose)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:94: in _validate_dose_config
+    if any(not _number(dose[k]) for k in required):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:94: in <genexpr>
+    if any(not _number(dose[k]) for k in required):
+               ^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+___ test_unrepresentable_numeric_values_fail_closed_without_overflow[state] ____
+tests/test_f02_b3_2_s3_r12_simulation.py:38: in test_unrepresentable_numeric_values_fail_closed_without_overflow
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:507: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:274: in _simulation_decision_body
+    valid_state, state_reason = _state_valid(state, now)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:128: in _state_valid
+    if not _number(value) or value < 0:
+           ^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_numeric_values_fail_closed_without_overflow[moisture_value]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_numeric_values_fail_closed_without_overflow[tank_value]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_numeric_values_fail_closed_without_overflow[moisture_age]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_numeric_values_fail_closed_without_overflow[tank_age]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_numeric_values_fail_closed_without_overflow[dose]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_numeric_values_fail_closed_without_overflow[state]
+6 failed, 5 passed in 0.36s
+WALL_SECONDS=3.336
+EXIT=1

@@ -58,6 +58,14 @@ class Rule4SimulationError(ValueError):
     pass
 
 
+def _simulation_number(value):
+    """Use the shared numeric predicate, treating unrepresentable ints as invalid."""
+    try:
+        return _number(value)
+    except OverflowError:
+        return False
+
+
 def load_simulation_thresholds(path: str | Path | None = None) -> dict[str, Any]:
     """Load the simulation threshold configuration and validate the contract.
 
@@ -264,16 +272,26 @@ def _simulation_decision_body(
     start = threshold.get("start")
     stop = threshold.get("stop")
     target = threshold.get("target", stop)
-    if not all(_number(x) for x in (start, stop, target)) or not (0 <= start < target <= stop <= 100):
+    if not all(_simulation_number(x) for x in (start, stop, target)) or not (0 <= start < target <= stop <= 100):
         return _stop(result, "insufficient_data", "Thresholds must satisfy 0 <= start < target <= stop <= 100.")
 
-    ok, reason, missing = _validate_dose_config(dose)
+    try:
+        ok, reason, missing = _validate_dose_config(dose)
+    except OverflowError:
+        return _stop(result, "insufficient_data", "Dose configuration contains an unrepresentable number.", missing=["dose_config"])
     if not ok:
         return _stop(result, "insufficient_data", reason, missing=missing or ["dose_config"])
 
-    valid_state, state_reason = _state_valid(state, now)
+    try:
+        valid_state, state_reason = _state_valid(state, now)
+    except OverflowError:
+        return _stop(result, "state_invalid", "Irrigation state contains an unrepresentable number.", missing=["state"])
     if not valid_state:
         return _stop(result, "state_invalid", state_reason, missing=["state"])
+    if not isinstance(state.get("cycle_active", False), bool):
+        return _stop(result, "state_invalid", "cycle_active must be boolean.", missing=["state"])
+    if not isinstance(require_flow_feedback, bool):
+        return _stop(result, "insufficient_data", "require_flow_feedback must be boolean.", missing=["require_flow_feedback"])
 
     # check_reading treats None as an explicit request to disable freshness.
     # This decision boundary requires freshness, even for legacy Readings.
@@ -283,10 +301,13 @@ def _simulation_decision_body(
     # Check moisture first. The measurement method and VWC unit must match.
     if not isinstance(moisture, Reading):
         return _stop(result, "blocked_sensor", "Soil moisture reading is missing.", missing=["moisture"])
-    ok, why = check_reading(
-        moisture, now=now, max_age_s=max_age_s, units=VWC_UNITS,
-        methods=[method], lo=0, hi=100,
-    )
+    try:
+        ok, why = check_reading(
+            moisture, now=now, max_age_s=max_age_s, units=VWC_UNITS,
+            methods=[method], lo=0, hi=100,
+        )
+    except OverflowError:
+        return _stop(result, "blocked_sensor", "Moisture reading or freshness limit is unrepresentable.", missing=["moisture"])
     if not ok:
         return _stop(result, "blocked_sensor", f"Soil moisture reading rejected: {why}", missing=["moisture"])
 
@@ -318,7 +339,7 @@ def _simulation_decision_body(
         vwc = float(to_vwc_pct(moisture.value, moisture.unit))
     except (TypeError, ValueError):
         return _stop(result, "blocked_sensor", "Soil moisture unit conversion failed.", missing=["moisture"])
-    if not _number(vwc) or not 0 <= vwc <= 100:
+    if not _simulation_number(vwc) or not 0 <= vwc <= 100:
         return _stop(result, "blocked_sensor", "Converted VWC is outside 0–100%.", missing=["moisture"])
 
     # ---- Water-source gate (M3-D) ----
@@ -338,11 +359,14 @@ def _simulation_decision_body(
     else:
         if tank_max_age_s is None:
             return _stop(result, "blocked_tank", "Tank freshness limit is required.", missing=["water_level"])
-        tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
+        try:
+            tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
+        except OverflowError:
+            return _stop(result, "blocked_tank", "Tank reading or freshness limit is unrepresentable.", missing=["water_level"])
         result.details["tank_state"] = tank
         if tank != "ok":
             return _stop(result, "blocked_tank", f"Tank status is unknown: {tank_reason}; pumping is blocked.", missing=["water_level"])
-        if not _number(low_tank_pct) or not 0 <= low_tank_pct < 100:
+        if not _simulation_number(low_tank_pct) or not 0 <= low_tank_pct < 100:
             return _stop(result, "insufficient_data", "low_tank_pct must be between 0 and 100.")
         if float(water_level.value) <= low_tank_pct:
             return _stop(result, "blocked_tank", f"Tank level {water_level.value}% is at/below the {low_tank_pct}% minimum.")
@@ -370,13 +394,16 @@ def _simulation_decision_body(
             result.reasons.append("Allow the previous dose to distribute before remeasuring.")
             return result
         if require_flow_feedback or actual_flow_ml is not None:
-            flow_state, flow_message = _flow_feedback_check(last_dose, actual_flow_ml, flow_tolerance_pct)
+            try:
+                flow_state, flow_message = _flow_feedback_check(last_dose, actual_flow_ml, flow_tolerance_pct)
+            except OverflowError:
+                return _stop(result, "flow_fault", "Flow feedback contains an unrepresentable number.", missing=["flow_feedback"])
             result.details["flow_feedback"] = flow_state
             if flow_state != "ok":
                 return _stop(result, "flow_fault", flow_message, missing=["flow_feedback"])
         prev = state.get("prev_moisture_vwc_pct")
         min_response = dose.get("min_response_pct", 0.5)
-        if not _number(prev) or not 0 <= prev <= 100 or not _number(min_response) or min_response < 0:
+        if not _simulation_number(prev) or not 0 <= prev <= 100 or not _simulation_number(min_response) or min_response < 0:
             return _stop(result, "state_invalid", "Previous moisture or minimum response state is invalid.", missing=["previous_moisture"])
         if vwc <= prev + min_response:
             return _stop(result, "flow_fault", "Moisture did not increase plausibly after the last dose; inspect flow, leaks and sensor.", missing=["moisture_response"])
@@ -393,7 +420,7 @@ def _simulation_decision_body(
     # `last_dose_at` is the historical last dose (never a signal of an active
     # cycle). A legitimately completed cycle closes the cycle record — it does
     # NOT keep a "continue" implicit through a stale last-dose timestamp.
-    cycle_active = bool(state.get("cycle_active", False))
+    cycle_active = state.get("cycle_active", False)
     last_dose_at = state.get("last_dose_time")
 
     # Hysteresis: start below the lower limit, continue only until the target

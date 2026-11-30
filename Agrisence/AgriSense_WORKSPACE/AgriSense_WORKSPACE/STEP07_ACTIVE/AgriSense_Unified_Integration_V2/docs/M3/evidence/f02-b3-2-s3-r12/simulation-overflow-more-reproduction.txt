@@ -1,0 +1,100 @@
+COMMAND pytest -k unrepresentable_decision_and_feedback
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+___ test_unrepresentable_decision_and_feedback_values_fail_closed[threshold] ___
+tests/test_f02_b3_2_s3_r12_simulation.py:81: in test_unrepresentable_decision_and_feedback_values_fail_closed
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:523: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:267: in _simulation_decision_body
+    if not all(_number(x) for x in (start, stop, target)) or not (0 <= start < target <= stop <= 100):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:267: in <genexpr>
+    if not all(_number(x) for x in (start, stop, target)) or not (0 <= start < target <= stop <= 100):
+               ^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+___ test_unrepresentable_decision_and_feedback_values_fail_closed[low_tank] ____
+tests/test_f02_b3_2_s3_r12_simulation.py:81: in test_unrepresentable_decision_and_feedback_values_fail_closed
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:523: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:361: in _simulation_decision_body
+    if not _number(low_tank_pct) or not 0 <= low_tank_pct < 100:
+           ^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+_ test_unrepresentable_decision_and_feedback_values_fail_closed[previous_moisture] _
+tests/test_f02_b3_2_s3_r12_simulation.py:81: in test_unrepresentable_decision_and_feedback_values_fail_closed
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:523: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:395: in _simulation_decision_body
+    if not _number(prev) or not 0 <= prev <= 100 or not _number(min_response) or min_response < 0:
+           ^^^^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+__ test_unrepresentable_decision_and_feedback_values_fail_closed[actual_flow] __
+tests/test_f02_b3_2_s3_r12_simulation.py:81: in test_unrepresentable_decision_and_feedback_values_fail_closed
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:523: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:389: in _simulation_decision_body
+    flow_state, flow_message = _flow_feedback_check(last_dose, actual_flow_ml, flow_tolerance_pct)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:151: in _flow_feedback_check
+    if not _number(actual_flow_ml) or actual_flow_ml < 0:
+           ^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+_ test_unrepresentable_decision_and_feedback_values_fail_closed[flow_tolerance] _
+tests/test_f02_b3_2_s3_r12_simulation.py:81: in test_unrepresentable_decision_and_feedback_values_fail_closed
+    r=decide(**args)
+      ^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:523: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:389: in _simulation_decision_body
+    flow_state, flow_message = _flow_feedback_check(last_dose, actual_flow_ml, flow_tolerance_pct)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:154: in _flow_feedback_check
+    if not _number(tolerance_pct) or not 0 <= tolerance_pct <= 100:
+           ^^^^^^^^^^^^^^^^^^^^^^
+rules/rule4_dynamic.py:29: in _number
+    and isfinite(float(value))
+                 ^^^^^^^^^^^^
+E   OverflowError: int too large to convert to float
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_decision_and_feedback_values_fail_closed[threshold]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_decision_and_feedback_values_fail_closed[low_tank]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_decision_and_feedback_values_fail_closed[previous_moisture]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_decision_and_feedback_values_fail_closed[actual_flow]
+FAILED tests/test_f02_b3_2_s3_r12_simulation.py::test_unrepresentable_decision_and_feedback_values_fail_closed[flow_tolerance]
+5 failed, 21 deselected in 0.37s
+EXIT=1

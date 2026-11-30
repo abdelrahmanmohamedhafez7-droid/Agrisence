@@ -2443,8 +2443,8 @@
       "quantity": null,
       "unit": null,
       "applicability": "conditional on direct simulation state and prior-dose status",
-      "validation": "coerced with bool at hysteresis stage; not independently type-validated",
-      "missing_behavior": "omitted defaults false; caller declaration is not authoritative persisted state",
+      "validation": "boolean; checked before hysteresis",
+      "missing_behavior": "omitted defaults false; invalid returns state_invalid; caller declaration is not authoritative persisted state",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -2655,12 +2655,12 @@
       "authority_restriction": "direct software simulation advisory only; never physical actuation or authoritative delivery",
       "test": "tests/test_f02_b3_2_s3_r5.py::test_simulation_contract_oracle; tests/test_p1_regression_weather_rule4_simulation.py::test_simulation_invalid_state_rejected",
       "contract_family": "simulation_feedback_requirement",
-      "representation": "truthy flag",
+      "representation": "boolean",
       "quantity": null,
       "unit": null,
       "applicability": "optional",
-      "validation": "used in conditional after prior dose; direct simulation does not separately validate boolean type",
-      "missing_behavior": "default false; truthy request with absent feedback gives flow_fault",
+      "validation": "boolean required; used in conditional after prior dose",
+      "missing_behavior": "default false; invalid value returns insufficient_data; true with absent feedback gives flow_fault",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
