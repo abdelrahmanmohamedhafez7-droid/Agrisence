@@ -316,3 +316,105 @@ def test_pump_transition_real_boundary_traversal_rejects_typed_evidence(tmp_path
     with pytest.raises(EvidenceNotEligible) as exc:sim.transition(**kwargs)
     assert exc.value.path==path and exc.value.decision.evidence is evidence
     assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def vent_climate_expected():
+    expected={}
+    roots={'air_t':('rule3.air_temperature','indoor_temperature','temperature','°C'),
+           'air_rh':('rule3.air_humidity','indoor_humidity','relative_humidity','%RH'),
+           'outside_t':('rule3.outside_temperature','outdoor_temperature','temperature','°C'),
+           'outside_rh':('rule3.outside_humidity','outdoor_humidity','relative_humidity','%RH')}
+    for root,(feature,family,quantity,unit) in roots.items():
+        for suffix in ('','.value'):expected[root+suffix]=(feature,'measurement','vent_'+family+'_reading',unit,quantity)
+        for field in ('unit','timestamp','method','quality','source'):
+            expected[root+'.'+field]=('rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata','vent_climate_reading_'+field,None,None)
+    expected.update({'forecast':('s3.vent_forecast','derived_prediction','vent_forecast',None,None),
+                     'forecast.temp_10m':('rule3.forecast_temp_10m','derived_prediction','vent_forecast_temperature','°C','temperature'),
+                     'forecast.rh_10m':('rule3.forecast_rh_10m','derived_prediction','vent_forecast_humidity','%RH','relative_humidity')})
+    return expected
+
+
+def check_vent_climate_family_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    from services.vent_controller import evaluate_vent_decision
+    assert tuple(inspect.signature(evaluate_vent_decision).parameters)==('crop','stage','local_dt','air_t','air_rh','environment','outside_t','outside_rh','forecast','weather_safety','reported_state','policy','farm','plot','window','reference_now','rule3_result','co2','ppfd_series','soil_result','light_conversion_info','ppfd_log','profile_data','profile_file')
+    expected=vent_climate_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation']
+    assert len(expected)==31
+    seen=set()
+    for path,fields in expected.items():
+        hits=[row for row in rows if re.fullmatch(row['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('ventilation',path)==fields[0]
+    assert len(seen)==27
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'outside_t.quality'))
+    assert row['validation']=='explicit ok or good for controller eligibility; unlike shared check_reading None is not eligible'
+    assert row['missing_behavior']=='missing or other quality makes reading unavailable'
+    return True
+
+
+def test_vent_climate_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_vent_climate_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('ventilation','forecast.unknown')=='ventilation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_vent_climate_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='ventilation' and re.fullmatch(r['path_pattern'],'outside_t.quality'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],'outside_t.quality'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_climate_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_climate_expected().items()])
+def test_vent_climate_real_boundary_traversal_rejects_typed_evidence(path,feature):
+    from datetime import datetime, timezone
+    from rules.common import Reading
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());root,*tail=path.split('.')
+    kwargs=dict(crop='tomato',stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None)
+    if not tail:kwargs[root]=evidence
+    elif root=='forecast':kwargs[root]={tail[0]:evidence}
+    else:
+        reading=Reading(value=20,unit='°C',timestamp=datetime.now(timezone.utc),quality='ok',source='synthetic_fixture')
+        setattr(reading,tail[0],evidence);kwargs[root]=reading
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def test_controller_reading_and_forecast_semantics():
+    from datetime import datetime,timedelta,timezone
+    from rules.common import Reading
+    from services.vent_controller import _validate_indoor_reading,_validate_outdoor_reading,_validate_forecast
+    now=datetime(2026,1,1,tzinfo=timezone.utc)
+    def reading(value=20,unit='°C',age=0,quality='ok',source='synthetic_fixture'):
+        return Reading(value=value,unit=unit,timestamp=now-timedelta(seconds=age),quality=quality,source=source)
+    assert _validate_indoor_reading(reading(-10),now,'air_temperature')[0]
+    assert not _validate_indoor_reading(reading(-10.1),now,'air_temperature')[0]
+    assert _validate_outdoor_reading(reading(-20,age=1800),now,'outside_temperature')[0]
+    assert not _validate_outdoor_reading(reading(-20.1),now,'outside_temperature')[0]
+    assert not _validate_indoor_reading(reading(age=601),now,'air_temperature')[0]
+    assert not _validate_indoor_reading(reading(quality=None),now,'air_temperature')[0]
+    assert not _validate_indoor_reading(reading(source='unknown'),now,'air_temperature')[0]
+    assert _validate_forecast({'temp_10m':-10})['available']
+    assert not _validate_forecast({'temp_10m':float('inf')})['available']
+    assert not _validate_forecast({'rh_10m':101})['available']

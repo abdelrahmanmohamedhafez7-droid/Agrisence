@@ -1064,6 +1064,45 @@ def _pump_transition_family(path):
   return dict(common,contract_family='pump_transition_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss)
  return None
 
+def _ventilation_reading_family(path):
+ # Only the four controller-required climate readings and advisory forecast;
+ # other ventilation families remain unresolved until independently examined.
+ p=path.replace(r'\.', '.')
+ common=dict(source_method_profile_time_quality_scope='Reading metadata is caller-declared simulation context; neither source label nor quality authenticates a physical device or calibration',
+  authority_restriction='read-only simulation movement eligibility and forecast warning only; no command or physical safety verification',
+  test='tests/test_f02_b3_2_s3_r6.py::test_vent_climate_family_oracle; tests/test_m3_e_vent_controller.py::test_forecast_and_outside_inputs_nonfinite_fail_safe')
+ roots={
+  'air_t':('indoor_temperature','temperature','°C','indoor', '-10..60 °C'),
+  'air_rh':('indoor_humidity','relative_humidity','%RH','indoor','0..100 %RH'),
+  'outside_t':('outdoor_temperature','temperature','°C','outdoor','-20..60 °C'),
+  'outside_rh':('outdoor_humidity','relative_humidity','%RH','outdoor','0..100 %RH')}
+ for root,(family,quantity,unit,where,bounds) in roots.items():
+  if p==root+'(?:.value)?':
+   age='600' if where=='indoor' else '1800'
+   return dict(common,contract_family='vent_'+family+'_reading',representation='rules.common.Reading with finite nonboolean numeric value',quantity=quantity,unit=unit,
+    applicability='indoor required for assessment; outdoor conditional on proposed movement',
+    validation='controller validates '+bounds+', '+age+' second freshness, exact unit, explicit ok/good quality and allowed declared provenance',
+    missing_behavior='missing, invalid, stale or incompatible evidence cannot authorize affected simulation movement')
+  if p.startswith(root+'.'):
+   field=p[len(root)+1:]
+   details={
+    'unit':('nonempty exact unit string','must be '+unit+' for this reading','missing or incompatible unit makes reading unavailable'),
+    'timestamp':('aware datetime or ISO timestamp','required fresh timestamp; maximum age '+('600' if where=='indoor' else '1800')+' seconds','missing, invalid, future or stale time makes reading unavailable'),
+    'method':('declared method','forwarded to Rule3 Reading; controller supplies no methods restriction','missing method is not rejected by the controller reading validator'),
+    'quality':('quality string','explicit ok or good for controller eligibility; unlike shared check_reading None is not eligible','missing or other quality makes reading unavailable'),
+    'source':('declared source label','normalized source must be synthetic_fixture, user_declaration, provider_estimate or station_observation','missing or unsupported source makes reading unavailable; label does not authenticate a source')}
+   if field not in details:return None
+   rep,val,miss=details[field]
+   return dict(common,contract_family='vent_climate_reading_'+field,representation=rep,quantity=None,unit=None,applicability=where+' reading metadata',validation=val,missing_behavior=miss)
+ if p=='forecast':
+  return dict(common,contract_family='vent_forecast',representation='mapping or None',quantity=None,unit=None,applicability='optional early warning',
+   validation='when supplied _validate_forecast accepts usable finite temperature and/or humidity fields with bounded ranges',missing_behavior='missing, invalid or empty forecast is unavailable; measured conditions remain independent')
+ if p in ('forecast.temp_10m','forecast.rh_10m'):
+  is_t=p.endswith('temp_10m');bounds='-10..60' if is_t else '0..100'
+  return dict(common,contract_family='vent_forecast_temperature' if is_t else 'vent_forecast_humidity',representation='finite int or float excluding bool',quantity='temperature' if is_t else 'relative_humidity',unit='°C' if is_t else '%RH',applicability='optional forecast field',
+   validation='finite numeric prediction in '+bounds+' inclusive; early warning only',missing_behavior='absent field allowed if other usable forecast exists; invalid value makes forecast unavailable')
+ return None
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':return _policy_family(path)
  if consumer=='water_source':return _water_family(path)
@@ -1072,6 +1111,7 @@ def _s3_family_assignment(consumer,path):
  if consumer=='irrigation':return _workflow_irrigation_family(path)
  if consumer=='pump_create':return _pump_create_family(path)
  if consumer=='pump_transition':return _pump_transition_family(path)
+ if consumer=='ventilation':return _ventilation_reading_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
