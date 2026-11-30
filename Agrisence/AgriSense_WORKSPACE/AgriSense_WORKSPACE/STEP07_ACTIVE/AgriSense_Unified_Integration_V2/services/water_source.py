@@ -104,11 +104,15 @@ def _validate_low_tank_pct(low_tank_pct):
         low_tank_pct = 0.0
     if isinstance(low_tank_pct, bool) or not isinstance(low_tank_pct, (int, float)):
         return "low_tank_pct must be a finite number", None
-    if not math.isfinite(float(low_tank_pct)):
+    try:
+        low_tank_pct = float(low_tank_pct)
+    except OverflowError:
         return "low_tank_pct must be finite", None
-    if not 0.0 <= float(low_tank_pct) < 100.0:
+    if not math.isfinite(low_tank_pct):
+        return "low_tank_pct must be finite", None
+    if not 0.0 <= low_tank_pct < 100.0:
         return "low_tank_pct must be between 0 (inclusive) and 100 (exclusive)", None
-    return None, float(low_tank_pct)
+    return None, low_tank_pct
 
 
 def _continuous_tank(tank: dict, now, max_age_s, low_tank_pct):
@@ -140,7 +144,12 @@ def _continuous_tank(tank: dict, now, max_age_s, low_tank_pct):
         return _result(False, AVAILABILITY_UNKNOWN, "tank level_pct unit must be explicitly '%'",
                        provenance=prov)
     value = level.get("value")
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+    try:
+        valid_value = (not isinstance(value, bool) and isinstance(value, (int, float))
+                       and math.isfinite(float(value)))
+    except OverflowError:
+        valid_value = False
+    if not valid_value:
         return _result(False, AVAILABILITY_UNKNOWN, "tank level_pct value must be a finite number",
                        provenance=prov)
     value = float(value)
@@ -296,7 +305,17 @@ def resolve_water_source(spec: Any, *, now=None, tank_max_age_s: int = 600,
     from preprocessing.feature_compatibility import guard_consumer_evidence
     guard_consumer_evidence("water_source", water_source=spec, now=now,
                             tank_max_age_s=tank_max_age_s, low_tank_pct=low_tank_pct)
-    now = now or datetime.now(timezone.utc)
+    if now is None:
+        now = datetime.now(timezone.utc)
+    if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+        return _result(False, AVAILABILITY_UNKNOWN, "now must be a timezone-aware datetime")
+    try:
+        valid_age = (not isinstance(tank_max_age_s, bool) and isinstance(tank_max_age_s, (int, float))
+                     and math.isfinite(float(tank_max_age_s)) and float(tank_max_age_s) >= 0)
+    except OverflowError:
+        valid_age = False
+    if not valid_age:
+        return _result(False, AVAILABILITY_UNKNOWN, "tank_max_age_s must be a finite non-negative number")
     if not isinstance(spec, dict):
         return _result(False, AVAILABILITY_UNKNOWN, "water_source must be an object")
     source_type = spec.get("type")

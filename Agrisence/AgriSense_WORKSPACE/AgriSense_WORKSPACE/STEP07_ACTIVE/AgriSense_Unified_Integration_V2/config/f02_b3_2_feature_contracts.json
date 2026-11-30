@@ -10057,8 +10057,8 @@
       "quantity": null,
       "unit": null,
       "applicability": "optional reference time; selected-source freshness comparison",
-      "validation": "None or false value selects UTC now; otherwise passed to freshness arithmetic without independent type validation",
-      "missing_behavior": "None selects UTC server time; invalid supplied comparison types are not a verified fallback",
+      "validation": "None selects UTC now; supplied reference must be an aware datetime",
+      "missing_behavior": "None selects UTC server time; invalid reference returns unknown",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -10071,12 +10071,12 @@
       "source_method_profile_time_quality_scope": "caller declaration, explicit quality and timestamp checked by selected source branch; source itself is not authenticated",
       "test": "tests/test_f02_b3_2_s3_r5.py::test_water_source_contract_oracle; tests/test_m3_d_water_source.py",
       "contract_family": "water_source_freshness_limit",
-      "representation": "number of seconds",
+      "representation": "finite non-negative int or float, excluding bool",
       "quantity": null,
       "unit": "s",
       "applicability": "optional, default 600 seconds",
-      "validation": "passed to selected branch age comparison; resolver does not separately validate its domain",
-      "missing_behavior": "omitted uses 600 seconds; invalid comparison types are not a verified fallback",
+      "validation": "finite non-negative numeric age limit required for freshness comparison",
+      "missing_behavior": "omitted uses 600 seconds; invalid limit returns unknown",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {

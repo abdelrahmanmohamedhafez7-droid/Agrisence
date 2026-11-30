@@ -705,12 +705,12 @@ def _water_family(path):
    validation=validation+'; typed B3.1 evidence rejected without extraction',missing_behavior=missing)
  if path=='now':
   return dict(common,contract_family='water_source_reference_time',representation='aware datetime or None',quantity=None,unit=None,
-   applicability='optional reference time; selected-source freshness comparison',validation='None or false value selects UTC now; otherwise passed to freshness arithmetic without independent type validation',
-   missing_behavior='None selects UTC server time; invalid supplied comparison types are not a verified fallback')
+   applicability='optional reference time; selected-source freshness comparison',validation='None selects UTC now; supplied reference must be an aware datetime',
+   missing_behavior='None selects UTC server time; invalid reference returns unknown')
  if path=='tank_max_age_s':
-  return dict(common,contract_family='water_source_freshness_limit',representation='number of seconds',quantity=None,unit='s',
-   applicability='optional, default 600 seconds',validation='passed to selected branch age comparison; resolver does not separately validate its domain',
-   missing_behavior='omitted uses 600 seconds; invalid comparison types are not a verified fallback')
+  return dict(common,contract_family='water_source_freshness_limit',representation='finite non-negative int or float, excluding bool',quantity=None,unit='s',
+   applicability='optional, default 600 seconds',validation='finite non-negative numeric age limit required for freshness comparison',
+   missing_behavior='omitted uses 600 seconds; invalid limit returns unknown')
  if path=='low_tank_pct':
   return dict(common,contract_family='water_source_low_threshold',representation='finite int or float excluding bool, or None',quantity=None,unit='%',
    applicability='optional; validated only for tank branch',validation='None normalizes to zero; finite numeric value in range 0 inclusive to 100 exclusive',
