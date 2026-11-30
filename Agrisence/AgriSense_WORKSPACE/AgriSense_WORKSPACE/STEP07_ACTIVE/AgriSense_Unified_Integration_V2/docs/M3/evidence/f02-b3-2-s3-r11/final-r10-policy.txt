@@ -1,0 +1,15 @@
+TESTED_HEAD=69798316159af541e19821d0ca4000629159539f
+DB=/tmp/tmp.Yv8qTzSqRE/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r10_policy.py --tb=short
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+.............................                                            [100%]
+=============================== warnings summary ===============================
+tests/test_f02_b3_2_s3_r10_policy.py::test_policy_result_status_in_scope_must_not_be_normalized_into_an_authorized_update
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+173 passed, 1 warning in 4.11s
+WALL_SECONDS=7.380
+EXIT=0

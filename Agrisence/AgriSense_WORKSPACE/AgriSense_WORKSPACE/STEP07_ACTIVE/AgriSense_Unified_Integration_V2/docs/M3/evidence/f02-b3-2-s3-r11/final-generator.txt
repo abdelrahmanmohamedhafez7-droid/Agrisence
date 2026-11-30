@@ -1,0 +1,27 @@
+TESTED_HEAD=69798316159af541e19821d0ca4000629159539f
+DB=/tmp/tmp.ocIJyQudb4/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python scripts/generate_f02_b3_2_partial_matrix.py --check
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:59: SyntaxWarning: invalid escape sequence '\['
+  for root in ('args\[0\]', 'payload', 'soil'):
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:93: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:112: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:151: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+  for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:201: SyntaxWarning: invalid escape sequence '\['
+  ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:1581: SyntaxWarning: invalid escape sequence '\.'
+  for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/generate_f02_b3_2_partial_matrix.py:1593: SyntaxWarning: invalid escape sequence '\['
+  for root in ('active_command','active_operations\[\d+\]'):
+WALL_SECONDS=0.129
+EXIT=0
