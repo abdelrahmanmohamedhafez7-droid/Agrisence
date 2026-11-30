@@ -268,7 +268,96 @@ def test_audit_simulation_obligation_requires_all_real_proof_inputs():
     from pathlib import Path
     audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
     proof=audit['proven_obligations']
-    assert proof([],0,[])==('rule4_simulation_non_string_profile_key_disposition',)
+    assert proof([],0,[])==('rule4_simulation_non_string_profile_key_disposition','ventilation_modern_and_legacy_dynamic_profile_grammar')
     assert proof(['bad matrix'],0,[])==() and proof([],1,[])==() and proof([],0,['missing/skipped'])==()
     unresolved=tuple(x for x in audit['UNESTABLISHED'] if x not in proof([],0,[]))
-    assert len(unresolved)==3 and not audit['completion_status']([],0,unresolved)
+    assert len(unresolved)==2 and not audit['completion_status']([],0,unresolved)
+
+
+def check_seven_historical_alias_bijections(matrix):
+    """Check literal row/alias bindings; R1 supplies independent concrete paths.
+
+    Excludes two known shared consumers: greenhouse_request also hosts S1/S2
+    diagnostic aliases, and simulation has two legacy positional aliases. Those
+    extras need explicit separate role proof, not deletion to force parity.
+    """
+    from collections import Counter
+    consumers=('irrigation','water_source','pump_create','pump_transition','pump_policy','ventilation','vent_lifecycle')
+    for consumer in consumers:
+        rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']==consumer]
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']==consumer]
+        expected=Counter((r['path_pattern'],r['feature']) for r in rows)
+        actual=Counter((a['pattern'],a['feature']) for a in aliases)
+        assert expected==actual,(consumer,expected-actual,actual-expected)
+    return True
+
+
+def test_seven_consumer_historical_alias_bidirectional_bindings():
+    from preprocessing.feature_compatibility import _feature_matrix
+    from test_f02_b3_2_s3_r1 import verify_oracle
+    verify_oracle()  # independent R1 expected concrete paths in both directions
+    assert check_seven_historical_alias_bijections(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['missing','extra','duplicate','feature'])
+def test_seven_consumer_alias_bijection_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix());a=next(x for x in m['path_aliases'] if x['consumer']=='water_source')
+    if mutation=='missing':m['path_aliases'].remove(a)
+    if mutation=='extra':m['path_aliases'].append({**a,'pattern':'^invented_path$'})
+    if mutation=='duplicate':m['path_aliases'].append(copy.deepcopy(a))
+    if mutation=='feature':a['feature']='rule3.air_temperature'
+    with pytest.raises(AssertionError):check_seven_historical_alias_bijections(m)
+
+
+# Behavioral expectations independently reviewed against _validate_crop_stage,
+# _profile_targets_for_daypart and _rule3_settings. These describe controller
+# behavior, not profile approval and not the separate registered Rule3 file.
+VENT_CONTAINER_SEMANTICS = {
+ 'crops':('crop lookup uses .get on the crops mapping','missing/empty mapping cannot establish a crop; malformed truthy mapping blocks'),
+ 'crop':('crop entry must support metadata and greenhouse profile lookups','missing/falsey crop is unavailable; malformed truthy entry blocks'),
+ 'metadata':('metadata.enabled is read when present','missing/falsey metadata permits lookup; malformed truthy metadata blocks'),
+ 'enabled':('only literal False disables crop in controller eligibility','missing and non-False values do not disable crop; this is not profile approval'),
+ 'environments':('controller looks up greenhouse and falls back to legacy crop.greenhouse only when missing/None','missing/falsey container permits legacy fallback; malformed truthy container blocks'),
+ 'greenhouse':('controller requires a greenhouse mapping and can use modern or legacy layout','missing/None modern greenhouse may use legacy fallback; missing or nonmapping resolved greenhouse blocks'),
+ 'requirements':('controller tries environmental_requirements.air before legacy greenhouse.air','missing/falsey requirements may use legacy air; malformed truthy container blocks'),
+ 'air':('controller requires the requested stage as an air mapping member','missing/nonmapping air or missing stage blocks eligibility'),
+ 'stage':('controller requires a mapping for the exact requested stage','missing or nonmapping stage blocks eligibility'),
+ 'daypart':('selected day/night entry must contain t and rh pairs','missing/nonmapping selected daypart blocks usable targets'),
+}
+
+
+def check_vent_container_and_settings_semantics(matrix):
+    from test_f02_b3_2_s3_r6 import _VENT_PROFILE_SETTINGS
+    for name,(validation,missing) in VENT_CONTAINER_SEMANTICS.items():
+        contract=matrix['contracts']['s3.vent_profile_container_'+name]
+        assert (contract['validation'],contract['missing_behavior'])==(validation,missing),name
+    for name in ('settings','rule3',*_VENT_PROFILE_SETTINGS):
+        c=matrix['contracts']['s3.vent_profile_'+name]
+        if name in ('settings','rule3'):
+            expected=('controller reads nested settings.rule3 mapping with falsey-container fallback', 'absent or falsey container uses existing defaults; malformed truthy container blocks evaluation')
+        else:
+            expected=('controller reads four effective numeric settings; each must be finite and nonnegative','absent setting uses existing controller default; invalid effective numeric setting blocks')
+        assert (c['validation'],c['missing_behavior'])==expected,name
+    return True
+
+
+def test_vent_container_and_settings_all_semantic_contracts():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_container_and_settings_semantics(_feature_matrix())
+
+
+@pytest.mark.parametrize('field',tuple(VENT_CONTAINER_SEMANTICS))
+@pytest.mark.parametrize('attribute',('validation','missing_behavior'))
+def test_vent_container_semantic_mutations_detected(field,attribute):
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix=copy.deepcopy(_feature_matrix());matrix['contracts']['s3.vent_profile_container_'+field][attribute]='incorrect'
+    with pytest.raises(AssertionError):check_vent_container_and_settings_semantics(matrix)
+
+
+@pytest.mark.parametrize('field',('settings','rule3','min_cooling_delta_c','min_humidity_ratio_delta_gkg','rh_vent_max_outside_warmer_c','max_vent_cooling_below_target_c'))
+@pytest.mark.parametrize('attribute',('validation','missing_behavior'))
+def test_vent_settings_semantic_mutations_detected(field,attribute):
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix=copy.deepcopy(_feature_matrix());matrix['contracts']['s3.vent_profile_'+field][attribute]='incorrect'
+    with pytest.raises(AssertionError):check_vent_container_and_settings_semantics(matrix)

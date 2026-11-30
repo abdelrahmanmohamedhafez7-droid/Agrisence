@@ -24,13 +24,14 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
+    'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
     'test_f02_b3_2_s3_r5': (67, 'ef40bcee3b5d5fee90f629b6ec89032e5386cebc4bc77ddc22dd80343df9d782'),
     'test_f02_b3_2_s3_r6': (958, 'a470748ebac3cbbb0182b41c42071136a5c15c758575d7dbdec722cfffbb182a'),
     'test_f02_b3_2_s3_r7': (144, '5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b'),
-    'test_f02_b3_2_s3_r8': (108, '78a82c0f481dd83934096c001156d0d67ab6efeab855d23c2f7cfd03042a85c1'),
+    'test_f02_b3_2_s3_r8': (146, '0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1'),
 }
 CONSUMER_PROOF_NODES = {
     'rule4_simulation': ('test_f02_b3_2_s3_r5::test_simulation_contract_oracle', 'test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary'),
@@ -106,14 +107,15 @@ def proof_report(xml_path, manifest):
 
 
 def proven_obligations(ledger_errors, test_exit, proof_errors):
-    """R8 simulation-profile proof uses the full pinned R5/R6/R7/R8 suite.
+    """Both finite dynamic profile proofs require the full pinned R1/R5/R6/R7/R8 suite.
 
-    Other obligations remain open: a passing bounded suite does not establish
-    all-nine semantic coverage or ventilation's every container contract.
+    A passing bounded suite does not establish all-nine consumer semantics
+    or complete static and dynamic ambiguity analysis.
     """
     if ledger_errors or test_exit != 0 or proof_errors:
         return ()
-    return ('rule4_simulation_non_string_profile_key_disposition',)
+    return ('rule4_simulation_non_string_profile_key_disposition',
+            'ventilation_modern_and_legacy_dynamic_profile_grammar')
 
 
 def main():
@@ -124,6 +126,15 @@ def main():
         print(f'MATRIX=FAIL ({type(exc).__name__})')
         return 1
     print('HISTORICAL_S3_ROWS=', len(matrix.get('s3_contract_coverage', [])), flush=True)
+    rows = matrix.get('s3_contract_coverage', [])
+    generic = sum(str(row.get('validation', '')).startswith('legacy input follows ') or
+                  str(row.get('missing_behavior', '')).startswith('existing ')
+                  for row in rows if isinstance(row, dict))
+    no_family = sum(not row.get('contract_family') for row in rows if isinstance(row, dict))
+    print('S3_GENERIC_SUPPORTED_CONTRACT_ROWS=', generic, flush=True)
+    print('ROWS_WITHOUT_EXPLICIT_FAMILY=', no_family, flush=True)
+    print('S3_UNMAPPED_SUPPORTED_FAMILIES=UNESTABLISHED', flush=True)
+    print('S3_AMBIGUOUS_SUPPORTED_MAPPINGS=UNESTABLISHED', flush=True)
     print('DESCRIPTIVE_LEDGER_ISSUES=', len(issues), flush=True)
     for issue in issues:
         print('LEDGER_ISSUE=', issue, flush=True)
