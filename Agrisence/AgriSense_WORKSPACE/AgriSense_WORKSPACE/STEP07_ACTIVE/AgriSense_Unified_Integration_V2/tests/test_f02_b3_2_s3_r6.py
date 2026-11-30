@@ -866,3 +866,104 @@ def test_vent_context_real_scope_and_log_forwarding():
     func=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='evaluate_vent_decision')
     calls=[n for n in ast.walk(func) if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='_rule3_result']
     assert len(calls)==1 and 'ppfd_log' not in {kw.arg for kw in calls[0].keywords}
+
+
+def vent_optional_light_expected():
+    expected={'co2':('rule3.co2','measurement','vent_co2_reading','ppm','co2_concentration'),
+              'co2.value':('rule3.co2','measurement','vent_co2_reading','ppm','co2_concentration')}
+    for field in ('unit','timestamp','method','quality','source'):
+        expected['co2.'+field]=('rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata','vent_co2_'+field,None,None)
+    ppfd=('rule3.ppfd','measurement','vent_ppfd_series_reading','µmol/m²/s','ppfd')
+    for path in ('ppfd_series','ppfd_series[0][1]','ppfd_series[0][1].value','ppfd_series[1][1]','ppfd_series[1][1].value'):expected[path]=ppfd
+    for index in (0,1):
+        expected[f'ppfd_series[{index}][0]']=('rule3.ppfd_sample_time','timestamp','vent_ppfd_sample_time',None,None)
+        for field in ('unit','timestamp','method','quality','source'):
+            expected[f'ppfd_series[{index}][1].{field}']=('rule3.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata','vent_ppfd_'+field,None,None)
+    expected['light_conversion_info']=('s3.vent_light_conversion_info','scientific_configuration','vent_light_info_object',None,None)
+    names={'input_unit':'input_unit','output_unit':'output_unit','conversion':'conversion','lux_to_ppfd_factor':'factor','spectrum_profile':'spectrum','status':'status','calibration_reference':'calibration_reference','warning':'warning','samples_converted':'samples'}
+    for field,family in names.items():expected['light_conversion_info.'+field]=('rule3.light_info_'+field,'scientific_configuration','vent_light_info_'+family,None,None)
+    return expected
+
+
+def check_vent_optional_light_family_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    expected=vent_optional_light_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation']
+    assert len(expected)==34
+    seen=set()
+    for path,fields in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('ventilation',path)==fields[0]
+    assert len(seen)==23
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'light_conversion_info.lux_to_ppfd_factor'))
+    assert row['validation']=='forwarded to Rule3 result.details.light_conversion without independent controller or Rule3 validation of this metadata field'
+    assert row['missing_behavior']=='absent metadata allowed; declaration does not establish a valid conversion coefficient, physical calibration or independent evidence'
+    return True
+
+
+def test_vent_optional_light_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_vent_optional_light_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('ventilation','light_conversion_info.other')=='ventilation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_vent_optional_light_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='ventilation' and re.fullmatch(r['path_pattern'],'light_conversion_info.lux_to_ppfd_factor'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],'light_conversion_info.lux_to_ppfd_factor'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_optional_light_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_optional_light_expected().items()])
+def test_vent_optional_light_actual_boundary_rejects_typed_evidence(path,feature):
+    from datetime import datetime,timezone
+    from rules.common import Reading
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());now=datetime.now(timezone.utc)
+    kwargs=dict(crop='tomato',stage='vegetative',local_dt=now,air_t=None,air_rh=None)
+    if path in ('co2','ppfd_series','light_conversion_info'):kwargs[path]=evidence
+    elif path.startswith('co2.'):
+        reading=Reading(value=400,unit='ppm');setattr(reading,path.split('.')[1],evidence);kwargs['co2']=reading
+    elif path.startswith('light_conversion_info.'):kwargs['light_conversion_info']={path.split('.')[1]:evidence}
+    else:
+        match=re.fullmatch(r'ppfd_series\[(\d+)\]\[(\d+)\](?:\.(\w+))?',path);assert match
+        index,component,field=match.groups();series=[[now,Reading(value=100,unit='µmol/m²/s')],[now,Reading(value=100,unit='µmol/m²/s')]]
+        index=int(index);component=int(component)
+        if field:setattr(series[index][component],field,evidence)
+        else:series[index][component]=evidence
+        kwargs['ppfd_series']=series
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def test_real_dli_interval_validation_does_not_treat_lux_as_ppfd():
+    from datetime import datetime,timedelta,timezone
+    from rules.common import Reading
+    from rules.rule3_dynamic import compute_dli
+    now=datetime(2026,1,1,tzinfo=timezone.utc)
+    series=[(now,Reading(value=100,unit='µmol/m²/s')),(now+timedelta(seconds=60),Reading(value=100,unit='µmol/m²/s'))]
+    result=compute_dli(series,expected_s=60)
+    assert result['complete'] and result['covered_seconds']==60
+    with pytest.raises(ValueError):compute_dli([(now,Reading(value=100,unit='lux')),series[1]],expected_s=60)
+    with pytest.raises(ValueError):compute_dli([(now.replace(tzinfo=None),series[0][1]),series[1]],expected_s=60)
+    rejected=compute_dli([(now,Reading(value=100,unit='µmol/m²/s',quality='fault')),series[1]],expected_s=60)
+    assert not rejected['complete'] and rejected['rejected_intervals']==1

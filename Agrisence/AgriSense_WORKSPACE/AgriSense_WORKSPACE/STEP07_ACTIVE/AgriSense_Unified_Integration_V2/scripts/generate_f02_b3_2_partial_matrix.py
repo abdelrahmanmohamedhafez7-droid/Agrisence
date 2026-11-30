@@ -1202,6 +1202,47 @@ def _ventilation_family(path):
    source_method_profile_time_quality_scope='request eligibility/scope or internal assessment context; selected profiles and registry remain authoritative for their own contracts',
    authority_restriction='read-only simulation controller; context and profiles are not physical approval or actuation',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_context_family_oracle; tests/test_m3_e_vent_controller.py')
+ if p=='co2(?:.value)?':
+  return dict(common,contract_family='vent_co2_reading',representation='rules.common.Reading with finite nonboolean numeric value',quantity='co2_concentration',unit='ppm',applicability='optional Rule3 assessment input when controller invokes registry',
+   validation='Rule3 check_reading requires ppm, value 0..10000, acceptable quality and timestamp no older than 900 seconds; crop CO2 limits also required',missing_behavior='missing, stale, invalid or unsupported CO2 produces insufficient Rule3 factor; not a vent position proof')
+ if p.startswith('co2.'):
+  field=p[len('co2.'):]
+  attrs={'unit':('unit string','exact ppm unit required by Rule3','missing or incompatible unit produces insufficient CO2 factor'),
+   'timestamp':('aware datetime or ISO timestamp','Rule3 requires nonfuture timestamp within 900 seconds','missing, invalid, future or stale time produces insufficient CO2 factor'),
+   'method':('method metadata','Rule3 check_reading does not provide a methods restriction','omitted method alone does not fail CO2 reading'),
+   'quality':('quality metadata','Rule3 check_reading accepts None, ok or good','other quality produces insufficient CO2 factor'),
+   'source':('declared source','forwarded as a data-source label, not authenticated','missing source is not physical provenance')}
+  if field not in attrs:return None
+  rep,val,miss=attrs[field]
+  return dict(common,contract_family='vent_co2_'+field,representation=rep,quantity=None,unit=None,applicability='conditional on CO2 reading and invoked Rule3',validation=val,missing_behavior=miss)
+ if p==r'ppfd_series(?:\[\d+\]\[1\])?(?:.value)?':
+  return dict(common,contract_family='vent_ppfd_series_reading',representation='series of (aware datetime, Reading) pairs or indexed Reading value',quantity='ppfd',unit='µmol/m²/s',applicability='optional Rule3 light assessment when controller invokes registry',
+   validation='Rule3 DLI requires at least two timestamp/Reading pairs, accepted PPFD unit and valid 0..3000 readings; only valid covered intervals contribute',
+   missing_behavior='missing or malformed series gives insufficient light; lux is not directly substituted; incomplete coverage is not final light judgment')
+ if p.startswith(r'ppfd_series\[\d+\]\[1\].'):
+  field=p.rsplit('.',1)[-1]
+  attrs={'unit':('PPFD unit string','Rule3 requires one of the accepted PPFD unit spellings, never raw lux','missing/incompatible unit makes DLI unavailable'),
+   'timestamp':('Reading timestamp metadata','DLI uses the pair timestamp; check_reading is called without a max-age requirement','Reading timestamp is not independently required for DLI interval validation'),
+   'method':('Reading method metadata','check_reading is called without a methods restriction','missing method alone does not reject a DLI interval'),
+   'quality':('Reading quality metadata','check_reading accepts None, ok or good for interval endpoints','unacceptable quality rejects the affected interval'),
+   'source':('declared source metadata','source may be included in Rule3 data-source labels but is not authenticated','missing source is not physical provenance')}
+  if field not in attrs:return None
+  rep,val,miss=attrs[field]
+  return dict(common,contract_family='vent_ppfd_'+field,representation=rep,quantity=None,unit=None,applicability='indexed Reading metadata in optional PPFD series',validation=val,missing_behavior=miss)
+ if p==r'ppfd_series\[\d+\]\[0\]':
+  return dict(common,contract_family='vent_ppfd_sample_time',representation='aware datetime',quantity=None,unit=None,applicability='each timestamp in a supplied PPFD pair',
+   validation='Rule3 DLI requires aware datetime for each pair, sorts samples, rejects invalid/duplicate/overlong intervals and requires at most one-day span',missing_behavior='missing or naive timestamp makes DLI unavailable; rejected intervals reduce coverage')
+ if p=='light_conversion_info' or p.startswith('light_conversion_info.'):
+  field=p[len('light_conversion_info'):].lstrip('.')
+  names={'':'object','input_unit':'input_unit','output_unit':'output_unit','conversion':'conversion','lux_to_ppfd_factor':'factor','spectrum_profile':'spectrum','status':'status','calibration_reference':'calibration_reference','warning':'warning','samples_converted':'samples'}
+  if field not in names:return None
+  return dict(common,contract_family='vent_light_info_'+names[field],representation='internal light conversion metadata'+(' mapping or None' if not field else ' field'),quantity=None,unit=None,
+   applicability='optional context forwarded only when controller invokes Rule3',
+   validation='forwarded to Rule3 result.details.light_conversion without independent controller or Rule3 validation of this metadata field',
+   missing_behavior='absent metadata allowed; declaration does not establish a valid conversion coefficient, physical calibration or independent evidence',
+   source_method_profile_time_quality_scope='internal conversion diagnostic; possible upstream estimates are not authenticated or calibrated by the controller',
+   authority_restriction='diagnostic metadata only; never physical conversion approval, safety or actuation',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_optional_light_family_oracle; tests/test_m3_e_vent_controller.py')
  if p=='policy':
   return dict(common,contract_family='vent_policy_override',representation='mapping or None',quantity=None,unit=None,applicability='optional internal service override',
    validation='merged with documented default policy; profile targets overwrite any supplied open/close thresholds; complete policy checked by validate_policy',
