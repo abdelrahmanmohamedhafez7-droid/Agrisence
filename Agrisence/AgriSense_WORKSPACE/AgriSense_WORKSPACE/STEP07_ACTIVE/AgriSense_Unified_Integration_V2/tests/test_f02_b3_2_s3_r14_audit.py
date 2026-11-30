@@ -30,4 +30,5 @@ def test_r14_does_not_clear_global_obligations():
     a=audit();unresolved=[x for x in a['UNESTABLISHED'] if x not in a['proven_obligations']([],0,[])]
     assert 'independent_all_nine_consumers_bidirectional_semantics_and_carriers' in unresolved
     assert 'independent_all_supported_paths_and_ambiguities' in unresolved
-    assert not a['completion_status']([],0,unresolved)
+    assert 'rule4_simulation_binary_rounding_can_exceed_existing_limits' in a['R14_UNRESOLVED']
+    assert not a['completion_status']([],0,tuple(unresolved)+a['R14_UNRESOLVED'])

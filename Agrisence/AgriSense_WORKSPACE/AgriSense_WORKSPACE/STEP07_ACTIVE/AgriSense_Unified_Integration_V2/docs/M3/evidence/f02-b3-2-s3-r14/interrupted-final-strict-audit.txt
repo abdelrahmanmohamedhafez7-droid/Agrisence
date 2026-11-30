@@ -1,0 +1,28 @@
+TESTED_HEAD=9cf0170a65ed0437fedeea2fc3e15a5660345ace
+DB=/tmp/tmp.iN1mlNZM37/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py
+HISTORICAL_S3_ROWS= 528
+S3_GENERIC_SUPPORTED_CONTRACT_ROWS= 0
+ROWS_WITHOUT_EXPLICIT_FAMILY= 0
+S3_UNMAPPED_SUPPORTED_FAMILIES=UNESTABLISHED
+S3_AMBIGUOUS_SUPPORTED_MAPPINGS=UNESTABLISHED
+DESCRIPTIVE_LEDGER_ISSUES= 0
+INDEPENDENT_BOUNDED_TEST_DB= /tmp/agrisence-r6-audit-q19lqc80/app.sqlite
+INDEPENDENT_BOUNDED_TEST_COMMAND= /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r6.py tests/test_f02_b3_2_s3_r7.py tests/test_f02_b3_2_s3_r1.py tests/test_f02_b3_2_s3_r5.py tests/test_f02_b3_2_s3_r8.py tests/test_f02_b3_2_s3_r9.py tests/test_f02_b3_2_s3_r3.py tests/test_f02_b3_2_s3_r4.py tests/test_m3_d_water_source.py tests/test_m3_d_pump_simulation.py tests/test_f02_b3_2_s3_r10_policy.py tests/test_f02_b3_2_s3_r10_water.py tests/test_f02_b3_2_s3_r10_simulation.py tests/test_f02_b3_2_s3_r10_audit.py tests/test_f02_b3_2_s3_r11_scope.py tests/test_f02_b3_2_s3_r11_simulation.py tests/test_f02_b3_2_s3_r12_callers.py tests/test_f02_b3_2_s3_r12_simulation.py tests/test_f02_b3_2_s3_r13_policy.py tests/test_f02_b3_2_s3_r13_flags.py tests/test_f02_b3_2_s3_r13_simulation.py tests/test_f02_b3_2_s3_r14_representation.py tests/test_f02_b3_2_s3_r14_shared_carrier.py tests/test_f02_b3_2_s3_r14_downstream.py tests/test_f02_b3_2_s3_r14_audit.py --tb=short --junitxml=/tmp/agrisence-r6-audit-q19lqc80/proof.xml
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+........................................................................ [ 29%]
+........................................................................ [ 32%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+..................................

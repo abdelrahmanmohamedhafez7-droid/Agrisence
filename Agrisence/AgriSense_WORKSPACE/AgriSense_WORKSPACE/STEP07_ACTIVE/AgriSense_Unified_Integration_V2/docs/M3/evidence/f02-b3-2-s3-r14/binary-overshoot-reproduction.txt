@@ -1,0 +1,6 @@
+TESTED_EXECUTABLE=9cf0170a65ed0437fedeea2fc3e15a5660345ace
+COMMAND pytest known-issue reproduction, not a safety acceptance test
+..                                                                       [100%]
+2 passed in 0.23s
+WALL_SECONDS=2.729
+EXIT=0
