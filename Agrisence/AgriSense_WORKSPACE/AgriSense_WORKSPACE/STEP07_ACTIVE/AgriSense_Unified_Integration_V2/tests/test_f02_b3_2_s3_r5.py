@@ -242,3 +242,79 @@ def test_water_source_parameter_actual_freshness_and_threshold_contract():
     assert resolve_water_source(level,now=now,low_tank_pct=100)['status']=='unknown'
     assert resolve_water_source(level,now=now,tank_max_age_s=99)['status']=='stale'
     assert resolve_water_source(level,now=now,tank_max_age_s=101,low_tank_pct=0)['ok'] is True
+
+
+def check_simulation_contract_oracle(matrix):
+    """Independently enumerate the direct Rule4-simulation finite input roots."""
+    import inspect, re
+    from services.rule4_simulation import simulation_irrigation_decision
+    expected_roots=('crop','stage','medium','moisture','water_level','dose','state','method','now','profile_file','max_age_s','tank_max_age_s','tank_unit','low_tank_pct','actual_flow_ml','flow_tolerance_pct','require_flow_feedback','simulation_profiles','environment','water_source')
+    assert tuple(inspect.signature(simulation_irrigation_decision).parameters)==expected_roots
+    expected={}
+    cat={'crop':'applicability_context','stage':'applicability_context','medium':'applicability_context','method':'applicability_context','now':'timestamp','profile_file':'scientific_configuration','max_age_s':'safety_configuration','tank_max_age_s':'safety_configuration','tank_unit':'safety_configuration','low_tank_pct':'safety_configuration','flow_tolerance_pct':'safety_configuration','require_flow_feedback':'safety_configuration','simulation_profiles':'scientific_configuration','environment':'applicability_context'}
+    for root,category in cat.items():expected[root]=('s3.rule4_simulation_'+root,category)
+    expected.update({'moisture':('rule4.soil_moisture','measurement'),'water_level':('rule4.water_level','measurement'),'actual_flow_ml':('rule4.actual_flow_ml','measurement'),'dose':('rule4.context_dose','dose_configuration'),'state':('rule4.context_state','irrigation_state'),'water_source':('s3.water_water_source','advisory_context')})
+    for root in ('moisture','water_level'):
+        for field in ('unit','timestamp','method','quality','source'):
+            expected[root+'.'+field]=('rule4.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata')
+    for field in ('dose_ml','wait_s','max_cycle_ml','max_daily_ml','max_run_s','flow_ml_per_min','min_response_pct'):
+        expected['dose.'+field]=('rule4.dose_'+field,'dose_configuration')
+    for field in ('daily_used_ml','cycle_used_ml','irrigating','last_dose_time','last_dose_ml','prev_moisture_vwc_pct','cycle_active'):
+        expected['state.'+field]=('rule4.state_'+field,'timestamp' if field=='last_dose_time' else 'irrigation_state')
+    for suffix in ('type','tank','tank.level_pct','tank.float_switch','network','alternative'):
+        expected['water_source.'+suffix]=('s3.water_water_source_'+suffix.replace('.','_'),'advisory_context')
+    for group,fields in {'tank.level_pct':('value','unit','timestamp','quality','source'),'tank.float_switch':('state','polarity','timestamp','quality','source'),'network':('availability','timestamp','quality','source'),'alternative':('name','availability','timestamp','quality','source')}.items():
+        for field in fields:
+            category='measurement' if (group,field)==('tank.level_pct','value') else 'timestamp' if field=='timestamp' else 'reading_metadata' if field in ('unit','quality','source') else 'device_declaration'
+            feature='rule4.water_level' if category=='measurement' else 's3.water_'+group.replace('.','_')+'_'+field
+            expected['water_source.'+group+'.'+field]=(feature,category)
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='rule4_simulation']
+    assert len(rows)==len(expected)==69
+    for path,(feature,category) in expected.items():
+        matched=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(matched)==1,path
+        row=matched[0];assert (row['feature'],row['category'])==(feature,category),path
+        if path in ('moisture','water_level'): family='simulation_'+path+'_reading'
+        elif path.startswith(('moisture.','water_level.')): family='simulation_reading_metadata_'+path.rsplit('.',1)[-1]
+        elif path=='dose': family='simulation_dose_object'
+        elif path.startswith('dose.'): family='simulation_dose_'+path[5:]
+        elif path=='state': family='simulation_state_object'
+        elif path.startswith('state.'): family='simulation_state_'+path[6:]
+        elif path=='water_source' or path in ('water_source.type','water_source.tank','water_source.tank.level_pct','water_source.tank.float_switch','water_source.network','water_source.alternative'): family='water_source_container'
+        elif path.startswith('water_source.'): family='water_source_'+path[len('water_source.'):].replace('.','_')
+        else:
+            names={'crop':'crop_selector','stage':'stage_selector','medium':'medium_selector','method':'method_selector','now':'reference_time','profile_file':'crop_profile_file','max_age_s':'moisture_freshness','tank_max_age_s':'tank_freshness','tank_unit':'tank_unit','low_tank_pct':'low_tank_threshold','actual_flow_ml':'delivered_volume_feedback','flow_tolerance_pct':'flow_tolerance','require_flow_feedback':'feedback_requirement','simulation_profiles':'simulation_profiles','environment':'environment_selector'}
+            family='simulation_'+names[path]
+        assert row.get('contract_family')==family and row['validation'] and row['missing_behavior']
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        if path=='dose.flow_ml_per_min':
+            assert row['validation']=='required finite positive configured flow in mL/min'
+            assert row['missing_behavior']=='missing or invalid flow rejects the simulation decision'
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='rule4_simulation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==feature,path
+    for path,quantity,unit in [('moisture','soil_vwc','%VWC'),('water_level','continuous_water_level','%'),('actual_flow_ml','water_volume','mL'),('dose.flow_ml_per_min',None,'mL/min'),('dose.wait_s',None,'s')]:
+        row=next(r for r in rows if re.fullmatch(r['path_pattern'],path))
+        assert (row['quantity'],row['unit'])==(quantity,unit)
+    return True
+
+
+def test_simulation_contract_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix, _consumer_feature
+    assert check_simulation_contract_oracle(_feature_matrix())
+    assert _consumer_feature('rule4_simulation','dose.unknown_field')=='rule4_simulation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','feature','family','validation','missing','alias','ambiguous'])
+def test_simulation_oracle_detects_mutations(mutation):
+    import copy
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    r=next(r for r in m['s3_contract_coverage'] if r['consumer']=='rule4_simulation' and r['path_pattern']==r'^dose\.flow_ml_per_min$')
+    if mutation=='row':m['s3_contract_coverage'].remove(r)
+    elif mutation in ('category','unit','feature','family','validation','missing'):
+        r[{'family':'contract_family','missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        a=next(a for a in m['path_aliases'] if a['consumer']=='rule4_simulation' and a['pattern']==r['path_pattern'])
+        if mutation=='alias':m['path_aliases'].remove(a)
+        else:m['path_aliases'].append({**a,'feature':'rule4.dose_dose_ml'})
+    with pytest.raises(AssertionError):check_simulation_contract_oracle(m)

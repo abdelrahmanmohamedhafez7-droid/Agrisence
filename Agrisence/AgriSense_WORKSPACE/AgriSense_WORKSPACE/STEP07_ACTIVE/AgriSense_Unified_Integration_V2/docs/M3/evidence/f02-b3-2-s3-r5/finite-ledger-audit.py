@@ -23,8 +23,9 @@ runpy.run_path('tests/test_f02_b3_2_s3_r4.py')['check_container_bindings'](m)
 r5=runpy.run_path('tests/test_f02_b3_2_s3_r5.py')
 r5['check_policy_contract_oracle'](m)
 r5['check_water_source_contract_oracle'](m)
+r5['check_simulation_contract_oracle'](m)
 print('S3_ROWS=',len(rows));print('S3_GENERIC_SUPPORTED_CONTRACT_ROWS=',len(generic));print('ROWS_WITHOUT_EXPLICIT_FAMILY=',len(unassigned))
-print('INDEPENDENTLY_CHECKED_FAMILIES=water_source_and_pump_policy_only_plus_water_container_paths')
+print('INDEPENDENTLY_CHECKED_FAMILIES=direct_simulation_water_source_pump_policy_plus_water_container_paths')
 print('S3_UNMAPPED_SUPPORTED_FAMILIES=UNESTABLISHED');print('S3_AMBIGUOUS_SUPPORTED_MAPPINGS=UNESTABLISHED')
 for consumer in sorted({r['consumer'] for r in rows}):
     subset=[r for r in rows if r['consumer']==consumer]

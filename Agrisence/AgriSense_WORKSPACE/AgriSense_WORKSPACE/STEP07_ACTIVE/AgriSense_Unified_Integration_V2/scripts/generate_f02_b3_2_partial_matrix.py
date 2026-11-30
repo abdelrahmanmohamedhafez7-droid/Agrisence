@@ -717,11 +717,93 @@ def _water_family(path):
    missing_behavior='omitted uses 5 percent; invalid threshold returns unknown for tank')
  return None
 
-def _s3_family_assignment(consumer,path):
- if consumer=='pump_policy':
-  return _policy_family(path)
- if consumer=='water_source':
+def _sim_irrigation_family(path):
+ # Direct simulation only; these are not lifecycle policy or caller-claim contracts.
+ p=path.replace(r'\.', '.')
+ common=dict(source_method_profile_time_quality_scope='unverified caller/simulation context; no physical calibration or commissioning established',
+  authority_restriction='direct software simulation advisory only; never physical actuation or authoritative delivery',
+  test='tests/test_f02_b3_2_s3_r5.py::test_simulation_contract_oracle; tests/test_p1_regression_weather_rule4_simulation.py::test_simulation_invalid_state_rejected')
+ if p.startswith('water_source'):
   return _water_family(path)
+ rootread={'moisture(?:.value)?':('soil_vwc','%VWC','required Reading; finite numeric value, VWC-compatible unit, matching method, acceptable quality and fresh timestamp','missing, stale or incompatible reading blocks_sensor'),
+           'water_level(?:.value)?':('continuous_water_level','%','conditional legacy Reading; finite 0..100, explicit percent unit and fresh acceptable quality','missing or incompatible legacy tank reading blocks_tank; structured water_source may be used instead')}
+ if p in rootread:
+  quantity,unit,validation,missing=rootread[p]
+  return dict(common,contract_family='simulation_'+p.split('(')[0]+'_reading',representation='rules.common.Reading with finite numeric value',quantity=quantity,unit=unit,
+   applicability='required for decision' if p.startswith('moisture') else 'conditional when no structured water source',validation=validation,missing_behavior=missing)
+ if p.startswith(('moisture.','water_level.')):
+  root,field=p.split('.',1)
+  entries={
+   'unit':('nonempty string; moisture must be accepted VWC/fraction unit; legacy tank requires percent','missing or incompatible unit blocks corresponding sensor gate'),
+   'timestamp':('aware ISO timestamp or datetime; nonfuture and within configured age','missing, invalid, stale or future time blocks corresponding sensor gate'),
+   'method':('moisture method must equal selected method; legacy tank method is not checked','missing or mismatched moisture method blocks sensor; tank method not required'),
+   'quality':('None, ok or good accepted by check_reading','other quality blocks corresponding sensor gate; Reading defaults to ok'),
+   'source':('declared source included in result data_sources; not authenticated or validated','None is allowed; no physical provenance established'),
+  }
+  if field not in entries:return None
+  val,missing=entries[field]
+  return dict(common,contract_family='simulation_reading_metadata_'+field,representation='Reading metadata attribute',quantity=None,unit=None,
+   applicability='conditional on '+root+' Reading',validation=val,missing_behavior=missing)
+ dose_values={
+  'dose_ml':('required finite positive number in mL','missing or invalid dose rejects the simulation decision','mL'),
+  'wait_s':('required finite non-negative number in seconds','missing or invalid wait rejects the simulation decision','s'),
+  'max_cycle_ml':('required finite positive cycle limit in mL','missing or invalid limit rejects the simulation decision','mL'),
+  'max_daily_ml':('required finite positive daily limit in mL','missing or invalid limit rejects the simulation decision','mL'),
+  'max_run_s':('required finite positive run limit in seconds','missing or invalid limit rejects the simulation decision','s'),
+  'flow_ml_per_min':('required finite positive configured flow in mL/min','missing or invalid flow rejects the simulation decision','mL/min'),
+  'min_response_pct':('optional finite percentage between 0 and 100 inclusive','invalid value rejects; absent value uses existing 0.5 default','%VWC'),
+ }
+ if p=='dose':
+  return dict(common,contract_family='simulation_dose_object',representation='mapping',quantity=None,unit=None,applicability='required',
+   validation='mapping with six required finite limits and optional min_response_pct, validated by _validate_dose_config',missing_behavior='missing/non-mapping/incomplete or invalid fields produce insufficient_data')
+ if p.startswith('dose.') and p[5:] in dose_values:
+  validation,missing,unit=dose_values[p[5:]]
+  return dict(common,contract_family='simulation_dose_'+p[5:],representation='finite int or float excluding bool',quantity=None,unit=unit,
+   applicability='optional' if p.endswith('min_response_pct') else 'required',validation=validation,missing_behavior=missing,
+   test='tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle')
+ state_values={
+  'daily_used_ml':('finite nonnegative number, default zero','invalid produces state_invalid; omitted uses zero','mL'),
+  'cycle_used_ml':('finite nonnegative number, default zero','invalid produces state_invalid; omitted uses zero','mL'),
+  'irrigating':('boolean, default false','invalid produces state_invalid; omitted uses false',None),
+  'last_dose_time':('when supplied, aware datetime no later than now','invalid produces state_invalid; None means no prior dose',None),
+  'last_dose_ml':('when last_dose_time is supplied, finite positive number','missing/invalid with prior dose produces state_invalid; not required without prior dose','mL'),
+  'prev_moisture_vwc_pct':('when last_dose_time is supplied and wait passed, finite number 0..100','missing/invalid after prior dose produces state_invalid; not required without prior dose','%VWC'),
+  'cycle_active':('coerced with bool at hysteresis stage; not independently type-validated','omitted defaults false; caller declaration is not authoritative persisted state',None),
+ }
+ if p=='state':
+  return dict(common,contract_family='simulation_state_object',representation='mapping',quantity=None,unit=None,applicability='required',
+   validation='mapping validated by _state_valid; directly supplied simulation state is a claim',missing_behavior='non-mapping produces state_invalid; defaults exist for selected missing fields')
+ if p.startswith('state.') and p[6:] in state_values:
+  validation,missing,unit=state_values[p[6:]]
+  return dict(common,contract_family='simulation_state_'+p[6:],representation='state value as specified',quantity=None,unit=unit,
+   applicability='conditional on direct simulation state and prior-dose status',validation=validation,missing_behavior=missing)
+ misc={
+  'crop':('crop_selector','string',None,'required','crop must be enabled for requested environment in profile','unknown crop returns insufficient_data'),
+  'stage':('stage_selector','string',None,'required','nonempty stage; checked against configured environment stages where available','missing or unmatched configured stage returns insufficient_data'),
+  'medium':('medium_selector','string',None,'required','nonempty medium; checked against allowed_media when declared and selected simulation profile','missing or incompatible medium returns insufficient_data'),
+  'method':('method_selector','string',None,'required keyword','nonempty method selects simulation profile and must match moisture Reading method','missing or incompatible method returns insufficient_data or blocked_sensor'),
+  'now':('reference_time','aware datetime',None,'optional','defaults to UTC now; supplied value must be timezone-aware datetime','invalid or naive time returns insufficient_data'),
+  'profile_file':('crop_profile_file','path',None,'optional','passed to existing crop profile loader; no new profile authority','absent uses existing profile path; loader failures are not successful decisions'),
+  'max_age_s':('moisture_freshness','number of seconds','s','optional','check_reading requires finite nonnegative age limit','invalid limit causes blocked_sensor; omitted uses existing default'),
+  'tank_max_age_s':('tank_freshness','number of seconds','s','optional','legacy Reading uses check_reading; structured source uses resolver age comparison','omitted uses existing default; invalid legacy freshness blocks_tank'),
+  'tank_unit':('tank_unit','string',None,'conditional','legacy tank mode requires explicit percent unit','missing or non-percent blocks legacy tank; not required for structured source'),
+  'low_tank_pct':('low_tank_threshold','number of percent','%','optional','legacy tank comparison requires finite numeric 0 inclusive to 100 exclusive; structured resolver uses its own threshold rules','invalid blocks or returns insufficient_data; default is 5'),
+  'actual_flow_ml':('delivered_volume_feedback','nonnegative finite number','mL','conditional after prior dose','_flow_feedback_check compares reported volume against last dose and tolerance','missing allowed unless feedback required; invalid or out of tolerance gives flow_fault'),
+  'flow_tolerance_pct':('flow_tolerance','finite percentage','%','conditional on feedback','_flow_feedback_check accepts 0..100 inclusive','default 15; invalid value faults when feedback checked'),
+  'require_flow_feedback':('feedback_requirement','truthy flag',None,'optional','used in conditional after prior dose; direct simulation does not separately validate boolean type','default false; truthy request with absent feedback gives flow_fault'),
+  'simulation_profiles':('simulation_profiles','nonempty mapping',None,'required','direct selected profile must match medium/method, percent unit and ordered finite thresholds','missing/empty raises Rule4SimulationError; no matching or invalid threshold returns insufficient_data'),
+  'environment':('environment_selector','profile environment name',None,'optional','crop and medium are selected against requested environment profile; stage checked where available','default greenhouse; unsupported crop/environment returns insufficient_data'),
+ }
+ if p in misc:
+  family,representation,unit,applicability,validation,missing=misc[p]
+  return dict(common,contract_family='simulation_'+family,representation=representation,quantity='water_volume' if p=='actual_flow_ml' else None,
+   unit=unit,applicability=applicability,validation=validation,missing_behavior=missing)
+ return None
+
+def _s3_family_assignment(consumer,path):
+ if consumer=='pump_policy':return _policy_family(path)
+ if consumer=='water_source':return _water_family(path)
+ if consumer=='rule4_simulation':return _sim_irrigation_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
@@ -729,16 +811,18 @@ def s3alias(consumer,path,feature,category,entry,unit=None,representation='scala
   contract(feature,None,unit,category=category,condition='see actual consumer validation',source='declared or simulated; not verified physical evidence')
   if category != 'measurement': contracts[feature]['compatibility_role']='non_measurement'
  alias([consumer],'^'+path+'$',feature)
- s3_contract_coverage.append({'consumer':consumer,'path_pattern':'^'+path+'$','feature':feature,
-  'category':category,'entry_point':entry,'representation':representation,'unit':unit or contracts[feature].get('unit'),
-  'applicability':'conditional on this exact entry point and path',
-  'validation':'legacy input follows '+entry+' validation; B3.1 typed evidence rejected without extraction',
-  'source_method_profile_time_quality_scope':('caller-declared or internal simulation context; not authentication or physical calibration; '+contracts[feature].get('method','not established')),
-  'missing_behavior':'existing '+entry+' handles missing/invalid; typed evidence unavailable',
-  'test':'tests/test_f02_b3_2_s3_r1.py','disposition':'PARTIAL_PENDING_INDEPENDENT_REVIEW'})
  assignment=_s3_family_assignment(consumer,path)
- if assignment is not None:
-  s3_contract_coverage[-1].update(assignment)
+ if assignment is None:
+  assignment={'representation':representation,'unit':unit or contracts[feature].get('unit'),
+   'applicability':'conditional on this exact entry point and path',
+   'validation':'legacy input follows '+entry+' validation; B3.1 typed evidence rejected without extraction',
+   'source_method_profile_time_quality_scope':('caller-declared or internal simulation context; not authentication or physical calibration; '+contracts[feature].get('method','not established')),
+   'missing_behavior':'existing '+entry+' handles missing/invalid; typed evidence unavailable',
+   'test':'tests/test_f02_b3_2_s3_r1.py'}
+ row={'consumer':consumer,'path_pattern':'^'+path+'$','feature':feature,'category':category,'entry_point':entry}
+ row.update(assignment)
+ row['disposition']='PARTIAL_PENDING_INDEPENDENT_REVIEW'
+ s3_contract_coverage.append(row)
 # Rule4 simulation argument roots and workflow block are separate actual paths.
 sim='services.rule4_simulation.simulation_irrigation_decision'
 workflow='api.unified_workflow._independent_rule4'
@@ -894,7 +978,7 @@ for row in s3_contract_coverage:
   entries=['services.vent_simulation.VentSimulation.'+n for n in sorted(vent_args) if root in vent_args[n]]
   if entries:
    row['entry_point']=entries[0];row['actual_entry_points']=entries
- if row['consumer']!='water_source' and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
+ if row['consumer'] not in ('water_source','rule4_simulation') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
   field=path.rsplit('.',1)[-1]
   if field in water_details:
    required,validation,missing=water_details[field]
@@ -912,18 +996,7 @@ for row in s3_contract_coverage:
   row['missing_behavior']='initialization rejected before persistence; no assumed initial position'
   row['authority_restriction']='synthetic initialization is not physical position confirmation'
   row['test']='tests/test_f02_b3_2_s3_r2.py::test_initialization_typed_evidence_rejected_before_mutation_and_reconciliation'
-# S3-R3: independently checked shared contracts for the direct simulation
-# dose validator and explicit ventilation weather-safety validator. These do
-# not assert that all paths in the ledger have been audited.
-dose_contracts = {
- 'dose_ml': ('required finite positive number in mL', 'missing or invalid dose rejects the simulation decision'),
- 'wait_s': ('required finite non-negative number in seconds', 'missing or invalid wait rejects the simulation decision'),
- 'max_cycle_ml': ('required finite positive cycle limit in mL', 'missing or invalid limit rejects the simulation decision'),
- 'max_daily_ml': ('required finite positive daily limit in mL', 'missing or invalid limit rejects the simulation decision'),
- 'max_run_s': ('required finite positive run limit in seconds', 'missing or invalid limit rejects the simulation decision'),
- 'flow_ml_per_min': ('required finite positive configured flow in mL/min', 'missing or invalid flow rejects the simulation decision'),
- 'min_response_pct': ('optional finite percentage between 0 and 100 inclusive', 'invalid value rejects; absent value uses existing 0.5 default'),
-}
+# S3-R3 weather descriptions remain pending migration to explicit families.
 weather_contracts = {
  'weather_safety': ('explicit weather safety object required for simulation movement eligibility', 'missing or invalid object blocks weather eligibility'),
  'weather_safety.provenance': ('explicit synthetic_fixture, user_declaration, provider_estimate or station_observation', 'missing or invalid provenance blocks weather eligibility'),
@@ -938,10 +1011,6 @@ weather_contracts = {
 }
 for row in s3_contract_coverage:
  path=row['path_pattern'][1:-1].replace(r'\.', '.')
- if row['consumer']=='rule4_simulation' and path.startswith('dose.') and path[5:] in dose_contracts:
-  row['validation'],row['missing_behavior']=dose_contracts[path[5:]]
-  row['authority_restriction']='direct simulation input only; lifecycle recomputes under server policy; never physical authority'
-  row['test']='tests/test_f02_b3_2_s3_r3.py::test_independent_dose_contract_oracle'
  if row['consumer'] in ('ventilation','vent_lifecycle') and path in weather_contracts:
   row['validation'],row['missing_behavior']=weather_contracts[path]
   row['authority_restriction']='weather is a declared simulation safety input; never physical weather verification or actuation authority'
@@ -962,7 +1031,7 @@ water_prefixes={'rule4_simulation':'','irrigation':r'args\[0\].','pump_create':'
 for row in s3_contract_coverage:
  consumer=row['consumer']; path=row['path_pattern'][1:-1].replace(r'\.', '.')
  prefix=water_prefixes.get(consumer)
- if consumer=='water_source' or prefix is None or not path.startswith(prefix): continue
+ if consumer in ('water_source','rule4_simulation') or prefix is None or not path.startswith(prefix): continue
  key=path[len(prefix):]
  if key not in water_container_contracts: continue
  validation,missing=water_container_contracts[key]
