@@ -234,3 +234,41 @@ def test_vent_target_selected_and_unselected_evidence_types(carrier,period):
     assert exc.value.decision.evidence is evidence and exc.value.decision.consumer_feature=='rule2.profile_air_threshold'
     assert ('profile_context_unassessed_typed_evidence' if period=='day' else 'profile_context_not_selected') in exc.value.decision.reasons
     assert not exc.value.decision.actuator_authorized
+
+
+def test_audit_proof_report_rejects_removed_changed_failed_and_skipped(tmp_path):
+    import hashlib,runpy
+    from pathlib import Path
+    audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
+    report=audit['proof_report'];path=tmp_path/'result.xml'
+    manifest={'required':(1,hashlib.sha256(b'test_expected\n').hexdigest())}
+    def check(name='test_expected',extra=''):
+        path.write_text(f'<testsuites><testsuite><testcase classname="tests.required" name="{name}">{extra}</testcase></testsuite></testsuites>')
+        return report(path,manifest)
+    assert check()==[]
+    assert check('test_removed')
+    assert check(extra='<failure/>') and check(extra='<error/>') and check(extra='<skipped/>')
+    assert report(tmp_path/'missing.xml',manifest)
+    assert report(path,{})
+
+
+def test_audit_rejects_generic_missing_and_other_invalid_ledger_mutations():
+    import runpy
+    from pathlib import Path
+    from preprocessing.feature_compatibility import _feature_matrix
+    audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
+    m=copy.deepcopy(_feature_matrix());assert not audit['ledger_issues'](m)
+    m['s3_contract_coverage'][0]['missing_behavior']='existing consumer handles missing input'
+    assert any('generic missing behavior' in x for x in audit['ledger_issues'](m))
+    assert not audit['completion_status'](['bad'],0,())
+
+
+def test_audit_simulation_obligation_requires_all_real_proof_inputs():
+    import runpy
+    from pathlib import Path
+    audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
+    proof=audit['proven_obligations']
+    assert proof([],0,[])==('rule4_simulation_non_string_profile_key_disposition',)
+    assert proof(['bad matrix'],0,[])==() and proof([],1,[])==() and proof([],0,['missing/skipped'])==()
+    unresolved=tuple(x for x in audit['UNESTABLISHED'] if x not in proof([],0,[]))
+    assert len(unresolved)==3 and not audit['completion_status']([],0,unresolved)

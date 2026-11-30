@@ -7,12 +7,14 @@ proofs before this audit can ever report completion. R5 audit stays untouched.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[4]
 MATRIX = ROOT / 'config/f02_b3_2_feature_contracts.json'
@@ -21,6 +23,26 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r6.py',
     'tests/test_f02_b3_2_s3_r7.py',
 )
+# R8 extends, rather than replaces, the retained R6/R7 bounded probes.
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py')
+# Exact collected testcase identity and count; changes require explicit review.
+PROOF_MANIFEST = {
+    'test_f02_b3_2_s3_r5': (67, 'ef40bcee3b5d5fee90f629b6ec89032e5386cebc4bc77ddc22dd80343df9d782'),
+    'test_f02_b3_2_s3_r6': (958, 'a470748ebac3cbbb0182b41c42071136a5c15c758575d7dbdec722cfffbb182a'),
+    'test_f02_b3_2_s3_r7': (144, '5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b'),
+    'test_f02_b3_2_s3_r8': (108, '78a82c0f481dd83934096c001156d0d67ab6efeab855d23c2f7cfd03042a85c1'),
+}
+CONSUMER_PROOF_NODES = {
+    'rule4_simulation': ('test_f02_b3_2_s3_r5::test_simulation_contract_oracle', 'test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary'),
+    'greenhouse_request': ('test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle',),
+    'irrigation': ('test_f02_b3_2_s3_r6::test_workflow_family_oracle',),
+    'water_source': ('test_f02_b3_2_s3_r5::test_water_source_contract_oracle',),
+    'pump_create': ('test_f02_b3_2_s3_r6::test_pump_create_family_oracle',),
+    'pump_transition': ('test_f02_b3_2_s3_r6::test_pump_transition_family_oracle',),
+    'pump_policy': ('test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle',),
+    'ventilation': ('test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle', 'test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries'),
+    'vent_lifecycle': ('test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle',),
+}
 UNESTABLISHED = (
     'ventilation_modern_and_legacy_dynamic_profile_grammar',
     'rule4_simulation_non_string_profile_key_disposition',
@@ -42,6 +64,8 @@ def ledger_issues(matrix):
             issues.append(f'row {index}: missing explicit family')
         if str(row.get('validation', '')).startswith('legacy input follows '):
             issues.append(f'row {index}: generic validation')
+        if str(row.get('missing_behavior', '')).startswith('existing '):
+            issues.append(f'row {index}: generic missing behavior')
         for key in ('consumer', 'path_pattern', 'feature', 'category', 'representation',
                     'applicability', 'validation', 'missing_behavior',
                     'source_method_profile_time_quality_scope', 'authority_restriction', 'test'):
@@ -52,6 +76,44 @@ def ledger_issues(matrix):
 
 def completion_status(issues, pytest_exit, unresolved):
     return not issues and pytest_exit == 0 and not unresolved
+
+
+def proof_report(xml_path, manifest):
+    """Fail closed on missing/changed collected tests, failures, errors or skips."""
+    issues, seen = [], {}
+    try:
+        root = ET.parse(xml_path).getroot()
+        for case in root.iter('testcase'):
+            name = case.get('name', '')
+            classname = case.get('classname', '')
+            suite = classname.rsplit('.', 1)[-1]
+            seen.setdefault(suite, []).append(name)
+            for tag in ('failure', 'error', 'skipped'):
+                if case.find(tag) is not None:
+                    issues.append(f'{suite}::{name}: {tag}')
+        for suite, (expected_count, expected_sha) in manifest.items():
+            names = sorted(seen.get(suite, []))
+            digest = hashlib.sha256(('\n'.join(names) + '\n').encode()).hexdigest()
+            if len(names) != expected_count or digest != expected_sha:
+                issues.append(f'{suite}: unexpected or missing collection count={len(names)} sha256={digest}')
+        for suite in set(seen) - set(manifest):
+            issues.append(f'{suite}: unexpected proof suite')
+        if not manifest:
+            issues.append('required proof manifest missing')
+    except (OSError, ET.ParseError, TypeError, ValueError) as exc:
+        issues.append(f'proof result unavailable: {type(exc).__name__}')
+    return issues
+
+
+def proven_obligations(ledger_errors, test_exit, proof_errors):
+    """R8 simulation-profile proof uses the full pinned R5/R6/R7/R8 suite.
+
+    Other obligations remain open: a passing bounded suite does not establish
+    all-nine semantic coverage or ventilation's every container contract.
+    """
+    if ledger_errors or test_exit != 0 or proof_errors:
+        return ()
+    return ('rule4_simulation_non_string_profile_key_disposition',)
 
 
 def main():
@@ -68,7 +130,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix='agrisence-r6-audit-') as directory:
         env = os.environ.copy()
         env['AGRISENCE_DB_PATH'] = str(Path(directory) / 'app.sqlite')
-        cmd = [sys.executable, '-m', 'pytest', '-q', *PROOF_TESTS, '--tb=short']
+        xml = Path(directory) / 'proof.xml'
+        cmd = [sys.executable, '-m', 'pytest', '-q', *PROOF_TESTS, *EXTRA_PROOF_TESTS, '--tb=short', '--junitxml=' + str(xml)]
         print('INDEPENDENT_BOUNDED_TEST_DB=', env['AGRISENCE_DB_PATH'], flush=True)
         print('INDEPENDENT_BOUNDED_TEST_COMMAND=', ' '.join(cmd), flush=True)
         try:
@@ -76,10 +139,21 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
+        proof_issues = proof_report(xml, PROOF_MANIFEST)
+        for issue in proof_issues:
+            print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
-    for item in UNESTABLISHED:
+    print('PROOF_COLLECTION_AND_STATUS=' + ('FAIL' if proof_issues else 'PASS'), flush=True)
+    for consumer, nodes in CONSUMER_PROOF_NODES.items():
+        status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
+        print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)
+    proven = proven_obligations(issues, code, proof_issues)
+    unresolved = tuple(item for item in UNESTABLISHED if item not in proven)
+    for item in proven:
+        print('ESTABLISHED_BOUNDED=', item, flush=True)
+    for item in unresolved:
         print('UNESTABLISHED=', item, flush=True)
-    complete = completion_status(issues, code, UNESTABLISHED)
+    complete = completion_status(issues + proof_issues, code, unresolved)
     print('STRICT_COMPLETION=' + ('PASS' if complete else 'FAIL'), flush=True)
     return 0 if complete else 1
 
