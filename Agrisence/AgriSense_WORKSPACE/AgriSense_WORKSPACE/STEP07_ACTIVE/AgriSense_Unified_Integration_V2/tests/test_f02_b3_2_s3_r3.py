@@ -369,3 +369,17 @@ def test_corrupt_existing_confirmed_state_blocks_delivery(tmp_path,monkeypatch):
     before=dump(store);p['event_id']='other-event'
     r=client.post('/api/v1/irrigation/confirmed-dose',json=p,headers=ADAPTER)
     assert r.status_code==503 and dump(store)==before
+
+
+def test_corrupt_trusted_timezone_blocks_vent_movement_without_mutation(cycle_env,monkeypatch,tmp_path):
+    from test_m3_e_climate_cycle_vent import _initialize,_evidence,FARM,PLOT
+    from services.persistence import TrustedTimezoneUnavailable
+    env=cycle_env;_initialize(env);before=dump(env.store)
+    p=tmp_path/'bad';p.write_text('{malformed');monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(p))
+    ev=_evidence(env)
+    r=env.client.post('/api/v1/vent-simulation/evaluate',json={'farm':FARM,'plot':PLOT,'crop':'tomato','stage':'vegetative','environment':'greenhouse',**ev})
+    assert r.status_code==503,r.text
+    assert str(p) not in r.text and dump(env.store)==before
+    with pytest.raises(TrustedTimezoneUnavailable):
+        env.sim.create_operation(event_id='e',farm=FARM,plot=PLOT,window='a',crop='tomato',stage='vegetative',environment='greenhouse',air_t=None,air_rh=None,weather_safety=ev['weather_safety'],desired_state='open',now=env.now,simulation=True,simulation_confirmed=True)
+    assert dump(env.store)==before

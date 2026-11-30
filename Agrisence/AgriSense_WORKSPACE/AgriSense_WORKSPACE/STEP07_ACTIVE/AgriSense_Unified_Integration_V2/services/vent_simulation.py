@@ -47,31 +47,9 @@ from services.vent_contracts import (
 
 
 def _trusted_farm_timezone(farm):
-    """Resolve the trusted per-farm timezone from the trusted farm-location
-    config (the same trusted configuration the weather resolver uses).
-
-    Returns None when the farm has no trusted timezone configured; the caller
-    then falls back to the server-local UTC convention (documented) rather
-    than silently guessing.
-    """
-    if farm is None or not isinstance(farm, str) or not farm.strip():
-        return None
-    try:
-        from services.weather_provider import load_farm_locations
-        from services.persistence import GreenhouseStore
-        loc_path = os.environ.get("AGRISENCE_FARM_LOCATIONS") or None
-        entry = load_farm_locations(loc_path).get(farm.strip().lower())
-    except Exception:
-        return None
-    if not isinstance(entry, dict):
-        return None
-    tz = entry.get("timezone")
-    if not isinstance(tz, str) or not tz.strip():
-        return None
-    try:
-        return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
-    except ValueError:
-        return None
+    """Use the same strict trusted calendar resolver as irrigation."""
+    from services.weather_provider import trusted_farm_timezone
+    return trusted_farm_timezone(farm)
 
 
 def _local_daypart_dt(at, farm):
