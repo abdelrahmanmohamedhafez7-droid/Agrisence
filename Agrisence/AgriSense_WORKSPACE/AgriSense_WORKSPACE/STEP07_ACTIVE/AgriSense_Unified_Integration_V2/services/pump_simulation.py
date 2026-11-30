@@ -1947,19 +1947,28 @@ class PumpSimulation:
                 self._timezone(record.get("farm"))
 
             # Replay detection on the full canonical intent (never on the free-form payload).
-            incoming_fingerprint = _fingerprint({
-                "event_type": event_type,
-                "expected_version": int(expected_version),
-                "evidence": _canonical_evidence(evidence or {}),
-                "farm": record.get("farm"),
-                "plot": record.get("plot"),
-                "resource_key": record.get("resource_key"),
-                "crop": record.get("crop"),
-                "medium": record.get("medium"),
-                "method": record.get("method"),
-                "environment": record.get("environment"),
-                "stage": record.get("stage"),
-            })
+            try:
+                incoming_fingerprint = _fingerprint({
+                    "event_type": event_type,
+                    "expected_version": int(expected_version),
+                    "evidence": _canonical_evidence(evidence or {}),
+                    "farm": record.get("farm"),
+                    "plot": record.get("plot"),
+                    "resource_key": record.get("resource_key"),
+                    "crop": record.get("crop"),
+                    "medium": record.get("medium"),
+                    "method": record.get("method"),
+                    "environment": record.get("environment"),
+                    "stage": record.get("stage"),
+                })
+            except ValueError as exc:
+                # JSON fingerprinting rejects NaN/Infinity before confirm
+                # validation is reached. Classify this specific invalid flow
+                # through the same controlled validation envelope.
+                flow = evidence.get("flow_ml_per_min") if isinstance(evidence, dict) else None
+                if event_type == "confirm" and isinstance(flow, float) and not math.isfinite(flow):
+                    raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number exactly representable as a float") from exc
+                raise
             existing_event = conn.execute(
                 "SELECT operation_id, payload FROM pump_simulation_events WHERE event_id=?",
                 (event_id,),
@@ -2333,9 +2342,14 @@ class PumpSimulation:
         original_delivered = Fraction(delivered)
         delivered = float(delivered)
         flow = evidence.get("flow_ml_per_min")
-        if isinstance(flow, bool) or not isinstance(flow, (int, float)) or not math.isfinite(float(flow)) or float(flow) <= 0:
-            raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number")
-        flow = float(flow)
+        try:
+            converted_flow = float(flow) if not isinstance(flow, bool) and isinstance(flow, (int, float)) else None
+        except OverflowError:
+            converted_flow = None
+        if (converted_flow is None or not math.isfinite(converted_flow) or
+                converted_flow <= 0 or converted_flow != flow):
+            raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number exactly representable as a float")
+        flow = converted_flow
 
         quality = evidence.get("quality")
         if not isinstance(quality, str) or quality.strip().lower() != "ok":

@@ -28,8 +28,11 @@ EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.
 # R17 bounded evidence, including the documented unresolved flow observation;
 # none of these probes asserts closure of the numerical or global obligations.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
+# R18 A04 is bounded representation validation, not Package A closure.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py',)
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
+    'test_f02_b3_2_s3_r18_flow': (34, '169c1fd3d0417569f460907e45c4a664fc89a5b555afbdeabbe47beac9ba3b73'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
     'test_f02_b3_2_s3_r17_simulation': (99, 'feeab099ff180e234b16263488f9fde49060234e66f8132924e7a7310964b40b'),
@@ -110,6 +113,16 @@ R10_CONSUMER_GROUPS = {
    'test_water_stale_limit_validation_omission_mutation_detected')),
 }
 R11_CONSUMER_GROUPS = {
+ 'r18_a04': ('test_f02_b3_2_s3_r18_flow', (
+  'test_actual_direct_rejects_invalid_flow_without_durable_mutation',
+  'test_actual_valid_representation_continues_existing_consistency_checks',
+  'test_actual_http_invalid_flow_is_controlled_422_and_does_not_write',
+  'test_invalid_flow_does_not_bypass_scope_or_version',
+  'test_actual_flow_representation_guard_omission_recreates_historical_confirmation',
+  'test_existing_consistency_inclusive_limit_and_adjacent_outside',
+  'test_actual_http_valid_flow_and_framework_malformed_json_are_distinct',
+  'test_invalid_representable_flow_after_deadline_preserves_legitimate_timeout_reconciliation')),
+
  # R14 node identities retained, now R15 mandatory safety invariants.
  'r14_known_rounding_defect': ('test_f02_b3_2_s3_r14_rounding_discovery', (
   'test_reproduce_simulation_binary_scale_overshoots_existing_volume_limit',
@@ -375,7 +388,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative'))
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
