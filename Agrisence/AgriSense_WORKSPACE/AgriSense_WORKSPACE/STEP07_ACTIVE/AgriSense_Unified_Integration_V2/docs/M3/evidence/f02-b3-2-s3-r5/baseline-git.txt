@@ -1,0 +1,6 @@
+arena/39adb68d-agrisence
+b527f558a7493e245b8950089d184229e50f4d72
+?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r5/
+b527f558a7493e245b8950089d184229e50f4d72	refs/heads/arena/39adb68d-agrisence
+base-ancestor=yes
+r4-tested-ancestor=yes
