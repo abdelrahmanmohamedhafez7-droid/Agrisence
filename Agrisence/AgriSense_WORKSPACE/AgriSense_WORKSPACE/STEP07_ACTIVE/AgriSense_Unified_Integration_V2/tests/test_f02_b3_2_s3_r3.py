@@ -295,3 +295,38 @@ def test_invalid_policy_blocks_even_expired_transition_before_reconciliation(tmp
     before=dump(store)
     with pytest.raises(PumpSimulationError):_ack(sim,op,now+timedelta(days=1))
     assert dump(store)==before
+
+
+def test_corrupt_timezone_blocks_existing_start_without_mutation(tmp_path,monkeypatch):
+    from datetime import datetime,timezone,timedelta
+    from services.persistence import GreenhouseStore,TrustedTimezoneUnavailable
+    from services.pump_simulation import PumpSimulation
+    from test_m3_d_pump_simulation import _create,_ack,_start
+    store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);now=datetime.now(timezone.utc)
+    op=_ack(sim,_create(sim,now=now),now+timedelta(seconds=1));before=dump(store)
+    bad=tmp_path/'bad';bad.write_text('{broken');monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(bad))
+    with pytest.raises(TrustedTimezoneUnavailable):_start(sim,op,now+timedelta(seconds=2))
+    assert dump(store)==before
+
+
+@pytest.mark.parametrize('endpoint',['confirmed-dose','state'])
+@pytest.mark.parametrize('error',[ValueError,RuntimeError])
+def test_unexpected_trusted_timezone_error_is_500_not_leaked(tmp_path,monkeypatch,endpoint,error):
+    import api.app as app
+    from test_confirmed_dose_trusted_adapter import _client,_payload,ADAPTER
+    client,store=_client(monkeypatch,tmp_path);before=dump(store)
+    def fail(*a,**kw):raise error('private /database/path')
+    monkeypatch.setattr(app,'_trusted_farm_timezone',fail)
+    r=client.post('/api/v1/irrigation/confirmed-dose',json=_payload(farm='f',plot='p'),headers=ADAPTER) if endpoint=='confirmed-dose' else client.get('/api/v1/irrigation/state',params={'crop':'tomato','farm':'f','plot':'p'})
+    assert r.status_code==500 and '/database/path' not in r.text and dump(store)==before
+
+
+@pytest.mark.parametrize('error,status',[(RuntimeError,500),(ValueError,500),(PersistenceError,503),(sqlite3.OperationalError,503)])
+def test_vent_http_unexpected_failure_is_not_client_error_or_leaked(cycle_env,monkeypatch,error,status):
+    env=cycle_env;before=dump(env.store)
+    def fail(*a,**k):raise error('already recorded /private/database')
+    monkeypatch.setattr(env.sim,'initialize_state',fail)
+    payload={'farm':'f','plot':'p','window':'a','state':'closed','quality':'ok','initialization_evidence':{'provenance':'synthetic_fixture','synthetic':True},'event_id':'e','simulation':True,'simulation_confirmed':True}
+    r=env.client.post('/api/v1/vent-simulation/initialize',json=payload)
+    assert r.status_code==status,r.text
+    assert '/private/database' not in r.text and dump(env.store)==before

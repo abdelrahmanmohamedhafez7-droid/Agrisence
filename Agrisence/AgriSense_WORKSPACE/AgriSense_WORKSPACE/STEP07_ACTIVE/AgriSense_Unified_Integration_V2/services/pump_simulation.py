@@ -1811,6 +1811,10 @@ class PumpSimulation:
             # simulation (literal booleans, resource/crop/medium/method/
             # environment match) before any state check, replay check or mutation.
             self._verify_persisted_authorization(record)
+            # An authority-bearing continuation may not proceed under a
+            # corrupt trusted calendar even if the operation predates it.
+            if event_type in ("acknowledge", "start", "confirm"):
+                self._timezone(record.get("farm"))
 
             # Replay detection on the full canonical intent (never on the free-form payload).
             incoming_fingerprint = _fingerprint({

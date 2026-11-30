@@ -785,7 +785,13 @@ def record_confirmed_irrigation(item: ConfirmedIrrigationIn, request: Request):
     if not trusted:
         raise HTTPException(status_code=403, detail=reason)
     try:
-        farm_tz = _trusted_farm_timezone(item.farm)
+        try:
+            farm_tz = _trusted_farm_timezone(item.farm)
+        except TrustedTimezoneUnavailable:
+            raise
+        except Exception as exc:
+            log.exception("Trusted timezone resolution failed")
+            raise HTTPException(status_code=500, detail="Internal timezone resolution failure") from exc
         saved = store.record_confirmed_irrigation(
             item.crop, item.medium, item.moisture_method, item.event_id,
             item.timestamp, item.delivered_ml, item.moisture_vwc_pct,
@@ -798,6 +804,8 @@ def record_confirmed_irrigation(item: ConfirmedIrrigationIn, request: Request):
                 "actuation_enabled": False}
     except TrustedTimezoneUnavailable as exc:
         raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -815,7 +823,13 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
     Future-dated selector values are rejected (rollover uses the trusted clock).
     """
     try:
-        farm_tz = _trusted_farm_timezone(farm)
+        try:
+            farm_tz = _trusted_farm_timezone(farm)
+        except TrustedTimezoneUnavailable:
+            raise
+        except Exception as exc:
+            log.exception("Trusted timezone resolution failed")
+            raise HTTPException(status_code=500, detail="Internal timezone resolution failure") from exc
         trusted_tz = farm_tz or store.trusted_tz
         if local_datetime is not None:
             if local_datetime.tzinfo is None or local_datetime.utcoffset() is None:
@@ -840,6 +854,8 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
                 "scope": {"farm": farm, "plot": plot}}
     except TrustedTimezoneUnavailable as exc:
         raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -1829,6 +1845,11 @@ def _scope_for(item, where):
 
 def _vent_service_error(exc, *, operation_id=None, override_id=None):
     """Controlled client-error mapping; unexpected errors fail closed."""
+    if not isinstance(exc, VentSimulationError):
+        log.exception("Vent simulation service failed", exc_info=exc)
+        if isinstance(exc, (PersistenceError, sqlite3.Error)):
+            raise HTTPException(status_code=503, detail="Vent simulation service unavailable") from exc
+        raise HTTPException(status_code=500, detail="Internal vent simulation failure") from exc
     msg = str(exc)
     low = msg.lower()
     if override_id is not None and (
