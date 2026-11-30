@@ -1424,8 +1424,9 @@ for field in s3_simulation_profile_fields:
  contract(key,None,None,category='scientific_configuration',condition='selected provisional simulation profile only')
  contracts[key]['compatibility_role']='non_measurement'
 # Direct simulation profile contracts describe the actual entry boundary, not
-# the stricter config-file loader. IDs are actual string keys, including an
-# empty key accepted by the direct selector; delimiters never define structure.
+# the stricter config-file loader. IDs are actual mapping keys, including
+# non-string and empty keys accepted by the direct selector; delimiters never
+# define structure.
 sim_profile_semantics={
  'entry':('mapping value','selected through unique media/method match; direct consumer assumes entries provide mapping .get','malformed entry may raise; missing or ambiguous match yields insufficient threshold',None,None),
  'media':('mapping field','direct selector compares this value exactly to requested medium','missing or nonmatching media cannot select profile',None,None),

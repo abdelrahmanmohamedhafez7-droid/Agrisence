@@ -545,16 +545,21 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
         if dynamic['feature']:
             matches.add(dynamic['feature'])
     if consumer == 'rule4_simulation' and profile is not None and segments is not None:
-        # Profile IDs are actual dictionary keys, never parsed from a dotted
-        # diagnostic string. Empty string is accepted by the direct consumer;
-        # the annotation and JSON configuration define the supported IDs as
-        # strings, not arbitrary Python-object identities.
+        # Direct simulation selects actual dictionary entries without a key
+        # type restriction. Keep the real structured key (including numeric,
+        # tuple, None and delimiter-bearing strings); display text is not key
+        # identity. JSON configuration loader IDs are a separate contract.
         canonical = 'simulation_profiles'
         for key in segments:
             canonical = _path_child(canonical, key)
         if path != canonical:
             raise ValueError('ambiguous structured simulation profile path')
-        valid_root = isinstance(profile, dict) and segments and isinstance(segments[0], str) and segments[0] in profile
+        valid_root = False
+        if isinstance(profile, dict) and segments:
+            try:
+                valid_root = segments[0] in profile
+            except TypeError:  # fabricated unhashable key, not a dict entry
+                valid_root = False
         feature = None
         if valid_root and len(segments) == 1:
             feature = 's3.sim_profile_entry'
