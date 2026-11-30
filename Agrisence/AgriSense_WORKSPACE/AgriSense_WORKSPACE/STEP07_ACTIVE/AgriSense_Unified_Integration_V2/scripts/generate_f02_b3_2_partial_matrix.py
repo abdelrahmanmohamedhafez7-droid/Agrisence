@@ -852,6 +852,32 @@ for row in s3_contract_coverage:
   row['validation'],row['missing_behavior']=weather_contracts[path]
   row['authority_restriction']='weather is a declared simulation safety input; never physical weather verification or actuation authority'
   row['test']='tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle'
+# R4 water-source container contracts: common resolver branches, not readings.
+# Root absence is caller-specific: simulation/workflow/create may select the
+# separately supported water_level path; transition requires fresh start evidence.
+water_container_contracts = {
+ 'water_source': ('object selecting tank, network or alternative', 'resolver returns unknown for missing/non-object; callers may instead use documented water_level'),
+ 'water_source.type': ('literal tank, network or alternative', 'missing or unsupported type returns unknown'),
+ 'water_source.tank': ('object required when type is tank; exactly one level_pct or float_switch key', 'missing/non-object or both/neither evidence branches return unknown'),
+ 'water_source.tank.level_pct': ('object required for continuous tank branch; value, unit, timestamp and quality checked by resolver', 'missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+ 'water_source.tank.float_switch': ('object required for discrete tank branch; state, polarity, timestamp and quality checked by resolver', 'missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+ 'water_source.network': ('object required when type is network; availability, timestamp and quality checked by resolver', 'missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+ 'water_source.alternative': ('object required when type is alternative; name, availability, timestamp and quality checked by resolver', 'missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+}
+water_prefixes={'rule4_simulation':'','irrigation':r'args\[0\].','pump_create':'irrigation.','pump_transition':'evidence.','water_source':''}
+for row in s3_contract_coverage:
+ consumer=row['consumer']; path=row['path_pattern'][1:-1].replace(r'\.', '.')
+ prefix=water_prefixes.get(consumer)
+ if prefix is None or not path.startswith(prefix): continue
+ key=path[len(prefix):]
+ if key not in water_container_contracts: continue
+ validation,missing=water_container_contracts[key]
+ row.update(contract_family='water_source_container',representation='object or discriminator string as specified',
+            applicability='conditional structured water source; branch selected by explicit type',
+            validation=validation+'; typed B3.1 evidence rejected without extraction',
+            missing_behavior=missing,
+            authority_restriction='caller declaration, not physical verification or actuation; lifecycle uses server policy',
+            test='tests/test_f02_b3_2_s3_r4.py::test_water_container_contracts; tests/test_m3_d_water_source.py')
 # Exact generated engineering labels describe implementation order, not training provenance.
 tomato=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+[f'{feature}_{stat}' for feature in raw for stat in stats]
 cucumber=[f'window[{row}].{feature}' for row in range(6) for feature in raw]+['time_sin','time_cos']+[f'{stat}.{feature}' for stat in ('d1','d3','d5','mean','std','slope') for feature in raw]
