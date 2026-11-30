@@ -1,0 +1,26 @@
+EXECUTABLE_HEAD=34e0c37ed542c6ae17864b36763f59f44fc2a32d
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python docs/M3/evidence/f02-b3-2-s3-r4/finite-ledger-audit.py
+DB=/tmp/tmp.YNlritFHqU/app.sqlite
+S3_ROWS= 528
+S3_GENERIC_SUPPORTED_CONTRACT_ROWS= 363
+greenhouse_request total= 37 generic= 37
+irrigation total= 65 generic= 39
+pump_create total= 70 generic= 44
+pump_policy total= 10 generic= 5
+pump_transition total= 50 generic= 24
+rule4_simulation total= 69 generic= 36
+vent_lifecycle total= 64 generic= 51
+ventilation total= 134 generic= 124
+water_source total= 29 generic= 3
+Traceback (most recent call last):
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r4/finite-ledger-audit.py", line 16, in <module>
+    ns = runpy.run_path('tests/test_f02_b3_2_s3_r4.py')
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "tests/test_f02_b3_2_s3_r4.py", line 13, in <module>
+    from test_f02_b3_1_r2a_authority import synthetic_registry_clock
+ModuleNotFoundError: No module named 'test_f02_b3_1_r2a_authority'
+WALL_SECONDS=0.153
+EXIT=1

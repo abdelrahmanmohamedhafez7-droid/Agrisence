@@ -3,6 +3,7 @@ from collections import Counter
 import json
 from pathlib import Path
 import runpy
+import sys
 
 m = json.loads(Path('config/f02_b3_2_feature_contracts.json').read_text())
 rows = m['s3_contract_coverage']
@@ -13,6 +14,7 @@ for consumer in sorted(set(r['consumer'] for r in rows)):
     print(consumer, 'total=', sum(r['consumer'] == consumer for r in rows), 'generic=', sum(r['consumer'] == consumer for r in generic))
 # The oracle has explicitly transcribed expected roots and categories from the
 # service and callers. This checks only those container bindings and aliases.
+sys.path.insert(0, str(Path('tests').resolve()))
 ns = runpy.run_path('tests/test_f02_b3_2_s3_r4.py')
 ns['check_container_bindings'](m)
 print('INDEPENDENT_WATER_CONTAINER_BINDINGS=35/35')
