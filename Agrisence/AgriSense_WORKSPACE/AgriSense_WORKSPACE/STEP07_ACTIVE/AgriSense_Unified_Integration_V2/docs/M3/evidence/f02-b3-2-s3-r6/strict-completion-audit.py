@@ -24,7 +24,7 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
@@ -40,6 +40,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r10_policy': (173, 'e2e07355ef9c227a4dbfd94d8814dc02c4ae5f5b14a896bc6566643cbcc68606'),
     'test_f02_b3_2_s3_r10_water': (191, '6f57c740be6991961888cd674f96e02f705a90f0aa2d049e26cc367934169a6a'),
     'test_f02_b3_2_s3_r10_simulation': (20, '0e903a763980e262887bc771d01370b6e3c486de9a7f27dd712ac09cd20b2797'),
+    'test_f02_b3_2_s3_r13_flags': (53, '51ef0b5698ceaf963b409085f44d40a21dbf6680b6bef468b2881ae00a3a35d3'),
     'test_f02_b3_2_s3_r13_policy': (25, '549161d5bbdfa6ca485dd91fbb858059dfa4dd3da9a706024259de2abf8af071'),
     'test_f02_b3_2_s3_r12_simulation': (28, 'b105a8feeb457686d74c0f9075636a07616552eb5d693345b0febfac1192b327'),
     'test_f02_b3_2_s3_r12_callers': (67, '06884b77c8d79618674912e7e989f6abe6131a6d93732e97a9101dbb2fcb9358'),
@@ -90,6 +91,12 @@ R10_CONSUMER_GROUPS = {
    'test_water_stale_limit_validation_omission_mutation_detected')),
 }
 R11_CONSUMER_GROUPS = {
+ 'r13_upstream_flags': ('test_f02_b3_2_s3_r13_flags', (
+  'test_pump_create_rejects_unsupported_raw_feedback_before_database', 'test_workflow_rejects_unsupported_raw_feedback_before_decision',
+  'test_workflow_http_classifies_invalid_raw_feedback', 'test_valid_feedback_flags_forward_without_coercion',
+  'test_pump_rest_schema_rejects_invalid_flags_without_mutation', 'test_pump_rest_valid_nullable_flag_forwarding',
+  'test_typed_feedback_evidence_keeps_original_identity_path', 'test_raw_feedback_validation_precedes_database_access',
+  'test_removing_early_feedback_validation_reaches_database_mutation_sentinel')),
  'r13_policy_conformance': ('test_f02_b3_2_s3_r13_policy', (
   'test_fixture_revision_and_existing_diagnostic_matrix_version', 'test_policy_versioned_identity_fixtures',
   'test_policy_invalid_scope_fixture_rejects_before_any_write', 'test_workflow_conflicting_scope_never_selects_policy')),
@@ -277,7 +284,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance'))
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)

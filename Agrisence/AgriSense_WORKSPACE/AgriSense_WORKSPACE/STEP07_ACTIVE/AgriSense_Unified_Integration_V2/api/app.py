@@ -886,7 +886,7 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
         "dose": item.dose,
         "low_tank_pct": item.low_tank_pct if item.low_tank_pct is not None else 5.0,
         "actual_flow_ml": item.actual_flow_ml,
-        "require_flow_feedback": bool(item.require_flow_feedback),
+        "require_flow_feedback": False if item.require_flow_feedback is None else item.require_flow_feedback,
     }
     if item.water_source is not None:
         irrigation["water_source"] = item.water_source

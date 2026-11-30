@@ -397,7 +397,11 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     min_response_pct = DEFAULT_MIN_RESPONSE_PCT
     tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
     actual_flow_ml = block.get("actual_flow_ml")
-    require_flow_feedback = block.get("require_flow_feedback", False)
+    require_flow_feedback = block.get("require_flow_feedback")
+    if require_flow_feedback is None:
+        require_flow_feedback = False
+    elif not isinstance(require_flow_feedback, bool):
+        raise IrrigationInputError("require_flow_feedback must be a boolean when provided")
 
     if not isinstance(medium, str) or not medium.strip():
         missing.append("medium")
@@ -742,7 +746,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 dose, effective_state,
                 method=moisture_method, now=now, tank_unit=tank_unit,
                 low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
-                require_flow_feedback=bool(require_flow_feedback),
+                require_flow_feedback=require_flow_feedback,
                 simulation_profiles=simulation_profiles,
                 environment=item.environment,
                 water_source=water_source_in,
@@ -760,7 +764,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                 dose, effective_state,
                 method=moisture_method, now=now, tank_unit=tank_unit,
                 low_tank_pct=prod_low_tank_pct, actual_flow_ml=actual_flow_ml,
-                require_flow_feedback=bool(require_flow_feedback),
+                require_flow_feedback=require_flow_feedback,
             )
     except Rule4SimulationError:
         return {

@@ -3357,12 +3357,12 @@
       "authority_restriction": "evaluate-only; no pump command, lifecycle transition, reservation, event or accounting write",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_workflow_family_oracle; tests/test_m3_d_safety_contracts.py::test_workflow_evaluate_uses_policy_wait_s_not_caller_value",
       "contract_family": "workflow_feedback_requirement",
-      "representation": "truthy flag",
+      "representation": "boolean or None",
       "quantity": null,
       "unit": null,
       "applicability": "optional",
-      "validation": "coerced with bool before Rule4; feedback check matters after prior dose",
-      "missing_behavior": "omitted defaults false; absent volume faults when feedback is required and check is reached",
+      "validation": "literal boolean validated before forwarding; feedback check matters after prior dose",
+      "missing_behavior": "omitted or None defaults false; invalid claim rejected; absent volume faults when required",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -3987,12 +3987,12 @@
       "authority_restriction": "software-only lifecycle; authorization is recomputed and constrained by server policy and simulated ledger, never physical actuation",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_create_family_oracle; tests/test_m3_d_pump_simulation.py",
       "contract_family": "pump_create_require_flow_feedback",
-      "representation": "truthy flag",
+      "representation": "boolean or None",
       "quantity": null,
       "unit": null,
       "applicability": "optional",
-      "validation": "coerced with bool before Rule4; feedback check matters after prior dose",
-      "missing_behavior": "omitted defaults false; absent volume faults when feedback is required and check is reached",
+      "validation": "literal boolean validated before forwarding; feedback check matters after prior dose",
+      "missing_behavior": "omitted or None defaults false; invalid claim rejected; absent volume faults when required",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {

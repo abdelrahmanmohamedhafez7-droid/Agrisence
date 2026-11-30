@@ -115,6 +115,15 @@ class PumpSimulationError(ValueError):
     pass
 
 
+def _feedback_flag(value):
+    """Optional absent claim defaults false; supplied flags must be booleans."""
+    if value is None:
+        return False
+    if not isinstance(value, bool):
+        raise PumpSimulationError("require_flow_feedback must be a boolean when provided")
+    return value
+
+
 def _utc_iso(dt):
     return dt.astimezone(timezone.utc).isoformat()
 
@@ -1145,7 +1154,7 @@ class PumpSimulation:
         dose = irrigation.get("dose")
         tank_unit = irrigation.get("tank_unit", "%")
         actual_flow_ml = irrigation.get("actual_flow_ml")
-        require_flow_feedback = bool(irrigation.get("require_flow_feedback", False))
+        require_flow_feedback = _feedback_flag(irrigation.get("require_flow_feedback"))
 
         if not isinstance(medium, str) or not medium.strip():
             raise PumpSimulationError("medium is required")
@@ -1356,6 +1365,7 @@ class PumpSimulation:
             raise PumpSimulationError("environment must be 'open_field' or 'greenhouse'")
         if not isinstance(irrigation, dict) or not irrigation:
             raise PumpSimulationError("irrigation decision inputs are required")
+        _feedback_flag(irrigation.get("require_flow_feedback"))
         now = self._now(now)
         key = resource_key(farm, plot)
         farm_n, plot_n = _norm_scope(farm, plot)
