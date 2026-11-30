@@ -1297,6 +1297,19 @@ def _vent_lifecycle_family(path):
    source_method_profile_time_quality_scope='declared simulation identity and scope; server checks persisted ownership, version and method-specific replay',
    authority_restriction='software-only lifecycle context; no physical actuation or authentication is implied',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_identity_oracle; tests/test_m3_e_vent_simulation.py; tests/test_m3_e_vent_dual_window.py')
+ create={
+  'crop':('create_crop','nonblank string','trimmed; lowercased in create replay fingerprint, passed into controller recomputation','missing or blank rejects before reconciliation; unknown profile may leave decision unavailable'),
+  'stage':('create_stage','nonblank string','trimmed; lowercased in create replay fingerprint, passed into controller recomputation','missing or blank rejects before reconciliation; unsupported stage may leave decision unavailable'),
+  'environment':('create_environment','exact open_field or greenhouse string','requires exact accepted environment before reconciliation; forwarded to controller','missing, non-string or other value rejects; no coercion'),
+  'desired_state':('create_desired_state','optional open or closed string','if provided validates desired state and must agree with server-derived recommendation or applicable override','None permits server-derived recommendation; invalid or incompatible request rejects rather than overriding recomputation'),
+  'manual_override_id':('create_override_id','optional nonblank override identifier','when supplied resolves persisted active, unexpired and scope-covering override inside create transaction; lookup strips identifier','None selects automatic path; invalid or foreign override rejects when reached; earlier reconciliation may already have occurred'),
+ }
+ if p in create:
+  family,rep,val,miss=create[p]
+  return dict(contract_family='vent_lifecycle_'+family,representation=rep,quantity=None,unit=None,applicability='create_operation only',validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='declared request context bound to scoped persisted state and server-recomputed decision',
+   authority_restriction='simulation-only request or override reference, never physical actuation or authenticated operator proof',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_create_context_oracle; tests/test_m3_e_vent_override_authority.py')
  init={
   'state':('initial_state','open or closed string','required initialization state','validate_reported_state followed by explicit rejection of unknown','missing, invalid or unknown state rejects before persistence'),
   'quality':('initial_quality','ok or uncertain string','optional initialization quality','validate_reported_quality and reject unknown','omitted defaults ok; invalid or unknown rejects before persistence'),

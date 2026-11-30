@@ -1260,3 +1260,82 @@ def test_lifecycle_identity_validators_and_lane_isolation():
     for first,second in ((1,True),(True,1),(None,True),(True,False)):
         with pytest.raises(VentSimulationError):_require_opt_in(first,second)
     _require_opt_in(True,True)
+
+
+def vent_create_context_expected():
+    return {'crop':('applicability_context','create_crop'),
+            'stage':('applicability_context','create_stage'),
+            'environment':('applicability_context','create_environment'),
+            'desired_state':('device_declaration','create_desired_state'),
+            'manual_override_id':('device_declaration','create_override_id')}
+
+
+def check_vent_create_context_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    from services.vent_simulation import VentSimulation
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='vent_lifecycle']
+    for path,(category,family) in vent_create_context_expected().items():
+        assert path in inspect.signature(VentSimulation.create_operation).parameters
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];feature='s3.vent_lifecycle_'+path
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==(feature,category,'vent_lifecycle_'+family,None,None)
+        assert row['actual_entry_points']==['services.vent_simulation.VentSimulation.create_operation']
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==feature,path
+        if actual_resolver:assert _consumer_feature('vent_lifecycle',path)==feature
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'manual_override_id'))
+    assert row['validation']=='when supplied resolves persisted active, unexpired and scope-covering override inside create transaction; lookup strips identifier'
+    assert row['missing_behavior']=='None selects automatic path; invalid or foreign override rejects when reached; earlier reconciliation may already have occurred'
+    return True
+
+
+def test_vent_lifecycle_create_context_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_create_context_oracle(_feature_matrix(),actual_resolver=True)
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing','method_applicability'])
+def test_vent_lifecycle_create_context_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='vent_lifecycle' and re.fullmatch(r['path_pattern'],'manual_override_id'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation=='method_applicability':row['actual_entry_points'].append('wrong')
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],'manual_override_id'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_create_context_oracle(m)
+
+
+@pytest.mark.parametrize('path',vent_create_context_expected())
+def test_vent_lifecycle_create_context_guard_before_store(tmp_path,monkeypatch,path):
+    from services.vent_simulation import VentSimulation
+    from services.persistence import GreenhouseStore
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    store=GreenhouseStore(tmp_path/'test.sqlite');sim=VentSimulation(store);evidence=source_result(sample())
+    def forbidden(*args,**kwargs):raise AssertionError('guard must run before persistence or reconciliation')
+    monkeypatch.setattr(store,'_connect',forbidden);monkeypatch.setattr(sim,'_reconcile_persisted',forbidden)
+    kwargs=dict(event_id='e',farm='f',plot='p',window='a',crop='tomato',stage='vegetative',environment='greenhouse',air_t=None,air_rh=None,weather_safety={},simulation=True,simulation_confirmed=True);kwargs[path]=evidence
+    with pytest.raises(EvidenceNotEligible) as exc:sim.create_operation(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='s3.vent_lifecycle_'+path and not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('path,value',[('crop',' '),('stage',None),('environment','Greenhouse'),('desired_state','unknown')])
+def test_lifecycle_create_context_validation_before_reconciliation(tmp_path,monkeypatch,path,value):
+    from services.vent_simulation import VentSimulation, VentSimulationError
+    from services.persistence import GreenhouseStore
+    sim=VentSimulation(GreenhouseStore(tmp_path/'test.sqlite'))
+    def forbidden(*args,**kwargs):raise AssertionError('invalid context should not reach reconciliation')
+    monkeypatch.setattr(sim,'_reconcile_persisted',forbidden)
+    kwargs=dict(event_id='e',farm='f',plot='p',window='a',crop='tomato',stage='vegetative',environment='greenhouse',air_t=None,air_rh=None,weather_safety={'hazard_state':'clear'},simulation=True,simulation_confirmed=True);kwargs[path]=value
+    with pytest.raises(VentSimulationError):sim.create_operation(**kwargs)

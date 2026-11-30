@@ -1,0 +1,27 @@
+PARENT_HEAD=42bd49e (uncommitted lifecycle create context subgroup)
+DB=/tmp/tmp.RGTxLGIx6m/app.sqlite
+COMMAND: python -m pytest -q tests/test_f02_b3_2_s3_r6.py tests/test_f02_b3_2_s3_r5.py tests/test_f02_b3_2_s3_r4.py tests/test_f02_b3_2_s3_r3.py tests/test_m3_e_vent_simulation.py tests/test_m3_e_vent_override_authority.py tests/test_m3_e_vent_dual_window.py --tb=short
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 35%]
+........................................................................ [ 42%]
+........................................................................ [ 49%]
+........................................................................ [ 57%]
+........................................................................ [ 64%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 92%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1009 passed, 1 warning in 17.03s
+WALL_SECONDS=20.176
+EXIT=0
