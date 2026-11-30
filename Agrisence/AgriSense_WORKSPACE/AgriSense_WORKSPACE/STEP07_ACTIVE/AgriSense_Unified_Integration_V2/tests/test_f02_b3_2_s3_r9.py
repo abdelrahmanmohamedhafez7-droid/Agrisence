@@ -178,3 +178,119 @@ def test_greenhouse_actual_guard_forwards_request_and_climate_index_is_not_scala
     assert exc.value.decision.evidence is e and exc.value.decision.consumer_feature=='rule3.air_temperature'
     request['readings']['air_temperature']=[{'value':27,'unit':'°C'}]
     with pytest.raises(ValueError):a.evaluate_request(request)
+
+
+@pytest.mark.parametrize('kind',['SourceEvidence','Quantity','MeasurementResult','SimulationEvidence','DailyIntegral'])
+@pytest.mark.parametrize('carrier',['direct','dict','list','tuple','reading'])
+def test_shared_guard_evidence_types_and_recursive_carriers(kind,carrier):
+    from preprocessing import feature_compatibility as c
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from rules.common import Reading
+    evidence=all_wrappers()[kind]
+    values={'direct':evidence,'dict':{'x':evidence},'list':[evidence], 'tuple':(evidence,), 'reading':Reading(evidence,'°C')}
+    expected={'direct':'air_t','dict':'air_t.x','list':'air_t[0]','tuple':'air_t[0]','reading':'air_t.value'}
+    with pytest.raises(c.EvidenceNotEligible) as exc:c.guard_consumer_evidence('ventilation',air_t=values[carrier])
+    assert exc.value.path==expected[carrier] and exc.value.decision.evidence is evidence
+    assert exc.value.decision.outcome=='unavailable' and not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('field',['unit','timestamp','method','quality','source','value'])
+def test_shared_guard_reading_metadata_and_value(field):
+    from preprocessing import feature_compatibility as c
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from rules.common import Reading
+    e=all_wrappers()['MeasurementResult'];r=Reading(25,'°C');setattr(r,field,e)
+    with pytest.raises(c.EvidenceNotEligible) as exc:c.guard_consumer_evidence('ventilation',air_t=r)
+    assert exc.value.path=='air_t.'+field and exc.value.decision.evidence is e
+    assert exc.value.decision.consumer_feature==('rule3.air_temperature' if field=='value' else 'rule3.reading_'+field)
+    assert not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('field',['rule','status','reasons','missing','references','details','data_sources'])
+def test_ventilation_result_traversal_metadata(field):
+    from preprocessing import feature_compatibility as c
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from rules.common import Result
+    e=all_wrappers()['MeasurementResult'];r=Result('rule','ok');setattr(r,field,e)
+    with pytest.raises(c.EvidenceNotEligible) as exc:c.guard_consumer_evidence('ventilation',rule3_result=r)
+    assert exc.value.path=='rule3_result.'+field and exc.value.decision.evidence is e
+    assert exc.value.decision.consumer_feature=='s3.vent_rule3_'+field and not exc.value.decision.actuator_authorized
+
+
+def test_result_traversal_is_consumer_specific_not_universal():
+    from preprocessing import feature_compatibility as c
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from rules.common import Result
+    e=all_wrappers()['MeasurementResult'];result=Result('rule',e)
+    # S3 simulation guard traverses Result.details, not Result.status. This
+    # unsupported carrier does not become a scalar: its scalar validator is
+    # separate and it must never be described as recursively supported status.
+    c.guard_consumer_evidence('rule4_simulation',moisture=result)
+    result.details={'x':e}
+    with pytest.raises(c.EvidenceNotEligible) as exc:c.guard_consumer_evidence('rule4_simulation',moisture=result)
+    assert exc.value.path=='moisture.details.x' and exc.value.decision.evidence is e
+    assert exc.value.decision.consumer_feature=='rule4_simulation.unmapped_input'
+    with pytest.raises(c.EvidenceNotEligible) as exc:c.guard_consumer_evidence('rule3',soil_result=Result('rule',e))
+    assert exc.value.path=='soil_result.status' and exc.value.decision.evidence is e
+
+
+@pytest.mark.parametrize('consumer',['rule4_simulation','greenhouse_request','irrigation','water_source','pump_create','pump_transition','pump_policy','ventilation','vent_lifecycle'])
+def test_nine_actual_boundaries_forward_original_evidence_before_persistence(consumer,tmp_path,monkeypatch):
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation
+    from services.vent_simulation import VentSimulation
+    from services.rule4_simulation import simulation_irrigation_decision
+    from services.vent_controller import evaluate_vent_decision
+    from services.water_source import resolve_water_source
+    from rules.backend_adapter import evaluate_request
+    from api.unified_workflow import WorkflowRequest,_independent_rule4
+    from datetime import datetime,timezone
+    e=all_wrappers()['MeasurementResult'];store=GreenhouseStore(tmp_path/'boundary.sqlite')
+    pump=PumpSimulation(store);vent=VentSimulation(store)
+    def forbidden(*args,**kwargs):raise AssertionError('guard did not precede persistence')
+    monkeypatch.setattr(store,'_connect',forbidden)
+    request=WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato');request.irrigation={'actual_flow_ml':e}
+    calls={
+      'rule4_simulation':(lambda:simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='m',actual_flow_ml=e),'actual_flow_ml','rule4.actual_flow_ml'),
+      'greenhouse_request':(lambda:evaluate_request({'context':{'crop':e}}),'args[0].context.crop','rule3.context_crop'),
+      'irrigation':(lambda:_independent_rule4(request),'args[0].actual_flow_ml','rule4.actual_flow_ml'),
+      'water_source':(lambda:resolve_water_source({'type':'tank','tank':{'level_pct':{'value':e}}}),'water_source.tank.level_pct.value','rule4.water_level'),
+      'pump_create':(lambda:pump.create_operation(event_id=e,farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={},simulation=True,simulation_confirmed=True),'event_id','s3.pump_create_event_id'),
+      'pump_transition':(lambda:pump.transition(e,event_type='confirm',event_id='event',expected_version=1),'operation_id','s3.pump_transition_operation_id'),
+      'pump_policy':(lambda:pump.set_policy(event_id='event',max_daily_ml=e,max_cycle_ml=1,max_run_s=1,nominal_flow_ml_per_min=1,reason='fixture'),'max_daily_ml','s3.pump_policy_max_daily_ml'),
+      'ventilation':(lambda:evaluate_vent_decision(crop=e,stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None),'crop','s3.vent_crop'),
+      'vent_lifecycle':(lambda:vent.initialize_state(state='closed',initialization_evidence={},event_id=e),'event_id','s3.vent_lifecycle_event_id'),
+    }
+    call,path,feature=calls[consumer]
+    with pytest.raises(EvidenceNotEligible) as exc:call()
+    assert exc.value.path==path and exc.value.decision.evidence is e and exc.value.decision.consumer_feature==feature
+    assert not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('mutation',['evidence_class','tuple_carrier','reading_unit','vent_result_status'])
+def test_shared_carrier_probes_detect_real_guard_mutations(mutation,monkeypatch):
+    import inspect
+    from preprocessing import feature_compatibility as c
+    if mutation=='evidence_class':
+        from iot.sensor_math_reference import MeasurementResult
+        original=c._evidence_classes()
+        monkeypatch.setattr(c,'_evidence_classes',lambda:tuple(x for x in original if x is not MeasurementResult))
+        probe=lambda:test_shared_guard_evidence_types_and_recursive_carriers('MeasurementResult','direct')
+    else:
+        source=inspect.getsource(c.guard_consumer_evidence)
+        if mutation=='tuple_carrier':
+            old='(dict, list, tuple, Reading, Result)';new='(dict, list, Reading, Result)'
+            probe=lambda:test_shared_guard_evidence_types_and_recursive_carriers('MeasurementResult','tuple')
+        elif mutation=='reading_unit':
+            old="('unit', 'timestamp', 'method', 'quality', 'source')";new="('timestamp', 'method', 'quality', 'source')"
+            probe=lambda:test_shared_guard_reading_metadata_and_value('unit')
+        else:
+            old="if consumer in ('rule3', 'ventilation'):\n";new="if consumer in ('rule3',):\n"
+            probe=lambda:test_ventilation_result_traversal_metadata('status')
+        assert old in source
+        source=source.replace(old,new,1);namespace=dict(c.__dict__)
+        exec(compile(source,'<deliberate-guard-mutation>','exec'),namespace)
+        monkeypatch.setattr(c,'guard_consumer_evidence',namespace['guard_consumer_evidence'])
+    with pytest.raises(pytest.fail.Exception):probe()
