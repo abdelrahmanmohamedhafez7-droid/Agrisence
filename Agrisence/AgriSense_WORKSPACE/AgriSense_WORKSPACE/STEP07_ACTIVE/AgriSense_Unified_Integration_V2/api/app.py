@@ -830,6 +830,9 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
     Future-dated selector values are rejected (rollover uses the trusted clock).
     """
     try:
+        for label, value in (("farm", farm), ("plot", plot)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{label} must be a non-empty string when provided")
         try:
             farm_tz = _trusted_farm_timezone(farm)
         except TrustedTimezoneUnavailable:
@@ -844,9 +847,6 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
             local_dt = local_datetime.astimezone(trusted_tz)
         else:
             local_dt = datetime.now(trusted_tz)
-        for label, value in (("farm", farm), ("plot", plot)):
-            if value is not None and (not isinstance(value, str) or not value.strip()):
-                raise ValueError(f"{label} must be a non-empty string when provided")
         today = datetime.now(trusted_tz).date().isoformat()
         requested_day = local_dt.date().isoformat()
         if requested_day > today:
