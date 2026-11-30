@@ -34,12 +34,13 @@ EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
 # R18 A04 representation and A05 persisted-ledger proofs are bounded inputs;
 # A06 and Package A/global closure remain independently gated.
-EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_database_isolation.py')
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_s3_r18_numeric_domain.py', 'tests/test_f02_b3_2_database_isolation.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (34, '169c1fd3d0417569f460907e45c4a664fc89a5b555afbdeabbe47beac9ba3b73'),
     'test_f02_b3_2_s3_r18_accounting': (67, 'c78eefc437e8bc99517f0099413763afc2f1b7848eb6ea53b23515650ca7314b'),
     'test_f02_b3_2_s3_r18_a06': (12, 'e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766'),
+    'test_f02_b3_2_s3_r18_numeric_domain': (2, '7ac2ce0f8e1bffd49a15ff51d78e298bc41403f6ec35027f4b6228f68f62352e'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -158,6 +159,8 @@ R11_CONSUMER_GROUPS = {
   'test_unrepresentable_immutable_authority_is_controlled_direct_error_without_writes',
   'test_unrepresentable_immutable_authority_has_http_422_envelope_without_writes',
   'test_valid_immutable_runtime_and_duration_control_still_confirms')),
+ 'r18_numeric_domain': ('test_f02_b3_2_s3_r18_numeric_domain', (
+  'test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent',)),
 
  # R14 node identities retained, now R15 mandatory safety invariants.
  'r14_known_rounding_defect': ('test_f02_b3_2_s3_r14_rounding_discovery', (
@@ -452,7 +455,7 @@ def main():
         for issue in isolation_issues:
             print('DATABASE_ISOLATION_ISSUE=', issue, flush=True)
         print('ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=' + ('PASS' if not isolation_issues else 'FAIL'), flush=True)
-        proof_issues = isolation_issues + proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': ('test_f02_b3_2_database_isolation', ('test_missing_correct_database_configuration_fails_before_import', 'test_misspelled_only_configuration_fails_without_opening_owner_sentinel', 'test_correct_but_ineffective_assignment_mismatch_fails_before_import', 'test_real_store_with_ineffective_path_is_rejected_without_identity_patching', 'test_child_attestation_rejects_parent_or_runtime_identity_mismatch', 'test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged', 'test_hash_pinned_fixture_raw_writable_connection_is_blocked', 'test_sqlite_open_outside_private_root_is_blocked_before_file_mutation'))}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06'))
+        proof_issues = isolation_issues + proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': ('test_f02_b3_2_database_isolation', ('test_missing_correct_database_configuration_fails_before_import', 'test_misspelled_only_configuration_fails_without_opening_owner_sentinel', 'test_correct_but_ineffective_assignment_mismatch_fails_before_import', 'test_real_store_with_ineffective_path_is_rejected_without_identity_patching', 'test_child_attestation_rejects_parent_or_runtime_identity_mismatch', 'test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged', 'test_hash_pinned_fixture_raw_writable_connection_is_blocked', 'test_sqlite_open_outside_private_root_is_blocked_before_file_mutation'))}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)

@@ -112,3 +112,11 @@ A06 passing does **not** close Package A. Strict audit still reports `end_to_end
 ## Safety and stop boundary
 
 All simulation remains provisional and non-actuating. `PHYSICAL_ACTUATION=NOT_AUTHORIZED`; `MERGE=NOT_AUTHORIZED`. A1 remains the sole writer. Stop for independent review before any expansion beyond S3.
+
+## Package-A numerical/accounting boundary continuation — bounded, not closed
+
+`tests/test_f02_b3_2_s3_r18_numeric_domain.py` constructs actual confirmed SQLite lifecycle rows in two insertion orders for the same built-in supported binary64 quantities, `2**53`, `0.5`, and `0.5` mL. An independent `Fraction` oracle reads stored payloads and yields exact daily and active-cycle use `2**53+1`; ordinary float accounting sums to `2**53` in both orderings. The test confirms `project_simulation_state(..., _authorization_usage=True)` reports the public lossy value separately from the directed-upward private decision ceiling (`2**53+2`).
+
+The persisted daily and cycle cap is `2**53+4`; exact capacity remaining after the history is 3 mL. The actual workflow stays within that exact remaining cap. A causal omission replacing the private ceiling with `float` produces a 3.1 mL over-cap advisory. Reusing that advisory for actual create still fails the independent exact-row reservation guard and leaves SQLite unchanged. This test closes only the named summation-order / independent-create-guard probe; it does not close every numeric domain, accounting status, timezone, reconciliation or caller conversion, and does not clear `R16_UNRESOLVED`.
+
+The focused isolated selection passed **2 cases, 1 warning, exit 0** (`numeric-domain-focused.txt` and JUnit). The mandatory strict selection now runs **2,959 passed, 1 warning**, isolation attestation PASS and proof collection/status PASS; `STRICT_COMPLETION=FAIL`, exit 1, because all three global obligations remain `UNESTABLISHED`, including `end_to_end_numerical_domain_and_accounting_equivalence`. Exact output: `evidence/f02-b3-2-s3-r18/strict-audit-numeric-domain.txt`. Package A remains open and the ordered Package B/C/D queue is not advanced.

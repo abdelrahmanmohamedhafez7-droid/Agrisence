@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.470" timestamp="2026-11-30T21:26:41.855863+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_b3_2_s3_r18_numeric_domain" name="test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent[small-first]" time="0.032"><failure message="services.pump_simulation.PumpSimulationError: Rule 4 decision is not a positive irrigation recommendation (decision='flow_fault'); cannot authorize an operation">tests/test_f02_b3_2_s3_r18_numeric_domain.py:119: in test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent
+    second, _ = _run_confirmed_operation(
+tests/test_f02_b3_2_s3_r18_numeric_domain.py:48: in _run_confirmed_operation
+    operation = _create(
+tests/test_m3_d_pump_simulation.py:71: in _create
+    return sim.create_operation(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:1587: in create_operation
+    raise PumpSimulationError(
+E   services.pump_simulation.PumpSimulationError: Rule 4 decision is not a positive irrigation recommendation (decision='flow_fault'); cannot authorize an operation</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r18_numeric_domain" name="test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent[large-first]" time="0.035"><failure message="services.pump_simulation.PumpSimulationError: Rule 4 decision is not a positive irrigation recommendation (decision='flow_fault'); cannot authorize an operation">tests/test_f02_b3_2_s3_r18_numeric_domain.py:135: in test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent
+    second, _ = _run_confirmed_operation(
+tests/test_f02_b3_2_s3_r18_numeric_domain.py:48: in _run_confirmed_operation
+    operation = _create(
+tests/test_m3_d_pump_simulation.py:71: in _create
+    return sim.create_operation(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:1587: in create_operation
+    raise PumpSimulationError(
+E   services.pump_simulation.PumpSimulationError: Rule 4 decision is not a positive irrigation recommendation (decision='flow_fault'); cannot authorize an operation</failure></testcase></testsuite></testsuites>
