@@ -105,3 +105,15 @@ Owner authorizes fail-closed handling under the existing conservative output rep
 ### R14 additional binary-limit overshoot blocker
 
 `../f02-b3-2-s3-r14/binary-overshoot-disposition.md` records actual simulation and pump-create evidence: `math.nextafter(0.9, 0)` with the same daily/cycle/request limit can become 0.9 after multiplication by ten and flooring, so both an advisory output and a simulated reservation exceed the binary input limits. Confirmed delivery remains zero; no physical actuation. This pre-existing defect is not authorized by the bounded zero-output decision. Await separate compatibility/safety disposition; no simulation or pump-create closure. Audit has an explicit unresolved marker; passing reproduction is not acceptance.
+
+## R15 bounded numerical correction (pending independent review)
+
+| Boundary | Executed evidence at `4b018351af0fb73f35a1cac3e5205c7dc0857e69` | Remaining |
+|---|---|---|
+| Rule4 simulation | Exact-rational final comparisons of represented dose/runtime against original accepted numerical limits; independent Decimal oracles, neighboring floats, zero/overflow and actual guard omission; original R14 nodes converted to safety assertions | Whole consumer carrier, semantics and supported intersections are **not** established by these probes |
+| Pump create | Independent exact sums of persisted rows with existing status/day/cycle attribution; separate transactional final bound and independent advisory-bypassed guard omission; rollback and HTTP checks | Full downstream consumer contract and all numerical accounting histories not established; public rounded projections remain, specifically assess recommendation use of rounded historical aggregates |
+| Policy | Reproduced integer-to-float hard-bound widening and adjacent mixed-update epsilon; first-policy and audited update corrections, rollback/retained R10/R13 tests | Independent integration review; do not infer external client interoperability |
+| Confirm | Reproduced adjacent synthetic delivery above immutable authorization; exact hard-cap checks against authorization and current daily/cycle accounting; existing flow tolerance retained | Full transition semantic, replay, time and all ledger-state intersections remain unestablished; no physical measurement is fabricated |
+| Global audit | Pinned historical identities unchanged; new mandatory R15 numerical and audit groups reject missing/nonpassing/skip/xfail; R14 binary marker only cleared when all mandatory bounded groups execute and pass | Global semantics/carriers and mapping/intersections remain UNESTABLISHED. Bounded binary checks are not a universal domain proof or S3 acceptance. |
+
+R14 historical results and original source are preserved in Git at `1a3deba`; current R14 rounding node IDs are unchanged but assertions now reject the defect. R14 `runtime-exact` fixture changed to fail closed because float `0.1` is above the exact 1/10 s nominal bound; its old dose zero-omission fixture now uses flow 1 so the new independent guard does not mask the old mutation. Existing R13 zero nodes remain unchanged.
