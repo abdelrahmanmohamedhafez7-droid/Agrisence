@@ -146,3 +146,91 @@ def test_simulation_direct_finite_bounds_and_ignored_claims():
         assert out.status in ('needs_adjustment','suitable_per_available')
         assert out.details['thresholds_pct_vwc']=={'start':start,'target':target,'stop':stop}
         assert out.details['approval_status']=='provisional_unverified_not_for_production' and out.details['pump_on'] is False
+
+
+@pytest.mark.parametrize('metric,bad',[(m,x) for m in ('t','rh') for x in (None,[],[1],[1,2,3],(1,2),['bad',2],[2,1],[1,1],[1,float('nan')],[1,float('inf')])]+[('rh',[-1,10]),('rh',[10,101])])
+def test_vent_target_actual_pair_validation_and_context(metric,bad):
+    from test_f02_b3_2_s3_r7 import vent_profile,vent_context,vent_segments
+    from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile
+    p=vent_profile();p['crops']['tomato']['greenhouse']['air']['vegetative']['day'][metric]=bad
+    ctx=vent_context();sel,error=_validate_crop_stage(p,'tomato','vegetative','greenhouse')
+    assert error is None and _profile_targets_for_daypart(sel['stage_air'],ctx['local_dt']) is None
+    seg=vent_segments('vegetative')[:-2]+(metric,)
+    assert _resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=ctx)['status']=='invalid_profile'
+
+
+@pytest.mark.parametrize('hour,part',[(5,'night'),(6,'day'),(17,'day'),(18,'night')])
+def test_vent_daypart_actual_boundary_and_unselected_diagnostic(hour,part):
+    from test_f02_b3_2_s3_r7 import vent_profile,vent_context,vent_segments
+    from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile
+    p=vent_profile();ctx=vent_context(hour=hour);selected,_=_validate_crop_stage(p,'tomato','vegetative','greenhouse')
+    assert _profile_targets_for_daypart(selected['stage_air'],ctx['local_dt'])['daypart']==part
+    other='night' if part=='day' else 'day'
+    assert _resolve_dynamic_profile(p,vent_segments('vegetative',period=part),boundary='ventilation',profile_context=ctx)['status']=='mapped'
+    assert _resolve_dynamic_profile(p,vent_segments('vegetative',period=other),boundary='ventilation',profile_context=ctx)['status']=='not_selected'
+
+
+def test_vent_index_context_and_unknown_paths_remain_fail_closed():
+    from test_f02_b3_2_s3_r7 import vent_profile,vent_context,vent_segments
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile
+    p=vent_profile();ctx=vent_context();base=vent_segments('vegetative')[:-1]
+    for index in (0,1):assert _resolve_dynamic_profile(p,base+(index,),boundary='ventilation',profile_context=ctx)['status']=='mapped'
+    assert _resolve_dynamic_profile(p,base+(2,),boundary='ventilation',profile_context=ctx)['status']=='missing_context'
+    for index in (-1,True,'0'):
+        assert _resolve_dynamic_profile(p,base+(index,),boundary='ventilation',profile_context=ctx)['status']=='unmapped'
+    assert _resolve_dynamic_profile(p,base+('arbitrary',),boundary='ventilation',profile_context=ctx)['status']=='unmapped'
+
+
+def test_vent_environment_and_air_fallback_only_for_none_not_invalid():
+    from test_f02_b3_2_s3_r7 import vent_profile
+    from services.vent_controller import _validate_crop_stage
+    p=vent_profile();crop=p['crops']['tomato'];legacy=crop['greenhouse']
+    for invalid in ({},[],False,'bad'):
+        crop['environments']={'greenhouse':invalid}
+        try:resolved,error=_validate_crop_stage(p,'tomato','vegetative','greenhouse')
+        except (AttributeError,TypeError):continue
+        assert resolved is None and error
+    crop['environments']={'greenhouse':None};assert _validate_crop_stage(p,'tomato','vegetative','greenhouse')[0]['env_def'] is legacy
+    crop['environments']={'greenhouse':{'air':legacy['air'],'environmental_requirements':{'air':{}}}}
+    resolved,error=_validate_crop_stage(p,'tomato','vegetative','greenhouse');assert resolved is None and error
+    crop['environments']['greenhouse']['environmental_requirements']['air']=None
+    assert _validate_crop_stage(p,'tomato','vegetative','greenhouse')[0]['air_profile'] is legacy['air']
+
+
+def test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries():
+    from preprocessing.feature_compatibility import _feature_matrix
+    from test_f02_b3_2_s3_r6 import (check_vent_profile_settings_oracle,check_vent_target_grammar_oracle,
+        check_vent_profile_containers_oracle,vent_profile_settings_expected,vent_target_grammar_expected,vent_profile_containers_expected)
+    matrix=_feature_matrix();assert check_vent_profile_settings_oracle(matrix)
+    assert check_vent_target_grammar_oracle(matrix) and check_vent_profile_containers_oracle(matrix)
+    expected=set(vent_profile_settings_expected())|set(vent_target_grammar_expected())|set(vent_profile_containers_expected())
+    actual=[tuple(x['segments']) for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation']
+    assert len(actual)==len(set(actual))==len(expected) and set(actual)==expected
+    for mutation in ('missing','extra','duplicate','binding'):
+        changed=copy.deepcopy(matrix);entries=changed['dynamic_profile_grammar']
+        row=next(x for x in entries if x['boundary']=='ventilation' and x['segments']==['crops','$crop','greenhouse','air','$vent_stage','day','t','$index'])
+        if mutation=='missing':entries.remove(row)
+        if mutation=='extra':entries.append({**row,'segments':['crops','$crop','unknown']})
+        if mutation=='duplicate':entries.append(copy.deepcopy(row))
+        if mutation=='binding':row['feature']='s3.vent_profile_rule3'
+        with pytest.raises(AssertionError):
+            if mutation=='extra':
+                actual2=[tuple(x['segments']) for x in entries if x['boundary']=='ventilation'];assert set(actual2)==expected
+            else:check_vent_target_grammar_oracle(changed)
+
+
+@pytest.mark.parametrize('carrier',['SourceEvidence','Quantity','MeasurementResult','SimulationEvidence','DailyIntegral'])
+@pytest.mark.parametrize('period',['day','night'])
+def test_vent_target_selected_and_unselected_evidence_types(carrier,period):
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from test_f02_b3_2_s3_r7 import vent_profile,vent_context
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from services.vent_controller import evaluate_vent_decision
+    evidence=all_wrappers()[carrier];p=vent_profile()
+    p['crops']['tomato']['greenhouse']['air']['vegetative'][period]['t'][0]=evidence
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**vent_context(),air_t=None,air_rh=None,profile_data=p)
+    assert exc.value.decision.evidence is evidence and exc.value.decision.consumer_feature=='rule2.profile_air_threshold'
+    assert ('profile_context_unassessed_typed_evidence' if period=='day' else 'profile_context_not_selected') in exc.value.decision.reasons
+    assert not exc.value.decision.actuator_authorized
