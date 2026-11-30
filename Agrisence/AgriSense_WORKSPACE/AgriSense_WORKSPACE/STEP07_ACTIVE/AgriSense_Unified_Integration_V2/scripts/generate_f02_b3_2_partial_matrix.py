@@ -941,12 +941,83 @@ def _workflow_irrigation_family(path):
   return dict(shared,contract_family='workflow_'+family,representation=rep,quantity='water_volume' if p=='actual_flow_ml' else None,unit=unit,applicability=app,validation=val,missing_behavior=miss)
  return None
 
+def _pump_create_family(path):
+ p=path.replace(r'\.', '.')
+ shared=dict(source_method_profile_time_quality_scope='caller declaration, not authenticated physical calibration or delivery; resource scope normalized by pump service',
+  authority_restriction='software-only lifecycle; authorization is recomputed and constrained by server policy and simulated ledger, never physical actuation',
+  test='tests/test_f02_b3_2_s3_r6.py::test_pump_create_family_oracle; tests/test_m3_d_pump_simulation.py')
+ if p.startswith('irrigation.water_source'):
+  item=_water_family(p[len('irrigation.'):])
+  if item is None:return None
+  item=dict(item);item.update(source_method_profile_time_quality_scope=shared['source_method_profile_time_quality_scope'],authority_restriction=shared['authority_restriction'],test=shared['test'])
+  item['applicability']='conditional structured source supplied to server recomputation; source identity binds simulated operation'
+  item['validation']='when structured source reaches the resolver: '+item['validation']
+  item['missing_behavior']='legacy water_level may be supplied instead; resolver branch: '+item['missing_behavior']
+  return item
+ if p.startswith('irrigation.'):
+  short=p[len('irrigation.'):]
+  item=_workflow_irrigation_family(r'args\[0\].'+short)
+  if item is None:return None
+  item=dict(item);item.update(source_method_profile_time_quality_scope=shared['source_method_profile_time_quality_scope'],authority_restriction=shared['authority_restriction'],test=shared['test'])
+  if short in ('moisture(?:.value)?','water_level(?:.value)?'):
+   item['contract_family']='pump_create_'+('moisture' if short.startswith('moisture') else 'water_level')+'_reading'
+   item['representation']='mapping with numeric nonboolean value and timezone-aware timestamp'
+   item['validation']='server _reading_from_block checks object, nonboolean numeric value and aware timestamp; Rule4 checks finite value, compatible unit, freshness and quality'
+   item['missing_behavior']='missing/invalid moisture rejects; absent legacy water level allowed only with structured source; invalid supplied reading rejects'
+  elif short.startswith(('moisture.','water_level.')):
+   field=short.rsplit('.',1)[-1];item['contract_family']='pump_create_reading_'+field
+   attrs={'unit':('declared unit, forwarded; selected Rule4 requires VWC-compatible or percent unit','missing/false becomes empty; incompatible unit blocks Rule4'),
+    'timestamp':('aware ISO timestamp or datetime required by _reading_from_block; Rule4 checks freshness and future time','missing, malformed or naive timestamp rejects creation'),
+    'method':('forwarded method; Rule4 matches moisture against selected method','missing/mismatched moisture method blocks Rule4; tank method not checked'),
+    'quality':('forwarded quality; Rule4 accepts None, ok or good','missing or None becomes ok; unacceptable quality blocks Rule4'),
+    'source':('declared source forwarded to Reading, not authenticated','omitted defaults sensor; no physical provenance established')}
+   item['validation'],item['missing_behavior']=attrs[field]
+  elif short=='dose':
+   item.update(contract_family='pump_create_dose_object',validation='nonempty mapping required; server resolves policy, overrides safety and operational constraints before simulation decision',missing_behavior='missing, empty or non-object rejects recomputation; missing persisted policy with existing history fails closed')
+  elif short.startswith('dose.'):
+   name=short[5:];item['contract_family']='pump_create_dose_'+name
+   if name=='dose_ml':item['validation']='Rule4 validates caller dose amount as finite positive before server recomputed result bounds authorization';item['missing_behavior']='missing or invalid dose rejects recomputation'
+   elif name in ('max_daily_ml','max_cycle_ml','max_run_s','flow_ml_per_min'):
+    item['validation']='first operation requires finite positive operational limit; persisted policy supersedes caller value; active cycle budget cannot widen'
+    item['missing_behavior']='missing or invalid first-operation limit rejects; persisted valid policy supplies effective limit'
+   else:
+    item['validation']='caller value is overwritten with effective server policy or documented first-operation safety default before Rule4'
+    item['missing_behavior']='absent caller value allowed; malformed persisted policy fails closed'
+  elif short=='state' or short.startswith('state.'):
+   name=short[6:] if short.startswith('state.') else ''
+   item.update(contract_family='pump_create_state_claim'+('_'+name if name else ''),representation='untrusted caller claim',validation='client state is ignored for decision; simulated-ledger projection is authoritative and caller fields are not independently validated',missing_behavior='absent allowed; claim cannot bootstrap or reset the ledger')
+  elif short=='actual_flow_ml':item['contract_family']='pump_create_delivered_volume_claim'
+  elif short in ('medium','moisture_method'):
+   item['contract_family']='pump_create_'+short
+   item['validation']='nonblank string required; server recomputation uses it to select profile and check the moisture reading'
+   item['missing_behavior']='missing or blank rejects creation; incompatible profile or method prevents positive decision'
+  else:item['contract_family']='pump_create_'+short
+  return item
+ roots={
+  'event_id':('event_id','nonblank string',None,'required','stripped event identity; canonical intent identifies replay','missing/blank rejects; conflicting replay rejects; identical replay returns duplicate'),
+  'farm':('farm_scope','optional value',None,'required keyword, may be None','_norm_scope strips/lowercases strings; blank/nonstring normalizes absent','None or blank creates absent scope; later transitions require persisted scope match'),
+  'plot':('plot_scope','optional value',None,'required keyword, may be None','_norm_scope strips/lowercases strings; blank/nonstring normalizes absent','None or blank creates absent scope; later transitions require persisted scope match'),
+  'crop':('crop','nonblank string',None,'required','stripped and used to select simulation profile and canonical intent','missing/blank rejects; disabled or unsupported crop prevents positive decision'),
+  'stage':('stage','nonblank string',None,'required','stripped and used to select stage/profile and canonical intent','missing/blank rejects; inapplicable stage prevents positive decision'),
+  'environment':('environment','literal string',None,'required','exact open_field or greenhouse','missing/other value rejects before transaction'),
+  'simulation':('simulation','literal boolean',None,'required true for mutation','must be literal True alongside simulation_confirmed','absent or any non-True rejects before transaction'),
+  'simulation_confirmed':('simulation_confirmed','literal boolean',None,'required true for mutation','must be literal True alongside simulation','absent or any non-True rejects before transaction'),
+  'now':('time','aware datetime or ISO string',None,'optional','_now parses aware datetime/ISO for trusted event ordering','None uses server UTC; malformed/naive rejects before transaction'),
+  'payload':('payload','optional metadata payload',None,'optional','stored as payload or empty mapping; excluded from canonical create fingerprint and never decision authority; record serialization requires JSON-compatible values','absent/false becomes empty mapping; metadata cannot change authorization or replay identity'),
+  'irrigation':('irrigation','nonempty mapping',None,'required','server recomputes from actual decision inputs, policy and ledger','missing/empty/nonmapping rejects; no caller decision is directly authorized'),
+ }
+ if p in roots:
+  family,rep,unit,app,val,miss=roots[p]
+  return dict(shared,contract_family='pump_create_'+family,representation=rep,quantity=None,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+ return None
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':return _policy_family(path)
  if consumer=='water_source':return _water_family(path)
  if consumer=='rule4_simulation':return _sim_irrigation_family(path)
  if consumer=='greenhouse_request':return _greenhouse_irrigation_family(path)
  if consumer=='irrigation':return _workflow_irrigation_family(path)
+ if consumer=='pump_create':return _pump_create_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
@@ -1121,7 +1192,7 @@ for row in s3_contract_coverage:
   entries=['services.vent_simulation.VentSimulation.'+n for n in sorted(vent_args) if root in vent_args[n]]
   if entries:
    row['entry_point']=entries[0];row['actual_entry_points']=entries
- if row['consumer'] not in ('water_source','rule4_simulation','irrigation') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
+ if row['consumer'] not in ('water_source','rule4_simulation','irrigation','pump_create') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
   field=path.rsplit('.',1)[-1]
   if field in water_details:
    required,validation,missing=water_details[field]
@@ -1174,7 +1245,7 @@ water_prefixes={'rule4_simulation':'','irrigation':r'args\[0\].','pump_create':'
 for row in s3_contract_coverage:
  consumer=row['consumer']; path=row['path_pattern'][1:-1].replace(r'\.', '.')
  prefix=water_prefixes.get(consumer)
- if consumer in ('water_source','rule4_simulation','irrigation') or prefix is None or not path.startswith(prefix): continue
+ if consumer in ('water_source','rule4_simulation','irrigation','pump_create') or prefix is None or not path.startswith(prefix): continue
  key=path[len(prefix):]
  if key not in water_container_contracts: continue
  validation,missing=water_container_contracts[key]

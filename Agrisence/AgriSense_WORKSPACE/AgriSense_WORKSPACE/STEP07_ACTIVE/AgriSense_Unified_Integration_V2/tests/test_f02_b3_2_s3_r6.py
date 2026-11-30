@@ -119,3 +119,101 @@ def test_workflow_real_boundary_traversal_rejects_typed_evidence(path,feature):
     assert exc.value.path==path and exc.value.decision.evidence is evidence
     assert exc.value.decision.consumer_feature==feature
     assert not exc.value.decision.actuator_authorized
+
+
+def pump_create_expected():
+    # Reuse the independently transcribed shared water vocabulary, while
+    # spelling out create-specific families and the actual function signature.
+    workflow=workflow_expected();expected={}
+    allowed={'moisture','water_level','actual_flow_ml','dose','state','medium','moisture_method','tank_unit','require_flow_feedback','water_source'}
+    for path,(feature,cat,family,unit,quantity) in workflow.items():
+        tail=path[len('args[0].'):]
+        if tail.split('.')[0] not in allowed:continue
+        if tail.startswith('water_source'):newfamily=family
+        elif tail in ('moisture','moisture.value'):newfamily='pump_create_moisture_reading'
+        elif tail in ('water_level','water_level.value'):newfamily='pump_create_water_level_reading'
+        elif tail.startswith(('moisture.','water_level.')):newfamily='pump_create_reading_'+tail.split('.')[1]
+        elif tail=='dose':newfamily='pump_create_dose_object'
+        elif tail.startswith('dose.'):newfamily='pump_create_dose_'+tail.split('.')[1]
+        elif tail=='state':newfamily='pump_create_state_claim'
+        elif tail.startswith('state.'):newfamily='pump_create_state_claim_'+tail.split('.')[1]
+        elif tail=='actual_flow_ml':newfamily='pump_create_delivered_volume_claim'
+        else:newfamily='pump_create_'+tail
+        if tail in ('medium','moisture_method','tank_unit','require_flow_feedback'):feature='s3.pump_create_irrigation_'+tail
+        expected['irrigation.'+tail]=(feature,cat,newfamily,unit,quantity)
+    roots={'event_id':('device_declaration','event_id'),'farm':('scope_metadata','farm_scope'),'plot':('scope_metadata','plot_scope'),
+           'crop':('applicability_context','crop'),'stage':('applicability_context','stage'),'environment':('applicability_context','environment'),
+           'simulation':('safety_configuration','simulation'),'simulation_confirmed':('safety_configuration','simulation_confirmed'),
+           'now':('timestamp','time'),'payload':('advisory_context','payload')}
+    for name,(cat,family) in roots.items():expected[name]=('s3.pump_create_'+name,cat,'pump_create_'+family,None,None)
+    expected['irrigation']=('s3.pump_irrigation','advisory_context','pump_create_irrigation',None,None)
+    return expected
+
+
+def check_pump_create_family_oracle(matrix, *, actual_resolver=False):
+    from services.pump_simulation import PumpSimulation
+    from preprocessing.feature_compatibility import _consumer_feature
+    assert tuple(inspect.signature(PumpSimulation.create_operation).parameters)==('self','event_id','farm','plot','crop','stage','environment','irrigation','simulation','simulation_confirmed','now','payload')
+    expected=pump_create_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='pump_create']
+    assert len(expected)==72 and len(rows)==70
+    seen=set()
+    for path,fields in expected.items():
+        hits=[row for row in rows if re.fullmatch(row['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='pump_create' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('pump_create',path)==fields[0]
+    assert len(seen)==len(rows)
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'irrigation.dose.wait_s'))
+    assert row['validation']=='caller value is overwritten with effective server policy or documented first-operation safety default before Rule4'
+    assert row['missing_behavior']=='absent caller value allowed; malformed persisted policy fails closed'
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'irrigation.state.last_dose_time'))
+    assert row['validation']=='client state is ignored for decision; simulated-ledger projection is authoritative and caller fields are not independently validated'
+    return True
+
+
+def test_pump_create_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_pump_create_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('pump_create','irrigation.dose.unknown')=='pump_create.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_pump_create_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='pump_create' and re.fullmatch(r['path_pattern'],'irrigation.dose.wait_s'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='pump_create' and re.fullmatch(a['pattern'],'irrigation.dose.wait_s'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule4.dose_dose_ml'
+        else:m['path_aliases'].append({**alias,'feature':'rule4.dose_dose_ml'})
+    with pytest.raises(AssertionError):check_pump_create_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in pump_create_expected().items()])
+def test_pump_create_real_boundary_traversal_rejects_typed_evidence(tmp_path,path,feature):
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());names=path.split('.')
+    kwargs=dict(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={},simulation=True,simulation_confirmed=True)
+    if len(names)==1:kwargs[names[0]]=evidence
+    else:
+        node=kwargs.setdefault(names[0],{})
+        for part in names[1:-1]:node=node.setdefault(part,{})
+        node[names[-1]]=evidence
+    sim=PumpSimulation(GreenhouseStore(tmp_path/'test.sqlite'))
+    with pytest.raises(EvidenceNotEligible) as exc:sim.create_operation(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
