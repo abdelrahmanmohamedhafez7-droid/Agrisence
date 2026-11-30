@@ -51,7 +51,7 @@ The accepted central disposition remains `A1_ENV_002=CLOSED_CURRENT_INVESTIGATIO
 - New-test log / JUnit SHA-256: `bcbc8f46d3f9755d3b243e924e7817f783ce05ead77e68f85be8dcfee1f96aa9` / `eda6f363f6f0dd8a761d5eb207393a12aa8a1b137c5c39878cb2fa5c53fdd987`.
 - Protected-state evidence SHA-256: `2d622d97d1e68851f58e7efeeb9b3b474b65b5a9c2b88c44758a83bf330f69bf`.
 
-The Package-B implementation checkpoint commit SHA is recorded in the evidence-only follow-up to this file; the executable source hash above identifies the exact tested implementation before that commit.
+`PACKAGE_B_EXECUTABLE_COMMIT=b15644cea9376593c9cb37d29628ec0b963f3357` is the exact tested implementation checkpoint; it is pushed to `origin/arena/39adb68d-agrisense`. The executable source hash above identifies the bytes run by the focused suites. A following commit changes this evidence file only.
 
 ## Next ordered obligations
 
