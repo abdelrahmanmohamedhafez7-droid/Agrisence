@@ -460,15 +460,21 @@ def _simulation_decision_body(
         return _stop(result, "limit_reached", "Daily or cycle irrigation volume limit has been reached.")
 
     run_s = amount / float(dose["flow_ml_per_min"]) * 60
+    if not math.isfinite(run_s):
+        return _stop(result, "insufficient_data", "Calculated run time is not finite.")
     if run_s > dose["max_run_s"]:
         run_s = float(dose["max_run_s"])
         amount = run_s / 60 * float(dose["flow_ml_per_min"])
+    if not math.isfinite(amount) or not math.isfinite(run_s):
+        return _stop(result, "insufficient_data", "Calculated dose or run time is not finite.")
     if amount <= 0 or run_s <= 0:
         return _stop(result, "limit_reached", "No permitted irrigation volume remains.")
 
-    import math as _math
-    safe_amount = _math.floor(amount * 10) / 10.0
-    safe_run_s = _math.floor(run_s * 10) / 10.0
+    scaled_amount, scaled_run_s = amount * 10, run_s * 10
+    if not math.isfinite(scaled_amount) or not math.isfinite(scaled_run_s):
+        return _stop(result, "insufficient_data", "Calculated dose or run time cannot be represented.")
+    safe_amount = math.floor(scaled_amount) / 10.0
+    safe_run_s = math.floor(scaled_run_s) / 10.0
     result.status = ADJUST
     result.details.update({
         "decision": "irrigate_recommended",

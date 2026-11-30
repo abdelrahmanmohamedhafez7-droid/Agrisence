@@ -1,0 +1,24 @@
+COMMAND pytest R13 simulation, R12/R11/R10 simulation, R5/R7/R8/R9 and water; candidate zero guard removed
+.xx..................................................................... [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+........................................................................ [ 38%]
+........................................................................ [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+.................................                                        [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+XFAIL tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero] - Pending owner compatibility decision: positive dose is reported as zero
+XFAIL tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero] - Pending owner compatibility decision: positive run time is reported as zero
+751 passed, 2 xfailed, 1 warning in 7.15s
+WALL_SECONDS=10.550
+EXIT=0

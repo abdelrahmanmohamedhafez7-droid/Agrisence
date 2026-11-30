@@ -1,0 +1,5 @@
+COMMAND pytest -q R13 simulation
+...........................................................              [100%]
+59 passed in 0.41s
+WALL_SECONDS=3.593
+EXIT=0

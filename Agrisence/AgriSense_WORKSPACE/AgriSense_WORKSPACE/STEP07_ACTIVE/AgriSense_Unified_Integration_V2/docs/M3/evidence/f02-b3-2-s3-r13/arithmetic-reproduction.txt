@@ -1,0 +1,36 @@
+HEAD=165e77b plus uncommitted upstream flag fixes
+COMMAND pytest R13 arithmetic
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_calculated_recommendation_never_overflows_or_rounds_to_zero[rounding-overflow] _
+tests/test_f02_b3_2_s3_r13_simulation.py:13: in test_calculated_recommendation_never_overflows_or_rounds_to_zero
+    out=decide(dose=dose)
+        ^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r11_simulation.py:19: in decide
+    return simulation_irrigation_decision(**args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/rule4_simulation.py:534: in simulation_irrigation_decision
+    result = _simulation_decision_body(
+services/rule4_simulation.py:470: in _simulation_decision_body
+    safe_amount = _math.floor(amount * 10) / 10.0
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+E   OverflowError: cannot convert float infinity to integer
+_ test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero] _
+tests/test_f02_b3_2_s3_r13_simulation.py:16: in test_calculated_recommendation_never_overflows_or_rounds_to_zero
+    assert math.isfinite(out.details['dose_ml']) and out.details['dose_ml']>0
+E   assert (True and 0.0 > 0)
+E    +  where True = <built-in function isfinite>(0.0)
+E    +    where <built-in function isfinite> = math.isfinite
+_ test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero] _
+tests/test_f02_b3_2_s3_r13_simulation.py:17: in test_calculated_recommendation_never_overflows_or_rounds_to_zero
+    assert math.isfinite(out.details['estimated_run_s']) and out.details['estimated_run_s']>0
+E   assert (True and 0.0 > 0)
+E    +  where True = <built-in function isfinite>(0.0)
+E    +    where <built-in function isfinite> = math.isfinite
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[rounding-overflow]
+FAILED tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero]
+FAILED tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero]
+3 failed in 0.26s
+WALL_SECONDS=3.709
+EXIT=1
