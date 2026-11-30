@@ -11,7 +11,7 @@ from test_m3_d_pump_simulation import _full_run,_confirm,_good_confirm_evidence,
 from test_f02_b3_2_s3_r17_flow_discovery import run_confirmation
 
 
-INVALID=[2**53+1,2**53+3,10**400,0,-1,False,True,float('inf'),float('-inf'),float('nan'),'105',{},None]
+INVALID=[2**53+1,2**53+3,10**400,0,-0.0,-1,False,True,float('inf'),float('-inf'),float('nan'),'105',{},None]
 VALID=[105,105.0,2**53,2**53+2,5e-324,1e308]
 
 
@@ -19,7 +19,7 @@ def prepared(tmp_path):
     now=datetime.now(timezone.utc)-timedelta(seconds=95);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op,_=_full_run(sim,now=now);return store,sim,op,now+timedelta(seconds=87)
 
 
-@pytest.mark.parametrize('flow',INVALID,ids=['round-down','round-up','unrepresentable','zero','negative','false','true','infinity','negative-infinity','nan','string','object','none'])
+@pytest.mark.parametrize('flow',INVALID,ids=['round-down','round-up','unrepresentable','zero','negative-zero','negative','false','true','infinity','negative-infinity','nan','string','object','none'])
 def test_actual_direct_rejects_invalid_flow_without_durable_mutation(tmp_path,flow):
     store,sim,op,t=prepared(tmp_path)
     # A separate resource demonstrates unrelated state is not affected.
@@ -41,7 +41,7 @@ def test_actual_valid_representation_continues_existing_consistency_checks(tmp_p
     assert ev['evidence']['flow_ml_per_min']==flow
 
 
-@pytest.mark.parametrize('flow',[2**53+1,2**53+3,10**400,0,False,'105',{},float('nan'),float('inf')],ids=['round-down','round-up','overflow','zero','boolean','string','object','nan','inf'])
+@pytest.mark.parametrize('flow',[2**53+1,2**53+3,10**400,0,-0.0,False,'105',{},float('nan'),float('inf')],ids=['round-down','round-up','overflow','zero','negative-zero','boolean','string','object','nan','inf'])
 def test_actual_http_invalid_flow_is_controlled_422_and_does_not_write(tmp_path,monkeypatch,flow):
     store,sim,op,t=prepared(tmp_path);before=dump(store);monkeypatch.setattr(app,'pump_sim',sim)
     body={'event_type':'confirm','event_id':'evt-confirm-1','expected_version':op['version'],'farm':op['farm'],'plot':op['plot'],'simulation':True,'simulation_confirmed':True,'evidence':_good_confirm_evidence(t,flow_ml_per_min=flow)}

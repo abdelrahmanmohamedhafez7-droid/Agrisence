@@ -1,0 +1,31 @@
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-n177_h8q
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-n177_h8q/pytest-tmp/basetemp -q tests/test_f02_b3_2_s3_r18_accounting.py::test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero tests/test_f02_b3_2_s3_r18_accounting.py::test_zero_confirmed_delivery_fails_closed_in_workflow_and_http -ra --tb=short --junitxml=docs/M3/evidence/f02-b3-2-s3-r18/zero-accounting-exploratory-junit.xml
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero ____
+tests/test_f02_b3_2_s3_r18_accounting.py:294: in test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero
+    with pytest.raises(PumpSimulationError,match='active reservation_ml must be positive'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+________ test_zero_confirmed_delivery_fails_closed_in_workflow_and_http ________
+tests/test_f02_b3_2_s3_r18_accounting.py:330: in test_zero_confirmed_delivery_fails_closed_in_workflow_and_http
+    assert result['evaluated'] is False
+E   assert True is False
+----------------------------- Captured stderr call -----------------------------
+INFO:httpx:HTTP Request: POST http://testserver/api/v1/workflow/evaluate "HTTP/1.1 200 OK"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://testserver/api/v1/workflow/evaluate "HTTP/1.1 200 OK"
+=============================== warnings summary ===============================
+../../../../../../.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_zero_confirmed_delivery_fails_closed_in_workflow_and_http
+2 failed, 1 warning in 0.41s
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3", "assigned_database_path": "/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3", "environment_database_path": "/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisense-pytest-isolation-n177_h8q", "misspelled_variable_present": false, "pid": 50774, "ppid": 50772, "pragma_database_list": [{"file": "/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-pytest-isolation-n177_h8q/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-pytest-isolation-n177_h8q/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-11-30T21:48:07.467626+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+TEST_EXIT=1

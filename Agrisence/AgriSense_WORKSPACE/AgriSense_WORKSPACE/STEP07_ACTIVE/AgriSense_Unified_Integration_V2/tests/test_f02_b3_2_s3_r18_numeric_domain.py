@@ -196,9 +196,24 @@ def test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent(
     before = dump(store)
     correct = workflow._independent_rule4(request)
     assert correct["evaluated"] is True
-    assert not correct["pump_command_sent"]
-    correct_dose = Fraction(correct.get("details", {}).get("dose_ml", 0) or 0)
-    assert correct_dose <= Fraction(DAILY_AND_CYCLE_CAP) - persisted_exact
+    assert correct["details"]["decision"] == "irrigate_recommended"
+    assert "dose_ml" in correct["details"]
+    assert correct["pump_command_sent"] is False
+    correct_dose_value = correct["details"]["dose_ml"]
+    assert isinstance(correct_dose_value, (int, float)) and not isinstance(correct_dose_value, bool)
+    assert math.isfinite(correct_dose_value) and correct_dose_value > 0
+    correct_dose = Fraction(correct_dose_value)
+    conservative_daily_left = Fraction(DAILY_AND_CYCLE_CAP) - Fraction(decision_usage["daily_used_ml"])
+    conservative_cycle_left = Fraction(DAILY_AND_CYCLE_CAP) - Fraction(decision_usage["cycle_used_ml"])
+    max_run_volume = Fraction(60) * Fraction(small_flow) / 60
+    expected_conservative_advice = min(
+        Fraction(request.irrigation["dose"]["dose_ml"]),
+        conservative_daily_left,
+        conservative_cycle_left,
+        max_run_volume,
+    )
+    assert correct_dose == expected_conservative_advice == Fraction(2)
+    assert correct_dose <= Fraction(DAILY_AND_CYCLE_CAP) - persisted_exact == Fraction(3)
     assert dump(store) == before
 
     # Causal omission: rounded public usage now hides one exact millilitre.
@@ -269,3 +284,14 @@ def test_finite_selected_rows_with_unrepresentable_aggregate_fail_closed_without
     assert result["missing"] == ["state"]
     assert result["pump_command_sent"] is False
     assert dump(store) == before
+
+    # Causal omission of the finite-ceiling rejection turns an exact aggregate
+    # greater than maximum binary64 into a false zero-usage decision input.
+    monkeypatch.setattr(PumpSimulation, "_decision_usage_ceiling", staticmethod(lambda exact: 0.0))
+    _, unsafe_usage = sim.project_simulation_state(
+        first["farm"], first["plot"], now=now, _authorization_usage=True)
+    assert unsafe_usage["daily_used_ml"] == 0.0
+    assert unsafe_usage["cycle_used_ml"] == 0.0
+    exact_corrupt_total = Fraction(largest) * 2
+    assert Fraction(unsafe_usage["daily_used_ml"]) < exact_corrupt_total
+    assert Fraction(unsafe_usage["cycle_used_ml"]) < exact_corrupt_total

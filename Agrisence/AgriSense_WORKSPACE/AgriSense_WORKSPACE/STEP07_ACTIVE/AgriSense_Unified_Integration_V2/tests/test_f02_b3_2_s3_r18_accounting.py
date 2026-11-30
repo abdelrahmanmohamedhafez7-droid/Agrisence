@@ -9,7 +9,7 @@ from test_m3_d_pump_simulation import _create,_ack,_start,_stop,_confirm,_good_c
 
 
 @pytest.mark.parametrize('kind',['fail','cancel','failed-confirm'])
-def test_actual_fault_event_day_not_creation_day_with_cross_midnight(kind,tmp_path):
+def test_actual_fault_event_day_not_creation_day_with_cross_midnight(kind,tmp_path,monkeypatch):
     now=datetime(2026,6,2,23,59,0,tzinfo=timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);op=_create(sim,now=now)
     if kind=='failed-confirm':
         op=_ack(sim,op,now=now+timedelta(seconds=1));op=_start(sim,op,now=now+timedelta(seconds=2));op=_stop(sim,op,now=now+timedelta(seconds=86));fault=now+timedelta(seconds=87)
@@ -28,6 +28,22 @@ def test_actual_fault_event_day_not_creation_day_with_cross_midnight(kind,tmp_pa
     assert event['event_type']==('confirm' if kind=='failed-confirm' else kind)
     assert event['outcome']==('flow_fault' if kind=='failed-confirm' else out['status'])
     assert datetime.fromisoformat(event['timestamp_utc']).date()==fault.date()
+
+    # Causal attribution mutation: using creation day instead of the persisted
+    # fail/cancel/failed-confirm event day erases this reachable uncertainty
+    # from the next day's daily usage while leaving cycle usage unchanged.
+    original = sim._op_day_evidence
+    def created_day_only(record, events, zone):
+        if record.get('operation_id') == op['operation_id']:
+            created = datetime.fromisoformat(record['created_at'])
+            return None, sim._local_day(created, zone)
+        return original(record, events, zone)
+    monkeypatch.setattr(sim, '_op_day_evidence', created_day_only)
+    with store._connect() as connection:
+        mutated = sim._usage_today_and_lifetime(
+            connection, op['resource_key'], fault, tz, exact_authorization=True)
+    assert mutated['_exact_daily_used'] == 0
+    assert mutated['_exact_cycle_used'] == Fraction(150)
 
 
 def test_missing_fault_event_created_day_fallback_defensive_malformed_fixture(tmp_path):
@@ -283,4 +299,67 @@ def test_malformed_operation_cycle_identity_fails_closed_without_write(tmp_path,
     before=dump(store)
     with pytest.raises(PumpSimulationError,match='stored operation cycle identity'):
         sim.project_simulation_state(op['farm'],op['plot'],now=now,_authorization_usage=True)
+    assert dump(store)==before
+
+
+def test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero(tmp_path,monkeypatch):
+    from test_f02_b3_2_s3_r2 import dump
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store)
+    op=_create(sim,now=now);corrupt_selected(store,op,'reservation_ml',-0.0);before=dump(store)
+    later=now+timedelta(hours=1)
+    with pytest.raises(PumpSimulationError,match='active reservation_ml must be positive'):
+        _create(sim,now=later,event_id='negative-zero-reservation',irrigation=_irrigation_block(later))
+    assert dump(store)==before
+
+    # Causal omission of the status-specific positivity check lets legitimate
+    # timeout reconciliation turn the signed-zero reservation into zero
+    # uncertainty, then authorizes a new operation in the same cycle.
+    def legacy_selected(cls,record):
+        status=record['status']
+        field=('reservation_ml' if status in NON_TERMINAL_STATES else
+               'delivered_ml' if status=='confirmed' else 'uncertain_ml')
+        return cls._stored_accounting_value(record.get(field),field)
+    from services.pump_simulation import NON_TERMINAL_STATES
+    monkeypatch.setattr(PumpSimulation,'_selected_accounting_value',classmethod(legacy_selected))
+    created=_create(sim,now=later,event_id='negative-zero-reservation',irrigation=_irrigation_block(later))
+    prior=sim.get(op['operation_id'],now=later)
+    assert created['status']=='command_created' and created['operation_id']!=op['operation_id']
+    assert prior['status']=='failed' and prior['uncertain_ml']==0.0
+    assert dump(store)!=before
+
+
+def test_zero_confirmed_delivery_fails_closed_in_workflow_and_http(tmp_path,monkeypatch):
+    from fastapi.testclient import TestClient
+    import api.app as app
+    from api.unified_workflow import _independent_rule4
+    from test_f02_b3_2_s3_r16_numerical import history,set_limit,request
+    from test_f02_b3_2_s3_r2 import dump
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,one,two=history(store,now)
+    set_limit(sim,one,now-timedelta(seconds=5),149.0)
+    corrupt_selected(store,one,'delivered_ml',0.0);before=dump(store)
+    monkeypatch.setattr(app,'store',store);monkeypatch.setattr(app,'pump_sim',sim)
+    req=request(one,now);direct=_independent_rule4(req)
+    with TestClient(app.app,raise_server_exceptions=False) as client:
+        response=client.post('/api/v1/workflow/evaluate',json=req.model_dump(mode='json'))
+    assert response.status_code==200,response.text
+    for result in (direct,response.json()['rule4_independent']):
+        assert result['evaluated'] is False
+        assert result['status']=='insufficient_data' and result['missing']==['state']
+        assert result['pump_command_sent'] is False
+    assert dump(store)==before
+
+    # Without the status-specific positivity check, the confirmed history is
+    # falsely counted as only 0.1 mL and the workflow recommends 0.9 mL instead
+    # of the existing conservative 0.8 mL boundary.
+    def legacy_selected(cls,record):
+        status=record['status']
+        field=('reservation_ml' if status in NON_TERMINAL_STATES else
+               'delivered_ml' if status=='confirmed' else 'uncertain_ml')
+        return cls._stored_accounting_value(record.get(field),field)
+    from services.pump_simulation import NON_TERMINAL_STATES
+    monkeypatch.setattr(PumpSimulation,'_selected_accounting_value',classmethod(legacy_selected))
+    unsafe=_independent_rule4(req)
+    assert unsafe['details']['decision']=='irrigate_recommended'
+    assert unsafe['details']['dose_ml']==0.9
+    assert unsafe['simulation_projection']['daily_used_ml']==0.1
     assert dump(store)==before

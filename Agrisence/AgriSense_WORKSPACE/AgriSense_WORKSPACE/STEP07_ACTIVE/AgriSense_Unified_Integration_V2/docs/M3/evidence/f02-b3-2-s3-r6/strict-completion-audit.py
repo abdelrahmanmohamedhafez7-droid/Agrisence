@@ -34,13 +34,14 @@ EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
 # R18 A04 representation and A05 persisted-ledger proofs are bounded inputs;
 # A06 and Package A/global closure remain independently gated.
-EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_s3_r18_numeric_domain.py', 'tests/test_f02_b3_2_database_isolation.py')
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_s3_r18_numeric_domain.py', 'tests/test_f02_b3_2_s3_r18_numeric_audit.py', 'tests/test_f02_b3_2_database_isolation.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
-    'test_f02_b3_2_s3_r18_flow': (34, '169c1fd3d0417569f460907e45c4a664fc89a5b555afbdeabbe47beac9ba3b73'),
-    'test_f02_b3_2_s3_r18_accounting': (67, 'c78eefc437e8bc99517f0099413763afc2f1b7848eb6ea53b23515650ca7314b'),
+    'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
+    'test_f02_b3_2_s3_r18_accounting': (69, '9b521b7764fa3cdae644070f2ed635a22d3d5244693cf9777c199745f9e62546'),
     'test_f02_b3_2_s3_r18_a06': (12, 'e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766'),
     'test_f02_b3_2_s3_r18_numeric_domain': (3, '265571a142b8f90460f95506cac18bdd1dad6348959b96093b5723b0ee3edcdc'),
+    'test_f02_b3_2_s3_r18_numeric_audit': (8, '256c1f6b83c6e79a5acdcb9aa54418098e4dc97089e3735b706102afb13a4097'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -48,7 +49,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r16_numerical': (15, '4c2b4e0bde08917cbf9d5de63b40c8b4f7c5748f0156ae4d93aa5993b04efe88'),
     'test_f02_b3_2_s3_r16_audit': (5, '7a96094a4f991637e5d5670957576e9f102c4991699f26ce2da644661b90d9cd'),
     'test_f02_b3_2_s3_r15_audit': (5, '425eb12a379728e492f65e4ae069a3fe0e1011c9acfb0a81083390c83d5015c4'),
-    'test_f02_b3_2_s3_r15_numerical': (56, '58c358c147d847221eba42c1361cf36794301644ad075c3bf4eb2479225b9746'),
+    'test_f02_b3_2_s3_r15_numerical': (57, 'ab8253ce70bac41cc342cbc8d50b274c8b411e73b906dd886d912bb50f46a87e'),
     'test_f02_b3_2_s3_r15_confirmation_discovery': (1, 'c9843c077adef80a22e8d89d0369c09f3853ec5d01af94294ae14d126d5d241b'),
     'test_f02_b3_2_s3_r14_rounding_discovery': (2, '35bd9647722b92ae95c70d6818cc9b40a03c1d524a1f3e4d9227e36af89d6f32'),
     # R14 adds complete, now-un-xfailed R13 simulation collection and bounded
@@ -147,7 +148,9 @@ R11_CONSUMER_GROUPS = {
   'test_legacy_payload_missing_cycle_number_uses_migration_backfill',
   'test_malformed_operation_cycle_identity_fails_closed_without_write',
   'test_stale_advisory_does_not_authorize_later_creation_after_policy_change',
-  'test_malformed_confirmed_accounting_blocks_actual_create_without_writes')),
+  'test_malformed_confirmed_accounting_blocks_actual_create_without_writes',
+  'test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero',
+  'test_zero_confirmed_delivery_fails_closed_in_workflow_and_http')),
  'r18_a06': ('test_f02_b3_2_s3_r18_a06', (
   'test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable',
   'test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit',
@@ -162,6 +165,28 @@ R11_CONSUMER_GROUPS = {
  'r18_numeric_domain': ('test_f02_b3_2_s3_r18_numeric_domain', (
   'test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent',
   'test_finite_selected_rows_with_unrepresentable_aggregate_fail_closed_without_writes')),
+ 'r17_accounting': ('test_f02_b3_2_s3_r17_accounting', (
+  'test_real_persisted_confirmations_exact_sum_independent_of_operation_order',
+  'test_malformed_persisted_active_reservation_fails_closed_without_mutation',
+  'test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage',
+  'test_successful_confirmation_replaces_own_reservation_once',
+  'test_actual_configured_trusted_timezone_reservation_and_confirmation_day')),
+ 'r17_flow_discovery': ('test_f02_b3_2_s3_r17_flow_discovery', (
+  'test_reproduce_original_integer_flow_crossing_existing_consistency_boundary',)),
+ 'r18_numeric_audit': ('test_f02_b3_2_s3_r18_numeric_audit', (
+  'test_package_a_gate_accepts_complete_required_groups',
+  'test_package_a_gate_rejects_missing_failed_skipped_xfailed_or_substituted_proof',
+  'test_package_a_gate_requires_successful_child_and_database_isolation',
+  'test_package_a_gate_rejects_missing_subcondition_mapping')),
+ 'database_isolation': ('test_f02_b3_2_database_isolation', (
+  'test_missing_correct_database_configuration_fails_before_import',
+  'test_misspelled_only_configuration_fails_without_opening_owner_sentinel',
+  'test_correct_but_ineffective_assignment_mismatch_fails_before_import',
+  'test_real_store_with_ineffective_path_is_rejected_without_identity_patching',
+  'test_child_attestation_rejects_parent_or_runtime_identity_mismatch',
+  'test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged',
+  'test_hash_pinned_fixture_raw_writable_connection_is_blocked',
+  'test_sqlite_open_outside_private_root_is_blocked_before_file_mutation')),
 
  # R14 node identities retained, now R15 mandatory safety invariants.
  'r14_known_rounding_defect': ('test_f02_b3_2_s3_r14_rounding_discovery', (
@@ -263,6 +288,52 @@ R11_CONSUMER_GROUPS = {
   'test_scope_typed_evidence_keeps_original_guard_diagnostic',
   'test_scope_validation_omission_mutation_is_detected'))
 }
+
+# Package-A is deliberately finite: the six existing A01-A06 parent rows and
+# the applicable N1-N7 subconditions defined in the existing acceptance
+# crosswalk. Each entry names existing actual proof groups; documentation status
+# is not an input to the executable gate.
+PACKAGE_A_PARENT_GROUPS = {
+ 'A01': ('r14_simulation_zero_regressions', 'r14_representation', 'r15_numerical', 'r15_audit_negative'),
+ 'A02': ('r16_numerical', 'r16_audit_negative', 'r18_a06'),
+ 'A03': ('r15_confirmation', 'r16_numerical', 'r17_accounting', 'r18_a04', 'r18_a05', 'r18_a06'),
+ 'A04': ('r17_flow_discovery', 'r18_a04'),
+ 'A05': ('r16_numerical', 'r17_accounting', 'r18_a05', 'r18_numeric_domain'),
+ 'A06': ('r16_numerical', 'r18_a06'),
+}
+PACKAGE_A_SUBCONDITION_GROUPS = {
+ 'N1.1': ('r14_representation', 'r15_numerical', 'r15_audit_negative'),
+ 'N1.2': ('r15_confirmation', 'r16_numerical', 'r17_accounting'),
+ 'N1.3': ('r17_flow_discovery', 'r18_a04'),
+ 'N2.1': ('r14_known_rounding_defect', 'r15_numerical', 'r15_audit_negative'),
+ 'N2.2': ('r15_numerical', 'r16_numerical', 'r18_a05', 'r18_a06'),
+ 'N2.3': ('r16_numerical', 'r18_numeric_domain', 'r18_a05'),
+ 'N3.1': ('r17_accounting', 'r18_a05'),
+ 'N3.2': ('r17_accounting', 'r18_a05'),
+ 'N3.3': ('r18_a05',),
+ 'N4.1': ('r16_numerical', 'r18_numeric_domain'),
+ 'N4.2': ('r18_numeric_domain',),
+ 'N5.1': ('r16_numerical', 'r18_a05', 'r18_a06'),
+ 'N6.1': ('r15_confirmation', 'r16_numerical', 'r17_accounting', 'r18_a04', 'r18_a05', 'r18_a06'),
+ 'N7.1': ('r16_numerical', 'r18_a04', 'r18_a05', 'r18_a06'),
+}
+PACKAGE_A_AUXILIARY_GROUPS = {
+ 'A2-ENV-001': ('database_isolation',),
+ 'audit-negative-controls': ('r18_numeric_audit',),
+}
+PACKAGE_A_REQUIRED_GROUPS = {
+    **PACKAGE_A_PARENT_GROUPS,
+    **PACKAGE_A_SUBCONDITION_GROUPS,
+    **PACKAGE_A_AUXILIARY_GROUPS,
+}
+PACKAGE_A_EXPECTED_PARENT_IDS = ('A01', 'A02', 'A03', 'A04', 'A05', 'A06')
+PACKAGE_A_EXPECTED_SUBCONDITION_IDS = (
+    'N1.1', 'N1.2', 'N1.3', 'N2.1', 'N2.2', 'N2.3',
+    'N3.1', 'N3.2', 'N3.3', 'N4.1', 'N4.2', 'N5.1', 'N6.1', 'N7.1',
+)
+PACKAGE_A_EXPECTED_AUXILIARY_IDS = ('A2-ENV-001', 'audit-negative-controls')
+PACKAGE_A_MAPPING_SHA256 = '278124884fd4d76ab58d0b585917ab0600253960970bac736bb11f6c3f4f9eb5'
+
 UNESTABLISHED = (
     'ventilation_modern_and_legacy_dynamic_profile_grammar',
     'rule4_simulation_non_string_profile_key_disposition',
@@ -274,8 +345,9 @@ UNESTABLISHED = (
 # Separate from the frozen R6–R13 obligation tuple: known defect is a
 # hard blocker and a passing reproduction never establishes it.
 R14_UNRESOLVED = ('rule4_simulation_binary_rounding_can_exceed_existing_limits',)
-# Retain a distinct blocker until the entire end-to-end numeric domain and
-# accounting/caller invariants are independently established, not merely sampled.
+# Historical marker retained as a conditionally resolved blocker. Main appends
+# it unless the finite A01-A06/N1-N7 groups, exact manifests, child isolation,
+# and successful bounded child all pass the executable Package-A gate.
 R16_UNRESOLVED = ('end_to_end_numerical_domain_and_accounting_equivalence',)
 
 
@@ -384,6 +456,67 @@ def r10_consumer_group_issues(xml_path, groups, required=('pump_policy', 'water_
     return issues
 
 
+def package_a_group_issues(xml_path):
+    """Require the exact finite A01-A06/N1-N7 mapping and every proof node."""
+    issues = []
+    expected_ids = (set(PACKAGE_A_EXPECTED_PARENT_IDS) |
+                    set(PACKAGE_A_EXPECTED_SUBCONDITION_IDS) |
+                    set(PACKAGE_A_EXPECTED_AUXILIARY_IDS))
+    if set(PACKAGE_A_REQUIRED_GROUPS) != expected_ids:
+        issues.append('Package-A required subcondition/group mapping missing or substituted')
+    mapping_bytes = json.dumps(PACKAGE_A_REQUIRED_GROUPS, sort_keys=True,
+                               separators=(',', ':')).encode('utf-8')
+    if hashlib.sha256(mapping_bytes).hexdigest() != PACKAGE_A_MAPPING_SHA256:
+        issues.append('Package-A required subcondition/group mapping digest mismatch')
+    try:
+        cases = list(ET.parse(xml_path).getroot().iter('testcase'))
+    except (OSError, ET.ParseError, TypeError, ValueError) as exc:
+        return [f'Package-A proof unavailable: {type(exc).__name__}']
+    for category, group_names in PACKAGE_A_REQUIRED_GROUPS.items():
+        if not group_names:
+            issues.append(f'{category}: required proof groups missing')
+            continue
+        for group in group_names:
+            spec = R11_CONSUMER_GROUPS.get(group)
+            if spec is None:
+                issues.append(f'{category}: unknown mandatory proof group {group}')
+                continue
+            suite, nodes = spec
+            if not nodes:
+                issues.append(f'{category}/{group}: mandatory proof nodes missing')
+                continue
+            for node in nodes:
+                found = [case for case in cases
+                         if case.get('classname', '').rsplit('.', 1)[-1] == suite
+                         and (case.get('name', '') == node or case.get('name', '').startswith(node + '['))]
+                if not found:
+                    issues.append(f'{category}/{group}: missing {node}')
+                    continue
+                for case in found:
+                    for tag in ('failure', 'error', 'skipped'):
+                        if case.find(tag) is not None:
+                            issues.append(f'{category}/{group}: {node} {tag}')
+    return issues
+
+
+def package_a_numerical_issues(xml_path, test_exit, isolation_errors, manifest_errors):
+    """Fail closed unless execution, isolation, exact manifests and A proof groups pass."""
+    issues = []
+    if test_exit != 0:
+        issues.append(f'bounded pytest child exit={test_exit}')
+    issues.extend(f'child database isolation: {item}' for item in isolation_errors)
+    issues.extend(f'mandatory proof manifest: {item}' for item in manifest_errors)
+    issues.extend(package_a_group_issues(xml_path))
+    return issues
+
+
+def unresolved_obligations(proven, numerical_proven, package_a_proven):
+    """Resolve only executable bounded markers; never clear global obligations."""
+    return (tuple(item for item in UNESTABLISHED if item not in proven) +
+            (() if numerical_proven else R14_UNRESOLVED) +
+            (() if package_a_proven else R16_UNRESOLVED))
+
+
 def proven_obligations(ledger_errors, test_exit, proof_errors):
     """Both finite dynamic profile proofs require the full pinned R1/R5/R6/R7/R8 suite.
 
@@ -456,11 +589,25 @@ def main():
         for issue in isolation_issues:
             print('DATABASE_ISOLATION_ISSUE=', issue, flush=True)
         print('ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=' + ('PASS' if not isolation_issues else 'FAIL'), flush=True)
-        proof_issues = isolation_issues + proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': ('test_f02_b3_2_database_isolation', ('test_missing_correct_database_configuration_fails_before_import', 'test_misspelled_only_configuration_fails_without_opening_owner_sentinel', 'test_correct_but_ineffective_assignment_mismatch_fails_before_import', 'test_real_store_with_ineffective_path_is_rejected_without_identity_patching', 'test_child_attestation_rejects_parent_or_runtime_identity_mismatch', 'test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged', 'test_hash_pinned_fixture_raw_writable_connection_is_blocked', 'test_sqlite_open_outside_private_root_is_blocked_before_file_mutation'))}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain'))
+        manifest_issues = proof_report(xml, PROOF_MANIFEST)
+        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain', 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit'))
+        package_a_issues = package_a_numerical_issues(xml, code, isolation_issues, manifest_issues)
+        proof_issues.extend(f'Package-A conditional closure: {issue}' for issue in package_a_issues)
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
+    package_a_proven = not package_a_issues
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
     print('PROOF_COLLECTION_AND_STATUS=' + ('FAIL' if proof_issues else 'PASS'), flush=True)
+    print('PACKAGE_A_NUMERICAL_CLOSURE=' + ('PASS_FINITE_BOUND' if package_a_proven else 'OPEN'), flush=True)
+    for parent in PACKAGE_A_EXPECTED_PARENT_IDS:
+        print(f'PACKAGE_A_PARENT={parent} ' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    for subcondition in PACKAGE_A_EXPECTED_SUBCONDITION_IDS:
+        print(f'PACKAGE_A_NUMERICAL_SUBCONDITION={subcondition} ' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    for group in PACKAGE_A_EXPECTED_AUXILIARY_IDS:
+        print(f'PACKAGE_A_AUXILIARY={group} ' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('R18_SUMMATION_POSITIVE_CONTROL=' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('R18_AGGREGATE_OVERFLOW_DEFENSE=' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('PACKAGE_A_AUDIT_NEGATIVE_CONTROLS=' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for group in R9_PROOF_GROUPS:
         print(f'R9_BOUNDED_PROOF_GROUP={group} ' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer in ('pump_policy', 'water_source'):
@@ -473,7 +620,7 @@ def main():
     proven = proven_obligations(issues, code, proof_issues)
     numerical_proven = not issues and not proof_issues and code == 0
     print('R14_BINARY_BOUNDARY_PROOF=' + ('PASS_BOUNDED_PENDING_REVIEW' if numerical_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
-    unresolved = tuple(item for item in UNESTABLISHED if item not in proven) + (() if numerical_proven else R14_UNRESOLVED) + R16_UNRESOLVED
+    unresolved = unresolved_obligations(proven, numerical_proven, package_a_proven)
     for item in proven:
         print('ESTABLISHED_BOUNDED=', item, flush=True)
     for item in unresolved:

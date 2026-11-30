@@ -926,11 +926,24 @@ class PumpSimulation:
 
     @classmethod
     def _selected_accounting_value(cls, record):
-        """Return the persisted quantity that contributes for this status."""
+        """Return the persisted quantity that contributes for this status.
+
+        Reachable non-terminal reservations and confirmed deliveries are
+        strictly positive. A persisted signed zero is exactly representable
+        but cannot stand in for either authority; accepting it would erase
+        usage during projection or timeout reconciliation. Failed/cancelled
+        uncertainty remains non-negative because its reachable semantics can
+        include a known-zero outcome.
+        """
         status = record["status"]
         field = ("reservation_ml" if status in NON_TERMINAL_STATES else
                  "delivered_ml" if status == "confirmed" else "uncertain_ml")
-        return cls._stored_accounting_value(record.get(field), field)
+        value = cls._stored_accounting_value(record.get(field), field)
+        if status in NON_TERMINAL_STATES and value <= 0:
+            raise PumpSimulationError("stored active reservation_ml must be positive")
+        if status == "confirmed" and value <= 0:
+            raise PumpSimulationError("stored confirmed delivered_ml must be positive")
+        return value
 
     def _cycle_usage(self, conn, resource_key, cycle_number, now, tz):
         """Quantities scoped to ONE persisted cycle.

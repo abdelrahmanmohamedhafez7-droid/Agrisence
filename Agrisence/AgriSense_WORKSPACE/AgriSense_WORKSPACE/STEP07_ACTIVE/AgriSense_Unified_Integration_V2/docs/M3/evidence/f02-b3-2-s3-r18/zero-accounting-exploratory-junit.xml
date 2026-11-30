@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.403" timestamp="2026-11-30T21:48:10.166817+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_b3_2_s3_r18_accounting" name="test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero" time="0.028"><failure message="Failed: DID NOT RAISE PumpSimulationError">tests/test_f02_b3_2_s3_r18_accounting.py:294: in test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero
+    with pytest.raises(PumpSimulationError,match='active reservation_ml must be positive'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r18_accounting" name="test_zero_confirmed_delivery_fails_closed_in_workflow_and_http" time="0.070"><failure message="assert True is False">tests/test_f02_b3_2_s3_r18_accounting.py:330: in test_zero_confirmed_delivery_fails_closed_in_workflow_and_http
+    assert result['evaluated'] is False
+E   assert True is False</failure></testcase></testsuite></testsuites>

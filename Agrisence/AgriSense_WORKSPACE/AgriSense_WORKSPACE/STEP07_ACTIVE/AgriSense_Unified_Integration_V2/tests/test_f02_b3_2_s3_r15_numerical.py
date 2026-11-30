@@ -63,6 +63,7 @@ def test_simulation_runtime_cap_and_nominal_rate_do_not_widen_limits(rate,cap):
 
 @pytest.mark.parametrize('dose',[
  {**BASE,'dose_ml':5e-324,'flow_ml_per_min':1e308},
+ {**BASE,'dose_ml':-0.0},
  {**BASE,'dose_ml':1e308,'max_daily_ml':1e308,'max_cycle_ml':1e308,'flow_ml_per_min':1e308,'max_run_s':60},
  {**BASE,'max_run_s':float('inf')},
 ])
