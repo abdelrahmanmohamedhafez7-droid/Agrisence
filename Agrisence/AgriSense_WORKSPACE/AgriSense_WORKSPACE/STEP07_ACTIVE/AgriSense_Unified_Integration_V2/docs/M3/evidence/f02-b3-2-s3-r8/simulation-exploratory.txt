@@ -1,0 +1,1 @@
+Exploratory R8-only run with direct minimum/maximum threshold test: 65 passed, 1 failed, 1 Starlette/httpx warning. The test expected an invented status literal 'ok'; actual existing Result status for in-band/target-reached is 'suitable_per_available'. Corrected the assertion to the actual scalar contract; no product code changed.
