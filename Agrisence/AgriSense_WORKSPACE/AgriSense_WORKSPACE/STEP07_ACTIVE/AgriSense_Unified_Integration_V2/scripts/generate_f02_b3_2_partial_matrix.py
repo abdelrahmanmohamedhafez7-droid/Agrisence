@@ -1322,6 +1322,20 @@ def _vent_lifecycle_family(path):
    source_method_profile_time_quality_scope='caller-declared simulated result bound to owned operation, its scoped version and recorded movement timeline',
    authority_restriction='simulated confirmation and audit evidence only; never proof of physical movement, calibration or actuation',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_confirmation_oracle; tests/test_m3_e_vent_simulation.py')
+ actions={
+  'requested_position':('override_position','open or closed string',None,None,'activate_override only','exact desired-state validation; override requests are still subject to hard safety at operation creation','missing or invalid position rejects before activation'),
+  'operator':('override_operator','declared nonblank bounded string',None,None,'activate_override and release_override','activation requires trimmed nonblank operator within provisional length; release validates it only when provided','missing activation operator or invalid supplied release operator rejects; missing release operator allowed'),
+  'reason':('action_reason','string',None,None,'activate_override, fail_operation and cancel_operation','activation requires trimmed nonblank bounded text; failure requires trimmed nonblank text; cancellation accepts any string or None','missing/blank activation or failure reason rejects; cancellation may omit reason or provide blank string'),
+  'duration_s':('override_duration','finite nonboolean number','s','duration','activate_override only','positive duration at most configured provisional simulation maximum; creates expiry timestamp','missing, boolean, nonfinite, nonpositive or above maximum rejects'),
+  'override_id':('release_override_id','nonblank string',None,None,'release_override only','trimmed identifier; persisted active, unexpired override must match normalized farm, plot and explicit scope and expected version','missing, invalid, foreign, inactive or stale-version override cannot be released'),
+  'evidence':('failure_evidence','optional value',None,None,'fail_operation only','canonicalized for failure audit and replay, recursively removing freshness_seconds; no independent physical-evidence validation','None or other falsey values become empty mapping; declared failure evidence is not confirmation'),
+ }
+ if p in actions:
+  family,rep,unit,quantity,app,val,miss=actions[p]
+  return dict(contract_family='vent_lifecycle_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='declared simulation context, scoped persisted override or operation and its method-specific replay',
+   authority_restriction='software-only override or failure audit; operator declarations are not authentication and no physical actuation is authorized',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_action_oracle; tests/test_m3_e_vent_override_lifecycle.py; tests/test_m3_e_vent_simulation.py')
  init={
   'state':('initial_state','open or closed string','required initialization state','validate_reported_state followed by explicit rejection of unknown','missing, invalid or unknown state rejects before persistence'),
   'quality':('initial_quality','ok or uncertain string','optional initialization quality','validate_reported_quality and reject unknown','omitted defaults ok; invalid or unknown rejects before persistence'),
@@ -1506,7 +1520,8 @@ for name,cat in [('event_id','device_declaration'),('operation_id','device_decla
   ('services.vent_simulation.VentSimulation.start_operation' if name in ('operation_id','expected_version') else 'services.vent_simulation.VentSimulation.create_operation'))
 # Explicit additional lifecycle context and synthetic initialization evidence.
 for name,cat in [('state','device_declaration'),('quality','reading_metadata'),('initialization_evidence','advisory_context'),('requested_position','device_declaration'),('operator','device_declaration'),('reason','advisory_context'),('duration_s','safety_configuration'),('override_id','device_declaration'),('evidence','advisory_context')]:
- s3alias('vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat,'services.vent_simulation.VentSimulation.lifecycle')
+ s3alias('vent_lifecycle',name,'s3.vent_lifecycle_'+name,cat,'services.vent_simulation.VentSimulation.lifecycle',unit='s' if name=='duration_s' else None)
+contracts['s3.vent_lifecycle_duration_s']['quantity']='duration'
 for name,cat in [('provenance','reading_metadata'),('synthetic','advisory_context'),('synthetic_fixture','advisory_context')]:
  s3alias('vent_lifecycle',r'initialization_evidence\.'+name,'s3.vent_initialization_'+name,cat,'services.vent_simulation.VentSimulation.initialize_state')
 for name,cat in [('event_id','device_declaration'),('farm','scope_metadata'),('plot','scope_metadata'),('max_daily_ml','safety_configuration'),('max_cycle_ml','safety_configuration'),('max_run_s','safety_configuration'),('nominal_flow_ml_per_min','safety_configuration'),('tolerance_pct','safety_configuration'),('reason','advisory_context'),('now','timestamp')]:
