@@ -1,0 +1,147 @@
+CMD: env AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/db-s4run2-PJRt9r/state.sqlite3 PYTHONPATH=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/pytest-plugin:/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 HOME=/home/user /tmp/agrisence-a2/run_a2.sh -m pytest -q tests_disease/test_parallel_s4_image_validation.py tests_disease/test_parallel_s4_tomato_model.py tests_disease/test_parallel_s4_cucumber_hybrid.py tests_disease/test_parallel_s4_rule5_guidance.py tests_disease/test_parallel_s4_integration_seams.py tests_disease/test_parallel_s4_lifecycle_cache.py -ra --tb=short
+F...........................F...F......F..................FF.FFF........ [ 79%]
+....FF.....FF....F.                                                      [100%]
+=================================== FAILURES ===================================
+___________________ test_source_anchored_envelope_constants ____________________
+tests_disease/test_parallel_s4_image_validation.py:60: in test_source_anchored_envelope_constants
+    assert "file.read(MAX_FILE_BYTES + 1)" in ROUTE_TEXT
+E   assert 'file.read(MAX_FILE_BYTES + 1)' in '"""Stable FastAPI boundary for Flutter and for simulation team.\nAll Rule 3/4 commands are non-executing proposals: n..._executed\':False,\n            \'state_management\':\'caller_owned\',\'climate_models\':\'deferred_not_connected\'}\n'
+_____________________ test_real_route_prediction_envelope ______________________
+tests_disease/test_parallel_s4_tomato_model.py:149: in test_real_route_prediction_envelope
+    assert details["guidance_reviewed"] is not True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'guidance_reviewed'
+_________________ test_missing_setting_defaults_to_greenhouse __________________
+tests_disease/test_parallel_s4_tomato_model.py:200: in test_missing_setting_defaults_to_greenhouse
+    assert r.json()["rule_5"]["details"]["guidance_status"] in (
+E   AssertionError: assert 'inconclusive' in ('provisional_unreviewed', 'requires_expert_review', 'available', 'not_mapped')
+_____________________ test_fault_non_mapping_output_is_503 _____________________
+tests_disease/test_parallel_s4_tomato_model.py:305: in test_fault_non_mapping_output_is_503
+    assert r.json()["detail"] == "Adapter must return a dictionary"
+E   AssertionError: assert 'Model infere...compatibility' == 'Adapter must... a dictionary'
+E     
+E     - Adapter must return a dictionary
+E     + Model inference failed; check server logs and checkpoint compatibility
+------------------------------ Captured log call -------------------------------
+ERROR    agrisense.api:api.py:96 Disease inference failed for crop=tomato
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py", line 89, in disease_predict
+    result=await run_in_threadpool(predict,crop_type,image,model_version)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/starlette/concurrency.py", line 34, in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/anyio/to_thread.py", line 65, in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 2779, in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+  File "/home/user/.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 1124, in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/adapters.py", line 177, in predict
+    raw=model.predict(image)
+        ^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests_disease/parallel_s4/helpers.py", line 106, in predict
+    return dict(self._raw)
+           ^^^^^^^^^^^^^^^
+ValueError: dictionary update sequence element #0 has length 3; 2 is required
+_____________ test_supported_class_high_confidence_valid_guidance ______________
+tests_disease/test_parallel_s4_rule5_guidance.py:91: in test_supported_class_high_confidence_valid_guidance
+    _assert_authority(r5)
+tests_disease/test_parallel_s4_rule5_guidance.py:67: in _assert_authority
+    assert "None of the Rule 5 inputs authorize physical actuation" in compat["reason"]
+                                                                       ^^^^^^^^^^^^^^^^
+E   KeyError: 'reason'
+_________________________ test_healthy_class_partition _________________________
+tests_disease/test_parallel_s4_rule5_guidance.py:111: in test_healthy_class_partition
+    details = _assert_authority(r5)
+              ^^^^^^^^^^^^^^^^^^^^^
+tests_disease/test_parallel_s4_rule5_guidance.py:67: in _assert_authority
+    assert "None of the Rule 5 inputs authorize physical actuation" in compat["reason"]
+                                                                       ^^^^^^^^^^^^^^^^
+E   KeyError: 'reason'
+__________________ test_low_confidence_partition_inconclusive __________________
+tests_disease/test_parallel_s4_rule5_guidance.py:147: in test_low_confidence_partition_inconclusive
+    _assert_authority(r5)
+tests_disease/test_parallel_s4_rule5_guidance.py:67: in _assert_authority
+    assert "None of the Rule 5 inputs authorize physical actuation" in compat["reason"]
+                                                                       ^^^^^^^^^^^^^^^^
+E   KeyError: 'reason'
+___________ test_inconclusive_prediction_partition_no_classification ___________
+tests_disease/test_parallel_s4_rule5_guidance.py:164: in test_inconclusive_prediction_partition_no_classification
+    _assert_authority(r5)
+tests_disease/test_parallel_s4_rule5_guidance.py:67: in _assert_authority
+    assert "None of the Rule 5 inputs authorize physical actuation" in compat["reason"]
+                                                                       ^^^^^^^^^^^^^^^^
+E   KeyError: 'reason'
+___________________ test_missing_guidance_mapping_partition ____________________
+tests_disease/test_parallel_s4_rule5_guidance.py:206: in test_missing_guidance_mapping_partition
+    sandbox = _sandbox_guidance(tmp_path, monkeypatch, drop_key="late_blight")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests_disease/test_parallel_s4_rule5_guidance.py:186: in _sandbox_guidance
+    assert drop_key in guidance
+E   AssertionError: assert 'late_blight' in {'guidance_version': 'v1.6-integrated-management-draft-20261116', 'schema_version': '1.6.0', 'content_state': 'expanded_management_options_nonprescriptive_not_locally_approved', 'research_review_date': '2026-11-16', ...}
+________________ test_real_route_rule5_authority_and_provenance ________________
+tests_disease/test_parallel_s4_rule5_guidance.py:363: in test_real_route_rule5_authority_and_provenance
+    _assert_authority(r5)
+tests_disease/test_parallel_s4_rule5_guidance.py:67: in _assert_authority
+    assert "None of the Rule 5 inputs authorize physical actuation" in compat["reason"]
+                                                                       ^^^^^^^^^^^^^^^^
+E   KeyError: 'reason'
+_____________ test_f02_genuine_unavailability_degrades_explicitly ______________
+tests_disease/test_parallel_s4_integration_seams.py:94: in test_f02_genuine_unavailability_degrades_explicitly
+    assert body["prediction"] is None
+           ^^^^^^^^^^^^^^^^^^
+E   KeyError: 'prediction'
+_____________ test_f04_adapter_cache_keyed_by_crop_version_digest ______________
+tests_disease/test_parallel_s4_lifecycle_cache.py:97: in test_f04_adapter_cache_keyed_by_crop_version_digest
+    with pytest.raises(Exception, match="Weights checksum mismatch"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'Weights checksum mismatch'
+E     Actual message: 'Registry changed during adapter load'
+_________ test_f04_predict_rereads_registry_and_binds_digest_each_call _________
+tests_disease/test_parallel_s4_lifecycle_cache.py:128: in test_f04_predict_rereads_registry_and_binds_digest_each_call
+    out2 = predict("tomato", img, version="v2cache")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agrisense/adapters.py:176: in predict
+    model=get_adapter(crop,actual,entry['weights_sha256'])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+agrisense/adapters.py:166: in get_adapter
+    return PythonPluginAdapter(entry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+agrisense/adapters.py:132: in __init__
+    ensure_artifact(entry['weights'], entry['weights_sha256'])
+agrisense/registry.py:66: in ensure_artifact
+    raise RegistryError(f'Artifact SHA-256 mismatch: {path}')
+E   agrisense.registry.RegistryError: Artifact SHA-256 mismatch: models/tomato/v2cache/weights.bin
+______________ test_select_model_no_fallback_and_stable_manifest _______________
+tests_disease/test_parallel_s4_lifecycle_cache.py:266: in test_select_model_no_fallback_and_stable_manifest
+    assert set(m1["artifacts"]) == {"tomato", "cucumber"}
+               ^^^^^^^^^^^^^^^
+E   KeyError: 'artifacts'
+=============================== warnings summary ===============================
+../../../../../../.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests_disease/test_parallel_s4_image_validation.py::test_source_anchored_envelope_constants
+FAILED tests_disease/test_parallel_s4_tomato_model.py::test_real_route_prediction_envelope
+FAILED tests_disease/test_parallel_s4_tomato_model.py::test_missing_setting_defaults_to_greenhouse
+FAILED tests_disease/test_parallel_s4_tomato_model.py::test_fault_non_mapping_output_is_503
+FAILED tests_disease/test_parallel_s4_rule5_guidance.py::test_supported_class_high_confidence_valid_guidance
+FAILED tests_disease/test_parallel_s4_rule5_guidance.py::test_healthy_class_partition
+FAILED tests_disease/test_parallel_s4_rule5_guidance.py::test_low_confidence_partition_inconclusive
+FAILED tests_disease/test_parallel_s4_rule5_guidance.py::test_inconclusive_prediction_partition_no_classification
+FAILED tests_disease/test_parallel_s4_rule5_guidance.py::test_missing_guidance_mapping_partition
+FAILED tests_disease/test_parallel_s4_rule5_guidance.py::test_real_route_rule5_authority_and_provenance
+FAILED tests_disease/test_parallel_s4_integration_seams.py::test_f02_genuine_unavailability_degrades_explicitly
+FAILED tests_disease/test_parallel_s4_lifecycle_cache.py::test_f04_adapter_cache_keyed_by_crop_version_digest
+FAILED tests_disease/test_parallel_s4_lifecycle_cache.py::test_f04_predict_rereads_registry_and_binds_digest_each_call
+FAILED tests_disease/test_parallel_s4_lifecycle_cache.py::test_select_model_no_fallback_and_stable_manifest
+14 failed, 77 passed, 1 warning in 4.20s
+EXIT=1

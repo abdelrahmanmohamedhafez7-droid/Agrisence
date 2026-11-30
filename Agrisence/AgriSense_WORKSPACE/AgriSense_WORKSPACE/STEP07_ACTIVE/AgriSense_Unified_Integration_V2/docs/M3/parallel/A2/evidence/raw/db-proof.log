@@ -1,0 +1,19 @@
+=== A2 CP02 prospective DB isolation proofs (2026-11-30T23:01:20Z) ===
+CMD_A: env AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/proofA-7hWNPO/state.sqlite3 PYTHONPATH=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/pytest-plugin:/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 HOME=/home/user AGRISENCE_DB_PATH=<unset> /tmp/agrisence-a2/run_a2.sh tests_disease/parallel_s4/db_isolation_proof.py --tag A --marker A2CP02-PROOF-A-20261130T230120Z
+PROOF_FAIL=AGRISENCE_DB_PATH is set: ''
+PROOF_JSON={"status": "FAIL", "error": "AGRISENCE_DB_PATH is set: ''"}
+RC_A=1
+CMD_B: env AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/proofB-6moYOq/state.sqlite3 PYTHONPATH=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/pytest-plugin:/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 HOME=/home/user /tmp/agrisence-a2/run_a2.sh tests_disease/parallel_s4/db_isolation_proof.py --tag B --marker A2CP02-PROOF-B-20261130T230120Z
+PROOF_FAIL=AGRISENCE_DB_PATH is set: ''
+PROOF_JSON={"status": "FAIL", "error": "AGRISENCE_DB_PATH is set: ''"}
+RC_B=1
+CMD_POSTHOC: env PYTHONPATH=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/pytest-plugin:/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 HOME=/home/user /tmp/agrisence-a2/run_a2.sh tests_disease/parallel_s4/posthoc_isolation_check.py --db-a /tmp/agrisence-a2-cp02/proofA-7hWNPO/state.sqlite3 --marker-a A2CP02-PROOF-A-20261130T230120Z --db-b /tmp/agrisence-a2-cp02/proofB-6moYOq/state.sqlite3 --marker-b A2CP02-PROOF-B-20261130T230120Z
+FAIL missing db /tmp/agrisence-a2-cp02/proofA-7hWNPO/state.sqlite3
+RC_POSTHOC=1
+DBA=/tmp/agrisence-a2-cp02/proofA-7hWNPO/state.sqlite3
+DBB=/tmp/agrisence-a2-cp02/proofB-6moYOq/state.sqlite3
+total 3808
+drwxr-xr-x  2 user user    4096 Nov 30 19:43 .
+drwxr-xr-x 30 user user    4096 Nov 30 22:48 ..
+-rw-r--r--  1 user user       0 Nov 30 17:36 .gitkeep
+-rw-r--r--  1 user user 3889638 Nov 30 17:36 AGRIDATA.xlsx

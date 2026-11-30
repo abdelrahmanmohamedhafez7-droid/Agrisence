@@ -1,0 +1,64 @@
+# A2 path-ownership manifest (deny-by-default)
+# Checkpoint: A2-CP02 bounded independent S4 disease compatibility implementation
+# Baseline: d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+# Branch: arena/33eb9825-agrisence
+# Backend root (BR): Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+# All paths below are relative to BR unless marked REPO.
+#
+# AUTHORIZED_NEW (A2 may create):
+tests_disease/test_parallel_s4_*.py
+tests_disease/parallel_s4/**
+docs/M3/parallel/A2/**
+#
+# CONDITIONALLY_AUTHORIZED_EXISTING (change only if all eight CP02 §5 conditions hold,
+# each documented in docs/M3/parallel/A2/shared-change-requests.md):
+agrisense/images.py
+agrisense/adapters.py
+#
+# READ_ONLY_EXISTING (never modified by A2):
+agrisense/api.py
+agrisense/registry.py
+agrisense/model_lifecycle.py
+agrisense/component_lifecycle.py
+agrisense/component_registry.py
+agrisense/component_runtime.py
+agrisense/rules_bridge.py
+agrisense/rule5_guidance.py
+agrisense/rule5_guidance_v1_5_frozen.py
+agrisense/guidance_v1_2.json
+agrisense/guidance_v1_4.json
+model_registry.json
+component_registry.json
+models/**
+artifacts/**
+api/app.py
+api/unified_workflow.py
+rules/backend_adapter.py
+preprocessing/feature_compatibility.py
+config/**
+scripts/generate_f02_b3_2_partial_matrix.py
+scripts/f02_b3_2_runtime/**
+requirements*
+tests/**            (existing tests read-only; never weakened/edited/replaced)
+tests_disease/test_component_lifecycle_v1_5.py
+tests_disease/test_guidance_overlay_v1_2.py
+tests_disease/test_integration_contracts.py
+tests_disease/test_model_lifecycle_v1_3.py
+tests_disease/test_rule5_evidence_v1_4.py
+tests_disease/test_validation_tools.py
+vendor/**           (upstream rules sources)
+docs/M3/**          except docs/M3/parallel/A2/**
+evaluation/**
+services/**
+preprocessing/**
+persistence/ and all shared workflow graph / common rules / R1-R4 / frozen plans /
+shared progress (docs/M3/M3_F_F02_B_PROGRESS.md) / other-lane evidence
+REPO root .git, all other branches (arena/39adb68d-agrisence, parallel/*, notebook branch)
+#
+# DENIED_OUTRIGHT:
+# - shared API schemas, camera ingestion, transport implementations (later central milestones)
+# - A1-owned documentation or strict-audit corrections
+# - new production helpers without explicit central approval of exact path/dependencies/purpose
+# - persistence migration, Flutter/firmware duplication, physical actuation
+# - protected scientific artifact edits, retraining, threshold tuning, registry active-selection changes
+# - PR, force-push, merge, release, new branches
