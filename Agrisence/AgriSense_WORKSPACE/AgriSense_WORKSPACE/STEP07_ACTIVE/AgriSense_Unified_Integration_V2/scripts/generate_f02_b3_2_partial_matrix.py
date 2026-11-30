@@ -800,10 +800,73 @@ def _sim_irrigation_family(path):
    unit=unit,applicability=applicability,validation=validation,missing_behavior=missing)
  return None
 
+def _greenhouse_irrigation_family(path):
+ prefix=r'args\[0\].'
+ p=path.replace(r'\.', '.')
+ if not p.startswith(prefix):return None
+ p=p[len(prefix):]
+ common=dict(source_method_profile_time_quality_scope='caller-declared request context; no physical verification, persistence or calibration established',
+  authority_restriction='direct greenhouse adapter is an advisory decision layer, not authoritative delivery or physical actuation',
+  test='tests/test_f02_b3_2_s3_r5.py::test_greenhouse_contract_oracle; tests/test_f02_b3_2_s3_rule4.py')
+ if p.startswith('readings.'):
+  rest=p[len('readings.'):].split('.')
+  if rest[0] not in ('soil_moisture','water_level') or len(rest)>2:return None
+  kind='soil_vwc' if rest[0]=='soil_moisture' else 'continuous_water_level'
+  unit='%VWC' if rest[0]=='soil_moisture' else '%'
+  field=rest[1] if len(rest)==2 else 'reading'
+  data={
+   'reading':('reading','object or Reading','optional input; required for applicable irrigation gate','finite numeric value and nonempty unit via _reading/check_reading; selected rule imposes additional unit/method/age checks','missing reading remains None; invalid supplied reading raises ValueError',kind,unit),
+   'value':('value','finite int or float excluding bool','required if reading supplied','finite numeric value by _validate_sensor_reading; Rule4 may apply stricter range','missing or invalid value raises ValueError',kind,unit),
+   'unit':('unit','nonempty string','required if reading supplied','nonempty unit by check_reading; Rule4 checks VWC-compatible or percent unit','missing or empty unit raises ValueError; incompatible rule unit blocks',None,None),
+   'timestamp':('timestamp','aware datetime or ISO timestamp','optional at adapter boundary','supplied timestamp must be aware and no more than five seconds in future; Rule4 checks freshness','missing allowed in adapter; Rule4 can block missing or stale time',None,None),
+   'method':('method','declared method','optional at adapter boundary','forwarded to Reading; Rule4 compares moisture method with selected context','missing allowed in adapter; mismatched moisture method blocks Rule4',None,None),
+   'quality':('quality','quality string or None','optional, defaults ok','check_reading accepts None, ok or good','missing defaults ok; unacceptable quality raises ValueError',None,None),
+   'source':('source','declared source','optional, defaults sensor','forwarded as declared source without authentication','missing defaults sensor; no physical provenance is established',None,None),
+  }
+  if field not in data:return None
+  family,rep,app,val,miss,quantity,unit=data[field]
+  return dict(common,contract_family='greenhouse_reading_'+rest[0]+'_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+ if p in ('context.medium','context.moisture_method'):
+  name=p.split('.')[-1]
+  return dict(common,contract_family='greenhouse_irrigation_context_'+name,representation='string context',quantity=None,unit=None,
+   applicability='conditional on Rule4 execution',validation='forwarded to registered Rule4 profile and method gates',missing_behavior='absent or incompatible context yields Rule4 insufficiency if evaluated')
+ if p=='config.irrigation':
+  return dict(common,contract_family='greenhouse_irrigation_config',representation='mapping or None',quantity=None,unit=None,applicability='optional',
+   validation='None skips Rule4; non-None must be a mapping',missing_behavior='missing skips Rule4; non-object raises ValueError')
+ prefix='config.irrigation.'
+ if not p.startswith(prefix):return None
+ p=p[len(prefix):]
+ if p in ('dose','state'):
+  return dict(common,contract_family='greenhouse_'+p+'_object',representation='mapping or None',quantity=None,unit=None,applicability='conditional on irrigation configuration',
+   validation='adapter _require_object accepts None as empty mapping; registered Rule4 applies its own '+p+' checks when reached',missing_behavior='missing becomes empty mapping; invalid non-object raises ValueError')
+ if p.startswith(('dose.','state.')):
+  sim=_sim_irrigation_family(p)
+  if sim is None:return None
+  sim=dict(sim);sim['contract_family']='greenhouse_'+p.replace('.','_')
+  sim['source_method_profile_time_quality_scope']=common['source_method_profile_time_quality_scope']
+  sim['authority_restriction']=common['authority_restriction']
+  sim['test']=common['test']
+  sim['validation']='if registered Rule4 reaches this field: '+sim['validation']
+  sim['missing_behavior']='after adapter defaults, if Rule4 reaches field: '+sim['missing_behavior']
+  return sim
+ fields={
+  'tank_unit':('tank_unit','string',None,'conditional','forwarded to Rule4; legacy tank gate requires explicit percent','missing or incompatible unit blocks legacy tank if gate reached'),
+  'low_tank_pct':('low_tank_threshold','number','%','optional','forwarded to Rule4; legacy comparison requires finite 0 inclusive to 100 exclusive','default 5; invalid threshold prevents decision if gate reached'),
+  'flow_tolerance_pct':('flow_tolerance','number','%','conditional after prior dose','forwarded to Rule4 feedback check, which accepts finite 0..100 inclusive','default 15; invalid tolerance faults when feedback checked'),
+  'require_flow_feedback':('feedback_requirement','boolean-like flag',None,'optional','forwarded to Rule4; considered after previous dose','default false; absent feedback faults when required and feedback check reached'),
+  'actual_flow_ml':('delivered_volume_feedback','number','mL','conditional after prior dose','forwarded to Rule4 as reported volume feedback, not measured flow rate','missing permitted unless feedback is required; invalid feedback faults when checked'),
+ }
+ if p in fields:
+  family,representation,unit,applicability,val,miss=fields[p]
+  return dict(common,contract_family='greenhouse_'+family,representation=representation,quantity='water_volume' if p=='actual_flow_ml' else None,
+   unit=unit,applicability=applicability,validation=val,missing_behavior=miss)
+ return None
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':return _policy_family(path)
  if consumer=='water_source':return _water_family(path)
  if consumer=='rule4_simulation':return _sim_irrigation_family(path)
+ if consumer=='greenhouse_request':return _greenhouse_irrigation_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):

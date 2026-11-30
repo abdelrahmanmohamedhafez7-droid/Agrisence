@@ -318,3 +318,82 @@ def test_simulation_oracle_detects_mutations(mutation):
         if mutation=='alias':m['path_aliases'].remove(a)
         else:m['path_aliases'].append({**a,'feature':'rule4.dose_dose_ml'})
     with pytest.raises(AssertionError):check_simulation_contract_oracle(m)
+
+
+def check_greenhouse_contract_oracle(matrix):
+    """Finite greenhouse Rule4 request paths derived from the adapter reads."""
+    import re
+    root='args[0].';expected={}
+    for name,feature in [('soil_moisture','rule4.soil_moisture'),('water_level','rule4.water_level')]:
+        for suffix in ('','.value'):expected[root+'readings.'+name+suffix]=(feature,'measurement')
+        for field in ('unit','timestamp','method','quality','source'):
+            expected[root+'readings.'+name+'.'+field]=('rule4.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata')
+    for field in ('medium','moisture_method'):expected[root+'context.'+field]=('s3.backend_'+field,'applicability_context')
+    expected[root+'config.irrigation']=('s3.backend_irrigation','advisory_context')
+    for field in ('tank_unit','low_tank_pct','flow_tolerance_pct','require_flow_feedback'):
+        expected[root+'config.irrigation.'+field]=('s3.backend_'+field,'safety_configuration')
+    expected[root+'config.irrigation.actual_flow_ml']=('rule4.actual_flow_ml','measurement')
+    for base,fields in [('dose',('dose_ml','wait_s','max_cycle_ml','max_daily_ml','max_run_s','flow_ml_per_min','min_response_pct')),('state',('daily_used_ml','cycle_used_ml','irrigating','last_dose_time','last_dose_ml','prev_moisture_vwc_pct'))]:
+        category='dose_configuration' if base=='dose' else 'irrigation_state'
+        expected[root+'config.irrigation.'+base]=('rule4.context_'+base,category)
+        for field in fields:expected[root+'config.irrigation.'+base+'.'+field]=('rule4.'+base+'_'+field,'timestamp' if field=='last_dose_time' else category)
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='greenhouse_request']
+    assert len(expected)==len(rows)==37
+    for path,(feature,category) in expected.items():
+        hit=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hit)==1,path
+        row=hit[0];assert (row['feature'],row['category'])==(feature,category),path
+        short=path[len(root):]
+        if short.startswith('readings.'):
+            bits=short.split('.'); family='greenhouse_reading_'+bits[1]+'_'+(bits[2] if len(bits)==3 else 'reading')
+        elif short.startswith('context.'):family='greenhouse_irrigation_context_'+short.split('.')[1]
+        elif short=='config.irrigation':family='greenhouse_irrigation_config'
+        else:
+            tail=short[len('config.irrigation.'):]
+            if tail in ('dose','state'):family='greenhouse_'+tail+'_object'
+            elif tail.startswith(('dose.','state.')):family='greenhouse_'+tail.replace('.','_')
+            else:family='greenhouse_'+{'tank_unit':'tank_unit','low_tank_pct':'low_tank_threshold','flow_tolerance_pct':'flow_tolerance','require_flow_feedback':'feedback_requirement','actual_flow_ml':'delivered_volume_feedback'}[tail]
+        assert row.get('contract_family')==family
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        if short=='readings.soil_moisture':
+            assert row['validation']=='finite numeric value and nonempty unit via _reading/check_reading; selected rule imposes additional unit/method/age checks'
+            assert row['missing_behavior']=='missing reading remains None; invalid supplied reading raises ValueError'
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='greenhouse_request' and re.fullmatch(a['pattern'],path)]
+        assert aliases and set(a['feature'] for a in aliases)=={feature},path
+    for path,quantity,unit in [('readings.soil_moisture','soil_vwc','%VWC'),('readings.water_level','continuous_water_level','%'),('config.irrigation.actual_flow_ml','water_volume','mL')]:
+        row=next(r for r in rows if re.fullmatch(r['path_pattern'],root+path))
+        assert (row['quantity'],row['unit'])==(quantity,unit)
+    return True
+
+
+def test_greenhouse_contract_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix, _consumer_feature
+    assert check_greenhouse_contract_oracle(_feature_matrix())
+    assert _consumer_feature('greenhouse_request','args[0].config.irrigation.unknown')=='greenhouse_request.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','feature','family','validation','missing','alias','competing'])
+def test_greenhouse_oracle_detects_mutations(mutation):
+    import copy
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    r=next(r for r in m['s3_contract_coverage'] if r['consumer']=='greenhouse_request' and r['path_pattern']==r'^args\[0\]\.readings\.soil_moisture$')
+    if mutation=='row':m['s3_contract_coverage'].remove(r)
+    elif mutation in ('category','unit','feature','family','validation','missing'):r[{'family':'contract_family','missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        a=next(a for a in m['path_aliases'] if a['consumer']=='greenhouse_request' and a['pattern']==r['path_pattern'])
+        if mutation=='alias':m['path_aliases'].remove(a)
+        else:m['path_aliases'].append({**a,'feature':'rule4.water_level'})
+    with pytest.raises(AssertionError):check_greenhouse_contract_oracle(m)
+
+
+def test_greenhouse_actual_reading_defaults_and_timestamp_validation():
+    from datetime import datetime,timezone,timedelta
+    from rules.backend_adapter import _reading
+    now=datetime(2026,1,1,tzinfo=timezone.utc)
+    value={'value':30,'unit':'%VWC'}
+    reading=_reading({'soil_moisture':value},'soil_moisture',now)
+    assert reading.timestamp is None and reading.quality=='ok' and reading.source=='sensor'
+    assert _reading({},'soil_moisture',now) is None
+    for bad in ({'value':True,'unit':'%VWC'},{'value':30}, {'value':30,'unit':'%VWC','quality':'fault'}, {'value':30,'unit':'%VWC','timestamp':(now+timedelta(seconds=6)).isoformat()}):
+        with pytest.raises(ValueError):_reading({'soil_moisture':bad},'soil_moisture',now)
