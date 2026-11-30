@@ -204,7 +204,9 @@ def test_checked_in_leaf_corpus_agrees_with_structured_resolution():
 def test_finite_grammar_semantics_against_independent_contract():
     # Independent family vocabulary derived from validator/Rule2 reads, not
     # dynamically copied from generator's profile vocabulary or the matrix.
-    grammar=compat._feature_matrix()['dynamic_profile_grammar']
+    # Each boundary may describe the same structured path differently;
+    # keep the complete and duplicate-free Rule2 schema independently tested.
+    grammar=[item for item in compat._feature_matrix()['dynamic_profile_grammar'] if item['boundary']=='rule2']
     lookup={tuple(item['segments']):item['feature'] for item in grammar}
     assert len(lookup)==len(grammar)
     crop=('crops','$crop'); env=crop+('environments','$environment')

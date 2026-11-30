@@ -475,9 +475,11 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
             return {'status': 'invalid_context', 'feature': None}
         if token == '$crop':
             crop = node
-            if not isinstance(crop, dict):
+            if not isinstance(crop, dict) and not (boundary == 'ventilation' and i == len(segments)-1):
                 return {'status': 'invalid_context', 'feature': None}
-        if token in ('$environment', '$stage', '$vent_stage', '$period', '$reference') and not isinstance(node, dict):
+        if (token in ('$environment', '$stage', '$vent_stage', '$period', '$reference')
+                and not isinstance(node, dict)
+                and not (boundary == 'ventilation' and i == len(segments)-1)):
             return {'status': 'invalid_context', 'feature': None}
     return {'status': 'mapped' if valid else 'invalid_profile', 'feature': feature}
 

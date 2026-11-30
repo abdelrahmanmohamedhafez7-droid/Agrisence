@@ -1482,6 +1482,46 @@ for env_path in (['environments','greenhouse'], ['greenhouse']):
       'source_method_profile_time_quality_scope':'unverified internal crop profile target; no physical observation',
       'authority_restriction':'configuration only; no physical actuation or verified crop threshold',
       'test':'tests/test_f02_b3_2_s3_r6.py::test_vent_profile_target_layout_boundary'})
+# Finite containers actually inspected by the controller's crop eligibility
+# and daypart selection. A typed container remains rejected before extraction.
+vent_profile_containers={
+ 'crops':('mapping','crop lookup uses .get on the crops mapping','missing/empty mapping cannot establish a crop; malformed truthy mapping blocks'),
+ 'crop':('mapping','crop entry must support metadata and greenhouse profile lookups','missing/falsey crop is unavailable; malformed truthy entry blocks'),
+ 'metadata':('mapping','metadata.enabled is read when present','missing/falsey metadata permits lookup; malformed truthy metadata blocks'),
+ 'enabled':('optional flag','only literal False disables crop in controller eligibility','missing and non-False values do not disable crop; this is not profile approval'),
+ 'environments':('mapping','controller looks up greenhouse and falls back to legacy crop.greenhouse only when missing/None','missing/falsey container permits legacy fallback; malformed truthy container blocks'),
+ 'greenhouse':('mapping','controller requires a greenhouse mapping and can use modern or legacy layout','missing/None modern greenhouse may use legacy fallback; missing or nonmapping resolved greenhouse blocks'),
+ 'requirements':('mapping','controller tries environmental_requirements.air before legacy greenhouse.air','missing/falsey requirements may use legacy air; malformed truthy container blocks'),
+ 'air':('mapping','controller requires the requested stage as an air mapping member','missing/nonmapping air or missing stage blocks eligibility'),
+ 'stage':('mapping','controller requires a mapping for the exact requested stage','missing or nonmapping stage blocks eligibility'),
+ 'daypart':('mapping','selected day/night entry must contain t and rh pairs','missing/nonmapping selected daypart blocks usable targets'),
+}
+for field,(rep,val,missing) in vent_profile_containers.items():
+ feature='s3.vent_profile_container_'+field
+ contract(feature,None,None,category='scientific_configuration',condition='internal ventilation crop profile structure')
+ contracts[feature].update(compatibility_role='non_measurement',contract_family='vent_profile_container_'+field,representation=rep,
+  applicability='internal controller profile when corresponding crop eligibility or daypart branch is reached',
+  validation=val,missing_behavior=missing,source_method_profile_time_quality_scope='unverified internal crop profile structure',
+  authority_restriction='configuration context only; never a physical observation or movement authorization',
+  test='tests/test_f02_b3_2_s3_r6.py::test_vent_profile_container_actual_boundary')
+def vent_profile_container(parts,field):
+ dynamic_profile_grammar.append({'segments':parts,'feature':'s3.vent_profile_container_'+field,
+  'boundary':'ventilation','execution':'typed evidence unavailable'})
+vent_profile_container(['crops'],'crops')
+vent_profile_container(['crops','$crop'],'crop')
+vent_profile_container(['crops','$crop','metadata'],'metadata')
+vent_profile_container(['crops','$crop','metadata','enabled'],'enabled')
+vent_profile_container(['crops','$crop','environments'],'environments')
+for env_path in (['environments','greenhouse'],['greenhouse']):
+ root=['crops','$crop']+env_path
+ vent_profile_container(root,'greenhouse')
+ vent_profile_container(root+['environmental_requirements'],'requirements')
+ for air_path in (['environmental_requirements','air'],['air']):
+  air_root=root+air_path
+  vent_profile_container(air_root,'air')
+  vent_profile_container(air_root+['$vent_stage'],'stage')
+  for period in ('day','night'):
+   vent_profile_container(air_root+['$vent_stage',period],'daypart')
 # The water-source specification is independently shared by the two callers.
 for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('pump_create',r'irrigation\.water_source','services.pump_simulation.PumpSimulation.create_operation'),('pump_transition',r'evidence\.water_source','services.pump_simulation.PumpSimulation.transition'),('water_source','water_source','services.water_source.resolve_water_source')]:
  for suffix,cat in [('', 'advisory_context'),('type','advisory_context'),('tank','advisory_context'),('tank.level_pct','advisory_context'),('tank.float_switch','advisory_context'),('network','advisory_context'),('alternative','advisory_context')]:

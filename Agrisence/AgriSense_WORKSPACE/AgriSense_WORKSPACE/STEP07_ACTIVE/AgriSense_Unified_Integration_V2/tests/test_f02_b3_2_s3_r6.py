@@ -1801,7 +1801,7 @@ def vent_target_grammar_expected():
 
 def check_vent_target_grammar_oracle(matrix):
     expected=vent_target_grammar_expected()
-    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation' and x['segments'][0]=='crops']
+    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation' and x['segments'][0]=='crops' and not x['feature'].startswith('s3.vent_profile_container_')]
     assert len(expected)==len(entries)==32
     assert {tuple(e['segments']) for e in entries}==set(expected)
     for entry in entries:
@@ -1934,3 +1934,77 @@ def test_vent_historical_bidirectional_oracle_rejects_mutation(mutation,monkeypa
     else:alias['feature']='rule3.air_temperature'
     monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
     with pytest.raises((AssertionError,ValueError)):check_vent_historical_bidirectional_oracle(matrix)
+
+
+def vent_profile_containers_expected():
+    result={('crops',):'crops',('crops','$crop'):'crop',('crops','$crop','metadata'):'metadata',
+            ('crops','$crop','metadata','enabled'):'enabled',('crops','$crop','environments'):'environments'}
+    for env in (('environments','greenhouse'),('greenhouse',)):
+        root=('crops','$crop')+env
+        result[root]='greenhouse';result[root+('environmental_requirements',)]='requirements'
+        for air in (('environmental_requirements','air'),('air',)):
+            root_air=root+air;result[root_air]='air';result[root_air+('$vent_stage',)]='stage'
+            for period in ('day','night'):result[root_air+('$vent_stage',period)]='daypart'
+    return result
+
+
+def check_vent_profile_containers_oracle(matrix):
+    expected=vent_profile_containers_expected()
+    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation' and x['feature'].startswith('s3.vent_profile_container_')]
+    assert len(entries)==len(expected)==25
+    assert {tuple(x['segments']) for x in entries}==set(expected)
+    for entry in entries:
+        field=expected[tuple(entry['segments'])]
+        assert entry['feature']=='s3.vent_profile_container_'+field and entry['execution']=='typed evidence unavailable'
+        c=matrix['contracts'][entry['feature']]
+        assert (c['category'],c['quantity'],c['unit'],c['contract_family'],c['compatibility_role'])==('scientific_configuration',None,None,'vent_profile_container_'+field,'non_measurement')
+        assert c['representation']==('optional flag' if field=='enabled' else 'mapping')
+        assert c['source_method_profile_time_quality_scope']=='unverified internal crop profile structure'
+        assert c['authority_restriction']=='configuration context only; never a physical observation or movement authorization'
+        assert all(c.get(k) for k in ('applicability','validation','missing_behavior','test'))
+    c=matrix['contracts']['s3.vent_profile_container_enabled']
+    assert c['validation']=='only literal False disables crop in controller eligibility'
+    assert c['missing_behavior']=='missing and non-False values do not disable crop; this is not profile approval'
+    return True
+
+
+def test_vent_profile_containers_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_profile_containers_oracle(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['missing','extra','duplicate','family','category','unit','quantity','representation','validation','missing_behavior','authority_restriction','source_method_profile_time_quality_scope','binding'])
+def test_vent_profile_containers_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix=copy.deepcopy(_feature_matrix());entries=matrix['dynamic_profile_grammar']
+    entry=next(x for x in entries if x['boundary']=='ventilation' and x['segments']==['crops','$crop','metadata','enabled'])
+    c=matrix['contracts'][entry['feature']]
+    if mutation=='missing':entries.remove(entry)
+    elif mutation=='extra':entries.append({**entry,'segments':['crops','$crop','metadata','future']})
+    elif mutation=='duplicate':entries.append(copy.deepcopy(entry))
+    elif mutation=='binding':entry['feature']='s3.vent_profile_container_crop'
+    else:c[{'family':'contract_family'}.get(mutation,mutation)]='wrong'
+    with pytest.raises(AssertionError):check_vent_profile_containers_oracle(matrix)
+
+
+@pytest.mark.parametrize('template,field',list(vent_profile_containers_expected().items()))
+def test_vent_profile_container_actual_boundary(template,field):
+    from datetime import datetime,timezone
+    from services.vent_controller import evaluate_vent_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature,_path_child
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    crop='crop.with[delimiters]';stage='stage.with[delimiters]';now=datetime(2026,1,1,12,tzinfo=timezone.utc)
+    targets={stage:{'day':{'t':[20,30],'rh':[40,70]},'night':{'t':[18,25],'rh':[45,75]}}}
+    env={'environmental_requirements':{'air':copy.deepcopy(targets)},'air':copy.deepcopy(targets)}
+    profile={'crops':{crop:{'metadata':{'enabled':True},'environments':{'greenhouse':copy.deepcopy(env)},'greenhouse':copy.deepcopy(env)}}}
+    parts=tuple(crop if x=='$crop' else stage if x=='$vent_stage' else x for x in template)
+    evidence=source_result(sample());cursor=profile
+    for part in parts[:-1]:cursor=cursor[part]
+    cursor[parts[-1]]=evidence
+    path='profile_data'
+    for part in parts:path=_path_child(path,part)
+    assert _consumer_feature('ventilation',path,profile=profile,segments=parts)=='s3.vent_profile_container_'+field
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(crop=crop,stage=stage,local_dt=now,air_t=None,air_rh=None,profile_data=profile)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='s3.vent_profile_container_'+field and not exc.value.decision.actuator_authorized
