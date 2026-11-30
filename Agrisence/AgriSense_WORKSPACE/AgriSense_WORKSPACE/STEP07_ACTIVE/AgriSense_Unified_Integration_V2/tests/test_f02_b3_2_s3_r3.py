@@ -330,3 +330,22 @@ def test_vent_http_unexpected_failure_is_not_client_error_or_leaked(cycle_env,mo
     r=env.client.post('/api/v1/vent-simulation/initialize',json=payload)
     assert r.status_code==status,r.text
     assert '/private/database' not in r.text and dump(env.store)==before
+
+
+@pytest.mark.parametrize('error,status',[(RuntimeError,500),(ValueError,500),(PersistenceError,503),(sqlite3.OperationalError,503)])
+@pytest.mark.parametrize('endpoint',['create','transition'])
+def test_pump_http_unexpected_errors_are_sanitized(cycle_env,monkeypatch,error,status,endpoint):
+    import api.app as app
+    from test_m3_d_pump_simulation import _irrigation_block
+    env=cycle_env;before=dump(env.store)
+    def fail(*a,**k):raise error('private /database/path')
+    monkeypatch.setattr(app.pump_sim,'create_operation' if endpoint=='create' else 'transition',fail)
+    if endpoint=='create':
+        block=_irrigation_block(env.now);body={'event_id':'evt','crop':'tomato','stage':'vegetative','environment':'open_field',**block,'simulation':True,'simulation_confirmed':True}
+        url='/api/v1/pump-simulation/operations'
+    else:
+        body={'event_id':'evt','event_type':'acknowledge','expected_version':1,'simulation':True,'simulation_confirmed':True}
+        url='/api/v1/pump-simulation/operations/op/transitions'
+    r=env.client.post(url,json=body)
+    assert r.status_code==status,r.text
+    assert '/database/path' not in r.text and dump(env.store)==before

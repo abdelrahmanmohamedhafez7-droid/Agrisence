@@ -913,13 +913,12 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
         status = 409 if ("already recorded" in msg or "active simulated operation" in msg
                          or "already exists" in msg.lower()) else 422
         raise HTTPException(status_code=status, detail=msg) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (PersistenceError, sqlite3.Error) as exc:
+        raise HTTPException(status_code=503, detail="Pump simulation service unavailable") from exc
     except Exception as exc:
-        # Genuine storage/read failure on the create path: fail CLOSED with an
-        # explicit, non-actuating outcome — never a positive recommendation.
-        raise HTTPException(status_code=422,
-                            detail=f"Simulation lifecycle operation unavailable: {exc}") from exc
+        log.exception("Pump simulation operation failed")
+        raise HTTPException(status_code=500, detail="Internal pump simulation failure") from exc
+
 
 
 @app.post("/api/v1/pump-simulation/operations/{operation_id}/transitions", tags=["Pump Simulation"])
@@ -960,8 +959,11 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
                           or "already recorded for a different operation" in msg.lower()
                           or "already used" in msg.lower()) else 422
         raise HTTPException(status_code=status, detail=msg) from exc
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (PersistenceError, sqlite3.Error) as exc:
+        raise HTTPException(status_code=503, detail="Pump simulation service unavailable") from exc
+    except Exception as exc:
+        log.exception("Pump simulation operation failed")
+        raise HTTPException(status_code=500, detail="Internal pump simulation failure") from exc
 
 
 @app.get("/api/v1/pump-simulation/operations/{operation_id}", tags=["Pump Simulation"])

@@ -410,7 +410,7 @@ def resolve_effective_policy(conn, resource_key, dose=None):
         ).fetchone()
     except sqlite3.Error as exc:
         raise PumpSimulationError(
-            f"persisted policy for resource {resource_key!r} is unreadable: {exc}"
+            "persisted policy is unreadable"
         ) from exc
     if row is not None:
         try:
