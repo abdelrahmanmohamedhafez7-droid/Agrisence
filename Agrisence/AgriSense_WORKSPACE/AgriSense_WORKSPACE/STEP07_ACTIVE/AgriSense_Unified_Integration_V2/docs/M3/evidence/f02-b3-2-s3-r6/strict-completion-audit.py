@@ -41,6 +41,8 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r19_c01.py',)
 # R20 D01 is a bounded greenhouse water/state proof; global nine-consumer and
 # all-supported-path obligations remain independent and unresolved.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r20_d01.py',)
+# R21 D02 proves only the bounded create-operation max_run_s input semantics.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r21_d02.py',)
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -51,6 +53,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_package_b': (33, '031b3674f208d77485a47c4cd372b611d35cc951217c9992b112068f44f54061'),
     'test_f02_b3_2_s3_r19_c01': (29, '1a790a4058d0ee5585944ea2de55143033621fd54dd2b342fd1656644e9183b9'),
     'test_f02_b3_2_s3_r20_d01': (28, '0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd'),
+    'test_f02_b3_2_s3_r21_d02': (39, '80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -98,7 +101,12 @@ CONSUMER_PROOF_NODES = {
    'test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths'),
     'irrigation': ('test_f02_b3_2_s3_r6::test_workflow_family_oracle',),
     'water_source': ('test_f02_b3_2_s3_r5::test_water_source_contract_oracle',),
-    'pump_create': ('test_f02_b3_2_s3_r6::test_pump_create_family_oracle',),
+    'pump_create': ('test_f02_b3_2_s3_r6::test_pump_create_family_oracle',
+        'test_f02_b3_2_s3_r21_d02::test_d02_independent_actual_create_limit_oracle',
+        'test_f02_b3_2_s3_r21_d02::test_d02_actual_first_operation_limit_bounds_reservation',
+        'test_f02_b3_2_s3_r21_d02::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit',
+        'test_f02_b3_2_s3_r21_d02::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes',
+        'test_f02_b3_2_s3_r21_d02::test_d02_all_typed_evidence_rejected_at_actual_create_limit'),
     'pump_transition': ('test_f02_b3_2_s3_r6::test_pump_transition_family_oracle',),
     'pump_policy': ('test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle',),
     'ventilation': ('test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle', 'test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries'),
@@ -344,8 +352,38 @@ R11_CONSUMER_GROUPS = {
   'test_d01_contract_oracle_detects_row_alias_and_semantic_mutations',
   'test_d01_actual_water_level_defaults_domain_and_rule4_intersection',
   'test_d01_actual_last_dose_state_wait_response_and_invalid_intersections',
-  'test_d01_all_typed_evidence_rejected_at_water_and_state_paths'))
+  'test_d01_all_typed_evidence_rejected_at_water_and_state_paths')),
+ 'd02_pump_create_run_limit': ('test_f02_b3_2_s3_r21_d02', (
+  'test_d02_independent_actual_create_limit_oracle',
+  'test_d02_audit_gate_requires_exact_nodes_and_non_skipped_cases',
+  'test_d02_contract_oracle_rejects_row_alias_and_semantic_mutations',
+  'test_d02_actual_first_operation_limit_bounds_reservation',
+  'test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit',
+  'test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes',
+  'test_d02_all_typed_evidence_rejected_at_actual_create_limit'))
 }
+
+R11_REQUIRED_PROOF_GROUPS = (
+ 'scope_validation', 'simulation_time_freshness',
+ 'r12_policy_callers', 'r12_simulation_bounded',
+ 'r13_policy_conformance', 'r13_upstream_flags',
+ 'r14_simulation_zero_regressions', 'r14_representation',
+ 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative',
+ 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation',
+ 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative',
+ 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain',
+ 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit',
+ 'b01_actual_dose_state_paths', 'b01_actual_reading_root_carriers',
+ 'b01_direct_dose_recursive_carriers', 'b01_state_recursive_carriers',
+ 'b01_profile_result_carriers', 'b02_profile_selection_and_competing_binding',
+ 'b02_profile_mapping_oracle', 'b02_profile_identity_and_typed_evidence',
+ 'b02_profile_typed_selection_and_ambiguity',
+ 'b03_previous_dose_branch_intersections',
+ 'b04_direct_simulation_numeric_dependencies',
+ 'c01_workflow_dose_feedback_semantics',
+ 'd01_greenhouse_water_level_and_prior_dose_state',
+ 'd02_pump_create_run_limit',
+)
 
 # Package-A is deliberately finite: the six existing A01-A06 parent rows and
 # the applicable N1-N7 subconditions defined in the existing acceptance
@@ -648,7 +686,7 @@ def main():
             print('DATABASE_ISOLATION_ISSUE=', issue, flush=True)
         print('ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=' + ('PASS' if not isolation_issues else 'FAIL'), flush=True)
         manifest_issues = proof_report(xml, PROOF_MANIFEST)
-        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain', 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit', 'b01_actual_dose_state_paths', 'b01_actual_reading_root_carriers', 'b01_direct_dose_recursive_carriers', 'b01_state_recursive_carriers', 'b01_profile_result_carriers', 'b02_profile_selection_and_competing_binding', 'b02_profile_mapping_oracle', 'b02_profile_identity_and_typed_evidence', 'b02_profile_typed_selection_and_ambiguity', 'b03_previous_dose_branch_intersections', 'b04_direct_simulation_numeric_dependencies', 'c01_workflow_dose_feedback_semantics', 'd01_greenhouse_water_level_and_prior_dose_state'))
+        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=R11_REQUIRED_PROOF_GROUPS)
         package_a_issues = package_a_numerical_issues(xml, code, isolation_issues, manifest_issues)
         proof_issues.extend(f'Package-A conditional closure: {issue}' for issue in package_a_issues)
         for issue in proof_issues:
@@ -674,6 +712,7 @@ def main():
     print('R11_SCOPE_PROOF=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('C01_WORKFLOW_DOSE_FEEDBACK=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D01_GREENHOUSE_WATER_AND_STATE=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('D02_PUMP_CREATE_RUN_LIMIT=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)

@@ -996,6 +996,8 @@ def _pump_create_family(path):
    elif name in ('max_daily_ml','max_cycle_ml','max_run_s','flow_ml_per_min'):
     item['validation']='first operation requires finite positive operational limit; persisted policy supersedes caller value; active cycle budget cannot widen'
     item['missing_behavior']='missing or invalid first-operation limit rejects; persisted valid policy supplies effective limit'
+    if name=='max_run_s':
+     item['test'] += '; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_independent_actual_create_limit_oracle; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_contract_oracle_rejects_row_alias_and_semantic_mutations; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_audit_gate_requires_exact_nodes_and_non_skipped_cases; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_actual_first_operation_limit_bounds_reservation; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_all_typed_evidence_rejected_at_actual_create_limit'
    else:
     item['validation']='caller value is overwritten with effective server policy or documented first-operation safety default before Rule4'
     item['missing_behavior']='absent caller value allowed; malformed persisted policy fails closed'

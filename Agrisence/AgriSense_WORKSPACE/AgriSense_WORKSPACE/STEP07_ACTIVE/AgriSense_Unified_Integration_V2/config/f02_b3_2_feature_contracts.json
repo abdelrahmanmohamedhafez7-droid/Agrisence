@@ -3733,7 +3733,7 @@
       "entry_point": "services.pump_simulation.PumpSimulation.create_operation",
       "source_method_profile_time_quality_scope": "caller declaration, not authenticated physical calibration or delivery; resource scope normalized by pump service",
       "authority_restriction": "software-only lifecycle; authorization is recomputed and constrained by server policy and simulated ledger, never physical actuation",
-      "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_create_family_oracle; tests/test_m3_d_pump_simulation.py",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_create_family_oracle; tests/test_m3_d_pump_simulation.py; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_independent_actual_create_limit_oracle; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_contract_oracle_rejects_row_alias_and_semantic_mutations; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_audit_gate_requires_exact_nodes_and_non_skipped_cases; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_actual_first_operation_limit_bounds_reservation; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes; tests/test_f02_b3_2_s3_r21_d02.py::test_d02_all_typed_evidence_rejected_at_actual_create_limit",
       "contract_family": "pump_create_dose_max_run_s",
       "representation": "finite int or float excluding bool",
       "quantity": null,
