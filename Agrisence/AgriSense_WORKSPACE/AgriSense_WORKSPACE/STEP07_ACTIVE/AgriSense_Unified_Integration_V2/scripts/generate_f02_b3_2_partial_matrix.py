@@ -1279,8 +1279,22 @@ def _vent_lifecycle_family(path):
  # These inputs occur only at create, start and read-only safety assessment;
  # the mutation boundaries additionally require literal double opt-in and
  # recompute the controller against scoped persisted state.
- item=_ventilation_family(path)
  p=path.replace(r'\.', '.')
+ init={
+  'state':('initial_state','open or closed string','required initialization state','validate_reported_state followed by explicit rejection of unknown','missing, invalid or unknown state rejects before persistence'),
+  'quality':('initial_quality','ok or uncertain string','optional initialization quality','validate_reported_quality and reject unknown','omitted defaults ok; invalid or unknown rejects before persistence'),
+  'initialization_evidence':('initial_evidence','mapping','required synthetic initialization context','mapping with nonblank provenance and synthetic or synthetic_fixture literal true','missing/non-object or invalid evidence rejects before persistence'),
+  'initialization_evidence.provenance':('initial_provenance','nonblank string','required initialization evidence','nonblank declared provenance; it is not an authenticated calibration','missing/blank provenance rejects synthetic initialization'),
+  'initialization_evidence.synthetic':('initial_synthetic','boolean flag','conditional initialization evidence','at least one of synthetic or synthetic_fixture must be literal true','if neither flag is literal true initialization rejects'),
+  'initialization_evidence.synthetic_fixture':('initial_synthetic_fixture','boolean flag','conditional initialization evidence','at least one of synthetic or synthetic_fixture must be literal true','if neither flag is literal true initialization rejects'),
+ }
+ if p in init:
+  family,rep,app,val,miss=init[p]
+  return dict(contract_family='vent_lifecycle_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='declared synthetic initialization, scoped to a single lifecycle resource; no physical position is verified',
+   authority_restriction='simulation-only initialization is not a physical position confirmation or actuation authorization',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_initialization_family_oracle; tests/test_f02_b3_2_s3_r2.py::test_initialization_typed_evidence_rejected_before_mutation_and_reconciliation')
+ item=_ventilation_family(path)
  if item is None or not p.startswith(('air_t','air_rh','outside_t','outside_rh','weather_safety')):return None
  item=dict(item)
  item['contract_family']='vent_lifecycle_'+item['contract_family'][len('vent_'):]
@@ -1491,13 +1505,6 @@ for row in s3_contract_coverage:
    row['test']='tests/test_f02_b3_2_s3_r2.py::test_water_source_semantics_independent_oracle; tests/test_m3_d_water_source.py'
  if row['consumer']=='pump_policy' and path in policy_units:
   contracts[row['feature']]['unit']=policy_units[path]
- if row['feature'].startswith('s3.vent_initialization_'):
-  name=path.rsplit('.',1)[-1]
-  row['applicability']='required nonempty provenance' if name=='provenance' else 'one of synthetic or synthetic_fixture must be literal true'
-  row['validation']='nonempty provenance string' if name=='provenance' else 'literal true in at least one supported synthetic flag'
-  row['missing_behavior']='initialization rejected before persistence; no assumed initial position'
-  row['authority_restriction']='synthetic initialization is not physical position confirmation'
-  row['test']='tests/test_f02_b3_2_s3_r2.py::test_initialization_typed_evidence_rejected_before_mutation_and_reconciliation'
 # R3 weather validation is now assigned by the consumer-specific family
 # functions at row creation, retaining the independently tested behavior.
 # R4 water-source container contracts: common resolver branches, not readings.
