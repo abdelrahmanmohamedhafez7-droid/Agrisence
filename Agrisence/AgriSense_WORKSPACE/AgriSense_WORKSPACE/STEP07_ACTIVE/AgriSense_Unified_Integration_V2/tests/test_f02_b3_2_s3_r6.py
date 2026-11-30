@@ -1880,3 +1880,57 @@ def test_vent_target_grammar_invalid_context_and_competing_mapping(monkeypatch):
     monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
     with pytest.raises(ValueError,match='ambiguous compatibility'):
         c._consumer_feature('ventilation',path,profile=profile,segments=parts)
+
+
+def check_vent_historical_bidirectional_oracle(matrix):
+    """All historical controller rows, excluding the separate dynamic grammar."""
+    from collections import Counter
+    from preprocessing.feature_compatibility import _consumer_feature
+    from services.vent_controller import evaluate_vent_decision
+    expected={}
+    for source in (vent_climate_expected,vent_policy_expected,vent_weather_expected,
+                   vent_projection_expected,vent_rule3_expected,vent_context_expected,vent_optional_light_expected):
+        for path,fields in source().items():
+            assert path not in expected
+            expected[path]=fields[0]
+    assert len(expected)==163
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation'];seen=set()
+    parameters=inspect.signature(evaluate_vent_decision).parameters
+    for path,feature in expected.items():
+        root=re.split(r'[.\[]',path,1)[0]
+        assert root in parameters
+        hits=[i for i,r in enumerate(rows) if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,(path,hits)
+        seen.add(hits[0]);row=rows[hits[0]]
+        assert row['feature']==feature and row.get('contract_family') and not row['validation'].startswith('legacy input follows ')
+        assert row['entry_point']=='services.vent_controller.evaluate_vent_decision'
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==feature
+        assert _consumer_feature('ventilation',path)==feature
+    assert len(rows)==134 and seen==set(range(len(rows)))
+    assert Counter(r['path_pattern'] for r in rows)==Counter(a['pattern'] for a in matrix['path_aliases'] if a['consumer']=='ventilation')
+    return True
+
+
+def test_vent_historical_bidirectional_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_historical_bidirectional_oracle(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['extra_row','missing_row','duplicate_row','extra_alias','missing_alias','duplicate_alias','entry','family','binding'])
+def test_vent_historical_bidirectional_oracle_rejects_mutation(mutation,monkeypatch):
+    from preprocessing import feature_compatibility as c
+    matrix=copy.deepcopy(c._feature_matrix())
+    row=next(r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation' and r['path_pattern']=='^crop$')
+    alias=next(a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and a['pattern']=='^crop$')
+    if mutation=='extra_row':matrix['s3_contract_coverage'].append({**row,'path_pattern':'^invented$'})
+    elif mutation=='missing_row':matrix['s3_contract_coverage'].remove(row)
+    elif mutation=='duplicate_row':matrix['s3_contract_coverage'].append(copy.deepcopy(row))
+    elif mutation=='extra_alias':matrix['path_aliases'].append({**alias,'pattern':'^invented$'})
+    elif mutation=='missing_alias':matrix['path_aliases'].remove(alias)
+    elif mutation=='duplicate_alias':matrix['path_aliases'].append(copy.deepcopy(alias))
+    elif mutation=='entry':row['entry_point']='wrong'
+    elif mutation=='family':del row['contract_family']
+    else:alias['feature']='rule3.air_temperature'
+    monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
+    with pytest.raises((AssertionError,ValueError)):check_vent_historical_bidirectional_oracle(matrix)
