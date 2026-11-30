@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone, timedelta
 from threading import RLock
 import json
+import sqlite3
 from typing import Any
 import os
 from pathlib import Path
@@ -40,7 +41,7 @@ from controllers.base import IrrigationController
 from iot.adapters import DisabledESP32Adapter
 from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
 from models.model_adapters import registered_model_types
-from services.persistence import GreenhouseStore
+from services.persistence import GreenhouseStore, PersistenceError
 from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
 from rules.common import Reading
 from services.vent_simulation import (
@@ -2325,15 +2326,18 @@ def _cycle_ventilation(context, *, now, trusted_local_dt, cycle_local_dt,
     weather = _vent_weather_dict(evidence.weather_safety) if evidence and evidence.weather_safety else None
     report = fault = None
     snapshot_available = False
+    snapshot_failure_kind = None
     if context.farm and context.plot:
         try:
             report, fault = vent_sim.safety_snapshot(context.farm, context.plot,
                                                      window=window, now=now)
             snapshot_available = True
-        except Exception:
-            # Do not let unavailable ventilation storage suppress Rule 4 or
-            # the already computed climate response; lack of position blocks.
-            log.exception("Cycle ventilation safety snapshot unavailable")
+        except Exception as exc:
+            # A missing authoritative snapshot cannot authorize movement. Keep
+            # the established diagnostic decision while distinguishing defects.
+            snapshot_failure_kind = ("service_unavailable" if isinstance(
+                exc, (VentSimulationError, PersistenceError, sqlite3.Error)) else "internal_error")
+            log.exception("Cycle ventilation safety snapshot failed")
 
     def evaluate(report_view, target_window):
         projection = (vent_sim._controller_projection_from_report(report_view)
@@ -2360,6 +2364,7 @@ def _cycle_ventilation(context, *, now, trusted_local_dt, cycle_local_dt,
         "decision": decision, "state": report, "fault_assessment": fault,
         "windows": windows, "assessed_at": now.isoformat(),
         "safety_snapshot_available": snapshot_available,
+        "failure_kind": snapshot_failure_kind,
         "unaligned_safety_readings": alignment,
         "trusted_cycle_time": same_time_context,
         "simulation_only": True, "physical_vent_command": False,
@@ -2466,10 +2471,10 @@ def run_cycle(context: CycleContext):
             _trusted_tz_cycle = _trusted_farm_timezone(context.farm) or store.trusted_tz
             _raw_local = context.local_datetime if context.local_datetime is not None else now
             if _raw_local.tzinfo is None or _raw_local.utcoffset() is None:
-                raise ValueError("local_datetime must include timezone information")
+                raise HTTPException(status_code=422, detail="local_datetime must include timezone information")
             local_dt = _raw_local.astimezone(_trusted_tz_cycle)
             if context.ppfd_series is not None and context.lux_series is not None:
-                raise ValueError("Supply either ppfd_series or lux_series, not both")
+                raise HTTPException(status_code=422, detail="Supply either ppfd_series or lux_series, not both")
             if context.ppfd_series is not None:
                 store.add_light_samples("ppfd", context.ppfd_series, farm=context.farm, plot=context.plot)
             if context.lux_series is not None:
@@ -2581,10 +2586,12 @@ def run_cycle(context: CycleContext):
                     context, now=now, trusted_local_dt=now.astimezone(_trusted_tz_cycle),
                     cycle_local_dt=local_dt, latest=latest,
                     rule3_result=results.get("rule3", {}), forecast=config_obj["forecast"])
-            except Exception:
-                # An unavailable advisory must neither approve movement nor
-                # suppress the independently computed irrigation response.
-                log.exception("Cycle ventilation assessment unavailable")
+            except Exception as exc:
+                # Keep an independent irrigation response, but distinguish a
+                # known unavailable service from an unexpected programming
+                # failure; neither authorizes movement or exposes details.
+                known = isinstance(exc, (VentSimulationError, PersistenceError, sqlite3.Error))
+                log.exception("Cycle ventilation assessment failed")
                 ventilation = {
                     "device": "ventilation", "mode": "recommendation_only",
                     "command": None, "source_decision": results.get("rule3", {}),
@@ -2592,6 +2599,7 @@ def run_cycle(context: CycleContext):
                     "decision": None, "state": None, "fault_assessment": None,
                     "windows": {}, "assessed_at": now.isoformat(),
                     "safety_snapshot_available": False,
+                    "failure_kind": "service_unavailable" if known else "internal_error",
                     "simulation_only": True, "physical_vent_command": False,
                     "actuation_enabled": False,
                 }
@@ -2620,9 +2628,12 @@ def run_cycle(context: CycleContext):
             return response
         except HTTPException:
             raise
+        except (PersistenceError, sqlite3.Error) as exc:
+            log.exception("Cycle service unavailable")
+            raise HTTPException(status_code=503, detail="Cycle service unavailable") from exc
         except Exception as exc:
             log.exception("Cycle failed")
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
+            raise HTTPException(status_code=500, detail="Internal cycle failure") from exc
 
 
 @app.delete("/api/v1/readings")
