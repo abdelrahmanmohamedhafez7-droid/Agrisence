@@ -364,8 +364,10 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     effective_scope = _resolve_effective_scope(item)
     effective_farm, effective_plot = effective_scope
     block = dict(item.irrigation or {})
-    block.setdefault("farm", effective_farm)
-    block.setdefault("plot", effective_plot)
+    # The resolved request scope is authoritative even when a nested source
+    # explicitly supplied None. setdefault would let None override top scope.
+    block["farm"] = effective_farm
+    block["plot"] = effective_plot
     now = datetime.now(timezone.utc)
     missing = []
     medium = block.get("medium")
@@ -374,8 +376,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
     water_level_in = block.get("water_level")
     water_source_in = block.get("water_source")
     dose = block.get("dose")
-    farm = block.get("farm") or None
-    plot = block.get("plot") or None
+    farm, plot = effective_scope
     tank_unit = block.get("tank_unit", "%")
     # Hard safety constraints are server-governed, never caller-overridable:
     # low_tank_pct, tank_max_age_s, wait_s and min_response_pct for the decision
@@ -569,9 +570,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         # positive recommendation based on more permissive defaults).
         def _read_effective_policy():
             with store._lock, store._connect() as conn:
-                return resolve_effective_policy(
-                    conn, resource_key((farm or "").strip().lower() or None,
-                                       (plot or "").strip().lower() or None), dose=dose)
+                return resolve_effective_policy(conn, resource_key(farm, plot), dose=dose)
         try:
             effective_policy, policy_source = _irrigation_dependency_call(
                 "simulation policy", _read_effective_policy)

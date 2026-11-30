@@ -1,0 +1,34 @@
+HEAD=2e926bc168eaddb8e5f3c3f50016ae7739d0cd6c
+COMMAND pytest -q tests/test_f02_b3_2_s3_r12_callers.py --tb=short
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_workflow_explicit_absent_component_cannot_override_top_scope _______
+tests/test_f02_b3_2_s3_r12_callers.py:16: in test_workflow_explicit_absent_component_cannot_override_top_scope
+    args=_args();args.update(event_id='scoped',farm='f',plot='p',max_daily_ml=1200,now=now);sim.set_policy(**args)
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:1749: in set_policy
+    raise PumpSimulationError(
+E   services.pump_simulation.PumpSimulationError: no policy exists for this resource; the first policy is established by creating an operation
+_____ test_accounting_invalid_scope_uses_existing_422_error_envelope[farm] _____
+tests/test_f02_b3_2_s3_r12_callers.py:36: in test_accounting_invalid_scope_uses_existing_422_error_envelope
+    assert r.status_code==422 and component in r.json()['detail']
+E   assert (500 == 422)
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+_____ test_accounting_invalid_scope_uses_existing_422_error_envelope[plot] _____
+tests/test_f02_b3_2_s3_r12_callers.py:36: in test_accounting_invalid_scope_uses_existing_422_error_envelope
+    assert r.status_code==422 and component in r.json()['detail']
+E   assert (500 == 422)
+E    +  where 500 = <Response [500 Internal Server Error]>.status_code
+=============================== warnings summary ===============================
+tests/test_f02_b3_2_s3_r12_callers.py::test_workflow_explicit_absent_component_cannot_override_top_scope
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r12_callers.py::test_workflow_explicit_absent_component_cannot_override_top_scope
+FAILED tests/test_f02_b3_2_s3_r12_callers.py::test_accounting_invalid_scope_uses_existing_422_error_envelope[farm]
+FAILED tests/test_f02_b3_2_s3_r12_callers.py::test_accounting_invalid_scope_uses_existing_422_error_envelope[plot]
+3 failed, 1 warning in 0.74s
+WALL_SECONDS=3.878
+EXIT=1

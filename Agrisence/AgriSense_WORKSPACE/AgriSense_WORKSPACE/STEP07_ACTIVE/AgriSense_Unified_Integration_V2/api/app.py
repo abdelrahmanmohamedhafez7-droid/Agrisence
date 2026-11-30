@@ -1002,19 +1002,17 @@ def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = N
     per plot). Crop/medium/method/environment deliberately do NOT participate
     in resource identity — they are descriptive metadata, not a reset boundary.
     """
-    if resource_key_query is not None:
-        # Optional explicit key: it must match the scope (or remain absent when
-        # the caller supplies nothing); silently mapping a scope to a different
-        # key is rejected.
-        if farm is None and plot is None:
-            key = resource_key_query
+    try:
+        if resource_key_query is not None:
+            # Optional explicit key must match any supplied scope.
+            if farm is None and plot is None:
+                key = resource_key_query
+            else:
+                key = resource_key(farm, plot)
+                if key != resource_key_query:
+                    raise HTTPException(status_code=422, detail="resource_key does not match the supplied farm/plot scope")
         else:
             key = resource_key(farm, plot)
-            if key != resource_key_query:
-                raise HTTPException(status_code=422, detail="resource_key does not match the supplied farm/plot scope")
-    else:
-        key = resource_key(farm, plot)
-    try:
         accounting = pump_sim.accounting_for_resource(key, now=datetime.now(timezone.utc))
     except TrustedTimezoneUnavailable as exc:
         raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
