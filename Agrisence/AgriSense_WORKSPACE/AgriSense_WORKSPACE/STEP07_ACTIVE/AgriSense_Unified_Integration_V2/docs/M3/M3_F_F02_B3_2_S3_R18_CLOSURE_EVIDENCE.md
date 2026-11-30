@@ -2,7 +2,7 @@
 
 ## Executive disposition
 
-This is an in-progress S3 evidence packet, not an S3 readiness or release claim. Work remains exclusively on A1, branch `arena/39adb68d-agrisence`, descended from immutable baseline `d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d`. R18 A04's owner-approved representation validation is committed at `2de4247c4b472040e0b18d000f8941d7875bff01`; the next uncommitted A05 accounting checkpoint is being verified. The remote branch was observed at that same A04 SHA before the pending A05 work. No branch switch, merge, PR, force push, other stream action, physical actuation, production release, or S4 work occurred.
+This is an in-progress S3 evidence packet, not an S3 readiness or release claim. Work remains exclusively on A1, branch `arena/39adb68d-agrisence`, descended from immutable baseline `d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d`. R18 A04's owner-approved representation validation is committed at `2de4247c4b472040e0b18d000f8941d7875bff01`; the independently verified A05 accounting checkpoint is committed and pushed at `4ffc84327168905497820b04d807a7637c392aa5`. The remote branch was observed at the A04 SHA before the A05 work; the A05 push succeeded. No branch switch, merge, PR, force push, other stream action, physical actuation, production release, or S4 work occurred.
 
 Current dispositions:
 
@@ -50,7 +50,7 @@ A05 acceptance command (supported runtime and CPU settings described below):
 python -m pytest -q tests/test_f02_b3_2_s3_r18_accounting.py tests/test_f02_b3_2_s3_r17_accounting.py tests/test_f02_b3_2_s3_r16_numerical.py tests/test_m3_d_pump_simulation.py --junitxml=docs/M3/evidence/f02-b3-2-s3-r18/a05-junit.xml -ra --tb=short
 ```
 
-Executed candidate result: **165 passed, 1 Starlette/httpx deprecation warning, 0 skipped, 0 xfailed, exit 0; pytest 6.79 s, wall 10.443 s**. The exact output is `evidence/f02-b3-2-s3-r18/a05-acceptance.txt`. R18 accounting has 67 collected cases with sorted-node SHA-256 `c78eefc437e8bc99517f0099413763afc2f1b7848eb6ea53b23515650ca7314b`, pinned as mandatory proof in strict audit. This candidate was run against A04 HEAD plus the uncommitted A05 patch; it must be repeated at the committed A05 executable before final claims.
+The committed A05 executable `4ffc84327168905497820b04d807a7637c392aa5` was re-tested with the command above: **165 passed, 1 Starlette/httpx deprecation warning, 0 skipped, 0 xfailed, exit 0; pytest 8.00 s, wall 12.988 s**. Exact output and JUnit are `evidence/f02-b3-2-s3-r18/a05-acceptance-4ffc843.txt` and `a05-junit-4ffc843.xml`. R18 accounting has 67 collected cases with sorted-node SHA-256 `c78eefc437e8bc99517f0099413763afc2f1b7848eb6ea53b23515650ca7314b`, pinned as mandatory proof in strict audit.
 
 ## Existing finite S3 queue and dispositions
 
@@ -64,7 +64,9 @@ The exact R01–R08 dispositions remain: R01–R07 incomplete; R08 implemented a
 
 ## Strict audit, final regression, integrity and execution
 
-At the time this A05 checkpoint evidence was assembled, the R18 strict audit had been extended to pin mandatory A05 nodes but had not yet been rerun at the A05 commit. The previous R17 strict run was 2,836 passed, proof collection PASS, overall FAIL/exit 1; it is historical only. R18 must execute the strict audit after A05 and retain numerical/global blockers until their actual proof is complete.
+At committed A05 executable `4ffc84327168905497820b04d807a7637c392aa5`, the strict audit command `python docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py` ran **2,937 passed, 1 Starlette/httpx warning, 0 skipped, 0 xfailed; bounded test exit 0; proof collection/status PASS; strict completion FAIL, audit exit 1; wall 66.534 s**. Exact output is `evidence/f02-b3-2-s3-r18/strict-audit-4ffc843.txt`. Mandatory A04/A05 groups and manifests pass. The three preserved unestablished blockers are `end_to_end_numerical_domain_and_accounting_equivalence`, `independent_all_nine_consumers_bidirectional_semantics_and_carriers`, and `independent_all_supported_paths_and_ambiguities`. This is not a comprehensive backend regression and does not clear Package A while A06 is pending.
+
+At the same executable, `env -u PYTHONPATH bash scripts/f02_b3_2_runtime/runtime.sh --preflight` exited 0: Python 3.12.12, pip check passed, freeze SHA `75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597`. All 26 protected artifact hashes, six registered component digests, active and rollback selections, registry, downstream Rule2, inventory V2, V3 and V4 hashes passed in `evidence/f02-b3-2-s3-r18/integrity-4ffc843.txt`. Original dirty checkout at `fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd` retains status NUL SHA `4c16af753b11c316510bbcf387737aa260eabb4b7aed36ab3bb4a51bdfdfdff2`, binary diff SHA `773cd58332c01f0d1955c5c90375eda24dd2f0f9714cb1c2ef85962e6b7472fd`, and untracked contents SHA `13b4cfccaf32f98be15f5accc9ab655737b0bb69a2fa411778de9d80494a6c71` in `original-check-4ffc843.txt`.
 
 R18 comprehensive final regression is **NOT YET RUN**. Mandatory final command remains full backend `tests tests_disease -ra --tb=short` plus all exact retained R12–R1, B3.1, S1/S2, historical-nine, deterministic trusted-dose, irrigation, ventilation and boundary/journey selections at one exact final committed SHA. Do not claim R16/R17 tests as R18 final regression. Record exact counts, skips, xfails, warnings, durations and exit codes at the final executable.
 
