@@ -24,7 +24,7 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
@@ -33,6 +33,14 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r7': (144, '5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b'),
     'test_f02_b3_2_s3_r8': (146, '0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1'),
     'test_f02_b3_2_s3_r9': (63, 'dae5acb42ddb036bc5d079e810db0abb0a8743471a025864533600255a324673'),
+    'test_f02_b3_2_s3_r3': (145, '67aba270e98bb7543d062e2eaa850f9905e1172e6bd60154bbbd256c92f47eb9'),
+    'test_f02_b3_2_s3_r4': (30, 'dcf3769dcfe4d163933274a54debeda0bbbeff4366473a6eb811cabdaf094887'),
+    'test_m3_d_water_source': (39, '5eda58da957a329da41204bfd17bacee82512ddb18794392a95db156d04b24a1'),
+    'test_m3_d_pump_simulation': (76, '9cd7c202883b1c7b64670a7c667225d488d630ac1bbea7ae30865bbd0e6d086a'),
+    'test_f02_b3_2_s3_r10_policy': (173, 'e2e07355ef9c227a4dbfd94d8814dc02c4ae5f5b14a896bc6566643cbcc68606'),
+    'test_f02_b3_2_s3_r10_water': (191, '6f57c740be6991961888cd674f96e02f705a90f0aa2d049e26cc367934169a6a'),
+    'test_f02_b3_2_s3_r10_simulation': (20, '0e903a763980e262887bc771d01370b6e3c486de9a7f27dd712ac09cd20b2797'),
+    'test_f02_b3_2_s3_r10_audit': (9, 'bb9af71c5cfb5bf19a8d7391d317c0a22851a97749e6fa83dd894eb9b29168a7'),
 }
 CONSUMER_PROOF_NODES = {
     'rule4_simulation': ('test_f02_b3_2_s3_r5::test_simulation_contract_oracle', 'test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary'),
@@ -53,6 +61,29 @@ R9_PROOF_GROUPS = {
     'nine_actual_entry_representatives': ('test_nine_actual_boundaries_forward_original_evidence_before_persistence',),
 }
 
+# Consumer closure is a finite software contract, pending independent review.
+# These groups must not imply closure for the other seven consumers.
+R10_CONSUMER_GROUPS = {
+ 'pump_policy': ('test_f02_b3_2_s3_r10_policy', (
+   'test_policy_full_static_domain_intersections_and_contract_metadata',
+   'test_policy_complete_mapping_and_semantics_mutations',
+   'test_policy_valid_update_preserves_scope_safety_and_audited_identity',
+   'test_policy_invalid_scalar_and_absent_reason_no_mutation',
+   'test_policy_invalid_persisted_limits_cannot_be_replaced_by_change',
+   'test_policy_five_evidence_types_each_actual_parameter_is_rejected',
+   'test_policy_actual_nested_carrier_equivalence',
+   'test_policy_actual_result_fields_are_traversed_before_scope_normalization',
+   'test_policy_result_status_omission_mutation_is_detected')),
+ 'water_source': ('test_f02_b3_2_s3_r10_water', (
+   'test_water_static_finite_domain_and_pairwise_intersections',
+   'test_water_finite_domain_mutations', 'test_water_complete_metadata_independent_oracle',
+   'test_water_containers_missing_and_invalid', 'test_water_all_source_branches_time_and_quality',
+   'test_water_invalid_age_limit_never_marks_stale_evidence_available',
+   'test_water_every_actual_source_path_rejects_original_typed_evidence',
+   'test_water_actual_source_carrier_equivalence',
+   'test_water_result_source_fields_cannot_leak_typed_evidence_as_available',
+   'test_water_stale_limit_validation_omission_mutation_detected')),
+}
 UNESTABLISHED = (
     'ventilation_modern_and_legacy_dynamic_profile_grammar',
     'rule4_simulation_non_string_profile_key_disposition',
@@ -141,6 +172,31 @@ def proof_group_issues(xml_path, groups, required_groups=()):
     return issues
 
 
+def r10_consumer_group_issues(xml_path, groups, required=('pump_policy', 'water_source')):
+    """Require declared consumer nodes and every observed parameter instance to pass."""
+    issues = []
+    for consumer in required:
+        if consumer not in groups:
+            issues.append(f'{consumer}: consumer proof missing')
+    try:
+        cases = list(ET.parse(xml_path).getroot().iter('testcase'))
+        for consumer, (suite, nodes) in groups.items():
+            if not nodes:
+                issues.append(f'{consumer}: proof nodes missing')
+            for node in nodes:
+                found = [c for c in cases if c.get('classname', '').rsplit('.', 1)[-1] == suite and
+                         (c.get('name', '') == node or c.get('name', '').startswith(node + '['))]
+                if not found:
+                    issues.append(f'{consumer}: missing {node}')
+                for case in found:
+                    for tag in ('failure', 'error', 'skipped'):
+                        if case.find(tag) is not None:
+                            issues.append(f'{consumer}: {node} {tag}')
+    except (OSError, ET.ParseError, TypeError, ValueError) as exc:
+        issues.append(f'consumer proof unavailable: {type(exc).__name__}')
+    return issues
+
+
 def proven_obligations(ledger_errors, test_exit, proof_errors):
     """Both finite dynamic profile proofs require the full pinned R1/R5/R6/R7/R8 suite.
 
@@ -185,13 +241,16 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives'))
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS)
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
     print('PROOF_COLLECTION_AND_STATUS=' + ('FAIL' if proof_issues else 'PASS'), flush=True)
     for group in R9_PROOF_GROUPS:
         print(f'R9_BOUNDED_PROOF_GROUP={group} ' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    for consumer in ('pump_policy', 'water_source'):
+        status = 'ESTABLISHED_PENDING_INDEPENDENT_REVIEW' if not issues and not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
+        print(f'R10_CONSUMER_ACCEPTANCE={consumer} {status}', flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)
