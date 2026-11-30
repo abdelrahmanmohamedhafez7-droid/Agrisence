@@ -414,9 +414,17 @@ def resolve_effective_policy(conn, resource_key, dose=None):
         ) from exc
     if row is not None:
         try:
-            audit = json.loads(row["changes_audit"] or "[]")
-            if not isinstance(audit, list):
-                raise ValueError("audit payload is not a list")
+            audit = json.loads(row["changes_audit"])
+            if not isinstance(audit, list) or any(not isinstance(item, dict) for item in audit):
+                raise ValueError("audit payload is not a list of records")
+            if row["resource_key"] != resource_key:
+                raise ValueError("policy resource identity mismatch")
+            for label in ("configured_by_event_id", "configured_at"):
+                if not isinstance(row[label], str) or not row[label].strip():
+                    raise ValueError("policy configuration identity missing")
+            for label in ("max_daily_ml", "max_cycle_ml", "max_run_s", "nominal_flow_ml_per_min", "tolerance_pct", "low_tank_pct", "tank_max_age_s", "wait_s", "min_response_pct"):
+                if isinstance(row[label], bool):
+                    raise ValueError("boolean is not a policy number")
             policy = {
                 "resource_key": row["resource_key"],
                 "max_daily_ml": float(row["max_daily_ml"]),
@@ -433,9 +441,12 @@ def resolve_effective_policy(conn, resource_key, dose=None):
                 "changes_audit": audit,
                 "source": "persisted",
             }
-        except (ValueError, TypeError, KeyError, IndexError) as exc:
+            # Share the very same bounds enforced by policy establishment and
+            # updates; do not substitute new limits for a malformed row.
+            PumpSimulation._validated_limits(policy)
+        except (ValueError, TypeError, KeyError, IndexError, OverflowError) as exc:
             raise PumpSimulationError(
-                f"persisted policy for resource {resource_key!r} is unreadable or malformed: {exc}"
+                f"persisted policy for resource {resource_key!r} is unreadable or malformed"
             ) from exc
         return policy, "persisted"
     # Genuinely absent: documented first-operation establishment — requires a
@@ -592,7 +603,8 @@ class PumpSimulation:
             json.dumps(policy.get("changes_audit") or [], ensure_ascii=False, allow_nan=False),
         ))
 
-    def _validated_limits(self, policy):
+    @staticmethod
+    def _validated_limits(policy):
         for label in ("max_daily_ml", "max_cycle_ml", "max_run_s", "nominal_flow_ml_per_min"):
             v = policy.get(label)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)) or float(v) <= 0:

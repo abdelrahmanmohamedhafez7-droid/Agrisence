@@ -112,3 +112,68 @@ def test_invalid_timezone_blocks_actual_workflow_and_pump_without_mutation(tmp_p
     assert r.json()['rule4_independent']['failure_kind']=='service_unavailable' and not r.json()['rule4_independent']['evaluated']
     with pytest.raises(TrustedTimezoneUnavailable):sim.create_operation(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation=block,simulation=True,simulation_confirmed=True,now=now)
     assert dump(store)==before
+
+
+POLICY_FIELDS=['max_daily_ml','max_cycle_ml','max_run_s','nominal_flow_ml_per_min','tolerance_pct','low_tank_pct','tank_max_age_s','wait_s','min_response_pct']
+
+
+def _valid_policy_row(key):
+    return dict(resource_key=key,max_daily_ml=1000.,max_cycle_ml=500.,max_run_s=60.,nominal_flow_ml_per_min=200.,tolerance_pct=15.,low_tank_pct=5.,tank_max_age_s=600.,wait_s=300.,min_response_pct=.5,configured_by_event_id='event',configured_at='2025-01-01T00:00:00+00:00',changes_audit='[]')
+
+
+@pytest.mark.parametrize('field',POLICY_FIELDS)
+@pytest.mark.parametrize('value',[-1.,float('inf'),float('-inf'),float('nan'),'bad',True,10**400])
+def test_corrupt_policy_values_never_resolve(field,value):
+    from services.pump_simulation import resolve_effective_policy,PumpSimulationError
+    row=_valid_policy_row('synthetic');row[field]=value
+    class Conn:
+        def execute(self,*a):return self
+        def fetchone(self):return row
+    with pytest.raises(PumpSimulationError):resolve_effective_policy(Conn(),'synthetic')
+
+
+@pytest.mark.parametrize('field,value',[('max_daily_ml',0),('max_cycle_ml',0),('max_run_s',0),('nominal_flow_ml_per_min',0),('tank_max_age_s',0),('tolerance_pct',101),('low_tank_pct',101),('min_response_pct',101)])
+def test_invalid_persisted_policy_sqlite_blocks_evaluation_and_create(tmp_path,monkeypatch,field,value):
+    from datetime import datetime,timezone
+    import api.app as app
+    from fastapi.testclient import TestClient
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key, resolve_effective_policy
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    store=GreenhouseStore(tmp_path/'db');monkeypatch.setattr(app,'store',store);key=resource_key('f','p');row=_valid_policy_row(key)
+    cols=list(row)
+    with store._connect() as conn:
+        conn.execute('INSERT INTO pump_simulation_policies ('+','.join(cols)+') VALUES ('+','.join('?' for _ in cols)+')',tuple(row.values()))
+        conn.execute('UPDATE pump_simulation_policies SET '+field+'=? WHERE resource_key=?',(value,key))
+    before=dump(store)
+    with store._connect() as conn:
+        with pytest.raises(PumpSimulationError):resolve_effective_policy(conn,key)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now));block.update(simulation=True,simulation_confirmed=True,low_tank_pct=0)
+    sim=PumpSimulation(store)
+    with pytest.raises(PumpSimulationError):sim.create_operation(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation=block,simulation=True,simulation_confirmed=True,now=now)
+    with TestClient(app.app) as client:r=client.post('/api/v1/workflow/evaluate',json={'environment':'open_field','scenario':'monitor_existing_crop','crop':'tomato','farm':'f','plot':'p','irrigation':block})
+    assert r.status_code==200,r.text
+    out=r.json()['rule4_independent'];assert not out['evaluated'] and out['failure_kind']=='service_unavailable' and not out['pump_command_sent']
+    assert dump(store)==before and sim.list_operations()==[]
+
+
+@pytest.mark.parametrize('patch',[{'resource_key':'wrong'},{'configured_by_event_id':''},{'configured_at':None},{'changes_audit':'bad'},{'changes_audit':'null'},{'changes_audit':'[1]'}])
+def test_invalid_policy_identity_or_audit_is_not_absent(patch):
+    from services.pump_simulation import resolve_effective_policy,PumpSimulationError
+    row=_valid_policy_row('synthetic');row.update(patch)
+    class Conn:
+        def execute(self,*a):return self
+        def fetchone(self):return row
+    with pytest.raises(PumpSimulationError):resolve_effective_policy(Conn(),'synthetic')
+
+
+def test_policy_valid_edge_values_and_nullable_legacy_fields():
+    from services.pump_simulation import resolve_effective_policy
+    row=_valid_policy_row('synthetic');row.update(tolerance_pct=0.,low_tank_pct=None,tank_max_age_s=None,wait_s=None,min_response_pct=None)
+    class Conn:
+        def execute(self,*a):return self
+        def fetchone(self):return row
+    result,source=resolve_effective_policy(Conn(),'synthetic')
+    assert source=='persisted' and result['low_tank_pct']==5 and result['tank_max_age_s']==600
+    row.update(tolerance_pct=100,low_tank_pct=100,wait_s=0,min_response_pct=100)
+    assert resolve_effective_policy(Conn(),'synthetic')[1]=='persisted'
