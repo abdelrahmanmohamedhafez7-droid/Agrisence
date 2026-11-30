@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/isolated_pytest.py", line 17, in <module>
+    from database_isolation import prepare_isolated_environment, validate_report
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py", line 309, in <module>
+    PY
+NameError: name 'PY' is not defined
+EXIT=1
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-ugervb5x
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-ugervb5x/pytest-tmp/basetemp --collect-only -q tests/test_f02_b3_2_database_isolation.py
+tests/test_f02_b3_2_database_isolation.py::test_missing_correct_database_configuration_fails_before_import
+tests/test_f02_b3_2_database_isolation.py::test_misspelled_only_configuration_fails_without_opening_owner_sentinel
+tests/test_f02_b3_2_database_isolation.py::test_correct_but_ineffective_assignment_mismatch_fails_before_import
+tests/test_f02_b3_2_database_isolation.py::test_real_store_with_ineffective_path_is_rejected_without_identity_patching
+tests/test_f02_b3_2_database_isolation.py::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation
+
+5 tests collected in 0.06s
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3", "assigned_database_path": "/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3", "environment_database_path": "/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisense-pytest-isolation-ugervb5x", "misspelled_variable_present": false, "pid": 39655, "ppid": 39653, "pragma_database_list": [{"file": "/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-pytest-isolation-ugervb5x/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-pytest-isolation-ugervb5x/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-11-30T20:43:42.895800+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+RETRY_EXIT=0

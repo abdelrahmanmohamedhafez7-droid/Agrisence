@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="7" time="1.338" timestamp="2026-11-30T20:45:23.987881+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_unrepresentable_reported_duration_is_controlled_direct_error_without_writes" time="0.028" /><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_unrepresentable_reported_duration_has_http_422_envelope_without_writes" time="0.039" /><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_unrepresentable_immutable_authority_is_controlled_direct_error_without_writes[authorized_dose_ml]" time="0.027" /><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_unrepresentable_immutable_authority_is_controlled_direct_error_without_writes[authorized_runtime_s]" time="0.028" /><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_unrepresentable_immutable_authority_has_http_422_envelope_without_writes[authorized_dose_ml]" time="0.041" /><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_unrepresentable_immutable_authority_has_http_422_envelope_without_writes[authorized_runtime_s]" time="0.034" /><testcase classname="tests.test_f02_b3_2_s3_r18_a06" name="test_valid_immutable_runtime_and_duration_control_still_confirms" time="0.024"><failure message="services.pump_simulation.PumpSimulationError: reported execution_duration_s=60.0s is inconsistent with the recorded operation duration (84.0s)">tests/test_f02_b3_2_s3_r18_a06.py:126: in test_valid_immutable_runtime_and_duration_control_still_confirms
+    result = _confirm(sim, operation, now=confirm_at, evidence=evidence)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_m3_d_pump_simulation.py:112: in _confirm
+    return sim.transition(op["operation_id"], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2152: in transition
+    confirm_deliverable, confirm_outcome = self._validate_confirm_evidence(
+services/pump_simulation.py:2526: in _validate_confirm_evidence
+    raise PumpSimulationError(
+E   services.pump_simulation.PumpSimulationError: reported execution_duration_s=60.0s is inconsistent with the recorded operation duration (84.0s)</failure></testcase></testsuite></testsuites>

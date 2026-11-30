@@ -1,0 +1,32 @@
+R18 HISTORICAL EXECUTION ERRATUM — A2-ENV-001
+
+Scope: correction to the provenance/isolation claim for the historical strict-audit child at executable 4ffc84327168905497820b04d807a7637c392aa5. This erratum does not rewrite or erase the preserved output, and it does not globally reclassify unrelated historical tests.
+
+FACTUAL MISMATCH
+The strict-audit source at that executable assigned its temporary SQLite path to `AGRISENCE_DB_PATH` (misspelled). The application configuration in `api/app.py` reads only `AGRISENSE_DB_PATH`. Therefore the temporary path printed in `strict-audit-4ffc843.txt` was not demonstrated to be the application's effective database. The historical audit had no startup attestation of `api.app._db_path`, `GreenhouseStore.db_path`, or `PRAGMA database_list` from the actual application store connection; its claimed child DB isolation is invalid/unproven.
+
+PRESERVED HISTORICAL RESULT, QUALIFIED
+The historical command remains exactly recorded in `strict-audit-4ffc843.txt`: 2,937 passed, one deprecation warning, bounded pytest exit 0, proof collection/status PASS, overall strict completion FAIL (audit exit 1) on these three independent obligations:
+- `end_to_end_numerical_domain_and_accounting_equivalence`
+- `independent_all_nine_consumers_bidirectional_semantics_and_carriers`
+- `independent_all_supported_paths_and_ambiguities`
+
+The count and those functional assertions are not erased. However, the execution is not acceptable evidence that its child used a disposable database. Any historical test whose correctness/safety claim depends on isolated database state must be rerun in the corrected isolated child before being reused for acceptance. This is a bounded rerun requirement, not automatic invalidation or acceptance of every historical test.
+
+HISTORICAL DATABASE IMPACT — UNKNOWN
+With the typo, `api.app` would ignore the temporary assignment and use its default path relative to that historical checkout if the application store was initialized. A later read-only observation of that cache checkout found:
+Path: `/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3`
+Size: 151552 bytes
+SHA-256: `c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134`
+WAL: absent at the later observation
+SHM: absent at the later observation
+
+No trusted pre-historical-run fingerprint, complete SQLite journal/WAL/SHM history, or ownership/write audit is available. The later hash cannot establish what the file contained before the historical audit, whether it was opened, or whether any earlier test wrote to it. Database impact is UNKNOWN; no claim of zero historical writes, unchanged historical contents, or owner provenance is made. The database was not deleted, reset, migrated, or opened by the corrected tests in this continuation.
+
+CORRECTED ISOLATION CONTROL
+Every new acceptance pytest process and the strict-audit child now receives its own exclusive owner-only absolute SQLite file under a private per-run root. The launcher removes `AGRISENCE_DB_PATH`, sets only `AGRISENSE_DB_PATH`, and supplies an assigned-path record. The pytest plug-in validates this environment before importing `api.app`, installs a SQLite audit guard, and verifies the application's `_db_path`, real `GreenhouseStore.db_path`, and `PRAGMA database_list` on that store's own connection. The child records PID, PPID, UID, resolved executable and executable SHA-256; the parent rejects path, parent-process, executable/hash, or UID mismatch. Test-local file-backed stores must remain beneath that run root; the explicit outside-root negative test never opens its owner sentinel.
+
+Corrected evidence is in `a2-env-isolation-tests-final.txt` / JUnit and the R18 A06 and affected-regression logs beside this erratum. The A06, database-isolation and affected-regression selections are rerun through `scripts/f02_b3_2_runtime/isolated_pytest.py`. The complete strict audit is also rerun through its own isolated child. Refer to the R18 closure supplement for exact latest counts, results, executable SHA and any remaining strict-audit obligations.
+
+ORIGINAL DIRTY WORKSPACE PRESERVATION
+The pre-existing dirty workspace remains preserved in stash `d5f1d3fe85ab48de5b1d17d57611e0e16a63b39d`. Its tracked binary diff SHA-256 is `773cd58332c01f0d1955c5c90375eda24dd2f0f9714cb1c2ef85962e6b7472fd`; the untracked contents fingerprint is `13b4cfccaf32f98be15f5accc9ab655737b0bb69a2fa411778de9d80494a6c71`. Do not pop, drop, or overwrite this stash. No claim is made about the historical database impact based on stash preservation.

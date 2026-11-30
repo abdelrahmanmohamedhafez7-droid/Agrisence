@@ -1,0 +1,34 @@
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-_dzzahol
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-_dzzahol/pytest-tmp/basetemp -q tests/test_f02_b3_2_database_isolation.py -ra --tb=short
+...FF                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_real_store_with_ineffective_path_is_rejected_without_identity_patching __
+tests/test_f02_b3_2_database_isolation.py:115: in test_real_store_with_ineffective_path_is_rejected_without_identity_patching
+    config = validate_environment()
+             ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:103: in validate_environment
+    raise DatabaseIsolationError("isolation report must not pre-exist")
+E   database_isolation.DatabaseIsolationError: isolation report must not pre-exist
+____ test_sqlite_open_outside_private_root_is_blocked_before_file_mutation _____
+tests/test_f02_b3_2_database_isolation.py:124: in test_sqlite_open_outside_private_root_is_blocked_before_file_mutation
+    config = validate_environment()
+             ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:103: in validate_environment
+    raise DatabaseIsolationError("isolation report must not pre-exist")
+E   database_isolation.DatabaseIsolationError: isolation report must not pre-exist
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_database_isolation.py::test_real_store_with_ineffective_path_is_rejected_without_identity_patching
+FAILED tests/test_f02_b3_2_database_isolation.py::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation
+2 failed, 3 passed in 0.22s
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3", "assigned_database_path": "/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3", "environment_database_path": "/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisense-pytest-isolation-_dzzahol", "misspelled_variable_present": false, "pid": 39663, "ppid": 39661, "pragma_database_list": [{"file": "/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-pytest-isolation-_dzzahol/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-pytest-isolation-_dzzahol/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-11-30T20:43:50.580719+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+EXIT=1
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-jqe3xyaa
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-jqe3xyaa/pytest-tmp/basetemp -q tests/test_f02_b3_2_database_isolation.py -ra --tb=short
+.....                                                                    [100%]
+5 passed in 0.23s
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3", "assigned_database_path": "/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3", "environment_database_path": "/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisense-pytest-isolation-jqe3xyaa", "misspelled_variable_present": false, "pid": 39682, "ppid": 39680, "pragma_database_list": [{"file": "/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-pytest-isolation-jqe3xyaa/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-pytest-isolation-jqe3xyaa/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-11-30T20:44:03.584327+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+RETRY_EXIT=0

@@ -99,9 +99,17 @@ def _blocked_ids(db_path: Path) -> list:
 # Fixture integrity (frozen pre-migration evidence)
 # ---------------------------------------------------------------------------
 
-def test_fixture_assets_are_frozen_pre_migration_schema():
-    moving = FIXTURES / "vent_legacy_v1_moving.sqlite3"
-    awaiting = FIXTURES / "vent_legacy_v1_awaiting.sqlite3"
+def test_fixture_assets_are_frozen_pre_migration_schema(tmp_path):
+    moving_source = FIXTURES / "vent_legacy_v1_moving.sqlite3"
+    awaiting_source = FIXTURES / "vent_legacy_v1_awaiting.sqlite3"
+    assert _sha256(moving_source) == MOVING_SHA
+    assert _sha256(awaiting_source) == AWAITING_SHA
+    # Open only per-test copies: the isolation plug-in blocks every SQLite
+    # connection to shared workspace/owner paths, including fixture originals.
+    moving = tmp_path / moving_source.name
+    awaiting = tmp_path / awaiting_source.name
+    shutil.copyfile(moving_source, moving)
+    shutil.copyfile(awaiting_source, awaiting)
     assert _sha256(moving) == MOVING_SHA
     assert _sha256(awaiting) == AWAITING_SHA
     # Both are genuine v0 (pre-versioning) databases with nonempty history.

@@ -1,0 +1,7 @@
+EXECUTABLE_SHA=0de4060ba777d0cb998c19a622682fee96163088
+CASE=execution_duration_s_10**400
+/home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+ERROR= OverflowError int too large to convert to float
+DATABASE_UNCHANGED= True
+EXIT=0

@@ -1,0 +1,36 @@
+A2-ENV-001 DATABASE PRESERVATION AND ORIGINAL-WORKSPACE SNAPSHOT
+
+OBSERVATION_TIME_CONTEXT=filesystem stat reported 2026-11-30 timestamps; no claim that this establishes historical creation time or ownership provenance
+
+ORIGINAL_DIRTY_WORKSPACE_BEFORE_PRESERVATION
+HEAD=fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd
+STATUS_NUL_SHA256=4c16af753b11c316510bbcf387737aa260eabb4b7aed36ab3bb4a51bdfdfdff2
+TRACKED_BINARY_DIFF_SHA256=773cd58332c01f0d1955c5c90375eda24dd2f0f9714cb1c2ef85962e6b7472fd
+UNTRACKED_CONTENTS_SHA256=13b4cfccaf32f98be15f5accc9ab655737b0bb69a2fa411778de9d80494a6c71
+PRESERVATION=git stash refs/stash d5f1d3fe85ab48de5b1d17d57611e0e16a63b39d (tracked diff and untracked tree retained; no original dirty file was edited)
+STASH_TRACKED_BINARY_DIFF_SHA256=773cd58332c01f0d1955c5c90375eda24dd2f0f9714cb1c2ef85962e6b7472fd
+STASH_UNTRACKED_CONTENTS_SHA256=13b4cfccaf32f98be15f5accc9ab655737b0bb69a2fa411778de9d80494a6c71
+STASH_UNTRACKED_FILES=23
+
+PRE-EXECUTION SQLITE INVENTORY — ORIGINAL WORKSPACE FIXTURES
+Path: tests/fixtures/vent_legacy_v1_awaiting.sqlite3
+Size=126976; SHA256=616c93acd0afdbe9b607aa45044d99b9bed9a90b534980fa99383cb6c749355c; mtime=2026-11-30 19:16:46.113441059 +0000; uid=1001; gid=1001; mode=0644
+Path: tests/fixtures/vent_legacy_v1_moving.sqlite3
+Size=167936; SHA256=fe362152d5da8106918de2f0ad08dcecd83c26977eed50b594dcf54d8fa130d8; mtime=2026-11-30 19:16:46.113441059 +0000; uid=1001; gid=1001; mode=0644
+These two SQLite fixtures and their neighboring manifest/readme were captured by the preservation stash before advancing the branch. They were not opened by this turn's tests.
+
+DEFAULT APPLICATION DATABASE — HISTORICAL CACHE CHECKOUT (READ-ONLY)
+Path: /home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3
+Size=151552; SHA256=c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134; mtime=2026-11-30 19:28:45.065072479 +0000; uid=1001; gid=1001; mode=0644
+WAL=ABSENT; SHM=ABSENT
+This read-only fingerprint was recorded after the first corrected isolated A06 and affected-regression runs in this continuation; it is not a pre-historical-run fingerprint. It matches the earlier retained observation value, but that earlier value likewise does not establish the database's state before the historical strict audit. Its historical contents and any earlier writes cannot be attributed from the available evidence; no zero-historical-write claim is made.
+
+CURRENT WORKING CHECKOUT DEFAULT PATH — FIRST OBSERVATION
+At backend `data/agrisense_state.sqlite3`, `-wal` and `-shm` were ABSENT at this observation. The first corrected A06 (8-test) and affected-regression (212-test) processes had already completed; each child report attested its own `/tmp/agrisense-pytest-isolation-*` DB, not the working checkout default. Additional A06/isolation and final affected selections were still pending at this observation and must be accounted for by a later post-run inventory. The historical cache database above was not opened by the corrected child processes attested in their logs.
+
+POST-EXECUTION INVENTORY (after final isolated full regression and strict audit)
+Historical cache default DB: same observed size 151552 and SHA-256 c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134; -wal and -shm absent. This matches the read-only observation earlier in this continuation. It still does not establish pre-historical-audit state or historical impact.
+Current working checkout default data/agrisense_state.sqlite3, -wal and -shm: ABSENT.
+Tracked fixture tests/fixtures/vent_legacy_v1_awaiting.sqlite3: size 126976, SHA-256 616c93acd0afdbe9b607aa45044d99b9bed9a90b534980fa99383cb6c749355c; -wal and -shm absent.
+Tracked fixture tests/fixtures/vent_legacy_v1_moving.sqlite3: size 167936, SHA-256 fe362152d5da8106918de2f0ad08dcecd83c26977eed50b594dcf54d8fa130d8; -wal and -shm absent.
+The full suite used fresh private roots. Two exact hash-pinned fixture URIs were permitted only for `mode=ro&immutable=1`; direct writable opens were blocked, and the one migration integrity test now copies each fixture into its per-test tmp_path before SQL inspection. The final isolated full run passed with all tracked fixture hashes unchanged.

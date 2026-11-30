@@ -518,7 +518,9 @@ def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_
     db = tmp_path / "concurrent.sqlite3"
     _copy_fixture("vent_legacy_v1_moving.sqlite3", db)
 
-    pristine = sqlite3.connect(str(FIXTURES / "vent_legacy_v1_moving.sqlite3"))
+    pristine_copy = tmp_path / "pristine-vent_legacy_v1_moving.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", pristine_copy)
+    pristine = sqlite3.connect(str(pristine_copy))
     pristine_op = pristine.execute(
         "SELECT payload FROM vent_simulation_operations WHERE operation_id='vent-op-fx-c1'"
     ).fetchone()[0]

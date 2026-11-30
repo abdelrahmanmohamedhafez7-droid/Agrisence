@@ -1,0 +1,267 @@
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-7oxf4ome
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-7oxf4ome/pytest-tmp/basetemp -q tests tests_disease -ra --tb=short --junitxml=docs/M3/evidence/f02-b3-2-s3-r18/full-regression-isolated-junit.xml
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+.......................FF.FFFFFFFF.........................F............ [ 10%]
+........................................................................ [ 11%]
+...............................................................F........ [ 12%]
+........................................................................ [ 13%]
+............F........................................................... [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+.................................F...................................... [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+................................s....................................... [ 99%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_________ test_migrate_both_frozen_fixtures_preserves_history[moving] __________
+tests/test_f02_b1_3_database.py:89: in test_migrate_both_frozen_fixtures_preserves_history
+    p=migrate_copy(root,environment='sim',source=which,authorized=True)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:351: in migrate_copy
+    _backup(src,dest)
+iot/f02_database.py:175: in _backup
+    s = _readonly(source)
+        ^^^^^^^^^^^^^^^^^
+iot/f02_database.py:119: in _readonly
+    c = sqlite3.connect('file:'+quote(str(path),safe='/')+'?mode=ro&immutable=1',uri=True,timeout=10)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:161: in audit
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: blocked SQLite connection outside the private acceptance root
+________ test_migrate_both_frozen_fixtures_preserves_history[awaiting] _________
+tests/test_f02_b1_3_database.py:89: in test_migrate_both_frozen_fixtures_preserves_history
+    p=migrate_copy(root,environment='sim',source=which,authorized=True)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:351: in migrate_copy
+    _backup(src,dest)
+iot/f02_database.py:175: in _backup
+    s = _readonly(source)
+        ^^^^^^^^^^^^^^^^^
+iot/f02_database.py:119: in _readonly
+    c = sqlite3.connect('file:'+quote(str(path),safe='/')+'?mode=ro&immutable=1',uri=True,timeout=10)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:161: in audit
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: blocked SQLite connection outside the private acceptance root
+________ test_failure_quarantine_and_rollback_boundaries[before_domain] ________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+________ test_failure_quarantine_and_rollback_boundaries[after_domain] _________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+____________ test_failure_quarantine_and_rollback_boundaries[ddl:0] ____________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+___________ test_failure_quarantine_and_rollback_boundaries[ddl:45] ____________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+________ test_failure_quarantine_and_rollback_boundaries[before_marker] ________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+________ test_failure_quarantine_and_rollback_boundaries[after_marker] _________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+________ test_failure_quarantine_and_rollback_boundaries[after_schema] _________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+_______ test_failure_quarantine_and_rollback_boundaries[before_publish] ________
+tests/test_f02_b1_3_database.py:126: in test_failure_quarantine_and_rollback_boundaries
+    with pytest.raises(RuntimeError,match='synthetic'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'synthetic'
+E     Actual message: 'blocked SQLite connection outside the private acceptance root'
+___________ test_actual_process_termination_leaves_unpublished_state ___________
+tests/test_f02_b1_3_database.py:388: in test_actual_process_termination_leaves_unpublished_state
+    p=migrate_copy(other,environment='sim',source='moving',authorized=True)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:351: in migrate_copy
+    _backup(src,dest)
+iot/f02_database.py:175: in _backup
+    s = _readonly(source)
+        ^^^^^^^^^^^^^^^^^
+iot/f02_database.py:119: in _readonly
+    c = sqlite3.connect('file:'+quote(str(path),safe='/')+'?mode=ro&immutable=1',uri=True,timeout=10)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:161: in audit
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: blocked SQLite connection outside the private acceptance root
+____________ test_supported_path_b_verified_nonempty_unextended_v1 _____________
+tests/test_f02_b2_3_r1.py:50: in test_supported_path_b_verified_nonempty_unextended_v1
+    root=root_at(tmp_path);path=migrate_copy(root,environment='sim',source='moving',authorized=True)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:351: in migrate_copy
+    _backup(src,dest)
+iot/f02_database.py:175: in _backup
+    s = _readonly(source)
+        ^^^^^^^^^^^^^^^^^
+iot/f02_database.py:119: in _readonly
+    c = sqlite3.connect('file:'+quote(str(path),safe='/')+'?mode=ro&immutable=1',uri=True,timeout=10)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:161: in audit
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: blocked SQLite connection outside the private acceptance root
+_________________ test_fixture_provenance_survives_clean_close _________________
+tests/test_f02_b2_managed_database.py:120: in test_fixture_provenance_survives_clean_close
+    root=root_at(tmp_path);migrate_copy(root,environment='sim',source='moving',authorized=True)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f02_database.py:351: in migrate_copy
+    _backup(src,dest)
+iot/f02_database.py:175: in _backup
+    s = _readonly(source)
+        ^^^^^^^^^^^^^^^^^
+iot/f02_database.py:119: in _readonly
+    c = sqlite3.connect('file:'+quote(str(path),safe='/')+'?mode=ro&immutable=1',uri=True,timeout=10)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:161: in audit
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: blocked SQLite connection outside the private acceptance root
+_____________ test_fixture_assets_are_frozen_pre_migration_schema ______________
+tests/test_m3_e_vent_dual_window_migration.py:108: in test_fixture_assets_are_frozen_pre_migration_schema
+    assert _user_version(moving) == 0
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/test_m3_e_vent_dual_window_migration.py:68: in _user_version
+    conn = sqlite3.connect(str(db_path))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:161: in audit
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: blocked SQLite connection outside the private acceptance root
+=============================== warnings summary ===============================
+../../../../../../.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests_disease/test_integration_contracts.py:181: Ultralytics installed; test the full cucumber model separately
+FAILED tests/test_f02_b1_3_database.py::test_migrate_both_frozen_fixtures_preserves_history[moving]
+FAILED tests/test_f02_b1_3_database.py::test_migrate_both_frozen_fixtures_preserves_history[awaiting]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[before_domain]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[after_domain]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[ddl:0]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[ddl:45]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[before_marker]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[after_marker]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[after_schema]
+FAILED tests/test_f02_b1_3_database.py::test_failure_quarantine_and_rollback_boundaries[before_publish]
+FAILED tests/test_f02_b1_3_database.py::test_actual_process_termination_leaves_unpublished_state
+FAILED tests/test_f02_b2_3_r1.py::test_supported_path_b_verified_nonempty_unextended_v1
+FAILED tests/test_f02_b2_managed_database.py::test_fixture_provenance_survives_clean_close
+FAILED tests/test_m3_e_vent_dual_window_migration.py::test_fixture_assets_are_frozen_pre_migration_schema
+14 failed, 6829 passed, 1 skipped, 1 warning in 215.01s (0:03:35)
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3", "assigned_database_path": "/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3", "environment_database_path": "/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisense-pytest-isolation-7oxf4ome", "misspelled_variable_present": false, "pid": 41288, "ppid": 41286, "pragma_database_list": [{"file": "/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-pytest-isolation-7oxf4ome/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-pytest-isolation-7oxf4ome/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-11-30T21:02:29.109428+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+EXIT=1

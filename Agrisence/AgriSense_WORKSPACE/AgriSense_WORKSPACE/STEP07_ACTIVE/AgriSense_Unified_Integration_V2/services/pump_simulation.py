@@ -2358,7 +2358,12 @@ class PumpSimulation:
                 "persisted authorization decision_snapshot.authorized_dose_ml is missing or malformed; "
                 "failing closed"
             )
-        authorized = float(authorized)
+        try:
+            authorized = float(authorized)
+        except OverflowError as exc:
+            raise PumpSimulationError(
+                "persisted authorization decision_snapshot.authorized_dose_ml is not representable; failing closed"
+            ) from exc
         if not math.isfinite(authorized) or authorized <= 0:
             raise PumpSimulationError(
                 "persisted authorization decision_snapshot.authorized_dose_ml must be a "
@@ -2375,7 +2380,7 @@ class PumpSimulation:
             )
         try:
             reservation = float(reservation)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             raise PumpSimulationError(
                 "persisted reservation_ml is malformed; failing closed"
             )
@@ -2393,6 +2398,39 @@ class PumpSimulation:
                 f"with the recorded reservation (reservation_ml={reservation:.1f}ml); failing closed"
             )
         return authorized
+
+    def _authorized_runtime_from_snapshot(self, record):
+        """Validate immutable runtime authority against its creation snapshot."""
+        auth = record.get("authorization")
+        snap = auth.get("decision_snapshot") if isinstance(auth, dict) else None
+        if not isinstance(snap, dict):
+            raise PumpSimulationError(
+                "confirm requires a persisted decision_snapshot for authorized runtime; failing closed"
+            )
+        stored_runtime = record.get("authorized_runtime_s")
+        snapshot_runtime = snap.get("estimated_run_s")
+        try:
+            runtime = (float(stored_runtime)
+                       if not isinstance(stored_runtime, bool) and isinstance(stored_runtime, (int, float))
+                       else None)
+            authorized = (float(snapshot_runtime)
+                          if not isinstance(snapshot_runtime, bool) and isinstance(snapshot_runtime, (int, float))
+                          else None)
+        except OverflowError as exc:
+            raise PumpSimulationError(
+                "persisted authorized runtime is not representable; failing closed"
+            ) from exc
+        if (runtime is None or authorized is None or not math.isfinite(runtime) or
+                not math.isfinite(authorized) or runtime <= 0 or authorized <= 0 or
+                runtime != stored_runtime or authorized != snapshot_runtime):
+            raise PumpSimulationError(
+                "persisted authorized runtime is missing, malformed, or non-finite; failing closed"
+            )
+        if runtime != authorized:
+            raise PumpSimulationError(
+                "persisted authorized runtime is inconsistent with the immutable authorization snapshot; failing closed"
+            )
+        return runtime
 
     def _validate_confirm_evidence(self, record, evidence, now, conn, policy):
         if not isinstance(evidence, dict):
@@ -2473,11 +2511,20 @@ class PumpSimulation:
             raise PumpSimulationError("confirm requires a non-zero execution duration")
         reported_duration = evidence.get("execution_duration_s")
         if reported_duration is not None:
-            if isinstance(reported_duration, bool) or not isinstance(reported_duration, (int, float)) or not math.isfinite(float(reported_duration)) or float(reported_duration) < 0:
+            try:
+                reported_duration_value = (
+                    float(reported_duration)
+                    if not isinstance(reported_duration, bool) and isinstance(reported_duration, (int, float))
+                    else None
+                )
+            except OverflowError:
+                reported_duration_value = None
+            if (reported_duration_value is None or not math.isfinite(reported_duration_value) or
+                    reported_duration_value < 0):
                 raise PumpSimulationError("execution_duration_s must be a finite non-negative number when provided")
-            if abs(float(reported_duration) - computed_duration) > computed_duration * 0.10:
+            if abs(reported_duration_value - computed_duration) > computed_duration * 0.10:
                 raise PumpSimulationError(
-                    f"reported execution_duration_s={float(reported_duration):.1f}s is inconsistent with the recorded "
+                    f"reported execution_duration_s={reported_duration_value:.1f}s is inconsistent with the recorded "
                     f"operation duration ({computed_duration:.1f}s)"
                 )
         # Op-specific authorized runtime (fixed at creation, never widened):
@@ -2485,8 +2532,8 @@ class PumpSimulation:
         # runtime is bounded by the same deadline as the stop/lazy
         # reconciliation paths. No temporal-resolution tolerance extends the
         # immutable authorized runtime.
-        authorized_runtime = float(record.get("authorized_runtime_s") or 0.0)
-        if authorized_runtime > 0 and computed_duration > authorized_runtime:
+        authorized_runtime = self._authorized_runtime_from_snapshot(record)
+        if computed_duration > authorized_runtime:
             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
                 f"flow_fault: recorded execution duration {computed_duration:.1f}s exceeds the "
                 f"operation-specific authorized runtime {authorized_runtime:.1f}s"
