@@ -1,0 +1,17 @@
+TESTED_HEAD=5f61ee540ed18b8bfb98339664605c313d1c03de
+DB=/tmp/tmp.HAGpACSEPu/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s2_r1.py tests/test_f02_b3_2_s2.py tests/test_f02_b3_2_matrix.py tests/test_f02_b3_2_continuation.py tests/test_f02_b3_2_consumer_adapters.py tests/test_f02_b3_2_feature_compatibility.py tests/test_m3_b_rule3_end_to_end.py tests/test_api_crop_routing.py tests/test_m3_b_real_models.py tests/test_cucumber_prediction_pipeline.py tests/test_light_conversion.py tests/test_f02_b3_1_sensor_math.py tests/test_m3_b_startup.py tests/test_six_journey_contracts.py --tb=short
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+299 passed, 1 warning in 34.41s
+WALL_SECONDS=38.813
+EXIT=0
