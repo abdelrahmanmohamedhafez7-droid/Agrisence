@@ -1280,6 +1280,23 @@ def _vent_lifecycle_family(path):
  # the mutation boundaries additionally require literal double opt-in and
  # recompute the controller against scoped persisted state.
  p=path.replace(r'\.', '.')
+ identity={
+  'event_id':('event_identity','nonblank string','all mutating lifecycle methods','initialize/create/transitions reject reserved timeout: prefix; override activation/release use a separate nonblank event validator; event identity participates in method-specific replay fingerprints','missing or blank rejects; conflicting reuse rejects, identical supported replay is idempotent'),
+  'operation_id':('operation_identity','operation identifier','operation transitions and read-only safety assessment','transitions require nonblank trimmed string and ownership by normalized resource; assessment looks up supplied identity and checks resource and in-flight status','missing or foreign operation is rejected; assessment does not itself trim or explicitly validate the identifier'),
+  'expected_version':('expected_version','positive integer, excluding booleans','operation transitions and override release only','strict positive integer; checked against persisted version with method-specific replay and optimistic transition behavior','missing, boolean, string, nonpositive or stale version rejects; reconciliation may legitimately precede some version conflicts'),
+  'farm':('farm_scope','optional nonblank string','all lifecycle methods','normalized by trim/lower; operation resource key uses structured farm/plot/window encoding; override release matches stored farm/plot/scope','None is accepted; blank or non-string rejects, mismatched resource cannot be borrowed'),
+  'plot':('plot_scope','optional nonblank string','all lifecycle methods','normalized by trim/lower; operation resource key uses structured farm/plot/window encoding; override release matches stored farm/plot/scope','None is accepted; blank or non-string rejects, mismatched resource cannot be borrowed'),
+  'window':('window_scope','optional lane string; explicit override scope string','all lifecycle methods','normal lifecycle accepts None, legacy, a or b; override activation/release require explicit a, b or group; normalized by trim/lower','None is legacy lane outside override methods; absent/invalid override scope or invalid lane rejects; a and b stay isolated'),
+  'simulation':('simulation_opt_in','literal boolean true','mutating lifecycle methods only; not a safety-assessment parameter','both simulation and simulation_confirmed must be literal True before lifecycle mutations','missing, false or truthy nonboolean rejects; no physical actuation follows'),
+  'simulation_confirmed':('simulation_confirmed_opt_in','literal boolean true','mutating lifecycle methods only; not a safety-assessment parameter','both simulation and simulation_confirmed must be literal True before lifecycle mutations','missing, false or truthy nonboolean rejects; no physical actuation follows'),
+  'now':('reference_time','timezone-aware datetime or ISO timestamp','all lifecycle methods','provided now is parsed and requires timezone offset; otherwise server UTC time is used','None uses current server UTC; malformed or naive supplied time rejects'),
+ }
+ if p in identity:
+  family,rep,app,val,miss=identity[p]
+  return dict(contract_family='vent_lifecycle_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='declared simulation identity and scope; server checks persisted ownership, version and method-specific replay',
+   authority_restriction='software-only lifecycle context; no physical actuation or authentication is implied',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_identity_oracle; tests/test_m3_e_vent_simulation.py; tests/test_m3_e_vent_dual_window.py')
  init={
   'state':('initial_state','open or closed string','required initialization state','validate_reported_state followed by explicit rejection of unknown','missing, invalid or unknown state rejects before persistence'),
   'quality':('initial_quality','ok or uncertain string','optional initialization quality','validate_reported_quality and reject unknown','omitted defaults ok; invalid or unknown rejects before persistence'),

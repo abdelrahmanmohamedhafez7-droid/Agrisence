@@ -1147,3 +1147,116 @@ def test_vent_initialization_actual_boundary_preserves_typed_identity(tmp_path,m
     with pytest.raises(EvidenceNotEligible) as exc:sim.initialize_state(**kwargs)
     assert exc.value.path==path and exc.value.decision.evidence is evidence
     assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+# Independent transcription from the eleven public lifecycle signatures and
+# their method bodies; read-only safety assessment is intentionally distinct.
+_LIFECYCLE_MUTATIONS = ('acknowledge_operation', 'activate_override', 'cancel_operation',
+    'confirm_result', 'create_operation', 'fail_operation', 'initialize_state',
+    'mark_result_pending', 'release_override', 'start_operation')
+_LIFECYCLE_ALL = tuple(sorted(_LIFECYCLE_MUTATIONS + ('assess_operation_safety',)))
+_LIFECYCLE_TRANSITIONS = ('acknowledge_operation', 'cancel_operation', 'confirm_result',
+    'fail_operation', 'mark_result_pending', 'start_operation')
+
+
+def vent_lifecycle_identity_expected():
+    return {
+      'event_id':('device_declaration','event_identity',_LIFECYCLE_MUTATIONS),
+      'operation_id':('device_declaration','operation_identity',tuple(sorted(_LIFECYCLE_TRANSITIONS+('assess_operation_safety',)))),
+      'expected_version':('device_declaration','expected_version',tuple(sorted(_LIFECYCLE_TRANSITIONS+('release_override',)))),
+      'farm':('scope_metadata','farm_scope',_LIFECYCLE_ALL),
+      'plot':('scope_metadata','plot_scope',_LIFECYCLE_ALL),
+      'window':('scope_metadata','window_scope',_LIFECYCLE_ALL),
+      'simulation':('safety_configuration','simulation_opt_in',_LIFECYCLE_MUTATIONS),
+      'simulation_confirmed':('safety_configuration','simulation_confirmed_opt_in',_LIFECYCLE_MUTATIONS),
+      'now':('timestamp','reference_time',_LIFECYCLE_ALL),
+    }
+
+
+def check_vent_lifecycle_identity_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    from services.vent_simulation import VentSimulation
+    expected=vent_lifecycle_identity_expected()
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='vent_lifecycle']
+    for path,(category,family,methods) in expected.items():
+        # Check both presence and absence in all eleven actual signatures.
+        assert tuple(name for name in _LIFECYCLE_ALL if path in inspect.signature(getattr(VentSimulation,name)).parameters)==methods
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];feature='s3.vent_lifecycle_'+path
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==(feature,category,'vent_lifecycle_'+family,None,None)
+        assert row['actual_entry_points']==['services.vent_simulation.VentSimulation.'+name for name in methods]
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==feature,path
+        if actual_resolver:assert _consumer_feature('vent_lifecycle',path)==feature
+    event=next(r for r in rows if re.fullmatch(r['path_pattern'],'event_id'))
+    assert event['validation']=='initialize/create/transitions reject reserved timeout: prefix; override activation/release use a separate nonblank event validator; event identity participates in method-specific replay fingerprints'
+    assert event['missing_behavior']=='missing or blank rejects; conflicting reuse rejects, identical supported replay is idempotent'
+    return True
+
+
+def test_vent_lifecycle_identity_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_lifecycle_identity_oracle(_feature_matrix(),actual_resolver=True)
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing','method_applicability'])
+def test_vent_lifecycle_identity_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='vent_lifecycle' and re.fullmatch(r['path_pattern'],'event_id'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation=='method_applicability':row['actual_entry_points'].append('wrong')
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],'event_id'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_lifecycle_identity_oracle(m)
+
+
+@pytest.mark.parametrize('method,path',[(method,path) for path,(_,_,methods) in vent_lifecycle_identity_expected().items() for method in methods])
+def test_vent_lifecycle_identity_guard_each_applicable_method(tmp_path,monkeypatch,method,path):
+    from services.vent_simulation import VentSimulation
+    from services.persistence import GreenhouseStore
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    store=GreenhouseStore(tmp_path/'test.sqlite');sim=VentSimulation(store);evidence=source_result(sample())
+    def forbidden(*args,**kwargs):raise AssertionError('guard must run before persistence or reconciliation')
+    monkeypatch.setattr(store,'_connect',forbidden);monkeypatch.setattr(sim,'_reconcile_persisted',forbidden)
+    values=dict(event_id='e',operation_id='op',override_id='ov',farm='f',plot='p',window='a',expected_version=1,
+        crop='tomato',stage='vegetative',environment='greenhouse',air_t=None,air_rh=None,weather_safety={},
+        state='closed',initialization_evidence={'provenance':'fixture','synthetic':True},
+        simulation=True,simulation_confirmed=True,reported_state='closed',reported_quality='ok',
+        evidence_timestamp='2026-01-01T00:00:00+00:00',provenance='fixture',requested_position='open',
+        operator='operator',reason='reason',duration_s=1)
+    params=inspect.signature(getattr(sim,method)).parameters
+    kwargs={key:value for key,value in values.items() if key in params};kwargs[path]=evidence
+    with pytest.raises(EvidenceNotEligible) as exc:getattr(sim,method)(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='s3.vent_lifecycle_'+path and not exc.value.decision.actuator_authorized
+
+
+def test_lifecycle_identity_validators_and_lane_isolation():
+    from services.vent_simulation import VentSimulation, VentSimulationError, _require_client_event_id, _strict_version, _norm_scope, _require_opt_in
+    from services.vent_contracts import vent_resource_key,normalize_override_scope,VentContractError
+    assert _norm_scope(' Farm ',None)==('farm',None)
+    for item in ('', '  ', 1, False):
+        with pytest.raises(VentSimulationError):_norm_scope(item,'p')
+    assert vent_resource_key('a,b','c','a')!=vent_resource_key('a','b,c','a')
+    assert vent_resource_key('f','p','a')!=vent_resource_key('f','p','b')
+    assert vent_resource_key('f','p',None)==vent_resource_key('f','p','legacy')
+    assert normalize_override_scope(' GROUP ')=='group'
+    with pytest.raises(VentContractError):normalize_override_scope(None)
+    with pytest.raises(VentSimulationError):_require_client_event_id('timeout:op:1')
+    assert VentSimulation._override_event_id('timeout:op:1')=='timeout:op:1'
+    for version in (True,False,'1',0,-1,None):
+        with pytest.raises(VentSimulationError):_strict_version(version)
+    for first,second in ((1,True),(True,1),(None,True),(True,False)):
+        with pytest.raises(VentSimulationError):_require_opt_in(first,second)
+    _require_opt_in(True,True)
