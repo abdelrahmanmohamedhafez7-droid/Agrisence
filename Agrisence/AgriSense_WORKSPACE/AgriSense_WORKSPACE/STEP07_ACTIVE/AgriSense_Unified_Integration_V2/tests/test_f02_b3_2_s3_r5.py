@@ -158,3 +158,87 @@ def test_policy_scope_and_time_are_actual_service_semantics():
     assert _norm_scope(7,None)==(None,None)
     assert PumpSimulation._now(None,'2026-01-01T00:00:00Z')==datetime(2026,1,1,tzinfo=timezone.utc)
     with pytest.raises(PumpSimulationError):PumpSimulation._now(None,'2026-01-01T00:00:00')
+
+
+def check_water_source_contract_oracle(matrix):
+    """Direct resolver supported branch vocabulary, transcribed from code."""
+    import inspect, re
+    from services.water_source import resolve_water_source
+    assert tuple(inspect.signature(resolve_water_source).parameters)==('spec','now','tank_max_age_s','low_tank_pct')
+    roots=['water_source','water_source.type','water_source.tank','water_source.tank.level_pct','water_source.tank.float_switch','water_source.network','water_source.alternative']
+    groups={'tank.level_pct':('value','unit','timestamp','quality','source'),
+            'tank.float_switch':('state','polarity','timestamp','quality','source'),
+            'network':('availability','timestamp','quality','source'),
+            'alternative':('name','availability','timestamp','quality','source')}
+    expected={p:('advisory_context',None,'water_source_container') for p in roots}
+    for group,fields in groups.items():
+        for field in fields:
+            category=('measurement' if group=='tank.level_pct' and field=='value' else 'timestamp' if field=='timestamp' else 'reading_metadata' if field in ('unit','quality','source') else 'device_declaration')
+            expected['water_source.'+group+'.'+field]=(category,'%' if category=='measurement' else None,'water_source_'+group.replace('.','_')+'_'+field)
+    expected.update({'now':('timestamp',None,'water_source_reference_time'),
+                     'tank_max_age_s':('safety_configuration','s','water_source_freshness_limit'),
+                     'low_tank_pct':('safety_configuration','%','water_source_low_threshold')})
+    # Independently record the resolver's field semantics. Integration tests
+    # exercise these against real resolver branches, not just these labels.
+    semantic={
+        'value':('finite numeric 0..100, strictly above the effective low-tank threshold','missing/invalid/low level -> unknown or unavailable; no percentage inferred'),
+        'unit':("explicit '%' string",'missing or other unit -> unknown, never converted'),
+        'timestamp':('timezone-aware ISO timestamp or datetime, within configured age and future slack','missing/invalid/future -> unknown; stale -> stale'),
+        'quality':("explicit 'ok' or 'healthy'",'missing or unsuitable quality -> faulted'),
+        'source':('retained as declared provenance, not authenticated','missing source does not itself block the existing resolver'),
+        'state':("'open' or 'closed'",'missing/invalid -> unknown'),
+        'polarity':("'closed_when_sufficient' or 'closed_when_low'",'missing/invalid -> unknown; never inferred'),
+        'availability':('explicit source-specific availability state','unavailable/unknown/faulted or invalid -> no positive availability'),
+        'name':('nonempty identity in SUPPORTED_ALTERNATIVE_NAMES','missing/unsupported -> unknown'),
+    }
+    rows=[x for x in matrix['s3_contract_coverage'] if x['consumer']=='water_source']
+    assert len(rows)==len(expected)==29
+    for path,(category,unit,family) in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1, path
+        row=hits[0]
+        assert (row['category'],row['unit'],row.get('contract_family'))==(category,unit,family),path
+        feature=('rule4.water_level' if category=='measurement' else 's3.water_arg_'+path if path in ('now','tank_max_age_s','low_tank_pct') else 's3.water_'+(path if path in roots else path[len('water_source.'):]).replace('.','_'))
+        assert row['feature']==feature
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='water_source' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==feature
+        assert row['validation'] and row['missing_behavior']
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        if path not in roots and path.startswith('water_source.'):
+            validation,missing=semantic[path.rsplit('.',1)[-1]]
+            assert (row['validation'],row['missing_behavior'])==(validation+'; typed B3.1 evidence rejected without extraction',missing)
+    return True
+
+
+def test_water_source_contract_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature, _feature_matrix
+    assert check_water_source_contract_oracle(_feature_matrix())
+    assert _consumer_feature('water_source','water_source.tank.unsupported')=='water_source.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','family','unit','binding','validation','missing','alias','ambiguous'])
+def test_water_source_oracle_detects_mutations(mutation):
+    import copy
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    r=next(r for r in m['s3_contract_coverage'] if r['consumer']=='water_source' and r['path_pattern']==r'^water_source\.tank\.level_pct\.value$')
+    if mutation=='row':m['s3_contract_coverage'].remove(r)
+    elif mutation in ('category','family','unit','binding','validation','missing'):
+        r[{'category':'category','family':'contract_family','unit':'unit','binding':'feature','validation':'validation','missing':'missing_behavior'}[mutation]]='wrong'
+    else:
+        a=next(a for a in m['path_aliases'] if a['consumer']=='water_source' and a['pattern']==r['path_pattern'])
+        if mutation=='alias':m['path_aliases'].remove(a)
+        else:m['path_aliases'].append({**a,'feature':'s3.water_water_source'})
+    with pytest.raises(AssertionError):check_water_source_contract_oracle(m)
+
+
+def test_water_source_parameter_actual_freshness_and_threshold_contract():
+    from datetime import datetime, timezone, timedelta
+    from services.water_source import resolve_water_source
+    now=datetime(2026,1,1,12,tzinfo=timezone.utc)
+    level={'type':'tank','tank':{'level_pct':{'value':5,'unit':'%','quality':'ok','timestamp':(now-timedelta(seconds=100)).isoformat()}}}
+    assert resolve_water_source(level,now=now)['status']=='unavailable' # default 5%
+    assert resolve_water_source(level,now=now,low_tank_pct=None)['ok'] is True # None -> 0%
+    assert resolve_water_source(level,now=now,low_tank_pct=100)['status']=='unknown'
+    assert resolve_water_source(level,now=now,tank_max_age_s=99)['status']=='stale'
+    assert resolve_water_source(level,now=now,tank_max_age_s=101,low_tank_pct=0)['ok'] is True

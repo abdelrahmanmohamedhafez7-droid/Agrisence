@@ -662,9 +662,66 @@ def _policy_family(name):
     missing_behavior='None uses server UTC clock; invalid or naive timestamp rejects before reconciliation')
  return None
 
+def _water_family(path):
+ # Exact finite branch vocabulary from resolve_water_source; no wildcard path.
+ # The direct resolver does not itself authenticate sensor provenance.
+ path=path.replace(r'\.', '.')
+ common=dict(authority_restriction='declared source; no physical verification or actuation authority',
+  source_method_profile_time_quality_scope='caller declaration, explicit quality and timestamp checked by selected source branch; source itself is not authenticated',
+  test='tests/test_f02_b3_2_s3_r5.py::test_water_source_contract_oracle; tests/test_m3_d_water_source.py')
+ containers={
+  'water_source':('object selecting tank, network or alternative','resolver returns unknown for missing/non-object; callers may instead use documented water_level'),
+  'water_source.type':('literal tank, network or alternative','missing or unsupported type returns unknown'),
+  'water_source.tank':('object required when type is tank; exactly one level_pct or float_switch key','missing/non-object or both/neither evidence branches return unknown'),
+  'water_source.tank.level_pct':('object required for continuous tank branch; value, unit, timestamp and quality checked by resolver','missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+  'water_source.tank.float_switch':('object required for discrete tank branch; state, polarity, timestamp and quality checked by resolver','missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+  'water_source.network':('object required when type is network; availability, timestamp and quality checked by resolver','missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+  'water_source.alternative':('object required when type is alternative; name, availability, timestamp and quality checked by resolver','missing/non-object or invalid field returns unknown, stale, faulted or unavailable as applicable'),
+ }
+ if path in containers:
+  valid,missing=containers[path]
+  return dict(common,contract_family='water_source_container',representation='object or discriminator string as specified',quantity=None,unit=None,
+    applicability='conditional structured water source; branch selected by explicit type',validation=valid+'; typed B3.1 evidence rejected without extraction',missing_behavior=missing)
+ parts=path.split('.')
+ if len(parts)>=3 and parts[0]=='water_source':
+  group='.'.join(parts[1:-1]);name=parts[-1]
+  if group not in ('tank.level_pct','tank.float_switch','network','alternative'):return None
+  details={
+   'value':('finite numeric 0..100, strictly above the effective low-tank threshold','missing/invalid/low level -> unknown or unavailable; no percentage inferred','finite number excluding bool','continuous_water_level','%'),
+   'unit':("explicit '%' string",'missing or other unit -> unknown, never converted','string',None,None),
+   'timestamp':('timezone-aware ISO timestamp or datetime, within configured age and future slack','missing/invalid/future -> unknown; stale -> stale','aware datetime or ISO timestamp string',None,None),
+   'quality':("explicit 'ok' or 'healthy'",'missing or unsuitable quality -> faulted','string',None,None),
+   'source':('retained as declared provenance, not authenticated','missing source does not itself block the existing resolver','declared value; no type validation in resolver',None,None),
+   'state':("'open' or 'closed'",'missing/invalid -> unknown','string',None,None),
+   'polarity':("'closed_when_sufficient' or 'closed_when_low'",'missing/invalid -> unknown; never inferred','string',None,None),
+   'availability':('explicit source-specific availability state','unavailable/unknown/faulted or invalid -> no positive availability','string',None,None),
+   'name':('nonempty identity in SUPPORTED_ALTERNATIVE_NAMES','missing/unsupported -> unknown','string',None,None),
+  }
+  allowed={'tank.level_pct':('value','unit','timestamp','quality','source'), 'tank.float_switch':('state','polarity','timestamp','quality','source'), 'network':('availability','timestamp','quality','source'), 'alternative':('name','availability','timestamp','quality','source')}
+  if name not in allowed[group]:return None
+  validation,missing,representation,quantity,unit=details[name]
+  return dict(common,contract_family='water_source_'+group.replace('.','_')+'_'+name,representation=representation,quantity=quantity,unit=unit,
+   applicability=('optional declared provenance' if name=='source' else 'required for positive evidence')+' when '+group+' branch is selected',
+   validation=validation+'; typed B3.1 evidence rejected without extraction',missing_behavior=missing)
+ if path=='now':
+  return dict(common,contract_family='water_source_reference_time',representation='aware datetime or None',quantity=None,unit=None,
+   applicability='optional reference time; selected-source freshness comparison',validation='None or false value selects UTC now; otherwise passed to freshness arithmetic without independent type validation',
+   missing_behavior='None selects UTC server time; invalid supplied comparison types are not a verified fallback')
+ if path=='tank_max_age_s':
+  return dict(common,contract_family='water_source_freshness_limit',representation='number of seconds',quantity=None,unit='s',
+   applicability='optional, default 600 seconds',validation='passed to selected branch age comparison; resolver does not separately validate its domain',
+   missing_behavior='omitted uses 600 seconds; invalid comparison types are not a verified fallback')
+ if path=='low_tank_pct':
+  return dict(common,contract_family='water_source_low_threshold',representation='finite int or float excluding bool, or None',quantity=None,unit='%',
+   applicability='optional; validated only for tank branch',validation='None normalizes to zero; finite numeric value in range 0 inclusive to 100 exclusive',
+   missing_behavior='omitted uses 5 percent; invalid threshold returns unknown for tank')
+ return None
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':
   return _policy_family(path)
+ if consumer=='water_source':
+  return _water_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
@@ -837,7 +894,7 @@ for row in s3_contract_coverage:
   entries=['services.vent_simulation.VentSimulation.'+n for n in sorted(vent_args) if root in vent_args[n]]
   if entries:
    row['entry_point']=entries[0];row['actual_entry_points']=entries
- if row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path:
+ if row['consumer']!='water_source' and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
   field=path.rsplit('.',1)[-1]
   if field in water_details:
    required,validation,missing=water_details[field]
@@ -905,7 +962,7 @@ water_prefixes={'rule4_simulation':'','irrigation':r'args\[0\].','pump_create':'
 for row in s3_contract_coverage:
  consumer=row['consumer']; path=row['path_pattern'][1:-1].replace(r'\.', '.')
  prefix=water_prefixes.get(consumer)
- if prefix is None or not path.startswith(prefix): continue
+ if consumer=='water_source' or prefix is None or not path.startswith(prefix): continue
  key=path[len(prefix):]
  if key not in water_container_contracts: continue
  validation,missing=water_container_contracts[key]
