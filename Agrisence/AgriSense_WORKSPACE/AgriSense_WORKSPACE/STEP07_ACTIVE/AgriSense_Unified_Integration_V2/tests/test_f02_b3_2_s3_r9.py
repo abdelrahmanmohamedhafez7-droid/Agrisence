@@ -294,3 +294,22 @@ def test_shared_carrier_probes_detect_real_guard_mutations(mutation,monkeypatch)
         exec(compile(source,'<deliberate-guard-mutation>','exec'),namespace)
         monkeypatch.setattr(c,'guard_consumer_evidence',namespace['guard_consumer_evidence'])
     with pytest.raises(pytest.fail.Exception):probe()
+
+
+def test_r9_audit_required_group_node_and_status_fail_closed(tmp_path):
+    import runpy
+    from pathlib import Path
+    audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
+    group=audit['proof_group_issues'];xml=tmp_path/'group.xml'
+    groups={'required':('test_probe',)}
+    def write(body):xml.write_text('<testsuite>'+body+'</testsuite>')
+    case=lambda inner='':f'<testcase classname="test_f02_b3_2_s3_r9" name="test_probe[one]">{inner}</testcase>'
+    write(case());assert not group(xml,groups)
+    assert group(xml,{}) and group(xml,{'required':()})
+    write('');assert group(xml,groups)
+    for state in ('failure','error','skipped'):
+        write(case('<'+state+'/>'));assert group(xml,groups)
+    assert not audit['completion_status'](group(xml,groups),0,())
+    # Incomplete semantics and ambiguity proofs remain independently blocking.
+    assert not audit['completion_status']([],0,('independent_all_nine_consumers_bidirectional_semantics_and_carriers',))
+    assert not audit['completion_status']([],0,('independent_all_supported_paths_and_ambiguities',))

@@ -24,7 +24,7 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
@@ -32,6 +32,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r6': (958, 'a470748ebac3cbbb0182b41c42071136a5c15c758575d7dbdec722cfffbb182a'),
     'test_f02_b3_2_s3_r7': (144, '5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b'),
     'test_f02_b3_2_s3_r8': (146, '0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1'),
+    'test_f02_b3_2_s3_r9': (63, 'dae5acb42ddb036bc5d079e810db0abb0a8743471a025864533600255a324673'),
 }
 CONSUMER_PROOF_NODES = {
     'rule4_simulation': ('test_f02_b3_2_s3_r5::test_simulation_contract_oracle', 'test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary'),
@@ -44,6 +45,14 @@ CONSUMER_PROOF_NODES = {
     'ventilation': ('test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle', 'test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries'),
     'vent_lifecycle': ('test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle',),
 }
+# R9 groups are bounded checkpoints, not replacements for outstanding proofs.
+R9_PROOF_GROUPS = {
+    'simulation_alias_disposition': ('test_simulation_legacy_positional_aliases_are_direct_guard_only',),
+    'greenhouse_alias_accounting': ('test_greenhouse_extra_aliases_independent_s1_s2_bidirectional', 'test_greenhouse_shared_alias_accounting_rejects_mutation',),
+    'five_evidence_classes_and_carriers': ('test_shared_guard_evidence_types_and_recursive_carriers', 'test_shared_guard_reading_metadata_and_value', 'test_ventilation_result_traversal_metadata', 'test_result_traversal_is_consumer_specific_not_universal', 'test_shared_carrier_probes_detect_real_guard_mutations'),
+    'nine_actual_entry_representatives': ('test_nine_actual_boundaries_forward_original_evidence_before_persistence',),
+}
+
 UNESTABLISHED = (
     'ventilation_modern_and_legacy_dynamic_profile_grammar',
     'rule4_simulation_non_string_profile_key_disposition',
@@ -106,6 +115,29 @@ def proof_report(xml_path, manifest):
     return issues
 
 
+def proof_group_issues(xml_path, groups):
+    """Require every named bounded group and node, with no failed or skipped instance."""
+    issues = []
+    if not groups:
+        return ['proof groups missing']
+    try:
+        cases = list(ET.parse(xml_path).getroot().iter('testcase'))
+        for group, nodes in groups.items():
+            if not nodes:
+                issues.append(f'{group}: proof nodes missing')
+            for node in nodes:
+                found = [c for c in cases if c.get('classname', '').rsplit('.', 1)[-1] == 'test_f02_b3_2_s3_r9' and (c.get('name', '') == node or c.get('name', '').startswith(node + '['))]
+                if not found:
+                    issues.append(f'{group}: missing {node}')
+                for case in found:
+                    for tag in ('failure', 'error', 'skipped'):
+                        if case.find(tag) is not None:
+                            issues.append(f'{group}: {node} {tag}')
+    except (OSError, ET.ParseError, TypeError, ValueError) as exc:
+        issues.append(f'proof groups unavailable: {type(exc).__name__}')
+    return issues
+
+
 def proven_obligations(ledger_errors, test_exit, proof_errors):
     """Both finite dynamic profile proofs require the full pinned R1/R5/R6/R7/R8 suite.
 
@@ -150,11 +182,13 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST)
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS)
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
     print('PROOF_COLLECTION_AND_STATUS=' + ('FAIL' if proof_issues else 'PASS'), flush=True)
+    for group in R9_PROOF_GROUPS:
+        print(f'R9_BOUNDED_PROOF_GROUP={group} ' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)
