@@ -98,6 +98,10 @@ class PersistenceError(RuntimeError):
     pass
 
 
+class TrustedTimezoneUnavailable(PersistenceError):
+    """Trusted farm calendar configuration is unreadable or invalid."""
+
+
 class GreenhouseStore:
     def __init__(self, db_path: str | Path, timezone=None):
         self.db_path = Path(db_path)

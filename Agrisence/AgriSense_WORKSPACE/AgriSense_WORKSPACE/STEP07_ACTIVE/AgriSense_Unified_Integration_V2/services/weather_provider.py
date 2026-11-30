@@ -425,7 +425,7 @@ LOCATION_CONFLICT_THRESHOLD_DEG = 0.5
 _FARM_LOCATIONS_CACHE: dict | None = None
 
 
-def load_farm_locations(path: str | Path | None = None) -> dict[str, dict]:
+def load_farm_locations(path: str | Path | None = None, *, strict: bool = False) -> dict[str, dict]:
     """Load the trusted, application-configured farm location map.
 
     Schema: {"farms": {farm_name: {"latitude": float, "longitude": float,
@@ -436,12 +436,51 @@ def load_farm_locations(path: str | Path | None = None) -> dict[str, dict]:
     global _FARM_LOCATIONS_CACHE
     from pathlib import Path as _Path
     src = _Path(path) if path else DEFAULT_FARM_LOCATIONS
-    try:
-        data = json.loads(src.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return {}
-    if not isinstance(data, dict):
-        return {}
+    if strict:
+        # Advisory weather may tolerate a missing file; calendar authority must
+        # distinguish an absent optional default from explicitly broken config.
+        from services.persistence import TrustedTimezoneUnavailable
+        def unique_pairs(pairs):
+            result = {}
+            for key, value in pairs:
+                if key in result:
+                    raise TrustedTimezoneUnavailable("Duplicate trusted configuration key")
+                result[key] = value
+            return result
+        try:
+            data = json.loads(src.read_text(encoding="utf-8"), object_pairs_hook=unique_pairs)
+        except FileNotFoundError as exc:
+            if path is None:
+                return {}
+            raise TrustedTimezoneUnavailable("Trusted configuration unavailable") from exc
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise TrustedTimezoneUnavailable("Trusted configuration unavailable") from exc
+        if not isinstance(data, dict) or not isinstance(data.get("farms"), dict):
+            raise TrustedTimezoneUnavailable("Invalid trusted farm configuration")
+        seen = set()
+        for name, entry in data["farms"].items():
+            if not isinstance(name, str) or not name.strip() or not isinstance(entry, dict):
+                raise TrustedTimezoneUnavailable("Invalid trusted farm entry")
+            key = name.strip().lower()
+            if key in seen:
+                raise TrustedTimezoneUnavailable("Ambiguous trusted farm identity")
+            seen.add(key)
+            if "timezone" in entry:
+                tz = entry["timezone"]
+                if not isinstance(tz, str) or not tz.strip():
+                    raise TrustedTimezoneUnavailable("Invalid trusted timezone")
+                from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+                try:
+                    ZoneInfo(tz.strip())
+                except (ZoneInfoNotFoundError, ValueError) as exc:
+                    raise TrustedTimezoneUnavailable("Invalid trusted timezone") from exc
+    else:
+        try:
+            data = json.loads(src.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {}
+        if not isinstance(data, dict):
+            return {}
     farms = data.get("farms") if isinstance(data.get("farms"), dict) else {}
     out: dict[str, dict] = {}
     for name, entry in farms.items():
@@ -469,6 +508,24 @@ def load_farm_locations(path: str | Path | None = None) -> dict[str, dict]:
         if clean:
             out[key] = clean
     return out
+
+
+def trusted_farm_timezone(farm):
+    """Resolve trusted per-farm timezone without advisory-weather fallback."""
+    import os
+    from services.persistence import GreenhouseStore, TrustedTimezoneUnavailable
+    explicit = os.environ.get("AGRISENCE_FARM_LOCATIONS")
+    if explicit is not None and not explicit.strip():
+        raise TrustedTimezoneUnavailable("Invalid trusted configuration path")
+    locations = load_farm_locations(explicit, strict=True)
+    if farm is None:
+        return None
+    if not isinstance(farm, str) or not farm.strip():
+        raise TrustedTimezoneUnavailable("Invalid trusted farm identity")
+    entry = locations.get(farm.strip().lower())
+    if not entry or "timezone" not in entry:
+        return None
+    return GreenhouseStore._resolve_timezone(entry["timezone"], "farm timezone")
 
 
 def reset_farm_locations_cache() -> None:

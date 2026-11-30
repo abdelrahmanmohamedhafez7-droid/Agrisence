@@ -41,7 +41,7 @@ from controllers.base import IrrigationController
 from iot.adapters import DisabledESP32Adapter
 from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
 from models.model_adapters import registered_model_types
-from services.persistence import GreenhouseStore, PersistenceError
+from services.persistence import GreenhouseStore, PersistenceError, TrustedTimezoneUnavailable
 from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
 from rules.common import Reading
 from services.vent_simulation import (
@@ -431,30 +431,10 @@ def _now_utc():
 
 
 
-def _trusted_farm_timezone(farm: str | None):
-    """Resolve the trusted per-farm timezone from the trusted farm-location config.
-
-    P0-1: the farm's trusted timezone is the trusted, application-configured
-    value for the farm; incoming timestamp offsets are never trusted. Returns
-    None when the farm has no trusted timezone configured (caller falls back
-    to the store default). An unresolvable zone raises ValueError.
-    """
-    if farm is None:
-        return None
-    try:
-        from services.weather_provider import load_farm_locations
-        # Same trusted farm-location configuration the weather resolver uses.
-        loc_path = os.getenv("AGRISENCE_FARM_LOCATIONS") or None
-        entry = load_farm_locations(loc_path).get(farm.strip().lower())
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not isinstance(entry, dict):
-        return None
-    tz = entry.get("timezone")
-    if not isinstance(tz, str) or not tz.strip():
-        return None
-    from services.persistence import GreenhouseStore
-    return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
+def _trusted_farm_timezone(farm):
+    """Use the shared strict trusted calendar resolver, not advisory fallback."""
+    from services.weather_provider import trusted_farm_timezone
+    return trusted_farm_timezone(farm)
 
 
 @app.get("/")
@@ -816,6 +796,8 @@ def record_confirmed_irrigation(item: ConfirmedIrrigationIn, request: Request):
                 "scope": {"farm": item.farm, "plot": item.plot},
                 "trusted_timezone": str(getattr(farm_tz, "key", farm_tz)) if farm_tz else None,
                 "actuation_enabled": False}
+    except TrustedTimezoneUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -856,6 +838,8 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
         )
         return {"state": state, "persisted": state is not None,
                 "scope": {"farm": farm, "plot": plot}}
+    except TrustedTimezoneUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except Exception as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -906,6 +890,8 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
             "physical_pump_command": False,
             "actuation_enabled": False,
         }
+    except TrustedTimezoneUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except PumpSimulationError as exc:
         msg = str(exc)
         status = 409 if ("already recorded" in msg or "active simulated operation" in msg
@@ -950,6 +936,8 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
             "physical_pump_command": False,
             "actuation_enabled": False,
         }
+    except TrustedTimezoneUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except PumpSimulationError as exc:
         msg = str(exc)
         status = 409 if ("terminal" in msg.lower() or "does not match" in msg.lower()
@@ -965,6 +953,8 @@ def get_pump_simulation_operation(operation_id: str):
     try:
         return {"operation": pump_sim.get(operation_id, now=datetime.now(timezone.utc)),
                 "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
+    except TrustedTimezoneUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except PumpSimulationError as exc:
         msg = str(exc)
         status = 404 if "unknown operation" in msg.lower() else 422
@@ -1001,6 +991,8 @@ def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = N
         key = resource_key(farm, plot)
     try:
         accounting = pump_sim.accounting_for_resource(key, now=datetime.now(timezone.utc))
+    except TrustedTimezoneUnavailable as exc:
+        raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except PumpSimulationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return {"accounting": accounting,

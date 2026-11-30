@@ -41,3 +41,74 @@ def test_cycle_explicit_input_errors_and_missing_history(cycle_env):
     _buffer(env)
     assert _cycle(env,local_datetime='2026-01-01T12:00:00').status_code==422
     assert _cycle(env,ppfd_series=[],lux_series=[]).status_code==422
+
+
+@pytest.mark.parametrize('content',[
+ '{bad', '[]', '{}', '{"farms":[]}', '{"farms":{"f":[]}}',
+ '{"farms":{"f":{"timezone":null}}}', '{"farms":{"f":{"timezone":"Not/AZone"}}}',
+ '{"farms":{"F":{"timezone":"UTC"}," f ":{}}}',
+ '{"farms":{"f":{"timezone":"UTC","timezone":"UTC"}}}',
+])
+def test_trusted_timezone_corruption_blocks_without_fallback(tmp_path,monkeypatch,content):
+    import services.weather_provider as w
+    import api.app as app
+    import services.pump_simulation as pump
+    from services.persistence import GreenhouseStore,TrustedTimezoneUnavailable
+    p=tmp_path/'locations.json';p.write_text(content);monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(p))
+    store=GreenhouseStore(tmp_path/'db.sqlite');before=dump(store)
+    for call in (lambda:app._trusted_farm_timezone('f'),lambda:pump.PumpSimulation(store)._timezone('f')):
+        with pytest.raises(TrustedTimezoneUnavailable):call()
+    assert dump(store)==before
+    # Weather's legacy permissive advisory API is not changed.
+    assert isinstance(w.load_farm_locations(p),dict)
+
+
+def test_trusted_timezone_absent_valid_explicit_missing_and_dst(tmp_path,monkeypatch):
+    import json
+    from datetime import datetime, timezone
+    import services.weather_provider as w
+    from services.persistence import GreenhouseStore,TrustedTimezoneUnavailable
+    from services.pump_simulation import PumpSimulation
+    monkeypatch.delenv('AGRISENCE_FARM_LOCATIONS',raising=False)
+    monkeypatch.setattr(w,'DEFAULT_FARM_LOCATIONS',tmp_path/'absent-default')
+    store=GreenhouseStore(tmp_path/'db',timezone='UTC');sim=PumpSimulation(store)
+    assert sim._timezone('f')==store.trusted_tz
+    monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(tmp_path/'missing'))
+    with pytest.raises(TrustedTimezoneUnavailable):sim._timezone('f')
+    p=tmp_path/'valid';p.write_text(json.dumps({'farms':{'Farm':{'timezone':'America/New_York'},'other':{}}}));monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(p))
+    tz=sim._timezone(' farm ')
+    assert datetime(2025,3,9,6,30,tzinfo=timezone.utc).astimezone(tz).hour==1
+    assert datetime(2025,3,9,7,30,tzinfo=timezone.utc).astimezone(tz).hour==3
+    assert datetime(2025,1,1,2,tzinfo=timezone.utc).astimezone(tz).date().isoformat()=='2024-12-31'
+    assert sim._timezone('other')==store.trusted_tz
+
+
+def test_trusted_timezone_unreadable_and_unexpected_are_distinguished(tmp_path,monkeypatch):
+    import services.weather_provider as w
+    from pathlib import Path
+    from services.persistence import TrustedTimezoneUnavailable
+    monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(tmp_path/'file'))
+    def denied(*a,**k):raise PermissionError('private path')
+    monkeypatch.setattr(Path,'read_text',denied)
+    with pytest.raises(TrustedTimezoneUnavailable):w.trusted_farm_timezone('f')
+    def broken(*a,**k):raise RuntimeError('bug')
+    monkeypatch.setattr(Path,'read_text',broken)
+    with pytest.raises(RuntimeError):w.trusted_farm_timezone('f')
+
+
+def test_invalid_timezone_blocks_actual_workflow_and_pump_without_mutation(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from fastapi.testclient import TestClient
+    import api.app as app
+    from services.persistence import GreenhouseStore,TrustedTimezoneUnavailable
+    from services.pump_simulation import PumpSimulation
+    from test_m3_d_safety_contracts import _mk_block,_tank
+    p=tmp_path/'invalid';p.write_text('{bad');monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(p))
+    store=GreenhouseStore(tmp_path/'db');monkeypatch.setattr(app,'store',store);sim=PumpSimulation(store);before=dump(store)
+    now=datetime.now(timezone.utc);block=_mk_block(now,water_source=_tank(now));block.update(simulation=True,simulation_confirmed=True)
+    body={'environment':'open_field','scenario':'monitor_existing_crop','crop':'tomato','farm':'f','plot':'p','irrigation':block}
+    with TestClient(app.app) as client:r=client.post('/api/v1/workflow/evaluate',json=body)
+    assert r.status_code==200,r.text
+    assert r.json()['rule4_independent']['failure_kind']=='service_unavailable' and not r.json()['rule4_independent']['evaluated']
+    with pytest.raises(TrustedTimezoneUnavailable):sim.create_operation(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation=block,simulation=True,simulation_confirmed=True,now=now)
+    assert dump(store)==before

@@ -216,29 +216,9 @@ def _canonical_evidence(raw):
 
 
 def _trusted_farm_timezone(farm):
-    """Resolve the trusted per-farm timezone from the trusted farm-location config.
-
-    Uses the same trusted farm-location configuration the weather resolver
-    uses. Returns None when the farm has no trusted timezone configured.
-    """
-    if farm is None or not isinstance(farm, str):
-        return None
-    try:
-        from services.weather_provider import load_farm_locations
-        loc_path = os.getenv("AGRISENCE_FARM_LOCATIONS") or None
-        entry = load_farm_locations(loc_path).get(farm.strip().lower())
-    except (OSError, json.JSONDecodeError):
-        return None
-    if not isinstance(entry, dict):
-        return None
-    tz = entry.get("timezone")
-    if not isinstance(tz, str) or not tz.strip():
-        return None
-    from services.persistence import GreenhouseStore
-    try:
-        return GreenhouseStore._resolve_timezone(tz.strip(), "farm timezone")
-    except ValueError:
-        return None
+    """Use the shared strict trusted calendar resolver, not advisory fallback."""
+    from services.weather_provider import trusted_farm_timezone
+    return trusted_farm_timezone(farm)
 
 
 def _source_is_ok(evidence, now, policy=None):
