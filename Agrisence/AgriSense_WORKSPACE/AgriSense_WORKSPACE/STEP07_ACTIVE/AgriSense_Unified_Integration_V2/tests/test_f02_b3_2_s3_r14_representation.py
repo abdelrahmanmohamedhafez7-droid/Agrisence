@@ -36,7 +36,8 @@ def test_zero_or_unrepresentable_never_yields_authority(dose,state):
  ({**BASE,'dose_ml':0.1},'irrigate_recommended',0.1,1.0),
  ({**BASE,'dose_ml':0.100000001},'irrigate_recommended',0.1,1.0),
  ({**BASE,'flow_ml_per_min':60/0.099999999},'insufficient_data',None,None),
- ({**BASE,'flow_ml_per_min':600},'irrigate_recommended',1.0,0.1),
+ # Binary float 0.1 is greater than the exact 1/10-second bound at 600 mL/min.
+ ({**BASE,'flow_ml_per_min':600},'insufficient_data',None,None),
  ({**BASE,'flow_ml_per_min':60/0.100000001},'irrigate_recommended',1.0,0.1),
  (BASE,'irrigate_recommended',1.0,10.0),
 ],ids=['dose-below','dose-exact','dose-above','runtime-below','runtime-exact','runtime-above','ordinary'])
@@ -59,7 +60,10 @@ def test_zero_representation_guard_omission_reproduces_both(which,monkeypatch):
     assert source.count(guard)==1
     ns=dict(module.__dict__);exec(compile(source.replace(guard,'',1),'<omit-positive-representation-guard>','exec'),ns)
     monkeypatch.setattr(module,'_simulation_decision_body',ns['_simulation_decision_body'])
-    dose={**BASE,'dose_ml':0.01} if which=='dose' else {**BASE,'flow_ml_per_min':6000}
+    # Isolate the zero guard: at flow=1 the separately represented runtime
+    # remains within its exact rational bound, so the R15 limit guard does not
+    # mask this genuine omission mutation.
+    dose={**BASE,'dose_ml':0.01,'flow_ml_per_min':1} if which=='dose' else {**BASE,'flow_ml_per_min':6000}
     result=decide(dose=dose,state=STATE)
     assert result.details['decision']=='irrigate_recommended' and result.details['irrigating_next'] is True
     assert result.details['dose_ml' if which=='dose' else 'estimated_run_s']==0

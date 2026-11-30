@@ -1,0 +1,5 @@
+HEAD=1a3deba89af0556f330276ec8c0dc5607e21e13d; original R14 reproduction (passing means defect observed)
+..                                                                       [100%]
+2 passed in 0.24s
+WALL_SECONDS=3.176
+EXIT=0

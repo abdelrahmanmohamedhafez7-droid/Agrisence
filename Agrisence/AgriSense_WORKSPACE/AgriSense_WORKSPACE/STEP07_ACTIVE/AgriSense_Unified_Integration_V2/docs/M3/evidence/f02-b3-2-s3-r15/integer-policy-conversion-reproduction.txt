@@ -1,0 +1,3 @@
+Candidate post-boundary checks, actual first-operation policy conversion
+original integer limit= 9007199254740995 persisted float= 9007199254740996.0 reservation= 9007199254740996.0 exceeds original= True physical= False
+EXIT=0

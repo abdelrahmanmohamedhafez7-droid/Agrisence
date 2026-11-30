@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import math
+from fractions import Fraction
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -477,6 +478,20 @@ def _simulation_decision_body(
     safe_run_s = math.floor(scaled_run_s) / 10.0
     if safe_amount <= 0 or safe_run_s <= 0:
         return _stop(result, "insufficient_data", "Calculated dose or run time cannot be represented as positive.")
+    # Fraction represents the actual accepted Python numbers exactly, not a
+    # decimal reinterpretation. Compare against original bounds rather than
+    # rounded subtraction, multiplication, division or scaling intermediates.
+    requested = Fraction(dose["dose_ml"])
+    daily_remaining = Fraction(dose["max_daily_ml"]) - Fraction(state.get("daily_used_ml", 0))
+    cycle_remaining = Fraction(dose["max_cycle_ml"]) - Fraction(state.get("cycle_used_ml", 0))
+    flow = Fraction(dose["flow_ml_per_min"])
+    max_run = Fraction(dose["max_run_s"])
+    permitted_volume = min(requested, daily_remaining, cycle_remaining)
+    if (Fraction(safe_amount) > permitted_volume or
+            Fraction(safe_amount) * 60 > max_run * flow or
+            Fraction(safe_run_s) > max_run or
+            Fraction(safe_run_s) * flow > permitted_volume * 60):
+        return _stop(result, "insufficient_data", "Calculated dose or run time exceeds an existing limit.")
     result.status = ADJUST
     result.details.update({
         "decision": "irrigate_recommended",

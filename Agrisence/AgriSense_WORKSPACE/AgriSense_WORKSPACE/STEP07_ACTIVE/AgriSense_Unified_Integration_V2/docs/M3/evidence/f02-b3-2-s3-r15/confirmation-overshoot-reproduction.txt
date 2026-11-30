@@ -1,0 +1,3 @@
+R15 exploratory unmodified confirmation path with candidate create guards
+authorized= 150.0 reported= 150.00000000000003 confirmed_status= confirmed confirmed_delivered= 150.00000000000003 exceeds_authorized= True physical= False
+EXIT=0

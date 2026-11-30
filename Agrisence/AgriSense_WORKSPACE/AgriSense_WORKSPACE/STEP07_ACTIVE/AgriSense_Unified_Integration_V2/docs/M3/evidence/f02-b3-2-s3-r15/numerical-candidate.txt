@@ -1,0 +1,40 @@
+R15 numerical candidate
+.....................FF...........FF.                                    [100%]
+=================================== FAILURES ===================================
+______ test_simulation_exact_original_remainder_with_nonzero_usage[daily] ______
+tests/test_f02_b3_2_s3_r15_numerical.py:54: in test_simulation_exact_original_remainder_with_nonzero_usage
+    out=decide(dose=dose,state=state);assert not assert_safe_recommendation(out,dose,state)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert not True
+E    +  where True = assert_safe_recommendation(Result(rule='4_irrigation_greenhouse', status='needs_adjustment', reasons=['Moisture 30.0% VWC is below start threshol...', 'simulation_source': 'fixture', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]), {'dose_ml': 10, 'wait_s': 0, 'max_cycle_ml': 1000, 'max_daily_ml': 148.89999999999998, ...}, {'daily_used_ml': 148.0, 'cycle_used_ml': 0, 'irrigating': False})
+______ test_simulation_exact_original_remainder_with_nonzero_usage[cycle] ______
+tests/test_f02_b3_2_s3_r15_numerical.py:54: in test_simulation_exact_original_remainder_with_nonzero_usage
+    out=decide(dose=dose,state=state);assert not assert_safe_recommendation(out,dose,state)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert not True
+E    +  where True = assert_safe_recommendation(Result(rule='4_irrigation_greenhouse', status='needs_adjustment', reasons=['Moisture 30.0% VWC is below start threshol...', 'simulation_source': 'fixture', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]), {'dose_ml': 10, 'wait_s': 0, 'max_cycle_ml': 148.89999999999998, 'max_daily_ml': 1000, ...}, {'daily_used_ml': 0, 'cycle_used_ml': 148.0, 'irrigating': False})
+__ test_pump_guard_omission_reproduces_overshoot_even_when_advisory_bypassed ___
+tests/test_f02_b3_2_s3_r15_numerical.py:120: in test_pump_guard_omission_reproduces_overshoot_even_when_advisory_bypassed
+    assert source.count(old)==1
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x555a0c320ab0>('    if (exact_dose > Fraction(server_dose) or\n            exact_dose + usage["_exact_daily_used"] > Fraction(policy[...exact_dose * 60):\n        raise PumpSimulationError("represented reservation or runtime exceeds an existing limit")\n')
+E    +    where <built-in method count of str object at 0x555a0c320ab0> = 'def create_operation(\n    self,\n    *,\n    event_id: str,\n    farm: Optional[str],\n    plot: Optional[str],\n   ...load, cycle_number=int(record.get("cycle_number", 1) or 1))\n\n    return {**self._dict(record), "duplicate": False}\n'.count
+__________ test_exact_snapshot_addition_includes_existing_real_usage ___________
+tests/test_f02_b3_2_s3_r15_numerical.py:139: in test_exact_snapshot_addition_includes_existing_real_usage
+    with pytest.raises(PumpSimulationError,match='exceeds an existing limit'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+=============================== warnings summary ===============================
+tests/test_f02_b3_2_s3_r15_numerical.py::test_pump_independent_guard_rejects_unsafe_advisory_and_rolls_back
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r15_numerical.py::test_simulation_exact_original_remainder_with_nonzero_usage[daily]
+FAILED tests/test_f02_b3_2_s3_r15_numerical.py::test_simulation_exact_original_remainder_with_nonzero_usage[cycle]
+FAILED tests/test_f02_b3_2_s3_r15_numerical.py::test_pump_guard_omission_reproduces_overshoot_even_when_advisory_bypassed
+FAILED tests/test_f02_b3_2_s3_r15_numerical.py::test_exact_snapshot_addition_includes_existing_real_usage
+4 failed, 33 passed, 1 warning in 0.84s
+WALL_SECONDS=4.103
+EXIT=1

@@ -53,6 +53,7 @@ import json
 import sqlite3
 import math
 import os
+from fractions import Fraction
 from datetime import datetime, timezone, timedelta
 from typing import Any, Optional
 
@@ -368,6 +369,18 @@ def _source_identity_mismatch(auth, evidence):
     return None
 
 
+def _require_safe_policy_float(label, value, *, flow=False):
+    """Never widen an existing limit when storing accepted numeric values.
+
+    A flow rate affects volume and runtime in opposite directions, so it must
+    convert exactly; a maximum may only convert exactly or downward.
+    """
+    converted = Fraction(float(value))
+    original = Fraction(value)
+    if (flow and converted != original) or (not flow and converted > original):
+        raise PumpSimulationError(f"{label} cannot be represented without widening a limit")
+
+
 def _first_operation_policy(resource_key, dose):
     """Documented first-operation effective policy.
 
@@ -490,8 +503,14 @@ def resolve_effective_policy(conn, resource_key, dose=None):
         )
     for label in ("max_daily_ml", "max_cycle_ml", "max_run_s", "flow_ml_per_min"):
         v = dose.get(label)
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)) or float(v) <= 0:
+        try:
+            valid = (not isinstance(v, bool) and isinstance(v, (int, float)) and
+                     math.isfinite(float(v)) and float(v) > 0)
+        except OverflowError:
+            valid = False
+        if not valid:
             raise PumpSimulationError(f"dose.{label} must be a finite positive number")
+        _require_safe_policy_float(f"dose.{label}", v, flow=label == "flow_ml_per_min")
     return _first_operation_policy(resource_key, dose), "first_operation"
 
 
@@ -939,11 +958,19 @@ class PumpSimulation:
                 failed_day = self._local_day(ts, tz)
         return confirmed_day, failed_day
 
-    def _usage_today_and_lifetime(self, conn, resource_key, now, tz):
-        """Single consistent accounting snapshot (fail-closed)."""
+    def _usage_today_and_lifetime(self, conn, resource_key, now, tz, *, exact_authorization=False):
+        """Single consistent accounting snapshot (fail-closed).
+
+        Creation can request exact sums of the same persisted float values,
+        without changing the existing public accounting projection.
+        """
         rows = self._row_for_resource(conn, resource_key)
         events_by_op = self._events_by_op(conn, [r["operation_id"] for r in rows])
         today = self._local_day(now, tz)
+        current = self._current_cycle(conn, resource_key)
+        current_cycle_number = int(current["cycle_number"]) if current is not None else None
+        exact_daily = Fraction(0)
+        exact_cycle = Fraction(0)
         reserved_today = 0.0
         delivered_today = 0.0
         uncertain_today = 0.0
@@ -973,14 +1000,25 @@ class PumpSimulation:
                 if day == today:
                     uncertain_today += unc
                 uncertain_lifetime += unc
-        current = self._current_cycle(conn, resource_key)
-        current_cycle_number = int(current["cycle_number"]) if current is not None else None
+            if exact_authorization:
+                # Identical day/status attribution to the existing accounting
+                # above, with no rounded addition or subtraction in the guard.
+                chosen = res if status in NON_TERMINAL_STATES else (dlv if status == "confirmed" else unc)
+                if not math.isfinite(chosen) or chosen < 0:
+                    raise PumpSimulationError("stored accounting value must be finite and non-negative")
+                exact_value = Fraction(chosen)
+                if (status in NON_TERMINAL_STATES or
+                        status == "confirmed" and confirmed_day == today or
+                        status not in NON_TERMINAL_STATES and status != "confirmed" and (failed_day or created_day) == today):
+                    exact_daily += exact_value
+                if current_cycle_number is not None and int(r.get("cycle_number", 1) or 1) == current_cycle_number:
+                    exact_cycle += exact_value
         current_cycle_usage = None
         if current is not None:
             usage = self._cycle_usage(conn, resource_key, current_cycle_number, now, tz)
             current_cycle_usage = usage
         lifetime_used = reserved_lifetime + delivered_lifetime + uncertain_lifetime
-        return {
+        snapshot = {
             "today": today,
             "reserved_today_ml": reserved_today,
             "delivered_today_ml": delivered_today,
@@ -1004,6 +1042,10 @@ class PumpSimulation:
             "lifetime_delivered_ml": delivered_lifetime,
             "lifetime_uncertain_ml": uncertain_lifetime,
         }
+        if exact_authorization:
+            snapshot["_exact_daily_used"] = exact_daily
+            snapshot["_exact_cycle_used"] = exact_cycle
+        return snapshot
 
     # ---- ledger state projection (UNIFORM, used by decisions & tests) ----
     def project_simulation_state(self, farm=None, plot=None, *, now=None, _conn=None):
@@ -1504,8 +1546,9 @@ class PumpSimulation:
             )
             cycle_number = int(current_cycle["cycle_number"])
 
-            # Single consistent budget snapshot (fail-closed).
-            usage = self._usage_today_and_lifetime(conn, key, now, tz)
+            # Single consistent budget snapshot (fail-closed). Exact sums use
+            # the same persisted rows and attribution as the public projection.
+            usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=True)
 
             remaining_daily = max(0.0, float(policy["max_daily_ml"]) - usage["daily_used_ml"])
             remaining_cycle = max(
@@ -1527,18 +1570,41 @@ class PumpSimulation:
 
             flow = float(policy["nominal_flow_ml_per_min"])
             run_est = proposed / flow * 60.0
+            if not math.isfinite(run_est):
+                raise PumpSimulationError("calculated reservation runtime is not finite")
             if run_est > float(policy["max_run_s"]):
                 run_est = float(policy["max_run_s"])
                 proposed = run_est / 60.0 * flow
+            if not math.isfinite(proposed * 10):
+                raise PumpSimulationError("calculated reservation cannot be represented")
             dose = math.floor(proposed * 10) / 10.0
-            run_final = math.floor((dose / flow * 60.0) * 10) / 10.0
+            scaled_run = (dose / flow * 60.0) * 10
+            if not math.isfinite(scaled_run):
+                raise PumpSimulationError("calculated reservation runtime cannot be represented")
+            run_final = math.floor(scaled_run) / 10.0
             if run_final > float(policy["max_run_s"]):
                 run_final = float(policy["max_run_s"])
-                dose = math.floor((run_final / 60.0 * flow) * 10) / 10.0
+                scaled_dose = (run_final / 60.0 * flow) * 10
+                if not math.isfinite(scaled_dose):
+                    raise PumpSimulationError("calculated reservation cannot be represented")
+                dose = math.floor(scaled_dose) / 10.0
             if dose <= 0 or run_final <= 0:
                 raise PumpSimulationError(
                     "no permitted irrigation volume remains for this resource after runtime bounding"
                 )
+            # Independent final authority check: compare the actual represented
+            # floats as exact rationals against original policy, cycle and
+            # snapshot values, not rounded float subtraction or sums.
+            exact_dose, exact_run = Fraction(dose), Fraction(run_final)
+            exact_flow = Fraction(flow)
+            exact_max_run = Fraction(policy["max_run_s"])
+            if (exact_dose > Fraction(server_dose) or
+                    exact_dose + usage["_exact_daily_used"] > Fraction(policy["max_daily_ml"]) or
+                    exact_dose + usage["_exact_cycle_used"] > Fraction(current_cycle["budget_ml"]) or
+                    exact_dose * 60 > exact_max_run * exact_flow or
+                    exact_run > exact_max_run or
+                    exact_run * exact_flow > exact_dose * 60):
+                raise PumpSimulationError("represented reservation or runtime exceeds an existing limit")
 
             # P0-4: authorized volume is FIXED at creation. The reservation is
             # never widened beyond tolerance — only consumed (zeroed) or
@@ -1735,6 +1801,7 @@ class PumpSimulation:
                 valid = False
             if not valid:
                 raise PumpSimulationError(f"{label} must be a finite positive number")
+            _require_safe_policy_float(label, value, flow=label == "nominal_flow_ml_per_min")
         if tolerance_pct is None:
             tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
         try:
@@ -1764,7 +1831,9 @@ class PumpSimulation:
             new_values = {"max_daily_ml": float(max_daily_ml), "max_cycle_ml": float(max_cycle_ml),
                           "max_run_s": float(max_run_s), "nominal_flow_ml_per_min": float(nominal_flow_ml_per_min)}
             for label, new_value in new_values.items():
-                if abs(new_value - float(policy[label])) > 1e-9:
+                # A strict change, even by one float step, can narrow a hard
+                # authorization bound and must not be erased by an epsilon.
+                if new_value != float(policy[label]):
                     changes.append({"field": label, "from": float(policy[label]), "to": new_value})
                     new_policy[label] = new_value
             if abs(float(tolerance_pct) - float(policy["tolerance_pct"])) > 1e-9:
@@ -2311,7 +2380,7 @@ class PumpSimulation:
         # closed and open cycles).
         tz = self._timezone(record.get("farm"))
         key = record.get("resource_key")
-        usage = self._usage_today_and_lifetime(conn, key, now, tz)
+        usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=True)
         this_op_reserved_today = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
         others_daily = usage["daily_used_ml"] - this_op_reserved_today
         this_op_reserved_current_cycle = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
@@ -2331,7 +2400,7 @@ class PumpSimulation:
         # Tolerance never widens it — an excessive delivery is an explicit fault
         # (excessive volume is preserved in the audit event, never clipped into
         # success). No caller-supplied value may substitute for this bound.
-        if delivered > authorized_dose_ml + 1e-9:
+        if Fraction(delivered) > Fraction(authorized_dose_ml):
             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
                 f"hard_cap_fault: delivered_ml={delivered:.1f} exceeds the immutable authorized dose "
                 f"{authorized_dose_ml:.1f}ml"
@@ -2348,7 +2417,10 @@ class PumpSimulation:
 
         remaining_daily_after = float(policy["max_daily_ml"]) - others_daily
         remaining_cycle_after = current_cycle_budget - others_current_cycle
-        if delivered > remaining_daily_after + 1e-9 or delivered > remaining_cycle_after + 1e-9:
+        exact_others_daily = usage["_exact_daily_used"] - Fraction(this_op_reserved_today)
+        exact_others_cycle = usage["_exact_cycle_used"] - Fraction(this_op_reserved_current_cycle)
+        if (Fraction(delivered) + exact_others_daily > Fraction(policy["max_daily_ml"]) or
+                Fraction(delivered) + exact_others_cycle > Fraction(current_cycle_budget)):
             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
                 "hard_cap_fault: delivered_ml="
                 f"{delivered:.1f} exceeds the remaining daily/cycle hard limit "
