@@ -1,0 +1,64 @@
+TESTED_HEAD=b61e05da053516831153aac69092cfedcccb1f28
+COMMAND: pytest -q tests/test_f02_b3_2_s3_r11_simulation.py --tb=short
+FFFFFFF.                                                                 [100%]
+=================================== FAILURES ===================================
+___________ test_supplied_falsy_time_is_invalid_not_server_clock[0] ____________
+tests/test_f02_b3_2_s3_r11_simulation.py:25: in test_supplied_falsy_time_is_invalid_not_server_clock
+    assert r.status=='insufficient_data' and 'now' in r.missing and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'now' in ['moisture'])
+E    +  where ['moisture'] = Result(rule='4_irrigation_greenhouse', status='insufficient_data', reasons=['Soil moisture reading rejected: reading i...ure', 'environment': 'greenhouse', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]).missing
+_________ test_supplied_falsy_time_is_invalid_not_server_clock[False] __________
+tests/test_f02_b3_2_s3_r11_simulation.py:25: in test_supplied_falsy_time_is_invalid_not_server_clock
+    assert r.status=='insufficient_data' and 'now' in r.missing and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'now' in ['moisture'])
+E    +  where ['moisture'] = Result(rule='4_irrigation_greenhouse', status='insufficient_data', reasons=['Soil moisture reading rejected: reading i...ure', 'environment': 'greenhouse', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]).missing
+____________ test_supplied_falsy_time_is_invalid_not_server_clock[] ____________
+tests/test_f02_b3_2_s3_r11_simulation.py:25: in test_supplied_falsy_time_is_invalid_not_server_clock
+    assert r.status=='insufficient_data' and 'now' in r.missing and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'now' in ['moisture'])
+E    +  where ['moisture'] = Result(rule='4_irrigation_greenhouse', status='insufficient_data', reasons=['Soil moisture reading rejected: reading i...ure', 'environment': 'greenhouse', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]).missing
+__________ test_supplied_falsy_time_is_invalid_not_server_clock[bad3] __________
+tests/test_f02_b3_2_s3_r11_simulation.py:25: in test_supplied_falsy_time_is_invalid_not_server_clock
+    assert r.status=='insufficient_data' and 'now' in r.missing and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'now' in ['moisture'])
+E    +  where ['moisture'] = Result(rule='4_irrigation_greenhouse', status='insufficient_data', reasons=['Soil moisture reading rejected: reading i...ure', 'environment': 'greenhouse', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]).missing
+__________ test_supplied_falsy_time_is_invalid_not_server_clock[bad4] __________
+tests/test_f02_b3_2_s3_r11_simulation.py:25: in test_supplied_falsy_time_is_invalid_not_server_clock
+    assert r.status=='insufficient_data' and 'now' in r.missing and r.details['pump_on'] is False
+E   AssertionError: assert ('insufficient_data' == 'insufficient_data'
+E
+E       insufficient_data and 'now' in ['moisture'])
+E    +  where ['moisture'] = Result(rule='4_irrigation_greenhouse', status='insufficient_data', reasons=['Soil moisture reading rejected: reading i...ure', 'environment': 'greenhouse', 'common_irrigation_architecture': 'common_simulation_decision_v1'}, data_sources=[]).missing
+___________ test_none_age_cannot_disable_legacy_freshness[moisture] ____________
+tests/test_f02_b3_2_s3_r11_simulation.py:33: in test_none_age_cannot_disable_legacy_freshness
+    assert r.details['decision']=='blocked_sensor'
+E   AssertionError: assert 'irrigate_recommended' == 'blocked_sensor'
+E
+E     - blocked_sensor
+E     + irrigate_recommended
+__________ test_none_age_cannot_disable_legacy_freshness[legacy_tank] __________
+tests/test_f02_b3_2_s3_r11_simulation.py:36: in test_none_age_cannot_disable_legacy_freshness
+    assert r.details['decision']=='blocked_tank'
+E   AssertionError: assert 'irrigate_recommended' == 'blocked_tank'
+E
+E     - blocked_tank
+E     + irrigate_recommended
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_supplied_falsy_time_is_invalid_not_server_clock[0]
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_supplied_falsy_time_is_invalid_not_server_clock[False]
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_supplied_falsy_time_is_invalid_not_server_clock[]
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_supplied_falsy_time_is_invalid_not_server_clock[bad3]
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_supplied_falsy_time_is_invalid_not_server_clock[bad4]
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_none_age_cannot_disable_legacy_freshness[moisture]
+FAILED tests/test_f02_b3_2_s3_r11_simulation.py::test_none_age_cannot_disable_legacy_freshness[legacy_tank]
+7 failed, 1 passed in 0.32s
+WALL_SECONDS=3.545
+EXIT=1

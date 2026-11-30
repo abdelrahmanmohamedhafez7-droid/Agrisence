@@ -194,7 +194,8 @@ def _simulation_decision_body(
             "simulation mode requires an explicit simulation_profiles mapping; "
             "use services.rule4_simulation.load_simulation_thresholds()"
         )
-    now = now or datetime.now(timezone.utc)
+    if now is None:
+        now = datetime.now(timezone.utc)
     result = Result(rule="4_irrigation_greenhouse", status=OK)
 
     if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
@@ -274,6 +275,11 @@ def _simulation_decision_body(
     if not valid_state:
         return _stop(result, "state_invalid", state_reason, missing=["state"])
 
+    # check_reading treats None as an explicit request to disable freshness.
+    # This decision boundary requires freshness, even for legacy Readings.
+    if max_age_s is None:
+        return _stop(result, "blocked_sensor", "Moisture freshness limit is required.", missing=["moisture"])
+
     # Check moisture first. The measurement method and VWC unit must match.
     if not isinstance(moisture, Reading):
         return _stop(result, "blocked_sensor", "Soil moisture reading is missing.", missing=["moisture"])
@@ -330,6 +336,8 @@ def _simulation_decision_body(
         if not ws["ok"]:
             return _stop(result, "blocked_tank", f"Water source is not available: {ws['reason']}", missing=["water_source"])
     else:
+        if tank_max_age_s is None:
+            return _stop(result, "blocked_tank", "Tank freshness limit is required.", missing=["water_level"])
         tank, tank_reason = _tank_state(water_level, now, tank_max_age_s, tank_unit)
         result.details["tank_state"] = tank
         if tank != "ok":

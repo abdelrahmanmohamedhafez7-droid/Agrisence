@@ -2569,8 +2569,8 @@
       "quantity": null,
       "unit": "s",
       "applicability": "optional",
-      "validation": "check_reading requires finite nonnegative age limit",
-      "missing_behavior": "invalid limit causes blocked_sensor; omitted uses existing default",
+      "validation": "finite nonnegative age limit required; None cannot disable freshness",
+      "missing_behavior": "invalid or None limit causes blocked_sensor; omitted uses existing default",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -2587,8 +2587,8 @@
       "quantity": null,
       "unit": "s",
       "applicability": "optional",
-      "validation": "legacy Reading uses check_reading; structured source uses resolver age comparison",
-      "missing_behavior": "omitted uses existing default; invalid legacy freshness blocks_tank",
+      "validation": "finite nonnegative age limit required; legacy Reading uses check_reading and structured source uses resolver",
+      "missing_behavior": "omitted uses existing default; invalid or None freshness blocks tank",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
