@@ -1,0 +1,13 @@
+TESTED_HEAD=8cfde14770391f01b7d9be85bddaccf7fbb8e097
+DB=/tmp/tmp.asFuiFBdOg/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_1_r1_math.py tests/test_f02_b3_1_r2_partial_guards.py tests/test_f02_b3_1_r2a_authority.py tests/test_f02_b3_1_r2b_closure.py tests/test_f02_b3_1_r2b_partial_dispatch.py tests/test_f02_b3_1_r2c_partial_integration.py tests/test_f02_b3_1_r2c_priority_b.py tests/test_f02_b3_1_r2c_shared_context.py tests/test_f02_b3_1_sensor_math.py --tb=short
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+........................................................................ [ 72%]
+........................................................................ [ 86%]
+.................................................................        [100%]
+497 passed in 25.78s
+WALL_SECONDS=28.935
+EXIT=0

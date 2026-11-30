@@ -1,0 +1,1 @@
+Initial sequential runner terminated after R8 because the per-selection output group used exit in the parent shell; R8 completed with exit 0, but the remaining selections did not run. The runner was corrected to execute each selection in a subshell, preserving the R8 log and resuming with R7.

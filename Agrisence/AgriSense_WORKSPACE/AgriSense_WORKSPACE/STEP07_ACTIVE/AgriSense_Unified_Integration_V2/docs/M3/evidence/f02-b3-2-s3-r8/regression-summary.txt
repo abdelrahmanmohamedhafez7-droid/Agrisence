@@ -1,0 +1,17 @@
+r8 EXIT=0 146 passed, 1 warning in 1.80s WALL_SECONDS=4.959
+r7 EXIT=0 144 passed, 1 warning in 1.02s WALL_SECONDS=3.684
+r6 EXIT=0 958 passed, 1 warning in 12.60s WALL_SECONDS=15.508
+s3-r5 EXIT=0 67 passed, 1 warning in 2.84s WALL_SECONDS=5.839
+s3-r4 EXIT=0 30 passed, 1 warning in 2.79s WALL_SECONDS=5.812
+s3-r3 EXIT=0 145 passed, 1 warning in 2.43s WALL_SECONDS=5.606
+s3-r2 EXIT=0 370 passed, 1 warning in 5.44s WALL_SECONDS=8.467
+independent EXIT=0 91 passed, 1 warning in 2.03s WALL_SECONDS=4.939
+s3-focused EXIT=0 129 passed, 1 warning in 1.94s WALL_SECONDS=4.936
+irrigation-vent-regression EXIT=0 297 passed, 1 warning in 11.91s WALL_SECONDS=15.925
+boundaries EXIT=0 239 passed, 1 warning in 12.50s WALL_SECONDS=16.729
+b31 EXIT=0 497 passed in 25.78s WALL_SECONDS=28.935
+s1-focused EXIT=0 563 passed, 1 warning in 11.91s WALL_SECONDS=15.181
+s2-focused EXIT=0 299 passed, 1 warning in 32.85s WALL_SECONDS=36.956
+historical-nine EXIT=0 9 passed, 1 warning in 8.52s WALL_SECONDS=12.642
+trusted-dose EXIT=0 12 passed, 1 warning in 0.84s WALL_SECONDS=4.002
+FINAL_SELECTIONS_EXIT=0
