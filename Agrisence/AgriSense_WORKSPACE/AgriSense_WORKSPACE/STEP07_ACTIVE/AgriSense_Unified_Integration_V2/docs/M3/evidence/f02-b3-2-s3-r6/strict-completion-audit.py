@@ -24,9 +24,16 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py', 'tests/test_f02_b3_2_s3_r13_simulation.py', 'tests/test_f02_b3_2_s3_r14_representation.py', 'tests/test_f02_b3_2_s3_r14_shared_carrier.py', 'tests/test_f02_b3_2_s3_r14_downstream.py', 'tests/test_f02_b3_2_s3_r14_audit.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
+    # R14 adds complete, now-un-xfailed R13 simulation collection and bounded
+    # representation/carrier/downstream/mutation proofs; prior hashes remain.
+    'test_f02_b3_2_s3_r13_simulation': (191, '2f0c8dd90e9cd2a250ebcde8e6d1738c152d83834a6896dd5c079a86e3256f08'),
+    'test_f02_b3_2_s3_r14_representation': (20, '746ab17c2c1b204f69e79c84a0de7ef4662c901f7059bd1b182e32938aa246f3'),
+    'test_f02_b3_2_s3_r14_shared_carrier': (33, '305513b8eb63e463005ea17c2d2a10fdd90df000149c02aa766153a188a31849'),
+    'test_f02_b3_2_s3_r14_downstream': (8, '418408934e85a626e337035e4652166ebdd3e4965574191e69d1ea969bc954b3'),
+    'test_f02_b3_2_s3_r14_audit': (7, '0fcc5679b28935e8d579efdbe4066bacacb1c788aa63dcf25cb00165dcd803c5'),
     'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
     'test_f02_b3_2_s3_r5': (67, 'ef40bcee3b5d5fee90f629b6ec89032e5386cebc4bc77ddc22dd80343df9d782'),
     'test_f02_b3_2_s3_r6': (958, 'a470748ebac3cbbb0182b41c42071136a5c15c758575d7dbdec722cfffbb182a'),
@@ -91,6 +98,30 @@ R10_CONSUMER_GROUPS = {
    'test_water_stale_limit_validation_omission_mutation_detected')),
 }
 R11_CONSUMER_GROUPS = {
+ 'r14_simulation_zero_regressions': ('test_f02_b3_2_s3_r13_simulation', (
+  'test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero]',
+  'test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero]',
+  'test_simulation_static_and_dynamic_language_partition', 'test_simulation_static_language_mutations_fail',
+  'test_simulation_actual_dose_nested_carriers_preserve_typed_diagnostic')),
+ 'r14_representation': ('test_f02_b3_2_s3_r14_representation', (
+  'test_zero_or_unrepresentable_never_yields_authority',
+  'test_existing_representation_boundary_is_not_a_physical_threshold',
+  'test_zero_representation_guard_omission_reproduces_both',
+  'test_separate_conservative_rounding_is_not_a_delivery_measurement')),
+ 'r14_shared_carrier': ('test_f02_b3_2_s3_r14_shared_carrier', (
+  'test_shared_result_cannot_hide_evidence_from_profile_provenance',
+  'test_shared_result_profile_metadata_checks_each_evidence_class',
+  'test_shared_profile_carrier_fix_omission_is_detected',
+  'test_cyclic_irrelevant_container_is_handled_without_recursion')),
+ 'r14_downstream': ('test_f02_b3_2_s3_r14_downstream', (
+  'test_actual_pump_transaction_rejects_blocked_recommendation_without_records',
+  'test_actual_workflow_http_reports_block_without_recommendation_or_write',
+  'test_actual_pump_http_rejects_block_without_reservation',
+  'test_same_scope_confirmed_usage_is_not_reset_by_blocked_dose',
+  'test_independently_rounded_advice_is_reinterpreted_by_lifecycle_not_as_delivery')),
+ 'r14_audit_negative': ('test_f02_b3_2_s3_r14_audit', (
+  'test_r14_mandatory_proof_cannot_be_missing_skipped_or_expected_failure',
+  'test_r14_does_not_clear_global_obligations')),
  'r13_upstream_flags': ('test_f02_b3_2_s3_r13_flags', (
   'test_pump_create_rejects_unsupported_raw_feedback_before_database', 'test_workflow_rejects_unsupported_raw_feedback_before_decision',
   'test_workflow_http_classifies_invalid_raw_feedback', 'test_valid_feedback_flags_forward_without_coercion',
@@ -284,7 +315,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags'))
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)

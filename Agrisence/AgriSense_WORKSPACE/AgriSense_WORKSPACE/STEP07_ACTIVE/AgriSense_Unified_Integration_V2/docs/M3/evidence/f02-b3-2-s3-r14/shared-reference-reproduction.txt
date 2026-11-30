@@ -1,0 +1,11 @@
+BASELINE shared-reference reproduction, exploratory Python 3.11
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_shared_result_cannot_hide_evidence_from_profile_provenance ________
+tests/test_f02_b3_2_s3_r14_shared_carrier.py:15: in test_shared_result_cannot_hide_evidence_from_profile_provenance
+    with pytest.raises(EvidenceNotEligible) as exc:
+E   Failed: DID NOT RAISE <class 'preprocessing.feature_compatibility.EvidenceNotEligible'>
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r14_shared_carrier.py::test_shared_result_cannot_hide_evidence_from_profile_provenance
+1 failed in 0.12s
+EXIT=1

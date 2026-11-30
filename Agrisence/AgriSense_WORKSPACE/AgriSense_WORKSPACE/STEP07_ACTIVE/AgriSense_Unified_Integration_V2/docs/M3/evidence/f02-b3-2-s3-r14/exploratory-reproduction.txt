@@ -1,0 +1,18 @@
+Exploratory reproduction at df4b4fa; Python 3.11 system, unmodified exact R13 inputs (the mandatory 3.12 pytest rerun follows restored runtime).
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/rule4_simulation.py", line 528, in simulation_irrigation_decision
+    guard_consumer_evidence('rule4_simulation', crop=crop, stage=stage, medium=medium,
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py", line 670, in guard_consumer_evidence
+    evidence_classes = _evidence_classes()
+                       ^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py", line 75, in _evidence_classes
+    from iot.f02_measurement_context import SimulationEvidence
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_measurement_context.py", line 15, in <module>
+    from iot.f02_database import ProvisioningError
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_database.py", line 21, in <module>
+    from iot.f01_contracts import Deployment
+  File "/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py", line 20, in <module>
+    import rfc8785
+ModuleNotFoundError: No module named 'rfc8785'
+EXIT=1

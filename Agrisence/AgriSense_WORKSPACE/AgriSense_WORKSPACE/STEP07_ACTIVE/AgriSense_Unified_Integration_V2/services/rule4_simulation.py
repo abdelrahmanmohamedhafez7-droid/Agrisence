@@ -475,6 +475,8 @@ def _simulation_decision_body(
         return _stop(result, "insufficient_data", "Calculated dose or run time cannot be represented.")
     safe_amount = math.floor(scaled_amount) / 10.0
     safe_run_s = math.floor(scaled_run_s) / 10.0
+    if safe_amount <= 0 or safe_run_s <= 0:
+        return _stop(result, "insufficient_data", "Calculated dose or run time cannot be represented as positive.")
     result.status = ADJUST
     result.details.update({
         "decision": "irrigate_recommended",

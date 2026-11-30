@@ -6,8 +6,8 @@ from test_f02_b3_2_s3_r11_simulation import decide
 
 @pytest.mark.parametrize('dose',[
  {'dose_ml':1e308,'wait_s':0,'max_cycle_ml':1e308,'max_daily_ml':1e308,'max_run_s':60,'flow_ml_per_min':1e308},
- pytest.param({'dose_ml':0.01,'wait_s':0,'max_cycle_ml':10,'max_daily_ml':10,'max_run_s':600,'flow_ml_per_min':20}, marks=pytest.mark.xfail(strict=True, reason='Pending owner compatibility decision: positive dose is reported as zero')),
- pytest.param({'dose_ml':1,'wait_s':0,'max_cycle_ml':10,'max_daily_ml':10,'max_run_s':600,'flow_ml_per_min':1e308}, marks=pytest.mark.xfail(strict=True, reason='Pending owner compatibility decision: positive run time is reported as zero')),
+ {'dose_ml':0.01,'wait_s':0,'max_cycle_ml':10,'max_daily_ml':10,'max_run_s':600,'flow_ml_per_min':20},
+ {'dose_ml':1,'wait_s':0,'max_cycle_ml':10,'max_daily_ml':10,'max_run_s':600,'flow_ml_per_min':1e308},
 ],ids=['rounding-overflow','dose-rounded-to-zero','runtime-rounded-to-zero'])
 def test_calculated_recommendation_never_overflows_or_rounds_to_zero(dose):
     out=decide(dose=dose)

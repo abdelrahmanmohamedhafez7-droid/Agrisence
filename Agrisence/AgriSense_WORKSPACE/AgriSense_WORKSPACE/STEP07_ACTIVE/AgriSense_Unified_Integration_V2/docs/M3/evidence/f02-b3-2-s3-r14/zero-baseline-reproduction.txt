@@ -1,0 +1,22 @@
+BASELINE=df4b4fa67e38e6f020122f9227fe47ca242ed403
+EXPLORATORY_SYSTEM_PYTHON=3.11.2 (supported runtime temporarily absent; no substitution for required 3.12 final regression)
+COMMAND=PYTHONPATH=/home/user/.cache/agrisence-exploratory:$PWD:tests python3 -m pytest -q --runxfail tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero -ra --tb=short
+.FF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero] _
+tests/test_f02_b3_2_s3_r13_simulation.py:16: in test_calculated_recommendation_never_overflows_or_rounds_to_zero
+    assert math.isfinite(out.details['dose_ml']) and out.details['dose_ml']>0
+E   assert (True and 0.0 > 0)
+E    +  where True = <built-in function isfinite>(0.0)
+E    +    where <built-in function isfinite> = math.isfinite
+_ test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero] _
+tests/test_f02_b3_2_s3_r13_simulation.py:17: in test_calculated_recommendation_never_overflows_or_rounds_to_zero
+    assert math.isfinite(out.details['estimated_run_s']) and out.details['estimated_run_s']>0
+E   assert (True and 0.0 > 0)
+E    +  where True = <built-in function isfinite>(0.0)
+E    +    where <built-in function isfinite> = math.isfinite
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero]
+FAILED tests/test_f02_b3_2_s3_r13_simulation.py::test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero]
+2 failed, 1 passed in 0.18s
+EXIT=1

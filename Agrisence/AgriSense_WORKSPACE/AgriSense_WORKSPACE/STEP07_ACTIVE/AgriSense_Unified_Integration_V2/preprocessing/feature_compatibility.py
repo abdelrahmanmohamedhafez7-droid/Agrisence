@@ -698,9 +698,17 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
             raise EvidenceNotEligible(consumer, path, decision)
         if isinstance(value, (dict, list, tuple, Reading, Result)):
             identity = id(value)
-            if identity in seen:
+            # Simulation profiles have stricter Result-metadata traversal than
+            # other roots. A shared object first encountered under another
+            # root must still be examined in the profile context; retaining a
+            # context-specific visited set also prevents recursive cycles.
+            visit_key = ((identity, path == 'simulation_profiles' or
+                          path.startswith('simulation_profiles.') or
+                          path.startswith('simulation_profiles['))
+                         if consumer == 'rule4_simulation' else identity)
+            if visit_key in seen:
                 continue
-            seen.add(identity)
+            seen.add(visit_key)
             if isinstance(value, dict):
                 pending.extend((_path_child(path, key), item, parts + (key,)) for key, item in value.items())
             elif isinstance(value, (list, tuple)):
