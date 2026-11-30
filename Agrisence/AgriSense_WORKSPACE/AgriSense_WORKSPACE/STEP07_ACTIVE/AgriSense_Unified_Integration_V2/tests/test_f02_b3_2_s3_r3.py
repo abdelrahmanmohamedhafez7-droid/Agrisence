@@ -383,3 +383,13 @@ def test_corrupt_trusted_timezone_blocks_vent_movement_without_mutation(cycle_en
     with pytest.raises(TrustedTimezoneUnavailable):
         env.sim.create_operation(event_id='e',farm=FARM,plot=PLOT,window='a',crop='tomato',stage='vegetative',environment='greenhouse',air_t=None,air_rh=None,weather_safety=ev['weather_safety'],desired_state='open',now=env.now,simulation=True,simulation_confirmed=True)
     assert dump(env.store)==before
+
+
+@pytest.mark.parametrize('patch',[{'configured_at':'bad date'},{'configured_at':'2025-01-01T00:00:00'},{'changes_audit':'[{}]'},{'changes_audit':'[{"at":"bad","event_id":"e","reason":"r","changes":{}}]'},{'changes_audit':'[{"at":"2025-01-01T00:00:00Z","event_id":"e","reason":"r","changes":null}]'}])
+def test_persisted_policy_bad_audit_or_timestamp_rejected(patch):
+    from services.pump_simulation import PumpSimulationError,resolve_effective_policy
+    row=_valid_policy_row('synthetic');row.update(patch)
+    class Conn:
+        def execute(self,*a):return self
+        def fetchone(self):return row
+    with pytest.raises(PumpSimulationError):resolve_effective_policy(Conn(),'synthetic')

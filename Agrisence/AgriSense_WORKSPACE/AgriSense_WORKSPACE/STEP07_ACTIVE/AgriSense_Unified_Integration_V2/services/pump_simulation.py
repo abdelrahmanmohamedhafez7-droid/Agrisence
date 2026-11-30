@@ -422,6 +422,18 @@ def resolve_effective_policy(conn, resource_key, dose=None):
             for label in ("configured_by_event_id", "configured_at"):
                 if not isinstance(row[label], str) or not row[label].strip():
                     raise ValueError("policy configuration identity missing")
+            _parse_time(row["configured_at"], "policy configured_at")
+            # Empty audit is a supported legacy representation. Non-empty
+            # records must match the fields written by policy establishment
+            # and update; neither malformed dates nor missing identity can be
+            # promoted into authoritative history.
+            for change in audit:
+                for label in ("at", "event_id", "reason"):
+                    if not isinstance(change.get(label), str) or not change[label].strip():
+                        raise ValueError("policy audit identity missing")
+                _parse_time(change["at"], "policy audit at")
+                if not isinstance(change.get("changes"), (dict, list)):
+                    raise ValueError("policy audit changes invalid")
             for label in ("max_daily_ml", "max_cycle_ml", "max_run_s", "nominal_flow_ml_per_min", "tolerance_pct", "low_tank_pct", "tank_max_age_s", "wait_s", "min_response_pct"):
                 if isinstance(row[label], bool):
                     raise ValueError("boolean is not a policy number")
