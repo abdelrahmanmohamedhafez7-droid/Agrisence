@@ -507,3 +507,88 @@ def test_vent_effective_policy_actual_override_validation():
                     {'states_supported':['closed','open']},{'control_enabled':True},{'simulation':1},
                     {'simulation_confirmed':False},{'status_allowed':False},{'version':'wrong'}):
         with pytest.raises(VentContractError):build_effective_policy(targets,invalid)
+
+
+def vent_weather_expected():
+    fields={'':('s3.vent_weather_safety','advisory_context','object',None,None),
+            'provenance':('s3.weather_provenance','reading_metadata','provenance',None,None),
+            'hazard_state':('s3.weather_hazard_state','device_declaration','hazard_state',None,None),
+            'quality':('s3.weather_quality','reading_metadata','quality',None,None),
+            'timestamp':('s3.weather_timestamp','timestamp','timestamp',None,None),
+            'scope':('s3.weather_scope','scope_metadata','scope',None,None),
+            'scope.farm':('s3.weather_scope_farm','scope_metadata','farm',None,None),
+            'scope.plot':('s3.weather_scope_plot','scope_metadata','plot',None,None),
+            'wind_speed_m_s':('s3.weather_wind_speed_m_s','measurement','wind','m/s','wind_speed'),
+            'rain_mm':('s3.weather_rain_mm','measurement','rain','mm','rainfall')}
+    return {'weather_safety'+('.'+p if p else ''):(feature,cat,'vent_weather_'+family,unit,quantity) for p,(feature,cat,family,unit,quantity) in fields.items()}
+
+
+def check_vent_weather_family_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    expected=vent_weather_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation']
+    assert len(expected)==10
+    for path,fields in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0]
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('ventilation',path)==fields[0]
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'weather_safety.scope.farm'))
+    assert row['validation']=='normalized farm scope must match normalized request farm'
+    assert row['missing_behavior']=='omitted or None is allowed only when request farm is unscoped; invalid or mismatched farm blocks weather eligibility'
+    return True
+
+
+def test_vent_weather_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_vent_weather_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('ventilation','weather_safety.scope.other')=='ventilation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_vent_weather_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='ventilation' and re.fullmatch(r['path_pattern'],'weather_safety.scope.farm'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],'weather_safety.scope.farm'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_weather_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_weather_expected().items()])
+def test_vent_weather_real_boundary_rejects_typed_evidence(path,feature):
+    from datetime import datetime,timezone
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());parts=path.split('.')
+    kwargs=dict(crop='tomato',stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None)
+    if len(parts)==1:kwargs[parts[0]]=evidence
+    else:
+        node=kwargs.setdefault(parts[0],{})
+        for part in parts[1:-1]:node=node.setdefault(part,{})
+        node[parts[-1]]=evidence
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def test_weather_scope_allows_matching_absent_components_not_fabricated_scope():
+    from datetime import datetime,timezone
+    from services.vent_controller import _validate_weather_safety
+    now=datetime(2026,1,1,tzinfo=timezone.utc)
+    weather={'provenance':'synthetic_fixture','hazard_state':'clear','quality':'ok','timestamp':now.isoformat(),'scope':{}}
+    assert _validate_weather_safety(weather,now,{'farm':None,'plot':None})['eligible_for_movement']
+    assert not _validate_weather_safety(weather,now,{'farm':'f','plot':None})['eligible_for_movement']
+    assert not _validate_weather_safety({**weather,'scope':None},now,{'farm':None,'plot':None})['eligible_for_movement']

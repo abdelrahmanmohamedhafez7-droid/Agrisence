@@ -1094,6 +1094,26 @@ def _ventilation_family(path):
    if field not in details:return None
    rep,val,miss=details[field]
    return dict(common,contract_family='vent_climate_reading_'+field,representation=rep,quantity=None,unit=None,applicability=where+' reading metadata',validation=val,missing_behavior=miss)
+ if p=='weather_safety' or p.startswith('weather_safety.'):
+  name=p[len('weather_safety'):].lstrip('.')
+  values={
+   '':('object','mapping',None,None,'explicit weather safety object required for simulation movement eligibility','missing or invalid object blocks weather eligibility'),
+   'provenance':('provenance','literal provenance label',None,None,'explicit synthetic_fixture, user_declaration, provider_estimate or station_observation','missing or invalid provenance blocks weather eligibility'),
+   'hazard_state':('hazard_state','literal hazard state',None,None,'explicit clear, adverse or unknown hazard state; only clear is eligible','missing, invalid, adverse or unknown blocks weather eligibility'),
+   'quality':('quality','literal quality',None,None,'explicit ok or good quality','missing or invalid quality blocks weather eligibility'),
+   'timestamp':('timestamp','aware datetime or ISO timestamp',None,None,'timezone-aware timestamp, not future and no more than 1800 seconds old','missing, invalid, future or stale timestamp blocks weather eligibility'),
+   'scope':('scope','mapping',None,None,'explicit farm/plot object matching the normalized request scope','missing, invalid or mismatched scope blocks weather eligibility'),
+   'scope.farm':('farm','optional nonblank scope string',None,None,'normalized farm scope must match normalized request farm','omitted or None is allowed only when request farm is unscoped; invalid or mismatched farm blocks weather eligibility'),
+   'scope.plot':('plot','optional nonblank scope string',None,None,'normalized plot scope must match normalized request plot','omitted or None is allowed only when request plot is unscoped; invalid or mismatched plot blocks weather eligibility'),
+   'wind_speed_m_s':('wind','finite nonnegative number excluding bool','m/s','wind_speed','optional finite numeric diagnostic in [0, 200] m/s','absent allowed; invalid or out-of-range value blocks weather eligibility'),
+   'rain_mm':('rain','finite nonnegative number excluding bool','mm','rainfall','optional finite numeric diagnostic in [0, 1000] mm','absent allowed; invalid or out-of-range value blocks weather eligibility')}
+  if name not in values:return None
+  family,rep,unit,quantity,val,miss=values[name]
+  return dict(common,contract_family='vent_weather_'+family,representation=rep,quantity=quantity,unit=unit,
+   applicability='required for simulation movement eligibility except optional wind/rain diagnostics',validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='explicit caller-declared provenance, quality, timestamp and normalized farm/plot scope; no physical verification',
+   authority_restriction='declared simulation safety input; never physical weather verification or actuation authority',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_weather_family_oracle; tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle')
  if p=='policy':
   return dict(common,contract_family='vent_policy_override',representation='mapping or None',quantity=None,unit=None,applicability='optional internal service override',
    validation='merged with documented default policy; profile targets overwrite any supplied open/close thresholds; complete policy checked by validate_policy',
@@ -1335,14 +1355,14 @@ weather_contracts = {
  'weather_safety.quality': ('explicit ok or good quality', 'missing or invalid quality blocks weather eligibility'),
  'weather_safety.timestamp': ('timezone-aware timestamp, not future and no more than 1800 seconds old', 'missing, invalid, future or stale timestamp blocks weather eligibility'),
  'weather_safety.scope': ('explicit farm/plot object matching the normalized request scope', 'missing, invalid or mismatched scope blocks weather eligibility'),
- 'weather_safety.scope.farm': ('farm scope must match normalized request farm', 'missing or mismatched farm blocks scoped weather eligibility'),
- 'weather_safety.scope.plot': ('plot scope must match normalized request plot', 'missing or mismatched plot blocks scoped weather eligibility'),
+ 'weather_safety.scope.farm': ('normalized farm scope must match normalized request farm', 'omitted or None is allowed only when request farm is unscoped; invalid or mismatched farm blocks weather eligibility'),
+ 'weather_safety.scope.plot': ('normalized plot scope must match normalized request plot', 'omitted or None is allowed only when request plot is unscoped; invalid or mismatched plot blocks weather eligibility'),
  'weather_safety.wind_speed_m_s': ('optional finite numeric diagnostic in [0, 200] m/s', 'absent allowed; invalid or out-of-range value blocks weather eligibility'),
  'weather_safety.rain_mm': ('optional finite numeric diagnostic in [0, 1000] mm', 'absent allowed; invalid or out-of-range value blocks weather eligibility'),
 }
 for row in s3_contract_coverage:
  path=row['path_pattern'][1:-1].replace(r'\.', '.')
- if row['consumer'] in ('ventilation','vent_lifecycle') and path in weather_contracts:
+ if row['consumer']=='vent_lifecycle' and path in weather_contracts:
   row['validation'],row['missing_behavior']=weather_contracts[path]
   row['authority_restriction']='weather is a declared simulation safety input; never physical weather verification or actuation authority'
   row['test']='tests/test_f02_b3_2_s3_r3.py::test_independent_weather_contract_oracle'
