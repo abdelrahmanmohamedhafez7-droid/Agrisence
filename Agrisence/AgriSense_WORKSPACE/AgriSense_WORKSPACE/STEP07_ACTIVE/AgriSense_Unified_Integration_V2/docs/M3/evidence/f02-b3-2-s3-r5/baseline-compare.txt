@@ -1,0 +1,13 @@
+HEAD=05d89d49d1c3b76682a3fef2d2635ffd739d4d6a
+s1_contract_coverage UNCHANGED
+s2_contract_coverage UNCHANGED
+s1_coverage_ledger UNCHANGED
+dynamic_profile_grammar UNCHANGED
+s1_soil_and_suitability UNCHANGED
+s1_journey_applicability UNCHANGED
+s2_journey_applicability UNCHANGED
+climate_window UNCHANGED
+raw_climate_order UNCHANGED
+s3_rule4_parameters UNCHANGED
+s3_simulation_profile_fields UNCHANGED
+path_aliases UNCHANGED
