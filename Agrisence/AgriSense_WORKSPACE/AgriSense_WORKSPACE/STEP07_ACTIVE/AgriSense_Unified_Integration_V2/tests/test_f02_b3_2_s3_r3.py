@@ -349,3 +349,23 @@ def test_pump_http_unexpected_errors_are_sanitized(cycle_env,monkeypatch,error,s
     r=env.client.post(url,json=body)
     assert r.status_code==status,r.text
     assert '/database/path' not in r.text and dump(env.store)==before
+
+
+@pytest.mark.parametrize('error,status',[(RuntimeError,500),(ValueError,500),(PersistenceError,503),(sqlite3.OperationalError,503)])
+def test_confirmed_delivery_store_failure_sanitized(tmp_path,monkeypatch,error,status):
+    from test_confirmed_dose_trusted_adapter import _client,_payload,ADAPTER
+    client,store=_client(monkeypatch,tmp_path);before=dump(store)
+    def fail(*a,**k):raise error('synthetic-secret /private/dose-db')
+    monkeypatch.setattr(store,'record_confirmed_irrigation',fail)
+    r=client.post('/api/v1/irrigation/confirmed-dose',json=_payload(farm='f',plot='p'),headers=ADAPTER)
+    assert r.status_code==status and 'synthetic-secret' not in r.text and '/private' not in r.text and dump(store)==before
+
+
+def test_corrupt_existing_confirmed_state_blocks_delivery(tmp_path,monkeypatch):
+    from test_confirmed_dose_trusted_adapter import _client,_payload,ADAPTER
+    client,store=_client(monkeypatch,tmp_path)
+    p=_payload(farm='f',plot='p');r=client.post('/api/v1/irrigation/confirmed-dose',json=p,headers=ADAPTER);assert r.status_code==200,r.text
+    with store._connect() as conn:conn.execute("UPDATE irrigation_states SET payload='not-json'")
+    before=dump(store);p['event_id']='other-event'
+    r=client.post('/api/v1/irrigation/confirmed-dose',json=p,headers=ADAPTER)
+    assert r.status_code==503 and dump(store)==before

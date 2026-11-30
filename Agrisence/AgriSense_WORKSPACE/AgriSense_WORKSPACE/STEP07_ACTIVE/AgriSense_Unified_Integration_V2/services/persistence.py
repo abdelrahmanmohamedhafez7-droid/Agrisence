@@ -102,6 +102,18 @@ class TrustedTimezoneUnavailable(PersistenceError):
     """Trusted farm calendar configuration is unreadable or invalid."""
 
 
+class ConfirmedDeliveryInputError(ValueError):
+    """A specifically validated confirmed-delivery caller error."""
+
+
+class ConfirmedDeliveryConflict(PersistenceError):
+    """An idempotency conflict with an existing immutable event."""
+
+
+class CorruptIrrigationState(PersistenceError):
+    """Persisted confirmed-delivery state cannot be decoded or validated."""
+
+
 class GreenhouseStore:
     def __init__(self, db_path: str | Path, timezone=None):
         self.db_path = Path(db_path)
@@ -852,19 +864,31 @@ class GreenhouseStore:
         never from the incoming timestamp's own offset.
         """
         if not isinstance(event_id, str) or not event_id.strip():
-            raise ValueError("event_id is required for idempotent irrigation recording")
-        ts = self._aware_timestamp(timestamp, "timestamp")
+            raise ConfirmedDeliveryInputError("event_id is required for idempotent irrigation recording")
+        try:
+            ts = self._aware_timestamp(timestamp, "timestamp")
+        except ValueError as exc:
+            raise ConfirmedDeliveryInputError(str(exc)) from exc
         if ts.astimezone(_UTC) > datetime.now(_UTC) + timedelta(seconds=60):
-            raise ValueError("confirmed irrigation timestamp cannot be in the future")
+            raise ConfirmedDeliveryInputError("confirmed irrigation timestamp cannot be in the future")
         if isinstance(delivered_ml, bool) or not isinstance(delivered_ml, (int, float)) or not math.isfinite(float(delivered_ml)) or delivered_ml <= 0:
-            raise ValueError("delivered_ml must be finite and positive")
+            raise ConfirmedDeliveryInputError("delivered_ml must be finite and positive")
         if moisture_vwc_pct is not None and (isinstance(moisture_vwc_pct, bool) or not isinstance(moisture_vwc_pct, (int, float)) or not math.isfinite(float(moisture_vwc_pct)) or not 0 <= moisture_vwc_pct <= 100):
-            raise ValueError("moisture_vwc_pct must be between 0 and 100")
+            raise ConfirmedDeliveryInputError("moisture_vwc_pct must be between 0 and 100")
         tz = self._effective_tz(timezone)
-        key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
+        try:
+            key = self.irrigation_key(crop, medium, method, farm=farm, plot=plot)
+        except ValueError as exc:
+            raise ConfirmedDeliveryInputError(str(exc)) from exc
         local_day = self._local_day(ts, tz)
         event_utc_iso = ts.astimezone(_UTC).isoformat()
         moisture = None if moisture_vwc_pct is None else float(moisture_vwc_pct)
+        def stored_state(row):
+            try:
+                return self.validate_irrigation_state(json.loads(row["payload"]))
+            except (ValueError, TypeError, KeyError, IndexError, OverflowError) as exc:
+                raise CorruptIrrigationState("persisted irrigation state is invalid") from exc
+
         with self._lock, self._connect() as conn:
             # Serialize read-modify-write so concurrent API workers cannot count
             # the same confirmed delivery twice.
@@ -876,29 +900,32 @@ class GreenhouseStore:
             if event_row is not None:
                 # Duplicate event ID: only a duplicate when it belongs to the same scope.
                 if event_row["state_key"] != key:
-                    raise PersistenceError(
+                    raise ConfirmedDeliveryConflict(
                         "event_id %r is already recorded for a different farm/plot scope; "
                         "use a distinct event_id for this scope" % event_id
                     )
-                stored_payload = json.loads(event_row["payload"] or "{}")
-                stored_ts = self._aware_timestamp(event_row["timestamp_utc"], "stored event timestamp").astimezone(_UTC)
-                incoming_ts = ts.astimezone(_UTC)
-                identical = (
-                    stored_ts == incoming_ts
-                    and float(stored_payload.get("delivered_ml", 0)) == float(delivered_ml)
-                    and (float(stored_payload["moisture_vwc_pct"]) if stored_payload.get("moisture_vwc_pct") is not None else None) == moisture
-                )
+                try:
+                    stored_payload = json.loads(event_row["payload"] or "{}")
+                    stored_ts = self._aware_timestamp(event_row["timestamp_utc"], "stored event timestamp").astimezone(_UTC)
+                    incoming_ts = ts.astimezone(_UTC)
+                    identical = (
+                        stored_ts == incoming_ts
+                        and float(stored_payload.get("delivered_ml", 0)) == float(delivered_ml)
+                        and (float(stored_payload["moisture_vwc_pct"]) if stored_payload.get("moisture_vwc_pct") is not None else None) == moisture
+                    )
+                except (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError) as exc:
+                    raise CorruptIrrigationState("persisted irrigation event is invalid") from exc
                 row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
-                state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {}
+                state = stored_state(row) if row else {}
                 if identical:
                     return {**state, "duplicate": True,
                             "event_recorded": {"duplicate": True, "out_of_order": False, "note": None}}
-                raise PersistenceError(
+                raise ConfirmedDeliveryConflict(
                     "event_id %r is already recorded with a different payload; "
                     "refusing to overwrite inconsistent delivery data" % event_id
                 )
             row = conn.execute("SELECT payload FROM irrigation_states WHERE state_key=?", (key,)).fetchone()
-            state = self.validate_irrigation_state(json.loads(row["payload"])) if row else {
+            state = stored_state(row) if row else {
                 "daily_used_ml": 0.0, "cycle_used_ml": 0.0, "irrigating": False,
                 "daily_date": local_day,
             }

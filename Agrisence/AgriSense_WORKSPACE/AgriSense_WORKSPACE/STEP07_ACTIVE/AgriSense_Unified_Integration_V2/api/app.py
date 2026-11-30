@@ -41,7 +41,8 @@ from controllers.base import IrrigationController
 from iot.adapters import DisabledESP32Adapter
 from iot.contracts import TELEMETRY_SCHEMA_VERSION, TELEMETRY_EXAMPLE
 from models.model_adapters import registered_model_types
-from services.persistence import GreenhouseStore, PersistenceError, TrustedTimezoneUnavailable
+from services.persistence import (GreenhouseStore, PersistenceError, TrustedTimezoneUnavailable,
+                                  ConfirmedDeliveryInputError, ConfirmedDeliveryConflict)
 from services.pump_simulation import PumpSimulation, PumpSimulationError, resource_key
 from rules.common import Reading
 from services.vent_simulation import (
@@ -806,8 +807,14 @@ def record_confirmed_irrigation(item: ConfirmedIrrigationIn, request: Request):
         raise HTTPException(status_code=503, detail="Trusted timezone unavailable") from exc
     except HTTPException:
         raise
-    except Exception as exc:
+    except (ConfirmedDeliveryInputError, ConfirmedDeliveryConflict) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (PersistenceError, sqlite3.Error) as exc:
+        log.exception("Confirmed delivery storage unavailable")
+        raise HTTPException(status_code=503, detail="Confirmed delivery service unavailable") from exc
+    except Exception as exc:
+        log.exception("Confirmed delivery failed")
+        raise HTTPException(status_code=500, detail="Internal confirmed delivery failure") from exc
 
 
 @app.get("/api/v1/irrigation/state")
