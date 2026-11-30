@@ -626,6 +626,47 @@ for field, unit in [('daily_used_ml','mL'),('cycle_used_ml','mL'),('last_dose_ml
 # S3-R1: exact supported path roots; unrelated names remain unmapped. The
 # independent oracle lives in tests, not in these generator declarations.
 s3_contract_coverage = []
+# R5 explicit finite family resolver.  An assignment is made at row creation,
+# not inferred from prose or retroactively renamed. Unassigned rows keep the
+# historic generic descriptions and remain explicitly partial. Adding a family
+# requires a consumer/path assignment and actual independent boundary evidence.
+def _policy_family(name):
+ authority='audited simulation policy change only; hard safety fields are server-governed, never physical authority'
+ evidence='tests/test_f02_b3_2_s3_r5.py::test_pump_policy_contract_oracle; tests/test_m3_d_pump_simulation.py::test_policy_change_is_explicit_and_audited'
+ shared=dict(quantity=None, authority_restriction=authority,
+  source_method_profile_time_quality_scope='caller-declared simulation configuration, not a sensor or physical calibration; scope normalized per _norm_scope',test=evidence)
+ if name in ('max_daily_ml','max_cycle_ml','max_run_s','nominal_flow_ml_per_min'):
+  units={'max_daily_ml':'mL','max_cycle_ml':'mL','max_run_s':'s','nominal_flow_ml_per_min':'mL/min'}
+  return dict(shared,contract_family='pump_policy_positive_operational_limit',representation='finite int or float, excluding bool',unit=units[name],
+    applicability='required keyword-only operational limit',validation='finite numeric value strictly greater than zero',
+    missing_behavior='missing argument fails binding; invalid value rejects before reconciliation')
+ if name=='tolerance_pct':
+  return dict(shared,contract_family='pump_policy_tolerance',representation='finite int or float, excluding bool',unit='%',
+    applicability='optional, defaults when None',validation='finite numeric value in inclusive range 0 to 100',
+    missing_behavior='None selects existing default; invalid value rejects before reconciliation')
+ if name=='event_id':
+  return dict(shared,contract_family='pump_policy_event_identity',representation='nonempty string',unit=None,
+    applicability='required keyword-only change event identity',validation='nonblank string, stripped before audit',
+    missing_behavior='missing argument fails binding; blank or non-string rejects before reconciliation')
+ if name=='reason':
+  return dict(shared,contract_family='pump_policy_change_reason',representation='nonempty string',unit=None,
+    applicability='required for a policy change despite default None',validation='nonempty stripped reason is recorded in audit',
+    missing_behavior='missing or empty reason rejects before reconciliation')
+ if name in ('farm','plot'):
+  return dict(shared,contract_family='pump_policy_resource_scope',representation='optional string or None',unit=None,
+    applicability='optional resource-key component; independent farm/plot values',validation='nonblank string is stripped and lowercased; non-string or blank normalizes to absent',
+    missing_behavior='missing or blank selects absent component in structured resource key; no physical scope is authenticated')
+ if name=='now':
+  return dict(shared,contract_family='pump_policy_change_time',representation='aware datetime or ISO timestamp string',unit=None,
+    applicability='optional trusted simulation service time',validation='supplied timestamp must parse and include timezone',
+    missing_behavior='None uses server UTC clock; invalid or naive timestamp rejects before reconciliation')
+ return None
+
+def _s3_family_assignment(consumer,path):
+ if consumer=='pump_policy':
+  return _policy_family(path)
+ return None
+
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
  if feature not in contracts:
   contract(feature,None,unit,category=category,condition='see actual consumer validation',source='declared or simulated; not verified physical evidence')
@@ -638,6 +679,9 @@ def s3alias(consumer,path,feature,category,entry,unit=None,representation='scala
   'source_method_profile_time_quality_scope':('caller-declared or internal simulation context; not authentication or physical calibration; '+contracts[feature].get('method','not established')),
   'missing_behavior':'existing '+entry+' handles missing/invalid; typed evidence unavailable',
   'test':'tests/test_f02_b3_2_s3_r1.py','disposition':'PARTIAL_PENDING_INDEPENDENT_REVIEW'})
+ assignment=_s3_family_assignment(consumer,path)
+ if assignment is not None:
+  s3_contract_coverage[-1].update(assignment)
 # Rule4 simulation argument roots and workflow block are separate actual paths.
 sim='services.rule4_simulation.simulation_irrigation_decision'
 workflow='api.unified_workflow._independent_rule4'
@@ -802,15 +846,8 @@ for row in s3_contract_coverage:
    row['missing_behavior']=missing
    row['authority_restriction']='source declaration is unverified; neither availability nor typed evidence authorizes physical actuation'
    row['test']='tests/test_f02_b3_2_s3_r2.py::test_water_source_semantics_independent_oracle; tests/test_m3_d_water_source.py'
- if row['consumer']=='pump_policy':
-  name=path;row['unit']=policy_units.get(name)
-  if name in policy_units:
-   contracts[row['feature']]['unit']=policy_units[name]
-   row['applicability']='required positive operational limit' if name!='tolerance_pct' else 'optional; existing default applies when absent'
-   row['validation']='finite positive number' if name!='tolerance_pct' else 'finite number between 0 and 100'
-   row['missing_behavior']='invalid limit rejects policy change before reconciliation; optional tolerance uses existing default'
-  row['authority_restriction']='audited software simulation policy; hard safety controls are not caller-editable through this method'
-  row['test']='tests/test_f02_b3_2_s3_r2.py::test_pump_policy_guard_before_mutation; tests/test_m3_d_pump_simulation.py'
+ if row['consumer']=='pump_policy' and path in policy_units:
+  contracts[row['feature']]['unit']=policy_units[path]
  if row['feature'].startswith('s3.vent_initialization_'):
   name=path.rsplit('.',1)[-1]
   row['applicability']='required nonempty provenance' if name=='provenance' else 'one of synthetic or synthetic_fixture must be literal true'

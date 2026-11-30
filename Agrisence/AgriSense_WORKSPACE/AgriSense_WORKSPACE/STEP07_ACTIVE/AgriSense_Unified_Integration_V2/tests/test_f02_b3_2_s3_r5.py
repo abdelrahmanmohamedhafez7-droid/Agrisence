@@ -78,3 +78,83 @@ def test_rejected_managed_binding_never_becomes_irrigation_or_accounting(tmp_pat
     replay=client.post('/api/v1/irrigation/confirmed-dose',json=payload,headers=ADAPTER)
     assert replay.status_code==200 and replay.json()['state']['duplicate'] is True
     assert replay.json()['state']['daily_used_ml']==120 and dump(store)==before
+
+
+# Independent transcription of the *service signature and implementation*,
+# intentionally not imported from the generator or its family definitions.
+POLICY_ORACLE = {
+    'event_id': ('device_declaration', None, 'pump_policy_event_identity', 'nonblank string, stripped before audit', 'missing argument fails binding; blank or non-string rejects before reconciliation'),
+    'farm': ('scope_metadata', None, 'pump_policy_resource_scope', 'nonblank string is stripped and lowercased; non-string or blank normalizes to absent', 'missing or blank selects absent component in structured resource key; no physical scope is authenticated'),
+    'plot': ('scope_metadata', None, 'pump_policy_resource_scope', 'nonblank string is stripped and lowercased; non-string or blank normalizes to absent', 'missing or blank selects absent component in structured resource key; no physical scope is authenticated'),
+    'max_daily_ml': ('safety_configuration','mL','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),
+    'max_cycle_ml': ('safety_configuration','mL','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),
+    'max_run_s': ('safety_configuration','s','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),
+    'nominal_flow_ml_per_min': ('safety_configuration','mL/min','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),
+    'tolerance_pct': ('safety_configuration','%','pump_policy_tolerance','finite numeric value in inclusive range 0 to 100','None selects existing default; invalid value rejects before reconciliation'),
+    'reason': ('advisory_context',None,'pump_policy_change_reason','nonempty stripped reason is recorded in audit','missing or empty reason rejects before reconciliation'),
+    'now': ('timestamp',None,'pump_policy_change_time','supplied timestamp must parse and include timezone','None uses server UTC clock; invalid or naive timestamp rejects before reconciliation'),
+}
+
+
+def check_policy_contract_oracle(matrix):
+    import inspect, re
+    from services.pump_simulation import PumpSimulation
+    signature=inspect.signature(PumpSimulation.set_policy)
+    assert set(signature.parameters)-{'self'} == set(POLICY_ORACLE)
+    rows=[row for row in matrix['s3_contract_coverage'] if row['consumer']=='pump_policy']
+    assert len(rows)==len(POLICY_ORACLE)
+    for name,(category,unit,family,validation,missing) in POLICY_ORACLE.items():
+        matched=[r for r in rows if re.fullmatch(r['path_pattern'], name)]
+        assert len(matched)==1, name
+        row=matched[0];feature='s3.pump_policy_'+name
+        assert (row['feature'],row['category'],row['unit'],row.get('contract_family'),row['validation'],row['missing_behavior']) == (feature,category,unit,family,validation,missing)
+        matches=[a for a in matrix['path_aliases'] if a['consumer']=='pump_policy' and re.fullmatch(a['pattern'],name)]
+        assert len(matches)==1 and matches[0]['feature']==feature
+    return True
+
+
+def test_pump_policy_contract_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature, _feature_matrix
+    assert check_policy_contract_oracle(_feature_matrix())
+    assert _consumer_feature('pump_policy','other_scope')=='pump_policy.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row_removed','family','category','unit','validation','missing','binding','alias_removed','competing_alias'])
+def test_policy_oracle_detects_contract_mutations(mutation):
+    import copy
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='pump_policy' and r['path_pattern']=='^max_daily_ml$')
+    if mutation=='row_removed':m['s3_contract_coverage'].remove(row)
+    elif mutation in ('family','category','unit','validation','missing','binding'):
+        field={'family':'contract_family','category':'category','unit':'unit','validation':'validation','missing':'missing_behavior','binding':'feature'}[mutation]
+        row[field]='incorrect'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='pump_policy' and a['pattern']=='^max_daily_ml$')
+        if mutation=='alias_removed':m['path_aliases'].remove(alias)
+        else:m['path_aliases'].append({**alias,'feature':'s3.pump_policy_max_cycle_ml'})
+    with pytest.raises(AssertionError):check_policy_contract_oracle(m)
+
+
+@pytest.mark.parametrize('field,value',[(x,v) for x in ('max_daily_ml','max_cycle_ml','max_run_s','nominal_flow_ml_per_min') for v in (0,-1,float('inf'),True)]+[('tolerance_pct',-1),('tolerance_pct',101),('event_id',' '),('reason',' '),('now','2026-01-01T00:00:00')])
+def test_policy_invalid_actual_boundary_precedes_reconciliation(tmp_path,field,value,monkeypatch):
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation, PumpSimulationError
+    from test_f02_b3_2_s3_r2 import dump
+    store=GreenhouseStore(tmp_path/'store.sqlite');sim=PumpSimulation(store);before=dump(store)
+    def forbidden(*args,**kwargs):raise AssertionError('invalid policy must not reach reconciliation')
+    monkeypatch.setattr(sim,'_reconcile_resource',forbidden)
+    args=dict(event_id='test',farm='f',plot='p',max_daily_ml=400,max_cycle_ml=300,max_run_s=300,nominal_flow_ml_per_min=105,reason='test')
+    args[field]=value
+    with pytest.raises(PumpSimulationError):sim.set_policy(**args)
+    assert dump(store)==before
+
+
+def test_policy_scope_and_time_are_actual_service_semantics():
+    from datetime import datetime, timezone
+    from services.pump_simulation import _norm_scope, PumpSimulation, PumpSimulationError
+    assert _norm_scope(' F ', ' Plot ')==('f','plot')
+    assert _norm_scope(None,' ')==(None,None)
+    assert _norm_scope(7,None)==(None,None)
+    assert PumpSimulation._now(None,'2026-01-01T00:00:00Z')==datetime(2026,1,1,tzinfo=timezone.utc)
+    with pytest.raises(PumpSimulationError):PumpSimulation._now(None,'2026-01-01T00:00:00')
