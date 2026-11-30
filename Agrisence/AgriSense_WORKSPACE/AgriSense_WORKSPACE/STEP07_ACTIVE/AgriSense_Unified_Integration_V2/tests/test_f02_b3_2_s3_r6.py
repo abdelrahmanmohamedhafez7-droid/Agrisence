@@ -1612,7 +1612,7 @@ def vent_profile_settings_expected():
 
 
 def check_vent_profile_settings_oracle(matrix):
-    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation']
+    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation' and x['segments'][0]=='settings']
     assert {tuple(e['segments']) for e in entries}==set(vent_profile_settings_expected())
     assert len(entries)==len(vent_profile_settings_expected())
     for parts,(field,quantity,unit) in vent_profile_settings_expected().items():
@@ -1762,3 +1762,121 @@ def test_interim_r6_audit_is_fail_closed_on_unestablished_or_failed_inputs():
     assert any('missing explicit family' in issue for issue in audit['ledger_issues'](matrix))
     row['validation']='legacy input follows altered consumer'
     assert any('generic validation' in issue for issue in audit['ledger_issues'](matrix))
+
+
+@pytest.mark.parametrize('schema',['current','current_legacy_air','legacy_greenhouse','legacy_both'])
+def test_vent_profile_target_layout_boundary(schema):
+    """Four supported layouts with structured delimiter-bearing identities."""
+    from datetime import datetime,timezone
+    from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart,evaluate_vent_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    crop='crop.with[delimiters]';stage='stage.with[delimiters]';now=datetime(2026,1,1,12,tzinfo=timezone.utc)
+    air={stage:{'day':{'t':[20,30],'rh':[40,70]},'night':{'t':[18,25],'rh':[45,75]}}}
+    env={'air':air} if schema in ('current_legacy_air','legacy_both') else {'environmental_requirements':{'air':air}}
+    crop_def={'environments':{'greenhouse':env}} if schema in ('current','current_legacy_air') else {'greenhouse':env}
+    profile={'crops':{crop:crop_def}}
+    selected,error=_validate_crop_stage(profile,crop,stage,'greenhouse')
+    assert error is None and _profile_targets_for_daypart(selected['stage_air'],now)['t']==[20.0,30.0]
+    evidence=source_result(sample());air[stage]['day']['t'][0]=evidence
+    with pytest.raises(EvidenceNotEligible) as exc:
+        evaluate_vent_decision(crop=crop,stage=stage,local_dt=now,air_t=None,air_rh=None,profile_data=profile)
+    assert exc.value.decision.evidence is evidence and exc.value.decision.consumer_feature=='rule2.profile_air_threshold'
+    assert not exc.value.decision.actuator_authorized
+
+
+def vent_target_grammar_expected():
+    expected={}
+    for env in (('environments','greenhouse'),('greenhouse',)):
+        for air in (('environmental_requirements','air'),('air',)):
+            for period in ('day','night'):
+                for metric,quantity,unit in (('t','air_temperature','°C'),('rh','relative_humidity','%RH')):
+                    base=('crops','$crop')+env+air+('$vent_stage',period,metric)
+                    for indexed in (False,True):
+                        parts=base+(('$index',) if indexed else ())
+                        expected[parts]=(metric,quantity,unit,indexed)
+    return expected
+
+
+def check_vent_target_grammar_oracle(matrix):
+    expected=vent_target_grammar_expected()
+    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation' and x['segments'][0]=='crops']
+    assert len(expected)==len(entries)==32
+    assert {tuple(e['segments']) for e in entries}==set(expected)
+    for entry in entries:
+        metric,quantity,unit,indexed=expected[tuple(entry['segments'])]
+        assert (entry['feature'],entry['category'],entry['quantity'],entry['unit'],entry['contract_family'],entry['representation'])==(
+            'rule2.profile_air_threshold','scientific_configuration',quantity,unit,'vent_profile_air_'+metric+('_bound' if indexed else '_pair'),'list element' if indexed else 'two-element list')
+        assert entry['validation']=='controller requires finite ordered pair; humidity bounds additionally 0..100'
+        assert entry['missing_behavior']=='missing, malformed or incompatible target blocks movement eligibility'
+        assert entry['source_method_profile_time_quality_scope']=='unverified internal crop profile target; no physical observation'
+        assert entry['authority_restriction']=='configuration only; no physical actuation or verified crop threshold'
+        assert entry['applicability'] and entry['test'] and entry['execution']=='typed evidence unavailable'
+    return True
+
+
+def test_vent_target_grammar_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_target_grammar_oracle(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['row','duplicate','extra','family','category','quantity','unit','representation','validation','missing_behavior','authority_restriction','source_method_profile_time_quality_scope','binding'])
+def test_vent_target_grammar_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix=copy.deepcopy(_feature_matrix());entries=matrix['dynamic_profile_grammar']
+    row=next(x for x in entries if x['boundary']=='ventilation' and x['segments'][0]=='crops')
+    if mutation=='row':entries.remove(row)
+    elif mutation=='duplicate':entries.append(copy.deepcopy(row))
+    elif mutation=='extra':entries.append({**row,'segments':row['segments']+['future']})
+    else:row[{'family':'contract_family','binding':'feature'}.get(mutation,mutation)]='wrong'
+    with pytest.raises(AssertionError):check_vent_target_grammar_oracle(matrix)
+
+
+@pytest.mark.parametrize('env,air,period,metric,indexed',[(env,air,period,metric,indexed) for env in ('current','legacy') for air in ('current','legacy') for period in ('day','night') for metric in ('t','rh') for indexed in (False,True)])
+@pytest.mark.parametrize('stage',['stage.with[delimiters]',''])
+def test_vent_target_grammar_real_boundary(env,air,period,metric,indexed,stage):
+    import json
+    from datetime import datetime,timezone
+    from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart,evaluate_vent_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    crop='crop.with[delimiters]';now=datetime(2026,1,1,12 if period=='day' else 0,tzinfo=timezone.utc)
+    targets={stage:{'day':{'t':[20,30],'rh':[40,70]},'night':{'t':[18,25],'rh':[45,75]}}}
+    env_dict={'environmental_requirements':{'air':targets}} if air=='current' else {'air':targets}
+    crop_dict={'environments':{'greenhouse':env_dict}} if env=='current' else {'greenhouse':env_dict}
+    profile={'crops':{crop:crop_dict}}
+    eligibility,error=_validate_crop_stage(profile,crop,stage,'greenhouse')
+    assert error is None and _profile_targets_for_daypart(eligibility['stage_air'],now)['daypart']==period
+    evidence=source_result(sample())
+    if indexed:targets[stage][period][metric][1]=evidence
+    else:targets[stage][period][metric]=evidence
+    parts=('crops',crop)+(('environments','greenhouse') if env=='current' else ('greenhouse',))+(('environmental_requirements','air') if air=='current' else ('air',))+(stage,period,metric)+((1,) if indexed else ())
+    path='profile_data.crops['+json.dumps(crop)+']'+('.environments.greenhouse' if env=='current' else '.greenhouse')+('.environmental_requirements.air' if air=='current' else '.air')+'['+json.dumps(stage)+'].'+period+'.'+metric+('[1]' if indexed else '')
+    assert _consumer_feature('ventilation',path,profile=profile,segments=parts)=='rule2.profile_air_threshold'
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(crop=crop,stage=stage,local_dt=now,air_t=None,air_rh=None,profile_data=profile)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='rule2.profile_air_threshold' and not exc.value.decision.actuator_authorized
+
+
+def test_vent_target_grammar_invalid_context_and_competing_mapping(monkeypatch):
+    from preprocessing import feature_compatibility as c
+    from services.vent_controller import _profile_targets_for_daypart
+    from datetime import datetime,timezone
+    profile={'crops':{'x.y':{'greenhouse':{'air':{'s':{'day':{'t':[20,30],'rh':[40,70]}}}}}}}
+    parts=('crops','x.y','greenhouse','air','s','day','t',0)
+    path='profile_data.crops["x.y"].greenhouse.air.s.day.t[0]'
+    assert c._consumer_feature('ventilation',path,profile=profile,segments=parts)=='rule2.profile_air_threshold'
+    missing=('crops','absent','greenhouse','air','s','day','t',0)
+    assert c._consumer_feature('ventilation','profile_data.crops.absent.greenhouse.air.s.day.t[0]',profile=profile,segments=missing)=='ventilation.unmapped_input'
+    with pytest.raises(ValueError,match='ambiguous structured'):
+        c._consumer_feature('ventilation','profile_data.crops.x.y.greenhouse.air.s.day.t[0]',profile=profile,segments=parts)
+    at=datetime(2026,1,1,12,tzinfo=timezone.utc)
+    assert _profile_targets_for_daypart({'day':{'t':[30,20],'rh':[40,70]}},at) is None
+    assert _profile_targets_for_daypart({'day':{'t':[20,30],'rh':[-1,70]}},at) is None
+    matrix=copy.deepcopy(c._feature_matrix());entry=next(e for e in matrix['dynamic_profile_grammar'] if e['boundary']=='ventilation' and e['segments']==['crops','$crop','greenhouse','air','$vent_stage','day','t','$index'])
+    matrix['dynamic_profile_grammar'].append({**entry,'feature':'s3.vent_profile_rule3'})
+    monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
+    with pytest.raises(ValueError,match='ambiguous compatibility'):
+        c._consumer_feature('ventilation',path,profile=profile,segments=parts)

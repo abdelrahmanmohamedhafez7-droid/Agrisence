@@ -1462,6 +1462,26 @@ for field in ('settings','rule3','min_cooling_delta_c','min_humidity_ratio_delta
   test='tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary')
  segments=['settings'] if field=='settings' else ['settings','rule3'] if field=='rule3' else ['settings','rule3',field]
  dynamic_profile_grammar.append({'segments':segments,'feature':feature,'boundary':'ventilation','execution':'typed evidence unavailable'})
+# Controller target lookup has four actual greenhouse/air layout combinations,
+# including legacy fallbacks. These are structured segments, never regex on
+# a rendered profile key; existing Rule2 target compatibility remains shared.
+for env_path in (['environments','greenhouse'], ['greenhouse']):
+ for air_path in (['environmental_requirements','air'], ['air']):
+  for period in ('day','night'):
+   for metric,quantity,unit in (('t','air_temperature','°C'),('rh','relative_humidity','%RH')):
+    prefix=['crops','$crop']+env_path+air_path+['$vent_stage',period,metric]
+    for indexed in (False,True):
+     dynamic_profile_grammar.append({'segments':prefix+(['$index'] if indexed else []),
+      'feature':'rule2.profile_air_threshold','boundary':'ventilation','execution':'typed evidence unavailable',
+      'contract_family':'vent_profile_air_'+metric+('_bound' if indexed else '_pair'),
+      'category':'scientific_configuration','quantity':quantity,'unit':unit,
+      'representation':'list element' if indexed else 'two-element list',
+      'applicability':'internal controller crop stage and selected daypart target, if that layout is reached',
+      'validation':'controller requires finite ordered pair; humidity bounds additionally 0..100',
+      'missing_behavior':'missing, malformed or incompatible target blocks movement eligibility',
+      'source_method_profile_time_quality_scope':'unverified internal crop profile target; no physical observation',
+      'authority_restriction':'configuration only; no physical actuation or verified crop threshold',
+      'test':'tests/test_f02_b3_2_s3_r6.py::test_vent_profile_target_layout_boundary'})
 # The water-source specification is independently shared by the two callers.
 for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('pump_create',r'irrigation\.water_source','services.pump_simulation.PumpSimulation.create_operation'),('pump_transition',r'evidence\.water_source','services.pump_simulation.PumpSimulation.transition'),('water_source','water_source','services.water_source.resolve_water_source')]:
  for suffix,cat in [('', 'advisory_context'),('type','advisory_context'),('tank','advisory_context'),('tank.level_pct','advisory_context'),('tank.float_switch','advisory_context'),('network','advisory_context'),('alternative','advisory_context')]:

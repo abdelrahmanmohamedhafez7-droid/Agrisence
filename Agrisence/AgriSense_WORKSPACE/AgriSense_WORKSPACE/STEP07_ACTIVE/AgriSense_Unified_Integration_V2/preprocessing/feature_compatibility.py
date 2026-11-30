@@ -419,12 +419,20 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
             continue
         if all((isinstance(value, int) and not isinstance(value, bool) and value >= 0)
                if token == '$index' else
+               isinstance(value, str) if token == '$vent_stage' else
                (isinstance(value, str) and bool(value))
                if token in ('$crop', '$environment', '$stage', '$period', '$reference') else
                token == value for token, value in zip(pattern, segments)):
             matches.append(entry)
     if not matches:
         return {'status': 'unmapped', 'feature': None}
+    # Consumer-specific grammar takes precedence over shared Rule2 grammar:
+    # the ventilation consumer accepts documented legacy layouts and does not
+    # require Rule2's supported_environments declaration.
+    if boundary == 'ventilation':
+        specific = [entry for entry in matches if entry['boundary'] == 'ventilation']
+        if specific:
+            matches = specific
     features = {entry['feature'] for entry in matches}
     if len(features) != 1:
         return {'status': 'ambiguous', 'feature': None}
@@ -469,7 +477,7 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
             crop = node
             if not isinstance(crop, dict):
                 return {'status': 'invalid_context', 'feature': None}
-        if token in ('$environment', '$stage', '$period', '$reference') and not isinstance(node, dict):
+        if token in ('$environment', '$stage', '$vent_stage', '$period', '$reference') and not isinstance(node, dict):
             return {'status': 'invalid_context', 'feature': None}
     return {'status': 'mapped' if valid else 'invalid_profile', 'feature': feature}
 
