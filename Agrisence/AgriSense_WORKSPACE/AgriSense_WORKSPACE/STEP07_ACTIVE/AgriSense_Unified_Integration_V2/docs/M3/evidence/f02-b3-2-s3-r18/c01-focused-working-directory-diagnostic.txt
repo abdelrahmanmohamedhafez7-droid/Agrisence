@@ -1,0 +1,10 @@
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-b8wvnh_r/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-b8wvnh_r
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-b8wvnh_r/pytest-tmp/basetemp -q tests/test_f02_b3_2_s3_r19_c01.py --tb=short --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r18/c01-focused-final-junit.xml
+Error while loading plugin "pytest_db_isolation".
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/pytest_db_isolation.py:25: in <module>
+    raise RuntimeError(
+E   RuntimeError: fail-closed SQLite isolation guard rejected application startup: ModuleNotFoundError: No module named 'api'
+ISOLATION_FAILURE=child isolation report missing or invalid: FileNotFoundError
+
+OUTER_RUNNER_EXIT=125
