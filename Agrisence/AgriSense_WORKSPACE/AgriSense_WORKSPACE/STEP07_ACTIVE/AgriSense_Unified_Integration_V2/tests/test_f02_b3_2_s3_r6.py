@@ -1685,3 +1685,63 @@ def test_vent_profile_settings_actual_validation_and_ambiguity(monkeypatch):
     monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
     with pytest.raises(ValueError,match='ambiguous compatibility'):
         c._consumer_feature('ventilation',path,profile=profile,segments=parts)
+
+
+def check_vent_lifecycle_historical_bidirectional_oracle(matrix):
+    """Exhaust historical lifecycle rows, not an assertion of all semantics.
+
+    Each subgroup independently transcribes expected paths and exercises actual
+    boundaries; here every historical row must be covered in both directions.
+    """
+    from preprocessing.feature_compatibility import _consumer_feature
+    from services.vent_simulation import VentSimulation
+    from collections import Counter
+    expected={}
+    for path,fields in vent_lifecycle_climate_expected().items():expected[path]=fields[0]
+    for path,fields in vent_initialization_expected().items():expected[path]=fields[0]
+    for path in (*vent_lifecycle_identity_expected(),*vent_create_context_expected(),*vent_confirmation_expected(),*vent_action_expected()):
+        assert path not in expected
+        expected[path]='s3.vent_lifecycle_'+path
+    assert len(expected)==68
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='vent_lifecycle']
+    seen=set()
+    for path,feature in expected.items():
+        hits=[i for i,r in enumerate(rows) if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,(path,hits)
+        seen.add(hits[0]);row=rows[hits[0]]
+        assert row['feature']==feature and row.get('contract_family') and not row['validation'].startswith('legacy input follows ')
+        matches=[a for a in matrix['path_aliases'] if a['consumer']=='vent_lifecycle' and re.fullmatch(a['pattern'],path)]
+        assert len(matches)==1 and matches[0]['feature']==feature
+        assert _consumer_feature('vent_lifecycle',path)==feature
+        root=path.split('.')[0]
+        actual=tuple(name for name in _LIFECYCLE_ALL if root in inspect.signature(getattr(VentSimulation,name)).parameters)
+        assert row['actual_entry_points']==['services.vent_simulation.VentSimulation.'+name for name in actual]
+    assert len(rows)==64 and seen==set(range(len(rows)))
+    ledger_patterns=Counter(r['path_pattern'] for r in rows)
+    alias_patterns=Counter(a['pattern'] for a in matrix['path_aliases'] if a['consumer']=='vent_lifecycle')
+    assert ledger_patterns==alias_patterns
+    return True
+
+
+def test_vent_lifecycle_historical_bidirectional_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_lifecycle_historical_bidirectional_oracle(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['extra_row','missing_row','duplicate_row','extra_alias','missing_alias','duplicate_alias','method','family','binding'])
+def test_vent_lifecycle_historical_bidirectional_oracle_rejects_mutation(mutation,monkeypatch):
+    from preprocessing import feature_compatibility as c
+    matrix=copy.deepcopy(c._feature_matrix())
+    row=next(r for r in matrix['s3_contract_coverage'] if r['consumer']=='vent_lifecycle' and r['path_pattern']=='^reason$')
+    alias=next(a for a in matrix['path_aliases'] if a['consumer']=='vent_lifecycle' and a['pattern']=='^reason$')
+    if mutation=='extra_row':matrix['s3_contract_coverage'].append({**row,'path_pattern':'^invented$'})
+    elif mutation=='missing_row':matrix['s3_contract_coverage'].remove(row)
+    elif mutation=='duplicate_row':matrix['s3_contract_coverage'].append(copy.deepcopy(row))
+    elif mutation=='extra_alias':matrix['path_aliases'].append({**alias,'pattern':'^invented$'})
+    elif mutation=='missing_alias':matrix['path_aliases'].remove(alias)
+    elif mutation=='duplicate_alias':matrix['path_aliases'].append(copy.deepcopy(alias))
+    elif mutation=='method':row['actual_entry_points'].append('wrong')
+    elif mutation=='family':del row['contract_family']
+    else:alias['feature']='rule3.air_temperature'
+    monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
+    with pytest.raises((AssertionError,ValueError)):check_vent_lifecycle_historical_bidirectional_oracle(matrix)
