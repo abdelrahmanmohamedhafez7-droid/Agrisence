@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interim fail-closed S3-R6 audit; not a substitute for the missing oracle.
+"""Interim fail-closed S3-R6/R7 audit; not a substitute for the missing oracle.
 
 The bounded pytest outcome and descriptive historical ledger are real inputs.
 The explicit unestablished checks must be replaced by executable independent
@@ -16,6 +16,11 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[4]
 MATRIX = ROOT / 'config/f02_b3_2_feature_contracts.json'
+# These are bounded independent probes, not the complete nine-consumer proof.
+PROOF_TESTS = (
+    'tests/test_f02_b3_2_s3_r6.py',
+    'tests/test_f02_b3_2_s3_r7.py',
+)
 UNESTABLISHED = (
     'ventilation_modern_and_legacy_dynamic_profile_grammar',
     'rule4_simulation_non_string_profile_key_disposition',
@@ -63,7 +68,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='agrisence-r6-audit-') as directory:
         env = os.environ.copy()
         env['AGRISENCE_DB_PATH'] = str(Path(directory) / 'app.sqlite')
-        cmd = [sys.executable, '-m', 'pytest', '-q', 'tests/test_f02_b3_2_s3_r6.py', '--tb=short']
+        cmd = [sys.executable, '-m', 'pytest', '-q', *PROOF_TESTS, '--tb=short']
         print('INDEPENDENT_BOUNDED_TEST_DB=', env['AGRISENCE_DB_PATH'], flush=True)
         print('INDEPENDENT_BOUNDED_TEST_COMMAND=', ' '.join(cmd), flush=True)
         try:

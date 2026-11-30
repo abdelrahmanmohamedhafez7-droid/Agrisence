@@ -1,0 +1,37 @@
+PARENT_HEAD=56452287eea74f471fa92758e64e34a4045305e6; audit and test updates uncommitted
+COMMAND: strict-completion-audit.py
+HISTORICAL_S3_ROWS= 528
+DESCRIPTIVE_LEDGER_ISSUES= 0
+INDEPENDENT_BOUNDED_TEST_DB= /tmp/agrisence-r6-audit-nqpbw5p0/app.sqlite
+INDEPENDENT_BOUNDED_TEST_COMMAND= /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r6.py tests/test_f02_b3_2_s3_r7.py --tb=short
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 65%]
+........................................................................ [ 71%]
+........................................................................ [ 78%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+=============================== warnings summary ===============================
+tests/test_f02_b3_2_s3_r6.py::test_workflow_real_boundary_traversal_rejects_typed_evidence[args[0].moisture-rule4.soil_moisture]
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1102 passed, 1 warning in 13.32s
+INDEPENDENT_BOUNDED_TEST_EXIT= 0
+UNESTABLISHED= ventilation_modern_and_legacy_dynamic_profile_grammar
+UNESTABLISHED= rule4_simulation_non_string_profile_key_disposition
+UNESTABLISHED= independent_all_nine_consumers_bidirectional_semantics_and_carriers
+UNESTABLISHED= independent_all_supported_paths_and_ambiguities
+STRICT_COMPLETION=FAIL
+WALL_SECONDS=16.603
+EXIT=1

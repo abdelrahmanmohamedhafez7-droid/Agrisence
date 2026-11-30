@@ -255,3 +255,14 @@ def test_vent_dynamic_competing_feature_is_genuine_ambiguity(monkeypatch):
     assert c._resolve_dynamic_profile(p,seg,boundary='ventilation',profile_context=ctx)['status']=='ambiguous'
     with pytest.raises(ValueError,match='ambiguous compatibility'):
         c._consumer_feature('ventilation','profile_data.crops.tomato.greenhouse.air.vegetative.day.t[0]',profile=p,segments=seg)
+
+
+def test_strict_audit_executes_both_bounded_proofs_but_does_not_claim_completion():
+    from pathlib import Path
+    import runpy
+    audit=runpy.run_path(str(Path(__file__).resolve().parents[1]/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'))
+    assert audit['PROOF_TESTS']==('tests/test_f02_b3_2_s3_r6.py','tests/test_f02_b3_2_s3_r7.py')
+    assert len(audit['UNESTABLISHED'])==4
+    assert not audit['completion_status']([],0,audit['UNESTABLISHED'])
+    assert not audit['completion_status']([],1,())
+    assert not audit['completion_status'](['bad'],0,())
