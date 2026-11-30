@@ -1707,9 +1707,9 @@ class PumpSimulation:
         now = self._now(now)
         farm_n, plot_n = _norm_scope(farm, plot)
         key = resource_key(farm_n, plot_n)
-        reason = (reason or "").strip()
-        if not reason:
+        if not isinstance(reason, str) or not reason.strip():
             raise PumpSimulationError("an explicit reason is required for a policy change")
+        reason = reason.strip()
 
         # Callers never overwrite or shorten the hard safety constraints.
         # Those are server-governed (low_tank_pct, tank_max_age_s, wait_s,
@@ -1719,11 +1719,21 @@ class PumpSimulation:
                              ("max_cycle_ml", max_cycle_ml),
                              ("max_run_s", max_run_s),
                              ("nominal_flow_ml_per_min", nominal_flow_ml_per_min)):
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or float(value) <= 0:
+            try:
+                valid = (not isinstance(value, bool) and isinstance(value, (int, float))
+                         and math.isfinite(float(value)) and float(value) > 0)
+            except OverflowError:
+                valid = False
+            if not valid:
                 raise PumpSimulationError(f"{label} must be a finite positive number")
         if tolerance_pct is None:
             tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
-        if isinstance(tolerance_pct, bool) or not isinstance(tolerance_pct, (int, float)) or not math.isfinite(float(tolerance_pct)) or not 0 <= float(tolerance_pct) <= 100:
+        try:
+            valid_tolerance = (not isinstance(tolerance_pct, bool) and isinstance(tolerance_pct, (int, float))
+                               and math.isfinite(float(tolerance_pct)) and 0 <= float(tolerance_pct) <= 100)
+        except OverflowError:
+            valid_tolerance = False
+        if not valid_tolerance:
             raise PumpSimulationError("tolerance_pct must be between 0 and 100")
 
         with self.store._lock, self.store._connect() as conn:

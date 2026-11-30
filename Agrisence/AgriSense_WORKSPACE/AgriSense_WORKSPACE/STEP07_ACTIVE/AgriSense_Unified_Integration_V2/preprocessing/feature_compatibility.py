@@ -714,7 +714,9 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
                 pending.append((path + '.details', value.details, parts + ('details',)))
                 if consumer in ('rule3', 'ventilation'):
                     pending.append((path + '.status', value.status, parts + ('status',)))
-                if consumer == 'ventilation':
+                elif consumer == 'pump_policy':
+                    pending.append((path + '.status', value.status, parts + ('status',)))
+                if consumer in ('ventilation', 'pump_policy'):
                     pending.extend((path + '.' + field, getattr(value, field), parts + (field,)) for field in ('rule', 'missing', 'reasons', 'references', 'data_sources'))
 
 
