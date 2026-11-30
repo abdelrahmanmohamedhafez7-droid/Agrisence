@@ -1,0 +1,7 @@
+Starting HEAD:
+16f222280d4a885d56d4c4fe4287bdc4a8fdbe48
+arena/39adb68d-agrisence
+?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r6/
+16f222280d4a885d56d4c4fe4287bdc4a8fdbe48	refs/heads/arena/39adb68d-agrisence
+R5_BASE_ANCESTOR=yes
+R5_TESTED_EXECUTABLE_ANCESTOR=yes

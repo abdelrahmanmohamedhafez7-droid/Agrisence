@@ -1,0 +1,121 @@
+"""S3-R6: independently transcribed finite workflow contract and boundaries.
+
+The transcription is based on WorkflowRequest, _independent_rule4, and the
+resolver, not generator definitions. This is not yet a whole-S3 oracle.
+"""
+import copy
+import inspect
+import re
+
+import pytest
+
+
+def workflow_expected():
+    expected = {}
+    def add(path, feature, category, family, unit=None, quantity=None):
+        expected['args[0].'+path] = (feature, category, family, unit, quantity)
+    for root,feature,family,unit,quantity in (
+        ('moisture','rule4.soil_moisture','workflow_soil_moisture_reading','%VWC','soil_vwc'),
+        ('water_level','rule4.water_level','workflow_water_level_reading','%','continuous_water_level')):
+        add(root,feature,'measurement',family,unit,quantity)
+        add(root+'.value',feature,'measurement',family,unit,quantity)
+        for field in ('unit','timestamp','method','quality','source'):
+            add(root+'.'+field,'rule4.reading_'+field,'timestamp' if field=='timestamp' else 'reading_metadata','workflow_reading_'+field)
+    add('actual_flow_ml','rule4.actual_flow_ml','measurement','workflow_delivered_volume_claim','mL','water_volume')
+    add('dose','rule4.context_dose','dose_configuration','workflow_dose_object')
+    for name,unit in {'dose_ml':'mL','wait_s':'s','max_cycle_ml':'mL','max_daily_ml':'mL','max_run_s':'s','flow_ml_per_min':'mL/min','min_response_pct':'%VWC'}.items():
+        add('dose.'+name,'rule4.dose_'+name,'dose_configuration','workflow_dose_'+name,unit)
+    add('state','rule4.context_state','irrigation_state','workflow_state_claim')
+    for name,unit in {'daily_used_ml':'mL','cycle_used_ml':'mL','irrigating':None,'last_dose_time':None,'last_dose_ml':'mL','prev_moisture_vwc_pct':'%VWC','cycle_active':None}.items():
+        add('state.'+name,'rule4.state_'+name,'timestamp' if name=='last_dose_time' else 'irrigation_state','workflow_state_claim_'+name,unit)
+    misc={'medium':('applicability_context','medium',None),'moisture_method':('applicability_context','moisture_method',None),
+          'farm':('scope_metadata','scope_farm',None),'plot':('scope_metadata','scope_plot',None),
+          'tank_unit':('safety_configuration','tank_unit',None),'low_tank_pct':('safety_configuration','low_tank_claim','%'),
+          'tank_max_age_s':('safety_configuration','tank_freshness_claim','s'),'require_flow_feedback':('safety_configuration','feedback_requirement',None),
+          'simulation':('advisory_context','simulation_opt_in',None),'simulation_confirmed':('advisory_context','simulation_confirmation',None)}
+    for name,(cat,family,unit) in misc.items():add(name,'s3.irrigation_'+name,cat,'workflow_'+family,unit)
+    for suffix in ('','type','tank','tank.level_pct','tank.float_switch','network','alternative'):
+        p='water_source'+('.'+suffix if suffix else '')
+        add(p,'s3.water_'+p.replace('.','_'),'advisory_context','water_source_container')
+    groups={'tank.level_pct':('value','unit','timestamp','quality','source'),'tank.float_switch':('state','polarity','timestamp','quality','source'),
+            'network':('availability','timestamp','quality','source'),'alternative':('name','availability','timestamp','quality','source')}
+    for group,fields in groups.items():
+        for field in fields:
+            cat='measurement' if (group,field)==('tank.level_pct','value') else 'timestamp' if field=='timestamp' else 'reading_metadata' if field in ('unit','quality','source') else 'device_declaration'
+            feature='rule4.water_level' if cat=='measurement' else 's3.water_'+group.replace('.','_')+'_'+field
+            add('water_source.'+group+'.'+field,feature,cat,'water_source_'+group.replace('.','_')+'_'+field,'%' if cat=='measurement' else None,'continuous_water_level' if cat=='measurement' else None)
+    return expected
+
+
+def check_workflow_family_oracle(matrix, *, actual_resolver=False):
+    from api.unified_workflow import _independent_rule4
+    from preprocessing.feature_compatibility import _consumer_feature
+    assert tuple(inspect.signature(_independent_rule4).parameters)==('item',)
+    expected=workflow_expected()
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='irrigation']
+    # Two exact pairs have the same shared root/value regex.
+    assert len(expected)==67 and len(rows)==65
+    matched_ids=set()
+    for path,fields in expected.items():
+        hits=[row for row in rows if re.fullmatch(row['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];matched_ids.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='irrigation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('irrigation',path)==fields[0],path
+    assert len(matched_ids)==len(rows)
+    dose=next(r for r in rows if re.fullmatch(r['path_pattern'],'args[0].dose.wait_s'))
+    assert dose['validation']=='simulation uses server-governed default or policy, treating caller value as numeric conflict claim; production Rule4 receives and validates caller dose field'
+    assert dose['missing_behavior']=='simulation permits omitted claim but nonnumeric claim raises input error; production Rule4 handles missing or invalid dose field'
+    state=next(r for r in rows if re.fullmatch(r['path_pattern'],'args[0].state.last_dose_time'))
+    assert state['validation']=='if present parse ISO timestamp or datetime with non-None timezone offset; compare with persisted state'
+    assert state['missing_behavior']=='absent allowed; malformed or naive time returns insufficient_data'
+    return True
+
+
+def test_workflow_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_workflow_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('irrigation','args[0].dose.unknown')=='irrigation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_workflow_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='irrigation' and re.fullmatch(r['path_pattern'],'args[0].dose.wait_s'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):
+        row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='irrigation' and re.fullmatch(a['pattern'],'args[0].dose.wait_s'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule4.dose_dose_ml'
+        else:m['path_aliases'].append({**alias,'feature':'rule4.dose_dose_ml'})
+    with pytest.raises(AssertionError):check_workflow_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p, spec[0]) for p,spec in workflow_expected().items()])
+def test_workflow_real_boundary_traversal_rejects_typed_evidence(path,feature):
+    from api.unified_workflow import WorkflowRequest, _independent_rule4
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample())
+    names=path[len('args[0].'):].split('.')
+    root={}; node=root
+    for part in names[:-1]:node=node.setdefault(part,{})
+    node[names[-1]]=evidence
+    request=WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato')
+    # The compatibility guard is reached with the original dict, before any
+    # scope lookup, state access, policy resolution or reading extraction.
+    request.irrigation=root
+    with pytest.raises(EvidenceNotEligible) as exc:_independent_rule4(request)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature
+    assert not exc.value.decision.actuator_authorized

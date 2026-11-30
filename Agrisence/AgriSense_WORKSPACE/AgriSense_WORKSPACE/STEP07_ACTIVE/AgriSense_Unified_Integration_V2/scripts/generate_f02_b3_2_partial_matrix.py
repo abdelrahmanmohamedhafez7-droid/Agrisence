@@ -862,11 +862,91 @@ def _greenhouse_irrigation_family(path):
    unit=unit,applicability=applicability,validation=val,missing_behavior=miss)
  return None
 
+def _workflow_irrigation_family(path):
+ # WorkflowRequest validation precedes the evaluate-only boundary in the
+ # supported HTTP workflow. Neither client state nor declared feedback is
+ # persisted or promoted into a trusted confirmed-dose event by this path.
+ p=path.replace(r'\.', '.')
+ prefix=r'args\[0\].'
+ if not p.startswith(prefix):return None
+ p=p[len(prefix):]
+ shared=dict(source_method_profile_time_quality_scope='caller declaration; not authenticated calibration, physical source, or confirmed delivery; scope resolved against WorkflowRequest',
+  authority_restriction='evaluate-only; no pump command, lifecycle transition, reservation, event or accounting write',
+  test='tests/test_f02_b3_2_s3_r6.py::test_workflow_family_oracle; tests/test_m3_d_safety_contracts.py::test_workflow_evaluate_uses_policy_wait_s_not_caller_value')
+ if p.startswith('water_source'):
+  item=_water_family(p)
+  if item is None:return None
+  item=dict(item);item.update(source_method_profile_time_quality_scope=shared['source_method_profile_time_quality_scope'],authority_restriction=shared['authority_restriction'],test=shared['test'])
+  item['applicability']='structured branch used by simulation after request schema checks; legacy production Rule4 receives no structured source directly'
+  item['validation']='WorkflowRequest checks exclusive source shape; when simulation reaches resolver: '+item['validation']
+  item['missing_behavior']='request permits legacy water_level instead; if selected simulation branch is evaluated: '+item['missing_behavior']
+  return item
+ roots={'moisture(?:.value)?':('soil_moisture','soil_vwc','%VWC','required moisture object with numeric value','missing/non-object/non-numeric yields insufficient_data; later Rule4 rejects bool, nonfinite, stale or incompatible input'),
+  'water_level(?:.value)?':('water_level','continuous_water_level','%','conditional legacy reading object with numeric value when no structured source','missing/non-object/non-numeric yields insufficient_data without structured source; incompatible input blocks tank gate')}
+ if p in roots:
+  family,quantity,unit,validation,missing=roots[p]
+  return dict(shared,contract_family='workflow_'+family+'_reading',representation='mapping with value; guard also traverses typed Reading before workflow validation',quantity=quantity,unit=unit,applicability='required for moisture; legacy water level conditional on absent structured water source',validation=validation,missing_behavior=missing)
+ if p.startswith(('moisture.','water_level.')):
+  root,field=p.split('.',1)
+  attrs={
+   'unit':('unit string','raw unit or empty string; Rule4 requires compatible VWC or percent', 'omitted/false unit becomes empty; incompatible unit blocks Rule4'),
+   'timestamp':('aware ISO string or datetime','parsed ISO timestamp if string; supplied datetime must have tzinfo; Rule4 enforces valid aware, fresh and nonfuture time','None remains absent; malformed/naive raises input error; absent or stale blocks relevant Rule4 gate'),
+   'method':('method declaration','forwarded to Reading; Rule4 compares soil moisture method to selected context', 'missing defaults None; mismatch blocks moisture gate; tank method not checked'),
+   'quality':('quality declaration','forwarded to Reading; Rule4 check_reading accepts None, ok or good','missing defaults ok; unacceptable quality blocks relevant gate'),
+   'source':('source declaration','forwarded to Reading; not verified or authenticated','missing defaults sensor; no physical provenance established')}
+  if field not in attrs:return None
+  rep,val,miss=attrs[field]
+  return dict(shared,contract_family='workflow_reading_'+field,representation=rep,quantity=None,unit=None,applicability='when '+root+' reading is used',validation=val,missing_behavior=miss)
+ if p=='dose':
+  return dict(shared,contract_family='workflow_dose_object',representation='nonempty mapping',quantity=None,unit=None,applicability='required decision input',validation='nonempty mapping required; Rule4 validates effective dose after applicable server policy override',missing_behavior='missing, empty or non-object yields insufficient_data')
+ if p.startswith('dose.'):
+  name=p[5:]; base=_sim_irrigation_family(p)
+  if base is None:return None
+  base=dict(base);base.update(source_method_profile_time_quality_scope=shared['source_method_profile_time_quality_scope'],authority_restriction=shared['authority_restriction'],test=shared['test'],contract_family='workflow_dose_'+name)
+  if name=='dose_ml':
+   base['validation']='caller dose amount is passed to Rule4 and must be finite positive when evaluated; simulation policy initialization also validates it'
+   base['missing_behavior']='missing/invalid caller dose prevents a valid evaluated decision'
+  elif name in ('wait_s','min_response_pct'):
+   base['validation']='simulation uses server-governed default or policy, treating caller value as numeric conflict claim; production Rule4 receives and validates caller dose field'
+   base['missing_behavior']='simulation permits omitted claim but nonnumeric claim raises input error; production Rule4 handles missing or invalid dose field'
+  else:
+   base['validation']='simulation uses effective server policy or first-operation validated dose; persisted-policy conflict comparison treats caller value as numeric claim; production Rule4 validates caller dose field'
+   base['missing_behavior']='first-operation policy initialization and production Rule4 require valid field; persisted-policy caller claim may be omitted, nonnumeric claim raises input error'
+  return base
+ if p=='state':
+  return dict(shared,contract_family='workflow_state_claim',representation='mapping or None',quantity=None,unit=None,applicability='optional untrusted client claim',validation='supplied state must be mapping; last_dose_time must parse as timezone-aware when present',missing_behavior='absent claim allowed; non-object raises input error; invalid time returns insufficient_data; never replaces stored state')
+ if p.startswith('state.'):
+  name=p[6:]; base=_sim_irrigation_family(p)
+  if base is None:return None
+  unit=base['unit'];quantity=None
+  if name in ('daily_used_ml','cycle_used_ml'):val='compared via float with persisted or simulated authoritative usage; conversion failure becomes ignored conflict';miss='missing comparison value defaults zero; never reduces authoritative usage'
+  elif name=='last_dose_time':val='if present parse ISO timestamp or datetime with non-None timezone offset; compare with persisted state';miss='absent allowed; malformed or naive time returns insufficient_data'
+  else:val='carried in client claim only; not applied to authoritative decision state or independently validated here';miss='absent allowed; never used to bootstrap or reset persisted accounting'
+  return dict(shared,contract_family='workflow_state_claim_'+name,representation='untrusted claim value',quantity=quantity,unit=unit,applicability='optional state claim',validation=val,missing_behavior=miss)
+ misc={
+  'medium':('medium','nonblank string',None,'required','profile-selected medium forwarded to actual Rule4','missing/blank produces insufficient_data; incompatible profile prevents decision'),
+  'moisture_method':('moisture_method','nonblank string',None,'required','selected method forwarded to Rule4 for comparison against moisture reading','missing/blank produces insufficient_data; mismatch blocks sensor'),
+  'farm':('scope_farm','optional nonblank string',None,'optional','request-level scope resolves with block scope and rejects mismatch; passed to store and policy lookup','absent may inherit request scope or remain unscoped; blank/non-string rejected by WorkflowRequest'),
+  'plot':('scope_plot','optional nonblank string',None,'optional','request-level scope resolves with block scope and rejects mismatch; passed to store and policy lookup','absent may inherit request scope or remain unscoped; blank/non-string rejected by WorkflowRequest'),
+  'tank_unit':('tank_unit','string',None,'conditional','forwarded to Rule4 for legacy tank; selected unit must be percent','omitted defaults percent; incompatible unit blocks legacy tank'),
+  'low_tank_pct':('low_tank_claim','numeric claim','%','optional','simulation uses effective server policy and compares numeric claim; production passes converted caller threshold to registered Rule4','omitted uses server default; nonnumeric supplied claim raises input error when compared or used'),
+  'tank_max_age_s':('tank_freshness_claim','numeric claim','s','optional','simulation uses effective server policy and compares supplied claim; production call does not pass this value','omitted allowed; nonnumeric simulation claim raises input error'),
+  'actual_flow_ml':('delivered_volume_claim','finite nonnegative volume','mL','conditional after prior dose','forwarded as volume feedback to Rule4; never a measured flow rate or confirmed accounting','absent allowed unless feedback required; invalid or out-of-tolerance value faults if feedback checked'),
+  'require_flow_feedback':('feedback_requirement','truthy flag',None,'optional','coerced with bool before Rule4; feedback check matters after prior dose','omitted defaults false; absent volume faults when feedback is required and check is reached'),
+  'simulation':('simulation_opt_in','literal boolean or None',None,'optional','WorkflowRequest requires both simulation and simulation_confirmed true for simulation; direct internal block uses bool coercion','absent/None treated as not requested; nonboolean or inconsistent opt-in rejected by WorkflowRequest'),
+  'simulation_confirmed':('simulation_confirmation','literal boolean or None',None,'conditional for simulation','WorkflowRequest enforces consistent literal double opt-in; _independent_rule4 relies on that request validation','absent/None allowed only without simulation true; mismatched flags rejected by WorkflowRequest'),
+ }
+ if p in misc:
+  family,rep,unit,app,val,miss=misc[p]
+  return dict(shared,contract_family='workflow_'+family,representation=rep,quantity='water_volume' if p=='actual_flow_ml' else None,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+ return None
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':return _policy_family(path)
  if consumer=='water_source':return _water_family(path)
  if consumer=='rule4_simulation':return _sim_irrigation_family(path)
  if consumer=='greenhouse_request':return _greenhouse_irrigation_family(path)
+ if consumer=='irrigation':return _workflow_irrigation_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
@@ -1041,7 +1121,7 @@ for row in s3_contract_coverage:
   entries=['services.vent_simulation.VentSimulation.'+n for n in sorted(vent_args) if root in vent_args[n]]
   if entries:
    row['entry_point']=entries[0];row['actual_entry_points']=entries
- if row['consumer'] not in ('water_source','rule4_simulation') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
+ if row['consumer'] not in ('water_source','rule4_simulation','irrigation') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
   field=path.rsplit('.',1)[-1]
   if field in water_details:
    required,validation,missing=water_details[field]
@@ -1094,7 +1174,7 @@ water_prefixes={'rule4_simulation':'','irrigation':r'args\[0\].','pump_create':'
 for row in s3_contract_coverage:
  consumer=row['consumer']; path=row['path_pattern'][1:-1].replace(r'\.', '.')
  prefix=water_prefixes.get(consumer)
- if consumer in ('water_source','rule4_simulation') or prefix is None or not path.startswith(prefix): continue
+ if consumer in ('water_source','rule4_simulation','irrigation') or prefix is None or not path.startswith(prefix): continue
  key=path[len(prefix):]
  if key not in water_container_contracts: continue
  validation,missing=water_container_contracts[key]
