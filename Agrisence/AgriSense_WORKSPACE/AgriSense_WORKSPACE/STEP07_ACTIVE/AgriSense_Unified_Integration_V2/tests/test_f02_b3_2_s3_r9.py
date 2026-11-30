@@ -306,6 +306,7 @@ def test_r9_audit_required_group_node_and_status_fail_closed(tmp_path):
     case=lambda inner='':f'<testcase classname="test_f02_b3_2_s3_r9" name="test_probe[one]">{inner}</testcase>'
     write(case());assert not group(xml,groups)
     assert group(xml,{}) and group(xml,{'required':()})
+    assert group(xml,groups,('required','removed_group'))
     write('');assert group(xml,groups)
     for state in ('failure','error','skipped'):
         write(case('<'+state+'/>'));assert group(xml,groups)

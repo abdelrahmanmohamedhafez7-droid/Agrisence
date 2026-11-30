@@ -115,11 +115,14 @@ def proof_report(xml_path, manifest):
     return issues
 
 
-def proof_group_issues(xml_path, groups):
+def proof_group_issues(xml_path, groups, required_groups=()):
     """Require every named bounded group and node, with no failed or skipped instance."""
     issues = []
     if not groups:
         return ['proof groups missing']
+    for group in required_groups:
+        if group not in groups:
+            issues.append(f'{group}: required group missing')
     try:
         cases = list(ET.parse(xml_path).getroot().iter('testcase'))
         for group, nodes in groups.items():
@@ -182,7 +185,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS)
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
