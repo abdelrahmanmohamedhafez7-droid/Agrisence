@@ -39,7 +39,7 @@ def _feature_matrix() -> dict:
     if not isinstance(grammar, list):
         raise ValueError('invalid dynamic profile grammar')
     for entry in grammar:
-        if (not isinstance(entry, dict) or entry.get('boundary') != 'rule2'
+        if (not isinstance(entry, dict) or entry.get('boundary') not in ('rule2', 'ventilation')
                 or entry.get('feature') not in data['contracts']
                 or not isinstance(entry.get('segments'), list)
                 or not all(isinstance(token, str) and token for token in entry['segments'])):
@@ -402,7 +402,7 @@ def _compiled_path_pattern(pattern: str):
     return re.compile(pattern)
 
 
-def _resolve_dynamic_profile(profile: Any, segments: tuple) -> dict:
+def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = 'rule2') -> dict:
     """Resolve a finite matrix grammar using actual, unambiguous key segments.
 
     This is classification only. Validation is structural, not profile
@@ -412,6 +412,8 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple) -> dict:
     grammar = _feature_matrix().get('dynamic_profile_grammar', [])
     matches = []
     for entry in grammar:
+        if entry['boundary'] != 'rule2' and entry['boundary'] != boundary:
+            continue
         pattern = entry['segments']
         if len(pattern) != len(segments):
             continue
@@ -518,6 +520,20 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
             return 'rule2.unmapped_input'
         if dynamic['feature']:
             matches.add(dynamic['feature'])
+    if consumer == 'ventilation' and profile is not None and segments is not None:
+        canonical = 'profile_data'
+        for key in segments:
+            canonical = (canonical + '[' + str(key) + ']' if isinstance(key, int) and not isinstance(key, bool)
+                         else _path_child(canonical, key))
+        if path != canonical:
+            raise ValueError('ambiguous structured ventilation profile path')
+        dynamic = _resolve_dynamic_profile(profile, segments, boundary='ventilation')
+        if dynamic['status'] == 'ambiguous':
+            raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
+        if dynamic['status'] in ('unmapped', 'missing_context', 'invalid_context'):
+            return 'ventilation.unmapped_input'
+        if dynamic['feature']:
+            matches.add(dynamic['feature'])
     if consumer == 'rule4_simulation' and profile is not None and segments is not None:
         # Profile IDs are actual dictionary keys, never parsed from a dotted
         # diagnostic string. Empty string is accepted by the direct consumer;
@@ -581,13 +597,8 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
         root_is_profile = profile_root is not None and (path == profile_root or path.startswith(profile_root + '.') or path.startswith(profile_root + '['))
         if isinstance(value, evidence_classes):
             if root_is_profile and parts:
-                resolved = _resolve_dynamic_profile(profile, parts)
-                if consumer == 'rule2':
-                    feature = _consumer_feature(consumer, path, profile=profile, segments=parts)
-                else:
-                    if resolved['status'] == 'ambiguous':
-                        raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
-                    feature = resolved['feature'] or 'ventilation.unmapped_input'
+                resolved = _resolve_dynamic_profile(profile, parts, boundary=consumer)
+                feature = _consumer_feature(consumer, path, profile=profile, segments=parts)
                 decision = assess_candidate(feature, value, **(_assessment_context or {}))
                 if resolved['status'] not in ('mapped', 'optional_absent'):
                     from dataclasses import replace

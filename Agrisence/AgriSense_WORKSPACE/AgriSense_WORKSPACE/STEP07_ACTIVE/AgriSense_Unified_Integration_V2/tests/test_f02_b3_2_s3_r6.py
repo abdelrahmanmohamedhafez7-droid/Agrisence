@@ -1596,3 +1596,92 @@ def test_simulation_profile_metadata_oracle_rejects_mutation(mutation):
     elif mutation=='missing_contract':del matrix['contracts']['s3.sim_profile_target']
     else:c['contract_family' if mutation=='family' else mutation]='wrong'
     with pytest.raises((AssertionError,KeyError)):check_simulation_profile_metadata_oracle(matrix)
+
+
+_VENT_PROFILE_SETTINGS = {
+    'min_cooling_delta_c':('temperature_difference','°C'),
+    'min_humidity_ratio_delta_gkg':('humidity_ratio_difference','g/kg'),
+    'rh_vent_max_outside_warmer_c':('temperature_difference','°C'),
+    'max_vent_cooling_below_target_c':('temperature_difference','°C')}
+
+
+def vent_profile_settings_expected():
+    result={('settings',):('settings',None,None),('settings','rule3'):('rule3',None,None)}
+    for field,(quantity,unit) in _VENT_PROFILE_SETTINGS.items():result[('settings','rule3',field)]=(field,quantity,unit)
+    return result
+
+
+def check_vent_profile_settings_oracle(matrix):
+    entries=[x for x in matrix['dynamic_profile_grammar'] if x['boundary']=='ventilation']
+    assert {tuple(e['segments']) for e in entries}==set(vent_profile_settings_expected())
+    assert len(entries)==len(vent_profile_settings_expected())
+    for parts,(field,quantity,unit) in vent_profile_settings_expected().items():
+        entry=next(e for e in entries if tuple(e['segments'])==parts)
+        assert entry['feature']=='s3.vent_profile_'+field and entry['execution']=='typed evidence unavailable'
+        c=matrix['contracts'][entry['feature']]
+        assert (c['category'],c['quantity'],c['unit'],c['contract_family'],c['compatibility_role'])==('scientific_configuration',quantity,unit,'vent_profile_'+field,'non_measurement')
+        assert c['representation']==('mapping' if field in ('settings','rule3') else 'finite nonboolean numeric')
+        assert c['source_method_profile_time_quality_scope']=='unverified internal profile configuration; not a physical measurement'
+        assert c['authority_restriction']=='diagnostic settings only; never independently authorizes a vent movement'
+        assert all(c.get(k) for k in ('applicability','validation','missing_behavior','test'))
+    c=matrix['contracts']['s3.vent_profile_min_cooling_delta_c']
+    assert c['validation']=='controller reads four effective numeric settings; each must be finite and nonnegative'
+    assert c['missing_behavior']=='absent setting uses existing controller default; invalid effective numeric setting blocks'
+    return True
+
+
+def test_vent_profile_settings_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_vent_profile_settings_oracle(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['missing_path','extra_path','family','category','unit','quantity','representation','validation','missing_behavior','authority_restriction','source_method_profile_time_quality_scope','binding','duplicate'])
+def test_vent_profile_settings_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix=copy.deepcopy(_feature_matrix());entries=matrix['dynamic_profile_grammar']
+    entry=next(x for x in entries if x['boundary']=='ventilation' and x['segments']==['settings','rule3','min_cooling_delta_c'])
+    contract=matrix['contracts'][entry['feature']]
+    if mutation=='missing_path':entries.remove(entry)
+    elif mutation=='extra_path':entries.append({**entry,'segments':['settings','rule3','future']})
+    elif mutation=='binding':entry['feature']='s3.vent_profile_rule3'
+    elif mutation=='duplicate':entries.append(copy.deepcopy(entry))
+    else:contract['contract_family' if mutation=='family' else mutation]='wrong'
+    with pytest.raises(AssertionError):check_vent_profile_settings_oracle(matrix)
+
+
+@pytest.mark.parametrize('parts,field',[(parts,meta[0]) for parts,meta in vent_profile_settings_expected().items()])
+def test_vent_profile_settings_actual_boundary(parts,field):
+    from datetime import datetime,timezone
+    from services.vent_controller import evaluate_vent_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());profile={};cursor=profile
+    for segment in parts[:-1]:cursor=cursor.setdefault(segment,{})
+    cursor[parts[-1]]=evidence
+    path='profile_data.'+'.'.join(parts)
+    assert _consumer_feature('ventilation',path,profile=profile,segments=parts)=='s3.vent_profile_'+field
+    with pytest.raises(EvidenceNotEligible) as exc:
+        evaluate_vent_decision(crop='tomato',stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None,profile_data=profile)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='s3.vent_profile_'+field and not exc.value.decision.actuator_authorized
+
+
+def test_vent_profile_settings_actual_validation_and_ambiguity(monkeypatch):
+    from services.vent_controller import _rule3_settings
+    from preprocessing import feature_compatibility as c
+    defaults,error=_rule3_settings({});assert error is None and set(defaults)==set(_VENT_PROFILE_SETTINGS)
+    for name in _VENT_PROFILE_SETTINGS:
+        for bad in (True,-1,float('inf'),'1'):
+            settings,error=_rule3_settings({'settings':{'rule3':{name:bad}}})
+            assert settings is None and error
+    profile={'settings':{'rule3':{'min_cooling_delta_c':1}}}
+    path='profile_data.settings.rule3.min_cooling_delta_c';parts=('settings','rule3','min_cooling_delta_c')
+    with pytest.raises(ValueError,match='ambiguous structured'):
+        c._consumer_feature('ventilation','profile_data["settings"].rule3.min_cooling_delta_c',profile=profile,segments=parts)
+    assert c._consumer_feature('ventilation','profile_data.settings.rule3.other',profile=profile,segments=('settings','rule3','other'))=='ventilation.unmapped_input'
+    matrix=copy.deepcopy(c._feature_matrix());entry=next(e for e in matrix['dynamic_profile_grammar'] if e['boundary']=='ventilation' and e['segments']==list(parts))
+    matrix['dynamic_profile_grammar'].append({**entry,'feature':'s3.vent_profile_rule3'})
+    monkeypatch.setattr(c,'_feature_matrix',lambda:matrix)
+    with pytest.raises(ValueError,match='ambiguous compatibility'):
+        c._consumer_feature('ventilation',path,profile=profile,segments=parts)

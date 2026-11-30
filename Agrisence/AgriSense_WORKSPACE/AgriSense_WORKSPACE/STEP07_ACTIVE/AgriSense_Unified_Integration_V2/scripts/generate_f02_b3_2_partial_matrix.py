@@ -1445,6 +1445,23 @@ for field,(rep,val,missing,unit,quantity) in sim_profile_semantics.items():
   source_method_profile_time_quality_scope='caller-declared provisional profile; direct consumer does not invoke config loader validation',
   authority_restriction='simulation diagnostic/configuration only; no production threshold approval or physical actuation',
   test='tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary')
+# Additional actual controller profile settings; use the existing structured
+# profile grammar and preserve its Rule2 entries unchanged.
+for field in ('settings','rule3','min_cooling_delta_c','min_humidity_ratio_delta_gkg','rh_vent_max_outside_warmer_c','max_vent_cooling_below_target_c'):
+ feature='s3.vent_profile_'+field
+ units={'min_cooling_delta_c':('temperature_difference','°C'),'min_humidity_ratio_delta_gkg':('humidity_ratio_difference','g/kg'),'rh_vent_max_outside_warmer_c':('temperature_difference','°C'),'max_vent_cooling_below_target_c':('temperature_difference','°C')}
+ quantity,unit=units.get(field,(None,None))
+ contract(feature,quantity,unit,category='scientific_configuration',condition='internal ventilation profile setting')
+ contracts[feature].update(compatibility_role='non_measurement',contract_family='vent_profile_'+field,
+  representation='mapping' if field in ('settings','rule3') else 'finite nonboolean numeric',
+  applicability='internal controller profile data when profile loading and crop eligibility reach effective settings',
+  validation='controller reads four effective numeric settings; each must be finite and nonnegative' if field not in ('settings','rule3') else 'controller reads nested settings.rule3 mapping with falsey-container fallback',
+  missing_behavior='absent setting uses existing controller default; invalid effective numeric setting blocks' if field not in ('settings','rule3') else 'absent or falsey container uses existing defaults; malformed truthy container blocks evaluation',
+  source_method_profile_time_quality_scope='unverified internal profile configuration; not a physical measurement',
+  authority_restriction='diagnostic settings only; never independently authorizes a vent movement',
+  test='tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary')
+ segments=['settings'] if field=='settings' else ['settings','rule3'] if field=='rule3' else ['settings','rule3',field]
+ dynamic_profile_grammar.append({'segments':segments,'feature':feature,'boundary':'ventilation','execution':'typed evidence unavailable'})
 # The water-source specification is independently shared by the two callers.
 for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('pump_create',r'irrigation\.water_source','services.pump_simulation.PumpSimulation.create_operation'),('pump_transition',r'evidence\.water_source','services.pump_simulation.PumpSimulation.transition'),('water_source','water_source','services.water_source.resolve_water_source')]:
  for suffix,cat in [('', 'advisory_context'),('type','advisory_context'),('tank','advisory_context'),('tank.level_pct','advisory_context'),('tank.float_switch','advisory_context'),('network','advisory_context'),('alternative','advisory_context')]:

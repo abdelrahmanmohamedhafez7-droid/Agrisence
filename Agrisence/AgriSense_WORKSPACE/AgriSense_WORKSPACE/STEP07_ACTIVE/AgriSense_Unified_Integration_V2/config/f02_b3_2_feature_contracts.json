@@ -14253,6 +14253,63 @@
       "feature": "rule2.reference_metadata",
       "boundary": "rule2",
       "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "settings"
+      ],
+      "feature": "s3.vent_profile_settings",
+      "boundary": "ventilation",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "settings",
+        "rule3"
+      ],
+      "feature": "s3.vent_profile_rule3",
+      "boundary": "ventilation",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "settings",
+        "rule3",
+        "min_cooling_delta_c"
+      ],
+      "feature": "s3.vent_profile_min_cooling_delta_c",
+      "boundary": "ventilation",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "settings",
+        "rule3",
+        "min_humidity_ratio_delta_gkg"
+      ],
+      "feature": "s3.vent_profile_min_humidity_ratio_delta_gkg",
+      "boundary": "ventilation",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "settings",
+        "rule3",
+        "rh_vent_max_outside_warmer_c"
+      ],
+      "feature": "s3.vent_profile_rh_vent_max_outside_warmer_c",
+      "boundary": "ventilation",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "settings",
+        "rule3",
+        "max_vent_cooling_below_target_c"
+      ],
+      "feature": "s3.vent_profile_max_vent_cooling_below_target_c",
+      "boundary": "ventilation",
+      "execution": "typed evidence unavailable"
     }
   ],
   "family_dispositions": {
@@ -22219,6 +22276,174 @@
       "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
       "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
+    },
+    "s3.vent_profile_settings": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "internal ventilation profile setting",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_family": "vent_profile_settings",
+      "representation": "mapping",
+      "applicability": "internal controller profile data when profile loading and crop eligibility reach effective settings",
+      "validation": "controller reads nested settings.rule3 mapping with falsey-container fallback",
+      "missing_behavior": "absent or falsey container uses existing defaults; malformed truthy container blocks evaluation",
+      "source_method_profile_time_quality_scope": "unverified internal profile configuration; not a physical measurement",
+      "authority_restriction": "diagnostic settings only; never independently authorizes a vent movement",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary"
+    },
+    "s3.vent_profile_rule3": {
+      "quantity": null,
+      "unit": null,
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "internal ventilation profile setting",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_family": "vent_profile_rule3",
+      "representation": "mapping",
+      "applicability": "internal controller profile data when profile loading and crop eligibility reach effective settings",
+      "validation": "controller reads nested settings.rule3 mapping with falsey-container fallback",
+      "missing_behavior": "absent or falsey container uses existing defaults; malformed truthy container blocks evaluation",
+      "source_method_profile_time_quality_scope": "unverified internal profile configuration; not a physical measurement",
+      "authority_restriction": "diagnostic settings only; never independently authorizes a vent movement",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary"
+    },
+    "s3.vent_profile_min_cooling_delta_c": {
+      "quantity": "temperature_difference",
+      "unit": "°C",
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "internal ventilation profile setting",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_family": "vent_profile_min_cooling_delta_c",
+      "representation": "finite nonboolean numeric",
+      "applicability": "internal controller profile data when profile loading and crop eligibility reach effective settings",
+      "validation": "controller reads four effective numeric settings; each must be finite and nonnegative",
+      "missing_behavior": "absent setting uses existing controller default; invalid effective numeric setting blocks",
+      "source_method_profile_time_quality_scope": "unverified internal profile configuration; not a physical measurement",
+      "authority_restriction": "diagnostic settings only; never independently authorizes a vent movement",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary"
+    },
+    "s3.vent_profile_min_humidity_ratio_delta_gkg": {
+      "quantity": "humidity_ratio_difference",
+      "unit": "g/kg",
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "internal ventilation profile setting",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_family": "vent_profile_min_humidity_ratio_delta_gkg",
+      "representation": "finite nonboolean numeric",
+      "applicability": "internal controller profile data when profile loading and crop eligibility reach effective settings",
+      "validation": "controller reads four effective numeric settings; each must be finite and nonnegative",
+      "missing_behavior": "absent setting uses existing controller default; invalid effective numeric setting blocks",
+      "source_method_profile_time_quality_scope": "unverified internal profile configuration; not a physical measurement",
+      "authority_restriction": "diagnostic settings only; never independently authorizes a vent movement",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary"
+    },
+    "s3.vent_profile_rh_vent_max_outside_warmer_c": {
+      "quantity": "temperature_difference",
+      "unit": "°C",
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "internal ventilation profile setting",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_family": "vent_profile_rh_vent_max_outside_warmer_c",
+      "representation": "finite nonboolean numeric",
+      "applicability": "internal controller profile data when profile loading and crop eligibility reach effective settings",
+      "validation": "controller reads four effective numeric settings; each must be finite and nonnegative",
+      "missing_behavior": "absent setting uses existing controller default; invalid effective numeric setting blocks",
+      "source_method_profile_time_quality_scope": "unverified internal profile configuration; not a physical measurement",
+      "authority_restriction": "diagnostic settings only; never independently authorizes a vent movement",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary"
+    },
+    "s3.vent_profile_max_vent_cooling_below_target_c": {
+      "quantity": "temperature_difference",
+      "unit": "°C",
+      "category": "scientific_configuration",
+      "input_type": "finite scalar or typed evidence for assessment only",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "internal ventilation profile setting",
+      "source": "unverified",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable for execution; physical authority false",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "compatibility_role": "non_measurement",
+      "contract_family": "vent_profile_max_vent_cooling_below_target_c",
+      "representation": "finite nonboolean numeric",
+      "applicability": "internal controller profile data when profile loading and crop eligibility reach effective settings",
+      "validation": "controller reads four effective numeric settings; each must be finite and nonnegative",
+      "missing_behavior": "absent setting uses existing controller default; invalid effective numeric setting blocks",
+      "source_method_profile_time_quality_scope": "unverified internal profile configuration; not a physical measurement",
+      "authority_restriction": "diagnostic settings only; never independently authorizes a vent movement",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_vent_profile_settings_actual_boundary"
     },
     "s3.water_water_source": {
       "quantity": null,

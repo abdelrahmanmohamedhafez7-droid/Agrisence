@@ -296,7 +296,11 @@ def test_dynamic_grammar_equals_finite_independent_rule2_schema():
     from rules.profile_validator import EVIDENCE_FIELDS
     for field in set(EVIDENCE_FIELDS) | {'verified','description','source_type','review_note'}:
         add(('reference_registry','$reference',field),'rule2.reference_metadata')
-    actual={tuple(row['segments']):row['feature'] for row in compat._feature_matrix()['dynamic_profile_grammar']}
+    # Preserve the exact Rule2 oracle while allowing independently checked
+    # consumer-specific grammar entries for other boundaries.
+    rows=[row for row in compat._feature_matrix()['dynamic_profile_grammar'] if row['boundary']=='rule2']
+    actual={tuple(row['segments']):row['feature'] for row in rows}
+    assert len(actual)==len(rows)
     assert actual==expected
 
 
