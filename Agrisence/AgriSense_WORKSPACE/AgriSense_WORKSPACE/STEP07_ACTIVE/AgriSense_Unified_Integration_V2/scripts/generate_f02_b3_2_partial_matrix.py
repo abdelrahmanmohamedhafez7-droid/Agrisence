@@ -1064,7 +1064,7 @@ def _pump_transition_family(path):
   return dict(common,contract_family='pump_transition_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss)
  return None
 
-def _ventilation_reading_family(path):
+def _ventilation_family(path):
  # Only the four controller-required climate readings and advisory forecast;
  # other ventilation families remain unresolved until independently examined.
  p=path.replace(r'\.', '.')
@@ -1094,6 +1094,29 @@ def _ventilation_reading_family(path):
    if field not in details:return None
    rep,val,miss=details[field]
    return dict(common,contract_family='vent_climate_reading_'+field,representation=rep,quantity=None,unit=None,applicability=where+' reading metadata',validation=val,missing_behavior=miss)
+ if p=='policy':
+  return dict(common,contract_family='vent_policy_override',representation='mapping or None',quantity=None,unit=None,applicability='optional internal service override',
+   validation='merged with documented default policy; profile targets overwrite any supplied open/close thresholds; complete policy checked by validate_policy',
+   missing_behavior='None uses provisional defaults plus profile targets; non-object or invalid effective policy blocks decision')
+ if p.startswith('policy.'):
+  name=p[len('policy.'):]
+  deadline=('acknowledgment_deadline_s','movement_deadline_s','result_deadline_s')
+  dwell=('min_open_dwell_s','min_closed_dwell_s','min_transition_interval_s','anti_chatter_interval_s')
+  if name in deadline: spec=('deadline','finite positive number excluding bool','s','strictly positive finite number','missing override uses default; invalid value blocks effective policy')
+  elif name in dwell:spec=('timing','finite nonnegative number excluding bool','s','finite number greater than or equal to zero','missing override uses default; invalid value blocks effective policy')
+  elif name=='hysteresis_band_c':spec=('hysteresis','finite nonnegative number excluding bool','°C','finite nonnegative band no greater than profile-derived open/close gap','missing override uses default; invalid band blocks effective policy')
+  elif name in ('open_temperature_c','close_temperature_c'):spec=('profile_threshold_override','any supplied value','°C','supplied value overwritten by actual Rule3 profile target before policy validation','omitted or supplied value does not alter profile threshold')
+  elif name=='version':spec=('version','version string',None,'must equal current VENT_SIMULATION_POLICY_VERSION','missing override uses default; invalid version blocks effective policy')
+  elif name=='control_enabled':spec=('control_disabled','literal false',None,'must remain literal False','missing override uses default false; non-False blocks effective policy')
+  elif name in ('simulation','simulation_confirmed'):spec=('simulation_flag','literal true',None,'must be literal True in effective provisional policy','missing override uses default true; non-True blocks effective policy; this is not lifecycle opt-in')
+  elif name=='status_allowed':spec=('status_allowed','literal true',None,'if present must be literal True','missing override uses default true; non-True blocks effective policy')
+  elif name=='states_supported':spec=('states','list of strings',None,'must be exactly [open, closed] in that order','missing override uses default; incompatible list blocks effective policy')
+  elif name==r'states_supported\[\d+\]':spec=('state_item','string in ordered list',None,'effective list must be exactly [open, closed] in that order','invalid element or order blocks effective policy; missing override uses default')
+  else:return None
+  family,rep,unit,val,miss=spec
+  return dict(common,contract_family='vent_policy_'+family,representation=rep,quantity='temperature' if name in ('open_temperature_c','close_temperature_c') else None,unit=unit,applicability='conditional internal service policy override',validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='internal provisional policy; crop/stage profile supplies targets; policy is not sensor, physical approval or authenticated user declaration',
+   authority_restriction='read-only simulation policy, not lifecycle caller authorization or physical actuation',test='tests/test_f02_b3_2_s3_r6.py::test_vent_policy_family_oracle; tests/test_m3_e_vent_controller.py::test_inconsistent_policy_cannot_authorize')
  if p=='forecast':
   return dict(common,contract_family='vent_forecast',representation='mapping or None',quantity=None,unit=None,applicability='optional early warning',
    validation='when supplied _validate_forecast accepts usable finite temperature and/or humidity fields with bounded ranges',missing_behavior='missing, invalid or empty forecast is unavailable; measured conditions remain independent')
@@ -1111,7 +1134,7 @@ def _s3_family_assignment(consumer,path):
  if consumer=='irrigation':return _workflow_irrigation_family(path)
  if consumer=='pump_create':return _pump_create_family(path)
  if consumer=='pump_transition':return _pump_transition_family(path)
- if consumer=='ventilation':return _ventilation_reading_family(path)
+ if consumer=='ventilation':return _ventilation_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
