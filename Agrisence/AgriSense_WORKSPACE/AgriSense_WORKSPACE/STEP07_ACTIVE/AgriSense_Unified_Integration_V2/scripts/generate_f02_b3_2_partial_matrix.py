@@ -1011,6 +1011,59 @@ def _pump_create_family(path):
   return dict(shared,contract_family='pump_create_'+family,representation=rep,quantity=None,unit=unit,applicability=app,validation=val,missing_behavior=miss)
  return None
 
+def _pump_transition_family(path):
+ p=path.replace(r'\.', '.')
+ common=dict(source_method_profile_time_quality_scope='declared simulation event context and scope; synthetic or unverified provenance is not physical calibration',
+  authority_restriction='software-only pump lifecycle; simulated confirmation is not a trusted physical confirmed-dose event',
+  test='tests/test_f02_b3_2_s3_r6.py::test_pump_transition_family_oracle; tests/test_m3_d_pump_simulation.py')
+ if p.startswith('evidence.water_source'):
+  item=_water_family(p[len('evidence.'):])
+  if item is None:return None
+  item=dict(item);item.update(source_method_profile_time_quality_scope=common['source_method_profile_time_quality_scope'],authority_restriction=common['authority_restriction'],test=common['test'])
+  item['applicability']='start when authorized source is structured; optional stop/fail observation; not a confirm-delivery field'
+  item['validation']='start requires matching authorized source identity and available fresh source under persisted policy; stop or fail may record source fault; resolver: '+item['validation']
+  item['missing_behavior']='start rejects missing/invalid structured source when required; stop/fail apply their distinct optional evidence handling; resolver: '+item['missing_behavior']
+  return item
+ legacy={
+  'water_level':('legacy_level','mapping',None,None,'fresh legacy source required at start for legacy authorization; optional at stop','_legacy_level_ok checks value/unit/quality/time against persisted policy','missing/invalid start evidence rejects; adverse supplied stop evidence may fail operation'),
+  'water_level.value':('legacy_level_value','finite number excluding bool','%', 'continuous_water_level','required for valid legacy start or supplied stop observation','0..100 inclusive and strictly above persisted low threshold','missing, invalid or low value makes legacy evidence unavailable'),
+  'water_level.unit':('legacy_level_unit','percent string',None,None,'when legacy level is used','percent unit, stripped and case normalized','omitted defaults percent; other unit makes legacy evidence unavailable'),
+  'water_level.quality':('legacy_level_quality','quality string',None,None,'required for valid legacy evidence','explicit ok or healthy after stripping and lowercasing','missing or unacceptable quality makes legacy evidence unavailable'),
+  'water_level.timestamp':('legacy_level_timestamp','aware datetime or ISO timestamp',None,None,'required for valid legacy evidence','aware time within server policy age and at most 60 seconds in future','missing, invalid, stale or too-future time makes legacy evidence unavailable'),
+  'water_level.source':('legacy_level_source','caller declaration',None,None,'optional metadata in evidence object','not checked by _legacy_level_ok and not authenticated','absent allowed; no source provenance established'),
+ }
+ evidence={
+  'delivered_ml':('delivered_volume','finite positive numeric excluding bool','mL','water_volume','required on confirm','positive finite volume compared with immutable authorization, reservation and policy hard caps','missing/invalid rejects; excess or inconsistent delivery faults rather than physical confirmation'),
+  'flow_ml_per_min':('flow_rate','finite positive numeric excluding bool','mL/min','water_flow_rate','required on confirm','positive finite reported rate checked against recorded duration and delivered volume under policy tolerance','missing/invalid rejects; inconsistent or unresolvable rate faults or gives insufficient evidence'),
+  'quality':('confirm_quality','string',None,None,'required on confirm','explicit ok after stripping and lowercasing','missing or other value rejects confirmation'),
+  'timestamp':('confirm_timestamp','aware datetime or ISO timestamp',None,None,'required on confirm','must be no earlier than one second before latest event and no later than configured future grace','missing, invalid, naive, too old or future rejects confirmation'),
+  'calibration_provenance':('confirm_provenance','string',None,None,'required on confirm','synthetic_fixture or unverified; synthetic_fixture requires synthetic literal true','missing, blank or other provenance rejects; no physical calibration established'),
+  'synthetic':('confirm_synthetic','literal boolean',None,None,'required true for synthetic_fixture provenance','synthetic_fixture requires literal true; unverified does not require this flag','missing or non-true with synthetic_fixture rejects confirmation'),
+  'execution_duration_s':('confirm_duration','finite nonnegative numeric excluding bool','s',None,'optional on confirm','when supplied compare to recorded start-stop duration within ten percent; recorded duration and authorized runtime govern decision','missing allowed; invalid or inconsistent duration rejects; insufficient recorded duration cannot confirm'),
+  'reason':('event_reason','nonblank string',None,None,'required fail; optional cancel','fail requires stripped nonblank reason; cancel uses supplied stripped reason or default','missing/invalid fail reason rejects; cancel defaults cancelled'),
+ }
+ if p.startswith('evidence.'):
+  key=p[len('evidence.'):]; spec=legacy.get(key) or evidence.get(key)
+  if spec is None:return None
+  family,rep,unit,quantity,app,val,miss=spec
+  return dict(common,contract_family='pump_transition_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+ roots={
+  'operation_id':('operation_id','nonblank string','required','operation must exist; stored authorization and scoped resource must match','missing/blank/unknown rejects'),
+  'event_type':('event_type','literal event name','required','one of acknowledge, start, stop, confirm, fail or cancel; permitted transition depends on current state','missing/unsupported or invalid state transition rejects'),
+  'event_id':('event_id','nonblank string','required','stripped event id and canonical intent support idempotent replay','missing/blank or conflicting reuse rejects; identical replay returns duplicate'),
+  'expected_version':('expected_version','positive integer excluding bool','required','must equal current version for a new transition','missing/invalid or stale version rejects'),
+  'now':('time','aware datetime or ISO timestamp','optional','_now parses aware time; event ordering checked against recorded state','None uses UTC clock; malformed/naive or out-of-order time rejects'),
+  'farm':('farm_scope','optional value','conditional','normalized and compared to stored resource; scoped operations require both farm and plot','missing or mismatched scoped value rejects; absent legacy scope supported'),
+  'plot':('plot_scope','optional value','conditional','normalized and compared to stored resource; scoped operations require both farm and plot','missing or mismatched scoped value rejects; absent legacy scope supported'),
+  'simulation':('simulation','literal boolean','required true','literal True alongside simulation_confirmed required for every mutation','missing or non-True rejects before transaction'),
+  'simulation_confirmed':('simulation_confirmed','literal boolean','required true','literal True alongside simulation required for every mutation','missing or non-True rejects before transaction'),
+  'evidence':('evidence','event-specific mapping or None','conditional','start and confirm require specific evidence; fail requires reason; stop/cancel have distinct optional evidence','missing or incompatible evidence rejects when required; no physical confirmation is inferred'),
+ }
+ if p in roots:
+  family,rep,app,val,miss=roots[p]
+  return dict(common,contract_family='pump_transition_'+family,representation=rep,quantity=None,unit=None,applicability=app,validation=val,missing_behavior=miss)
+ return None
+
 def _s3_family_assignment(consumer,path):
  if consumer=='pump_policy':return _policy_family(path)
  if consumer=='water_source':return _water_family(path)
@@ -1018,6 +1071,7 @@ def _s3_family_assignment(consumer,path):
  if consumer=='greenhouse_request':return _greenhouse_irrigation_family(path)
  if consumer=='irrigation':return _workflow_irrigation_family(path)
  if consumer=='pump_create':return _pump_create_family(path)
+ if consumer=='pump_transition':return _pump_transition_family(path)
  return None
 
 def s3alias(consumer,path,feature,category,entry,unit=None,representation='scalar or documented object'):
@@ -1192,7 +1246,7 @@ for row in s3_contract_coverage:
   entries=['services.vent_simulation.VentSimulation.'+n for n in sorted(vent_args) if root in vent_args[n]]
   if entries:
    row['entry_point']=entries[0];row['actual_entry_points']=entries
- if row['consumer'] not in ('water_source','rule4_simulation','irrigation','pump_create') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
+ if row['consumer'] not in ('water_source','rule4_simulation','irrigation','pump_create','pump_transition') and (row['feature'].startswith('s3.water_') or row['feature']=='rule4.water_level' and 'water_source' in path):
   field=path.rsplit('.',1)[-1]
   if field in water_details:
    required,validation,missing=water_details[field]
@@ -1245,7 +1299,7 @@ water_prefixes={'rule4_simulation':'','irrigation':r'args\[0\].','pump_create':'
 for row in s3_contract_coverage:
  consumer=row['consumer']; path=row['path_pattern'][1:-1].replace(r'\.', '.')
  prefix=water_prefixes.get(consumer)
- if consumer in ('water_source','rule4_simulation','irrigation','pump_create') or prefix is None or not path.startswith(prefix): continue
+ if consumer in ('water_source','rule4_simulation','irrigation','pump_create','pump_transition') or prefix is None or not path.startswith(prefix): continue
  key=path[len(prefix):]
  if key not in water_container_contracts: continue
  validation,missing=water_container_contracts[key]

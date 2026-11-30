@@ -1,0 +1,20 @@
+PARENT_HEAD=7f816c053e7289d53eba40dc76feb339d5521410 (uncommitted pump-transition checkpoint)
+DB=/tmp/tmp.SSD4UHCrZj/app.sqlite
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r6.py tests/test_f02_b3_2_s3_r5.py tests/test_f02_b3_2_s3_r4.py tests/test_f02_b3_2_s3_r3.py tests/test_m3_d_pump_simulation.py tests/test_m3_d_safety_contracts.py --tb=short
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+........................................................................ [ 64%]
+........................................................................ [ 77%]
+........................................................................ [ 90%]
+........................................................                 [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+560 passed, 1 warning in 11.52s
+WALL_SECONDS=14.956
+EXIT=0

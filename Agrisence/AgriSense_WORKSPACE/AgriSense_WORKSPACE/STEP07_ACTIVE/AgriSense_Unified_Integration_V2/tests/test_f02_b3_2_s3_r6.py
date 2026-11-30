@@ -217,3 +217,102 @@ def test_pump_create_real_boundary_traversal_rejects_typed_evidence(tmp_path,pat
     with pytest.raises(EvidenceNotEligible) as exc:sim.create_operation(**kwargs)
     assert exc.value.path==path and exc.value.decision.evidence is evidence
     assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def pump_transition_expected():
+    expected={}
+    for path,values in workflow_expected().items():
+        tail=path[len('args[0].'):]
+        if tail.startswith('water_source'):expected['evidence.'+tail]=values
+    roots={'operation_id':('device_declaration','operation_id'),'event_type':('device_declaration','event_type'),
+           'event_id':('device_declaration','event_id'),'expected_version':('device_declaration','expected_version'),
+           'now':('timestamp','time'),'farm':('scope_metadata','farm_scope'),'plot':('scope_metadata','plot_scope'),
+           'simulation':('safety_configuration','simulation'),'simulation_confirmed':('safety_configuration','simulation_confirmed'),
+           'evidence':('advisory_context','evidence')}
+    for name,(category,family) in roots.items():expected[name]=('s3.pump_transition_'+name,category,'pump_transition_'+family,None,None)
+    evidence={
+        'delivered_ml':('rule4.actual_flow_ml','measurement','delivered_volume','mL','water_volume'),
+        'flow_ml_per_min':('rule4.flow','measurement','flow_rate','mL/min','water_flow_rate'),
+        'quality':('s3.pump_evidence_quality','reading_metadata','confirm_quality',None,None),
+        'timestamp':('s3.pump_evidence_timestamp','timestamp','confirm_timestamp',None,None),
+        'calibration_provenance':('s3.pump_evidence_calibration_provenance','reading_metadata','confirm_provenance',None,None),
+        'synthetic':('s3.pump_evidence_synthetic','advisory_context','confirm_synthetic',None,None),
+        'execution_duration_s':('s3.pump_evidence_execution_duration_s','advisory_context','confirm_duration','s',None),
+        'reason':('s3.pump_evidence_reason','advisory_context','event_reason',None,None),
+        'water_level':('s3.pump_evidence_water_level','advisory_context','legacy_level',None,None),
+        'water_level.value':('rule4.water_level','measurement','legacy_level_value','%','continuous_water_level'),
+        'water_level.unit':('rule4.reading_unit','reading_metadata','legacy_level_unit',None,None),
+        'water_level.quality':('rule4.reading_quality','reading_metadata','legacy_level_quality',None,None),
+        'water_level.timestamp':('rule4.reading_timestamp','timestamp','legacy_level_timestamp',None,None),
+        'water_level.source':('rule4.reading_source','reading_metadata','legacy_level_source',None,None),
+    }
+    for path,(feature,category,family,unit,quantity) in evidence.items():
+        expected['evidence.'+path]=(feature,category,'pump_transition_'+family,unit,quantity)
+    return expected
+
+
+def check_pump_transition_family_oracle(matrix, *, actual_resolver=False):
+    from services.pump_simulation import PumpSimulation
+    from preprocessing.feature_compatibility import _consumer_feature
+    assert tuple(inspect.signature(PumpSimulation.transition).parameters)==('self','operation_id','event_type','event_id','expected_version','now','evidence','farm','plot','simulation','simulation_confirmed')
+    expected=pump_transition_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='pump_transition']
+    assert len(expected)==len(rows)==50
+    seen=set()
+    for path,fields in expected.items():
+        hits=[row for row in rows if re.fullmatch(row['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        assert not row['validation'].startswith('legacy input follows ') and not row['missing_behavior'].startswith('existing ')
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='pump_transition' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('pump_transition',path)==fields[0]
+    assert len(seen)==len(rows)
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'evidence.calibration_provenance'))
+    assert row['validation']=='synthetic_fixture or unverified; synthetic_fixture requires synthetic literal true'
+    assert row['missing_behavior']=='missing, blank or other provenance rejects; no physical calibration established'
+    return True
+
+
+def test_pump_transition_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_pump_transition_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('pump_transition','evidence.other')=='pump_transition.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_pump_transition_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='pump_transition' and re.fullmatch(r['path_pattern'],'evidence.calibration_provenance'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='pump_transition' and re.fullmatch(a['pattern'],'evidence.calibration_provenance'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule4.dose_dose_ml'
+        else:m['path_aliases'].append({**alias,'feature':'rule4.dose_dose_ml'})
+    with pytest.raises(AssertionError):check_pump_transition_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in pump_transition_expected().items()])
+def test_pump_transition_real_boundary_traversal_rejects_typed_evidence(tmp_path,path,feature):
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());names=path.split('.')
+    kwargs=dict(operation_id='op',event_id='e',event_type='confirm',expected_version=1,farm='f',plot='p',evidence={},simulation=True,simulation_confirmed=True)
+    if len(names)==1:kwargs[names[0]]=evidence
+    else:
+        node=kwargs[names[0]]
+        for part in names[1:-1]:node=node.setdefault(part,{})
+        node[names[-1]]=evidence
+    sim=PumpSimulation(GreenhouseStore(tmp_path/'test.sqlite'))
+    with pytest.raises(EvidenceNotEligible) as exc:sim.transition(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
