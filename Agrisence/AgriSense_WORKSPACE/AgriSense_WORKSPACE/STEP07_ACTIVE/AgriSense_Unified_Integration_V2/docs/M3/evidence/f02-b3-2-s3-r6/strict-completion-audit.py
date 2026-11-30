@@ -24,7 +24,7 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
@@ -40,6 +40,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r10_policy': (173, 'e2e07355ef9c227a4dbfd94d8814dc02c4ae5f5b14a896bc6566643cbcc68606'),
     'test_f02_b3_2_s3_r10_water': (191, '6f57c740be6991961888cd674f96e02f705a90f0aa2d049e26cc367934169a6a'),
     'test_f02_b3_2_s3_r10_simulation': (20, '0e903a763980e262887bc771d01370b6e3c486de9a7f27dd712ac09cd20b2797'),
+    'test_f02_b3_2_s3_r11_scope': (54, 'fa3ebf9ba3e5e476c6215dfe9eb7da3aa3e65d13c9da4057ea0c24c84e16fc55'),
     'test_f02_b3_2_s3_r10_audit': (9, 'bb9af71c5cfb5bf19a8d7391d317c0a22851a97749e6fa83dd894eb9b29168a7'),
 }
 CONSUMER_PROOF_NODES = {
@@ -83,6 +84,16 @@ R10_CONSUMER_GROUPS = {
    'test_water_actual_source_carrier_equivalence',
    'test_water_result_source_fields_cannot_leak_typed_evidence_as_available',
    'test_water_stale_limit_validation_omission_mutation_detected')),
+}
+R11_CONSUMER_GROUPS = {
+ 'scope_validation': ('test_f02_b3_2_s3_r11_scope', (
+  'test_policy_malformed_scope_cannot_update_absent_resource',
+  'test_create_malformed_scope_cannot_create_absent_resource',
+  'test_transition_malformed_scope_cannot_mutate_unscoped_operation',
+  'test_scope_rejected_before_db_access_all_pump_boundaries',
+  'test_policy_none_scope_and_string_normalization_are_preserved',
+  'test_scope_typed_evidence_keeps_original_guard_diagnostic',
+  'test_scope_validation_omission_mutation_is_detected'))
 }
 UNESTABLISHED = (
     'ventilation_modern_and_legacy_dynamic_profile_grammar',
@@ -241,7 +252,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS)
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation',))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
@@ -251,6 +262,7 @@ def main():
     for consumer in ('pump_policy', 'water_source'):
         status = 'ESTABLISHED_PENDING_INDEPENDENT_REVIEW' if not issues and not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'R10_CONSUMER_ACCEPTANCE={consumer} {status}', flush=True)
+    print('R11_SCOPE_PROOF=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)

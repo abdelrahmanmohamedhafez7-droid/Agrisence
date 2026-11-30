@@ -654,8 +654,8 @@ def _policy_family(name):
     missing_behavior='missing or empty reason rejects before reconciliation')
  if name in ('farm','plot'):
   return dict(shared,contract_family='pump_policy_resource_scope',representation='optional string or None',unit=None,
-    applicability='optional resource-key component; independent farm/plot values',validation='nonblank string is stripped and lowercased; non-string or blank normalizes to absent',
-    missing_behavior='missing or blank selects absent component in structured resource key; no physical scope is authenticated')
+    applicability='optional resource-key component; independent farm/plot values',validation='provided value must be a nonblank string, stripped and lowercased before resource lookup',
+    missing_behavior='missing or None selects absent component; blank or non-string rejects before reconciliation; no physical scope is authenticated')
  if name=='now':
   return dict(shared,contract_family='pump_policy_change_time',representation='aware datetime or ISO timestamp string',unit=None,
     applicability='optional trusted simulation service time',validation='supplied timestamp must parse and include timezone',
@@ -995,8 +995,8 @@ def _pump_create_family(path):
   return item
  roots={
   'event_id':('event_id','nonblank string',None,'required','stripped event identity; canonical intent identifies replay','missing/blank rejects; conflicting replay rejects; identical replay returns duplicate'),
-  'farm':('farm_scope','optional value',None,'required keyword, may be None','_norm_scope strips/lowercases strings; blank/nonstring normalizes absent','None or blank creates absent scope; later transitions require persisted scope match'),
-  'plot':('plot_scope','optional value',None,'required keyword, may be None','_norm_scope strips/lowercases strings; blank/nonstring normalizes absent','None or blank creates absent scope; later transitions require persisted scope match'),
+  'farm':('farm_scope','optional nonblank string',None,'required keyword, may be None','resource_key validates supplied scope before trim/lower normalization','None creates absent scope; blank or non-string rejects before persistence'),
+  'plot':('plot_scope','optional nonblank string',None,'required keyword, may be None','resource_key validates supplied scope before trim/lower normalization','None creates absent scope; blank or non-string rejects before persistence'),
   'crop':('crop','nonblank string',None,'required','stripped and used to select simulation profile and canonical intent','missing/blank rejects; disabled or unsupported crop prevents positive decision'),
   'stage':('stage','nonblank string',None,'required','stripped and used to select stage/profile and canonical intent','missing/blank rejects; inapplicable stage prevents positive decision'),
   'environment':('environment','literal string',None,'required','exact open_field or greenhouse','missing/other value rejects before transaction'),
@@ -1053,8 +1053,8 @@ def _pump_transition_family(path):
   'event_id':('event_id','nonblank string','required','stripped event id and canonical intent support idempotent replay','missing/blank or conflicting reuse rejects; identical replay returns duplicate'),
   'expected_version':('expected_version','positive integer excluding bool','required','must equal current version for a new transition','missing/invalid or stale version rejects'),
   'now':('time','aware datetime or ISO timestamp','optional','_now parses aware time; event ordering checked against recorded state','None uses UTC clock; malformed/naive or out-of-order time rejects'),
-  'farm':('farm_scope','optional value','conditional','normalized and compared to stored resource; scoped operations require both farm and plot','missing or mismatched scoped value rejects; absent legacy scope supported'),
-  'plot':('plot_scope','optional value','conditional','normalized and compared to stored resource; scoped operations require both farm and plot','missing or mismatched scoped value rejects; absent legacy scope supported'),
+  'farm':('farm_scope','optional nonblank string','conditional','provided scope validated before normalization and compared to stored resource; scoped operations require both farm and plot','None allowed for absent legacy scope; malformed or mismatched supplied scope rejects'),
+  'plot':('plot_scope','optional nonblank string','conditional','provided scope validated before normalization and compared to stored resource; scoped operations require both farm and plot','None allowed for absent legacy scope; malformed or mismatched supplied scope rejects'),
   'simulation':('simulation','literal boolean','required true','literal True alongside simulation_confirmed required for every mutation','missing or non-True rejects before transaction'),
   'simulation_confirmed':('simulation_confirmed','literal boolean','required true','literal True alongside simulation required for every mutation','missing or non-True rejects before transaction'),
   'evidence':('evidence','event-specific mapping or None','conditional','start and confirm require specific evidence; fail requires reason; stop/cancel have distinct optional evidence','missing or incompatible evidence rejects when required; no physical confirmation is inferred'),

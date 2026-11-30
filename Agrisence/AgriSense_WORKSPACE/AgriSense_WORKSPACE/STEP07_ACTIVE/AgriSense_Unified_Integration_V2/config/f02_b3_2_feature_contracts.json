@@ -7029,12 +7029,12 @@
       "authority_restriction": "software-only lifecycle; authorization is recomputed and constrained by server policy and simulated ledger, never physical actuation",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_create_family_oracle; tests/test_m3_d_pump_simulation.py",
       "contract_family": "pump_create_farm_scope",
-      "representation": "optional value",
+      "representation": "optional nonblank string",
       "quantity": null,
       "unit": null,
       "applicability": "required keyword, may be None",
-      "validation": "_norm_scope strips/lowercases strings; blank/nonstring normalizes absent",
-      "missing_behavior": "None or blank creates absent scope; later transitions require persisted scope match",
+      "validation": "resource_key validates supplied scope before trim/lower normalization",
+      "missing_behavior": "None creates absent scope; blank or non-string rejects before persistence",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -7047,12 +7047,12 @@
       "authority_restriction": "software-only lifecycle; authorization is recomputed and constrained by server policy and simulated ledger, never physical actuation",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_create_family_oracle; tests/test_m3_d_pump_simulation.py",
       "contract_family": "pump_create_plot_scope",
-      "representation": "optional value",
+      "representation": "optional nonblank string",
       "quantity": null,
       "unit": null,
       "applicability": "required keyword, may be None",
-      "validation": "_norm_scope strips/lowercases strings; blank/nonstring normalizes absent",
-      "missing_behavior": "None or blank creates absent scope; later transitions require persisted scope match",
+      "validation": "resource_key validates supplied scope before trim/lower normalization",
+      "missing_behavior": "None creates absent scope; blank or non-string rejects before persistence",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -7299,12 +7299,12 @@
       "authority_restriction": "software-only pump lifecycle; simulated confirmation is not a trusted physical confirmed-dose event",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_transition_family_oracle; tests/test_m3_d_pump_simulation.py",
       "contract_family": "pump_transition_farm_scope",
-      "representation": "optional value",
+      "representation": "optional nonblank string",
       "quantity": null,
       "unit": null,
       "applicability": "conditional",
-      "validation": "normalized and compared to stored resource; scoped operations require both farm and plot",
-      "missing_behavior": "missing or mismatched scoped value rejects; absent legacy scope supported",
+      "validation": "provided scope validated before normalization and compared to stored resource; scoped operations require both farm and plot",
+      "missing_behavior": "None allowed for absent legacy scope; malformed or mismatched supplied scope rejects",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -7317,12 +7317,12 @@
       "authority_restriction": "software-only pump lifecycle; simulated confirmation is not a trusted physical confirmed-dose event",
       "test": "tests/test_f02_b3_2_s3_r6.py::test_pump_transition_family_oracle; tests/test_m3_d_pump_simulation.py",
       "contract_family": "pump_transition_plot_scope",
-      "representation": "optional value",
+      "representation": "optional nonblank string",
       "quantity": null,
       "unit": null,
       "applicability": "conditional",
-      "validation": "normalized and compared to stored resource; scoped operations require both farm and plot",
-      "missing_behavior": "missing or mismatched scoped value rejects; absent legacy scope supported",
+      "validation": "provided scope validated before normalization and compared to stored resource; scoped operations require both farm and plot",
+      "missing_behavior": "None allowed for absent legacy scope; malformed or mismatched supplied scope rejects",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -11623,8 +11623,8 @@
       "representation": "optional string or None",
       "unit": null,
       "applicability": "optional resource-key component; independent farm/plot values",
-      "validation": "nonblank string is stripped and lowercased; non-string or blank normalizes to absent",
-      "missing_behavior": "missing or blank selects absent component in structured resource key; no physical scope is authenticated",
+      "validation": "provided value must be a nonblank string, stripped and lowercased before resource lookup",
+      "missing_behavior": "missing or None selects absent component; blank or non-string rejects before reconciliation; no physical scope is authenticated",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {
@@ -11641,8 +11641,8 @@
       "representation": "optional string or None",
       "unit": null,
       "applicability": "optional resource-key component; independent farm/plot values",
-      "validation": "nonblank string is stripped and lowercased; non-string or blank normalizes to absent",
-      "missing_behavior": "missing or blank selects absent component in structured resource key; no physical scope is authenticated",
+      "validation": "provided value must be a nonblank string, stripped and lowercased before resource lookup",
+      "missing_behavior": "missing or None selects absent component; blank or non-string rejects before reconciliation; no physical scope is authenticated",
       "disposition": "PARTIAL_PENDING_INDEPENDENT_REVIEW"
     },
     {

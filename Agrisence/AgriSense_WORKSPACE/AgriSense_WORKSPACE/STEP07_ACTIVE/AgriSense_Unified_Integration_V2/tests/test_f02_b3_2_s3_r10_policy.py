@@ -205,10 +205,14 @@ def test_policy_result_status_omission_mutation_is_detected(tmp_path,monkeypatch
     monkeypatch.setattr(c,'guard_consumer_evidence',namespace['guard_consumer_evidence'])
     store,sim=_baseline_policy(tmp_path);args=_args();args['farm']=Result('rule',all_wrappers()['MeasurementResult'])
     monkeypatch.setattr(store,'_connect',lambda:pytest.fail('mutated guard reached persistence'))
-    # The unchanged acceptance assertion would require EvidenceNotEligible;
-    # the mutation reaches persistence instead and this sentinel detects it.
-    with pytest.raises(pytest.fail.Exception,match='mutated guard reached persistence'):
+    # Guard omission violates the required EvidenceNotEligible identity. R11's
+    # independent scope validation now blocks this particular mutation before
+    # persistence; the original database sentinel remains a failure signal if
+    # that validation is also absent.
+    from services.pump_simulation import PumpSimulationError
+    with pytest.raises((pytest.fail.Exception, PumpSimulationError)) as caught:
         with pytest.raises(c.EvidenceNotEligible):sim.set_policy(**args)
+    assert 'mutated guard reached persistence' in str(caught.value) or 'farm must be' in str(caught.value)
 
 
 @pytest.mark.parametrize('field,value',[('max_daily_ml',1300),('max_cycle_ml',600),('max_run_s',90),('nominal_flow_ml_per_min',250),('tolerance_pct',25)])

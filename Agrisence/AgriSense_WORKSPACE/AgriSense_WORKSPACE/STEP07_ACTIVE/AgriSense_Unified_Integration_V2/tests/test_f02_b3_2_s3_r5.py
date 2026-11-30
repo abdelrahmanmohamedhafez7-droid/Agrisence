@@ -84,8 +84,8 @@ def test_rejected_managed_binding_never_becomes_irrigation_or_accounting(tmp_pat
 # intentionally not imported from the generator or its family definitions.
 POLICY_ORACLE = {
     'event_id': ('device_declaration', None, 'pump_policy_event_identity', 'nonblank string, stripped before audit', 'missing argument fails binding; blank or non-string rejects before reconciliation'),
-    'farm': ('scope_metadata', None, 'pump_policy_resource_scope', 'nonblank string is stripped and lowercased; non-string or blank normalizes to absent', 'missing or blank selects absent component in structured resource key; no physical scope is authenticated'),
-    'plot': ('scope_metadata', None, 'pump_policy_resource_scope', 'nonblank string is stripped and lowercased; non-string or blank normalizes to absent', 'missing or blank selects absent component in structured resource key; no physical scope is authenticated'),
+    'farm': ('scope_metadata', None, 'pump_policy_resource_scope', 'provided value must be a nonblank string, stripped and lowercased before resource lookup', 'missing or None selects absent component; blank or non-string rejects before reconciliation; no physical scope is authenticated'),
+    'plot': ('scope_metadata', None, 'pump_policy_resource_scope', 'provided value must be a nonblank string, stripped and lowercased before resource lookup', 'missing or None selects absent component; blank or non-string rejects before reconciliation; no physical scope is authenticated'),
     'max_daily_ml': ('safety_configuration','mL','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),
     'max_cycle_ml': ('safety_configuration','mL','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),
     'max_run_s': ('safety_configuration','s','pump_policy_positive_operational_limit','finite numeric value strictly greater than zero','missing argument fails binding; invalid value rejects before reconciliation'),

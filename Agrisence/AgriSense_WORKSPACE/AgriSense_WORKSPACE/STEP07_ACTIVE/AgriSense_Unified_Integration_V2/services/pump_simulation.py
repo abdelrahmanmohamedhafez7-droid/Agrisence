@@ -1009,8 +1009,8 @@ class PumpSimulation:
         reconciliation already performed in the transaction.
         """
         now = self._now(now)
+        key = resource_key(farm, plot)  # validate before normalization can erase malformed scope
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = resource_key(farm_n, plot_n)
         tz = self._timezone(farm_n)
 
         def _body(conn):
@@ -1175,14 +1175,14 @@ class PumpSimulation:
                 "fail or cancel it first"
             )
 
-        farm_n, plot_n = _norm_scope(farm, plot)
+        key = resource_key(farm, plot)
         # One shared, small effective-policy resolution mechanism — consumed
         # identically by the workflow evaluate path and the lifecycle recompute.
         # Persisted policy → authoritative, never caller-widenable. Genuinely
         # absent → documented first-operation defaults (validated dose).
         # Malformed/unreadable persisted policy → raise (fail closed).
         effective_policy, policy_source = resolve_effective_policy(
-            conn, resource_key(farm_n, plot_n), dose=dose,
+            conn, key, dose=dose,
         )
         low_tank_pct = float(effective_policy["low_tank_pct"])
         tank_max_age_s = float(effective_policy["tank_max_age_s"])
@@ -1357,8 +1357,8 @@ class PumpSimulation:
         if not isinstance(irrigation, dict) or not irrigation:
             raise PumpSimulationError("irrigation decision inputs are required")
         now = self._now(now)
+        key = resource_key(farm, plot)
         farm_n, plot_n = _norm_scope(farm, plot)
-        key = resource_key(farm_n, plot_n)
         tz = self._timezone(farm_n)
 
         with self.store._lock, self.store._connect() as conn:
@@ -1705,8 +1705,7 @@ class PumpSimulation:
             raise PumpSimulationError("event_id is required")
         event_id = event_id.strip()
         now = self._now(now)
-        farm_n, plot_n = _norm_scope(farm, plot)
-        key = resource_key(farm_n, plot_n)
+        key = resource_key(farm, plot)
         if not isinstance(reason, str) or not reason.strip():
             raise PumpSimulationError("an explicit reason is required for a policy change")
         reason = reason.strip()
@@ -1800,6 +1799,9 @@ class PumpSimulation:
                 "(literal booleans) for a lifecycle mutation"
             )
         now = self._now(now)
+        # Reject malformed supplied scope before reading or reconciling any
+        # operation. None remains the supported explicitly absent component.
+        resource_key(farm, plot)
 
         with self.store._lock, self.store._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")

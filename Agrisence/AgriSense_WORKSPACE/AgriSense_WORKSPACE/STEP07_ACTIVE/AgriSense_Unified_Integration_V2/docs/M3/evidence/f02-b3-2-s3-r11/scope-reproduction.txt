@@ -1,0 +1,303 @@
+REPRODUCTION at 1c44583e82ec4406f3f118cd369ebf84366ed09e
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r11_scope.py --tb=short
+DB=/tmp/tmp.gO3JU1t3DW/app.sqlite
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                         [100%]
+=================================== FAILURES ===================================
+_____ test_policy_malformed_scope_cannot_update_absent_resource[int-farm] ______
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[int-plot] ______
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[bool-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[bool-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[list-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[list-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[dict-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_policy_malformed_scope_cannot_update_absent_resource[dict-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_policy_malformed_scope_cannot_update_absent_resource[result-farm] ____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_policy_malformed_scope_cannot_update_absent_resource[result-plot] ____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+___ test_policy_malformed_scope_cannot_update_absent_resource[reading-farm] ____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+___ test_policy_malformed_scope_cannot_update_absent_resource[reading-plot] ____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_policy_malformed_scope_cannot_update_absent_resource[empty-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_policy_malformed_scope_cannot_update_absent_resource[empty-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+__ test_policy_malformed_scope_cannot_update_absent_resource[whitespace-farm] __
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+__ test_policy_malformed_scope_cannot_update_absent_resource[whitespace-plot] __
+tests/test_f02_b3_2_s3_r11_scope.py:20: in test_policy_malformed_scope_cannot_update_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.set_policy(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[int-farm] ______
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[int-plot] ______
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[bool-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[bool-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[list-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[list-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[dict-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_____ test_create_malformed_scope_cannot_create_absent_resource[dict-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_create_malformed_scope_cannot_create_absent_resource[result-farm] ____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_create_malformed_scope_cannot_create_absent_resource[result-plot] ____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+___ test_create_malformed_scope_cannot_create_absent_resource[reading-farm] ____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+___ test_create_malformed_scope_cannot_create_absent_resource[reading-plot] ____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_create_malformed_scope_cannot_create_absent_resource[empty-farm] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+____ test_create_malformed_scope_cannot_create_absent_resource[empty-plot] _____
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+__ test_create_malformed_scope_cannot_create_absent_resource[whitespace-farm] __
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+__ test_create_malformed_scope_cannot_create_absent_resource[whitespace-plot] __
+tests/test_f02_b3_2_s3_r11_scope.py:34: in test_create_malformed_scope_cannot_create_absent_resource
+    with pytest.raises(PumpSimulationError,match=component):sim.create_operation(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+__ test_transition_malformed_scope_cannot_mutate_unscoped_operation[int-farm] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+__ test_transition_malformed_scope_cannot_mutate_unscoped_operation[int-plot] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[bool-farm] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[bool-plot] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[list-farm] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[list-plot] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[dict-farm] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[dict-plot] __
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[result-farm] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[result-plot] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[reading-farm] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[reading-plot] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[empty-farm] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[empty-plot] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[whitespace-farm] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+_ test_transition_malformed_scope_cannot_mutate_unscoped_operation[whitespace-plot] _
+tests/test_f02_b3_2_s3_r11_scope.py:50: in test_transition_malformed_scope_cannot_mutate_unscoped_operation
+    with pytest.raises(PumpSimulationError,match=component):sim.transition(**args)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE PumpSimulationError
+=============================== warnings summary ===============================
+tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[int-farm]
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[int-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[int-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[bool-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[bool-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[list-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[list-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[dict-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[dict-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[result-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[result-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[reading-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[reading-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[empty-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[empty-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[whitespace-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_policy_malformed_scope_cannot_update_absent_resource[whitespace-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[int-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[int-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[bool-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[bool-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[list-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[list-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[dict-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[dict-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[result-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[result-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[reading-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[reading-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[empty-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[empty-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[whitespace-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_create_malformed_scope_cannot_create_absent_resource[whitespace-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[int-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[int-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[bool-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[bool-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[list-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[list-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[dict-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[dict-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[result-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[result-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[reading-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[reading-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[empty-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[empty-plot]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[whitespace-farm]
+FAILED tests/test_f02_b3_2_s3_r11_scope.py::test_transition_malformed_scope_cannot_mutate_unscoped_operation[whitespace-plot]
+48 failed, 1 warning in 1.73s
+WALL_SECONDS=4.991
+EXIT=1
