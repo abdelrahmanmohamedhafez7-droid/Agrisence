@@ -1153,6 +1153,35 @@ def _ventilation_family(path):
    source_method_profile_time_quality_scope='internal service projection with scoped state/history; caller assertion is not authenticated current position',
    authority_restriction='read-only controller projection; historical position and trust claims never authorize physical actuation',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_projection_family_oracle; tests/test_m3_e_vent_controller.py')
+ if p=='rule3_result' or p.startswith('rule3_result.'):
+  suffix=p[len('rule3_result'):].lstrip('.')
+  fields={
+   '':('result','rules.common.Result, mapping or None',None,None,'optional internal service assessment','None invokes registered Rule3; supplied Result is converted to dict and minimal payload shape is checked','unavailable, malformed or failed Rule3 assessment blocks decision'),
+   'rule':('rule_identity','declared rule identifier',None,None,'optional metadata on internal result','not independently checked by _validate_rule3_payload','missing does not independently block minimal payload validation'),
+   'status':('status','status value',None,None,'required in supplied internal result','key must exist; copied to decision without independent enum validation in _validate_rule3_payload','missing key blocks Rule3 payload; presence is not approval'),
+   'missing':('missing','iterable metadata',None,None,'optional missing-input diagnostics','converted with list when decision is built; no separate element validation in _validate_rule3_payload','omitted defaults empty list; non-iterable conversion fails assessment'),
+   'reasons':('reasons','iterable metadata',None,None,'optional diagnostic reasons','converted with list when decision is built; no separate element validation in _validate_rule3_payload','omitted defaults empty list; non-iterable conversion fails assessment'),
+   'references':('references','reference metadata',None,None,'optional result provenance metadata','guard traverses Result references; controller payload validator does not validate references','missing accepted by minimal payload validator; no authenticated scientific provenance implied'),
+   'data_sources':('data_sources','source metadata',None,None,'optional result source metadata','guard traverses Result data_sources; controller payload validator does not authenticate sources','missing accepted by minimal payload validator'),
+   'details':('details','mapping',None,None,'required internal assessment details','must be mapping with targets and factors mappings','missing or malformed details blocks Rule3 assessment'),
+   'details.targets':('targets','mapping',None,None,'required internal assessment targets','must contain temperature and humidity two-element lists; temperature compared with profile targets','missing or malformed targets blocks Rule3 assessment'),
+   'details.factors':('factors','mapping',None,None,'required internal assessment factors','must be mapping; copied into decision and read for temperature/humidity demand','missing or malformed factors blocks Rule3 assessment'),
+   'details.forecast':('forecast','internal forecast context',None,None,'optional assessment output','copied from Rule3 details without separate controller validation','missing yields None; internal forecast is not physical safety authority'),
+   'details.factors.temp':('factor_temp','internal Rule3 factor',None,None,'optional factor within assessment','used as Rule3 temperature demand context; no separate scalar schema imposed by payload validator','missing remains absent from factors; downstream assessment behavior governs'),
+   'details.factors.rh':('factor_rh','internal Rule3 factor',None,None,'optional factor within assessment','used as Rule3 humidity demand context; no separate scalar schema imposed by payload validator','missing remains absent from factors; downstream assessment behavior governs'),
+   'details.forecast.temp_10m':('forecast_temperature','internal forecast value','°C','temperature','optional assessment output','guard traverses nested value; copied in internal Rule3 forecast without separate controller validation','missing remains absent; not current measured evidence'),
+   'details.forecast.rh_10m':('forecast_humidity','internal forecast value','%RH','relative_humidity','optional assessment output','guard traverses nested value; copied in internal Rule3 forecast without separate controller validation','missing remains absent; not current measured evidence'),
+  }
+  for name in ('missing','reasons','references','data_sources'):
+   fields[name+r'\[\d+\]']=(name+'_item','result metadata element',None,None,'optional indexed result metadata','guard traverses list items; no separate element schema imposed by controller payload validation','absent list items are not fabricated')
+  for name,unit,quantity in (('t','°C','temperature'),('rh','%RH','relative_humidity')):
+   fields['details.targets.'+name+r'(?:\[\d+\])?']=('target_'+name,'two-element list or indexed member',unit,quantity,'required assessment target pair','target must be a two-element list; temperature pair is compared to profile and used for policy','missing or wrong pair shape blocks assessment; malformed elements are not a valid target')
+  if suffix not in fields:return None
+  family,rep,unit,quantity,app,val,miss=fields[suffix]
+  return dict(common,contract_family='vent_rule3_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='internal Rule3 assessment, its diagnostic metadata and profile-derived target context; not authenticated measurements',
+   authority_restriction='internal assessment is advisory; controller independently checks measurements, weather, profile and position; no physical actuation',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_rule3_family_oracle; tests/test_m3_e_vent_controller.py')
  if p=='policy':
   return dict(common,contract_family='vent_policy_override',representation='mapping or None',quantity=None,unit=None,applicability='optional internal service override',
    validation='merged with documented default policy; profile targets overwrite any supplied open/close thresholds; complete policy checked by validate_policy',

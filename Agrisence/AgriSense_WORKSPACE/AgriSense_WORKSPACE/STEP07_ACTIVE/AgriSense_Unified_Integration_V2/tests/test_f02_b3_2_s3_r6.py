@@ -690,3 +690,103 @@ def test_vent_projection_real_validator_history_and_operation_interlocks():
     assert _validate_reported_projection({**complete,'active_operations':[{'status':'moving'}]},now)[1]['blocked']
     assert _validate_reported_projection({**complete,'position_trusted':True,'active_operations':[{'status':'moving'}]},now)[1]['blocked']
     assert _validate_reported_projection({**complete,'awaiting_reconciliation':'true'},now)[1]['blocked']
+
+
+def vent_rule3_expected():
+    expected={'rule3_result':('s3.vent_rule3_result','advisory_context','vent_rule3_result',None,None)}
+    fields={'rule':'rule_identity','status':'status','missing':'missing','reasons':'reasons','references':'references','data_sources':'data_sources',
+            'details':'details','details.targets':'targets','details.factors':'factors','details.forecast':'forecast',
+            'details.factors.temp':'factor_temp','details.factors.rh':'factor_rh'}
+    for name,family in fields.items():
+        feature=('s3.vent_rule3_factor_'+name.rsplit('.',1)[-1]) if name.startswith('details.factors.') else 's3.vent_rule3_'+name.replace('.','_')
+        expected['rule3_result.'+name]=(feature,'advisory_context','vent_rule3_'+family,None,None)
+    for name in ('missing','reasons','references','data_sources'):
+        for index in (0,1):expected[f'rule3_result.{name}[{index}]']=('s3.vent_rule3_'+name,'advisory_context','vent_rule3_'+name+'_item',None,None)
+    for name,unit,quantity in (('t','°C','temperature'),('rh','%RH','relative_humidity')):
+        for suffix in ('','[0]','[1]'):
+            expected['rule3_result.details.targets.'+name+suffix]=('s3.vent_rule3_target_'+name,'advisory_context','vent_rule3_target_'+name,unit,quantity)
+    for name,family,unit,quantity in (('temp_10m','forecast_temperature','°C','temperature'),('rh_10m','forecast_humidity','%RH','relative_humidity')):
+        expected['rule3_result.details.forecast.'+name]=('rule3.forecast_'+name,'derived_prediction','vent_rule3_'+family,unit,quantity)
+    return expected
+
+
+def check_vent_rule3_family_oracle(matrix, *, actual_resolver=False):
+    from preprocessing.feature_compatibility import _consumer_feature
+    expected=vent_rule3_expected();rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='ventilation']
+    assert len(expected)==29
+    seen=set()
+    for path,fields in expected.items():
+        hits=[r for r in rows if re.fullmatch(r['path_pattern'],path)]
+        assert len(hits)==1,path
+        row=hits[0];seen.add(id(row))
+        assert (row['feature'],row['category'],row.get('contract_family'),row.get('unit'),row.get('quantity'))==fields,path
+        assert all(row.get(k) for k in ('representation','applicability','validation','missing_behavior','source_method_profile_time_quality_scope','authority_restriction','test'))
+        aliases=[a for a in matrix['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],path)]
+        assert len(aliases)==1 and aliases[0]['feature']==fields[0],path
+        if actual_resolver:assert _consumer_feature('ventilation',path)==fields[0]
+    assert len(seen)==21
+    row=next(r for r in rows if re.fullmatch(r['path_pattern'],'rule3_result.details'))
+    assert row['validation']=='must be mapping with targets and factors mappings'
+    assert row['missing_behavior']=='missing or malformed details blocks Rule3 assessment'
+    return True
+
+
+def test_vent_rule3_family_oracle():
+    from preprocessing.feature_compatibility import _consumer_feature,_feature_matrix
+    assert check_vent_rule3_family_oracle(_feature_matrix(),actual_resolver=True)
+    assert _consumer_feature('ventilation','rule3_result.details.unknown')=='ventilation.unmapped_input'
+
+
+@pytest.mark.parametrize('mutation',['row','category','unit','quantity','family_missing','family_wrong','validation','missing','alias','binding','consumer','competing'])
+def test_vent_rule3_family_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix())
+    row=next(r for r in m['s3_contract_coverage'] if r['consumer']=='ventilation' and re.fullmatch(r['path_pattern'],'rule3_result.details'))
+    if mutation=='row':m['s3_contract_coverage'].remove(row)
+    elif mutation=='family_missing':del row['contract_family']
+    elif mutation=='family_wrong':row['contract_family']='wrong'
+    elif mutation in ('category','unit','quantity','validation','missing','consumer'):row[{'missing':'missing_behavior'}.get(mutation,mutation)]='wrong'
+    else:
+        alias=next(a for a in m['path_aliases'] if a['consumer']=='ventilation' and re.fullmatch(a['pattern'],'rule3_result.details'))
+        if mutation=='alias':m['path_aliases'].remove(alias)
+        elif mutation=='binding':alias['feature']='rule3.air_temperature'
+        else:m['path_aliases'].append({**alias,'feature':'rule3.air_temperature'})
+    with pytest.raises(AssertionError):check_vent_rule3_family_oracle(m)
+
+
+@pytest.mark.parametrize('path,feature',[(p,spec[0]) for p,spec in vent_rule3_expected().items()])
+def test_vent_rule3_result_boundary_preserves_metadata_identity(path,feature):
+    from datetime import datetime,timezone
+    from rules.common import Result
+    from services.vent_controller import evaluate_vent_decision
+    from iot.sensor_math_reference import source_result
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());kwargs=dict(crop='tomato',stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None)
+    tail=path[len('rule3_result'):].lstrip('.')
+    if not tail:kwargs['rule3_result']=evidence
+    else:
+        result=Result(rule='rule3',status='ok')
+        if tail in ('rule','status','missing','reasons','references','data_sources','details'):setattr(result,tail,evidence)
+        elif '[' in tail and not tail.startswith('details.'):
+            name,index=tail[:-1].split('[');items=['a','b'];items[int(index)]=evidence;setattr(result,name,items)
+        else:
+            assert tail.startswith('details.');parts=tail[len('details.'):].split('.');node=result.details
+            for part in parts[:-1]:node=node.setdefault(part,{})
+            last=parts[-1]
+            if '[' in last:
+                name,index=last[:-1].split('[');items=[1,2];items[int(index)]=evidence;node[name]=items
+            else:node[last]=evidence
+        kwargs['rule3_result']=result
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(**kwargs)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature==feature and not exc.value.decision.actuator_authorized
+
+
+def test_real_rule3_payload_minimal_shape_does_not_authenticate_metadata():
+    from services.vent_controller import _validate_rule3_payload,VentControllerError
+    baseline={'status':'ok','details':{'targets':{'t':[20,30],'rh':[40,80]},'factors':{}}}
+    assert _validate_rule3_payload(baseline) is baseline
+    for invalid in ({}, {'status':'ok','details':{}}, {'status':'ok','details':{'targets':{'t':[1], 'rh':[1,2]},'factors':{}}},
+                    {'status':'ok','details':{'targets':{'t':[1,2],'rh':[1,2]},'factors':None}}):
+        with pytest.raises(VentControllerError):_validate_rule3_payload(invalid)
