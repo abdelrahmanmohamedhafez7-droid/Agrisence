@@ -1,0 +1,43 @@
+=== CP02 protected verification AFTER full regression (2026-11-30T23:13:13Z) ===
+CMD: sha256sum -c docs/M3/evidence/cp06-1/scientific-artifacts.sha256
+artifacts/catboost_tair.cbm: OK
+artifacts/cucumber_ensemble_manifest.json: OK
+artifacts/cucumber_models/rhair_extratrees.npz: OK
+artifacts/cucumber_models/rhair_lightgbm.txt: OK
+artifacts/cucumber_models/rhair_xgboost.json: OK
+artifacts/cucumber_models/tair_extratrees.npz: OK
+artifacts/cucumber_models/tair_lightgbm.txt: OK
+artifacts/cucumber_models/tair_xgboost.json: OK
+artifacts/feature_scaler.json: OK
+artifacts/gru_model.keras: OK
+artifacts/metadata.json: OK
+artifacts/target_scaler.json: OK
+models/cucumber/v1/README.md: OK
+models/cucumber/v1/bestmodel.pt: OK
+models/cucumber/v1/environment.json: OK
+models/cucumber/v1/frozen_policy.json: OK
+models/cucumber/v1/inference.py: OK
+models/cucumber/v1/lesion_detector_yolo11n.pt: OK
+models/cucumber/v1/package_manifest.json: OK
+models/cucumber/v1/portable_preprocessing.py: OK
+models/cucumber/v1/requirements.txt: OK
+models/cucumber/v1/verify_standalone.py: OK
+models/tomato/v1/best_finetuned_model.pth: OK
+models/tomato/v1/class_names.json: OK
+models/tomato/v1/original_requirements.txt: OK
+models/tomato/v1/original_streamlit_app.py: OK
+SCIENTIFIC_RC=0
+MATCH agrisense/rule5_guidance_v1_5_frozen.py 0ae9bf19a899c8d5fe6e4791d2a243a33dcc5b2c6f3123de52d99fc156a1fec0
+MATCH docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md 61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d
+MATCH config/core_component_registry.json f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b
+MATCH rules/rule2_comprehensive.py 594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b
+MATCH docs/M3/OWNER_HARDWARE_INVENTORY_V2.json 8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf
+MATCH docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md 46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc
+CORE_FAIL=0
+--- post-execution repo default DB state ---
+ABSENT data/agrisense_state.sqlite3
+ABSENT data/agrisense_state.sqlite3-wal
+ABSENT data/agrisense_state.sqlite3-shm
+ABSENT data/agrisense_state.sqlite3-journal
+--- git status (production must be untouched) ---
+?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A2/evidence/junit-full-regression.xml
