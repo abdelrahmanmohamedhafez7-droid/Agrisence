@@ -1310,6 +1310,18 @@ def _vent_lifecycle_family(path):
    source_method_profile_time_quality_scope='declared request context bound to scoped persisted state and server-recomputed decision',
    authority_restriction='simulation-only request or override reference, never physical actuation or authenticated operator proof',
    test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_create_context_oracle; tests/test_m3_e_vent_override_authority.py')
+ confirmation={
+  'reported_state':('confirm_state','open or closed string','validate reported state and reject unknown before ownership/reconciliation; success requires matching desired state','invalid or unknown rejects; valid mismatched state persists failed operation and uncertain/unknown position'),
+  'reported_quality':('confirm_quality','ok, uncertain or unknown string','validates reported quality; only ok may confirm','invalid quality rejects; valid non-ok quality persists failed operation and uncertain/unknown position'),
+  'evidence_timestamp':('confirm_time','timezone-aware datetime or ISO timestamp','parse aware time before ownership; confirmation checks not future and not before valid movement-start or result-pending timestamps','missing, malformed or naive time rejects; future or incompatible lifecycle timestamps persist failed operation and uncertain/unknown position'),
+  'provenance':('confirm_provenance','nonblank declared string','strip and require nonblank before ownership; successful confirmation requires membership in explicitly labeled simulation provenance set','missing or blank rejects; nonallowed declared provenance persists failed operation and uncertain/unknown position'),
+ }
+ if p in confirmation:
+  family,rep,val,miss=confirmation[p]
+  return dict(contract_family='vent_lifecycle_'+family,representation=rep,quantity=None,unit=None,applicability='confirm_result only after simulated result pending',validation=val,missing_behavior=miss,
+   source_method_profile_time_quality_scope='caller-declared simulated result bound to owned operation, its scoped version and recorded movement timeline',
+   authority_restriction='simulated confirmation and audit evidence only; never proof of physical movement, calibration or actuation',
+   test='tests/test_f02_b3_2_s3_r6.py::test_vent_lifecycle_confirmation_oracle; tests/test_m3_e_vent_simulation.py')
  init={
   'state':('initial_state','open or closed string','required initialization state','validate_reported_state followed by explicit rejection of unknown','missing, invalid or unknown state rejects before persistence'),
   'quality':('initial_quality','ok or uncertain string','optional initialization quality','validate_reported_quality and reject unknown','omitted defaults ok; invalid or unknown rejects before persistence'),
