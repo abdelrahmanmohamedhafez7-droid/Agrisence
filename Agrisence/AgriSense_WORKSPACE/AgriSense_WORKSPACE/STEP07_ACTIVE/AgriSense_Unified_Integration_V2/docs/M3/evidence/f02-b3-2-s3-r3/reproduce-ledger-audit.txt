@@ -1,0 +1,18 @@
+HEAD=113c180a3e060fad496a27840bb8d00130b5a60e
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python docs/M3/evidence/f02-b3-2-s3-r2/ledger-audit.py
+s1_contract_coverage UNCHANGED
+s2_contract_coverage UNCHANGED
+s1_coverage_ledger UNCHANGED
+dynamic_profile_grammar UNCHANGED
+s1_soil_and_suitability UNCHANGED
+s1_journey_applicability UNCHANGED
+s2_journey_applicability UNCHANGED
+climate_window UNCHANGED
+raw_climate_order UNCHANGED
+changed preexisting contract keys: ['s3.water_tank_level_pct_unit', 's3.water_tank_level_pct_quality', 's3.water_tank_level_pct_source', 's3.water_tank_float_switch_quality', 's3.water_tank_float_switch_source', 's3.water_network_quality', 's3.water_network_source', 's3.water_alternative_quality', 's3.water_alternative_source', 's3.weather_provenance', 's3.weather_wind_speed_m_s', 's3.weather_rain_mm', 's3.position_reported_quality', 's3.vent_lifecycle_reported_quality', 's3.vent_lifecycle_provenance']
+removed aliases: 0
+S3 ledger rows: 528 generic validation or missing descriptions: 425
+by consumer: {'rule4_simulation': 50, 'irrigation': 46, 'pump_create': 51, 'pump_transition': 31, 'water_source': 10, 'greenhouse_request': 37, 'ventilation': 134, 'vent_lifecycle': 61, 'pump_policy': 5}
+example: rule4_simulation ^dose\.wait_s$ validation= legacy input follows services.rule4_simulation.simulation_irrigation_decision validation; B3.1 typed evidence rejected without extraction missing= existing services.rule4_simulation.simulation_irrigation_decision handles missing/invalid; typed evidence unavailable
+example: ventilation ^weather_safety\.hazard_state$ validation= legacy input follows services.vent_controller.evaluate_vent_decision validation; B3.1 typed evidence rejected without extraction missing= existing services.vent_controller.evaluate_vent_decision handles missing/invalid; typed evidence unavailable
+EXIT=0

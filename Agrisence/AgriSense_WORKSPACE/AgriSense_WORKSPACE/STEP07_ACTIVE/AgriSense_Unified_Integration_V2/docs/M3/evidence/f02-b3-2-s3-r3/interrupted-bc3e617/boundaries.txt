@@ -1,0 +1,5 @@
+EXECUTABLE_HEAD=bc3e617aabf2dc743a5b1b5cb6afc1ee9d92c8a0
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_m3_d_water_source.py tests/test_m3_d_safety_contracts.py tests/test_m3_d_pump_simulation.py tests/test_m3_e_vent_simulation.py tests/test_m3_e_vent_dual_window.py tests/test_m3_e_workflow_vent.py tests/test_six_journey_contracts.py --tb=short
+DB=/tmp/tmp.duhdOA0w4V/app.sqlite
+........................................................................ [ 30%]
+....................................................................

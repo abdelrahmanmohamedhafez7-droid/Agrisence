@@ -1,0 +1,7 @@
+EXECUTABLE_HEAD=24ec40b331bb86dbe3b9085ef6a2c08017e47cda
+COMMAND: $P docs/M3/evidence/f02-b3-2-s3-r3/confirmed-dose-open-repro.py
+/home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+INFO:httpx:HTTP Request: POST http://testserver/api/v1/irrigation/confirmed-dose "HTTP/1.1 422 Unprocessable Entity"
+status: 422 body: {"detail":"synthetic-secret /private/dose-db"}
+EXIT=0

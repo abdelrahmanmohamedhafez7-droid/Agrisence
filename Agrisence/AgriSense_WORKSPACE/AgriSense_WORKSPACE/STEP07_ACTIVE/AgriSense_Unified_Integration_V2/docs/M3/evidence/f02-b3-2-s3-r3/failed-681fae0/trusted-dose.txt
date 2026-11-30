@@ -1,0 +1,13 @@
+EXECUTABLE_HEAD=681fae07a50c4a586d62082bc8869897a75bd9bd
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_confirmed_dose_trusted_adapter.py --tb=short
+DB=/tmp/tmp.hBxECjpxu0/app.sqlite
+............                                                             [100%]
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+12 passed, 1 warning in 0.81s
+WALL_SECONDS=3.755
+EXIT=0

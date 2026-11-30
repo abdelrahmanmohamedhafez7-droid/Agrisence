@@ -1,0 +1,20 @@
+EXECUTABLE_HEAD=283fda651c275449f91d282f68ed502c86164ff6
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python docs/M3/evidence/f02-b3-2-s3-r2/ledger-audit.py
+DB=/tmp/tmp.YN1mloQLYL/app.sqlite
+s1_contract_coverage UNCHANGED
+s2_contract_coverage UNCHANGED
+s1_coverage_ledger UNCHANGED
+dynamic_profile_grammar UNCHANGED
+s1_soil_and_suitability UNCHANGED
+s1_journey_applicability UNCHANGED
+s2_journey_applicability UNCHANGED
+climate_window UNCHANGED
+raw_climate_order UNCHANGED
+changed preexisting contract keys: ['s3.water_tank_level_pct_unit', 's3.water_tank_level_pct_quality', 's3.water_tank_level_pct_source', 's3.water_tank_float_switch_quality', 's3.water_tank_float_switch_source', 's3.water_network_quality', 's3.water_network_source', 's3.water_alternative_quality', 's3.water_alternative_source', 's3.weather_provenance', 's3.weather_wind_speed_m_s', 's3.weather_rain_mm', 's3.position_reported_quality', 's3.vent_lifecycle_reported_quality', 's3.vent_lifecycle_provenance']
+removed aliases: 0
+S3 ledger rows: 528 generic validation or missing descriptions: 398
+by consumer: {'rule4_simulation': 43, 'irrigation': 46, 'pump_create': 51, 'pump_transition': 31, 'water_source': 10, 'greenhouse_request': 37, 'ventilation': 124, 'vent_lifecycle': 51, 'pump_policy': 5}
+example: rule4_simulation ^dose\.wait_s$ validation= required finite non-negative number in seconds missing= missing or invalid wait rejects the simulation decision
+example: ventilation ^weather_safety\.hazard_state$ validation= explicit clear, adverse or unknown hazard state; only clear is eligible missing= missing, invalid, adverse or unknown blocks weather eligibility
+WALL_SECONDS=0.507
+EXIT=0

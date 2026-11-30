@@ -1,0 +1,9 @@
+HEAD=113c180a3e060fad496a27840bb8d00130b5a60e
+branch:
+arena/39adb68d-agrisence
+remote:
+113c180a3e060fad496a27840bb8d00130b5a60e	refs/heads/arena/39adb68d-agrisence
+BASE_ANCESTOR=yes
+S3_R2_EXEC_ANCESTOR=yes
+status:
+?? docs/M3/evidence/f02-b3-2-s3-r3/

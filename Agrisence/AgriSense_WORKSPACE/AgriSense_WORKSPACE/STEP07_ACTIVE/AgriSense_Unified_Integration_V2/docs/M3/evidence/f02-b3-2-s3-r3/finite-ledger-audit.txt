@@ -1,0 +1,8 @@
+EXECUTABLE_HEAD=65eb931c6e286f1d726a919e04644923fd678b0d
+COMMAND: /home/user/.cache/agrisence-b32/venv/bin/python docs/M3/evidence/f02-b3-2-s3-r3/finite-ledger-audit.py
+rows= 528 generic= 398
+generic_by_consumer= {'rule4_simulation': 43, 'irrigation': 46, 'pump_create': 51, 'pump_transition': 31, 'water_source': 10, 'greenhouse_request': 37, 'ventilation': 124, 'vent_lifecycle': 51, 'pump_policy': 5}
+verified example: rule4_simulation dose.wait_s rule4.dose_wait_s dose_configuration
+verified example: ventilation weather_safety.hazard_state s3.weather_hazard_state device_declaration
+Partial-only; passing text checks do not prove runtime eligibility or completeness.
+EXIT=0
