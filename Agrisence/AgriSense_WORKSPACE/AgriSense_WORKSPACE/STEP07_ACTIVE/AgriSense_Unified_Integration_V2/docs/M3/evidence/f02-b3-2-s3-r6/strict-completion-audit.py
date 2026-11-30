@@ -43,6 +43,8 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r19_c01.py',)
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r20_d01.py',)
 # R21 D02 proves only the bounded create-operation max_run_s input semantics.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r21_d02.py',)
+# R22 D03 proves only bounded confirm evidence.delivered_ml semantics.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r22_d03.py',)
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -54,6 +56,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r19_c01': (29, '1a790a4058d0ee5585944ea2de55143033621fd54dd2b342fd1656644e9183b9'),
     'test_f02_b3_2_s3_r20_d01': (28, '0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd'),
     'test_f02_b3_2_s3_r21_d02': (39, '80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b'),
+    'test_f02_b3_2_s3_r22_d03': (43, '3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -107,7 +110,13 @@ CONSUMER_PROOF_NODES = {
         'test_f02_b3_2_s3_r21_d02::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit',
         'test_f02_b3_2_s3_r21_d02::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes',
         'test_f02_b3_2_s3_r21_d02::test_d02_all_typed_evidence_rejected_at_actual_create_limit'),
-    'pump_transition': ('test_f02_b3_2_s3_r6::test_pump_transition_family_oracle',),
+    'pump_transition': ('test_f02_b3_2_s3_r6::test_pump_transition_family_oracle',
+        'test_f02_b3_2_s3_r22_d03::test_d03_independent_actual_confirm_volume_contract_oracle',
+        'test_f02_b3_2_s3_r22_d03::test_d03_actual_valid_delivery_confirms_and_persists_original_evidence',
+        'test_f02_b3_2_s3_r22_d03::test_d03_missing_or_invalid_delivery_rejects_without_mutation',
+        'test_f02_b3_2_s3_r22_d03::test_d03_delivery_scope_version_metadata_and_replay_intersections',
+        'test_f02_b3_2_s3_r22_d03::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database',
+        'test_f02_b3_2_s3_r22_d03::test_d03_nonfinite_delivery_http_is_controlled_422'),
     'pump_policy': ('test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle',),
     'ventilation': ('test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle', 'test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries'),
     'vent_lifecycle': ('test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle',),
@@ -360,7 +369,18 @@ R11_CONSUMER_GROUPS = {
   'test_d02_actual_first_operation_limit_bounds_reservation',
   'test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit',
   'test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes',
-  'test_d02_all_typed_evidence_rejected_at_actual_create_limit'))
+  'test_d02_all_typed_evidence_rejected_at_actual_create_limit')),
+ 'd03_pump_transition_delivered_volume': ('test_f02_b3_2_s3_r22_d03', (
+  'test_d03_independent_actual_confirm_volume_contract_oracle',
+  'test_d03_audit_gate_requires_exact_nodes_and_non_skipped_cases',
+  'test_d03_contract_oracle_rejects_mapping_semantics_and_manifest_mutations',
+  'test_d03_actual_valid_delivery_confirms_and_persists_original_evidence',
+  'test_d03_missing_or_invalid_delivery_rejects_without_mutation',
+  'test_d03_delivery_scope_version_metadata_and_replay_intersections',
+  'test_d03_all_typed_evidence_rejected_at_delivery_path_before_database',
+  'test_d03_delivery_on_cancel_is_not_a_confirmed_delivery',
+  'test_d03_nonfinite_delivery_http_is_controlled_422',
+  'test_d03_delivery_error_normalization_omission_recreates_http_500'))
 }
 
 R11_REQUIRED_PROOF_GROUPS = (
@@ -383,6 +403,7 @@ R11_REQUIRED_PROOF_GROUPS = (
  'c01_workflow_dose_feedback_semantics',
  'd01_greenhouse_water_level_and_prior_dose_state',
  'd02_pump_create_run_limit',
+ 'd03_pump_transition_delivered_volume',
 )
 
 # Package-A is deliberately finite: the six existing A01-A06 parent rows and
@@ -713,6 +734,7 @@ def main():
     print('C01_WORKFLOW_DOSE_FEEDBACK=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D01_GREENHOUSE_WATER_AND_STATE=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D02_PUMP_CREATE_RUN_LIMIT=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('D03_PUMP_TRANSITION_DELIVERED_VOLUME=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)

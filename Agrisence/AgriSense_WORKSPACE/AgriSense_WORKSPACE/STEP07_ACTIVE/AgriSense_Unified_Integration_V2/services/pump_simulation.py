@@ -2042,11 +2042,15 @@ class PumpSimulation:
                 })
             except ValueError as exc:
                 # JSON fingerprinting rejects NaN/Infinity before confirm
-                # validation is reached. Classify this specific invalid flow
-                # through the same controlled validation envelope.
+                # validation is reached. Preserve the controlled service
+                # envelope for these two explicitly validated confirm scalars.
                 flow = evidence.get("flow_ml_per_min") if isinstance(evidence, dict) else None
                 if event_type == "confirm" and isinstance(flow, float) and not math.isfinite(flow):
                     raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number exactly representable as a float") from exc
+                delivered_value = evidence.get("delivered_ml") if isinstance(evidence, dict) else None
+                if (event_type == "confirm" and isinstance(delivered_value, float)
+                        and not math.isfinite(delivered_value)):
+                    raise PumpSimulationError("confirm evidence delivered_ml must be a finite positive number") from exc
                 raise
             existing_event = conn.execute(
                 "SELECT operation_id, payload FROM pump_simulation_events WHERE event_id=?",

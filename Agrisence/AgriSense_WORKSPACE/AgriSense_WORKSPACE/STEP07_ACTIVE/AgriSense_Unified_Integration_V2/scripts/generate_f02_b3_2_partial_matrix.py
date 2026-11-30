@@ -1064,7 +1064,10 @@ def _pump_transition_family(path):
   key=p[len('evidence.'):]; spec=legacy.get(key) or evidence.get(key)
   if spec is None:return None
   family,rep,unit,quantity,app,val,miss=spec
-  return dict(common,contract_family='pump_transition_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+  item=dict(common,contract_family='pump_transition_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+  if key=='delivered_ml':
+   item['test'] += '; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_independent_actual_confirm_volume_contract_oracle; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_audit_gate_requires_exact_nodes_and_non_skipped_cases; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_contract_oracle_rejects_mapping_semantics_and_manifest_mutations; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_actual_valid_delivery_confirms_and_persists_original_evidence; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_missing_or_invalid_delivery_rejects_without_mutation; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_delivery_scope_version_metadata_and_replay_intersections; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_delivery_on_cancel_is_not_a_confirmed_delivery; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_nonfinite_delivery_http_is_controlled_422; tests/test_f02_b3_2_s3_r22_d03.py::test_d03_delivery_error_normalization_omission_recreates_http_500'
+  return item
  roots={
   'operation_id':('operation_id','nonblank string','required','operation must exist; stored authorization and scoped resource must match','missing/blank/unknown rejects'),
   'event_type':('event_type','literal event name','required','one of acknowledge, start, stop, confirm, fail or cancel; permitted transition depends on current state','missing/unsupported or invalid state transition rejects'),
