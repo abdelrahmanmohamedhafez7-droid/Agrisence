@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import pytest
 from preprocessing.feature_compatibility import _consumer_feature, _feature_matrix
 from services.water_source import resolve_water_source
+from test_f02_b3_1_r2a_authority import synthetic_registry_clock
 
 PREFIXES = {
     'water_source': 'water_source',
@@ -68,3 +69,120 @@ def test_water_container_oracle_detects_mutations(mutation):
 def test_actual_water_container_missing_and_ambiguous_fail_closed(spec):
     result = resolve_water_source(spec, now=datetime(2025, 1, 1, tzinfo=timezone.utc))
     assert result['ok'] is False and result['status'] == 'unknown'
+
+
+def test_managed_flow_to_actual_s3_boundaries_and_trusted_accounting(tmp_path, monkeypatch):
+    """A synthetic reference is never a physical confirmation or a scalar."""
+    from datetime import timedelta
+    from iot.f02_managed_database import ManagedSimulation
+    from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, T
+    from test_f02_b3_2_s3_r2 import dump
+    from test_confirmed_dose_trusted_adapter import _client, _payload, ADAPTER, _event_count
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from rules.backend_adapter import greenhouse_irrigation_decision, evaluate_request
+    from services.rule4_simulation import simulation_irrigation_decision
+    from services.pump_simulation import PumpSimulation
+    from api.unified_workflow import WorkflowRequest, _independent_rule4
+
+    client, store = _client(monkeypatch, tmp_path)
+    before = dump(store)
+    (tmp_path / 'managed').mkdir(); root = provision_counter(tmp_path / 'managed')
+    clock = [T]
+    with ManagedSimulation(root, environment='sim', require_b23=True) as lease:
+        managed_before = tuple(lease._conn.iterdump())
+        with counter_context(auth(), sessions(lease), clock) as c:
+            previous = c.capture({'counter': (98, 'good')})['counter']
+            clock[0] += timedelta(seconds=60)
+            current = c.capture({'counter': (2, 'good')})['counter']
+            delta = c.counter_delta(previous, current)
+            volume = c.evidence(c.counter_flow(delta, quantity='volume'))
+            rate = c.evidence(c.counter_flow(delta, quantity='flow'))
+            assert (volume.calculation.value, volume.calculation.unit) == (20, 'mL')
+            assert (rate.calculation.value, rate.calculation.unit) == (20, 'mL/min')
+            assert volume.sources[0].authority.channel == 'synthetic-counter'
+            assert volume.sources[0].authority.binding_revision == 5
+            assert volume.context_details[0] is rate.context_details[0]
+            assert not volume.scientifically_supported_physical_measurement
+            sim = PumpSimulation(store)
+            calls = [
+                (lambda: greenhouse_irrigation_decision('tomato','vegetative','soil',None,None,{}, {}, method='capacitive_calibrated', actual_flow_ml=volume), 'actual_flow_ml'),
+                (lambda: simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {}, method='capacitive_calibrated', actual_flow_ml=volume), 'actual_flow_ml'),
+                (lambda: _independent_rule4(WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato',irrigation={'actual_flow_ml':volume})), 'args[0].actual_flow_ml'),
+                (lambda: evaluate_request({'config': {'irrigation': {'actual_flow_ml': volume}}}), 'args[0].config.irrigation.actual_flow_ml'),
+                (lambda: sim.create_operation(event_id='synthetic',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={'dose':{'flow_ml_per_min':rate}},simulation=True,simulation_confirmed=True), 'irrigation.dose.flow_ml_per_min'),
+                (lambda: sim.transition('missing',event_type='confirm',event_id='synthetic',expected_version=1,evidence={'delivered_ml':volume},simulation=True,simulation_confirmed=True), 'evidence.delivered_ml'),
+            ]
+            for call, path in calls:
+                with pytest.raises(EvidenceNotEligible) as exc: call()
+                assert exc.value.path == path and exc.value.decision.evidence is (rate if 'flow_ml_per_min' in path else volume)
+                assert not exc.value.decision.actuator_authorized
+            assert dump(store) == before and _event_count(store) == 0
+        assert tuple(lease._conn.iterdump()) == managed_before
+    # Separate explicitly trusted adapter event, not the synthetic reference.
+    rejected = client.post('/api/v1/irrigation/confirmed-dose', json=_payload(event_id='untrusted'))
+    assert rejected.status_code == 403 and dump(store) == before
+    accepted = client.post('/api/v1/irrigation/confirmed-dose', json=_payload(event_id='independent-trusted'), headers=ADAPTER)
+    assert accepted.status_code == 200 and accepted.json()['state']['daily_used_ml'] == 120
+    after = dump(store)
+    duplicate = client.post('/api/v1/irrigation/confirmed-dose', json=_payload(event_id='independent-trusted'), headers=ADAPTER)
+    assert duplicate.status_code == 200 and duplicate.json()['state']['duplicate'] is True
+    assert duplicate.json()['state']['daily_used_ml'] == 120 and dump(store) == after
+    conflict = client.post('/api/v1/irrigation/confirmed-dose', json=_payload(event_id='independent-trusted',delivered_ml=121), headers=ADAPTER)
+    assert conflict.status_code == 422 and dump(store) == after
+
+
+@pytest.mark.parametrize('failure', ['quality', 'unconfirmed_wrap', 'interval', 'boot'])
+def test_managed_counter_rejections_leave_accounting_unchanged(tmp_path, failure):
+    from datetime import timedelta
+    from iot import sensor_math_reference as math
+    from iot.f02_database import ProvisioningError
+    from iot.f02_managed_database import ManagedSimulation
+    from iot.f02_registry import SyntheticAdministrator
+    from services.persistence import GreenhouseStore
+    from test_f02_b3_1_r2c_priority_b import provision_counter, auth, sessions, counter_context, PRINCIPAL, T
+    from test_f02_b3_2_s3_r2 import dump
+    store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+    (tmp_path/'managed').mkdir(); root = provision_counter(tmp_path/'managed'); clock = [T]
+    with ManagedSimulation(root, environment='sim') as lease:
+        s = sessions(lease)
+        with counter_context(auth(), s, clock) as c:
+            if failure == 'quality':
+                with pytest.raises(math.MeasurementRejected): c.capture({'counter': (98,'fault')})
+            else:
+                old = c.capture({'counter': (98,'good')})['counter']
+                clock[0] += timedelta(seconds=61 if failure == 'interval' else 60)
+                new = c.capture({'counter': (3 if failure == 'unconfirmed_wrap' else 2,'good')})['counter']
+                if failure == 'boot':
+                    s.start_boot(PRINCIPAL,'other-boot','boot-session',authorization=SyntheticAdministrator(),new_boot=True)
+                with pytest.raises((math.MeasurementRejected, ProvisioningError)):
+                    c.counter_delta(old, new)
+            # No output is manufactured from any rejection.
+            assert dump(store) == before
+
+
+def test_managed_switch_diagnostic_cannot_become_tank_level(tmp_path):
+    from iot.f02_managed_database import ManagedSimulation
+    from test_f02_b3_1_r2c_priority_b import provision_v4, auth, sessions, switch_context, T
+    from test_f02_b3_2_s3_r2 import dump
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation
+    from services.rule4_simulation import simulation_irrigation_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    store = GreenhouseStore(tmp_path/'accounting.sqlite'); before = dump(store)
+    (tmp_path/'managed').mkdir(); root = provision_v4(tmp_path/'managed'); clock = [T]
+    with ManagedSimulation(root,environment='sim') as lease:
+        with switch_context(auth(),sessions(lease),clock) as c:
+            switches = c.capture_switches({'low':(True,'good'),'high':(False,'good')})
+            diagnostic = c.evidence(c.interpret_switches(switches['low'],switches['high']))
+            assert diagnostic.calculation.value == 'uncommissioned'
+            assert diagnostic.calculation.unit == 'discrete_state'
+            assert not diagnostic.context_details[0].pump_authorized
+            sim = PumpSimulation(store)
+            for call in (
+                lambda: simulation_irrigation_decision('tomato','vegetative','soil',None,diagnostic,{}, {},method='capacitive_calibrated'),
+                lambda: sim.create_operation(event_id='e',farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={'water_level':diagnostic},simulation=True,simulation_confirmed=True),
+                lambda: sim.transition('missing',event_type='start',event_id='e',expected_version=1,evidence={'water_level':diagnostic},simulation=True,simulation_confirmed=True),
+            ):
+                with pytest.raises(EvidenceNotEligible) as exc: call()
+                assert exc.value.decision.evidence is diagnostic and not exc.value.decision.actuator_authorized
+            assert dump(store) == before
