@@ -282,3 +282,16 @@ def test_ledger_mutations_on_semantics_and_aliases_are_detected():
         if what=='family':changed['s3_contract_coverage'].remove(row)
         else:row[{'mapping':'feature','category':'category','validation':'validation','missing':'missing_behavior'}[what]]='wrong'
         with pytest.raises(AssertionError):audit(changed)
+
+
+def test_invalid_policy_blocks_even_expired_transition_before_reconciliation(tmp_path):
+    from datetime import datetime,timezone,timedelta
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation,PumpSimulationError,resource_key
+    from test_m3_d_pump_simulation import _create,_ack,FARM,PLOT
+    store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);now=datetime.now(timezone.utc)
+    op=_create(sim,now=now);key=resource_key(FARM,PLOT)
+    with store._connect() as conn:conn.execute('UPDATE pump_simulation_policies SET low_tank_pct=-1 WHERE resource_key=?',(key,))
+    before=dump(store)
+    with pytest.raises(PumpSimulationError):_ack(sim,op,now+timedelta(days=1))
+    assert dump(store)==before

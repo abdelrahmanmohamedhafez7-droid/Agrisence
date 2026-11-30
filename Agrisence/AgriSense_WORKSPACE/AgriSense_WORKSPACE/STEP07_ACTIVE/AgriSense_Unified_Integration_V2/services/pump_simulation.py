@@ -1858,6 +1858,13 @@ class PumpSimulation:
                     "refusing to overwrite inconsistent transition data"
                 )
 
+            # Validate authoritative policy before deadline reconciliation can
+            # commit state changes. Missing policy blocks authority-bearing
+            # transitions; safety-ending events may still be recorded.
+            policy_for_resource = self._load_policy(conn, record.get("resource_key"))
+            if policy_for_resource is None and event_type in ("acknowledge", "start", "confirm"):
+                raise PumpSimulationError("persisted policy missing for existing operation")
+
             # Lazy reconciliation: persist BEFORE any rejection (committed exactly once).
             record = self._reconcile_one(conn, record, now)
             if record["status"] in TERMINAL_STATES:
@@ -1894,11 +1901,6 @@ class PumpSimulation:
             cancel_reason = None
             source_fault_reason = None
             runtime_exceeded_stop = False
-
-            # Server-persisted policy for this resource (hard safety constraints).
-            policy_for_resource = self._load_policy(conn, record.get("resource_key"))
-            if policy_for_resource is None and event_type in ("acknowledge", "start", "confirm"):
-                raise PumpSimulationError("persisted policy missing for existing operation")
 
             if event_type == "acknowledge":
                 pass
