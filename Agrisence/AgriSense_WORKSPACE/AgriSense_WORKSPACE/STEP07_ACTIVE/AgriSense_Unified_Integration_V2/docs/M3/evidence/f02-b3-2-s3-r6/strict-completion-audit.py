@@ -38,6 +38,9 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2
 # R19 C01 is a bounded exact-path proof for _independent_rule4, not closure of
 # the entire irrigation consumer or either global semantic/mapping obligation.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r19_c01.py',)
+# R20 D01 is a bounded greenhouse water/state proof; global nine-consumer and
+# all-supported-path obligations remain independent and unresolved.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r20_d01.py',)
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -47,6 +50,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_numeric_audit': (8, '256c1f6b83c6e79a5acdcb9aa54418098e4dc97089e3735b706102afb13a4097'),
     'test_f02_b3_2_s3_r18_package_b': (33, '031b3674f208d77485a47c4cd372b611d35cc951217c9992b112068f44f54061'),
     'test_f02_b3_2_s3_r19_c01': (29, '1a790a4058d0ee5585944ea2de55143033621fd54dd2b342fd1656644e9183b9'),
+    'test_f02_b3_2_s3_r20_d01': (28, '0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -87,7 +91,11 @@ PROOF_MANIFEST = {
 }
 CONSUMER_PROOF_NODES = {
     'rule4_simulation': ('test_f02_b3_2_s3_r5::test_simulation_contract_oracle', 'test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary'),
-    'greenhouse_request': ('test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle',),
+    'greenhouse_request': ('test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle',
+   'test_f02_b3_2_s3_r20_d01::test_d01_independent_greenhouse_water_and_state_contract_oracle',
+   'test_f02_b3_2_s3_r20_d01::test_d01_actual_water_level_defaults_domain_and_rule4_intersection',
+   'test_f02_b3_2_s3_r20_d01::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections',
+   'test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths'),
     'irrigation': ('test_f02_b3_2_s3_r6::test_workflow_family_oracle',),
     'water_source': ('test_f02_b3_2_s3_r5::test_water_source_contract_oracle',),
     'pump_create': ('test_f02_b3_2_s3_r6::test_pump_create_family_oracle',),
@@ -329,7 +337,14 @@ R11_CONSUMER_GROUPS = {
   'test_c01_valid_dose_ml_controls_actual_evaluate_only_output',
   'test_c01_missing_or_invalid_dose_ml_cannot_yield_valid_decision',
   'test_c01_invalid_raw_feedback_flag_is_rejected_before_storage',
-  'test_c01_feedback_default_and_actual_previous_dose_dependencies'))
+  'test_c01_feedback_default_and_actual_previous_dose_dependencies')),
+ 'd01_greenhouse_water_level_and_prior_dose_state': ('test_f02_b3_2_s3_r20_d01', (
+  'test_d01_independent_greenhouse_water_and_state_contract_oracle',
+  'test_d01_audit_gate_requires_manifest_and_specific_group_nodes',
+  'test_d01_contract_oracle_detects_row_alias_and_semantic_mutations',
+  'test_d01_actual_water_level_defaults_domain_and_rule4_intersection',
+  'test_d01_actual_last_dose_state_wait_response_and_invalid_intersections',
+  'test_d01_all_typed_evidence_rejected_at_water_and_state_paths'))
 }
 
 # Package-A is deliberately finite: the six existing A01-A06 parent rows and
@@ -633,7 +648,7 @@ def main():
             print('DATABASE_ISOLATION_ISSUE=', issue, flush=True)
         print('ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=' + ('PASS' if not isolation_issues else 'FAIL'), flush=True)
         manifest_issues = proof_report(xml, PROOF_MANIFEST)
-        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain', 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit', 'b01_actual_dose_state_paths', 'b01_actual_reading_root_carriers', 'b01_direct_dose_recursive_carriers', 'b01_state_recursive_carriers', 'b01_profile_result_carriers', 'b02_profile_selection_and_competing_binding', 'b02_profile_mapping_oracle', 'b02_profile_identity_and_typed_evidence', 'b02_profile_typed_selection_and_ambiguity', 'b03_previous_dose_branch_intersections', 'b04_direct_simulation_numeric_dependencies', 'c01_workflow_dose_feedback_semantics'))
+        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain', 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit', 'b01_actual_dose_state_paths', 'b01_actual_reading_root_carriers', 'b01_direct_dose_recursive_carriers', 'b01_state_recursive_carriers', 'b01_profile_result_carriers', 'b02_profile_selection_and_competing_binding', 'b02_profile_mapping_oracle', 'b02_profile_identity_and_typed_evidence', 'b02_profile_typed_selection_and_ambiguity', 'b03_previous_dose_branch_intersections', 'b04_direct_simulation_numeric_dependencies', 'c01_workflow_dose_feedback_semantics', 'd01_greenhouse_water_level_and_prior_dose_state'))
         package_a_issues = package_a_numerical_issues(xml, code, isolation_issues, manifest_issues)
         proof_issues.extend(f'Package-A conditional closure: {issue}' for issue in package_a_issues)
         for issue in proof_issues:
@@ -658,6 +673,7 @@ def main():
         print(f'R10_CONSUMER_ACCEPTANCE={consumer} {status}', flush=True)
     print('R11_SCOPE_PROOF=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('C01_WORKFLOW_DOSE_FEEDBACK=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('D01_GREENHOUSE_WATER_AND_STATE=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)

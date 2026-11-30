@@ -808,6 +808,9 @@ def _greenhouse_irrigation_family(path):
  common=dict(source_method_profile_time_quality_scope='caller-declared request context; no physical verification, persistence or calibration established',
   authority_restriction='direct greenhouse adapter is an advisory decision layer, not authoritative delivery or physical actuation',
   test='tests/test_f02_b3_2_s3_r5.py::test_greenhouse_contract_oracle; tests/test_f02_b3_2_s3_rule4.py')
+ d01_shared='; tests/test_f02_b3_2_s3_r20_d01.py::test_d01_independent_greenhouse_water_and_state_contract_oracle; tests/test_f02_b3_2_s3_r20_d01.py::test_d01_all_typed_evidence_rejected_at_water_and_state_paths'
+ d01_water='; tests/test_f02_b3_2_s3_r20_d01.py::test_d01_actual_water_level_defaults_domain_and_rule4_intersection'
+ d01_state='; tests/test_f02_b3_2_s3_r20_d01.py::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections'
  if p.startswith('readings.'):
   rest=p[len('readings.'):].split('.')
   if rest[0] not in ('soil_moisture','water_level') or len(rest)>2:return None
@@ -823,9 +826,12 @@ def _greenhouse_irrigation_family(path):
    'quality':('quality','quality string or None','optional, defaults ok','check_reading accepts None, ok or good','missing defaults ok; unacceptable quality raises ValueError',None,None),
    'source':('source','declared source','optional, defaults sensor','forwarded as declared source without authentication','missing defaults sensor; no physical provenance is established',None,None),
   }
+  if rest[0]=='water_level':
+   data['method']=('method','declared method','optional at adapter boundary','forwarded to Reading; legacy tank check does not compare water-level method','missing or mismatched water-level method is accepted; moisture method gate applies only to soil_moisture',None,None)
   if field not in data:return None
   family,rep,app,val,miss,quantity,unit=data[field]
-  return dict(common,contract_family='greenhouse_reading_'+rest[0]+'_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+  test=common['test']+(d01_shared+d01_water if rest[0]=='water_level' else '')
+  return dict(common,contract_family='greenhouse_reading_'+rest[0]+'_'+family,representation=rep,quantity=quantity,unit=unit,applicability=app,validation=val,missing_behavior=miss,test=test)
  if p in ('context.medium','context.moisture_method'):
   name=p.split('.')[-1]
   return dict(common,contract_family='greenhouse_irrigation_context_'+name,representation='string context',quantity=None,unit=None,
@@ -848,6 +854,12 @@ def _greenhouse_irrigation_family(path):
   sim['test']=common['test']
   sim['validation']='if registered Rule4 reaches this field: '+sim['validation']
   sim['missing_behavior']='after adapter defaults, if Rule4 reaches field: '+sim['missing_behavior']
+  if p=='state.last_dose_time':
+   sim['representation']='nullable/omittable aware datetime or ISO-8601 timestamp with offset'
+   sim['applicability']='conditional on a prior-dose state in an applicable Rule4 request'
+   sim['validation']='adapter accepts an aware datetime or parses an ISO-8601 timestamp with timezone when supplied; Rule4 requires the parsed time to be no later than now'
+   sim['missing_behavior']='omitted or None means no prior dose; malformed/naive input raises ValueError; future aware time yields state_invalid'
+   sim['test']=common['test']+d01_shared+d01_state
   return sim
  fields={
   'tank_unit':('tank_unit','string',None,'conditional','forwarded to Rule4; legacy tank gate requires explicit percent','missing or incompatible unit blocks legacy tank if gate reached'),
@@ -906,6 +918,7 @@ def _workflow_irrigation_family(path):
   if name=='dose_ml':
    base['validation']='caller dose amount is passed to Rule4 and must be finite positive when evaluated; simulation policy initialization also validates it'
    base['missing_behavior']='missing/invalid caller dose prevents a valid evaluated decision'
+   base['test']=shared['test']+'; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_exact_family_metadata_and_bidirectional_actual_bindings; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_exact_contract_oracle_rejects_metadata_mutations; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_wrong_static_binding_is_detected_by_oracle; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_all_typed_carriers_reject_at_exact_actual_workflow_path; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_valid_dose_ml_controls_actual_evaluate_only_output; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_missing_or_invalid_dose_ml_cannot_yield_valid_decision'
   elif name in ('wait_s','min_response_pct'):
    base['validation']='simulation uses server-governed default or policy, treating caller value as numeric conflict claim; production Rule4 receives and validates caller dose field'
    base['missing_behavior']='simulation permits omitted claim but nonnumeric claim raises input error; production Rule4 handles missing or invalid dose field'
@@ -938,7 +951,10 @@ def _workflow_irrigation_family(path):
  }
  if p in misc:
   family,rep,unit,app,val,miss=misc[p]
-  return dict(shared,contract_family='workflow_'+family,representation=rep,quantity='water_volume' if p=='actual_flow_ml' else None,unit=unit,applicability=app,validation=val,missing_behavior=miss)
+  test=shared['test']
+  if p=='require_flow_feedback':
+   test += '; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_exact_family_metadata_and_bidirectional_actual_bindings; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_exact_contract_oracle_rejects_metadata_mutations; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_competing_static_binding_is_rejected_by_actual_resolver; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_all_typed_carriers_reject_at_exact_actual_workflow_path; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_invalid_raw_feedback_flag_is_rejected_before_storage; tests/test_f02_b3_2_s3_r19_c01.py::test_c01_feedback_default_and_actual_previous_dose_dependencies'
+  return dict(shared,contract_family='workflow_'+family,representation=rep,quantity='water_volume' if p=='actual_flow_ml' else None,unit=unit,applicability=app,validation=val,missing_behavior=miss,test=test)
  return None
 
 def _pump_create_family(path):
