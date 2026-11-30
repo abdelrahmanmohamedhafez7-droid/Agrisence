@@ -79,3 +79,102 @@ def test_simulation_legacy_alias_accounting_mutation_detection():
         if mutation=='duplicate':altered['path_aliases'].append(copy.deepcopy(target))
         if mutation=='wrong':target['feature']='rule4.water_level'
         with pytest.raises(AssertionError):check(altered)
+
+
+def greenhouse_shared_expected():
+    """Concrete representatives from accepted S1/S2 source oracles, not aliases."""
+    from test_f02_b3_2_s1_r5 import FIELDS,NPK,META
+    from test_f02_b3_2_s2_r1 import expected_paths
+    root='args[0].context.soil_analysis.'
+    expected={}
+    for index,name in enumerate(FIELDS):
+        feature='rule1.reported_'+name if name in NPK else 'rule1.'+name
+        for suffix in ('','.value'):expected[root+'measurements.'+name+suffix]=(feature,'measurement')
+        expected[root+f'raw_registers.0x{index:04x}']=('rule1.raw_'+name,'legacy_raw_register')
+    for name in NPK:
+        for suffix in ('','.value'):expected[root+'nutrients.'+name+suffix]=('nutrition.structured_'+name,'structured_nutrient_evidence')
+        for field in META:expected[root+'nutrients.'+name+'.'+field]=('nutrition.metadata_'+name+'_'+field,'nutrient_metadata')
+    for name in ('timestamp','max_age_seconds','source','sensor_model','npk_mode','soil_type','growing_medium','environment','modbus'):
+        expected[root+name]=('rule1.context_'+name,'source_metadata_or_context')
+    for name in ('protocol','baud','parity','data_bits','stop_bits','slave_id'):
+        expected[root+'modbus.'+name]=('rule1.modbus_'+name,'legacy_protocol_metadata')
+    for consumer,path,feature,category in expected_paths():
+        if consumer=='greenhouse_request':expected[path]=(feature,category)
+    for name,feature,category in [('forecast','rule3.context_forecast','derived_prediction'),('devices','rule3.context_devices','device_declaration'),('devices.vent','rule3.device_context','device_declaration'),('devices.fan','rule3.device_context','device_declaration')]:
+        expected['args[0].config.'+name]=(feature,category)
+    return expected
+
+
+def check_greenhouse_extra_alias_accounting(matrix):
+    import re
+    from collections import Counter
+    from preprocessing import feature_compatibility as c
+    expected=greenhouse_shared_expected()
+    aliases=[a for a in matrix['path_aliases'] if a['consumer']=='greenhouse_request']
+    rows=[r for r in matrix['s3_contract_coverage'] if r['consumer']=='greenhouse_request']
+    historical=Counter((r['path_pattern'],r['feature']) for r in rows)
+    extras=[]
+    for a in aliases:
+        key=(a['pattern'],a['feature'])
+        if historical[key]:historical[key]-=1
+        else:extras.append(a)
+    assert not +historical and len(extras)==96
+    seen=set()
+    for path,(feature,category) in expected.items():
+        hits=[(i,a) for i,a in enumerate(aliases) if re.fullmatch(a['pattern'],path)]
+        assert len(hits)==1 and hits[0][1]['feature']==feature,(path,hits,feature)
+        assert matrix['contracts'][feature]['category']==category,(path,category)
+        extra_hits=[i for i,a in enumerate(extras) if re.fullmatch(a['pattern'],path)]
+        assert len(extra_hits)==1,path
+        seen.add(extra_hits[0])
+    assert seen==set(range(len(extras))),set(range(len(extras)))-seen
+    return True
+
+
+def test_greenhouse_extra_aliases_independent_s1_s2_bidirectional():
+    from preprocessing.feature_compatibility import _feature_matrix,_consumer_feature
+    from test_f02_b3_2_s1_r5 import test_rule1_and_rule2_finite_mappings,test_nutrition_texture_and_preplanting_family_inventory
+    from test_f02_b3_2_s2_r1 import verify_paths
+    assert check_greenhouse_extra_alias_accounting(_feature_matrix())
+    test_rule1_and_rule2_finite_mappings();test_nutrition_texture_and_preplanting_family_inventory();verify_paths()
+    for path,(feature,_) in greenhouse_shared_expected().items():
+        assert _consumer_feature('greenhouse_request',path)==feature,path
+    assert _consumer_feature('greenhouse_request','args[0].readings.soil_moisture')=='rule4.soil_moisture'
+    assert _consumer_feature('greenhouse_request','args[0].context.soil_analysis.measurements.soil_moisture')=='rule1.soil_moisture'
+    for path in ('args[0].readings.ph','args[0].context.soil_analysis.measurements.other','args[0].config.devices.pump.state','args[0].config.forecast.other'):
+        assert _consumer_feature('greenhouse_request',path)=='greenhouse_request.unmapped_input',path
+
+
+@pytest.mark.parametrize('mutation',['missing','duplicate','extra','wrong_feature','category','competing'])
+def test_greenhouse_shared_alias_accounting_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    m=copy.deepcopy(_feature_matrix());alias=next(a for a in m['path_aliases'] if a['consumer']=='greenhouse_request' and a['feature']=='rule1.ph')
+    if mutation=='missing':m['path_aliases'].remove(alias)
+    if mutation=='duplicate':m['path_aliases'].append(copy.deepcopy(alias))
+    if mutation=='extra':m['path_aliases'].append({**alias,'pattern':'^unrelated$'})
+    if mutation=='wrong_feature':alias['feature']='rule1.ec'
+    if mutation=='category':m['contracts']['rule1.ph']['category']='scientific_configuration'
+    if mutation=='competing':m['path_aliases'].append({**alias,'feature':'rule4.soil_moisture'})
+    with pytest.raises(AssertionError):check_greenhouse_extra_alias_accounting(m)
+
+
+def test_greenhouse_actual_guard_forwards_request_and_climate_index_is_not_scalar_support(monkeypatch):
+    from preprocessing import feature_compatibility as c
+    from rules import backend_adapter as a
+    from test_f02_b3_2_s1_r2 import valid_request
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    e=all_wrappers()['MeasurementResult'];request=valid_request();seen=[]
+    class Stop(Exception):pass
+    def intercept(consumer,*args,**kwargs):seen.append((consumer,args,kwargs));raise Stop
+    monkeypatch.setattr(a,'guard_consumer_evidence',intercept)
+    with pytest.raises(Stop):a.evaluate_request(request)
+    assert seen[0][0]=='greenhouse_request' and seen[0][1]==(request,)
+    monkeypatch.undo()
+    # Alias accepts indexed diagnostics; real scalar air_temperature does not
+    # support a list as a reading, so it must not be called a valid scalar path.
+    request=valid_request();request['readings']['air_temperature']=[{'value':e}]
+    with pytest.raises(c.EvidenceNotEligible) as exc:a.evaluate_request(request)
+    assert exc.value.path=='args[0].readings.air_temperature[0].value'
+    assert exc.value.decision.evidence is e and exc.value.decision.consumer_feature=='rule3.air_temperature'
+    request['readings']['air_temperature']=[{'value':27,'unit':'°C'}]
+    with pytest.raises(ValueError):a.evaluate_request(request)
