@@ -28,11 +28,13 @@ EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.
 # R17 bounded evidence, including the documented unresolved flow observation;
 # none of these probes asserts closure of the numerical or global obligations.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
-# R18 A04 is bounded representation validation, not Package A closure.
-EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py',)
+# R18 A04 representation and A05 persisted-ledger proofs are bounded inputs;
+# A06 and Package A/global closure remain independently gated.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (34, '169c1fd3d0417569f460907e45c4a664fc89a5b555afbdeabbe47beac9ba3b73'),
+    'test_f02_b3_2_s3_r18_accounting': (67, 'c78eefc437e8bc99517f0099413763afc2f1b7848eb6ea53b23515650ca7314b'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
     'test_f02_b3_2_s3_r17_simulation': (99, 'feeab099ff180e234b16263488f9fde49060234e66f8132924e7a7310964b40b'),
@@ -122,6 +124,23 @@ R11_CONSUMER_GROUPS = {
   'test_existing_consistency_inclusive_limit_and_adjacent_outside',
   'test_actual_http_valid_flow_and_framework_malformed_json_are_distinct',
   'test_invalid_representable_flow_after_deadline_preserves_legitimate_timeout_reconciliation')),
+ 'r18_a05': ('test_f02_b3_2_s3_r18_accounting', (
+  'test_actual_fault_event_day_not_creation_day_with_cross_midnight',
+  'test_missing_fault_event_created_day_fallback_defensive_malformed_fixture',
+  'test_selected_malformed_persisted_accounting_value_is_controlled_and_not_written',
+  'test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates',
+  'test_selected_exact_integer_storage_preserves_exact_existing_quantity',
+  'test_valid_closed_cycle_uncertainty_still_blocks_new_cycle',
+  'test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write',
+  'test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized_cycle',
+  'test_malformed_active_reservation_cannot_timeout_reconcile_to_zero',
+  'test_malformed_persisted_current_cycle_budget_fails_closed_without_write',
+  'test_exact_integer_current_cycle_budget_is_preserved',
+  'test_operation_cycle_payload_relational_binding_mismatch_fails_closed_and_omission_recreates',
+  'test_legacy_payload_missing_cycle_number_uses_migration_backfill',
+  'test_malformed_operation_cycle_identity_fails_closed_without_write',
+  'test_stale_advisory_does_not_authorize_later_creation_after_policy_change',
+  'test_malformed_confirmed_accounting_blocks_actual_create_without_writes')),
 
  # R14 node identities retained, now R15 mandatory safety invariants.
  'r14_known_rounding_defect': ('test_f02_b3_2_s3_r14_rounding_discovery', (
@@ -388,7 +407,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04'))
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)

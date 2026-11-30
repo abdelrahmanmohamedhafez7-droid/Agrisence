@@ -582,20 +582,44 @@ class PumpSimulation:
         ).fetchall()
         return [dict(r) for r in rows]
 
+    @classmethod
+    def _validate_cycle_identity(cls, record, relational_cycle_number):
+        """Keep the payload's cycle binding equal to its persisted row key.
+
+        Older accepted rows may omit the payload field; their relational column
+        is the migration-backed value (defaulting to cycle one), so use it only
+        for that legacy omission. Never coerce a present malformed/mismatched
+        binding into a different cycle.
+        """
+        if (isinstance(relational_cycle_number, bool) or
+                not isinstance(relational_cycle_number, int) or relational_cycle_number < 1):
+            raise PumpSimulationError("stored operation cycle identity is malformed")
+        if "cycle_number" not in record:
+            record["cycle_number"] = relational_cycle_number
+        else:
+            payload_cycle = record["cycle_number"]
+            if (isinstance(payload_cycle, bool) or not isinstance(payload_cycle, int) or
+                    payload_cycle < 1 or payload_cycle != relational_cycle_number):
+                raise PumpSimulationError("stored operation cycle identity is malformed or inconsistent")
+        return record
+
     def _row_for_resource(self, conn, resource_key):
         rows = conn.execute(
-            "SELECT payload FROM pump_simulation_operations WHERE resource_key=? ORDER BY created_at ASC",
+            "SELECT payload, cycle_number FROM pump_simulation_operations WHERE resource_key=? ORDER BY created_at ASC",
             (resource_key,),
         ).fetchall()
         records = []
         for row in rows:
             try:
-                records.append(json.loads(row["payload"]))
+                record = json.loads(row["payload"])
             except (ValueError, TypeError) as exc:
                 raise PumpSimulationError(
                     f"stored payload for a resource {resource_key!r} operation is unreadable ({exc}); "
                     "refusing to silently reinterpret it"
                 ) from exc
+            if not isinstance(record, dict):
+                raise PumpSimulationError("stored operation payload must be an object")
+            records.append(self._validate_cycle_identity(record, row["cycle_number"]))
         return records
 
     def _dict(self, record):
@@ -718,6 +742,9 @@ class PumpSimulation:
         ).fetchone()
         if already:
             return record
+        # Do not turn a missing or malformed active reservation into zero
+        # uncertainty during a legitimate timeout reconciliation.
+        self._selected_accounting_value(record)
         if prior_status == "simulated_running":
             authorized = float(record.get("authorized_runtime_s") or record.get("max_run_s") or 0.0)
             reason = (
@@ -807,7 +834,13 @@ class PumpSimulation:
             "WHERE resource_key=? AND status='closed'",
             (resource_key,),
         ).fetchall()
-        return float(sum((float(r["unresolved_uncertainty_ml"] or 0.0) for r in rows)))
+        values = [self._stored_accounting_value(
+            row["unresolved_uncertainty_ml"], "closed-cycle unresolved_uncertainty_ml")
+            for row in rows]
+        total = sum(values)
+        if not math.isfinite(total):
+            raise PumpSimulationError("stored closed-cycle uncertainty total is not representable")
+        return total
 
     def carried_unresolved_uncertainty_ml(self, resource_key, *, now=None):
         """Public helper: carried unresolved uncertainty across CLOSED cycles."""
@@ -823,7 +856,15 @@ class PumpSimulation:
             "SELECT * FROM pump_simulation_cycles WHERE resource_key=? AND status='active'",
             (resource_key,),
         ).fetchone()
-        return dict(row) if row is not None else None
+        if row is None:
+            return None
+        cycle = dict(row)
+        cycle["budget_ml"] = self._stored_accounting_value(cycle.get("budget_ml"), "current-cycle budget_ml")
+        if cycle["budget_ml"] <= 0:
+            raise PumpSimulationError("stored current-cycle budget_ml must be positive")
+        cycle["unresolved_uncertainty_ml"] = self._stored_accounting_value(
+            cycle.get("unresolved_uncertainty_ml"), "current-cycle unresolved_uncertainty_ml")
+        return cycle
 
     def _open_next_cycle(self, conn, resource_key, now, budget_ml, wait_s=None, notes=None):
         """Persist and return the next cycle after the resource's last cycle."""
@@ -865,6 +906,32 @@ class PumpSimulation:
             return row
         return self._open_next_cycle(conn, resource_key, now, budget_ml, wait_s=wait_s, notes=notes)
 
+    @staticmethod
+    def _stored_accounting_value(value, field):
+        """Convert only an exact supported persisted accounting scalar.
+
+        Persisted lifecycle quantities originate as JSON-compatible ints or
+        floats. Missing, boolean, string, non-finite, negative or inexact values
+        are not zero usage. No row is rewritten or migrated by this check.
+        """
+        try:
+            converted = float(value) if not isinstance(value, bool) and isinstance(value, (int, float)) else None
+        except OverflowError:
+            converted = None
+        if (converted is None or not math.isfinite(converted) or converted < 0 or converted != value):
+            raise PumpSimulationError(
+                f"stored accounting value {field} must be a finite non-negative exactly representable number"
+            )
+        return converted
+
+    @classmethod
+    def _selected_accounting_value(cls, record):
+        """Return the persisted quantity that contributes for this status."""
+        status = record["status"]
+        field = ("reservation_ml" if status in NON_TERMINAL_STATES else
+                 "delivered_ml" if status == "confirmed" else "uncertain_ml")
+        return cls._stored_accounting_value(record.get(field), field)
+
     def _cycle_usage(self, conn, resource_key, cycle_number, now, tz):
         """Quantities scoped to ONE persisted cycle.
 
@@ -878,16 +945,14 @@ class PumpSimulation:
         delivered = 0.0
         uncertain = 0.0
         for r in rows:
-            res = float(r.get("reservation_ml") or 0.0)
-            dlv = float(r.get("delivered_ml") or 0.0)
-            unc = float(r.get("uncertain_ml") or 0.0)
+            value = self._selected_accounting_value(r)
             status = r["status"]
             if status in NON_TERMINAL_STATES:
-                reserved += res
+                reserved += value
             elif status == "confirmed":
-                delivered += dlv
+                delivered += value
             else:
-                uncertain += unc
+                uncertain += value
         return {
             "reserved_ml": reserved,
             "delivered_ml": delivered,
@@ -981,10 +1046,11 @@ class PumpSimulation:
             created_day = self._local_day(_parse_time(r["created_at"], "created_at"), tz)
             events = events_by_op.get(r["operation_id"], [])
             confirmed_day, failed_day = self._op_day_evidence(r, events, tz)
-            res = float(r.get("reservation_ml") or 0.0)
-            dlv = float(r.get("delivered_ml") or 0.0)
-            unc = float(r.get("uncertain_ml") or 0.0)
+            selected = self._selected_accounting_value(r)
             status = r["status"]
+            res = selected if status in NON_TERMINAL_STATES else 0.0
+            dlv = selected if status == "confirmed" else 0.0
+            unc = selected if status not in NON_TERMINAL_STATES and status != "confirmed" else 0.0
             if status in NON_TERMINAL_STATES:
                 # An active reservation counts against the CURRENT calendar day
                 # regardless of the day it was created — an operation that
@@ -1095,9 +1161,10 @@ class PumpSimulation:
             ).fetchall()
             closed_cycles = [r for r in cycle_rows if r["status"] == "closed"]
             active_cycle_row = next((r for r in cycle_rows if r["status"] == "active"), None)
-            carried_uncertain = float(sum(
-                (float(r["unresolved_uncertainty_ml"] or 0.0) for r in closed_cycles)
-            ))
+            carried_uncertain = self._carried_unresolved_uncertainty(conn, key)
+            # Validate selected persisted accounting values before reading any
+            # confirmed delivery into the decision-state projection.
+            usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=_authorization_usage)
             last_dose_ts = None
             last_dose_ml = None
             prev_moisture_vwc_pct = None
@@ -1114,7 +1181,6 @@ class PumpSimulation:
                     last_dose_ml = float(r.get("delivered_ml") or 0.0)
                     snap = (r.get("authorization") or {}).get("decision_snapshot") or {}
                     prev_moisture_vwc_pct = snap.get("moisture_vwc_pct")
-            usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=_authorization_usage)
             active_op = active[-1] if active else None
             projection = {
                 "resource_key": key,
@@ -2036,6 +2102,10 @@ class PumpSimulation:
                 raise PumpSimulationError(
                     f"invalid transition {event_type!r} from state {record['status']!r}"
                 )
+
+            # Every ordinary transition below carries or replaces the active
+            # reservation; a malformed authoritative value is not zero.
+            self._selected_accounting_value(record)
 
             # ---- event-type-specific evidence validation ----
             confirm_deliverable = None

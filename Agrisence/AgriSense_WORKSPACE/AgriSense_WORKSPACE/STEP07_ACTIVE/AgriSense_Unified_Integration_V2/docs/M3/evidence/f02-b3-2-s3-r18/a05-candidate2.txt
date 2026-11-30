@@ -1,0 +1,111 @@
+COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q tests/test_f02_b3_2_s3_r18_accounting.py tests/test_f02_b3_2_s3_r17_accounting.py tests/test_f02_b3_2_s3_r16_numerical.py tests/test_m3_d_pump_simulation.py -ra --tb=short
+.....................................F......FFFFFFFF.................... [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates _
+api/unified_workflow.py:336: in _irrigation_dependency_call
+    return call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:1223: in project_simulation_state
+    return _body(_conn)
+           ^^^^^^^^^^^^
+services/pump_simulation.py:1143: in _body
+    usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=_authorization_usage)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:1038: in _usage_today_and_lifetime
+    delivered_today += dlv
+E   TypeError: unsupported operand type(s) for +=: 'float' and 'NoneType'
+
+The above exception was the direct cause of the following exception:
+tests/test_f02_b3_2_s3_r18_accounting.py:103: in test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates
+    unsafe=_independent_rule4(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+api/unified_workflow.py:533: in _independent_rule4
+    sim_projection, decision_usage, effective_policy, policy_source = _read_simulation_snapshot()
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+api/unified_workflow.py:526: in _read_simulation_snapshot
+    projection, decision_usage = _irrigation_dependency_call(
+api/unified_workflow.py:340: in _irrigation_dependency_call
+    raise IrrigationInternalError("Unexpected irrigation service failure") from exc
+E   api.unified_workflow.IrrigationInternalError: Unexpected irrigation service failure
+_ test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[] _
+tests/test_f02_b3_2_s3_r18_accounting.py:157: in test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+_ test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[149] _
+tests/test_f02_b3_2_s3_r18_accounting.py:157: in test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+_ test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[bad] _
+tests/test_f02_b3_2_s3_r18_accounting.py:157: in test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+_ test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[-1] _
+tests/test_f02_b3_2_s3_r18_accounting.py:157: in test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+_ test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[inf] _
+tests/test_f02_b3_2_s3_r18_accounting.py:157: in test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+_ test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[nan] _
+tests/test_f02_b3_2_s3_r18_accounting.py:157: in test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+_ test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized_cycle _
+tests/test_f02_b3_2_s3_r18_accounting.py:167: in test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized_cycle
+    now=datetime.now(timezone.utc);store=GreenhouseStore(tmp_path/'db');sim,op,end=closed_uncertain_cycle(store,now)
+                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r18_accounting.py:149: in closed_uncertain_cycle
+    end=now+timedelta(seconds=400);block=_irrigation_block(end);block['moisture']['value']=50
+                                         ^^^^^^^^^^^^^^^^^
+E   NameError: name '_irrigation_block' is not defined
+______ test_malformed_active_reservation_cannot_timeout_reconcile_to_zero ______
+tests/test_f02_b3_2_s3_r18_accounting.py:180: in test_malformed_active_reservation_cannot_timeout_reconcile_to_zero
+    with pytest.raises(PumpSimulationError,match='stored accounting value'):
+                       ^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'PumpSimulationError' is not defined
+=============================== warnings summary ===============================
+../../../../../../../agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[]
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[149]
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[bad]
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[-1]
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[inf]
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write[nan]
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized_cycle
+FAILED tests/test_f02_b3_2_s3_r18_accounting.py::test_malformed_active_reservation_cannot_timeout_reconcile_to_zero
+9 failed, 141 passed, 1 warning in 4.93s
+WALL_SECONDS=8.390
+EXIT=1
