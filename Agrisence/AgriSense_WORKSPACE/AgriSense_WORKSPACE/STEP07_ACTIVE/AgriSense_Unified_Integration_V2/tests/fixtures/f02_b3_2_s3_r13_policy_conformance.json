@@ -1,0 +1,15 @@
+{
+  "fixture_revision": "s3-r13-policy-conformance/1",
+  "matrix_schema": "f02-b3-2-feature-contracts/1",
+  "resource_key_encoding": "v1",
+  "status": "development-candidate-not-release",
+  "valid": [
+    {"farm": null, "plot": null, "key": "v1:[null,null]"},
+    {"farm": " Farm ", "plot": " Plot ", "key": "v1:[\"farm\",\"plot\"]"},
+    {"farm": null, "plot": " P ", "key": "v1:[null,\"p\"]"},
+    {"farm": " F ", "plot": null, "key": "v1:[\"f\",null]"},
+    {"farm": "a|b", "plot": "c", "key": "v1:[\"a|b\",\"c\"]"},
+    {"farm": "a", "plot": "b|c", "key": "v1:[\"a\",\"b|c\"]"}
+  ],
+  "invalid": ["", "  ", 0, 1, true, false, [], {}]
+}
