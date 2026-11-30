@@ -21986,7 +21986,15 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_entry",
+      "representation": "mapping value",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "selected through unique media/method match; direct consumer assumes entries provide mapping .get",
+      "missing_behavior": "malformed entry may raise; missing or ambiguous match yields insufficient threshold",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_media": {
       "quantity": null,
@@ -22006,7 +22014,15 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_media",
+      "representation": "mapping field",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "direct selector compares this value exactly to requested medium",
+      "missing_behavior": "missing or nonmatching media cannot select profile",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_method": {
       "quantity": null,
@@ -22026,7 +22042,15 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_method",
+      "representation": "mapping field",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "direct selector compares this value exactly to requested method",
+      "missing_behavior": "missing or nonmatching method cannot select profile",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_unit": {
       "quantity": null,
@@ -22046,11 +22070,19 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_unit",
+      "representation": "unit string",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "selected threshold must explicitly use %VWC",
+      "missing_behavior": "missing or different unit returns insufficient threshold_unit",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_start": {
-      "quantity": null,
-      "unit": null,
+      "quantity": "soil_vwc",
+      "unit": "%VWC",
       "category": "scientific_configuration",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
@@ -22066,11 +22098,19 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_start",
+      "representation": "finite nonboolean number",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "selected threshold requires 0 <= start < target <= stop <= 100",
+      "missing_behavior": "missing or invalid value returns insufficient threshold",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_target": {
-      "quantity": null,
-      "unit": null,
+      "quantity": "soil_vwc",
+      "unit": "%VWC",
       "category": "scientific_configuration",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
@@ -22086,11 +22126,19 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_target",
+      "representation": "finite nonboolean number",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "selected threshold requires 0 <= start < target <= stop <= 100",
+      "missing_behavior": "absent target defaults to stop; invalid value returns insufficient threshold",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_stop": {
-      "quantity": null,
-      "unit": null,
+      "quantity": "soil_vwc",
+      "unit": "%VWC",
       "category": "scientific_configuration",
       "input_type": "finite scalar or typed evidence for assessment only",
       "shape": "scalar unless specified by consuming path",
@@ -22106,7 +22154,15 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_stop",
+      "representation": "finite nonboolean number",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "selected threshold requires 0 <= start < target <= stop <= 100",
+      "missing_behavior": "missing or invalid value returns insufficient threshold",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_key": {
       "quantity": null,
@@ -22126,7 +22182,15 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_key",
+      "representation": "declared profile identity",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "used in the software-only approval detail for the first media/method match",
+      "missing_behavior": "missing field reports None; not an authenticated profile identity",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.sim_profile_source": {
       "quantity": null,
@@ -22146,7 +22210,15 @@
       "tests": [
         "tests/test_f02_b3_2_matrix.py"
       ],
-      "compatibility_role": "non_measurement"
+      "compatibility_role": "non_measurement",
+      "contract_family": "rule4_sim_profile_source",
+      "representation": "declared source",
+      "applicability": "direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached",
+      "validation": "used in the software-only approval detail for the first media/method match",
+      "missing_behavior": "missing field reports None; not an authenticated source",
+      "source_method_profile_time_quality_scope": "caller-declared provisional profile; direct consumer does not invoke config loader validation",
+      "authority_restriction": "simulation diagnostic/configuration only; no production threshold approval or physical actuation",
+      "test": "tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary"
     },
     "s3.water_water_source": {
       "quantity": null,

@@ -1423,6 +1423,28 @@ for field in s3_simulation_profile_fields:
  key='s3.sim_profile_'+field
  contract(key,None,None,category='scientific_configuration',condition='selected provisional simulation profile only')
  contracts[key]['compatibility_role']='non_measurement'
+# Direct simulation profile contracts describe the actual entry boundary, not
+# the stricter config-file loader. IDs are actual string keys, including an
+# empty key accepted by the direct selector; delimiters never define structure.
+sim_profile_semantics={
+ 'entry':('mapping value','selected through unique media/method match; direct consumer assumes entries provide mapping .get','malformed entry may raise; missing or ambiguous match yields insufficient threshold',None,None),
+ 'media':('mapping field','direct selector compares this value exactly to requested medium','missing or nonmatching media cannot select profile',None,None),
+ 'method':('mapping field','direct selector compares this value exactly to requested method','missing or nonmatching method cannot select profile',None,None),
+ 'unit':('unit string','selected threshold must explicitly use %VWC','missing or different unit returns insufficient threshold_unit',None,None),
+ 'start':('finite nonboolean number','selected threshold requires 0 <= start < target <= stop <= 100','missing or invalid value returns insufficient threshold','%VWC','soil_vwc'),
+ 'target':('finite nonboolean number','selected threshold requires 0 <= start < target <= stop <= 100','absent target defaults to stop; invalid value returns insufficient threshold','%VWC','soil_vwc'),
+ 'stop':('finite nonboolean number','selected threshold requires 0 <= start < target <= stop <= 100','missing or invalid value returns insufficient threshold','%VWC','soil_vwc'),
+ 'key':('declared profile identity','used in the software-only approval detail for the first media/method match','missing field reports None; not an authenticated profile identity',None,None),
+ 'source':('declared source','used in the software-only approval detail for the first media/method match','missing field reports None; not an authenticated source',None,None),
+}
+for field,(rep,val,missing,unit,quantity) in sim_profile_semantics.items():
+ feature='s3.sim_profile_'+field
+ contracts[feature].update(contract_family='rule4_sim_profile_'+field,representation=rep,quantity=quantity,unit=unit,
+  applicability='direct software-only simulation profile mapping; field reads occur when relevant selector or result branch is reached',
+  validation=val,missing_behavior=missing,
+  source_method_profile_time_quality_scope='caller-declared provisional profile; direct consumer does not invoke config loader validation',
+  authority_restriction='simulation diagnostic/configuration only; no production threshold approval or physical actuation',
+  test='tests/test_f02_b3_2_s3_r6.py::test_simulation_structured_profile_key_and_field_real_boundary')
 # The water-source specification is independently shared by the two callers.
 for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigation',r'args\[0\]\.water_source',workflow),('pump_create',r'irrigation\.water_source','services.pump_simulation.PumpSimulation.create_operation'),('pump_transition',r'evidence\.water_source','services.pump_simulation.PumpSimulation.transition'),('water_source','water_source','services.water_source.resolve_water_source')]:
  for suffix,cat in [('', 'advisory_context'),('type','advisory_context'),('tank','advisory_context'),('tank.level_pct','advisory_context'),('tank.float_switch','advisory_context'),('network','advisory_context'),('alternative','advisory_context')]:

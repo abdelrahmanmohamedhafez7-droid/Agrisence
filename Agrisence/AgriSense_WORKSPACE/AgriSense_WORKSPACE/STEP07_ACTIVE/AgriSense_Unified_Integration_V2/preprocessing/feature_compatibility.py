@@ -518,6 +518,27 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
             return 'rule2.unmapped_input'
         if dynamic['feature']:
             matches.add(dynamic['feature'])
+    if consumer == 'rule4_simulation' and profile is not None and segments is not None:
+        # Profile IDs are actual dictionary keys, never parsed from a dotted
+        # diagnostic string. Empty string is accepted by the direct consumer;
+        # the annotation and JSON configuration define the supported IDs as
+        # strings, not arbitrary Python-object identities.
+        canonical = 'simulation_profiles'
+        for key in segments:
+            canonical = _path_child(canonical, key)
+        if path != canonical:
+            raise ValueError('ambiguous structured simulation profile path')
+        valid_root = isinstance(profile, dict) and segments and isinstance(segments[0], str) and segments[0] in profile
+        feature = None
+        if valid_root and len(segments) == 1:
+            feature = 's3.sim_profile_entry'
+        elif (valid_root and len(segments) == 2 and isinstance(profile[segments[0]], dict)
+              and isinstance(segments[1], str) and segments[1] in profile[segments[0]]
+              and segments[1] in _feature_matrix().get('s3_simulation_profile_fields', ())):
+            feature = 's3.sim_profile_' + segments[1]
+        if feature is None:
+            return 'rule4_simulation.unmapped_input'
+        matches.add(feature)
     if len(matches) > 1 and consumer in ('rule1', 'rule2', 'rule3', 'rule4', 'rule4_simulation', 'irrigation', 'water_source', 'pump_create', 'pump_transition', 'pump_policy', 'vent_lifecycle', 'ventilation', 'greenhouse_request', 'nutrition', 'texture', 'preplanting'):
         raise ValueError(f'ambiguous compatibility mapping for {consumer}: {path}')
     if matches:
@@ -571,21 +592,8 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
                 if resolved['status'] not in ('mapped', 'optional_absent'):
                     from dataclasses import replace
                     decision = replace(decision, reasons=decision.reasons + ('profile_context_' + resolved['status'],))
-            elif consumer == 'rule4_simulation' and (path.startswith('simulation_profiles.') or path.startswith('simulation_profiles[')) and len(parts) == 1:
-                profiles = kwargs.get('simulation_profiles')
-                profile_id = parts[0]
-                valid = isinstance(profiles, dict) and isinstance(profile_id, str) and bool(profile_id) and profile_id in profiles
-                feature = 's3.sim_profile_entry' if valid else 'rule4_simulation.unmapped_input'
-                decision = assess_candidate(feature, value, **(_assessment_context or {}))
-            elif consumer == 'rule4_simulation' and (path.startswith('simulation_profiles.') or path.startswith('simulation_profiles[')) and len(parts) == 2:
-                # A caller-provided dictionary key must really exist and its
-                # profile must be an object; dotted key names are never parsed.
-                profiles = kwargs.get('simulation_profiles')
-                profile_id, field = parts
-                valid = (isinstance(profiles, dict) and isinstance(profile_id, str)
-                         and bool(profile_id) and isinstance(profiles.get(profile_id), dict)
-                         and field in _feature_matrix().get('s3_simulation_profile_fields', ()))
-                feature = 's3.sim_profile_' + field if valid else 'rule4_simulation.unmapped_input'
+            elif consumer == 'rule4_simulation' and (path.startswith('simulation_profiles.') or path.startswith('simulation_profiles[')):
+                feature = _consumer_feature(consumer, path, profile=kwargs.get('simulation_profiles'), segments=parts)
                 decision = assess_candidate(feature, value, **(_assessment_context or {}))
             else:
                 feature = _consumer_feature(consumer, path, rule3_signature=_rule3_signature, rule4_signature=_rule4_signature)

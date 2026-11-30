@@ -1499,3 +1499,100 @@ def test_lifecycle_override_and_failure_actual_validators():
     with pytest.raises(VentContractError):validate_override_text(' ',field='reason',max_len=512)
     with pytest.raises(VentContractError):validate_desired_state('unknown')
     assert _canonical_evidence({'freshness_seconds':3,'nested':[{'freshness_seconds':4,'reason':'x'}]})=={'nested':[{'reason':'x'}]}
+
+
+# Transcribed from simulation_profile_for, _simulation_decision_body and
+# simulation_approval_block, not from the generator's field vocabulary.
+_SIMULATION_PROFILE_FIELDS = ('media','method','unit','start','target','stop','key','source')
+
+
+@pytest.mark.parametrize('profile_id',['plain','key.with[delimiters]','a"b','', 'name\\tail'])
+@pytest.mark.parametrize('field',_SIMULATION_PROFILE_FIELDS)
+def test_simulation_structured_profile_key_and_field_real_boundary(profile_id,field):
+    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature,_path_child
+    from services.rule4_simulation import simulation_irrigation_decision
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());profiles={profile_id:{field:evidence}}
+    path=_path_child(_path_child('simulation_profiles',profile_id),field)
+    assert _consumer_feature('rule4_simulation',path,profile=profiles,segments=(profile_id,field))=='s3.sim_profile_'+field
+    with pytest.raises(EvidenceNotEligible) as exc:
+        simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='capacitive_calibrated',simulation_profiles=profiles)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='s3.sim_profile_'+field and not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('profile_id',['plain','x.y',''])
+def test_simulation_structured_profile_entry_boundary(profile_id):
+    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature,_path_child
+    from services.rule4_simulation import simulation_irrigation_decision
+    from iot.sensor_math_reference import source_result
+    from test_f02_b3_2_feature_compatibility import sample
+    evidence=source_result(sample());profiles={profile_id:evidence};path=_path_child('simulation_profiles',profile_id)
+    assert _consumer_feature('rule4_simulation',path,profile=profiles,segments=(profile_id,))=='s3.sim_profile_entry'
+    with pytest.raises(EvidenceNotEligible) as exc:
+        simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='capacitive_calibrated',simulation_profiles=profiles)
+    assert exc.value.path==path and exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature=='s3.sim_profile_entry' and not exc.value.decision.actuator_authorized
+
+
+def test_simulation_profile_finite_grammar_unknown_and_ambiguous(monkeypatch):
+    from preprocessing import feature_compatibility as c
+    profiles={'x.y':{'start':10,'unknown':1}}
+    path='simulation_profiles["x.y"].start'
+    assert tuple(c._feature_matrix()['s3_simulation_profile_fields'])==_SIMULATION_PROFILE_FIELDS
+    assert c._consumer_feature('rule4_simulation','simulation_profiles["x.y"].unknown',profile=profiles,segments=('x.y','unknown'))=='rule4_simulation.unmapped_input'
+    assert c._consumer_feature('rule4_simulation','simulation_profiles.absent.start',profile=profiles,segments=('absent','start'))=='rule4_simulation.unmapped_input'
+    assert c._consumer_feature('rule4_simulation','simulation_profiles["x.y"].stop',profile=profiles,segments=('x.y','stop'))=='rule4_simulation.unmapped_input'
+    with pytest.raises(ValueError,match='ambiguous structured'):
+        c._consumer_feature('rule4_simulation','simulation_profiles.x.y.start',profile=profiles,segments=('x.y','start'))
+    m=copy.deepcopy(c._feature_matrix());m['path_aliases'].append({'consumer':'rule4_simulation','pattern':r'^simulation_profiles\["x\.y"\]\.start$','feature':'rule4.air_temperature'})
+    monkeypatch.setattr(c,'_feature_matrix',lambda:m)
+    with pytest.raises(ValueError,match='ambiguous compatibility'):
+        c._consumer_feature('rule4_simulation',path,profile=profiles,segments=('x.y','start'))
+
+
+def test_simulation_profile_loader_and_direct_match_are_distinct():
+    from services.rule4_simulation import _validate_profile,simulation_profile_for,simulation_approval_block,Rule4SimulationError
+    entry={'media':'soil','method':'capacitive_calibrated','unit':'%VWC','start':10,'target':20,'stop':20,'source':'fixture'}
+    with pytest.raises(Rule4SimulationError):_validate_profile('x',entry)
+    assert simulation_profile_for({'':entry},'soil','capacitive_calibrated')==('',entry)
+    assert simulation_profile_for({'a':entry,'b':dict(entry)},'soil','capacitive_calibrated')==(None,None)
+    assert simulation_approval_block(entry)['simulation_source']=='fixture'
+
+
+def check_simulation_profile_metadata_oracle(matrix):
+    expected={
+      'entry':('mapping value','selected through unique media/method match; direct consumer assumes entries provide mapping .get','malformed entry may raise; missing or ambiguous match yields insufficient threshold',None,None),
+      'media':('mapping field','direct selector compares this value exactly to requested medium','missing or nonmatching media cannot select profile',None,None),
+      'method':('mapping field','direct selector compares this value exactly to requested method','missing or nonmatching method cannot select profile',None,None),
+      'unit':('unit string','selected threshold must explicitly use %VWC','missing or different unit returns insufficient threshold_unit',None,None),
+      'start':('finite nonboolean number','selected threshold requires 0 <= start < target <= stop <= 100','missing or invalid value returns insufficient threshold','%VWC','soil_vwc'),
+      'target':('finite nonboolean number','selected threshold requires 0 <= start < target <= stop <= 100','absent target defaults to stop; invalid value returns insufficient threshold','%VWC','soil_vwc'),
+      'stop':('finite nonboolean number','selected threshold requires 0 <= start < target <= stop <= 100','missing or invalid value returns insufficient threshold','%VWC','soil_vwc'),
+      'key':('declared profile identity','used in the software-only approval detail for the first media/method match','missing field reports None; not an authenticated profile identity',None,None),
+      'source':('declared source','used in the software-only approval detail for the first media/method match','missing field reports None; not an authenticated source',None,None)}
+    assert tuple(matrix['s3_simulation_profile_fields'])==_SIMULATION_PROFILE_FIELDS
+    for name,(representation,validation,missing,unit,quantity) in expected.items():
+        c=matrix['contracts']['s3.sim_profile_'+name]
+        assert (c['category'],c['contract_family'],c['representation'],c['validation'],c['missing_behavior'],c['unit'],c['quantity'])==('scientific_configuration','rule4_sim_profile_'+name,representation,validation,missing,unit,quantity)
+        assert c['compatibility_role']=='non_measurement'
+        assert 'direct consumer does not invoke config loader validation' in c['source_method_profile_time_quality_scope']
+        assert 'no production threshold approval or physical actuation' in c['authority_restriction']
+    return True
+
+
+def test_simulation_profile_metadata_oracle():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert check_simulation_profile_metadata_oracle(_feature_matrix())
+
+
+@pytest.mark.parametrize('mutation',['family','category','unit','quantity','representation','validation','missing_behavior','authority_restriction','source_method_profile_time_quality_scope','remove_field','extra_field','missing_contract'])
+def test_simulation_profile_metadata_oracle_rejects_mutation(mutation):
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix=copy.deepcopy(_feature_matrix());c=matrix['contracts']['s3.sim_profile_target']
+    if mutation=='remove_field':matrix['s3_simulation_profile_fields'].remove('target')
+    elif mutation=='extra_field':matrix['s3_simulation_profile_fields'].append('future')
+    elif mutation=='missing_contract':del matrix['contracts']['s3.sim_profile_target']
+    else:c['contract_family' if mutation=='family' else mutation]='wrong'
+    with pytest.raises((AssertionError,KeyError)):check_simulation_profile_metadata_oracle(matrix)
