@@ -34,7 +34,7 @@ EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
 # R18 A04 representation and A05 persisted-ledger proofs are bounded inputs;
 # A06 and Package A/global closure remain independently gated.
-EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_s3_r18_numeric_domain.py', 'tests/test_f02_b3_2_s3_r18_numeric_audit.py', 'tests/test_f02_b3_2_database_isolation.py')
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_s3_r18_numeric_domain.py', 'tests/test_f02_b3_2_s3_r18_numeric_audit.py', 'tests/test_f02_b3_2_s3_r18_package_b.py', 'tests/test_f02_b3_2_database_isolation.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -42,6 +42,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_a06': (12, 'e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766'),
     'test_f02_b3_2_s3_r18_numeric_domain': (3, '265571a142b8f90460f95506cac18bdd1dad6348959b96093b5723b0ee3edcdc'),
     'test_f02_b3_2_s3_r18_numeric_audit': (8, '256c1f6b83c6e79a5acdcb9aa54418098e4dc97089e3735b706102afb13a4097'),
+    'test_f02_b3_2_s3_r18_package_b': (33, '031b3674f208d77485a47c4cd372b611d35cc951217c9992b112068f44f54061'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -286,7 +287,35 @@ R11_CONSUMER_GROUPS = {
   'test_scope_rejected_before_db_access_all_pump_boundaries',
   'test_policy_none_scope_and_string_normalization_are_preserved',
   'test_scope_typed_evidence_keeps_original_guard_diagnostic',
-  'test_scope_validation_omission_mutation_is_detected'))
+  'test_scope_validation_omission_mutation_is_detected')),
+ 'b01_actual_dose_state_paths': ('test_f02_b3_2_s3_r17_simulation', (
+  'test_actual_simulation_each_dose_state_field_preserves_typed_identity',
+  'test_actual_simulation_dose_and_state_nested_container_equivalence',
+  'test_actual_simulation_both_reading_roots_metadata_identity')),
+ 'b01_actual_reading_root_carriers': ('test_f02_b3_2_s3_r13_simulation', (
+  'test_each_direct_simulation_root_rejects_original_typed_evidence',
+  'test_reading_fields_at_actual_simulation_guard_preserve_evidence')),
+ 'b01_direct_dose_recursive_carriers': ('test_f02_b3_2_s3_r13_simulation', (
+  'test_simulation_actual_dose_nested_carriers_preserve_typed_diagnostic',)),
+ 'b01_state_recursive_carriers': ('test_f02_b3_2_s3_r18_package_b', (
+  'test_b01_state_recursive_carrier_preserves_exact_path_and_evidence',)),
+ 'b01_profile_result_carriers': ('test_f02_b3_2_s3_r14_shared_carrier', (
+  'test_shared_result_cannot_hide_evidence_from_profile_provenance',
+  'test_shared_result_profile_metadata_checks_each_evidence_class')),
+ 'b02_profile_selection_and_competing_binding': ('test_f02_b3_2_s3_r18_package_b', (
+  'test_b02_unique_matching_profile_beats_first_unselected_conflict_and_keeps_provenance',
+  'test_b02_selected_profile_rejects_competing_wrong_static_binding')),
+ 'b02_profile_mapping_oracle': ('test_f02_b3_2_s3_r8', (
+  'test_simulation_grammar_bidirectional_independent_of_generated_vocabulary',)),
+ 'b02_profile_identity_and_typed_evidence': ('test_f02_b3_2_s3_r1', (
+  'test_dynamic_simulation_profile_resolves_real_structured_identity',)),
+ 'b02_profile_typed_selection_and_ambiguity': ('test_f02_b3_2_s3_r8', (
+  'test_simulation_dynamic_profile_supported_evidence_types',
+  'test_simulation_approval_first_matching_profile_is_diagnostic_not_selection')),
+ 'b03_previous_dose_branch_intersections': ('test_f02_b3_2_s3_r18_package_b', (
+  'test_b03_previous_dose_branch_intersections_fail_closed_with_valid_control',)),
+ 'b04_direct_simulation_numeric_dependencies': ('test_f02_b3_2_s3_r18_package_b', (
+  'test_b04_direct_numeric_advisory_uses_only_caller_state_and_preserves_bounds',))
 }
 
 # Package-A is deliberately finite: the six existing A01-A06 parent rows and
@@ -590,7 +619,7 @@ def main():
             print('DATABASE_ISOLATION_ISSUE=', issue, flush=True)
         print('ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=' + ('PASS' if not isolation_issues else 'FAIL'), flush=True)
         manifest_issues = proof_report(xml, PROOF_MANIFEST)
-        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain', 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit'))
+        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative', 'r18_a04', 'r18_a05', 'r18_a06', 'r18_numeric_domain', 'r17_accounting', 'r17_flow_discovery', 'r18_numeric_audit', 'b01_actual_dose_state_paths', 'b01_actual_reading_root_carriers', 'b01_direct_dose_recursive_carriers', 'b01_state_recursive_carriers', 'b01_profile_result_carriers', 'b02_profile_selection_and_competing_binding', 'b02_profile_mapping_oracle', 'b02_profile_identity_and_typed_evidence', 'b02_profile_typed_selection_and_ambiguity', 'b03_previous_dose_branch_intersections', 'b04_direct_simulation_numeric_dependencies'))
         package_a_issues = package_a_numerical_issues(xml, code, isolation_issues, manifest_issues)
         proof_issues.extend(f'Package-A conditional closure: {issue}' for issue in package_a_issues)
         for issue in proof_issues:

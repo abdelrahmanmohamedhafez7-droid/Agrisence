@@ -1,0 +1,33 @@
+A1-ENV-002 CENTRAL DISPOSITION ERRATUM — APPEND-ONLY
+
+A1_ENV_002=CLOSED_CURRENT_INVESTIGATION_WITH_DOCUMENTED_HISTORICAL_LIMITATIONS
+PATH_OBSERVATION_DISCREPANCY=CONFIRMED
+CURRENT_DATABASE_LOSS=NOT_EVIDENCED
+HISTORICAL_DATABASE_IMPACT=UNKNOWN
+HISTORICAL_DATA_OWNERSHIP=NOT_ESTABLISHED
+A1_IMPLEMENTATION_HOLD=LIFTED_SUBJECT_TO_PROTECTION_CONTROLS
+
+CORRECT HISTORICAL CACHE ROOT
+/home/user/.cache/agrisence-f02
+
+INCORRECT ROOT USED BY THE RETAINED AFTER-FULL ABSENCE OBSERVATION
+/home/user/.cache/agrisense-f02
+
+The original after-full record is preserved unchanged. Its absence observation names the incorrect root and therefore does not establish disappearance of the correct root. This path discrepancy is confirmed; it is not asserted to be the cause of any historical disappearance.
+
+LATEST LIVE READ-ONLY OBSERVATION
+The correct root exists as a directory at the live check. The historical database path is:
+/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3
+Size: 151552 bytes
+SHA-256: c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134
+WAL: absent at observation
+SHM: absent at observation
+The observed database fingerprint matches the retained before-full fingerprint. This does not establish continuous historical presence, the original data owner, or absence of historical writes.
+
+PROTECTIVE CLASSIFICATION
+Treat the entire correct historical cache root as protected, read-only historical state, including its checkout and dirty changes, database and sidecars, AGRIDATA.xlsx, reproduction records, runtime and other retained contents. Preserve the original dirty-workspace stash. This precaution does not claim legal or original data ownership. Do not process the database/workbook with application code, execute code from the historical checkout, or change any protected contents or permissions.
+
+EXECUTION BOUNDARY
+Use only the authorized active A1 checkout and the verified supported runtime. Before/after protected-state observations and test-run evidence must remain in the active checkout. Acceptance tests must use the established isolated runner and database guard; any test or writable path that can reach the protected root is out of scope and must not be run. Stop affected execution if a protected-state mutation or destructive mechanism is observed.
+
+No database or workbook application processing, restore, cleanup, migration, permission change, or historical checkout modification was performed for this erratum. No further general historical investigation is required without materially new evidence.

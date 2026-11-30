@@ -1,0 +1,58 @@
+PACKAGE B PROTECTED-STATE EXECUTION GUARD
+
+CAPTURE_POINT=BEFORE_TARGETED_PACKAGE_B
+ACTIVE_BRANCH=arena/39adb68d-agrisence
+ACTIVE_HEAD=15b424ac577002ecccd546964110c4beddd7b7af
+ACTIVE_PROJECT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+SUPPORTED_PYTHON=/home/user/.cache/agrisence-b32/venv/bin/python
+SUPPORTED_PYTHON_VERSION=3.12.12
+SUPPORTED_RUNTIME_PIP_CHECK=PASS
+ACTIVE_PROJECT_AND_PROTECTED_ROOT_ARE_SEPARATE_CANONICAL_PATHS=true
+
+PROTECTED_ROOT=/home/user/.cache/agrisence-f02
+PROTECTED_ROOT_MODE_UID_GID_SIZE_INODE=0755 1001 1001 60 530103
+PROTECTED_ROOT_MTIME=2026-11-30T19:17:42.713726939+00:00
+PROTECTED_CHECKOUT=/home/user/.cache/agrisence-f02/checkout
+PROTECTED_CHECKOUT_HEAD=0de4060ba777d0cb998c19a622682fee96163088
+PROTECTED_CHECKOUT_STATUS=one modified tracked file (services/pump_simulation.py); two untracked A06 reproduction records
+PROTECTED_CHECKOUT_TRACKED_DIFF_SHA256=5d8f3adc0b04992b5ae9a3bda8a3a9aeeff37cc3853d74560df1ffd8eac348e7
+PROTECTED_CHECKOUT_UNTRACKED_FILES=2
+PROTECTED_CHECKOUT_UNTRACKED_CONTENTS_SHA256=c642d28f92d6614be45548c272f1ee5607a2471ea5a6892bf70240403563d4ce
+
+PROTECTED_DATABASE=/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3
+PROTECTED_DATABASE_SIZE=151552
+PROTECTED_DATABASE_SHA256=c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134
+PROTECTED_DATABASE_MODE_UID_GID_INODE=0644 1001 1001 563010
+PROTECTED_DATABASE_WAL=ABSENT
+PROTECTED_DATABASE_SHM=ABSENT
+PROTECTED_WORKBOOK=/home/user/.cache/agrisence-f02/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/AGRIDATA.xlsx
+PROTECTED_WORKBOOK_SIZE=3889638
+PROTECTED_WORKBOOK_SHA256=d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff
+PROTECTED_WORKBOOK_PROCESSING=NONE; hash-only integrity fingerprint, not opened by application processing
+
+ISOLATION_CONTROL_REVIEW
+The targeted runner is scripts/f02_b3_2_runtime/isolated_pytest.py. It creates an owner-only TemporaryDirectory under /tmp and assigns a pre-created app.sqlite3 and pytest TMPDIR beneath that private root. pytest_db_isolation validates the assigned absolute path before importing api.app, installs a SQLite audit guard against file-backed DB connections outside the private root (apart from exact hash-pinned immutable read-only fixtures), and verifies api.app._db_path, the actual store db_path, and that store connection's PRAGMA database_list. It also records child PID/PPID, UID, executable and executable hash.
+
+The targeted Rule4 simulation tests use active-project code and pytest temporary paths; the selected files do not invoke build-gl.sh. That script has an explicit default build-tools path beneath the protected root and is excluded from execution. No code is executed from the protected checkout. Test/JUnit output is confined to the active checkout or the runner's /tmp root.
+
+PROTECTION=entire PROTECTED_ROOT read-only; no application processing of protected SQLite/workbook; no cleanup, restore, migration, permission change, or modification of the protected checkout or stash.
+
+Historical filesystem timestamps in this environment report 2026-11-30; they are retained as metadata only and are not used to infer incident chronology.
+
+CAPTURE_POINT=AFTER_TARGETED_PACKAGE_B
+PROTECTED_ROOT_MODE_UID_GID_SIZE_INODE=0755 1001 1001 60 530103
+PROTECTED_ROOT_MTIME=2026-11-30T19:17:42.713726939+00:00
+PROTECTED_CHECKOUT_MTIME=2026-11-30T19:17:34.201683947+00:00
+PROTECTED_CHECKOUT_TRACKED_DIFF_SHA256=5d8f3adc0b04992b5ae9a3bda8a3a9aeeff37cc3853d74560df1ffd8eac348e7
+PROTECTED_CHECKOUT_UNTRACKED_CONTENTS_SHA256=c642d28f92d6614be45548c272f1ee5607a2471ea5a6892bf70240403563d4ce
+PROTECTED_DATABASE_SIZE=151552
+PROTECTED_DATABASE_MODE_UID_GID_INODE=0644 1001 1001 563010
+PROTECTED_DATABASE_SHA256=c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134
+PROTECTED_DATABASE_WAL=ABSENT
+PROTECTED_DATABASE_SHM=ABSENT
+PROTECTED_WORKBOOK_SIZE=3889638
+PROTECTED_WORKBOOK_SHA256=d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff
+PROTECTED_CHECKOUT_TRACKED_AND_UNTRACKED_FINGERPRINTS=UNCHANGED_FROM_BEFORE_CAPTURE
+PROTECTED_ROOT_AND_CHECKOUT_METADATA=UNCHANGED_FROM_BEFORE_CAPTURE
+PROTECTED_STASH=d5f1d3fe85ab48de5b1d17d57611e0e16a63b39d retained; not popped, dropped, applied, overwritten or modified by this work
+POST_EXECUTION_STATUS=The only application pytest child used a fresh private /tmp DB; its PRAGMA database_list, app path and store path all resolved to /tmp/agrisense-pytest-isolation-x2ejkm_9/app.sqlite3. Protected DB/workbook were not opened by test/application processing.

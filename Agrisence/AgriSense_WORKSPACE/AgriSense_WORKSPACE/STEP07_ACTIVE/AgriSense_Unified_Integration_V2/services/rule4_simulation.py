@@ -571,6 +571,11 @@ def simulation_irrigation_decision(
             matched = item
             break
     result.details.update(simulation_approval_block(matched))
+    # Early fail-closed returns use the shared Rule4 stop helper, which
+    # guarantees pump_on=False but predates the simulation-only
+    # automatic_actuation field. Keep the public simulation result contract
+    # uniform on every conditional path, not only a positive recommendation.
+    result.details["automatic_actuation"] = False
     result.details["environment"] = environment
     result.details["common_irrigation_architecture"] = "common_simulation_decision_v1"
     result.reasons.append(
