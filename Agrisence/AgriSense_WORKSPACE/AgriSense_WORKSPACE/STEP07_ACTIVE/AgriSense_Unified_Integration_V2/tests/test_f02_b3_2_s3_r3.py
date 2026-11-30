@@ -177,3 +177,54 @@ def test_policy_valid_edge_values_and_nullable_legacy_fields():
     assert source=='persisted' and result['low_tank_pct']==5 and result['tank_max_age_s']==600
     row.update(tolerance_pct=100,low_tank_pct=100,wait_s=0,min_response_pct=100)
     assert resolve_effective_policy(Conn(),'synthetic')[1]=='persisted'
+
+
+def test_broken_trusted_timezone_blocks_confirmed_delivery_and_cycle(cycle_env,monkeypatch,tmp_path):
+    from test_confirmed_dose_trusted_adapter import _payload,ADAPTER
+    env=cycle_env;_buffer(env);before=dump(env.store)
+    p=tmp_path/'bad.json';p.write_text('{not json');monkeypatch.setenv('AGRISENCE_FARM_LOCATIONS',str(p));monkeypatch.setenv('AGRISENCE_TRUSTED_ADAPTER_TOKEN','test-trust-token')
+    result=env.client.post('/api/v1/irrigation/confirmed-dose',json=_payload(farm=FARM,plot=PLOT),headers=ADAPTER)
+    assert result.status_code==503 and str(p) not in result.text
+    result=_cycle(env)
+    assert result.status_code==503 and str(p) not in result.text
+    assert dump(env.store)==before
+
+
+def test_invalid_policy_cannot_change_existing_cycle_or_reservation(tmp_path):
+    from datetime import datetime,timezone,timedelta
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation, PumpSimulationError,resource_key
+    from test_m3_d_pump_simulation import _create,_ack,FARM,PLOT
+    store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);now=datetime.now(timezone.utc)
+    op=_create(sim,now=now); key=resource_key(FARM,PLOT)
+    with store._connect() as conn:conn.execute('UPDATE pump_simulation_policies SET low_tank_pct=-1 WHERE resource_key=?',(key,))
+    before=dump(store)
+    with pytest.raises(PumpSimulationError):_ack(sim,op,now+timedelta(seconds=1))
+    with pytest.raises(PumpSimulationError):sim.set_policy(event_id='change',farm=FARM,plot=PLOT,max_daily_ml=10000,max_cycle_ml=10000,max_run_s=300,nominal_flow_ml_per_min=105,reason='synthetic',now=now)
+    assert dump(store)==before
+
+
+def test_policy_missing_required_fields_fail_closed():
+    from services.pump_simulation import resolve_effective_policy,PumpSimulationError
+    class Conn:
+        def __init__(self,row):self.row=row
+        def execute(self,*a):return self
+        def fetchone(self):return self.row
+    for field in _valid_policy_row('synthetic'):
+        row=_valid_policy_row('synthetic');del row[field]
+        with pytest.raises(PumpSimulationError):resolve_effective_policy(Conn(row),'synthetic')
+
+
+def test_missing_policy_for_existing_operation_is_not_first_operation(tmp_path):
+    from datetime import datetime,timezone,timedelta
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation,PumpSimulationError,resource_key,resolve_effective_policy
+    from test_m3_d_pump_simulation import _create,_ack,_start,FARM,PLOT,_irrigation_block
+    store=GreenhouseStore(tmp_path/'db');sim=PumpSimulation(store);now=datetime.now(timezone.utc)
+    op=_create(sim,now=now);op=_ack(sim,op,now+timedelta(seconds=1));key=resource_key(FARM,PLOT)
+    with store._connect() as conn:conn.execute('DELETE FROM pump_simulation_policies WHERE resource_key=?',(key,))
+    before=dump(store)
+    with store._connect() as conn:
+        with pytest.raises(PumpSimulationError):resolve_effective_policy(conn,key,dose=_irrigation_block(now)['dose'])
+    with pytest.raises(PumpSimulationError):_start(sim,op,now+timedelta(seconds=2))
+    assert dump(store)==before

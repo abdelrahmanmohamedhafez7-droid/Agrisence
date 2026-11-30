@@ -449,6 +449,15 @@ def resolve_effective_policy(conn, resource_key, dose=None):
                 f"persisted policy for resource {resource_key!r} is unreadable or malformed"
             ) from exc
         return policy, "persisted"
+    # A missing policy is only a first-operation case if the resource has no
+    # existing simulation history. Never re-establish limits over an existing
+    # reservation or historical cycle after a policy row has disappeared.
+    try:
+        for table in ("pump_simulation_operations", "pump_simulation_cycles"):
+            if conn.execute(f"SELECT 1 FROM {table} WHERE resource_key=? LIMIT 1", (resource_key,)).fetchone() is not None:
+                raise PumpSimulationError("persisted policy missing for existing simulation history")
+    except sqlite3.Error as exc:
+        raise PumpSimulationError("simulation history unavailable for policy establishment") from exc
     # Genuinely absent: documented first-operation establishment — requires a
     # validated dose from the decision inputs. Caller-supplied operational
     # limits are the ONLY documented first-operation establishment path; the
@@ -1888,6 +1897,8 @@ class PumpSimulation:
 
             # Server-persisted policy for this resource (hard safety constraints).
             policy_for_resource = self._load_policy(conn, record.get("resource_key"))
+            if policy_for_resource is None and event_type in ("acknowledge", "start", "confirm"):
+                raise PumpSimulationError("persisted policy missing for existing operation")
 
             if event_type == "acknowledge":
                 pass
