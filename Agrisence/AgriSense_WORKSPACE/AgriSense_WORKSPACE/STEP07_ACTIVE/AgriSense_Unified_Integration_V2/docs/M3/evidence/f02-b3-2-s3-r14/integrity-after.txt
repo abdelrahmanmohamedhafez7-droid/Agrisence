@@ -1,0 +1,43 @@
+TESTED_HEAD=1390a15f65fd1f7a1043e4ecd971e919b23fddcb
+artifacts/catboost_tair.cbm: OK
+artifacts/cucumber_ensemble_manifest.json: OK
+artifacts/cucumber_models/rhair_extratrees.npz: OK
+artifacts/cucumber_models/rhair_lightgbm.txt: OK
+artifacts/cucumber_models/rhair_xgboost.json: OK
+artifacts/cucumber_models/tair_extratrees.npz: OK
+artifacts/cucumber_models/tair_lightgbm.txt: OK
+artifacts/cucumber_models/tair_xgboost.json: OK
+artifacts/feature_scaler.json: OK
+artifacts/gru_model.keras: OK
+artifacts/metadata.json: OK
+artifacts/target_scaler.json: OK
+models/cucumber/v1/README.md: OK
+models/cucumber/v1/bestmodel.pt: OK
+models/cucumber/v1/environment.json: OK
+models/cucumber/v1/frozen_policy.json: OK
+models/cucumber/v1/inference.py: OK
+models/cucumber/v1/lesion_detector_yolo11n.pt: OK
+models/cucumber/v1/package_manifest.json: OK
+models/cucumber/v1/portable_preprocessing.py: OK
+models/cucumber/v1/requirements.txt: OK
+models/cucumber/v1/verify_standalone.py: OK
+models/tomato/v1/best_finetuned_model.pth: OK
+models/tomato/v1/class_names.json: OK
+models/tomato/v1/original_requirements.txt: OK
+models/tomato/v1/original_streamlit_app.py: OK
+SCIENTIFIC_EXIT=0
+config/core_component_registry.json f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b OK
+rules/rule2_comprehensive.py 594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b OK
+docs/M3/OWNER_HARDWARE_INVENTORY_V2.json 8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf OK
+docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md 46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc OK
+docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md 61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d OK
+active {'rule1': 'team_v1_2_4', 'rule2': 'rule2_comprehensive_v3', 'rule3': 'team_v1_2_4', 'rule4': 'team_v1_2_4'}
+previous_active {'rule1': None, 'rule2': 'rule2_comprehensive_v2', 'rule3': None, 'rule4': None}
+rule1 team_v1_2_4 ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089 OK
+rule2 team_v1_2_4 2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2 OK
+rule2 rule2_comprehensive_v2 480bc46553027a2132060a4d692b2cd1b4fbd1f01dd778e3b6a96a18e2cea07e OK
+rule2 rule2_comprehensive_v3 c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473 OK
+rule3 team_v1_2_4 d97194000f3db6070013a7c86320d6a7fe04d2db7c4cc55f361947b50b64784b OK
+rule4 team_v1_2_4 50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2 OK
+PROTECTED_INTEGRITY=PASS
+REGISTRY_EXIT=0
