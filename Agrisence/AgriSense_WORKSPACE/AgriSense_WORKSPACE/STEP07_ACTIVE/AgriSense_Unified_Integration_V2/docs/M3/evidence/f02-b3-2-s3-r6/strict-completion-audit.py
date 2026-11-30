@@ -24,9 +24,11 @@ PROOF_TESTS = (
     'tests/test_f02_b3_2_s3_r7.py',
 )
 # R8 extends, rather than replaces, the retained R6/R7 bounded probes.
-EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py', 'tests/test_f02_b3_2_s3_r13_simulation.py', 'tests/test_f02_b3_2_s3_r14_representation.py', 'tests/test_f02_b3_2_s3_r14_shared_carrier.py', 'tests/test_f02_b3_2_s3_r14_downstream.py', 'tests/test_f02_b3_2_s3_r14_audit.py', 'tests/test_f02_b3_2_s3_r14_rounding_discovery.py', 'tests/test_f02_b3_2_s3_r15_numerical.py', 'tests/test_f02_b3_2_s3_r15_confirmation_discovery.py', 'tests/test_f02_b3_2_s3_r15_audit.py')
+EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py', 'tests/test_f02_b3_2_s3_r13_simulation.py', 'tests/test_f02_b3_2_s3_r14_representation.py', 'tests/test_f02_b3_2_s3_r14_shared_carrier.py', 'tests/test_f02_b3_2_s3_r14_downstream.py', 'tests/test_f02_b3_2_s3_r14_audit.py', 'tests/test_f02_b3_2_s3_r14_rounding_discovery.py', 'tests/test_f02_b3_2_s3_r15_numerical.py', 'tests/test_f02_b3_2_s3_r15_confirmation_discovery.py', 'tests/test_f02_b3_2_s3_r15_audit.py', 'tests/test_f02_b3_2_s3_r16_numerical.py', 'tests/test_f02_b3_2_s3_r16_audit.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
+    'test_f02_b3_2_s3_r16_numerical': (15, '4c2b4e0bde08917cbf9d5de63b40c8b4f7c5748f0156ae4d93aa5993b04efe88'),
+    'test_f02_b3_2_s3_r16_audit': (5, '7a96094a4f991637e5d5670957576e9f102c4991699f26ce2da644661b90d9cd'),
     'test_f02_b3_2_s3_r15_audit': (5, '425eb12a379728e492f65e4ae069a3fe0e1011c9acfb0a81083390c83d5015c4'),
     'test_f02_b3_2_s3_r15_numerical': (56, '58c358c147d847221eba42c1361cf36794301644ad075c3bf4eb2479225b9746'),
     'test_f02_b3_2_s3_r15_confirmation_discovery': (1, 'c9843c077adef80a22e8d89d0369c09f3853ec5d01af94294ae14d126d5d241b'),
@@ -106,6 +108,22 @@ R11_CONSUMER_GROUPS = {
  'r14_known_rounding_defect': ('test_f02_b3_2_s3_r14_rounding_discovery', (
   'test_reproduce_simulation_binary_scale_overshoots_existing_volume_limit',
   'test_reproduce_pump_binary_scale_overshoots_existing_reservation_limit')),
+ 'r16_numerical': ('test_f02_b3_2_s3_r16_numerical', (
+  'test_actual_sqlite_history_direct_and_http_workflow_authority',
+  'test_actual_workflow_projection_guard_omission_recreates_reproduced_defect',
+  'test_sqlite_policy_and_usage_are_read_in_same_snapshot',
+  'test_original_integer_confirmation_is_not_rounded_below_hard_cap',
+  'test_confirmation_exact_lower_and_adjacent_with_raw_event_and_replay',
+  'test_confirmation_hardcap_guard_omission_accepts_adjacent_overshoot',
+  'test_decision_ceiling_is_exact_or_smallest_higher_float',
+  'test_persisted_exact_accounting_across_lifecycle_midnight_and_uncertainty',
+  'test_actual_persisted_cycle_budget_and_sqlite_history_bind_workflow',
+  'test_actual_http_adjacent_confirmation_is_fault_not_delivery_and_replay_safe',
+  'test_confirmation_wrong_scope_does_not_change_either_resource',
+  'test_inexact_integer_under_cap_does_not_become_fabricated_confirmed_delivery')),
+ 'r16_audit_negative': ('test_f02_b3_2_s3_r16_audit', (
+  'test_r16_exact_manifest_never_accepts_missing_or_nonpassing',
+  'test_r16_keeps_global_obligations_and_requires_causal_actual_nodes')),
  'r15_numerical': ('test_f02_b3_2_s3_r15_numerical', (
   'test_simulation_neighboring_binary_boundaries_use_exact_original_limits',
   'test_simulation_exact_original_remainder_with_nonzero_usage',
@@ -197,6 +215,9 @@ UNESTABLISHED = (
 # Separate from the frozen R6–R13 obligation tuple: known defect is a
 # hard blocker and a passing reproduction never establishes it.
 R14_UNRESOLVED = ('rule4_simulation_binary_rounding_can_exceed_existing_limits',)
+# Retain a distinct blocker until the entire end-to-end numeric domain and
+# accounting/caller invariants are independently established, not merely sampled.
+R16_UNRESOLVED = ('end_to_end_numerical_domain_and_accounting_equivalence',)
 
 
 def ledger_issues(matrix):
@@ -348,7 +369,7 @@ def main():
         except OSError as exc:
             print('INDEPENDENT_BOUNDED_TEST_ERROR=', type(exc).__name__, flush=True)
             code = 1
-        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative'))
+        proof_issues = proof_report(xml, PROOF_MANIFEST) + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=('scope_validation', 'simulation_time_freshness', 'r12_policy_callers', 'r12_simulation_bounded', 'r13_policy_conformance', 'r13_upstream_flags', 'r14_simulation_zero_regressions', 'r14_representation', 'r14_shared_carrier', 'r14_downstream', 'r14_audit_negative', 'r14_known_rounding_defect', 'r15_numerical', 'r15_confirmation', 'r15_audit_negative', 'r16_numerical', 'r16_audit_negative'))
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
@@ -365,7 +386,7 @@ def main():
     proven = proven_obligations(issues, code, proof_issues)
     numerical_proven = not issues and not proof_issues and code == 0
     print('R14_BINARY_BOUNDARY_PROOF=' + ('PASS_BOUNDED_PENDING_REVIEW' if numerical_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
-    unresolved = tuple(item for item in UNESTABLISHED if item not in proven) + (() if numerical_proven else R14_UNRESOLVED)
+    unresolved = tuple(item for item in UNESTABLISHED if item not in proven) + (() if numerical_proven else R14_UNRESOLVED) + R16_UNRESOLVED
     for item in proven:
         print('ESTABLISHED_BOUNDED=', item, flush=True)
     for item in unresolved:

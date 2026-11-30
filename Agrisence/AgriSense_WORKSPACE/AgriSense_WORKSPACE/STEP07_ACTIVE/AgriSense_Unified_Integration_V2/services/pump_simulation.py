@@ -1047,8 +1047,28 @@ class PumpSimulation:
             snapshot["_exact_cycle_used"] = exact_cycle
         return snapshot
 
+    @staticmethod
+    def _decision_usage_ceiling(exact):
+        """Smallest binary64 no smaller than a nonnegative exact ledger sum.
+
+        This is private decision input, never a replacement for the public
+        accounting display or a fabricated delivery. If it cannot be finite,
+        no numerical decision can safely be made.
+        """
+        try:
+            value = float(exact)
+        except OverflowError as exc:
+            raise PumpSimulationError("exact accounting usage is not representable") from exc
+        if not math.isfinite(value) or value < 0:
+            raise PumpSimulationError("exact accounting usage is not representable")
+        if Fraction(value) < exact:
+            value = math.nextafter(value, math.inf)
+        if not math.isfinite(value):
+            raise PumpSimulationError("exact accounting usage is not representable")
+        return value
+
     # ---- ledger state projection (UNIFORM, used by decisions & tests) ----
-    def project_simulation_state(self, farm=None, plot=None, *, now=None, _conn=None):
+    def project_simulation_state(self, farm=None, plot=None, *, now=None, _conn=None, _authorization_usage=False):
         """Authoritative simulated-history projection for one resource scope.
 
         Read-only (no lazy reconciliation, no mutation). Fail-closed: malformed
@@ -1094,9 +1114,9 @@ class PumpSimulation:
                     last_dose_ml = float(r.get("delivered_ml") or 0.0)
                     snap = (r.get("authorization") or {}).get("decision_snapshot") or {}
                     prev_moisture_vwc_pct = snap.get("moisture_vwc_pct")
-            usage = self._usage_today_and_lifetime(conn, key, now, tz)
+            usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=_authorization_usage)
             active_op = active[-1] if active else None
-            return {
+            projection = {
                 "resource_key": key,
                 "resource_scope": {"farm": farm_n, "plot": plot_n},
                 "irrigation_day": today,
@@ -1150,6 +1170,12 @@ class PumpSimulation:
                 "prev_moisture_vwc_pct": prev_moisture_vwc_pct,
                 "state_basis": "simulation_ledger",
             }
+            if _authorization_usage:
+                return projection, {
+                    "daily_used_ml": self._decision_usage_ceiling(usage["_exact_daily_used"]),
+                    "cycle_used_ml": self._decision_usage_ceiling(usage["_exact_cycle_used"]),
+                }
+            return projection
 
         if _conn is not None:
             return _body(_conn)
@@ -1219,7 +1245,8 @@ class PumpSimulation:
         # Authoritative simulated-history projection (pure read; no mutation).
         # Runs against the caller's transaction so any lazy reconciliation in
         # this transaction is visible.
-        projection = self.project_simulation_state(farm, plot, now=now, _conn=conn)
+        projection, authorization_usage = self.project_simulation_state(
+            farm, plot, now=now, _conn=conn, _authorization_usage=True)
         if projection.get("active_operation_id"):
             raise PumpSimulationError(
                 f"an active simulated operation {projection['active_operation_id']!r} is already running for this resource; "
@@ -1258,8 +1285,8 @@ class PumpSimulation:
         last_dose_time = _parse_time(last_dose_ts, "last_dose_time") if last_dose_ts else None
         last_dose_ml = projection.get("last_dose_ml")
         effective_state = {
-            "daily_used_ml": float(projection["daily_used_ml"]),
-            "cycle_used_ml": float(projection["cycle_used_ml"]),
+            "daily_used_ml": authorization_usage["daily_used_ml"],
+            "cycle_used_ml": authorization_usage["cycle_used_ml"],
             "irrigating": bool(projection.get("irrigating")),
             "daily_date": projection["irrigation_day"],
             "last_dose_time": last_dose_time,
@@ -2296,8 +2323,14 @@ class PumpSimulation:
         # widened by tolerance). Missing/malformed authorization fails closed.
         authorized_dose_ml = self._authorized_dose_from_snapshot(record)
         delivered = evidence.get("delivered_ml")
-        if isinstance(delivered, bool) or not isinstance(delivered, (int, float)) or not math.isfinite(float(delivered)) or float(delivered) <= 0:
+        try:
+            valid_delivered = (not isinstance(delivered, bool) and isinstance(delivered, (int, float))
+                               and math.isfinite(float(delivered)) and float(delivered) > 0)
+        except OverflowError:
+            valid_delivered = False
+        if not valid_delivered:
             raise PumpSimulationError("confirm evidence delivered_ml must be a finite positive number")
+        original_delivered = Fraction(delivered)
         delivered = float(delivered)
         flow = evidence.get("flow_ml_per_min")
         if isinstance(flow, bool) or not isinstance(flow, (int, float)) or not math.isfinite(float(flow)) or float(flow) <= 0:
@@ -2400,10 +2433,17 @@ class PumpSimulation:
         # Tolerance never widens it — an excessive delivery is an explicit fault
         # (excessive volume is preserved in the audit event, never clipped into
         # success). No caller-supplied value may substitute for this bound.
-        if Fraction(delivered) > Fraction(authorized_dose_ml):
-            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+        if original_delivered > Fraction(authorized_dose_ml):
+            return {"delivered_ml": self._decision_usage_ceiling(original_delivered), "flow_ml_per_min": flow}, (
                 f"hard_cap_fault: delivered_ml={delivered:.1f} exceeds the immutable authorized dose "
                 f"{authorized_dose_ml:.1f}ml"
+            )
+        # A successful confirmation must not persist a different delivery
+        # from the original supported int/float evidence. A failed event keeps
+        # that raw evidence and conservatively accounts for its ceiling.
+        if Fraction(delivered) != original_delivered:
+            return {"delivered_ml": self._decision_usage_ceiling(original_delivered), "flow_ml_per_min": flow}, (
+                "insufficient_evidence: delivered volume cannot be represented exactly"
             )
 
         tolerance = float(policy["tolerance_pct"])

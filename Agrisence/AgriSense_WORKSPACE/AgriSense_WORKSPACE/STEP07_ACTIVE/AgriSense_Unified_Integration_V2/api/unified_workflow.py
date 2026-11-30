@@ -518,14 +518,27 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         # the evaluate-only workflow never mutates simulation lifecycle state.
         try:
             pump_sim = _irrigation_dependency_call("simulation ledger", PumpSimulation, store)
-            sim_projection = _irrigation_dependency_call(
-                "simulation ledger", pump_sim.project_simulation_state, farm, plot, now=now)
-        except IrrigationServiceUnavailable:
+            # SQLite read transaction binds policy, cycle and exact ledger
+            # usage to one snapshot. Public projection stays display-only.
+            def _read_simulation_snapshot():
+                with store._lock, store._connect() as conn:
+                    conn.execute("BEGIN")
+                    projection, decision_usage = _irrigation_dependency_call(
+                        "simulation ledger", pump_sim.project_simulation_state,
+                        farm, plot, now=now, _conn=conn, _authorization_usage=True)
+                    policy, source = _irrigation_dependency_call(
+                        "simulation policy", resolve_effective_policy,
+                        conn, resource_key(farm, plot), dose=dose)
+                    return projection, decision_usage, policy, source
+            sim_projection, decision_usage, effective_policy, policy_source = _read_simulation_snapshot()
+        except (IrrigationServiceUnavailable, PumpSimulationError, PersistenceError, sqlite3.Error) as exc:
+            is_policy = isinstance(exc, IrrigationServiceUnavailable) and str(exc) == "simulation policy"
             return {
                 "evaluated": False,
                 "status": "insufficient_data",
-                "missing": ["state"],
-                "reason": "Simulation ledger unavailable; no irrigation decision was made",
+                "missing": ["policy" if is_policy else "state"],
+                "reason": ("Effective simulation policy unavailable; no irrigation decision was made" if is_policy else
+                           "Simulation ledger unavailable; no irrigation decision was made"),
                 "failure_kind": "service_unavailable",
                 "pump_command_sent": False,
                 "farm": farm,
@@ -554,8 +567,8 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
                     "simulated": True,
                 }
         effective_state = {
-            "daily_used_ml": float(sim_projection["daily_used_ml"]),
-            "cycle_used_ml": float(sim_projection["cycle_used_ml"]),
+            "daily_used_ml": decision_usage["daily_used_ml"],
+            "cycle_used_ml": decision_usage["cycle_used_ml"],
             "irrigating": bool(sim_projection.get("irrigating")),
             "daily_date": sim_projection.get("irrigation_day"),
             "last_dose_time": last_dose_ts,
@@ -572,25 +585,6 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
         # Genuinely absent → documented first-operation defaults (validated
         # dose). Malformed/unreadable persisted policy → fail closed (never a
         # positive recommendation based on more permissive defaults).
-        def _read_effective_policy():
-            with store._lock, store._connect() as conn:
-                return resolve_effective_policy(conn, resource_key(farm, plot), dose=dose)
-        try:
-            effective_policy, policy_source = _irrigation_dependency_call(
-                "simulation policy", _read_effective_policy)
-        except IrrigationServiceUnavailable:
-            return {
-                "evaluated": False,
-                "status": "insufficient_data",
-                "missing": ["policy"],
-                "reason": "Effective simulation policy unavailable; no irrigation decision was made",
-                "failure_kind": "service_unavailable",
-                "pump_command_sent": False,
-                "farm": farm,
-                "plot": plot,
-                "simulated": True,
-                "state_source": state_source,
-            }
         low_tank_pct = float(effective_policy["low_tank_pct"])
         tank_max_age_s = float(effective_policy["tank_max_age_s"])
         wait_s = float(effective_policy["wait_s"])
