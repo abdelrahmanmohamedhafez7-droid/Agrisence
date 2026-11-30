@@ -40,7 +40,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (34, '169c1fd3d0417569f460907e45c4a664fc89a5b555afbdeabbe47beac9ba3b73'),
     'test_f02_b3_2_s3_r18_accounting': (67, 'c78eefc437e8bc99517f0099413763afc2f1b7848eb6ea53b23515650ca7314b'),
     'test_f02_b3_2_s3_r18_a06': (12, 'e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766'),
-    'test_f02_b3_2_s3_r18_numeric_domain': (2, '7ac2ce0f8e1bffd49a15ff51d78e298bc41403f6ec35027f4b6228f68f62352e'),
+    'test_f02_b3_2_s3_r18_numeric_domain': (3, '265571a142b8f90460f95506cac18bdd1dad6348959b96093b5723b0ee3edcdc'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -160,7 +160,8 @@ R11_CONSUMER_GROUPS = {
   'test_unrepresentable_immutable_authority_has_http_422_envelope_without_writes',
   'test_valid_immutable_runtime_and_duration_control_still_confirms')),
  'r18_numeric_domain': ('test_f02_b3_2_s3_r18_numeric_domain', (
-  'test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent',)),
+  'test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent',
+  'test_finite_selected_rows_with_unrepresentable_aggregate_fail_closed_without_writes')),
 
  # R14 node identities retained, now R15 mandatory safety invariants.
  'r14_known_rounding_defect': ('test_f02_b3_2_s3_r14_rounding_discovery', (

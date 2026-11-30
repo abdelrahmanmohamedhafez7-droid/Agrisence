@@ -1,14 +1,15 @@
 """R18 Package-A discovery: exact ledger sums under adversarial float order.
 
-The lifecycle is real and software-only. The test does not claim a full
-numerical-domain proof; it isolates one previously untested summation-order
-boundary and the independent create guard.
+The lifecycle is real and software-only. These probes do not claim a full
+numerical-domain proof; they isolate concrete summation-order and aggregate
+representability boundaries with independent exact oracles.
 """
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 import json
+import math
 
 import pytest
 
@@ -17,7 +18,7 @@ import api.unified_workflow as workflow
 from services.persistence import GreenhouseStore
 from services.pump_simulation import PumpSimulation, PumpSimulationError
 from test_f02_b3_2_s3_r2 import dump
-from test_f02_b3_2_s3_r16_numerical import request as workflow_request
+from test_f02_b3_2_s3_r16_numerical import history, request as workflow_request
 from test_m3_d_pump_simulation import (
     FARM,
     PLOT,
@@ -122,7 +123,7 @@ def test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent(
             flow=small_flow, started_at=base + timedelta(seconds=400), moisture_value=21,
         )
         _set_flow(sim, base + timedelta(seconds=410), large_flow, "sum-flow-large")
-        third, last_confirm = _run_confirmed_operation(
+        third, _ = _run_confirmed_operation(
             sim, event_prefix="sum-large", amount=HUGE_DOSE,
             flow=large_flow, started_at=base + timedelta(seconds=800), moisture_value=22,
         )
@@ -138,7 +139,7 @@ def test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent(
             sim, event_prefix="sum-small-1", amount=SMALL_DOSE,
             flow=small_flow, started_at=base + timedelta(seconds=400), moisture_value=21,
         )
-        third, last_confirm = _run_confirmed_operation(
+        third, _ = _run_confirmed_operation(
             sim, event_prefix="sum-small-2", amount=SMALL_DOSE,
             flow=small_flow, started_at=base + timedelta(seconds=800), moisture_value=22,
         )
@@ -227,4 +228,44 @@ def test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent(
             event_id=f"sum-order-guard-{order}",
             irrigation=create_block,
         )
+    assert dump(store) == before
+
+
+def test_finite_selected_rows_with_unrepresentable_aggregate_fail_closed_without_writes(
+    tmp_path, monkeypatch
+):
+    """Defensive corrupted-ledger fixture, not an ordinary reachable history."""
+    now = datetime.now(timezone.utc)
+    store = GreenhouseStore(tmp_path / "aggregate-overflow.sqlite3")
+    sim, first, second = history(store, now)
+    largest = float.fromhex("0x1.fffffffffffffp+1023")
+    assert math.isfinite(largest) and Fraction(largest) > 0
+
+    # Each individual persisted quantity is a valid exact binary64 value, but
+    # the paired daily and current-cycle sum cannot be represented finitely.
+    with store._connect() as connection:
+        for operation in (first, second):
+            row = connection.execute(
+                "SELECT payload FROM pump_simulation_operations WHERE operation_id=?",
+                (operation["operation_id"],),
+            ).fetchone()
+            payload = json.loads(row["payload"])
+            payload["delivered_ml"] = largest
+            connection.execute(
+                "UPDATE pump_simulation_operations SET delivered_ml=?,payload=? WHERE operation_id=?",
+                (largest, json.dumps(payload, allow_nan=False), operation["operation_id"]),
+            )
+
+    before = dump(store)
+    with pytest.raises(PumpSimulationError, match="exact accounting usage is not representable"):
+        sim.project_simulation_state(first["farm"], first["plot"], now=now, _authorization_usage=True)
+    assert dump(store) == before
+
+    monkeypatch.setattr(app, "store", store)
+    monkeypatch.setattr(app, "pump_sim", sim)
+    result = workflow._independent_rule4(workflow_request(first, now))
+    assert result["evaluated"] is False
+    assert result["status"] == "insufficient_data"
+    assert result["missing"] == ["state"]
+    assert result["pump_command_sent"] is False
     assert dump(store) == before
