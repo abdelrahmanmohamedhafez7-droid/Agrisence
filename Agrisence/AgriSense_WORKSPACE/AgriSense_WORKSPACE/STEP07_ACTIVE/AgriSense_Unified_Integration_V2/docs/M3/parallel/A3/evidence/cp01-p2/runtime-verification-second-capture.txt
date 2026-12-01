@@ -1,0 +1,38 @@
+A3-02 CLEAN RUNTIME BUILD — VERIFICATION EVIDENCE (rerun with the mandated LD_LIBRARY_PATH)
+captured_utc=2026-12-01T18:53:49Z
+NOTE: the first capture of this section failed closed with 'ImportError: libGL.so.1' because
+      LD_LIBRARY_PATH was not set in that subshell. That failure is preserved in
+      runtime-verification-first-attempt.txt; the runtime itself was correct and unchanged.
+
+== interpreter + native runtime versions ==
+python           3.12.12 (main, Dec  1 2026, 18:49:20) [GCC 12.2.0]
+executable       /home/user/agrisence-a3/runtime/venv/bin/python
+openssl          OpenSSL 3.0.20 7 Apr 2026
+sqlite_version   3.50.4
+sqlite_source_id 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3
+zlib_compile     1.3.1
+zlib_runtime     1.3.1
+torch            2.11.0+cu130
+torchvision      0.26.0+cu130
+tensorflow       2.20.0
+keras            3.13.2
+opencv           5.1.0 /home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages/cv2/__init__.py
+numpy            2.1.3
+pandas           2.2.3
+cuda_available   False
+yolo_autoinstall False
+version_probe_exit=0
+
+== required package imports ==
+ALL_IMPORTS_OK
+imports_exit=0
+
+== GLVND linkage under the runtime library path ==
+	libGLdispatch.so.0 => /home/user/agrisence-a3/runtime/deps/lib/libGLdispatch.so.0 (0x00007f3fb16be000)
+	libGLX.so.0 => /home/user/agrisence-a3/runtime/deps/lib/libGLX.so.0 (0x00007f3fb1681000)
+
+== stdlib native self-tests (zlib + sqlite3) ==
+Total duration: 755 ms
+Total tests: run=550 skipped=7
+Total test files: run=2/2
+Result: SUCCESS

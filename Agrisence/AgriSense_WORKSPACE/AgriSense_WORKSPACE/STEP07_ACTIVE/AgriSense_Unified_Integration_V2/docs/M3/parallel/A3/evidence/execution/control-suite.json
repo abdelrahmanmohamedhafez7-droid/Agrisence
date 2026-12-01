@@ -1,0 +1,355 @@
+{
+  "A3_CONTROLS": "PASS",
+  "controls": 39,
+  "passed": 39,
+  "failed": 0,
+  "duration_seconds": 3.8,
+  "failures": [],
+  "results": [
+    {
+      "control": "Q3 positive: safe parent-root and assignment accepted",
+      "result": "PASS",
+      "exit": 0,
+      "verdict": "PASS",
+      "root_check": {
+        "assignment_root": "/home/user/agrisence-a3/db-assignments/controls/root-q3-ok",
+        "mode": "0o700",
+        "realpath": "/home/user/agrisence-a3/db-assignments/controls/root-q3-ok",
+        "uid": 1001
+      }
+    },
+    {
+      "control": "Q3 parent-root with group/other permissions rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_PERMISSIONS_UNSAFE: group/other bits set",
+      "expected_reason": "ASSIGNMENT_ROOT_PERMISSIONS_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q3 symlinked parent-root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE: symlink",
+      "expected_reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q3 wrong-ownership parent-root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_OWNERSHIP_UNSAFE: uid mismatch",
+      "expected_reason": "ASSIGNMENT_ROOT_OWNERSHIP_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q3 missing parent-root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)",
+      "expected_reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "missing AGRISENSE_DB_PATH rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "MISSING_REQUIRED_ENV",
+      "expected_reason": "MISSING_REQUIRED_ENV",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "forbidden AGRISENCE_DB_PATH present rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "FORBIDDEN_ENV_PRESENT",
+      "expected_reason": "FORBIDDEN_ENV_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "forbidden AGRISENCE_DB_PATH present-but-empty rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "FORBIDDEN_ENV_PRESENT",
+      "expected_reason": "FORBIDDEN_ENV_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "conflicting database variables rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "FORBIDDEN_ENV_PRESENT",
+      "expected_reason": "FORBIDDEN_ENV_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "relative database path rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_NOT_CANONICAL",
+      "expected_reason": "DB_PATH_NOT_CANONICAL",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "non-canonical database path rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_NOT_CANONICAL",
+      "expected_reason": "DB_PATH_NOT_CANONICAL",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "missing process assignment rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_UNSET_OR_INVALID: missing",
+      "expected_reason": "ASSIGNMENT_UNSET_OR_INVALID",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "assignment outside the trusted root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_UNSET_OR_INVALID: not a direct child of the trusted root",
+      "expected_reason": "ASSIGNMENT_UNSET_OR_INVALID",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "sibling process assignment rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "expected_reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "protected destination prefix rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_PROTECTED_DESTINATION",
+      "expected_reason": "DB_PATH_PROTECTED_DESTINATION",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "repository default database destination rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "expected_reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "pre-existing application default database rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "APPLICATION_DEFAULT_DB_PRESENT",
+      "expected_reason": "APPLICATION_DEFAULT_DB_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "dangling target symlink rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "dangling sidecar symlink rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "pre-existing database target rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "pre-existing database sidecar rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "symlinked process assignment rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_UNSET_OR_INVALID: not a real directory",
+      "expected_reason": "ASSIGNMENT_UNSET_OR_INVALID",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "symlinked assignment parent alias rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE: symlink",
+      "expected_reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 sitecustomize startup injection rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "STARTUP_BOUNDARY_UNSAFE",
+      "expected_reason": "STARTUP_BOUNDARY_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 executable .pth startup behaviour rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "STARTUP_BOUNDARY_UNSAFE",
+      "expected_reason": "STARTUP_BOUNDARY_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 user site is inactive by construction in the A3 venv",
+      "result": "PASS",
+      "ENABLE_USER_SITE": "False",
+      "stderr_tail": []
+    },
+    {
+      "control": "Q2 PYTHONSTARTUP set rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "STARTUP_BOUNDARY_UNSAFE",
+      "expected_reason": "STARTUP_BOUNDARY_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 pre-gate application import rejected by tripwire",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "PRE_GATE_IMPORT_DETECTED",
+      "hits": [
+        "api"
+      ],
+      "db_created": false
+    },
+    {
+      "control": "Q2 rejected pre-gate import created no database",
+      "result": "PASS",
+      "assignment_entries": []
+    },
+    {
+      "control": "Q1 child exit 0 with missing post-state yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_MISSING"
+    },
+    {
+      "control": "Q1 malformed post-state yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "detail": {
+        "post_state": "FAIL",
+        "reason": "POST_STATE_MALFORMED"
+      }
+    },
+    {
+      "control": "Q1 incomplete post-state yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "detail": {
+        "missing": [
+          "attestation",
+          "assigned_dir",
+          "db_path",
+          "interpreter",
+          "version"
+        ],
+        "post_state": "FAIL",
+        "reason": "POST_STATE_INCOMPLETE"
+      }
+    },
+    {
+      "control": "Q1 failing app/store/PRAGMA attestation yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "detail": {
+        "attestation": {
+          "app_db_path": "/home/user/agrisence-a3/db-assignments/a3-3e645aea-xozcbitv/state.sqlite3",
+          "app_module": "api.app",
+          "env_db_path": "/home/user/agrisence-a3/db-assignments/a3-3e645aea-xozcbitv/state.sqlite3",
+          "matches": false,
+          "pragma_main": "/wrong/path.sqlite3",
+          "store_db_path": "/home/user/agrisence-a3/db-assignments/a3-3e645aea-xozcbitv/state.sqlite3"
+        },
+        "post_state": "FAIL",
+        "reason": "APP_STORE_PRAGMA_MISMATCH"
+      }
+    },
+    {
+      "control": "Q1 child exit 7 preserved with a valid post-state (no rescue)",
+      "result": "PASS",
+      "exit": 7,
+      "child_status": 7,
+      "post_state_status": "PASS"
+    },
+    {
+      "control": "Q1 positive: guarded gate + real attestation + valid post-state yields 0",
+      "result": "PASS",
+      "exit": 0,
+      "overall_status": 0,
+      "post_state_status": "PASS",
+      "db_path": "/home/user/agrisence-a3/db-assignments/a3-849ec77e-lttzzkds/state.sqlite3",
+      "attestation": {
+        "app_db_path": "/home/user/agrisence-a3/db-assignments/a3-849ec77e-lttzzkds/state.sqlite3",
+        "app_module": "api.app",
+        "env_db_path": "/home/user/agrisence-a3/db-assignments/a3-849ec77e-lttzzkds/state.sqlite3",
+        "matches": true,
+        "pragma_database_list": [
+          [
+            0,
+            "main",
+            "/home/user/agrisence-a3/db-assignments/a3-849ec77e-lttzzkds/state.sqlite3"
+          ]
+        ],
+        "pragma_main": "/home/user/agrisence-a3/db-assignments/a3-849ec77e-lttzzkds/state.sqlite3",
+        "store_db_path": "/home/user/agrisence-a3/db-assignments/a3-849ec77e-lttzzkds/state.sqlite3"
+      }
+    },
+    {
+      "control": "wrapper rejects caller-supplied AGRISENSE_DB_PATH",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "WRAPPER_PRESET_ENV_UNSAFE"
+    },
+    {
+      "control": "wrapper rejects a non-A3 interpreter",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "INTERPRETER_UNSUPPORTED"
+    },
+    {
+      "control": "A/B independent process database isolation",
+      "result": "PASS",
+      "A": {
+        "dir": "/home/user/agrisence-a3/db-assignments/a3-ed5813da-y0i37bqk",
+        "db": "/home/user/agrisence-a3/db-assignments/a3-ed5813da-y0i37bqk/state.sqlite3",
+        "exit": 0
+      },
+      "B": {
+        "dir": "/home/user/agrisence-a3/db-assignments/a3-1a548aea-fgj3d2mk",
+        "db": "/home/user/agrisence-a3/db-assignments/a3-1a548aea-fgj3d2mk/state.sqlite3",
+        "exit": 0
+      }
+    },
+    {
+      "control": "repository default database untouched by the control suite",
+      "result": "PASS",
+      "before": {},
+      "after": {}
+    }
+  ]
+}

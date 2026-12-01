@@ -169,10 +169,48 @@ files** with distinct digests (`5315e2ed…` vs `75d305cf…`), matching the ass
 
 ---
 
-## 2. A3-02 — Isolated clean runtime build
+## 2. A3-02 — Isolated clean runtime build (executed)
 
-See `archive-and-wheel-verification.md` for the eleven archive identities and the wheel-level
-record, and `clean-install-runbook.md` for the exact reconstruction command sequence.
+Command (immutable R12 recipe, unmodified):
 
-*This section is completed by the build evidence recorded in `runtime-provenance.md` §2.1
-onward as the build actually completes; partial and failed states are preserved, not erased.*
+```bash
+bash scripts/f02_b3_2_runtime/runtime.sh --build      # exit 0; BUILD_EXIT=0
+```
+
+Stages actually observed in the A3 log: zlib → OpenSSL (`shared no-tests`) → SQLite
+(FTS3/FTS3-parenthesis/FTS4/FTS5/RTREE, header from the pinned Node commit, header
+digest `abd1514e…`) → static bzip2 → lzma/libffi headers → CPython 3.12.12
+(`--with-openssl=$DEPS`, explicit module flags, rpath to `deps/lib` and `deps/lib64`) →
+venv → xorgproto + genuine GLVND 1.6.0 (`-Dx11=enabled -Dglx=enabled -Degl=false …`) →
+constrained wheel installs → `LOCAL_RUNTIME_PREFLIGHT=PASS`.
+
+Result:
+
+| Check | Observed |
+|---|---|
+| Build exit status | `0` |
+| `runtime.sh --preflight` | `LOCAL_RUNTIME_PREFLIGHT=PASS` |
+| Python | `3.12.12 (main, Dec 1 2026) [GCC 12.2.0]` |
+| OpenSSL | `OpenSSL 3.0.20` |
+| SQLite | `3.50.4`, source id `2025-07-30 19:33:53 4d8adfb3…` |
+| zlib | compile `1.3.1` = runtime `1.3.1` |
+| torch / torchvision | `2.11.0+cu130` / `0.26.0+cu130`, `cuda_available=False` |
+| tensorflow / keras | `2.20.0` / `3.13.2` |
+| opencv | `5.1.0` |
+| `YOLO_AUTOINSTALL` | `False` |
+| `pip freeze --all` | 123 entries, sha256 `75d305cf…ed339597`, **byte-identical** to the recorded F02 freeze |
+| `pip check` | `No broken requirements found.` (exit 0) |
+| stdlib self-tests | `test_zlib` + `test_sqlite3`: 550 run, 7 skipped, `Result: SUCCESS` |
+| Runtime tree size | 9.7 GiB, 63,078 files in the venv |
+| Total disk after everything | 12 GiB used of 21 GiB |
+
+Archive detail: `archive-and-wheel-verification.md`. Exact command sequence:
+`clean-install-runbook.md`.
+
+### 2.1 Preserved failure (not erased)
+
+The first capture of the version probe ran without `LD_LIBRARY_PATH` and failed closed
+with `ImportError: libGL.so.1`. The runtime was correct and unchanged; the probe
+environment was not. Both the failed capture
+(`evidence/cp01-p2/runtime-verification-first-attempt.txt`) and the corrected capture
+(`evidence/cp01-p2/runtime-verification-second-capture.txt`) are committed.

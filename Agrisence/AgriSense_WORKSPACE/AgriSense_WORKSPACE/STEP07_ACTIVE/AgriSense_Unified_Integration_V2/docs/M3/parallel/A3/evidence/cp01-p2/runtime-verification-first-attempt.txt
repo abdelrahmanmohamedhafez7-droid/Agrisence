@@ -1,0 +1,65 @@
+A3-02 CLEAN RUNTIME BUILD — VERIFICATION EVIDENCE
+captured_utc=2026-12-01T18:53:29Z
+A3_ROOT=/home/user/agrisence-a3
+AGRISENCE_RUNTIME_ROOT=/home/user/agrisence-a3/runtime
+AGRISENCE_BUILD_TOOLS=/home/user/agrisence-a3/build-tools/bin
+build_command=bash scripts/f02_b3_2_runtime/runtime.sh --build
+build_exit=0  (from log: BUILD_EXIT=0)
+
+== runtime.sh preflight verdict ==
+LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established
+
+== interpreter + native runtime versions ==
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+ImportError: libGL.so.1: cannot open shared object file: No such file or directory
+exit=1
+
+== required package imports ==
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: libGL.so.1: cannot open shared object file: No such file or directory
+exit=1
+
+== pip freeze --all vs recorded F02 baseline ==
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  /home/user/agrisence-a3/evidence/cp01-p2/pip-freeze-after.txt
+recorded_f02_freeze_sha256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+FREEZE_BYTE_IDENTICAL=YES
+entry_count=123
+
+== pip check ==
+No broken requirements found.
+pip_check_exit=0
+
+== native linkage (_ssl/_sqlite3/zlib/GLVND) ==
+--- _ssl ---
+	libssl.so.3 => /home/user/agrisence-a3/runtime/deps/lib64/libssl.so.3 (0x00007f67f8a1d000)
+--- _sqlite3 ---
+	libsqlite3.so.0 => /home/user/agrisence-a3/runtime/deps/lib/libsqlite3.so.0 (0x00007f541bba1000)
+--- zlib ---
+	libz.so.1 => /home/user/agrisence-a3/runtime/deps/lib/libz.so.1 (0x00007f07fab31000)
+--- libGL / libGLX (genuine local GLVND) ---
+lrwxrwxrwx 1 user user      10 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGL.so -> libGL.so.1
+lrwxrwxrwx 1 user user      14 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGL.so.1 -> libGL.so.1.7.0
+-rwxr-xr-x 1 user user  768328 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGL.so.1.7.0
+lrwxrwxrwx 1 user user      11 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGLX.so -> libGLX.so.0
+lrwxrwxrwx 1 user user      15 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGLX.so.0 -> libGLX.so.0.0.0
+-rwxr-xr-x 1 user user  549632 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGLX.so.0.0.0
+lrwxrwxrwx 1 user user      18 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGLdispatch.so -> libGLdispatch.so.0
+lrwxrwxrwx 1 user user      22 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGLdispatch.so.0 -> libGLdispatch.so.0.0.0
+-rwxr-xr-x 1 user user 1077248 Dec  1 18:50 /home/user/agrisence-a3/runtime/deps/lib/libGLdispatch.so.0.0.0
+	libGLdispatch.so.0 => not found
+	libGLX.so.0 => not found
+
+== SQLite compile-time header identity ==
+extracted header sha256:
+abd1514e0351f79393d1be882830afdb40a8099e8257f311f0bfdf8486f11bea  /home/user/agrisence-a3/runtime/deps/include/sqlite3.h
+#define SQLITE_VERSION        "3.50.4"
+#define SQLITE_SOURCE_ID      "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3"
+
+== disk / inode usage after build ==
+/dev/root        21G   12G  9.1G  55% /
+/dev/root      5714800 123482 5591318    3% /
+9.7G	/home/user/agrisence-a3/runtime
+36M	/home/user/agrisence-a3/build-tools

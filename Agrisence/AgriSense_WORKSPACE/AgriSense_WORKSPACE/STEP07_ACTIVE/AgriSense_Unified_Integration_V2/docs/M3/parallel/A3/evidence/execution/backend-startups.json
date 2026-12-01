@@ -1,0 +1,211 @@
+{
+  "db_path": "/home/user/agrisence-a3/db-assignments/a3-dc3cb472-9_jhg_2b/state.sqlite3",
+  "phases": {
+    "start_1": {
+      "port": 43585,
+      "ready": true,
+      "seconds": 1.02,
+      "health": {
+        "status": "ok",
+        "service": "AgriSense AI",
+        "version": "1.2.4",
+        "models_loaded": false,
+        "loaded_crop_models": [],
+        "buffered_readings": 0,
+        "readings_required": 6,
+        "actuation_enabled": false,
+        "esp32_connected": false
+      }
+    },
+    "probes": {
+      "root": 200,
+      "health": [
+        200,
+        {
+          "status": "ok",
+          "service": "AgriSense AI",
+          "version": "1.2.4",
+          "models_loaded": false,
+          "loaded_crop_models": [],
+          "buffered_readings": 0,
+          "readings_required": 6,
+          "actuation_enabled": false,
+          "esp32_connected": false
+        }
+      ],
+      "openapi_status": 200,
+      "openapi_paths": 48,
+      "models_registry": 200,
+      "models_crops": 200,
+      "integration_status": 200,
+      "readings_status": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "workflow_evaluate_status": 200,
+      "workflow_evaluate": {
+        "status": "monitoring_partial_without_image",
+        "executed_components": [],
+        "skipped_components": [
+          "rule1_missing_soil_data",
+          "climate_model",
+          "rule3",
+          "rule4_irrigation_not_requested",
+          "disease_model_no_image",
+          "rule5_no_prediction"
+        ],
+        "climate_keys": []
+      }
+    },
+    "stop_1": {
+      "shutdown": "TERMINATED",
+      "exit": -15,
+      "output_tail": ""
+    },
+    "db_after_phase_1": {
+      "tables": [
+        "irrigation_events",
+        "irrigation_states",
+        "light_samples",
+        "pump_simulation_cycles",
+        "pump_simulation_events",
+        "pump_simulation_operations",
+        "pump_simulation_policies",
+        "vent_legacy_reconciliation",
+        "vent_override_events",
+        "vent_overrides",
+        "vent_simulation_events",
+        "vent_simulation_operations",
+        "vent_simulation_states"
+      ],
+      "row_counts": {
+        "irrigation_events": 0,
+        "irrigation_states": 0,
+        "light_samples": 0,
+        "pump_simulation_cycles": 0,
+        "pump_simulation_events": 0,
+        "pump_simulation_operations": 0,
+        "pump_simulation_policies": 0,
+        "vent_legacy_reconciliation": 0,
+        "vent_override_events": 0,
+        "vent_overrides": 0,
+        "vent_simulation_events": 0,
+        "vent_simulation_operations": 0,
+        "vent_simulation_states": 0
+      },
+      "bytes": 151552,
+      "inode": 1582355,
+      "device": 65024
+    },
+    "start_2_restart": {
+      "port": 42403,
+      "explicit_restart_scenario": true,
+      "ready": true,
+      "seconds": 1.02,
+      "health": {
+        "status": "ok",
+        "service": "AgriSense AI",
+        "version": "1.2.4",
+        "models_loaded": false,
+        "loaded_crop_models": [],
+        "buffered_readings": 0,
+        "readings_required": 6,
+        "actuation_enabled": false,
+        "esp32_connected": false
+      }
+    },
+    "restart_probes": {
+      "same_file_identity": true,
+      "health": [
+        200,
+        {
+          "status": "ok",
+          "service": "AgriSense AI",
+          "version": "1.2.4",
+          "models_loaded": false,
+          "loaded_crop_models": [],
+          "buffered_readings": 0,
+          "readings_required": 6,
+          "actuation_enabled": false,
+          "esp32_connected": false
+        }
+      ],
+      "irrigation_state": 422,
+      "integration_status": 200
+    },
+    "stop_2": {
+      "shutdown": "TERMINATED",
+      "exit": -15,
+      "output_tail": ""
+    },
+    "db_after_phase_2": {
+      "tables": [
+        "irrigation_events",
+        "irrigation_states",
+        "light_samples",
+        "pump_simulation_cycles",
+        "pump_simulation_events",
+        "pump_simulation_operations",
+        "pump_simulation_policies",
+        "vent_legacy_reconciliation",
+        "vent_override_events",
+        "vent_overrides",
+        "vent_simulation_events",
+        "vent_simulation_operations",
+        "vent_simulation_states"
+      ],
+      "row_counts": {
+        "irrigation_events": 0,
+        "irrigation_states": 0,
+        "light_samples": 0,
+        "pump_simulation_cycles": 0,
+        "pump_simulation_events": 0,
+        "pump_simulation_operations": 0,
+        "pump_simulation_policies": 0,
+        "vent_legacy_reconciliation": 0,
+        "vent_override_events": 0,
+        "vent_overrides": 0,
+        "vent_simulation_events": 0,
+        "vent_simulation_operations": 0,
+        "vent_simulation_states": 0
+      }
+    }
+  },
+  "persistence": {
+    "row_counts_equal_or_greater": true,
+    "before": {
+      "irrigation_events": 0,
+      "irrigation_states": 0,
+      "light_samples": 0,
+      "pump_simulation_cycles": 0,
+      "pump_simulation_events": 0,
+      "pump_simulation_operations": 0,
+      "pump_simulation_policies": 0,
+      "vent_legacy_reconciliation": 0,
+      "vent_override_events": 0,
+      "vent_overrides": 0,
+      "vent_simulation_events": 0,
+      "vent_simulation_operations": 0,
+      "vent_simulation_states": 0
+    },
+    "after": {
+      "irrigation_events": 0,
+      "irrigation_states": 0,
+      "light_samples": 0,
+      "pump_simulation_cycles": 0,
+      "pump_simulation_events": 0,
+      "pump_simulation_operations": 0,
+      "pump_simulation_policies": 0,
+      "vent_legacy_reconciliation": 0,
+      "vent_override_events": 0,
+      "vent_overrides": 0,
+      "vent_simulation_events": 0,
+      "vent_simulation_operations": 0,
+      "vent_simulation_states": 0
+    }
+  }
+}

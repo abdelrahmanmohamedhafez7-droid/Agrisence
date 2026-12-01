@@ -1,0 +1,130 @@
+snapshot_utc=2026-12-01T19:06:34Z
+backend_root=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+git_head=044d915ee1c410c42b949534e7a6452712ab4e48
+git_tree=f8cce4e5be7659a76f0f35b898597709fe5ab6f7
+
+== 1. 26 protected scientific artifacts (recorded manifest) ==
+artifacts/catboost_tair.cbm: OK
+artifacts/cucumber_ensemble_manifest.json: OK
+artifacts/cucumber_models/rhair_extratrees.npz: OK
+artifacts/cucumber_models/rhair_lightgbm.txt: OK
+artifacts/cucumber_models/rhair_xgboost.json: OK
+artifacts/cucumber_models/tair_extratrees.npz: OK
+artifacts/cucumber_models/tair_lightgbm.txt: OK
+artifacts/cucumber_models/tair_xgboost.json: OK
+artifacts/feature_scaler.json: OK
+artifacts/gru_model.keras: OK
+artifacts/metadata.json: OK
+artifacts/target_scaler.json: OK
+models/cucumber/v1/README.md: OK
+models/cucumber/v1/bestmodel.pt: OK
+models/cucumber/v1/environment.json: OK
+models/cucumber/v1/frozen_policy.json: OK
+models/cucumber/v1/inference.py: OK
+models/cucumber/v1/lesion_detector_yolo11n.pt: OK
+models/cucumber/v1/package_manifest.json: OK
+models/cucumber/v1/portable_preprocessing.py: OK
+models/cucumber/v1/requirements.txt: OK
+models/cucumber/v1/verify_standalone.py: OK
+models/tomato/v1/best_finetuned_model.pth: OK
+models/tomato/v1/class_names.json: OK
+models/tomato/v1/original_requirements.txt: OK
+models/tomato/v1/original_streamlit_app.py: OK
+scientific_manifest_exit=0
+recorded_digest_of_manifest=f5adec182d553d3302cdb44452aa241e855a8e41f567dcecfc93e0bdffb3dce6
+
+== 2. six registered core component identities ==
+active rule1 builtin_v1 vendor/rules/rule1_suitability.py
+  declared=efa6549e68ff2d2d7a393513260056239c39c1a8ea33a15db1beab6aaea86284
+  actual  =efa6549e68ff2d2d7a393513260056239c39c1a8ea33a15db1beab6aaea86284
+  match=True
+active rule2 builtin_v1 vendor/rules/rule2_soil_prep.py
+  declared=f1d23b180f3648da41cf33fb3adace26f3a3858b1624e697dc0a2e376811322e
+  actual  =f1d23b180f3648da41cf33fb3adace26f3a3858b1624e697dc0a2e376811322e
+  match=True
+active rule3 builtin_v1 vendor/rules/rule3_greenhouse.py
+  declared=fb4cf7efe115464d8276ce52ce4b032a78e8baa0f6ba95448ff5f003b9ecb931
+  actual  =fb4cf7efe115464d8276ce52ce4b032a78e8baa0f6ba95448ff5f003b9ecb931
+  match=True
+active rule4 builtin_v1 vendor/rules/rule4_irrigation.py
+  declared=fd0345858185a2026c9fc52a76156e2f60d5f356d7f16494ba29cfeb900c4730
+  actual  =fd0345858185a2026c9fc52a76156e2f60d5f356d7f16494ba29cfeb900c4730
+  match=True
+active rule5_guidance integrated_v1_6 components/rule5_guidance/integrated_v1_6/guidance.json
+  declared=31d9f8458fddb44f76ef5c4c6e50964828de9db2a5437311318b2510af72387d
+  actual  =31d9f8458fddb44f76ef5c4c6e50964828de9db2a5437311318b2510af72387d
+  match=True
+active rule5 integrated_v1_6 agrisense/rule5_guidance.py
+  declared=013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d
+  actual  =013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d
+  match=True
+previous_active: {"rule1": null, "rule2": null, "rule3": null, "rule4": null, "rule5": "builtin_v1", "rule5_guidance": "reference_checked_v1_4"}
+core_component_registry_sha256= f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b
+component_registry_sha256= d40a6374339a20d452b8b0ebff5b67281cf912221f111a19dbeeda02e9cab894
+model_registry_sha256= 293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8
+
+== 3. frozen V3/V4 and core plans ==
+46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc  docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md
+61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d  docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md
+
+== 4. requirements, constraints and package freezes ==
+4100b8953853e2616efa4c5ef7a8f4b17a7889a204cbdaa6ef5d282135dcc32e  requirements.txt
+d47022ef1f229d496d00efc2e0bef147136ebcb96da42b83325d22f444be711f  requirements-unified.txt
+cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e  requirements-contract-tests.txt
+5315e2ed07ce6bd9cc59602a8e71a624db86890e0caf3091ac0323bc09fb198d  docs/M3/evidence/cp06-2/pip-freeze-before.txt
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+
+== 5. shared runtime scripts (git blob identities) ==
+08cb0a79f83b532b6a142ed4ce1e789e58142201  runtime.sh
+aa39cf30099759940f2ca8fc6b4c51299eb1c93b  build-native.sh
+5d01047bb42b233e56f6891776bdea09ff349ee6  build-python.sh
+0a6c4b6480896f6fc125870dcdcbd3d6a0d5934a  build-gl.sh
+worktree_sha256_of_scripts:
+70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d  scripts/f02_b3_2_runtime/build-gl.sh
+319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1  scripts/f02_b3_2_runtime/build-native.sh
+5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543  scripts/f02_b3_2_runtime/build-python.sh
+fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd  scripts/f02_b3_2_runtime/runtime.sh
+
+== 6. owner inventory / Rule2 / RT01 / full backend tree ==
+M3_A_COMPONENT_INVENTORY.md
+M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md
+M3_C_OWNER_SOFTWARE_ACCEPTANCE.md
+M3_D_OWNER_SOFTWARE_ACCEPTANCE.md
+M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md
+M3_F_F02_B2_BOUNDED_OWNER_ACCEPTANCE.md
+M3_F_F02_B3_1_BOUNDED_OWNER_ACCEPTANCE.md
+M3_F_F02_B3_2_PARTIAL_CLIMATE_INPUT_INVENTORY.json
+M3_F_F02_B3_2_PARTIAL_RULE1_FIELD_INVENTORY.json
+M3_F_F02_B3_2_S1_OWNER_ACCEPTANCE.md
+41d905d8f81f2011f48cc0db6e40bb39da3c85ffdd409dd60977775b9ca52409  docs/M3/OWNER_HARDWARE_INVENTORY_V1.json
+./components/team_rule2/rule2_comprehensive_v2/spec.json
+./components/team_rule2/rule2_comprehensive_v3/spec.json
+./examples/rule2_nutrition.json
+tracked_file_count=2146
+worktree_status:
+?? Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/archive-and-wheel-verification.md
+
+== 7. application default database and sidecars ==
+ABSENT data/agrisense_state.sqlite3
+ABSENT data/agrisense_state.sqlite3-wal
+ABSENT data/agrisense_state.sqlite3-shm
+ABSENT data/agrisense_state.sqlite3-journal
+
+== 8. protected external destinations ==
+ABSENT /home/user/.cache/agrisence-b32
+ABSENT /home/user/.cache/agrisence-f02
+ABSENT /home/user/.cache/agrisence-a2
+ABSENT /home/user/.cache/agrisence-cp05
+ABSENT /home/user/.agrisence-a2
+ABSENT /tmp/agrisence-a2
+ABSENT /tmp/agrisence-a2-cp02
+
+== 9. runtime package freeze and pip check ==
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  /tmp/a3-integrity-freeze.txt
+FREEZE_IDENTICAL=YES
+No broken requirements found.
+pip_check_exit=0
+
+== 10. repository working tree hash (tracked + untracked) ==
+41db5f0c6b373a42ff4adf92ed214fab9fbd6aa1e8da54507b8657fc9f6837df  -
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  -
