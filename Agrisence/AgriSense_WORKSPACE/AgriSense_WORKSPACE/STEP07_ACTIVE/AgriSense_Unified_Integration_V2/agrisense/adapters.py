@@ -183,6 +183,21 @@ def predict(crop: str, image, version: str|None=None) -> dict:
         raise PredictionContractError('Model reported a different version than the registry')
     label=raw.get('predicted_class')
     if raw.get('status')=='inconclusive':
+        # A2-R2-C central raw-provenance contract: validate the exposed raw
+        # label BEFORE serialization.  Permitted: missing key, None, a string
+        # registered for this model, or the frozen cucumber 'Not Supported'
+        # sentinel when the selected entry's adapter_type and registered
+        # implementation actually define it.  Everything else fails closed as
+        # a PredictionContractError (route 503).  No coercion, no silent None.
+        if label is not None:
+            if not isinstance(label,str):
+                raise PredictionContractError('Invalid model predicted_class for inconclusive result')
+            if label not in entry['classes']:
+                sentinel_ok=(label=='Not Supported'
+                             and entry.get('adapter_type')=='cucumber_hybrid_v1'
+                             and 'Not Supported' in artifact_path(entry['implementation']).read_text(encoding='utf-8',errors='replace'))
+                if not sentinel_ok:
+                    raise PredictionContractError('Unsupported raw predicted_class for inconclusive result')
         return {'crop_type':crop,'predicted_class':None,'raw_predicted_class':label,
                 'rule_label':None,'confidence':0.0,'status':'inconclusive',
                 'raw_status':raw['status'],'model_version':raw['model_version'],

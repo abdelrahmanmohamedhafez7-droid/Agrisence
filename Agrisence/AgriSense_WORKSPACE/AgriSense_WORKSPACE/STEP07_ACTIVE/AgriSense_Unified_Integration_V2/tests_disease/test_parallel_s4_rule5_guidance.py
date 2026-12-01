@@ -353,6 +353,146 @@ def test_rule5_non_object_prediction_422():
 # REAL end-to-end anchor (unmocked) + shared integration seam read-only
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# A2-R2-D — integrated workflow Rule5 details: UNCONDITIONAL assertions at
+# the actual integrated location body["disease_monitoring"]["rule_5"]["details"]
+# plus all six authority flags and assertion-sensitivity controls.
+# --------------------------------------------------------------------------
+
+def _integrated_post(monkeypatch, label, confidence=0.0, status="inconclusive"):
+    patch_adapters_predict(
+        monkeypatch, canned_raw("tomato", label=label, confidence=confidence, status=status)
+    )
+    from api.app import app as unified_app
+
+    wf = TestClient(unified_app, raise_server_exceptions=False)
+    return wf.post(
+        "/api/v1/workflow/monitor",
+        files={"file": ("leaf.jpg", synthetic_leaf_jpeg(), "image/jpeg")},
+        data={"request_json": json.dumps({
+            "environment": "greenhouse",
+            "scenario": "monitor_existing_crop",
+            "crop": "tomato",
+            "stage": "vegetative",
+            "farm": "a2cp02r2-rule5",
+            "plot": "plot-r2d",
+        })},
+    )
+
+
+def _assert_integrated_rule5(body: dict) -> dict:
+    """Unconditional integrated Rule5 verification (R2-D).
+
+    The six authority flags are asserted at their ACTUAL integrated
+    locations: four at details level and the two compatibility flags under
+    details.input_compatibility.  A missing rule_5/details node or any wrong
+    flag fails the assertion (sensitivity is exercised by dedicated tests).
+    """
+    dm = body["disease_monitoring"]
+    # Completed disease step carries the real rule_5 node (not the
+    # rule5_guidance=None degraded placeholder).
+    assert dm.get("rule5_guidance") is None, dm.get("rule5_guidance")
+    r5 = dm["rule_5"]
+    details = r5["details"]            # KeyError/TypeError if absent
+    for key, want in AUTHORITY_FALSE.items():
+        assert details[key] is want, (key, details.get(key))
+    compat = details["input_compatibility"]
+    assert compat["physical_model_eligible"] is False
+    assert compat["actuator_authorized"] is False
+    return details
+
+
+def test_r2d_integrated_inconclusive_rule5_details_and_flags(monkeypatch):
+    r = _integrated_post(monkeypatch, label=None, confidence=0.0, status="inconclusive")
+    assert r.status_code == 200, r.text[:400]
+    body = r.json()
+    assert body["status"] == "monitoring_with_disease_result"
+    details = _assert_integrated_rule5(body)
+    assert details["guidance_status"] == "no_classification"
+    assert not details.get("actions")
+    pred = body["disease_monitoring"]["prediction"]
+    assert pred["predicted_class"] is None
+    assert pred["confidence"] == 0.0
+    assert pred["rule_label"] is None
+    flat = str(body).lower()
+    assert '"diagnosis_confirmed": true' not in flat
+    assert '"automatic_treatment": true' not in flat
+
+
+def test_r2d_integrated_classified_rule5_details_and_flags(monkeypatch):
+    r = _integrated_post(monkeypatch, label="Tomato___Late_blight",
+                         confidence=0.91, status="classified")
+    assert r.status_code == 200, r.text[:400]
+    body = r.json()
+    assert body["status"] == "monitoring_with_disease_result"
+    details = _assert_integrated_rule5(body)
+    assert details["guidance_status"] == "provisional_unreviewed"
+    assert details["result_type"] == "disease"
+    assert details["actions"]
+    assert details["specialist_confirmation"] is True
+    assert details["model_version"] == TOMATO_VERSION
+    flat = str(body).lower()
+    assert '"automatic_treatment": true' not in flat
+    assert '"actuator_authorized": true' not in flat
+    assert '"physical_model_eligible": true' not in flat
+
+
+def test_r2d_assertion_sensitivity_missing_rule5_fails():
+    """Sensitivity control: the integrated assertion helper must fail when
+    the rule_5 node is missing (proves the assertion detects absence)."""
+    body = {
+        "status": "monitoring_with_disease_result",
+        "disease_monitoring": {"prediction": {"status": "inconclusive"}},
+    }
+    with pytest.raises(KeyError):
+        _assert_integrated_rule5(body)
+
+
+def test_r2d_assertion_sensitivity_wrong_authority_flag_fails():
+    """Sensitivity control: any wrong authority flag fails the assertion
+    (proves the assertion is not vacuously true)."""
+    body = {
+        "status": "monitoring_with_disease_result",
+        "disease_monitoring": {
+            "rule5_guidance": None,
+            "rule_5": {
+                "details": {
+                    "automatic_treatment": True,   # deliberately wrong
+                    "guidance_only_no_actuation": True,
+                    "diagnosis_confirmed": False,
+                    "agronomist_approved": False,
+                    "input_compatibility": {
+                        "physical_model_eligible": False,
+                        "actuator_authorized": False,
+                    },
+                }
+            },
+        },
+    }
+    with pytest.raises(AssertionError):
+        _assert_integrated_rule5(body)
+
+
+def test_r2d_assertion_sensitivity_wrong_compat_flag_fails():
+    body = {
+        "status": "monitoring_with_disease_result",
+        "disease_monitoring": {
+            "rule5_guidance": None,
+            "rule_5": {
+                "details": dict(
+                    AUTHORITY_FALSE,
+                    input_compatibility={
+                        "physical_model_eligible": False,
+                        "actuator_authorized": True,   # deliberately wrong
+                    },
+                )
+            },
+        },
+    }
+    with pytest.raises(AssertionError):
+        _assert_integrated_rule5(body)
+
+
 def test_real_route_rule5_authority_and_provenance():
     r = client.post(
         "/api/v1/disease/predict",
