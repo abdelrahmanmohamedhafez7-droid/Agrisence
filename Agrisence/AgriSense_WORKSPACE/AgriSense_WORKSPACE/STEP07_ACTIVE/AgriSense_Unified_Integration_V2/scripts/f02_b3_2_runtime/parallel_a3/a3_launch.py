@@ -67,6 +67,7 @@ EXPECTED_PY = (3, 12, 12)
 EXIT_LAUNCH = 3
 
 STATE: dict = {'A3_LAUNCH': 'PENDING'}
+GATE_REPORT: dict = {}
 
 
 def _fail(reason: str, **extra) -> None:
@@ -264,6 +265,31 @@ def parse_args(argv: list[str]) -> tuple[str, list[str], int | None]:
     return mode, rest, port
 
 
+def record_post_state_if_absent(status: int) -> None:
+    """Write the mandatory post-state for children that do not write their own.
+
+    Drivers that already publish a richer record (``a3_infer``, ``a3_serve``, the
+    pytest plugin) keep their own: it is authoritative and this branch does nothing.
+    A plain script launched through the gate would otherwise have no post-state and
+    the wrapper would — correctly — refuse to call the run successful.
+    """
+    target = os.environ.get('A3_POST_STATE_PATH')
+    if not target or Path(target).exists():
+        return
+    import a3_bootstrap  # noqa: PLC0415
+
+    guard = a3_bootstrap._guard_module()
+    try:
+        attestation = guard.attest_application('api.app')
+    except BaseException as exc:  # noqa: BLE001 - recorded, then enforced by the wrapper
+        attestation = {'app_module': 'api.app', 'matches': False,
+                       'error': f'{exc.__class__.__name__}: {exc}'}
+    guard.write_post_state(
+        run_id=os.environ.get('A3_RUN_ID'), attestation=attestation,
+        extra=a3_bootstrap.post_state_extras(GATE_REPORT, status=status,
+                                             extra={'driver': 'launcher-script'}))
+
+
 def dispatch(mode: str, rest: list[str], port: int | None) -> int:
     if mode == 'pytest':
         import pytest  # noqa: PLC0415
@@ -278,11 +304,13 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
         if not target.is_file():
             _fail('LAUNCH_SCRIPT_NOT_FOUND', detail=str(target))
         sys.argv = [str(target), *rest[1:]]
+        status = 0
         try:
             runpy.run_path(str(target), run_name='__main__')
         except SystemExit as exc:
-            return int(exc.code or 0) if isinstance(exc.code, int) else 1
-        return 0
+            status = int(exc.code or 0) if isinstance(exc.code, int) else 1
+        record_post_state_if_absent(status)
+        return status
     # mode == 'server'
     if port is None:
         _fail('LAUNCH_SERVER_REQUIRES_PORT')
@@ -319,6 +347,8 @@ def main(argv: list[str]) -> int:
     import a3_bootstrap  # noqa: PLC0415
     a3_bootstrap.install_tripwire()
     report = a3_bootstrap.enter_guarded_context()
+    GATE_REPORT.clear()
+    GATE_REPORT.update(report)
     state['gate'] = {k: report.get(k) for k in ('A3_DB_GUARD', 'REASON', 'startup')}
 
     exposed = expose_backend()
