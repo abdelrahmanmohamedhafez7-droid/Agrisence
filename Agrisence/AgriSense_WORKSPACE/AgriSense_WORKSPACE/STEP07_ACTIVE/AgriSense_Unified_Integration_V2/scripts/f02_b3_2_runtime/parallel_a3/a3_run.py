@@ -54,6 +54,7 @@ HERE = Path(__file__).resolve().parent
 BACKEND = HERE.parents[2]
 A3_ROOT = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3')).resolve()
 ASSIGNMENT_ROOT = Path(os.environ.get('A3_DB_ASSIGNMENT_ROOT', str(A3_ROOT / 'db-assignments'))).resolve()
+TMPDIR = Path('/tmp/a3-tmp')
 
 REQUIRED_ENV_NAME = 'AGRISENSE_DB_PATH'
 FORBIDDEN_ENV_NAME = 'AGRISENCE_DB_PATH'
@@ -172,7 +173,11 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
         'KERAS_HOME': str(A3_ROOT / 'cache' / 'keras'),
         'MPLCONFIGDIR': str(A3_ROOT / 'cache' / 'matplotlib'),
         'ULTRALYTICS_CONFIG_DIR': str(A3_ROOT / 'home' / '.config' / 'Ultralytics'),
-        'TMPDIR': str(A3_ROOT / 'tmp'),
+        # The baseline's own F02 preflight (iot/f02_b1_preflight.py) requires its
+        # private database sandboxes to live below /tmp, so TMPDIR must be a real
+        # /tmp child.  It is still A3-exclusive: created 0700, owned by this uid,
+        # and disjoint from every historical /tmp/agrisence-* destination.
+        'TMPDIR': TMPDIR,
         'PYTHONNOUSERSITE': '1',
         'PYTHONDONTWRITEBYTECODE': '1',
         'PYTHONPATH': f'{HERE}:{BACKEND}',
@@ -198,6 +203,8 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
                       'cache/matplotlib', 'tmp', 'home/.config/Ultralytics',
                       'home/.local/share'):
         Path(env['A3_ROOT'], directory).mkdir(parents=True, exist_ok=True)
+    TMPDIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(TMPDIR, 0o700)
     return env
 
 
