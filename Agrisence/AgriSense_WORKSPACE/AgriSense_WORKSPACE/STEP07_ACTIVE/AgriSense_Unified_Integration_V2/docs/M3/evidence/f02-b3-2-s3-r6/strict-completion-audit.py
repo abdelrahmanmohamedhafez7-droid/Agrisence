@@ -59,7 +59,8 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r23_d04.py',)
 # R24 D05 proves only the bounded vent-lifecycle duration_s override field.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r24_d05.py',)
 # R25 adds finite G01 carrier cross-products and G02 path/intersection/profile
-# probes; they remain bounded subproofs and leave both global obligations open.
+# probes, including over-approximated dynamic-root suffix checks; all remain
+# bounded subproofs and leave both global obligations open.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s1_r4.py', 'tests/test_f02_b3_2_s3_r25_global_inventory.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
@@ -76,7 +77,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r23_d04': (55, '9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572'),
     'test_f02_b3_2_s3_r24_d05': (56, '11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9'),
     'test_f02_b3_2_s1_r4': (28, '0be0387bfcea60a652e8245f34d71232c2131e0ef561e7a0864ee3699973cfab'),
-    'test_f02_b3_2_s3_r25_global_inventory': (12, '23cec7450cc0756b845b7d95211953824af215152fd9bb310d2fe383a6b6a8d3'),
+    'test_f02_b3_2_s3_r25_global_inventory': (15, '4f44490e22ee27f8e2c8b543c7a732c6e408a096b26ce87c7a25c8b70eaf0e32'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -282,7 +283,10 @@ G02_PROOF_GROUPS = {
         'test_simulation_loader_invalid_contract_classes',
         'test_simulation_loader_media_alias_disabled_entry_and_normalization')),
     'dynamic_static_root_separation': ('test_f02_b3_2_s3_r25_global_inventory', (
-        'test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases',)),
+        'test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases',
+        'test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls',
+        'test_ventilation_dynamic_grammar_supported_keys_and_static_intersections',
+        'test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics')),
     'source_inventory_and_audit_negative_control': ('test_f02_b3_2_s3_r25_global_inventory', (
         'test_guard_callsite_inventory_matches_independent_source_transcription',
         'test_condition_source_callsite_and_proof_references_resolve',
@@ -329,8 +333,8 @@ G01_G02_CONDITION_MANIFEST = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json')
 G01_G02_SOURCE_INVENTORY = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json')
-G01_G02_CONDITION_MANIFEST_SHA256 = 'f8161c6cec11f60ef3b7dc404b5c0d9b31a800beb8ba0fe12f82c183329cf8c7'
-G01_G02_SOURCE_INVENTORY_SHA256 = '3a65c7184fa0f4aae2fb3bfb76b92e3cc5b2218babe9beebd27c1b785d7a3131'
+G01_G02_CONDITION_MANIFEST_SHA256 = 'd70f723f4c5846846e7c4dadb5c62ec823107d16e40ee3ef82a24b1c8ad08b40'
+G01_G02_SOURCE_INVENTORY_SHA256 = '28c111f73ae800f10e11453def15421e43ce69d8707344fc72ce0f1155daff8e'
 # Exact Python callsite/consumer/API/validator/config sources plus every
 # registered strict proof module used by the retained R1-R25 and A01-D05 maps.
 G01_G02_SOURCE_FILES = (

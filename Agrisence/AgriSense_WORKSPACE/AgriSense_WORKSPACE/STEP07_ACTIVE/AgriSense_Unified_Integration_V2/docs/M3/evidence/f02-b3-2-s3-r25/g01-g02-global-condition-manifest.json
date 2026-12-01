@@ -685,7 +685,10 @@
       "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
       "proof_group": "dynamic_static_root_separation",
       "required_proof_nodes": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases"
+        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+        "test_f02_b3_2_s3_r25_global_inventory::test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+        "test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+        "test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics"
       ],
       "source_symbols": [
         "preprocessing.feature_compatibility._resolve_dynamic_profile",
@@ -704,12 +707,13 @@
         "services.preplanting_service.evaluate_preplanting",
         "services.preplanting_service.evaluate_crops",
         "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
-        "rules.rule2_comprehensive.evaluate_crops"
+        "rules.rule2_comprehensive.evaluate_crops",
+        "preprocessing.feature_compatibility._path_child"
       ],
       "path_families": [
-        "ventilation profile_data root",
-        "simulation_profiles root",
-        "Rule2 structured profile paths"
+        "over-approximate descendants below ventilation profile_data and simulation_profiles roots",
+        "all-Unicode suffixes cover dot/bracket path display of dynamic keys",
+        "Rule2 structured profile paths remain separately bound by G02-07"
       ],
       "invariants": [
         "root and nested language separation",

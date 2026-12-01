@@ -348,7 +348,92 @@ def _ambiguity_witness(pattern_features):
     return None
 
 
+def _prefix_intersection_witness(pattern_features, prefixes):
+    """Find a static-alias witness under an over-approximate dynamic prefix.
+
+    Every accepted dynamic-profile path is below its declared root. The
+    prefix-specific automaton deliberately permits any Unicode suffix after
+    the root delimiter, so a disjoint result is stronger than checking a few
+    generated keys. Static patterns still pass through the restricted parser
+    and fail closed on unsupported syntax.
+    """
+    edges, epsilon, accepts, root = _compile_alias_union(pattern_features)
+
+    @lru_cache(maxsize=None)
+    def closure(seed):
+        found = set(seed)
+        stack = list(seed)
+        while stack:
+            state = stack.pop()
+            for target in epsilon[state]:
+                if target not in found:
+                    found.add(target)
+                    stack.append(target)
+        return frozenset(found)
+
+    def advance(active, character):
+        moved = set()
+        for state in active:
+            for predicate, target in edges[state]:
+                if (predicate[0] == 'literal' and character == chr(predicate[1])
+                        or predicate[0] == 'digit' and category(character) == 'Nd'):
+                    moved.add(target)
+        return closure(tuple(sorted(moved))) if moved else frozenset()
+
+    def any_characters(active):
+        literals = {chr(predicate[1])
+                    for state in active
+                    for predicate, _target in edges[state]
+                    if predicate[0] == 'literal'}
+        alphabet = set(literals)
+        has_digit = any(predicate[0] == 'digit'
+                        for state in active
+                        for predicate, _target in edges[state])
+        if has_digit:
+            digit = next(chr(codepoint) for codepoint in range(0x110000)
+                         if category(chr(codepoint)) == 'Nd' and chr(codepoint) not in literals)
+            alphabet.add(digit)
+        other = chr(0x1f6a7)
+        while other in alphabet or category(other) == 'Nd':
+            other = chr(ord(other) + 1)
+        alphabet.add(other)
+        return sorted(alphabet)
+
+    for fixed_prefix in prefixes:
+        active = closure((root,))
+        for character in fixed_prefix:
+            active = advance(active, character)
+            if not active:
+                break
+        if not active:
+            continue
+
+        # Dynamic paths extend beyond the delimiter. Consume at least one
+        # arbitrary character before accepting; then search the complete
+        # literal/Unicode-decimal/non-decimal alphabet partition.
+        queue = deque()
+        for character in any_characters(active):
+            target = advance(active, character)
+            if target:
+                queue.append((target, fixed_prefix + character))
+        visited = set()
+        while queue:
+            active, witness = queue.popleft()
+            features = set().union(*(accepts.get(state, set()) for state in active))
+            if features:
+                return witness, features
+            if active in visited:
+                continue
+            visited.add(active)
+            for character in any_characters(active):
+                target = advance(active, character)
+                if target:
+                    queue.append((target, witness + character))
+    return None
+
+
 def test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline():
+
     assert _ambiguity_witness((('^same$', {'left'}), ('^same$', {'right'}))) == ('same', {'left', 'right'})
     witness = _ambiguity_witness((('^path\\d+$', {'number'}), ('^path7$', {'literal'})))
     assert witness is not None and witness[0] == 'path7' and witness[1] == {'number', 'literal'}
@@ -586,6 +671,134 @@ def test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases():
     assert all('simulation_profiles' not in item['pattern'] for item in aliases
                if item['consumer'] == 'rule4_simulation'
                and item['pattern'] != '^simulation_profiles$')
+
+
+def test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls():
+    assert _prefix_intersection_witness(
+        ((r'^profile_data$', {'profile-root'}),), ('profile_data.',)) is None
+    assert _prefix_intersection_witness(
+        ((r'^profile_data\.crops\.tomato$', {'vent-crop'}),),
+        ('profile_data.',)) == ('profile_data.crops.tomato', {'vent-crop'})
+    witness = _prefix_intersection_witness(
+        ((r'^simulation_profiles\[42\]\.start$', {'simulation-start'}),),
+        ('simulation_profiles.', 'simulation_profiles['))
+    assert witness == ('simulation_profiles[42].start', {'simulation-start'})
+
+
+def test_ventilation_dynamic_grammar_supported_keys_and_static_intersections():
+    from preprocessing.feature_compatibility import _feature_matrix, _resolve_dynamic_profile
+    from test_f02_b3_2_s3_r6 import (
+        vent_profile_containers_expected, vent_profile_settings_expected,
+        vent_target_grammar_expected,
+    )
+    from test_f02_b3_2_s3_r7 import vent_context, vent_profile, vent_segments
+    from api.app import CreateVentOperationIn, EvaluateVentIn
+
+    matrix = _feature_matrix()
+    vent_rows = [row for row in matrix['dynamic_profile_grammar']
+                 if row['boundary'] == 'ventilation']
+    expected = (set(vent_profile_containers_expected())
+                | set(vent_profile_settings_expected())
+                | set(vent_target_grammar_expected()))
+    actual = [tuple(row['segments']) for row in vent_rows]
+    assert len(actual) == len(set(actual)) == len(expected) == 63
+    assert set(actual) == expected
+    assert EvaluateVentIn.model_fields['stage'].annotation is str
+    assert CreateVentOperationIn.model_fields['stage'].annotation is str
+    assert 'profile_data' not in EvaluateVentIn.model_fields
+    assert 'profile_data' not in CreateVentOperationIn.model_fields
+
+    aliases = [(row['pattern'], {row['feature']}) for row in matrix['path_aliases']
+               if row['consumer'] == 'ventilation']
+    # All dynamic ventilation paths are below profile_data with a first
+    # literal child (crops or settings). No static alias language may overlap
+    # that entire child namespace, for any supported key spelling.
+    assert {row['segments'][0] for row in vent_rows} == {'crops', 'settings'}
+    assert _prefix_intersection_witness(aliases, ('profile_data.',)) is None
+
+    # The public request schemas use string stages. Internal service calls use
+    # the exact selected Python dict key; these finite existing probes exercise
+    # additional Python-only key classes without claiming arbitrary-object
+    # serialization or a new external input contract.
+    for stage in ('stage.with[delimiters]', '', 1, False, None, 1.5, ('flower', 'day')):
+        profile = vent_profile(stage)
+        segments = vent_segments(stage)
+        resolved = _resolve_dynamic_profile(
+            profile, segments, boundary='ventilation',
+            profile_context=vent_context(stage))
+        assert resolved == {'status': 'mapped', 'feature': 'rule2.profile_air_threshold'}
+
+    unhashable = list(vent_segments('vegetative'))
+    unhashable[4] = ['vegetative']
+    assert _resolve_dynamic_profile(
+        vent_profile(), tuple(unhashable), boundary='ventilation',
+        profile_context=vent_context(['vegetative'])) == {
+            'status': 'invalid_context', 'feature': None}
+    empty_crop = ('crops', '', 'greenhouse', 'air', 'vegetative', 'day', 't', 0)
+    assert _resolve_dynamic_profile(
+        vent_profile(), empty_crop, boundary='ventilation',
+        profile_context=vent_context()) == {'status': 'unmapped', 'feature': None}
+
+
+def test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics():
+    from preprocessing.feature_compatibility import (
+        EvidenceNotEligible, _consumer_feature, _feature_matrix, _path_child,
+    )
+    from services.rule4_simulation import load_simulation_thresholds, simulation_irrigation_decision
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    from test_f02_b3_2_s3_r7 import simulation_entry
+
+    matrix = _feature_matrix()
+    fields = ('media', 'method', 'unit', 'start', 'target', 'stop', 'key', 'source')
+    assert tuple(matrix['s3_simulation_profile_fields']) == fields
+    aliases = [(row['pattern'], {row['feature']}) for row in matrix['path_aliases']
+               if row['consumer'] == 'rule4_simulation']
+    assert _prefix_intersection_witness(
+        aliases, ('simulation_profiles.', 'simulation_profiles[')) is None
+
+    wrappers = all_wrappers()
+    keys = (0, 42, False, None, 1.5, ('a', 'b'), '', '42', 'id.with[brackets]',
+            (b'x',), (1 + 2j,))
+    for key in keys:
+        for field in fields:
+            for class_name, evidence in wrappers.items():
+                entry = simulation_entry()
+                entry[field] = evidence
+                profile_map = {key: entry}
+                profile_path = _path_child('simulation_profiles', key)
+                path = _path_child(profile_path, field)
+                assert _consumer_feature(
+                    'rule4_simulation', path, profile=profile_map,
+                    segments=(key, field)) == 's3.sim_profile_' + field
+                with pytest.raises(EvidenceNotEligible) as exc:
+                    simulation_irrigation_decision(
+                        'tomato', 'vegetative', 'soil', None, None, {}, {},
+                        method='capacitive_calibrated', simulation_profiles=profile_map)
+                assert exc.value.path == path
+                assert exc.value.decision.evidence is evidence
+                assert exc.value.decision.consumer_feature == 's3.sim_profile_' + field
+                assert not exc.value.decision.actuator_authorized, class_name
+
+    # Tuple display compatibility is deliberate: ordinary JSON-safe tuples
+    # keep the existing JSON-array diagnostic; the narrow tag applies only to
+    # tuples containing non-JSON members and is not a universal object codec.
+    ordinary_tuple = ('a', 'b')
+    assert _path_child('simulation_profiles', ordinary_tuple) == 'simulation_profiles[["a", "b"]]'
+    bytes_tuple_path = _path_child('simulation_profiles', (b'x',))
+    repr_tuple_path = _path_child('simulation_profiles', ("b'x'",))
+    assert bytes_tuple_path != repr_tuple_path
+    assert bytes_tuple_path.startswith('simulation_profiles[<builtins.tuple:')
+    assert len({0: 'integer', False: 'boolean'}) == 1  # Python dict equality is the key contract.
+    assert load_simulation_thresholds()
+    assert all(isinstance(key, str) for key in load_simulation_thresholds())
+
+    # An unhashable fabricated segment is outside the direct mapping input
+    # boundary; it cannot be an actual dict key and therefore remains unmapped.
+    fabricated_key = []
+    fabricated = _path_child(_path_child('simulation_profiles', fabricated_key), 'start')
+    assert _consumer_feature(
+        'rule4_simulation', fabricated, profile={},
+        segments=(fabricated_key, 'start')) == 'rule4_simulation.unmapped_input'
 
 
 def test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes(tmp_path):

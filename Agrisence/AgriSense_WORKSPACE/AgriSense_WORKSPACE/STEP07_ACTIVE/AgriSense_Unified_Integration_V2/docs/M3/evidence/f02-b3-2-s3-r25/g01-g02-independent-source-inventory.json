@@ -70,7 +70,7 @@
     "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
     "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
     "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
-    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "c0208de622ace837b0815e54e53f8b8d7480a3e0239035a2ea459494eff15e16",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "e3ce7315aac3b104ed03892722ae594abaa0592ab927f654a375e5b330ddf9a8",
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
     "tests/test_f02_b3_2_s3_r5.py": "0ccc377854cb68f1d6857df9645582ac39762b6a0bca45f5be0dc963a66c9ff4",
@@ -2353,23 +2353,39 @@
         "services.preplanting_service.evaluate_preplanting",
         "services.preplanting_service.evaluate_crops",
         "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
-        "rules.rule2_comprehensive.evaluate_crops"
+        "rules.rule2_comprehensive.evaluate_crops",
+        "preprocessing.feature_compatibility._path_child"
       ],
       "path_families": [
-        "ventilation profile_data root",
-        "simulation_profiles root",
-        "Rule2 structured profile paths"
+        "over-approximate descendants below ventilation profile_data and simulation_profiles roots",
+        "all-Unicode suffixes cover dot/bracket path display of dynamic keys",
+        "Rule2 structured profile paths remain separately bound by G02-07"
       ],
       "invariants": [
         "root and nested language separation",
         "static/dynamic collisions fail closed"
       ],
       "mandatory_proof_nodes": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases"
+        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+        "test_f02_b3_2_s3_r25_global_inventory::test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+        "test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+        "test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics"
       ],
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics",
           "mapping_status": "BOUNDED_ONLY"
         }
       ],
@@ -2380,7 +2396,10 @@
         "services/vent_controller.py::evaluate_vent_decision@1124#ventilation"
       ],
       "independent_oracle_ids": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases"
+        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+        "test_f02_b3_2_s3_r25_global_inventory::test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+        "test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+        "test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics"
       ],
       "retained_release_ids": [
         "R25"
