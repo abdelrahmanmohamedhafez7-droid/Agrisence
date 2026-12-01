@@ -1,0 +1,53 @@
+# A3 final closeout — literal commands and observed exits
+# TESTED_EXECUTABLE=697f140e8cdc3cb4715f5704aedce6ba84b636c0   TESTED_TREE=507a0e69fd0ba179fdcfffda11ed5e9a77b70d39
+# Env: source /home/user/agrisence-a3/logs/build-env.sh ; A3PY=$AGRISENCE_RUNTIME_ROOT/venv/bin/python
+# Runtime: no new build (NEW_NATIVE_BUILD=NO); the recovered runtime was verified, not rebuilt.
+
+# ---------- Phase 1: preservation + runtime identity (preservation commit 9d830b7) ----------
+readlink -f "$A3PY"                                                     # .../runtime/python312/bin/python3.12
+sha256sum "$(readlink -f "$A3PY")"                                      # 3a411c3157e9884bae358f2298d1c6af299e6b17fbf387423cdd40aa6c4c471b
+"$A3PY" --version                                                       # Python 3.12.12
+"$A3PY" -m pip freeze --all | sha256sum                                 # 75d305cf…339597 (123 entries, byte-identical)
+"$A3PY" -m pip check                                                    # exit 0
+bash scripts/f02_b3_2_runtime/runtime.sh --preflight                    # LOCAL_RUNTIME_PREFLIGHT=PASS
+wc -lc /home/user/agrisence-a3/logs/runtime-build.log                   # 11466 lines, 2595860 bytes
+sha256sum /home/user/agrisence-a3/logs/runtime-build.log                # 3e069637…
+grep -aciE "password|secret|api[_-]?key|token|PRIVATE KEY" <transcript> # 50 hits, all benign build identifiers
+git add -f evidence/closeout/recovery/runtime-build.log                 # explicit named staging (logs/ rule)
+git push origin HEAD:refs/heads/arena/eb780cb6-agrisence                # 365f039..9d830b7
+
+# ---------- Phase 2: finite implementation ----------
+# a3_serve.py: REQUIRED_SAFETY table; member-wise safety enforcement; single main-row validation
+# a3_controls_r2.py: 32 new parameterized partitions; retained R2-06 accepts the member-level reason
+$A3PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r2.py   # dev run 1: 48/49 (R2-06 reason drift, preserved)
+                                                                           # dev run 2: 49/49 PASS
+A3_SERVE_OUT=$A3_ROOT/evidence/serve-smoke-closeout.json $A3PY -E -s -S -B …a3_run.py \
+  --mode script --label serve-smoke-closeout -- a3_serve.py                # dev smoke: overall 0, attestations ok
+
+# ---------- Phase 3: commit the exact executable ----------
+git diff --name-only c41657b -- parallel_a3/                               # a3_serve.py, a3_controls_r2.py only
+git push origin HEAD:refs/heads/arena/eb780cb6-agrisence                    # 9d830b7..697f140
+#   TESTED_EXECUTABLE=697f140e8cdc3cb4715f5704aedce6ba84b636c0  TESTED_TREE=507a0e69…
+#   WORKTREE_STATUS=clean (0 changes)
+
+# ---------- Phase 4: before-execution integrity (only after the commit) ----------
+bash $A3_ROOT/logs/integrity.sh $A3_ROOT/evidence/integrity-closeout-before.txt
+#   git_head=697f140e8cdc3cb4715f5704aedce6ba84b636c0  git_tree=507a0e69…
+
+# ---------- Phase 5: focused verification on 697f140 ----------
+$A3PY -E -s -S -B …/a3_controls.py                                        # {"A3_CONTROLS":"PASS","controls":121,"failed":0}
+A3_SERVE_OUT=$A3_ROOT/evidence/backend-startups-closeout.json $A3PY -E -s -S -B …/a3_run.py \
+  --mode script --label backend-startup-closeout -- a3_serve.py            # exit 0, child 0, post_state PASS
+#   start_1 pid 34428 (INITIAL) · confirmed-dose 200 · state 150/150/150/28 · stop_1 TERMINATED(-15)
+#   start_2 pid 34435 (CONTROLLED_RESTART, same dev/ino) · state 150/150/150/28 · stop_2 TERMINATED(-15)
+#   nonempty tables: irrigation_events=1, irrigation_states=1
+
+# ---------- Phase 6: after-execution integrity (same executable) ----------
+bash $A3_ROOT/logs/integrity.sh $A3_ROOT/evidence/integrity-closeout-after.txt
+#   git_head=697f140…  git_tree=507a0e69…
+diff <(sed 1d before) <(sed 1d after)                                      # 0 lines (only snapshot_utc differs)
+
+# ---------- Phase 7: evidence publication ----------
+find docs/M3/parallel/A3 -type f ! -name evidence-manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > evidence-manifest.sha256
+git add <A3 docs>; for f in <ignored .log by name>; do git add -f "$f"; done
+git push origin HEAD:refs/heads/arena/eb780cb6-agrisence

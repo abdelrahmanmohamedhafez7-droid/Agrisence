@@ -1,0 +1,954 @@
+{
+  "A3_CONTROLS": "PASS",
+  "controls": 121,
+  "passed": 121,
+  "failed": 0,
+  "duration_seconds": 13.878,
+  "failures": [],
+  "results": [
+    {
+      "control": "Q3 positive: safe parent-root and assignment accepted",
+      "result": "PASS",
+      "exit": 0,
+      "verdict": "PASS",
+      "root_check": {
+        "assignment_root": "/home/user/agrisence-a3/db-assignments/controls/root-q3-ok",
+        "mode": "0o700",
+        "realpath": "/home/user/agrisence-a3/db-assignments/controls/root-q3-ok",
+        "uid": 1001
+      }
+    },
+    {
+      "control": "Q3 parent-root with group/other permissions rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_PERMISSIONS_UNSAFE: group/other bits set",
+      "expected_reason": "ASSIGNMENT_ROOT_PERMISSIONS_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q3 symlinked parent-root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE: symlink",
+      "expected_reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q3 wrong-ownership parent-root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_OWNERSHIP_UNSAFE: uid mismatch",
+      "expected_reason": "ASSIGNMENT_ROOT_OWNERSHIP_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q3 missing parent-root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE: missing (FileNotFoundError)",
+      "expected_reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "missing AGRISENSE_DB_PATH rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "MISSING_REQUIRED_ENV",
+      "expected_reason": "MISSING_REQUIRED_ENV",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "forbidden AGRISENCE_DB_PATH present rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "FORBIDDEN_ENV_PRESENT",
+      "expected_reason": "FORBIDDEN_ENV_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "forbidden AGRISENCE_DB_PATH present-but-empty rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "FORBIDDEN_ENV_PRESENT",
+      "expected_reason": "FORBIDDEN_ENV_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "conflicting database variables rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "FORBIDDEN_ENV_PRESENT",
+      "expected_reason": "FORBIDDEN_ENV_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "relative database path rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_NOT_CANONICAL",
+      "expected_reason": "DB_PATH_NOT_CANONICAL",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "non-canonical database path rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_NOT_CANONICAL",
+      "expected_reason": "DB_PATH_NOT_CANONICAL",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "missing process assignment rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_UNSET_OR_INVALID: missing",
+      "expected_reason": "ASSIGNMENT_UNSET_OR_INVALID",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "assignment outside the trusted root rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_UNSET_OR_INVALID: not a direct child of the trusted root",
+      "expected_reason": "ASSIGNMENT_UNSET_OR_INVALID",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "sibling process assignment rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "expected_reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "protected destination prefix rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_PROTECTED_DESTINATION",
+      "expected_reason": "DB_PATH_PROTECTED_DESTINATION",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "repository default database destination rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "expected_reason": "DB_PATH_OUTSIDE_ASSIGNMENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "pre-existing application default database rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "APPLICATION_DEFAULT_DB_PRESENT",
+      "expected_reason": "APPLICATION_DEFAULT_DB_PRESENT",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "dangling target symlink rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "dangling sidecar symlink rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "pre-existing database target rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "pre-existing database sidecar rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "expected_reason": "TARGET_OR_SIDECAR_ALREADY_EXISTS",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "symlinked process assignment rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_UNSET_OR_INVALID: not a real directory",
+      "expected_reason": "ASSIGNMENT_UNSET_OR_INVALID",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "symlinked assignment parent alias rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE: symlink",
+      "expected_reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 sitecustomize startup injection rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "STARTUP_BOUNDARY_UNSAFE",
+      "expected_reason": "STARTUP_BOUNDARY_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 executable .pth startup behaviour rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "STARTUP_BOUNDARY_UNSAFE",
+      "expected_reason": "STARTUP_BOUNDARY_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 user site is inactive by construction in the A3 venv",
+      "result": "PASS",
+      "ENABLE_USER_SITE": "False",
+      "stderr_tail": []
+    },
+    {
+      "control": "Q2 PYTHONSTARTUP set rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "STARTUP_BOUNDARY_UNSAFE",
+      "expected_reason": "STARTUP_BOUNDARY_UNSAFE",
+      "application_import_reached": "NO"
+    },
+    {
+      "control": "Q2 pre-gate application import rejected by tripwire",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "PRE_GATE_IMPORT_DETECTED",
+      "hits": [
+        "api"
+      ],
+      "db_created": false
+    },
+    {
+      "control": "Q2 rejected pre-gate import created no database",
+      "result": "PASS",
+      "assignment_entries": []
+    },
+    {
+      "control": "Q1 child exit 0 with missing post-state yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_MISSING"
+    },
+    {
+      "control": "Q1 malformed post-state yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "detail": {
+        "post_state": "FAIL",
+        "reason": "POST_STATE_MALFORMED"
+      }
+    },
+    {
+      "control": "Q1 incomplete post-state yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "detail": {
+        "missing": [
+          "attestation",
+          "assigned_dir",
+          "db_path",
+          "interpreter",
+          "version",
+          "gate_pass",
+          "tripwire_hits",
+          "startup",
+          "mandatory_safety"
+        ],
+        "post_state": "FAIL",
+        "reason": "POST_STATE_INCOMPLETE"
+      }
+    },
+    {
+      "control": "Q1 failing app/store/PRAGMA attestation yields nonzero overall",
+      "result": "PASS",
+      "exit": 5,
+      "detail": {
+        "attestation": {
+          "app_db_path": "/home/user/agrisence-a3/db-assignments/a3-b99976f3-pap_2a8c/state.sqlite3",
+          "app_module": "api.app",
+          "env_db_path": "/home/user/agrisence-a3/db-assignments/a3-b99976f3-pap_2a8c/state.sqlite3",
+          "matches": false,
+          "pragma_main": "/wrong/path.sqlite3",
+          "store_db_path": "/home/user/agrisence-a3/db-assignments/a3-b99976f3-pap_2a8c/state.sqlite3"
+        },
+        "post_state": "FAIL",
+        "reason": "APP_STORE_PRAGMA_MISMATCH"
+      }
+    },
+    {
+      "control": "Q1 child exit 7 preserved with a valid post-state (no rescue)",
+      "result": "PASS",
+      "exit": 7,
+      "child_status": 7,
+      "post_state_status": "PASS"
+    },
+    {
+      "control": "Q1 positive: guarded gate + real attestation + valid post-state yields 0",
+      "result": "PASS",
+      "exit": 0,
+      "overall_status": 0,
+      "post_state_status": "PASS",
+      "db_path": "/home/user/agrisence-a3/db-assignments/a3-f5592718-00ka9mfe/state.sqlite3",
+      "attestation": {
+        "app_db_path": "/home/user/agrisence-a3/db-assignments/a3-f5592718-00ka9mfe/state.sqlite3",
+        "app_module": "api.app",
+        "env_db_path": "/home/user/agrisence-a3/db-assignments/a3-f5592718-00ka9mfe/state.sqlite3",
+        "matches": true,
+        "pragma_database_list": [
+          [
+            0,
+            "main",
+            "/home/user/agrisence-a3/db-assignments/a3-f5592718-00ka9mfe/state.sqlite3"
+          ]
+        ],
+        "pragma_main": "/home/user/agrisence-a3/db-assignments/a3-f5592718-00ka9mfe/state.sqlite3",
+        "store_db_path": "/home/user/agrisence-a3/db-assignments/a3-f5592718-00ka9mfe/state.sqlite3"
+      }
+    },
+    {
+      "control": "wrapper rejects caller-supplied AGRISENSE_DB_PATH",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "WRAPPER_PRESET_ENV_UNSAFE"
+    },
+    {
+      "control": "wrapper rejects an unsuppressed launch of itself",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "LAUNCH_NOT_SUPPRESSED",
+      "missing_flags": [
+        "-S",
+        "-E",
+        "-s"
+      ]
+    },
+    {
+      "control": "wrapper rejects a non-A3 interpreter",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "INTERPRETER_UNSUPPORTED",
+      "interpreter": "/usr/bin/python3"
+    },
+    {
+      "control": "A/B independent process database isolation",
+      "result": "PASS",
+      "A": {
+        "dir": "/home/user/agrisence-a3/db-assignments/a3-2c61f3d4-vfamar1n",
+        "db": "/home/user/agrisence-a3/db-assignments/a3-2c61f3d4-vfamar1n/state.sqlite3",
+        "exit": 0
+      },
+      "B": {
+        "dir": "/home/user/agrisence-a3/db-assignments/a3-982a921e-jkpmj1m1",
+        "db": "/home/user/agrisence-a3/db-assignments/a3-982a921e-jkpmj1m1/state.sqlite3",
+        "exit": 0
+      }
+    },
+    {
+      "control": "Q1-R1-01 child exit 0 with gate_pass false -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_GATE_NOT_PASSED",
+      "missing": null,
+      "expected_reason": [
+        "POST_STATE_GATE_NOT_PASSED"
+      ]
+    },
+    {
+      "control": "Q1-R1-02 child exit 0 with missing mandatory startup evidence -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_INCOMPLETE",
+      "missing": [
+        "startup"
+      ],
+      "expected_reason": [
+        "POST_STATE_INCOMPLETE",
+        "POST_STATE_STARTUP_MISSING"
+      ]
+    },
+    {
+      "control": "Q1-R1-03 child exit 0 with nonempty pre-gate tripwire -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_TRIPWIRE_NONEMPTY",
+      "missing": null,
+      "expected_reason": [
+        "POST_STATE_TRIPWIRE_NONEMPTY"
+      ]
+    },
+    {
+      "control": "Q1-R1-04 child exit 0 with an explicitly failed mandatory post-state -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_SAFETY_NOT_SATISFIED",
+      "missing": null,
+      "expected_reason": [
+        "POST_STATE_SAFETY_NOT_SATISFIED"
+      ]
+    },
+    {
+      "control": "Q1-R1-04b child exit 0 with absent suppressed-launch evidence -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_LAUNCH_MISSING",
+      "missing": null,
+      "expected_reason": [
+        "POST_STATE_LAUNCH_MISSING"
+      ]
+    },
+    {
+      "control": "Q1-R1-04c child exit 0 with .pth bytes not re-proven -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_PTH_UNVERIFIED",
+      "missing": null,
+      "expected_reason": [
+        "POST_STATE_PTH_UNVERIFIED"
+      ]
+    },
+    {
+      "control": "Q1-R1-04d child exit 0 claiming an active user site -> overall nonzero",
+      "result": "PASS",
+      "exit": 5,
+      "child_status": 0,
+      "post_state_status": "FAIL",
+      "reason": "POST_STATE_USER_SITE_ACTIVE",
+      "missing": null,
+      "expected_reason": [
+        "POST_STATE_USER_SITE_ACTIVE"
+      ]
+    },
+    {
+      "control": "Q1-R1-06 valid positive execution -> overall 0",
+      "result": "PASS",
+      "exit": 0,
+      "overall_status": 0,
+      "post_state_status": "PASS",
+      "mandatory_safety": {
+        "gate": "PASS",
+        "launch": "SUPPRESSED_OK",
+        "startup": "PASS",
+        "tripwire": "EMPTY"
+      }
+    },
+    {
+      "control": "F03 prevention: sitecustomize on PYTHONPATH cannot run before the gate",
+      "result": "PASS",
+      "launcher_run": {
+        "exit": 0,
+        "overall_status": 0
+      },
+      "forbidden_db_created": false,
+      "marker_created": false,
+      "py_path": "/home/user/agrisence-a3/tmp/controls-r1/p1/inject"
+    },
+    {
+      "control": "F03 causality: the same sitecustomize stand-in does mutate an unsuppressed startup",
+      "result": "PASS",
+      "unsuppressed_exit": 0,
+      "forbidden_db_created": true,
+      "proof": "the stand-in is executable, so its absence above is prevention"
+    },
+    {
+      "control": "F03 prevention: an unlisted executable .pth is refused by the byte baseline",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "LAUNCH_PTH_NOT_IN_BASELINE",
+      "forbidden_db_created": false,
+      "pth": "/home/user/agrisence-a3/tmp/controls-r1/p2/fake-runtime/venv/lib/python3.12/site-packages/a3_injected.pth"
+    },
+    {
+      "control": "F03 causality: that .pth mutates when ordinary site handling processes it",
+      "result": "PASS",
+      "exit": 0,
+      "forbidden_db_created": true,
+      "note": "proves the injected .pth is genuinely executable"
+    },
+    {
+      "control": "F03 prevention: usercustomize in the user site cannot run before the gate",
+      "result": "PASS",
+      "exit": 0,
+      "user_site_enabled": false,
+      "forbidden_db_created": false
+    },
+    {
+      "control": "F03 causality: that usercustomize mutates when user-site machinery runs it",
+      "result": "PASS",
+      "exit": 0,
+      "forbidden_db_created": true,
+      "stderr_tail": []
+    },
+    {
+      "control": "F03 prevention: PYTHONSTARTUP content cannot run before the gate",
+      "result": "PASS",
+      "exit": 0,
+      "overall_status": 0,
+      "forbidden_db_created": false,
+      "startup_file": "/home/user/agrisence-a3/tmp/controls-r1/p4/startup.py"
+    },
+    {
+      "control": "F03 causality: that PYTHONSTARTUP content mutates when executed directly",
+      "result": "PASS",
+      "exit": 0,
+      "forbidden_db_created": true
+    },
+    {
+      "control": "F03 prevention: PYTHONPATH cannot shadow an application root before the gate",
+      "result": "PASS",
+      "exit": 0,
+      "forbidden_db_created": false,
+      "app_module_attested": "api.app",
+      "attested_db": "/home/user/agrisence-a3/db-assignments/a3-14e32f76-hz9i_x13/state.sqlite3"
+    },
+    {
+      "control": "F03 causality: that shadow package mutates when an unsuppressed import reaches it",
+      "result": "PASS",
+      "exit": 0,
+      "forbidden_db_created": true,
+      "imported_from": "/home/user/agrisence-a3/tmp/controls-r1/p5/shadow/api/__init__.py"
+    },
+    {
+      "control": "F03 prevention: a byte-modified .pth in the real venv is refused before execution",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "LAUNCH_PTH_DIGEST_MISMATCH",
+      "forbidden_db_created": false,
+      "expected_digest": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "actual_digest": "249092ff4e36bdeb44f1e1595eef5497017b8bf7085ced8844d7b6b3dc1d19b7"
+    },
+    {
+      "control": "F03 restore: the venv .pth was restored byte-identically after the tamper control",
+      "result": "PASS",
+      "path": "/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "digest": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "expected": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    {
+      "control": "F03 positive: the verified launcher still loads the real runtime, packages and models",
+      "result": "PASS",
+      "exit": 0,
+      "launch": "SUPPRESSED_OK",
+      "pth_verified": {
+        "distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+      },
+      "sys_path_head": [
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3",
+        "/home/user/agrisence-a3/runtime/python312/lib/python312.zip",
+        "/home/user/agrisence-a3/runtime/python312/lib/python3.12"
+      ]
+    },
+    {
+      "control": "F04 symlinked A3_ROOT rejected before creation or resolution",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "A3_ROOT_UNSAFE",
+      "raw": "/home/user/agrisence-a3/tmp/controls-r1/f04/a3-link"
+    },
+    {
+      "control": "F04 symlinked assignment parent-root rejected (no chmod, no repair)",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "ASSIGNMENT_ROOT_UNSAFE",
+      "still_symlink": true,
+      "mode": "0o700"
+    },
+    {
+      "control": "F04 non-literal A3_ROOT (duplicate-separator) rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "A3_ROOT_UNSAFE",
+      "raw": "/home/user/agrisence-a3/tmp/controls-r1/f04//a3-real"
+    },
+    {
+      "control": "F04 non-literal A3_ROOT (dotdot-component) rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "A3_ROOT_UNSAFE",
+      "raw": "/home/user/agrisence-a3/tmp/controls-r1/f04/../f04/a3-real"
+    },
+    {
+      "control": "F04 non-literal A3_ROOT (relative) rejected",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "A3_ROOT_UNSAFE",
+      "raw": "tmp/relative-root"
+    },
+    {
+      "control": "F04 unsafe existing TMPDIR destination rejected and left unmodified",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TMPDIR_PERMISSIONS_UNSAFE",
+      "mode_before": "0o777",
+      "mode_after": "0o777",
+      "not_repaired": true
+    },
+    {
+      "control": "F04 foreign-owned TMPDIR destination rejected and ownership unchanged",
+      "result": "PASS",
+      "exit": 3,
+      "reason": "TMPDIR_OWNERSHIP_UNSAFE",
+      "uid_before": 0,
+      "uid_after": 0
+    },
+    {
+      "control": "F04 missing private TMPDIR leaf created 0700 by the owning uid",
+      "result": "PASS",
+      "exit": 0,
+      "mode": "0o700",
+      "uid": 1001,
+      "created": true
+    },
+    {
+      "control": "F04 live TMPDIR is a real private directory below /tmp",
+      "result": "PASS",
+      "path": "/tmp/a3-tmp",
+      "mode": "0o700",
+      "uid": 1001,
+      "realpath_equals": true
+    },
+    {
+      "control": "F04 controlled-restart tokens confined to the A3 tmp token directory",
+      "result": "PASS",
+      "token_dir": "/home/user/agrisence-a3/tmp/restart-tokens",
+      "entries": []
+    },
+    {
+      "control": "R2-01 mandatory server attestation missing (no file)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-02 malformed mandatory record (truncated JSON)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-03 incomplete mandatory record (STARTUP_GATE removed)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_INCOMPLETE",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-03b incomplete startup block",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_STARTUP_INCOMPLETE",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-04 incorrect server PID",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PID_MISMATCH",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-04b incorrect run identity",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_RUN_MISMATCH",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-04c incorrect assignment identity",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_ASSIGNMENT_MISMATCH",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-04d incorrect phase",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PHASE_MISMATCH",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-05 app/store/PRAGMA disagreement (app path)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_DB_DISAGREEMENT",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-05b app/store/PRAGMA disagreement (store path)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_DB_DISAGREEMENT",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-05c app/store/PRAGMA disagreement (PRAGMA main)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_DISAGREEMENT",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-05d forbidden AGRISENCE_DB_PATH reported present",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_FORBIDDEN_VARIABLE_PRESENT",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-06 explicit failed safety outcome",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-06b gate not passed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_GATE_NOT_PASSED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-06c tripwire nonempty",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_TRIPWIRE_NONEMPTY",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-06d database file identity mismatch",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_DB_IDENTITY_MISMATCH",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-07 valid complete serving-process record accepted",
+      "result": "PASS",
+      "detail": "ok=True reason=None",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-08 mandatory safety is not an object",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-08b safety block carries only the aggregate verdict",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-08c safety contradiction (verdict PASS, member FAIL)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'gate' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'gate' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'gate' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'tripwire' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'tripwire' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'tripwire' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'startup' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'startup' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'startup' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'launch' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'launch' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'launch' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'db_agreement' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'db_agreement' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'db_agreement' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'forbidden_variable' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'forbidden_variable' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'forbidden_variable' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'verdict' missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'verdict' wrong",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_WRONG",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-09 mandatory safety member 'verdict' malformed",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10 PRAGMA main row missing",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10b PRAGMA main row duplicated",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DUPLICATE",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10c PRAGMA main row malformed (short row)",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10d PRAGMA list has no row named main",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MISSING",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10e PRAGMA main-row identity disagrees with SQLITE_PRAGMA_MAIN",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_IDENTITY_MISMATCH",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10f PRAGMA main-row path disagrees with SQLITE_PRAGMA_MAIN",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DISAGREEMENT",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10g main row and pragma_main agree but target a foreign database",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_DISAGREEMENT",
+      "suite": "R2"
+    },
+    {
+      "control": "R2-10h PRAGMA database_list is not a list of rows",
+      "result": "PASS",
+      "detail": "ok=False reason=SERVER_ATTESTATION_PRAGMA_ROW_MALFORMED",
+      "suite": "R2"
+    },
+    {
+      "control": "R2 server attestation control partition complete",
+      "result": "PASS",
+      "controls": 49,
+      "passed": 49,
+      "failed": 0
+    },
+    {
+      "control": "repository default database untouched by the control suite",
+      "result": "PASS",
+      "before": {},
+      "after": {}
+    }
+  ]
+}

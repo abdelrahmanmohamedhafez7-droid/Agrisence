@@ -38,6 +38,18 @@ scripts/f02_b3_2_runtime/parallel_a3/
   a3_probe.py             (R1) a3_f04_probe.py   (R1)
   a3_controls_r2.py       (R2) serving-process attestation controls
 
+Closeout additions under docs/M3/parallel/A3/
+-------------------------------------------
+  closeout-findings-resolution.md      (items A, B, C)
+  evidence/closeout/{integrity-closeout-before.txt, integrity-closeout-after.txt,
+                     control-suite-closeout.json, backend-restart-closeout.json,
+                     executable-difference-closeout.txt, execution-commands.txt,
+                     server-attestations/*.json, logs/*.log,
+                     recovery/runtime-build.log (2,595,860 B), recovery/README.md,
+                     recovery/runtime-identity-closeout.txt,
+                     recovery/recovery-environment-closeout.txt,
+                     recovery/integrity-retained-procedure.sh}
+
 R2 additions under docs/M3/parallel/A3/
 -------------------------------------
   r2-identity-and-blocker.md   (R2-P1: reset, F06 explanation, blocker)

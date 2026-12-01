@@ -1,0 +1,39 @@
+# Final closeout — executable difference and unchanged common pytest boundary
+
+## R2 accepted executable c41657b -> closeout executable 697f140
+$ git diff --stat c41657b 697f140 -- parallel_a3/
+ .../f02_b3_2_runtime/parallel_a3/a3_controls_r2.py | 125 ++++++++++++++++++++-
+ .../f02_b3_2_runtime/parallel_a3/a3_serve.py       |  57 +++++++++-
+ 2 files changed, 174 insertions(+), 8 deletions(-)
+
+## The two files the closeout authorises, and nothing else
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r2.py
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py
+
+## Common boundary files: unchanged since R2 AND since the R1 tested executable
+FILE                     vs R2          vs R1 (30eba22, the 6196-pass run)
+a3_launch.py             UNCHANGED      CHANGED
+a3_bootstrap.py          UNCHANGED      UNCHANGED
+a3_db_guard.py           UNCHANGED      UNCHANGED
+a3_pytest_plugin.py      UNCHANGED      UNCHANGED
+a3_pth_baseline.json     UNCHANGED      UNCHANGED
+a3_run.py                UNCHANGED      UNCHANGED
+a3_infer.py              UNCHANGED      UNCHANGED
+
+## Byte-level proof for the launch path itself
+  a3_launch.assert_suppressed    byte-identical(R1 -> closeout) = True
+  a3_launch.verify_venv          byte-identical(R1 -> closeout) = True
+  a3_launch.verify_pth_baseline  byte-identical(R1 -> closeout) = True
+  a3_launch.activate_site        byte-identical(R1 -> closeout) = True
+  a3_launch.constrain_path       byte-identical(R1 -> closeout) = True
+  a3_launch.main                 byte-identical(R1 -> closeout) = True
+  a3_launch.dispatch[pytest]   byte-identical(R1 -> closeout) = True
+  a3_launch.dispatch[server]   byte-identical(R1 -> closeout) = False (R2-B lives here)
+  a3_bootstrap.py / a3_db_guard.py / a3_pytest_plugin.py / a3_run.py: True
+
+## Conclusion
+The common pytest execution boundary (launcher flow, gate, bootstrap, guard, pytest plugin,
+wrapper and its post-state schema) is byte-identical to the executable that produced the
+accepted 6196-pass R1 regression and to the accepted R2 executable. The closeout changes
+only the server-specific attestation validator and its controls, so the retained regression
+and the retained R2 results remain valid and no new comprehensive regression was run.

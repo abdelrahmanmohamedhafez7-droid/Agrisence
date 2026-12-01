@@ -1,136 +1,108 @@
-# A3 — Coordination Packet (A3-CP01-R2)
+# A3 — Coordination Packet (A3-CP01 final finite closeout)
 
 ```
 LANE=A3
-CHECKPOINT=A3_CP01_R2_FINAL_INDEPENDENT_REVIEW
+CHECKPOINT=A3_CP01_FINAL_CLOSEOUT_PENDING_INDEPENDENT_AND_CENTRAL_REVIEW
+A3_FINAL_CLOSEOUT=AUTHORIZED
+SCOPE=SERVER_VALIDATOR_CONSISTENCY_RECOVERY_EVIDENCE_INTEGRITY_BINDING_ONLY
 
 BASE_SHA=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
 APPROVED_BRANCH=arena/eb780cb6-agrisence
-R2_STARTING_HEAD=23566a3684c2ce058dae47c72f3010adc21a46bd
+CLOSEOUT_STARTING_HEAD=365f039f6a7fc55e6b18987a2fc6a246aefb5e7c (tree 725aae5b5230568baa032ecf974a8a9314822c61)
 
-ACTUAL_LOCAL_BRANCH=arena/eb780cb6-agrisence
-ACTUAL_LOCAL_HEAD=c41657bda0b4a71b4e25022982a78b8dd908a0d1 (tested executable) + this evidence commit
-ACTUAL_REMOTE_HEAD=the commit that contains this packet, on refs/heads/arena/eb780cb6-agrisence
-                  (verified with git ls-remote + GitHub branches API immediately before and after the push;
-                   SHA reported in the completion message)
-FINAL_REMOTE_TREE=tree of that commit (verified remotely; the tested executable's tree is 405590445682e948fd8ebc7db04cb0bc5d16e17d)
-WORKTREE_STATUS=clean; nothing staged, unstaged, untracked or ignored-but-unpublished under the A3 trees
+PRESERVATION_COMMIT=9d830b728791ece002da470e2c2a08e113719bc2 (item B; tree c3fd45ac28be962700c79184ac620fc7b5521d58)
+ORIGINAL_RECOVERY_TRANSCRIPT=runtime-build.log 2,595,860 bytes / 11,466 lines
+ORIGINAL_RECOVERY_TRANSCRIPT_SHA256=3e06963719459b379b9d39263a5a71c71e10726f71d3112df7383461449bff4b
+ORIGINAL_RECOVERY_TRANSCRIPT_PUBLISHED=YES (unmodified, explicit named `git add -f`, evidence/closeout/recovery/)
+
+RECOVERED_EXECUTABLE=/home/user/agrisence-a3/runtime/venv/bin/python -> runtime/python312/bin/python3.12
+RECOVERED_EXECUTABLE_SHA256=3a411c3157e9884bae358f2298d1c6af299e6b17fbf387423cdd40aa6c4c471b
+RECOVERED_EXECUTABLE_BYTES=31,457,256  CPYTHON=3.12.12 (main, Dec  1 2026 22:08:47) [GCC 12.2.0]  GLIBC=2.36
+RECOVERED_FREEZE_SHA256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597 (123 entries, byte-identical)
+RECOVERED_PTH_SHA256=2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224
+LOCAL_RUNTIME_PREFLIGHT=PASS   PIP_CHECK_EXIT=0
+INTERPRETER_BYTE_IDENTITY_WITH_ORIGINAL=NOT_CLAIMED (original native binary destroyed with the previous sandbox)
+NEW_NATIVE_BUILD=NO (none performed; the runtime was reused at its exact identities)
+
+TESTED_EXECUTABLE=697f140e8cdc3cb4715f5704aedce6ba84b636c0
+TESTED_TREE=507a0e69fd0ba179fdcfffda11ed5e9a77b70d39
+BEFORE_INTEGRITY_HEAD=697f140e8cdc3cb4715f5704aedce6ba84b636c0
+BEFORE_INTEGRITY_TREE=507a0e69fd0ba179fdcfffda11ed5e9a77b70d39
+AFTER_INTEGRITY_HEAD=697f140e8cdc3cb4715f5704aedce6ba84b636c0
+AFTER_INTEGRITY_TREE=507a0e69fd0ba179fdcfffda11ed5e9a77b70d39
+BEFORE==AFTER==TESTED=YES (snapshots byte-identical apart from snapshot_utc)
+WORKTREE_STATUS=CLEAN at every capture
+
+ACTUAL_LOCAL_HEAD=697f140e8cdc3cb4715f5704aedce6ba84b636c0 (this evidence commit; executable unchanged)
+ACTUAL_REMOTE_HEAD=697f140e8cdc3cb4715f5704aedce6ba84b636c0 (verified with git ls-remote before and after the push)
+REMOTE_MANIFEST_ENTRIES=104
+REMOTE_MANIFEST_VERIFICATION=PASS (every listed path present on the remote tree with matching remote bytes;
+                                   no missing, no unlisted file, no mismatch)
 
 INCORRECT_BRANCH=arena/eb780cb6-agrisense
 INCORRECT_BRANCH_EXPECTED_HEAD=f27007e37a91555530d006f1c78f50c3e5657d0b
 INCORRECT_BRANCH_ACTUAL_HEAD=f27007e37a91555530d006f1c78f50c3e5657d0b
-INCORRECT_BRANCH_PRESERVED=YES (no push, no fast-forward, no merge, no rebase, no deletion, no rewrite)
-BRANCH_DISCREPANCY_EXPLANATION=two publication channels: session-level publication under the session reference name
-  arena/eb780cb6-agrisence (carried the history up to 23566a3) and this lane's manual `git push` commands spelled
-  arena/eb780cb6-agrisense (created/advanced the second ref, two doc-only commits ahead: 3b6e2cf, f27007e3;
-  only coordination-packet.md and evidence-manifest.sha256; EXECUTABLE_DIFFERENCE=NONE reproduced).
-  Per-ref update instants/actors are not recoverable (no push-event history: gh api /events returns 0; no
-  server-side reflog; pre-reset local repository destroyed by the sandbox reset). Stated as inferred from
-  reproducible facts; no intent or misconduct asserted.
+INCORRECT_BRANCH_PRESERVED=YES (unchanged; no push, fast-forward, merge, rebase, deletion or rewrite)
 
-TESTED_EXECUTABLE=c41657bda0b4a71b4e25022982a78b8dd908a0d1
-TESTED_TREE=405590445682e948fd8ebc7db04cb0bc5d16e17d
-EVIDENCE_HEAD=the commit that contains this packet (reported in the completion message)
+FULL_REGRESSION_DISPOSITION=RETAIN_ACCEPTED_R1_AND_R2_WITH_FOCUSED_CLOSEOUT_VERIFICATION
+R1_TESTED_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c (6196 passed, 1 skipped, 1 warning)
+R2_TESTED_EXECUTABLE=c41657bda0b4a71b4e25022982a78b8dd908a0d1 (89/89 controls)
+NEW_COMPREHENSIVE_REGRESSION=NOT_PERFORMED   NEW_MODEL_INFERENCE=NOT_PERFORMED
 
-A3_F01=ACCEPTED_RETAINED
-A3_F02=ACCEPTED_RETAINED
-A3_F03_STARTUP_PREVENTION=ACCEPTED_RETAINED
-A3_F03_SERVER_PROCESS_ATTESTATION=RESOLVED — record written by the serving process itself before it can answer
-  HTTP, derived from the imported api.app and its own store connection; parent re-derives every predicate;
-  17 causal partitions all rejected/accepted as required
-A3_F04=ACCEPTED_BOUNDED_RETAINED
-A3_F05=ACCEPTED_RETAINED
-A3_F06=RESOLVED_WITH_DOCUMENTED_HISTORICAL_LIMITATION
+MANDATORY_SAFETY_PREDICATES=ENFORCED (7/7 members, exact values; aggregate verdict not trusted)
+PRAGMA_MAIN_ROW_CONSISTENCY=ENFORCED (exactly one well-formed main row; identity+path agreement)
+FINITE_SERVER_CONTROLS=49/49 PASS   AGGREGATE_CONTROLS=121/121 PASS
+ACTUAL_SERVER_CONFIRMATION=PASS (PIDs 34428 / 34435, both attestations valid, parent validated)
+NONEMPTY_RECORD_RESTART_CONFIRMATION=PASS (150/150/150/28 before and after the restart)
+PHYSICAL_ACTUATION=NONE; loopback + disposable private DB + synthetic measured-dose observation only
 
-INITIAL_SERVER_PID=32780
-INITIAL_SERVER_DB_ATTESTATION=VALID (ok=True). PHASE=INITIAL, RUN_ID=d4ad30ef41a4432598486703395f9824,
-  ASSIGNMENT_ID=a3-d4ad30ef-iyu60zy8, INTERPRETER=…/runtime/venv/bin/python, PYTHON_VERSION=3.12.12,
-  STARTUP_SUPPRESSION=SUPPRESSED_OK, STARTUP_GATE PASS, DB_ENV_NAME=AGRISENSE_DB_PATH,
-  DB_ENV_VALUE=APP_DB_PATH=STORE_DB_PATH=EXPECTED_DISPOSABLE_DB=<assignment>/state.sqlite3,
-  FORBIDDEN_DB_VARIABLE_ABSENT=True, PRAGMA_MAIN=[0,'main','<assignment>/state.sqlite3'],
-  DATABASE_FILE_IDENTITY dev=65024 ino=1575347 size=151552,
-  MANDATORY_SERVER_SAFETY gate=PASS tripwire=EMPTY startup=PASS launch=SUPPRESSED_OK db_agreement=PASS
-  forbidden_variable=ABSENT verdict=PASS
-RESTART_SERVER_PID=32786
-RESTART_SERVER_DB_ATTESTATION=VALID (ok=True). PHASE=CONTROLLED_RESTART, same run/assignment/interpreter/DB,
-  same DATABASE_FILE_IDENTITY dev=65024 ino=1575347, same MANDATORY_SERVER_SAFETY (verdict=PASS)
-DISTINCT_ACTUAL_SERVER_PIDS=YES (32780 != 32786)
-SERVER_PARENT_VALIDATION=PASS for both phases (presence, schema, completeness, PID, phase, run, assignment,
-  interpreter, version, gate, suppression, safety, tripwire, env name/value, forbidden variable, app/store/
-  expected agreement, PRAGMA list+main, file identity dev+ino)
-SERVER_CAUSAL_CONTROLS=17/17 PASS (missing, malformed, incomplete x2, PID, run, assignment, phase,
-  app/store/PRAGMA x3, forbidden variable, safety, gate, tripwire, file identity, positive);
-  aggregate suite 89/89 PASS
-
-SUPPORTED_DURABLE_APPLICATION_OPERATION=POST /api/v1/irrigation/confirmed-dose (trusted-adapter header) then
-  GET /api/v1/irrigation/state?crop&medium&moisture_method&local_datetime — from tests/test_api_persistence.py
-INITIAL_APPLICATION_RESPONSE=HTTP 200 (confirmed dose recorded)
-NONEMPTY_RECORD_CREATED=YES, event_id=a3-r2-confirmed-dose-d4ad30ef41a4432598486703395f9824,
-  crop=tomato medium=peat_perlite moisture_method=capacitive_calibrated scope farm=None plot=None
-PERSISTED_RECORD_IDENTITY=daily_used_ml=150.0, cycle_used_ml=150.0, last_dose_ml=150.0,
-  prev_moisture_vwc_pct=28.0
-NONEMPTY_RECORD_RETRIEVED_AFTER_RESTART=YES (HTTP 200 through the same application contract)
-RESTART_RETRIEVAL_RESPONSE=daily_used_ml=150.0, cycle_used_ml=150.0, last_dose_ml=150.0,
-  prev_moisture_vwc_pct=28.0
-RECORD_IDENTITY_AND_VALUES_MATCH=YES (before vs after restart)
-SAME_DATABASE_FILE_IDENTITY=YES (dev=65024 ino=1575347 in both attestations; restart probe same_file_identity=True)
-CONTROLLED_RESTART_AUTHORIZATION=UNCHANGED (single-use token naming that exact disposable file; no widening)
-NORMAL_SERVER_SHUTDOWN=TERMINATED for both phases (exit -15)
-PHYSICAL_AUTHORITY=NONE (loopback only, private disposable DB, synthetic measured-dose observation,
-  no hardware, no actuation, no production data, no external service)
-
-RUNTIME_REUSED=NO (the runtime did not exist at R2 entry)
-RUNTIME_REBUILT=YES_WITH_THE_UNMODIFIED_COMMITTED_RECIPE (authorised after the blocker report)
-RUNTIME_PREFLIGHT=LOCAL_RUNTIME_PREFLIGHT=PASS
-PACKAGE_FREEZE=PASS (123 entries, 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597,
-  byte-identical to the committed baseline)
-PIP_CHECK=PASS (exit 0)
-RUNTIME_IDENTITIES=CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20 / zlib 1.3.1 / GLVND 1.6.0 /
-  torch 2.11.0+cu130 / torchvision 0.26.0+cu130 / tensorflow 2.20.0 / cv2 5.1.0 (all identical);
-  .pth bytes 2638ce9e…f5d224 identical to the pinned baseline
-
-R1_REGRESSION_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c
-R1_FULL_REGRESSION=6196_PASSED_1_SKIPPED_1_WARNING
-R1_A3_CONTROLS=71_OF_71_PASS
-
-R2_EXECUTABLE_CHANGE_SCOPE=SERVER_SPECIFIC_ONLY (a3_launch server branch, a3_serve, controls; the launch flow,
-  pytest dispatch, gate, bootstrap, guard, pytest plugin, .pth baseline, a3_run and a3_infer are byte-identical)
-COMMON_PYTEST_BOUNDARY_CHANGED=NO
-FULL_REGRESSION_DISPOSITION=RETAIN_ACCEPTED_R1_RESULT_WITH_FOCUSED_R2_VERIFICATION
-R2_FOCUSED_VERIFICATION=PASS (89/89 controls; initial startup; parent-validated attestation; durable write;
-  controlled restart; second attestation; retrieval; nonempty state; both shutdowns)
-R2_CHILD_EXIT=0
-R2_POST_STATE=PASS (mandatory_safety gate=PASS tripwire=EMPTY startup=PASS launch=SUPPRESSED_OK)
-R2_OVERALL_EXIT=0
-FULL_SUITE_RERUN=NOT_PERFORMED (no common-boundary change; no R2 test execution is claimed)
-
-PROTECTED_INTEGRITY=PASS (26/26 scientific artifacts, 6/6 registered components match=True, V3 46d4a1d4… and
-  V4 61d2ec02… frozen, registries d40a6374…/293a9628…, requirements and both freezes unchanged, shared runtime
-  scripts same four blobs, owner inventory and Rule2 artifacts unchanged, default DB + sidecars ABSENT)
-PATH_OWNERSHIP=PASS (only docs/M3/parallel/A3/** and scripts/f02_b3_2_runtime/parallel_a3/**; .gitignore,
-  application, tests, registries, requirements and shared runtime scripts untouched)
-REMOTE_MANIFEST_ENTRIES=verified remotely after the evidence push (see the verification record)
-REMOTE_MANIFEST_COMPLETENESS=COMPLETE (0 missing, 0 tree files unlisted)
-REMOTE_MANIFEST_BYTE_VERIFICATION=ALL_MATCH (every entry re-hashed from the remote object store, never a local
-  sha256sum -c alone)
-
-HISTORICAL_EVIDENCE_PRESERVED=YES (CP01 and R1 evidence untouched, including the R1 zero-row-count backend run
-  and its 422 irrigation probe; the two documented lost R1 generator-attempt logs are not reconstructed)
-ENVIRONMENT_PROVENANCE_LIMITATIONS=carried unchanged (FRESH_ISOLATED_E2B_DEBIAN_12_X86_64_SANDBOX,
-  IMAGE_CONTENT_DIGEST=UNAVAILABLE, PHYSICAL_HOST_ATTESTATION=UNAVAILABLE,
-  GENERAL_WINDOWS_LINUX_PORTABILITY=NOT_ESTABLISHED, FIXED_PRIVATE_TMPDIR=ACCEPTED_WITHIN_ISOLATED_SANDBOX_SCOPE)
-SHARED_CHANGE_REQUESTS=NONE_RAISED
-REMAINING_MATERIAL_BLOCKERS=None for A3 scope; the sandbox reset that destroyed the runtime is recorded as a
-  historical limitation, and the runtime's own provenance remains "reconstructed in-sandbox from pinned
-  archives", not a vendor-signed distribution
-READY_FOR_FINAL_CENTRAL_ACCEPTANCE=YES (pending independent A3 review and central acceptance)
+ENVIRONMENT=FRESH_ISOLATED_E2B_DEBIAN_12_X86_64_SANDBOX
+IMAGE_CONTENT_DIGEST=UNAVAILABLE   PHYSICAL_HOST_ATTESTATION=UNAVAILABLE
+GENERAL_WINDOWS_LINUX_PORTABILITY=NOT_ESTABLISHED
+FIXED_PRIVATE_TMPDIR=ACCEPTED_WITHIN_DOCUMENTED_ISOLATED_SANDBOX_SCOPE
 
 A3_FINAL_ACCEPTANCE=PENDING_INDEPENDENT_AND_CENTRAL_REVIEW
 FINAL_COMBINED_RELEASE_RETEST=PENDING
-RT02=NOT CLOSED BY A3
-M3_B_RUNTIME_EXCEPTION_001=NOT CLOSED BY A3
-R12_STRICT_COMPLETION_AUDIT=UNTOUCHED (historically attributed)
+SELF_APPROVAL=NOT_PERFORMED   INTEGRATED_RELEASE_READINESS=NOT_ASSERTED
 ```
+
+## What changed in this closeout
+
+Three authorised actions, nothing else (`evidence/closeout/executable-difference-closeout.txt`):
+
+1. **A1** — `a3_serve.py::validate_server_attestation` now enforces all seven mandatory
+   safety members with their exact values instead of trusting the aggregate `verdict`.
+2. **A2** — it now requires exactly one well-formed `main` row in the reported
+   `PRAGMA database_list`, identical in `seq` and path to `SQLITE_PRAGMA_MAIN` and equal to
+   the expected disposable database that `DB_ENV_VALUE`/`APP_DB_PATH`/`STORE_DB_PATH` name.
+3. **Controls** — 32 new finite parameterized partitions in `a3_controls_r2.py`; retained
+   R2-06 accepts the member-level reason its mutation now correctly produces.
+
+Plus item B (preservation) and item C (documentation identity correction). The producer was
+not modified, no accepted guarantee was weakened, and no other file changed.
+
+## Where the evidence is
+
+| Path | Contents |
+|---|---|
+| `closeout-findings-resolution.md` | the full closeout record (A, B, C) with actual values |
+| `r2-findings-resolution.md` | R2 record, now carrying the corrected chronology of its two integrity snapshots |
+| `evidence/closeout/recovery/` | published runtime records: original build transcript, identity, environment, retained integrity procedure |
+| `evidence/closeout/integrity-closeout-before.txt`, `-after.txt` | the same-executable integrity pair taken either side of the focused verification |
+| `evidence/closeout/control-suite-closeout.json` | 121/121 partitions |
+| `evidence/closeout/backend-restart-closeout.json` + `server-attestations/` | the two actual server processes and their attestations |
+| `evidence/closeout/logs/` | raw runner logs for the controls and the server scenario |
+| `evidence/closeout/executable-difference-closeout.txt` | the diff that proves the common pytest boundary is unchanged |
+| `evidence/closeout/execution-commands.txt` | literal commands and observed exits |
+| `evidence-manifest.sha256` | 104 file digests, verified against the remote tree |
+
+## Open items for the reviewers
+
+* `A3_FINAL_ACCEPTANCE` and `FINAL_COMBINED_RELEASE_RETEST` remain **PENDING** — this packet
+  claims no approval.
+* The retained environment limitations above stay as recorded; none was reopened.
+* `RT02` and `M3-B-RUNTIME-EXCEPTION-001` keep their original requirements; A1 active, A2
+  frozen, A4 deferred. No migration, deployment or physical actuation was performed.
 
 ## Evidence map
 

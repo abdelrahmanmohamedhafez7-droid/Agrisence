@@ -243,6 +243,26 @@ claimed**, and the historical counts were not re-run or forced.
 
 ## Protected integrity across the R2 execution
 
+> **Closeout correction (item C) — chronology of these two snapshots.** The two retained
+> files are **not** a same-executable pair, and this document originally described them
+> imprecisely. Their true identities are:
+>
+> | Snapshot | Captured HEAD | Captured tree | State at capture |
+> |---|---|---|---|
+> | `integrity-r2-before.txt` | `4622f0542a238f8389d586899cf17603138cd88b` | `b3814755062111aa2984ecd795ebb266f3fb90ca` | the four R2 executable files were still **modified/untracked in the worktree** — the candidate had not yet been committed |
+> | `integrity-r2-after.txt` | `c41657bda0b4a71b4e25022982a78b8dd908a0d1` | `405590445682e948fd8ebc7db04cb0bc5d16e17d` | the R2 tested executable, worktree clean |
+>
+> So the before snapshot was taken **before** the candidate commit, not after it, and the
+> pair spans two commit identities. Both files are preserved **unchanged** (headers,
+> timestamps, commit identities and contents untouched). The continuation error was in the
+> narrative binding, not in the measured values: every protected artifact value is identical
+> in both snapshots, and `git diff --name-only 4622f05 c41657b` shows the four A3 executable
+> files and nothing else — no scientific artifact, registry, requirement, shared runtime
+> script or application file. **This is an evidence-binding documentation defect, not a
+> scientific-artifact mutation and not an application regression.** The final closeout
+> establishes a genuinely same-executable before/after pair (see
+> `closeout-findings-resolution.md` §C).
+
 `evidence/r2/integrity-r2-before.txt` and `integrity-r2-after.txt`, taken either side of the
 R2 execution:
 
@@ -261,8 +281,9 @@ R2 execution:
 
 The only differences between the two snapshots are the recorded `git_head`/`git_tree`
 (`4622f05` → `c41657b`), the `tracked_file_count` (+1 = the new `a3_controls_r2.py`) and the
-worktree-status lines — i.e. the candidate commit itself. No protected path differs between
-`4622f05` and `c41657b` (`git diff --name-only` → the four A3 files only).
+worktree-status lines — i.e. the candidate commit itself (see the chronology correction
+above). No protected path differs between `4622f05` and `c41657b`
+(`git diff --name-only` → the four A3 files only).
 
 ---
 

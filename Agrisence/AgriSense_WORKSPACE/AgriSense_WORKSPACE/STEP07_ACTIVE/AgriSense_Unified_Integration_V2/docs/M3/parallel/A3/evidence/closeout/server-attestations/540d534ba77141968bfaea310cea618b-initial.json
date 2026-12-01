@@ -1,0 +1,108 @@
+{
+  "APP_DB_PATH": "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3",
+  "ASSIGNED_DIR": "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q",
+  "ASSIGNMENT_ID": "a3-540d534b-gm818k7q",
+  "DATABASE_FILE_IDENTITY": {
+    "dev": 65024,
+    "gid": 1001,
+    "ino": 1575594,
+    "mode": "0o100644",
+    "mtime_ns": 1796164543724572870,
+    "path": "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3",
+    "size": 151552,
+    "uid": 1001
+  },
+  "DB_ENV_NAME": "AGRISENSE_DB_PATH",
+  "DB_ENV_VALUE": "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3",
+  "EXPECTED_DISPOSABLE_DB": "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3",
+  "FORBIDDEN_DB_VARIABLE_ABSENT": true,
+  "INTERPRETER": "/home/user/agrisence-a3/runtime/venv/bin/python",
+  "MANDATORY_SERVER_SAFETY": {
+    "db_agreement": "PASS",
+    "forbidden_variable": "ABSENT",
+    "gate": "PASS",
+    "launch": "SUPPRESSED_OK",
+    "startup": "PASS",
+    "tripwire": "EMPTY",
+    "verdict": "PASS"
+  },
+  "PYTHON_VERSION": "3.12.12",
+  "RUN_ID": "540d534ba77141968bfaea310cea618b",
+  "SERVER_PHASE": "INITIAL",
+  "SERVER_PID": 34428,
+  "SQLITE_PRAGMA_DATABASE_LIST": [
+    [
+      0,
+      "main",
+      "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3"
+    ]
+  ],
+  "SQLITE_PRAGMA_MAIN": [
+    0,
+    "main",
+    "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3"
+  ],
+  "STARTUP_GATE": {
+    "A3_DB_GUARD": "PASS",
+    "REASON": null,
+    "startup_problems": null
+  },
+  "STARTUP_SUPPRESSION": {
+    "flags": {
+      "dont_write_bytecode": true,
+      "ignore_environment": true,
+      "no_site": true,
+      "no_user_site": true
+    },
+    "site_activation": {
+      "added": [
+        "/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages"
+      ],
+      "enable_user_site": false
+    },
+    "verdict": "SUPPRESSED_OK"
+  },
+  "STORE_DB_PATH": "/home/user/agrisence-a3/db-assignments/a3-540d534b-gm818k7q/state.sqlite3",
+  "gate_pass": true,
+  "port": 48415,
+  "schema": "a3-server-db-attestation-v1",
+  "startup": {
+    "app_modules_imported_before_gate": [],
+    "interpreter": "/home/user/agrisence-a3/runtime/venv/bin/python",
+    "launch": {
+      "backend_deferred_until_after_gate": false,
+      "flags": {
+        "dont_write_bytecode": true,
+        "ignore_environment": true,
+        "no_site": true,
+        "no_user_site": true
+      },
+      "present": true,
+      "pythonhashseed_honoured": false,
+      "verdict": "SUPPRESSED_OK"
+    },
+    "pth_baseline": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json",
+    "pth_files": [
+      "/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth"
+    ],
+    "pth_verified": {
+      "distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    "pythonhome_set": false,
+    "pythonnousersite": "1",
+    "pythonpath": [],
+    "pythonstartup_set": false,
+    "sitecustomize_loaded": false,
+    "sys_path_head": [
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3",
+      "/home/user/agrisence-a3/runtime/python312/lib/python312.zip",
+      "/home/user/agrisence-a3/runtime/python312/lib/python3.12",
+      "/home/user/agrisence-a3/runtime/python312/lib/python3.12/lib-dynload"
+    ],
+    "user_site_enabled": false,
+    "usercustomize_loaded": false,
+    "version": "3.12.12"
+  },
+  "tripwire_hits": [],
+  "written_at": "2026-12-01T22:35:43Z"
+}
