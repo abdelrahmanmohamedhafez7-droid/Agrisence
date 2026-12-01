@@ -1,7 +1,7 @@
 ab7424bc58997dd3a932f2ec605eaf53df80352b06d17ce28a7f3db9718fa985  ./CLEAN_RUNTIME_CANDIDATE_REPORT.md
 ee418c1409dd2ec2a2b15a646569b77347c0b244a4d73ed7d5af5ce460084cd2  ./archive-and-wheel-verification.md
 2e3f70e2471563b4acaed6b1981c5c6d7173e0404b4be0c2bfd876aea1956ca5  ./clean-install-runbook.md
-a272434b7a49409b0f95f62cc65bcd60b68a4b5b5cc2f3008c4df6b643c60d49  ./coordination-packet.md
+92de60b51f70d6083f967ee9f6bd95c8a1772eead2c7faecaeb7c88c47cdb5d5  ./coordination-packet.md
 2c99b3f2444b7e2db6b29b149cf107beab5078cc8e14c014e90677f36d6462cf  ./database-isolation-evidence.md
 6dc018e0dc81f14f8f0a3674b22816be8d71f0759fc39ca23f40699ad652ede4  ./evidence-manifest.cp01-historical.sha256
 505f5999586f46c12fc67cf42a311bd925a7d3b8ac8ffb0aa60c64d2dc1e54e9  ./evidence/cp01-p1/archive-verification.txt
@@ -62,8 +62,13 @@ c207da12afe4531a3cdbc038ae6920b9fb9548b30c913072f0ba06f1662ad2a7  ./evidence/r1/
 382c1d409b178c347e797535baa68c88598d75fa5148ea09351d8783427af08d  ./evidence/r1/wrapper-final-full-regression-r1-final.json
 819fb7d6fff494eb237fe6da6a78edec62f8cd84ff1bf31aa1df92773a10a14e  ./evidence/r1/wrapper-final-generator-check.json
 02104e95719775ef565d3008feb14d65d472edfda86d6b3de1e5403567a48930  ./evidence/r1/wrapper-final-real-inference-r1.json
+bb6c31d2785ff8d38b38ee85b6448b9ed97eff613be9e40ebc3103ce6e244a12  ./evidence/r2/entry-gate.txt
+96ffd7952dcd8c488e44382836c154748dfc18c9d24348df7392e81b5dab9332  ./evidence/r2/execution-commands.txt
+e3146da9d8db4738b1a347ec3c6773da9aef4f5098d43b8eab2e1d42c9937b9b  ./evidence/r2/runtime-absence-probe.txt
+00506086eeaf8ae985dcbb1679bc678e9a06b2dfbe950a78e31194c4608b3740  ./evidence/r2/workspace-reset-and-survivors.txt
 8a9f0bf210371c1f46530f86c08c9df0d35ae82ed3b8f75a37a8ac3e299e3f78  ./path-ownership-manifest.txt
 0c024ccefaf01f6a8a72f2aa6bb2bc88f09f3263b2c7d548f928964c6f7b7ebd  ./r1-findings-resolution.md
+2561c652d9e4c79229b3e463a420cc843c22f871b4e288329fa7b15d46d83676  ./r2-identity-and-blocker.md
 15fe1b5fff5ee8484649c2037596268a3592b56ab51fa8bee22382bba53a6440  ./regression-summary.md
 2c7f4b1bda0350288557133c2b88a6d44bccfbd4a68394784267d68303699ec3  ./runtime-provenance.md
 373fa4c9fa7170d5a4d646eb06eb7a816c01592f270c0304faef3e92845356fb  ./shared-change-requests.md

@@ -1,0 +1,57 @@
+# A3-CP01-R2 — R2-P1 literal commands and observed exits
+# captured_utc=2026-12-01T21:5xZ (this turn)
+# Repository root: /home/user/Agrisence      Backend: Agrisence/.../AgriSense_Unified_Integration_V2
+# Runtime intended: /home/user/agrisence-a3/runtime/venv/bin/python   → ABSENT (see runtime-absence-probe.txt)
+
+# ---- entry gate (read only) ----
+git remote -v                                        # origin = the required repository
+git branch --show-current                            # arena/eb780cb6-agrisence (approved spelling, fresh clone)
+git rev-parse HEAD                                   # d57dfd0 → BASELINE, not the R1 head  (reset detected)
+git rev-parse HEAD^{tree}                            # cf71d1ce… (baseline tree)
+git status --porcelain=v1 -b --ignored=matching      # A3 work present ONLY as untracked/ignored
+git reflog --date=iso                                # d80f903 clone 21:56:54Z; d57dfd0 checkout 21:56:57Z
+git ls-remote --heads origin refs/heads/arena/eb780cb6-agrisence refs/heads/arena/eb780cb6-agrisense
+                                                     # 23566a3 approved / f27007e3 incorrect  (both match the brief)
+git merge-base --is-ancestor d57dfd05… <approved>    # exit 0 → baseline is an ancestor of the approved head
+git rev-list --left-right --count approved...incorrect  # 0   2
+git diff --name-only approved incorrect              # coordination-packet.md, evidence-manifest.sha256 only
+gh api repos/…/branches | grep eb780cb6              # both refs with the same SHAs
+gh api repos/…/events --jq length                    # 0 → no push-event history available
+
+# ---- survivor reconciliation (read only) ----
+# every A3 file under docs/M3/parallel/** and scripts/…/parallel_a3/** hashed and compared with blob :23566a3:<path>
+# → SURVIVORS=82 IDENTICAL_TO_APPROVED=80 DIFFERS=2 NOT_IN_COMMIT=0
+# → the 2 differing files are byte-identical to the incorrect branch's blobs (e121d4b8…, 186738b5…)
+
+# ---- non-destructive recovery ----
+cp -a <survivor trees> /tmp/a3-survivors-backup                        # 82 files
+rm -rf <survivor trees>                                                # held by the commit + backup
+git fetch --no-tags origin refs/heads/arena/eb780cb6-agrisence:refs/remotes/origin/arena/eb780cb6-agrisence
+git merge --ff-only refs/remotes/origin/arena/eb780cb6-agrisence       # d57dfd0 -> 23566a3, fast-forward only
+git rev-parse HEAD                                                     # 23566a3684c2ce058dae47c72f3010adc21a46bd
+git rev-parse HEAD^{tree}                                              # 6ecda73d8a8fbf5d531697395d7a6e50aece0e1c
+git status --porcelain -b                                              # clean
+# backup vs restored: identical=80 differs=2 missing=0
+(cd <A3> && sha256sum -c evidence-manifest.sha256)                      # exit 0, 69/69 entries OK at 23566a3
+
+# ---- runtime availability (read only) ----
+ls -d /home/user/agrisence-a3 /home/user/agrisence-a3/runtime/venv/bin/python   # both absent
+find / -maxdepth 4 \( -name python312 -o -name 'agrisence-a3' \)                # no output
+python3 -VV                                                                    # 3.11.2 (never used for A3 evidence)
+command -v gcc g++ make patch perl xz tar curl                                  # all present
+df -h /home/user                                                                # 19G available
+curl -s -o /dev/null -w '%{http_code}' https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12   # 200
+curl -s -o /dev/null -w '%{http_code}' https://pypi.org/simple/torch/                                        # 206
+curl -s -o /dev/null -w '%{http_code}' https://download.pytorch.org/whl/torch/                               # 000 (not needed)
+curl -s -o /dev/null -w '%{http_code}' http://deb.debian.org/debian/dists/bookworm/Release                    # 000 (not needed)
+
+# ---- read-only preparation for R2-B / R2-C (no execution, no edits) ----
+grep -n "server" scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py     # --mode server dispatch at line 314
+grep -nE "Popen|uvicorn|ready|restart|token|health|probe|attest" scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py
+sed -n '1,80p' tests/test_api_persistence.py                           # the durable-operation fixture used for R2-C
+grep -rnE "@(router|app)\.(post|put)" api/app.py                       # endpoint inventory (read only)
+
+# ---- publication (approved ref only) ----
+find docs/M3/parallel/A3 -type f ! -name evidence-manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > evidence-manifest.sha256
+git add <A3 docs>; git add -f <each ignored .log by name>
+git push origin HEAD:refs/heads/arena/eb780cb6-agrisence

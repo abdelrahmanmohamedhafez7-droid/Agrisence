@@ -1,0 +1,56 @@
+# A3-CP01-R2 — runtime availability probe (read-only)
+# captured_utc=2026-12-01T21:58:29Z
+
+$ ls -d /home/user/agrisence-a3 /home/user/agrisence-a3/runtime/venv/bin/python
+ls: cannot access '/home/user/agrisence-a3': No such file or directory
+ls: cannot access '/home/user/agrisence-a3/runtime/venv/bin/python': No such file or directory
+
+$ ls -la /home/user
+total 16
+drwx------ 3 user user  128 Dec  1 21:56 .
+drwxr-xr-x 4 root root   60 Jun 15 16:59 ..
+-rw-r--r-- 1 user user  220 Jun 15 16:59 .bash_logout
+-rw-r--r-- 1 user user 3526 Jun 15 16:59 .bashrc
+-rw-r--r-- 1 user user  807 Jun 15 16:59 .profile
+drwxr-xr-x 6 user user 4096 Dec  1 21:56 Agrisence
+
+$ find / -maxdepth 4 \( -name python312 -o -name 'agrisence-a3' \) 2>/dev/null
+(no output = runtime absent)
+
+## every A3 runtime output path is outside the repository, therefore outside the
+## persisted snapshot (only /home/user/Agrisence survives a sandbox reset):
+  /home/user/agrisence-a3/{runtime,build-tools,home,cache,tmp,db-assignments,evidence,checkout,logs}
+  /tmp/a3-tmp   (0700 private TMPDIR)
+
+$ python3 -VV   # system interpreter — never used for A3 evidence
+Python 3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
+
+## rebuild feasibility probes
+gcc    /usr/bin/gcc
+g++    /usr/bin/g++
+make   /usr/bin/make
+patch  /usr/bin/patch
+xz     /usr/bin/xz
+tar    /usr/bin/tar
+curl   /usr/bin/curl
+perl   /usr/bin/perl
+
+$ df -h /home/user
+/dev/root        21G  1.4G   19G   7% /
+
+## archive hosts used by the accepted build (codeload) and the wheel index
+https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12     200
+https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.0.20 200
+https://pypi.org/simple/torch/                                           206
+https://download.pytorch.org/whl/torch/                                  000
+unreachable
+http://deb.debian.org/debian/dists/bookworm/Release                      000
+unreachable
+
+## recorded identity the runtime must reproduce (from the accepted build, unmodified)
+CPYTHON=3.12.12 SQLITE=3.50.4 OPENSSL=3.0.20 ZLIB=1.3.1 GLVND=1.6.0
+PACKAGE_FREEZE_ENTRIES=123
+PACKAGE_FREEZE_SHA256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+freeze file available in-repository: docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+123
