@@ -30,6 +30,38 @@ a3_run.py  (trusted wrapper, trusted process)
          missing / malformed / incomplete / failing → nonzero **even if child = 0**
 ```
 
+### Q2 — the boundary in R1 (startup suppression, not inspection)
+
+CP01 *inspected* the startup state after ordinary Python startup had already run `site`.
+R1 **prevents** startup customisation instead. Every application-capable process —
+pytest, driver scripts, the server grandchild and the inference import-order probes — is
+started as:
+
+```
+python -E -s -S -B a3_launch.py --mode <pytest|script|server> -- …
+```
+
+* `-S` — `site` never runs: no `sitecustomize`, no `usercustomize`, no `.pth` processing,
+  no site-packages, no user site. Nothing of ours, and nothing injected, executes first.
+* `-E` — every `PYTHON*` variable is inert, including `PYTHONPATH` (so an injected
+  directory cannot shadow `api`) and `PYTHONSTARTUP`.
+* `-B` — no bytecode writes (`PYTHONDONTWRITEBYTECODE` would be ignored under `-E`).
+* The wrapper itself refuses to run unsuppressed: `LAUNCH_NOT_SUPPRESSED`, exit 3.
+
+The launcher then initialises the runtime *explicitly*: it asserts the flags, verifies the
+venv by canonical path, hashes **every** `.pth` against the pinned byte baseline
+(`a3_pth_baseline.json`) before anything may execute it, activates only that verified
+directory, constrains `sys.path`, installs the tripwire and runs the gate **before the
+backend root is added to `sys.path`** — so application roots are not importable at all
+until validation has passed.
+
+Recorded deviation, stated openly: under no-site startup CPython 3.12 does not detect the
+virtualenv, so `sys.prefix` is the base runtime (`…/runtime/python312`) rather than the
+venv. The launcher derives site-packages explicitly and records both values
+(`venv_detected_under_no_site: false`); the same interpreter and the same installed
+packages are used. Because `-E` also makes `PYTHONHASHSEED` inert, R1 runs have hash
+randomization active (CP01 used seed 0); this is recorded in the launch state.
+
 ### Q2 — why this is the real boundary and not a later one
 
 The earliest point an A3 process controls is its own first statement: the pytest
@@ -83,7 +115,23 @@ of the trusted root, canonical).
 | assignment outside the trusted root | exit 3, `ASSIGNMENT_UNSET_OR_INVALID` |
 | **sibling** process assignment used as the DB parent | exit 3, `DB_PATH_OUTSIDE_ASSIGNMENT` |
 
-### Q1 — mandatory post-state enforcement
+### Q1 — mandatory post-state enforcement (R1 schema)
+
+R1 replaces the optional `payload.get(...)` lookups with a schema the parent re-derives
+from the raw fields: `gate_pass is True`, `tripwire_hits == []`, the 11-key `startup`
+block with every predicate false-where-required, `.pth` digests re-proven by the child and
+matched against the baseline, `startup.launch.verdict == 'SUPPRESSED_OK'` with all three
+flags true, and an explicit `mandatory_safety` block reading
+`gate=PASS, tripwire=EMPTY, startup=PASS, launch=SUPPRESSED_OK`. Types are checked, the
+attestation and the independent parent-side state checks are unchanged, and a plain script
+launched through the gate that writes no post-state now gets one written by the launcher
+(so it cannot be silently unrecorded while a driver's own richer record stays
+authoritative).
+
+The causal controls are listed in `r1-findings-resolution.md` §F02; all yield exit 5 where
+a failure is required and 0 only when every predicate holds.
+
+### Q1 — mandatory post-state enforcement (CP01 controls, retained)
 
 | Control | Child status | Post-state | Overall |
 |---|---|---|---|

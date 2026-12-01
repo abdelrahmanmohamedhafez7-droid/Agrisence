@@ -1,0 +1,422 @@
+{
+  "artifact_identities": {
+    "cucumber_manifest_sha256": "fa65479d182fb740f4ec5b7365c1ab0c8ad912d7083567edafad20ec159898e4",
+    "entries": [
+      {
+        "bytes": 16367321,
+        "crop": "cucumber",
+        "declared_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+        "key": "weights",
+        "matches_declared": true,
+        "path": "models/cucumber/v1/bestmodel.pt",
+        "sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+        "source_of_truth": "model_registry.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 5505178,
+        "crop": "cucumber",
+        "declared_sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+        "key": "detector",
+        "matches_declared": true,
+        "path": "models/cucumber/v1/lesion_detector_yolo11n.pt",
+        "sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+        "source_of_truth": "model_registry.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 16384581,
+        "crop": "tomato",
+        "declared_sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
+        "key": "weights",
+        "matches_declared": true,
+        "path": "models/tomato/v1/best_finetuned_model.pth",
+        "sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
+        "source_of_truth": "model_registry.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 560288,
+        "crop": "tomato",
+        "declared_sha256": "1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8",
+        "key": "catboost_tair.cbm",
+        "matches_declared": true,
+        "path": "artifacts/catboost_tair.cbm",
+        "sha256": "1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8",
+        "source_of_truth": "docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 231943,
+        "crop": "tomato",
+        "declared_sha256": "b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142",
+        "key": "gru_model.keras",
+        "matches_declared": true,
+        "path": "artifacts/gru_model.keras",
+        "sha256": "b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142",
+        "source_of_truth": "docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 1178,
+        "crop": "tomato",
+        "declared_sha256": "b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5",
+        "key": "feature_scaler.json",
+        "matches_declared": true,
+        "path": "artifacts/feature_scaler.json",
+        "sha256": "b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5",
+        "source_of_truth": "docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 480,
+        "crop": "tomato",
+        "declared_sha256": "1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b",
+        "key": "target_scaler.json",
+        "matches_declared": true,
+        "path": "artifacts/target_scaler.json",
+        "sha256": "1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b",
+        "source_of_truth": "docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 1904,
+        "crop": "tomato",
+        "declared_sha256": "92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b",
+        "key": "metadata.json",
+        "matches_declared": true,
+        "path": "artifacts/metadata.json",
+        "sha256": "92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b",
+        "source_of_truth": "docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 1373796,
+        "crop": "cucumber",
+        "declared_sha256": null,
+        "key": "Tair_lightgbm",
+        "matches_declared": true,
+        "path": "artifacts/cucumber_models/tair_lightgbm.txt",
+        "sha256": "10c0fede3d40524ec310afc5f5e4b959af6ea8c1a3899a3f77a999879d3d6471",
+        "source_of_truth": "artifacts/cucumber_ensemble_manifest.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 1388015,
+        "crop": "cucumber",
+        "declared_sha256": null,
+        "key": "Tair_xgboost",
+        "matches_declared": true,
+        "path": "artifacts/cucumber_models/tair_xgboost.json",
+        "sha256": "ac7b33bc4395e591773bf48e9cc94dee52204182972c4fd941b83046b225e425",
+        "source_of_truth": "artifacts/cucumber_ensemble_manifest.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 24133121,
+        "crop": "cucumber",
+        "declared_sha256": null,
+        "key": "Tair_extratrees",
+        "matches_declared": true,
+        "path": "artifacts/cucumber_models/tair_extratrees.npz",
+        "sha256": "8baf8c5ebeea20443eaecfebcf0549ccdda97a47dd8d1c410d15e50832ec5760",
+        "source_of_truth": "artifacts/cucumber_ensemble_manifest.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 1343155,
+        "crop": "cucumber",
+        "declared_sha256": null,
+        "key": "RHair_lightgbm",
+        "matches_declared": true,
+        "path": "artifacts/cucumber_models/rhair_lightgbm.txt",
+        "sha256": "2a00ce50aa93544a29fef55165794ab56cf1551195a5dd8413117bff967d8283",
+        "source_of_truth": "artifacts/cucumber_ensemble_manifest.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 1378676,
+        "crop": "cucumber",
+        "declared_sha256": null,
+        "key": "RHair_xgboost",
+        "matches_declared": true,
+        "path": "artifacts/cucumber_models/rhair_xgboost.json",
+        "sha256": "63b8bec3832e67f1847ed9af27c2724fd7850a8521dab1f4c6abf6cacb4ad941",
+        "source_of_truth": "artifacts/cucumber_ensemble_manifest.json",
+        "status": "PRESENT",
+        "version": "v1"
+      },
+      {
+        "bytes": 25445455,
+        "crop": "cucumber",
+        "declared_sha256": null,
+        "key": "RHair_extratrees",
+        "matches_declared": true,
+        "path": "artifacts/cucumber_models/rhair_extratrees.npz",
+        "sha256": "d4abf18caec1feff718d9dcaf0395bb44cadb88db32c4d3bb6aae8cbd1cd5db7",
+        "source_of_truth": "artifacts/cucumber_ensemble_manifest.json",
+        "status": "PRESENT",
+        "version": "v1"
+      }
+    ],
+    "registry": "model_registry.json",
+    "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8",
+    "summary": {
+      "digest_mismatch": 0,
+      "missing": 0,
+      "present": 14,
+      "total": 14
+    }
+  },
+  "cucumber_climate": {
+    "engines": [
+      "native LightGBM/XGBoost/ExtraTrees ensemble"
+    ],
+    "execution": "REAL_MODEL",
+    "input": "SYNTHETIC_FIXTURE",
+    "outputs": {
+      "Current_Rhair": 83.8,
+      "Current_Tair": 19.9,
+      "Predicted_Rhair": 83.91680405100635,
+      "Predicted_Tair": 19.917275375609464
+    },
+    "path": "models.cucumber_prediction_pipeline.CucumberPredictionPipeline",
+    "semantics": "delta-style ensemble: Predicted = Current + ensemble delta"
+  },
+  "cucumber_disease": {
+    "crop": "cucumber",
+    "execution": "REAL_MODEL",
+    "input": "SYNTHETIC_FIXTURE (uniform colour image; not diagnostic evidence)",
+    "path": "agrisense.adapters.predict",
+    "result": {
+      "confidence": 0.2145,
+      "crop_type": "cucumber",
+      "model_registry_key": "v1",
+      "model_release_status": "development_only_external_validation_pending",
+      "model_version": "cucumber-model-v1.0.0",
+      "predicted_class": "Powdery_Mildew",
+      "raw_predicted_class": "Powdery_Mildew",
+      "raw_status": "accepted",
+      "rule_label": "powdery_mildew",
+      "status": "classified"
+    }
+  },
+  "import_order": [
+    {
+      "assignment": "/home/user/agrisence-a3/db-assignments/a3-infer-pure_import_api_app-8l8m2gsj",
+      "case": "pure_import_api_app",
+      "exit": 0,
+      "launch": "startup_suppressed_launcher",
+      "stderr_tail": [],
+      "stdout": [
+        "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.006, \"mode\": \"script\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/agrisence-a3/runtime/python312/lib/python312.zip\", \"/home/user/agrisence-a3/runtime/python312/lib/python3.12\", \"/home/user/agrisence-a3/runtime/python312/lib/python3.12/lib-dynload\", \"/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages\"]}",
+        "STARTUP_OK"
+      ]
+    },
+    {
+      "assignment": "/home/user/agrisence-a3/db-assignments/a3-infer-disease_first-6e05q_gb",
+      "case": "disease_first",
+      "exit": 0,
+      "launch": "startup_suppressed_launcher",
+      "stderr_tail": [],
+      "stdout": [
+        "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.006, \"mode\": \"script\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/agrisence-a3/runtime/python312/lib/python312.zip\", \"/home/user/agrisence-a3/runtime/python312/lib/python3.12\", \"/home/user/agrisence-a3/runtime/python312/lib/python3.12/lib-dynload\", \"/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages\"]}",
+        "DISEASE_OK",
+        "CLIMATE_OK",
+        "STARTUP_OK"
+      ]
+    },
+    {
+      "assignment": "/home/user/agrisence-a3/db-assignments/a3-infer-climate_first-xkjzbzwx",
+      "case": "climate_first",
+      "exit": 0,
+      "launch": "startup_suppressed_launcher",
+      "stderr_tail": [],
+      "stdout": [
+        "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.006, \"mode\": \"script\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/agrisence-a3/runtime/python312/lib/python312.zip\", \"/home/user/agrisence-a3/runtime/python312/lib/python3.12\", \"/home/user/agrisence-a3/runtime/python312/lib/python3.12/lib-dynload\", \"/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages\"]}",
+        "CLIMATE_OK",
+        "DISEASE_OK",
+        "STARTUP_OK"
+      ]
+    }
+  ],
+  "rule5": [
+    {
+      "crop": "tomato",
+      "execution": "REAL_CODE_PATH",
+      "guidance": {
+        "data_sources": [
+          "simulation"
+        ],
+        "details": {
+          "agronomist_approved": false,
+          "automatic_treatment": false,
+          "diagnosis_confirmed": false,
+          "guidance_only_no_actuation": true,
+          "guidance_registry_key": "integrated_v1_6",
+          "guidance_status": "inconclusive",
+          "input_compatibility": {
+            "actuator_authorized": false,
+            "input_classification": "legacy_scalar_unverified",
+            "physical_model_eligible": false,
+            "scientific_compatibility": "not_established"
+          },
+          "model_registry_key": "v1",
+          "model_release_status": "unverified_external_prediction",
+          "model_version": "tomato-model-v1.0.0-integration",
+          "prediction_class_original": "Tomato___Leaf_Mold",
+          "result_type": "inconclusive",
+          "setting": "greenhouse",
+          "stage": "vegetative"
+        },
+        "missing": [],
+        "reasons": [
+          "Inconclusive result: no specific treatment; retake the photo or keep monitoring the plant. High confidence alone is not laboratory confirmation."
+        ],
+        "references": [
+          "UC IPM Tomato and University Extension disease management"
+        ],
+        "rule": "5_disease",
+        "status": "insufficient_data"
+      },
+      "input": {
+        "crop_type": "tomato",
+        "now": "2026-12-01T19:44:15.374948+00:00",
+        "prediction": {
+          "confidence": 0.464331,
+          "model_registry_key": "v1",
+          "model_version": "tomato-model-v1.0.0-integration",
+          "predicted_class": "Tomato___Leaf_Mold",
+          "status": "classified"
+        },
+        "readings": {
+          "air_rh": {
+            "source": "simulation",
+            "unit": "%",
+            "value": 78.0
+          }
+        },
+        "setting": "greenhouse",
+        "stage": "vegetative"
+      },
+      "path": "agrisense.rules_bridge.evaluate_rule(5, ...)",
+      "rule": "5_disease"
+    },
+    {
+      "crop": "cucumber",
+      "execution": "REAL_CODE_PATH",
+      "guidance": {
+        "data_sources": [
+          "simulation"
+        ],
+        "details": {
+          "agronomist_approved": false,
+          "automatic_treatment": false,
+          "diagnosis_confirmed": false,
+          "guidance_only_no_actuation": true,
+          "guidance_registry_key": "integrated_v1_6",
+          "guidance_status": "inconclusive",
+          "input_compatibility": {
+            "actuator_authorized": false,
+            "input_classification": "legacy_scalar_unverified",
+            "physical_model_eligible": false,
+            "scientific_compatibility": "not_established"
+          },
+          "model_registry_key": "v1",
+          "model_release_status": "unverified_external_prediction",
+          "model_version": "cucumber-model-v1.0.0",
+          "prediction_class_original": "Powdery_Mildew",
+          "result_type": "inconclusive",
+          "setting": "greenhouse",
+          "stage": "vegetative"
+        },
+        "missing": [],
+        "reasons": [
+          "Inconclusive result: no specific treatment; retake the photo or keep monitoring the plant. High confidence alone is not laboratory confirmation."
+        ],
+        "references": [
+          "UC IPM Cucurbits and University Extension disease management"
+        ],
+        "rule": "5_disease",
+        "status": "insufficient_data"
+      },
+      "input": {
+        "crop_type": "cucumber",
+        "now": "2026-12-01T19:44:15.588785+00:00",
+        "prediction": {
+          "confidence": 0.2145,
+          "model_registry_key": "v1",
+          "model_version": "cucumber-model-v1.0.0",
+          "predicted_class": "Powdery_Mildew",
+          "status": "classified"
+        },
+        "readings": {
+          "air_rh": {
+            "source": "simulation",
+            "unit": "%",
+            "value": 78.0
+          }
+        },
+        "setting": "greenhouse",
+        "stage": "vegetative"
+      },
+      "path": "agrisense.rules_bridge.evaluate_rule(5, ...)",
+      "rule": "5_disease"
+    }
+  ],
+  "tomato_climate": {
+    "engines": [
+      "GRU (humidity)",
+      "CatBoost (temperature diagnostics, persistence policy)"
+    ],
+    "execution": "REAL_MODEL",
+    "input": "SYNTHETIC_FIXTURE",
+    "input_diagnostics": {
+      "has_distribution_shift_warning": false,
+      "out_of_training_range": {}
+    },
+    "outputs": {
+      "Current_Rhair": 78.9,
+      "Current_Tair": 23.6,
+      "Predicted_Rhair": 79.34280899167061,
+      "Predicted_Tair": 23.6,
+      "Predicted_Tair_CatBoost": 23.63269347838821,
+      "temperature_forecast_method": "persistence_fallback"
+    },
+    "path": "models.prediction_pipeline.PredictionPipeline",
+    "semantics": {
+      "humidity": "Predicted_Rhair produced by the real GRU artifact",
+      "temperature": "persistence_fallback is the approved policy; CatBoost value is diagnostics only"
+    }
+  },
+  "tomato_disease": {
+    "crop": "tomato",
+    "execution": "REAL_MODEL",
+    "input": "SYNTHETIC_FIXTURE (uniform colour image; not diagnostic evidence)",
+    "path": "agrisense.adapters.predict",
+    "result": {
+      "confidence": 0.464331,
+      "crop_type": "tomato",
+      "model_registry_key": "v1",
+      "model_release_status": "validation_blocked_development_only",
+      "model_version": "tomato-model-v1.0.0-integration",
+      "predicted_class": "Tomato___Leaf_Mold",
+      "raw_predicted_class": "Tomato___Leaf_Mold",
+      "raw_status": "accepted",
+      "rule_label": "leaf_mold",
+      "status": "classified"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+# A3-CP01-R1 — literal execution commands and observed exits
+# Machine: E2B sandbox ixirxl42i678vca8i3unx (Debian 12, x86_64, glibc 2.36)
+# A3_ROOT=/home/user/agrisence-a3
+# A3PY=/home/user/agrisence-a3/runtime/venv/bin/python
+# BACKEND=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+# Environment for every command: source /home/user/agrisence-a3/logs/build-env.sh
+#
+# TESTED_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c
+# TESTED_TREE      =05b72003fc63fc1192e1291ba224440e0fd739e9
+# Captured: before-integrity snapshot_utc=2026-12-01T19:40:30Z, after-integrity identical
+
+# 0. Runtime reuse verification (no rebuild, no installation)
+$A3PY -c 'import sys, ssl, sqlite3, zlib; ...'                       # exit 0, identity exact
+$A3PY -m pip freeze --all | sha256sum                                # 75d305cf...339597, 123 lines
+cmp <($A3PY -m pip freeze --all) docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+                                                                     # exit 0 (byte identical)
+$A3PY -m pip check                                                   # "No broken requirements found." exit 0
+bash scripts/f02_b3_2_runtime/runtime.sh --preflight                 # LOCAL_RUNTIME_PREFLIGHT=PASS
+
+# 1. Full backend regression, through the corrected startup-suppressed boundary
+cd $BACKEND
+$A3PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+      --mode pytest --label full-regression-r1-final -- \
+      -q tests tests_disease -ra --tb=short \
+      --junitxml=$A3_ROOT/evidence/junit-r1-final.xml
+# → 6196 passed, 1 skipped, 1 warning in 184.87s
+# → child 0 · post_state PASS · overall 0 · mandatory_safety gate=PASS tripwire=EMPTY startup=PASS launch=SUPPRESSED_OK
+# → JUnit: 6197 testcases, 0 failures, 0 errors, 1 skipped
+
+# 2. Finite control suite (71 controls)
+$A3PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py
+# → {"A3_CONTROLS": "PASS", "controls": 71, "passed": 71, "failed": 0} exit 0
+
+# 3. Backend start / probe / stop / controlled restart
+A3_SERVE_OUT=$A3_ROOT/evidence/backend-startups-r1.json \
+$A3PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+      --mode script --label backend-startup-r1 -- a3_serve.py
+# → overall 0 · start 1.02 s · health ok · 48 OpenAPI paths · 6x200 readings
+# → workflow evaluate 200 (monitoring_partial_without_image)
+# → restart same_file_identity=true · 13 tables · persistence true · both phases TERMINATED (-15)
+
+# 4. Real registered-model inference
+A3_INFER_OUT=$A3_ROOT/evidence/inference-r1.json \
+$A3PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+      --mode script --label real-inference-r1 -- a3_infer.py
+# → overall 0 · 14/14 artifact digests match
+# → tomato 79.342809 / 23.6 (persistence_fallback) / CatBoost 23.632693
+# → cucumber 19.917275 / 83.916804
+# → tomato disease Tomato___Leaf_Mold 0.464331 · cucumber Powdery_Mildew 0.2145
+# → Rule 5 inconclusive, guidance_only_no_actuation=true
+# → import order: 3/3 exit 0 with STARTUP_OK (each in its own suppressed process)
+
+# 5. Canonical generator --check, through the same boundary
+$A3PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+      --mode script --label generator-check -- \
+      $BACKEND/scripts/generate_f02_b3_2_partial_matrix.py --check
+# → child 0 · overall 0 · post_state PASS · regenerated JSON byte-identical to
+#   config/f02_b3_2_feature_contracts.json (the script prints nothing when it matches)
+
+# 6. Protected integrity, before and after, at the same executable
+bash $A3_ROOT/logs/integrity.sh $A3_ROOT/evidence/integrity-r1-before.txt   # git_head=30eba22
+bash $A3_ROOT/logs/integrity.sh $A3_ROOT/evidence/integrity-r1-after.txt    # git_head=30eba22
+diff <(sed 1,5d before) <(sed 1,5d after)                                    # empty

@@ -214,3 +214,43 @@ with `ImportError: libGL.so.1`. The runtime was correct and unchanged; the probe
 environment was not. Both the failed capture
 (`evidence/cp01-p2/runtime-verification-first-attempt.txt`) and the corrected capture
 (`evidence/cp01-p2/runtime-verification-second-capture.txt`) are committed.
+
+
+---
+
+## 3. A3-CP01-R1 — runtime reuse (no rebuild, no installation)
+
+R1 was authorised on the explicit condition that the working runtime is *not* rebuilt.
+Verified at R1 start and again after the final execution, on the same files:
+
+| Identity | Observed |
+|---|---|
+| `CPYTHON` | `3.12.12` (`…/runtime/python312/bin/python3.12` via `…/venv/bin/python`) |
+| `SQLITE` | `3.50.4`, source id `2025-07-30 19:33:53 4d8adfb3…e20a3` |
+| `OPENSSL` | `OpenSSL 3.0.20 7 Apr 2026` |
+| `ZLIB` | `1.3.1` compile = `1.3.1` runtime |
+| GLVND | `1.6.0` (native build from A3-02, unchanged) |
+| Package freeze | 123 entries, sha256 `75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597`, **byte-identical** to `docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt` |
+| CP06-2 constraints | `5315e2ed07ce6bd9cc59602a8e71a624db86890e0caf3091ac0323bc09fb198d` |
+| `pip check` | exit 0 |
+| `runtime.sh --preflight` | `LOCAL_RUNTIME_PREFLIGHT=PASS` |
+| Native linkage | `_ssl→runtime/deps/lib64`, `_sqlite3→runtime/deps/lib`, `zlib→runtime/deps/lib` |
+| torch / torchvision | `2.11.0+cu130` / `0.26.0+cu130`, `cuda_available=False` (CPU only) |
+
+`RUNTIME_REBUILT=NO`, `RUNTIME_REUSED=YES`. No package installation, no dependency
+substitution and no metadata change was performed in R1.
+
+### 3.1 `.pth` byte baseline (new in R1)
+
+`scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json` pins the SHA-256 of every
+`.pth` file installed in the venv site-packages, generated **from the installed bytes**
+(`interpreter_at_generation: 3.12.12`, `interpreter_path_at_generation:
+…/runtime/venv/bin/python`) with explicit provenance: it is a freeze of observed bytes,
+not an authenticated historical record. The single member is
+`distutils-precedence.pth` (151 bytes, `2638ce9e…f5d224`), the setuptools distutils shim.
+
+Verification semantics: each `.pth` found in the trusted site-packages must appear with
+identical bytes; unknown, modified, symlinked or missing members are rejected, and approval
+is **never** by filename. R1 exercised a deliberate byte modification of that file: the
+launcher rejected it (`LAUNCH_PTH_DIGEST_MISMATCH`) and the file was restored
+byte-identically and re-verified in the same control run.

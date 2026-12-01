@@ -15,6 +15,40 @@ ALLOWED (new files only; existing files inside these trees are never rewritten)
 docs/M3/parallel/A3/**
 scripts/f02_b3_2_runtime/parallel_a3/**
 
+A3-owned files (complete list, R1)
+----------------------------------
+docs/M3/parallel/A3/
+  CLEAN_RUNTIME_CANDIDATE_REPORT.md        clean-install-runbook.md
+  r1-findings-resolution.md                database-isolation-evidence.md
+  archive-and-wheel-verification.md        runtime-provenance.md
+  regression-summary.md                    shared-change-requests.md
+  coordination-packet.md                   path-ownership-manifest.txt
+  evidence-manifest.sha256                 (live manifest, regenerated in R1)
+  evidence-manifest.cp01-historical.sha256 (CP01 manifest, preserved verbatim)
+  evidence/historical-preservation-inventory.md
+  evidence/historical/**                   (17 preserved CP01 originals + 4 driver scripts)
+  evidence/cp01-p1/**  evidence/cp01-p2/**  evidence/execution/**  evidence/logs/**
+  evidence/integrity-before.txt            evidence/integrity-after.txt
+  evidence/r1/**                           (R1 logs, JUnit, JSON records, integrity, commands)
+scripts/f02_b3_2_runtime/parallel_a3/
+  a3_launch.py            (R1) startup-suppressed launcher + trusted init
+  a3_pth_baseline.json    (R1) pinned .pth bytes with provenance
+  a3_db_guard.py          a3_bootstrap.py        a3_pytest_plugin.py
+  a3_run.py               a3_controls.py         a3_controls_r1.py   (R1)
+  a3_probe.py             (R1) a3_f04_probe.py   (R1)
+  a3_infer.py             a3_serve.py
+
+IGNORED-PATH NOTE (R1/F01)
+--------------------------
+Two unanchored backend-root .gitignore rules reach into A3 evidence paths:
+  line 8  logs/    → docs/M3/parallel/A3/evidence/logs/
+  line 12 *.log    → every .log file, including evidence/historical/*.log
+The shared .gitignore is NOT modified (out of scope). Files under those rules must be
+staged with an explicit, *named* `git add -f` (no wildcard, no directory force-add) and the
+staged blob re-hashed from the index (`git show :<path> | sha256sum`) before committing.
+Any new evidence directory should avoid the names `logs/` and the `.log` suffix where the
+Git plumbing allows it; `evidence/r1/logs/` is intentional and force-added by name.
+
 DENIED (read-only; verified unchanged before every commit)
 ---------------------------------------------------------
 scripts/f02_b3_2_runtime/runtime.sh                    (blob 08cb0a79f83b532b6a142ed4ce1e789e58142201)
@@ -56,6 +90,18 @@ The baseline application constructs its GreenhouseStore during import and falls 
 A3 never intentionally creates, opens for mutation, deletes or modifies that file or its
 sidecars. Presence and symlink-aware absence of that path are asserted before and after every
 application-capable execution.
+
+R1 PATH-SAFETY CONTRACT (runtime behaviour, not only commit policy)
+------------------------------------------------------------------
+A3_ROOT, the assignment parent-root and TMPDIR are validated as literal path components
+before anything is resolved, created, chmod-ed or reused:
+  * absolute, already normalised, no '.'/'..' components, no duplicate separators;
+  * every existing component lstat-checked, a symlink anywhere in the chain refused;
+  * the leaf must be owned by this uid and carry no group/other bits;
+  * a missing leaf may be created 0700 only when the whole parent chain is real and safe;
+  * an unsafe existing destination is REJECTED and left untouched — never repaired.
+TMPDIR stays below /tmp (/tmp/a3-tmp) because the baseline F02 preflight requires its
+private sandboxes there; a TMPDIR inside the A3 root is not reintroduced.
 
 COMMIT-TIME ENFORCEMENT
 -----------------------

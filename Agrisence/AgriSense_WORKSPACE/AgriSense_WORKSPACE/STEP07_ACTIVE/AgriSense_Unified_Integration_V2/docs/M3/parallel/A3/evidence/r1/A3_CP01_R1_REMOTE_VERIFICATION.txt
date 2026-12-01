@@ -1,0 +1,25 @@
+A3-CP01-R1 — REMOTE EVIDENCE-MANIFEST VERIFICATION
+==================================================
+Method (never a local `sha256sum -c` alone):
+  1. the evidence commit is pushed to origin/arena/eb780cb6-agrisence;
+  2. every manifested path is checked to exist in the REMOTE tree:
+       git ls-tree -r --name-only origin/arena/eb780cb6-agrisence -- docs/M3/parallel/A3
+  3. every manifested path's bytes are re-hashed from the REMOTE object store:
+       git cat-file blob origin/arena/eb780cb6-agrisence:<path> | sha256sum
+     and compared with the manifest entry;
+  4. the historical CP01 manifest is verified to still be byte-identical to the
+     published CP01 blob (it must never be rewritten).
+
+Manifest facts at commit time
+-----------------------------
+manifest_file        = docs/M3/parallel/A3/evidence-manifest.sha256
+manifest_entries     = 69   (68 previously listed artifacts + this record)
+local_check_exit     = 0   (every entry matched on disk before commit)
+historical_manifest  = docs/M3/parallel/A3/evidence-manifest.cp01-historical.sha256
+historical_entries   = 31  (preserved verbatim, unchanged)
+tested_executable    = 30eba22772b9aa792f28ad3cd7b0ce26421bdf1c
+tested_tree          = 05b72003fc63fc1192e1291ba224440e0fd739e9
+
+Results and the exact commands/output are appended below by the lane after the push;
+entries that are intentionally absent from any earlier manifest are identified in
+evidence/historical-preservation-inventory.md §7 (none remain absent in this set).

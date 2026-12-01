@@ -170,30 +170,58 @@ $P -m pip check                                        # exit 0
 
 ---
 
-## 7. Safe execution
+## 7. Safe execution (R1: startup-suppressed launcher)
+
+Every command below carries the **mandatory suppression flags** `-E -s -S -B`. Without
+them the wrapper refuses to run (`LAUNCH_NOT_SUPPRESSED`, exit 3) — that is the point:
+`-S` means `site` never runs, so no `sitecustomize`, `usercustomize`, `.pth` or user site
+can execute before validation; `-E` makes every `PYTHON*` variable inert (including
+`PYTHONPATH`, so an injected path cannot shadow an application root); `-B` replaces
+`PYTHONDONTWRITEBYTECODE`, which `-E` would otherwise ignore.
 
 ```bash
 cd <backend root>
 A3PY="$AGRISENCE_RUNTIME_ROOT/venv/bin/python"
 
 # full regression (guarded, fresh disposable DB, mandatory post-state)
-"$A3PY" scripts/f02_b3_2_runtime/parallel_a3/a3_run.py --mode pytest --label full-regression-final -- \
-        -q tests tests_disease -ra --tb=short --junitxml="$A3_ROOT/evidence/junit-full-regression.xml"
+"$A3PY" -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+        --mode pytest --label full-regression-final -- \
+        -q tests tests_disease -ra --tb=short \
+        --junitxml="$A3_ROOT/evidence/junit-full-regression.xml"
 
-# finite safety controls (Q1/Q2/Q3 + all partitions)
-"$A3PY" scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py
+# finite safety controls (71 controls: Q1/Q2/Q3 + R1 causal sets)
+"$A3PY" -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py
 
 # real-model inference (no mocks)
-"$A3PY" scripts/f02_b3_2_runtime/parallel_a3/a3_run.py --mode script --label real-inference -- a3_infer.py
+"$A3PY" -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+        --mode script --label real-inference -- a3_infer.py
 
 # loopback backend start/stop/probe/restart
-"$A3PY" scripts/f02_b3_2_runtime/parallel_a3/a3_run.py --mode script --label backend-startup -- a3_serve.py
+"$A3PY" -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+        --mode script --label backend-startup -- a3_serve.py
+
+# canonical generator reproducibility check, through the same boundary
+"$A3PY" -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+        --mode script --label generator-check -- $PWD/scripts/generate_f02_b3_2_partial_matrix.py --check
 ```
+
+The wrapper never runs application code itself: it launches
+`python -E -s -S -B a3_launch.py --mode <pytest|script|server> -- …`, which
+
+1. asserts the suppression flags and that `site` never ran;
+2. locates the venv by canonical path (owner, mode, `pyvenv.cfg`);
+3. hashes every `.pth` against `a3_pth_baseline.json` **before** anything executes it
+   (unknown file, changed bytes, symlink or missing baseline member ⇒ rejection);
+4. activates only that verified directory, constrains `sys.path`;
+5. installs the tripwire and runs the gate **before the backend root is on `sys.path`**;
+6. dispatches to pytest, the driver script or the real server.
 
 Never launch `python -m pytest` directly against the backend: that bypasses the gate, the
 tripwire and the mandatory post-state, and it can target the repository default database.
 Never set `AGRISENSE_DB_PATH`/`A3_LANE_PROCESS_DIR` yourself — the wrapper rejects
-pre-set values by design.
+pre-set values by design. If a `.pth` legitimately changes (a new wheel install), re-freeze
+the baseline deliberately (`a3_pth_baseline.json` keeps the provenance fields) and record
+why; never edit the digest to make a run pass.
 
 ---
 
@@ -201,7 +229,8 @@ pre-set values by design.
 
 The runtime is ephemeral and deliberately **not** committed. To recover after a reset:
 
-1. Re-check out the executable candidate commit (recorded in `coordination-packet.md`).
+1. Re-check out the executable candidate commit (recorded in `coordination-packet.md`;
+   the current one is `30eba22772b9aa792f28ad3cd7b0ce26421bdf1c`, tree `05b72003…`).
 2. Re-run §1–§5 verbatim from a bare host. All identities in §4 must match; a mismatch is
    a hard stop, not something to work around.
 3. Re-run `runtime.sh --preflight` and confirm the freeze digest `75d305cf…` and

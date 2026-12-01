@@ -197,6 +197,31 @@ The only difference between them is the A3 documentation file created by this la
 
 ---
 
+## 8A. A3-CP01-R1 correction and re-verification (current)
+
+Central engineering accepted five findings from the CP01 independent review and
+authorised one finite corrective revision (F01–F05). Details and per-finding evidence:
+`r1-findings-resolution.md`. Summary of what changed and what was re-proved:
+
+| Item | Result |
+|---|---|
+| F01 evidence publication | two unanchored `.gitignore` rules (`logs/`, `*.log`) had silently excluded five manifest members; all five recovered **5/5 digest-verified**, plus 17 surviving originals published for the first time. Historical manifest preserved verbatim (`evidence-manifest.cp01-historical.sha256`). |
+| F02 mandatory post-state | now a schema with predicates (gate, tripwire, startup boundary, `.pth` bytes, suppressed launch, explicit `mandatory_safety`); 8 new causal controls, all yield exit 5 where a failure is required and 0 only when every predicate holds. |
+| F03 startup boundary | every application-capable process now starts as `python -E -s -S -B a3_launch.py …`; the wrapper refuses to run unsuppressed; `.pth` approval is by pinned **bytes**, never by filename; the backend root is added to `sys.path` only after the gate. 13 prevention/causality controls. |
+| F04 path safety | literal component validation before any resolution/creation, symlink/alias/`..`/`//`/relative refused, unsafe `TMPDIR` refused and **never repaired**; 10 controls. |
+| F05 identity binding | historical tree corrected to `f8cce4e5…` with the true snapshot identities recorded; the corrected executable was committed before verification and before/after integrity were captured at that same SHA. |
+| Runtime | **reused, not rebuilt**: 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20 / zlib 1.3.1 / GLVND 1.6.0, freeze byte-identical (123 entries, `75d305cf…`), `pip check` 0, preflight PASS. |
+| Controls | **71/71 PASS** (was 39). |
+| Full regression | **6196 passed, 1 skipped, 1 warning in 184.87 s**, exit 0, on `30eba22`. |
+| Backend / inference | unchanged behaviour: 48 OpenAPI paths, restart `same_file_identity=true`, 13 tables; tomato 79.342809 / 23.6, cucumber 19.917275 / 83.916804, `Leaf_Mold` 0.464331, `Powdery_Mildew` 0.2145, Rule 5 `inconclusive`/`guidance_only_no_actuation=true`, 14/14 artifact digests. |
+| Generator `--check` | **MATCH** (byte-identical regeneration), exit 0 through the guarded boundary. |
+| Integrity | before/after snapshots at `30eba22` are identical; 26/26 artifacts, 6/6 components, freeze identical, default DB absent. |
+| Status | still **`CLEAN_HOST_REPRODUCIBILITY=ESTABLISHED_PENDING_REVIEW`**; `FINAL_COMBINED_RELEASE_RETEST=PENDING`. |
+
+The R1 revision is a boundary/post-state/path correction only: no application, test,
+requirement, dependency, registry, scientific artifact or shared runtime script changed,
+and the runtime was not rebuilt.
+
 ## 9. Limitations (carried, not resolved)
 
 * The guest cannot observe its own image digest or physical host identity. "Independent

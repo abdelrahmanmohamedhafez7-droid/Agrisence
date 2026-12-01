@@ -1,8 +1,20 @@
 # A3 — Regression Summary
 
-Lane: **A3**. Executed on the exact committed executable
-`044d915ee1c410c42b949534e7a6452712ab4e48` (tree `214b7b4…` — see the coordination
-packet for the exact value), on the A3-built clean runtime.
+Lane: **A3**. Two runs are recorded here and they are never conflated:
+
+* **CP01 (historical)** — executable `044d915ee1c410c42b949534e7a6452712ab4e48`,
+  tree `f8cce4e5be7659a76f0f35b898597709fe5ab6f7`, the CP01 wrapper before the R1
+  corrections. This run is historical evidence of *that* executable.
+  *(R1/F05: an earlier revision of this file recorded the tree as `214b7b4…`. That was a
+  documentation error — no such object exists in this history. The correct tested tree is
+  `f8cce4e5…`. The historical integrity snapshots keep their true identities:
+  before = `fecbd84d78f0ea01f12378301fb65aa262f05f01`, after = `044d915e…`; the
+  intervening commit `044d915` changes only the A3-owned wrapper's `TMPDIR` to satisfy the
+  baseline `/tmp` sandbox prerequisite. This was an identity/documentation defect, not a
+  scientific-artifact or application regression, and it is not characterised as one.)*
+* **CP01-R1 (current)** — executable `30eba22772b9aa792f28ad3cd7b0ce26421bdf1c`,
+  tree `05b72003fc63fc1192e1291ba224440e0fd739e9`, the corrected launcher and post-state
+  schema. See §6. The CP01 result is **not** relabelled as a run of the R1 wrapper.
 
 ---
 
@@ -150,3 +162,36 @@ recorded with their actual cause and disposition.
   interoperability, Gate SW/FULL, S4/S5 integration and production readiness are
   outside this lane and are not asserted.
 * RT02 and `M3-B-RUNTIME-EXCEPTION-001` remain open; A3 does not self-close them.
+
+
+---
+
+## 6. A3-CP01-R1 re-execution (corrected executable)
+
+Executed on the exact committed executable `30eba22772b9aa792f28ad3cd7b0ce26421bdf1c`
+(tree `05b72003…`) through the corrected startup-suppressed launcher:
+
+```bash
+<A3_PY> -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+  --mode pytest --label full-regression-r1-final -- \
+  -q tests tests_disease -ra --tb=short \
+  --junitxml=/home/user/agrisence-a3/evidence/junit-r1-final.xml
+```
+
+| Field | CP01 (`044d915`) | **R1 (`30eba22`)** |
+|---|---|---|
+| Result line | `6196 passed, 1 skipped, 1 warning in 195.61s` | **`6196 passed, 1 skipped, 1 warning in 184.87s`** |
+| Child (pytest) exit | 0 | **0** |
+| Post-state | PASS | **PASS** (now schema-enforced) |
+| Overall wrapper exit | 0 | **0** |
+| JUnit testcases / failures / errors / skipped | 6197 / 0 / 0 / 1 | **6197 / 0 / 0 / 1** |
+| Startup mode | ordinary Python startup | **`-E -s -S -B` + verified `.pth` bytes + explicit init** |
+| `mandatory_safety` | not emitted | `gate=PASS, tripwire=EMPTY, startup=PASS, launch=SUPPRESSED_OK` |
+| Hash seed | `PYTHONHASHSEED=0` honoured | randomization active (`-E` makes the variable inert) — recorded, no effect on the result |
+
+The identical test counts are reported as observed, not forced: no test, expectation or
+dependency was modified, and the counts were not targeted.
+
+Full raw log: `evidence/r1/logs/full-regression-r1-final.log` (inside
+`evidence/r1/logs/r1-final-sequence.log`); JUnit: `evidence/r1/junit-r1-final.xml`;
+wrapper JSON: `evidence/r1/wrapper-final-full-regression-r1-final.json`.

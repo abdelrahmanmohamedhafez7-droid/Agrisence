@@ -1,135 +1,128 @@
-# A3 — Final Coordination Packet
+# A3 — Coordination Packet (A3-CP01-R1)
 
 ```
 LANE=A3
-CHECKPOINT=CP01-P4
+CHECKPOINT=A3_CP01_R1_INDEPENDENT_REVIEW
 BASE_SHA=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
-ACTUAL_BRANCH=arena/eb780cb6-agrisence
-APPROVED_BRANCH_MAPPING=APPROVED (arena/eb780cb6-agrisense; originally proposed parallel/runtime-reproducibility left UNCREATED, verified absent at origin)
-LOCAL_HEAD=<see "Identities" below — evidence commit>
-REMOTE_HEAD=<same as LOCAL_HEAD after push>
-TESTED_EXECUTABLE=044d915ee1c410c42b949534e7a6452712ab4e48
-TESTED_TREE=f8cce4e5be7659a76f0f35b898597709fe5ab6f7
-EVIDENCE_HEAD=<the commit that adds this packet>
-WORKTREE_STATUS=clean (only A3-owned paths ever added)
-ENVIRONMENT_KIND=INDEPENDENT_FRESH_HOST_OR_CONTAINER
-HOST_PROVENANCE=E2B sandbox ixirxl42i678vca8i3unx / template jalyrq61z6ksrcytlqtk; Debian 12 bookworm; Linux 6.1.158+ x86_64; glibc 2.36; gcc 12.2.0; image digest NOT exposed to guest
-WORKSPACE_ISOLATION=EXCLUSIVE (private 0700 A3 root outside the repository; no A1/A2/CP05/CP06 path exists in this sandbox)
-DISK_PREFLIGHT=PASS 18.1 GiB free / 5.68 M inodes free before downloads; 12 GiB used afterwards
-A3_01=COMPLETE (source, environment, ownership, prerequisite inventory recorded)
-A3_02=COMPLETE (11/11 archives exact, clean build exit 0, runtime identity exact, freeze byte-identical, pip check 0)
-A3_03=COMPLETE (guarded boundary 39/39 controls, real backend + real model inference, full regression 6196 passed)
-A3_04=COMPLETE (this documentation set + checksummed evidence)
-ARCHIVE_INTEGRITY=PASS 11/11 exact digests; SQLite header abd1514e… verified separately; R12 vs CP06 xorgproto identities kept distinct
-PACKAGE_FREEZE=PASS 123 entries byte-identical; sha256 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
-NATIVE_LINKAGE=PASS _ssl→deps/lib64/libssl.so.3, _sqlite3→deps/lib/libsqlite3.so.0, zlib→deps/lib/libz.so.1, libGL.so.1→libGLX/libGLdispatch (genuine GLVND 1.6.0)
-DATABASE_PREIMPORT_SAFETY=PASS gate runs stdlib-only before any application import; tripwire checked first
-DATABASE_CAUSAL_CONTROLS=PASS 39/39 (every control asserts exact exit + exact reason)
-DATABASE_POST_EXECUTION_SAFETY=PASS mandatory parent re-validation on every invocation
-Q1_POST_STATE_ENFORCEMENT=PASS (missing→5, malformed→5, incomplete→5, attestation fail→5, child fail preserved→7, positive→0)
-Q2_STARTUP_PREIMPORT_BOUNDARY=PASS (sitecustomize/.pth/PYTHONSTARTUP/user-site/pre-gate import all rejected; rejected import created no DB)
-Q3_ASSIGNMENT_ROOT_SAFETY=PASS (permissions/ownership/symlink/missing root and symlink/foreign/sibling child all rejected)
-BACKEND_STARTUP=PASS loopback start 1.02 s, health 200, OpenAPI 48 paths, 6 readings 200, workflow evaluate 200, restart on same file (inode identical), 13 tables persisted
-REAL_MODEL_INFERENCE=PASS tomato GRU 79.3428 / persistence 23.6 / CatBoost diag 23.6327; cucumber ensemble 19.9173/83.9168; tomato Leaf_Mold 0.4643; cucumber Powdery_Mildew 0.2145; Rule5 via rules_bridge; all 3 import orders exit 0; 14/14 artifact digests match
-FULL_REGRESSION=PASS 6196 passed, 1 skipped, 1 warning, exit 0 (195.61 s) on the exact committed executable
-PROTECTED_INTEGRITY=PASS 26/26 artifacts, 6/6 components, V3/V4, freeze, shared scripts, default DB absent — before and after
-PATH_OWNERSHIP=PASS only docs/M3/parallel/A3/** and scripts/f02_b3_2_runtime/parallel_a3/** added
-CHANGED_PATHS=<list below>
-RT01=PASS BY REFERENCE (archive integrity controls exercised by the regression suite; no RT01 artifact was modified)
-RT02=NOT CLOSED BY A3 (remains open; A3 provides reproducibility evidence only)
-M3_B_RUNTIME_EXCEPTION_001=NOT CLOSED BY A3 (remains open)
-WINDOWS_LINUX_INTEGRITY=NOT VERIFIED (Linux-only execution; no line-ending or LFS policy changed)
-CLEAN_HOST_REPRODUCIBILITY=ESTABLISHED_PENDING_REVIEW
-SHARED_CHANGE_REQUESTS=NONE RAISED (two observations recorded, both handled in-lane)
-REMAINING_MATERIAL_BLOCKERS=None for A3 scope; limitations listed below
-FINAL_COMBINED_RELEASE_RETEST=PENDING
+BRANCH=arena/eb780cb6-agrisence
+R1_STARTING_HEAD=3db532f0a6c49523e546a5016076e1872f578343
+PRESERVATION_COMMIT=e3cdee0ce6011ed8a70f1f8565c74afe01fa63df
+EXECUTABLE_CANDIDATE=163fd0646a90e9ed538203b2a11e698618762a19
+TESTED_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c
+TESTED_TREE=05b72003fc63fc1192e1291ba224440e0fd739e9
+REMOTE_EVIDENCE_HEAD=<the commit that adds this packet and evidence/r1/**>
+EVIDENCE_TREE=<the tree of REMOTE_EVIDENCE_HEAD>
+LOCAL_HEAD=<same as REMOTE_EVIDENCE_HEAD>
+REMOTE_HEAD=<same as REMOTE_EVIDENCE_HEAD>
+WORKTREE_STATUS=clean
+AHEAD_BEHIND=AHEAD_OF_BASELINE=8 / BEHIND_BASELINE=0
+CHANGED_PATHS=<enumerated in section "Changed paths">
+A3_F01=RESOLVED (5/5 digest-verified recoveries force-added by name; 17 further originals published; historical manifest preserved verbatim)
+A3_F02=RESOLVED (post-state is a schema with predicates; 8 new causal controls, each yields exit 5 where a failure is required)
+A3_F03=RESOLVED (startup-suppressed launcher -E -s -S -B for every application-capable process; .pth approved by pinned bytes; backend root added only after the gate; 13 prevention/causality controls)
+A3_F04=RESOLVED (literal-component validation before resolution; unsafe destinations rejected and never repaired; 10 controls)
+A3_F05=RESOLVED (historical tree corrected to f8cce4e5...; true snapshot identities recorded; corrected executable committed and bound before verification)
+HISTORICAL_EVIDENCE_AVAILABILITY=COMPLETE (all 5 previously unpublished originals recovered byte-identical; further pre-fix runs preserved)
+HISTORICAL_MANIFEST_PRESERVED=YES (evidence-manifest.cp01-historical.sha256, 31 entries, sha256 6dc018e0...)
+REMOTE_MANIFEST_ENTRIES=<verified after push, see "Remote verification">
+REMOTE_MANIFEST_COMPLETENESS=<verified after push>
+REMOTE_MANIFEST_BYTE_VERIFICATION=<verified after push>
+RUNTIME_REUSED=YES
+RUNTIME_REBUILT=NO
+RUNTIME_PREFLIGHT=LOCAL_RUNTIME_PREFLIGHT=PASS
+PACKAGE_FREEZE=PASS (123 entries, 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597, byte-identical)
+PIP_CHECK=PASS (exit 0)
+Q1_CAUSAL_CONTROLS=PASS (Q1-R1-01 gate false, 02 missing startup, 03 nonempty tripwire, 04 failed safety, 04b absent launch, 04c unproven .pth, 04d active user site, 05 child failure preserved, 06 positive)
+Q2_CAUSAL_PREVENTION=PASS (sitecustomize, executable .pth, usercustomize, PYTHONSTARTUP, PYTHONPATH app-root shadowing, modified real-venv .pth — mutation prevented, executability proven separately, .pth restored byte-identically)
+Q3_PATH_CONTROLS=PASS (symlinked A3_ROOT, symlinked parent-root, '//', '..', relative, 0777 TMPDIR, root-owned TMPDIR, missing leaf, live TMPDIR, token dir)
+TOTAL_A3_CONTROLS=71/71 PASS (was 39)
+BACKEND_STARTUP_AND_RESTART=PASS (start 1.02 s, 48 OpenAPI paths, 6x200 readings, evaluate 200, restart same_file_identity=true, 13 tables, persistence true)
+REAL_REGISTERED_MODEL_INFERENCE=PASS (14/14 artifact digests; tomato 79.342809/23.6/CatBoost 23.632693; cucumber 19.917275/83.916804; Leaf_Mold 0.464331; Powdery_Mildew 0.2145; Rule5 inconclusive guidance_only_no_actuation=true; 3/3 import orders exit 0)
+GENERATOR_CHECK=PASS (--check regenerates config/f02_b3_2_feature_contracts.json byte-identically, exit 0, through the guarded boundary)
+FULL_REGRESSION=PASS (6196 passed, 1 skipped, 1 warning in 184.87 s)
+JUNIT_TESTCASES=6197
+JUNIT_FAILURES=0
+JUNIT_ERRORS=0
+JUNIT_SKIPPED=1
+CHILD_EXIT=0
+POST_STATE=PASS (mandatory_safety: gate=PASS, tripwire=EMPTY, startup=PASS, launch=SUPPRESSED_OK)
+OVERALL_EXIT=0
+PROTECTED_INTEGRITY=PASS (before/after identical at the same executable: 26/26 artifacts, 6/6 components, V3/V4, freeze, shared scripts, default DB + sidecars absent, tracked_file_count=2198)
+PATH_OWNERSHIP=PASS (only docs/M3/parallel/A3/** and scripts/f02_b3_2_runtime/parallel_a3/**; .gitignore unmodified)
+ENVIRONMENT_PROVENANCE_LIMITATIONS=carried (no guest-visible image digest or hardware attestation; same Debian-12 family; CPU only)
+SHARED_CHANGE_REQUESTS=NONE RAISED (two observations remain recorded in shared-change-requests.md)
+REMAINING_MATERIAL_BLOCKERS=None for A3 scope; limitations listed in the candidate report section 9
 READY_FOR_INDEPENDENT_REVIEW=YES
+FINAL_COMBINED_RELEASE_RETEST=PENDING
+A3_FINAL_ACCEPTANCE=PENDING (A3 does not self-approve)
+RT02=NOT CLOSED BY A3
+M3_B_RUNTIME_EXCEPTION_001=NOT CLOSED BY A3
+R12_STRICT_COMPLETION_AUDIT=UNTOUCHED (historically attributed; A3 does not own S3 closure)
 ```
 
-## Identities
+## Changed paths (all A3-owned; no existing file outside the A3 trees was modified)
 
-| Item | Value |
+```
+docs/M3/parallel/A3/evidence/logs/{controls-final,full-regression-final,inference-final,serve-final}.log   (+runtime-build-conclusion.txt)   [F01, force-added]
+docs/M3/parallel/A3/evidence/historical/**                     17 preserved originals + 4 driver scripts  [F01]
+docs/M3/parallel/A3/evidence/historical-preservation-inventory.md                                        [F01]
+docs/M3/parallel/A3/evidence-manifest.cp01-historical.sha256                                            [F01]
+docs/M3/parallel/A3/evidence/r1/**                             R1 logs, JUnit, JSON records, integrity, commands
+docs/M3/parallel/A3/evidence-manifest.sha256                   regenerated live manifest
+docs/M3/parallel/A3/r1-findings-resolution.md                  new
+docs/M3/parallel/A3/{CLEAN_RUNTIME_CANDIDATE_REPORT,regression-summary,database-isolation-evidence,
+                     runtime-provenance,clean-install-runbook,path-ownership-manifest,coordination-packet}.md|txt  updated
+scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py              new  [F03]
+scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json      new  [F03]
+scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r1.py         new  [F02/F03/F04 controls]
+scripts/f02_b3_2_runtime/parallel_a3/a3_probe.py               new  [controls]
+scripts/f02_b3_2_runtime/parallel_a3/a3_f04_probe.py           new  [controls]
+scripts/f02_b3_2_runtime/parallel_a3/{a3_run,a3_db_guard,a3_bootstrap,a3_pytest_plugin,
+                                      a3_controls,a3_infer,a3_serve}.py   modified [F02/F03/F04]
+```
+
+## Commits since the R1 starting head
+
+| Commit | Content |
 |---|---|
-| Base commit / tree | `d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d` / `cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6` |
-| CP01-P1 (A3-01 inventory) | `51bdbb4` |
-| A3-03 boundary scripts | `ddfe601` |
-| Executable validation candidate | `fecbd84` |
-| Executable candidate + TMPDIR fix = **tested executable** | **`044d915`** (tree `f8cce4e5be7659a76f0f35b898597709fe5ab6f7`) |
-| Evidence commit (this packet) | the commit adding `docs/M3/parallel/A3/*` and its evidence |
-| Remote | `origin/arena/eb780cb6-agrisence` |
-| Immutable source branch | `parallel/s4-disease-compatibility` = `d57dfd0…` (unchanged) |
-| `parallel/runtime-reproducibility` | absent (never created) |
+| `e3cdee0` | F01 preservation-only: five recoveries + 17 originals + historical manifest |
+| `163fd06` | F02/F03/F04 executable candidate (schema, launcher, literal paths, 71 controls) |
+| `30eba22` | F02 launcher publishes the post-state for plain scripts — **the tested executable** |
+| *(evidence commit)* | R1 documentation and evidence (`evidence/r1/**`, regenerated manifest) |
 
-The executable candidate (`044d915`) and the execution evidence are deliberately in
-separate commits.
+## Evidence map
 
-## Changed paths (all new files)
+| Claim | Artifact |
+|---|---|
+| F01 recoveries and dispositions | `evidence/historical-preservation-inventory.md` |
+| F02/F03/F04 causal controls | `evidence/r1/control-suite-r1.json`, `evidence/r1/logs/r1-final-sequence.log`, `evidence/r1/historical/controls-r1-run*.log` |
+| Full regression | `evidence/r1/logs/r1-final-sequence.log`, `evidence/r1/junit-r1-final.xml`, `evidence/r1/wrapper-final-full-regression-r1-final.json` |
+| Backend | `evidence/r1/backend-startups-r1.json`, `evidence/r1/wrapper-final-backend-startup-r1.json` |
+| Inference | `evidence/r1/inference-r1.json`, `evidence/r1/wrapper-final-real-inference-r1.json` |
+| Generator | `evidence/r1/wrapper-final-generator-check.json` (child exit 0, no diff) |
+| Integrity before/after | `evidence/r1/integrity-r1-before.txt`, `evidence/r1/integrity-r1-after.txt` |
+| Literal commands and exits | `evidence/r1/execution-commands.txt` |
+| Findings mapping | `r1-findings-resolution.md` |
 
-```
-docs/M3/parallel/A3/CLEAN_RUNTIME_CANDIDATE_REPORT.md
-docs/M3/parallel/A3/runtime-provenance.md
-docs/M3/parallel/A3/archive-and-wheel-verification.md
-docs/M3/parallel/A3/clean-install-runbook.md
-docs/M3/parallel/A3/path-ownership-manifest.txt
-docs/M3/parallel/A3/regression-summary.md
-docs/M3/parallel/A3/database-isolation-evidence.md
-docs/M3/parallel/A3/shared-change-requests.md
-docs/M3/parallel/A3/coordination-packet.md
-docs/M3/parallel/A3/evidence-manifest.sha256
-docs/M3/parallel/A3/evidence/**                          (raw logs, JUnit, JSON records)
-scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py
-scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py
-scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py
-scripts/f02_b3_2_runtime/parallel_a3/a3_run.py
-scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py
-scripts/f02_b3_2_runtime/parallel_a3/a3_infer.py
-scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py
-```
+## Preservation honest notes
 
-No existing file was modified, renamed or deleted. Both sides of the path set were
-checked; no file-mode change was made to any pre-existing file.
+1. The first two R1 generator attempts (post-state missing → exit 5; wrong relative target
+   path → `SCRIPT_NOT_FOUND` exit 3) were written to the same log file that the successful
+   rerun then overwrote. Their outcomes are recorded here and in
+   `r1-findings-resolution.md` §F05 from the actual run output; the raw bytes of those two
+   attempts no longer exist and are **not** reconstructed.
+2. `evidence/r1/historical/` preserves the four intermediate R1 control runs verbatim
+   (run1 = 2 failed, run2/run3 = 40/40 with the R1 results silently dropped by a module
+   double-import, run4 = 71/71) and the inference smoke run whose import-order probes were
+   refused by the gate before each probe got its own assignment.
+3. The R1 wrapper's `-E` flag makes `PYTHONHASHSEED` inert, so R1 ran with hash
+   randomization active (CP01 used seed 0). Recorded in the launch state as
+   `pythonhashseed_honoured: false`; no effect on the result.
 
-## Exact test commands and exits
+## Remote verification
 
-```bash
-# 1. full backend regression (tested executable 044d915)
-<A3PY> scripts/f02_b3_2_runtime/parallel_a3/a3_run.py --mode pytest \
-  --label full-regression-final -- -q tests tests_disease -ra --tb=short \
-  --junitxml=<A3_ROOT>/evidence/junit-full-regression.xml
-# child exit 0 · post-state PASS · overall 0 · 6196 passed, 1 skipped, 1 warning, 195.61 s
-
-# 2. finite safety controls
-<A3PY> scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py
-# A3_CONTROLS=PASS · 39 controls, 39 passed, 0 failed, 3.8 s
-
-# 3. real-model inference
-<A3PY> scripts/f02_b3_2_runtime/parallel_a3/a3_run.py --mode script --label real-inference -- a3_infer.py
-# overall 0 · 26.3 s · 14/14 artifact digests match
-
-# 4. backend start/stop/probe/restart
-<A3PY> scripts/f02_b3_2_runtime/parallel_a3/a3_run.py --mode script --label backend-startup -- a3_serve.py
-# overall 0 · 3.5 s · restart on the same file (inode identical)
-```
-
-## Shared dependencies
-
-* Unmodified R12 runtime recipe: `scripts/f02_b3_2_runtime/{runtime,build-native,build-python,build-gl}.sh` (blobs `08cb0a79…`, `aa39cf30…`, `5d01047b…`, `0a6c4b64…`).
-* Unmodified recorded inventories: `docs/M3/evidence/cp06-2/pip-freeze-before.txt` (`5315e2ed…`), `docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt` (`75d305cf…`).
-* Unmodified application, tests, registries, artifacts, V3/V4 plans and historical evidence.
-* Read-only engineering references consulted: A2 accepted `db_guard.py` / `run_lane.py` and A2/A1 recovery records at their pinned SHAs (inspected through git objects; never merged, cherry-picked or executed).
-
-## Remaining limitations
-
-1. No guest-visible image digest or hardware attestation — independence is established as
-   "separate sandbox, no shared writable state, cold acquisition of every input".
-2. Same distribution family as earlier lanes (Debian 12); no cross-distribution or
-   cross-ABI portability claim.
-3. CPU-only; no GPU claim (the CUDA wheel stack is installed because the freeze requires it).
-4. Windows / cross-platform byte-integrity and LFS obligations not verified.
-5. R12 strict completion audit's known incomplete S3 obligations untouched and open.
-6. RT02 and `M3-B-RUNTIME-EXCEPTION-001` remain open.
-7. The runtime root is ephemeral and not committed; recovery is via the runbook and the
-   verified identities only.
-
-A3 does not declare integrated S3/S4/S5 acceptance, Gate SW/FULL, external-client
-interoperability, general portability or production readiness, and does not self-approve.
+Filled in after the evidence commit is pushed; the values in this file are the ones
+verified from the **remote** tree (`git ls-tree -r origin/…`) and, for content,
+`git cat-file blob origin/…:<path> | sha256sum` compared against the local manifest —
+never from a local `sha256sum -c` alone. See `A3_CP01_R1_REMOTE_VERIFICATION.txt` in
+`evidence/r1/`.
