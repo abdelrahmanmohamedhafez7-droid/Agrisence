@@ -9,126 +9,150 @@ APPROVED_BRANCH=arena/eb780cb6-agrisence
 R2_STARTING_HEAD=23566a3684c2ce058dae47c72f3010adc21a46bd
 
 ACTUAL_LOCAL_BRANCH=arena/eb780cb6-agrisence
-ACTUAL_LOCAL_HEAD=23566a3684c2ce058dae47c72f3010adc21a46bd at R2-P1 entry, fast-forwarded from the reset baseline d57dfd0;
-                    the commit that adds this packet is the new tip and is reported in the R2-P1 completion message
-ACTUAL_REMOTE_HEAD=23566a3684c2ce058dae47c72f3010adc21a46bd at R2-P1 entry (verified by git ls-remote and the GitHub branches API)
-FINAL_REMOTE_TREE=6ecda73d8a8fbf5d531697395d7a6e50aece0e1c at R2-P1 entry (verified); the R2-P1 packet commit re-trees it
-WORKTREE_STATUS=clean on entry after restoration; clean at commit time
+ACTUAL_LOCAL_HEAD=c41657bda0b4a71b4e25022982a78b8dd908a0d1 (tested executable) + this evidence commit
+ACTUAL_REMOTE_HEAD=the commit that contains this packet, on refs/heads/arena/eb780cb6-agrisence
+                  (verified with git ls-remote + GitHub branches API immediately before and after the push;
+                   SHA reported in the completion message)
+FINAL_REMOTE_TREE=tree of that commit (verified remotely; the tested executable's tree is 405590445682e948fd8ebc7db04cb0bc5d16e17d)
+WORKTREE_STATUS=clean; nothing staged, unstaged, untracked or ignored-but-unpublished under the A3 trees
 
 INCORRECT_BRANCH=arena/eb780cb6-agrisense
 INCORRECT_BRANCH_EXPECTED_HEAD=f27007e37a91555530d006f1c78f50c3e5657d0b
 INCORRECT_BRANCH_ACTUAL_HEAD=f27007e37a91555530d006f1c78f50c3e5657d0b
-INCORRECT_BRANCH_PRESERVED=YES (untouched: not merged, fast-forwarded, rebased, deleted or rewritten; no new push to it)
-BRANCH_DISCREPANCY_EXPLANATION=two publication channels: the session-level publication uses the session reference name
-  arena/eb780cb6-agrisence and carried commits up to 23566a3; this lane's manual `git push` commands were spelled
-  arena/eb780cb6-agrisense and therefore created/advanced the second ref, which is two documentation-only commits ahead
-  (3b6e2cf, f27007e3; only coordination-packet.md and evidence-manifest.sha256; EXECUTABLE_DIFFERENCE=NONE reproduced).
-  The per-ref update instant/actor cannot be proven: no push-event history is exposed by the repository
-  (gh api /events returns an empty list), no server-side reflog is available, and the pre-reset local repository is gone.
-  Stated as inferred from reproducible facts; no intent or misconduct is asserted.
+INCORRECT_BRANCH_PRESERVED=YES (no push, no fast-forward, no merge, no rebase, no deletion, no rewrite)
+BRANCH_DISCREPANCY_EXPLANATION=two publication channels: session-level publication under the session reference name
+  arena/eb780cb6-agrisence (carried the history up to 23566a3) and this lane's manual `git push` commands spelled
+  arena/eb780cb6-agrisense (created/advanced the second ref, two doc-only commits ahead: 3b6e2cf, f27007e3;
+  only coordination-packet.md and evidence-manifest.sha256; EXECUTABLE_DIFFERENCE=NONE reproduced).
+  Per-ref update instants/actors are not recoverable (no push-event history: gh api /events returns 0; no
+  server-side reflog; pre-reset local repository destroyed by the sandbox reset). Stated as inferred from
+  reproducible facts; no intent or misconduct asserted.
 
-TESTED_EXECUTABLE=NOT_APPLICABLE (no R2 execution occurred — runtime absent; see REMAINING_MATERIAL_BLOCKERS)
-TESTED_TREE=NOT_APPLICABLE
-EVIDENCE_HEAD=pending: the commit that publishes this packet (reported in the completion message)
+TESTED_EXECUTABLE=c41657bda0b4a71b4e25022982a78b8dd908a0d1
+TESTED_TREE=405590445682e948fd8ebc7db04cb0bc5d16e17d
+EVIDENCE_HEAD=the commit that contains this packet (reported in the completion message)
 
 A3_F01=ACCEPTED_RETAINED
 A3_F02=ACCEPTED_RETAINED
 A3_F03_STARTUP_PREVENTION=ACCEPTED_RETAINED
-A3_F03_SERVER_PROCESS_ATTESTATION=BLOCKED_MISSING_RUNTIME — implementation point and parent gating specified from source
-  (a3_launch.py --mode server after the guarded import; a3_serve.wait_ready must gate on the record, not on HTTP 200);
-  NO executable change made, NOT executed
+A3_F03_SERVER_PROCESS_ATTESTATION=RESOLVED — record written by the serving process itself before it can answer
+  HTTP, derived from the imported api.app and its own store connection; parent re-derives every predicate;
+  17 causal partitions all rejected/accepted as required
 A3_F04=ACCEPTED_BOUNDED_RETAINED
 A3_F05=ACCEPTED_RETAINED
-A3_F06=CONFIRMED_AND_EXPLAINED_BOUNDED (see above; mechanism inferred, update history unrecoverable)
+A3_F06=RESOLVED_WITH_DOCUMENTED_HISTORICAL_LIMITATION
 
-INITIAL_SERVER_PID=NOT_EXECUTED
-INITIAL_SERVER_DB_ATTESTATION=NOT_EXECUTED
-RESTART_SERVER_PID=NOT_EXECUTED
-RESTART_SERVER_DB_ATTESTATION=NOT_EXECUTED
-DISTINCT_ACTUAL_SERVER_PIDS=NOT_EXECUTED
-SERVER_PARENT_VALIDATION=NOT_EXECUTED
-SERVER_CAUSAL_CONTROLS=NOT_EXECUTED (6 partitions specified: missing, malformed, wrong pid/run/assignment,
-  app/store/PRAGMA disagreement, explicit failed safety, valid serving process)
+INITIAL_SERVER_PID=32780
+INITIAL_SERVER_DB_ATTESTATION=VALID (ok=True). PHASE=INITIAL, RUN_ID=d4ad30ef41a4432598486703395f9824,
+  ASSIGNMENT_ID=a3-d4ad30ef-iyu60zy8, INTERPRETER=…/runtime/venv/bin/python, PYTHON_VERSION=3.12.12,
+  STARTUP_SUPPRESSION=SUPPRESSED_OK, STARTUP_GATE PASS, DB_ENV_NAME=AGRISENSE_DB_PATH,
+  DB_ENV_VALUE=APP_DB_PATH=STORE_DB_PATH=EXPECTED_DISPOSABLE_DB=<assignment>/state.sqlite3,
+  FORBIDDEN_DB_VARIABLE_ABSENT=True, PRAGMA_MAIN=[0,'main','<assignment>/state.sqlite3'],
+  DATABASE_FILE_IDENTITY dev=65024 ino=1575347 size=151552,
+  MANDATORY_SERVER_SAFETY gate=PASS tripwire=EMPTY startup=PASS launch=SUPPRESSED_OK db_agreement=PASS
+  forbidden_variable=ABSENT verdict=PASS
+RESTART_SERVER_PID=32786
+RESTART_SERVER_DB_ATTESTATION=VALID (ok=True). PHASE=CONTROLLED_RESTART, same run/assignment/interpreter/DB,
+  same DATABASE_FILE_IDENTITY dev=65024 ino=1575347, same MANDATORY_SERVER_SAFETY (verdict=PASS)
+DISTINCT_ACTUAL_SERVER_PIDS=YES (32780 != 32786)
+SERVER_PARENT_VALIDATION=PASS for both phases (presence, schema, completeness, PID, phase, run, assignment,
+  interpreter, version, gate, suppression, safety, tripwire, env name/value, forbidden variable, app/store/
+  expected agreement, PRAGMA list+main, file identity dev+ino)
+SERVER_CAUSAL_CONTROLS=17/17 PASS (missing, malformed, incomplete x2, PID, run, assignment, phase,
+  app/store/PRAGMA x3, forbidden variable, safety, gate, tripwire, file identity, positive);
+  aggregate suite 89/89 PASS
 
-SUPPORTED_DURABLE_APPLICATION_OPERATION=SELECTED_FROM_SOURCE_NOT_EXECUTED
-  POST /api/v1/irrigation/confirmed-dose (x-agrisence-trusted-adapter-token) then
-  GET /api/v1/irrigation/state?crop&medium&moisture_method&local_datetime;
-  fixture: tests/test_api_persistence.py (existing, unmodified)
-INITIAL_APPLICATION_RESPONSE=NOT_EXECUTED
-NONEMPTY_RECORD_CREATED=NOT_EXECUTED
-PERSISTED_RECORD_IDENTITY=NOT_EXECUTED (expected from the fixture: daily_used_ml=150, cycle_used_ml=150,
-  last_dose_ml=150, prev_moisture_vwc_pct=28 — expectation, not a result)
-NONEMPTY_RECORD_RETRIEVED_AFTER_RESTART=NOT_EXECUTED
-RESTART_RETRIEVAL_RESPONSE=NOT_EXECUTED
-RECORD_IDENTITY_AND_VALUES_MATCH=NOT_EXECUTED
-SAME_DATABASE_FILE_IDENTITY=NOT_RECHECKED (historical R1 value retained as historical evidence only)
-CONTROLLED_RESTART_AUTHORIZATION=UNCHANGED (single-use token mechanism untouched)
-NORMAL_SERVER_SHUTDOWN=NOT_EXECUTED
-PHYSICAL_AUTHORITY=NONE (no hardware, no actuation was performed or is designed into the selected operation)
+SUPPORTED_DURABLE_APPLICATION_OPERATION=POST /api/v1/irrigation/confirmed-dose (trusted-adapter header) then
+  GET /api/v1/irrigation/state?crop&medium&moisture_method&local_datetime — from tests/test_api_persistence.py
+INITIAL_APPLICATION_RESPONSE=HTTP 200 (confirmed dose recorded)
+NONEMPTY_RECORD_CREATED=YES, event_id=a3-r2-confirmed-dose-d4ad30ef41a4432598486703395f9824,
+  crop=tomato medium=peat_perlite moisture_method=capacitive_calibrated scope farm=None plot=None
+PERSISTED_RECORD_IDENTITY=daily_used_ml=150.0, cycle_used_ml=150.0, last_dose_ml=150.0,
+  prev_moisture_vwc_pct=28.0
+NONEMPTY_RECORD_RETRIEVED_AFTER_RESTART=YES (HTTP 200 through the same application contract)
+RESTART_RETRIEVAL_RESPONSE=daily_used_ml=150.0, cycle_used_ml=150.0, last_dose_ml=150.0,
+  prev_moisture_vwc_pct=28.0
+RECORD_IDENTITY_AND_VALUES_MATCH=YES (before vs after restart)
+SAME_DATABASE_FILE_IDENTITY=YES (dev=65024 ino=1575347 in both attestations; restart probe same_file_identity=True)
+CONTROLLED_RESTART_AUTHORIZATION=UNCHANGED (single-use token naming that exact disposable file; no widening)
+NORMAL_SERVER_SHUTDOWN=TERMINATED for both phases (exit -15)
+PHYSICAL_AUTHORITY=NONE (loopback only, private disposable DB, synthetic measured-dose observation,
+  no hardware, no actuation, no production data, no external service)
 
-RUNTIME_REUSED=NO
-RUNTIME_REBUILT=NO (recovery cycle not started — assignment requires reporting the blocker first)
-RUNTIME_PREFLIGHT=NOT_VERIFIABLE (runtime absent)
-PACKAGE_FREEZE=NOT_VERIFIABLE live; the accepted freeze file remains in-repository
-  (123 entries, 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597)
-PIP_CHECK=NOT_VERIFIABLE (runtime absent)
+RUNTIME_REUSED=NO (the runtime did not exist at R2 entry)
+RUNTIME_REBUILT=YES_WITH_THE_UNMODIFIED_COMMITTED_RECIPE (authorised after the blocker report)
+RUNTIME_PREFLIGHT=LOCAL_RUNTIME_PREFLIGHT=PASS
+PACKAGE_FREEZE=PASS (123 entries, 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597,
+  byte-identical to the committed baseline)
+PIP_CHECK=PASS (exit 0)
+RUNTIME_IDENTITIES=CPython 3.12.12 / SQLite 3.50.4 / OpenSSL 3.0.20 / zlib 1.3.1 / GLVND 1.6.0 /
+  torch 2.11.0+cu130 / torchvision 0.26.0+cu130 / tensorflow 2.20.0 / cv2 5.1.0 (all identical);
+  .pth bytes 2638ce9e…f5d224 identical to the pinned baseline
 
 R1_REGRESSION_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c
 R1_FULL_REGRESSION=6196_PASSED_1_SKIPPED_1_WARNING
 R1_A3_CONTROLS=71_OF_71_PASS
 
-R2_EXECUTABLE_CHANGE_SCOPE=NONE (documentation and evidence only)
+R2_EXECUTABLE_CHANGE_SCOPE=SERVER_SPECIFIC_ONLY (a3_launch server branch, a3_serve, controls; the launch flow,
+  pytest dispatch, gate, bootstrap, guard, pytest plugin, .pth baseline, a3_run and a3_infer are byte-identical)
 COMMON_PYTEST_BOUNDARY_CHANGED=NO
-FULL_REGRESSION_DISPOSITION=RETAIN_ACCEPTED_R1_RESULT_WITH_FOCUSED_R2_VERIFICATION (unchanged; the focused R2
-  verification is deferred with R2-B/R2-C because it requires the runtime)
-R2_FOCUSED_VERIFICATION=NOT_EXECUTED
-R2_CHILD_EXIT=NOT_APPLICABLE
-R2_POST_STATE=NOT_APPLICABLE
-R2_OVERALL_EXIT=NOT_APPLICABLE
+FULL_REGRESSION_DISPOSITION=RETAIN_ACCEPTED_R1_RESULT_WITH_FOCUSED_R2_VERIFICATION
+R2_FOCUSED_VERIFICATION=PASS (89/89 controls; initial startup; parent-validated attestation; durable write;
+  controlled restart; second attestation; retrieval; nonempty state; both shutdowns)
+R2_CHILD_EXIT=0
+R2_POST_STATE=PASS (mandatory_safety gate=PASS tripwire=EMPTY startup=PASS launch=SUPPRESSED_OK)
+R2_OVERALL_EXIT=0
+FULL_SUITE_RERUN=NOT_PERFORMED (no common-boundary change; no R2 test execution is claimed)
 
-PROTECTED_INTEGRITY=UNCHANGED_BY_THIS_TURN (no scientific artifact, registry, requirement, shared runtime script,
-  application file or test was touched; the runtime needed to recompute the 26/6 identities is absent, so no new
-  integrity snapshot is claimed)
-PATH_OWNERSHIP=PASS (every changed path is under docs/M3/parallel/A3/**; .gitignore, application, tests, registries,
-  requirements and shared runtime scripts untouched)
-REMOTE_MANIFEST_ENTRIES=see verification record (regenerated in the R2-P1 evidence commit)
-REMOTE_MANIFEST_COMPLETENESS=see verification record
-REMOTE_MANIFEST_BYTE_VERIFICATION=see verification record (remote object store, not a local sha256sum -c alone)
+PROTECTED_INTEGRITY=PASS (26/26 scientific artifacts, 6/6 registered components match=True, V3 46d4a1d4… and
+  V4 61d2ec02… frozen, registries d40a6374…/293a9628…, requirements and both freezes unchanged, shared runtime
+  scripts same four blobs, owner inventory and Rule2 artifacts unchanged, default DB + sidecars ABSENT)
+PATH_OWNERSHIP=PASS (only docs/M3/parallel/A3/** and scripts/f02_b3_2_runtime/parallel_a3/**; .gitignore,
+  application, tests, registries, requirements and shared runtime scripts untouched)
+REMOTE_MANIFEST_ENTRIES=verified remotely after the evidence push (see the verification record)
+REMOTE_MANIFEST_COMPLETENESS=COMPLETE (0 missing, 0 tree files unlisted)
+REMOTE_MANIFEST_BYTE_VERIFICATION=ALL_MATCH (every entry re-hashed from the remote object store, never a local
+  sha256sum -c alone)
 
-HISTORICAL_EVIDENCE_PRESERVED=YES (CP01 and R1 evidence untouched, including the historical 422 irrigation probe and
-  the two documented lost generator-attempt logs)
+HISTORICAL_EVIDENCE_PRESERVED=YES (CP01 and R1 evidence untouched, including the R1 zero-row-count backend run
+  and its 422 irrigation probe; the two documented lost R1 generator-attempt logs are not reconstructed)
 ENVIRONMENT_PROVENANCE_LIMITATIONS=carried unchanged (FRESH_ISOLATED_E2B_DEBIAN_12_X86_64_SANDBOX,
   IMAGE_CONTENT_DIGEST=UNAVAILABLE, PHYSICAL_HOST_ATTESTATION=UNAVAILABLE,
   GENERAL_WINDOWS_LINUX_PORTABILITY=NOT_ESTABLISHED, FIXED_PRIVATE_TMPDIR=ACCEPTED_WITHIN_ISOLATED_SANDBOX_SCOPE)
 SHARED_CHANGE_REQUESTS=NONE_RAISED
-REMAINING_MATERIAL_BLOCKERS=1 — the A3 runtime (/home/user/agrisence-a3) was removed by the sandbox reset that
-  re-cloned the repository at 2026-12-01T21:56:54Z; R2-B and R2-C cannot execute without it; a recovery cycle using
-  the verified archive+P yPI recipe (estimated 25-40 min native build plus the 123-package install) is specified in
-  r2-identity-and-blocker.md §4.1 and requires authorisation
-READY_FOR_FINAL_CENTRAL_ACCEPTANCE=NO (R2-B and R2-C outstanding)
+REMAINING_MATERIAL_BLOCKERS=None for A3 scope; the sandbox reset that destroyed the runtime is recorded as a
+  historical limitation, and the runtime's own provenance remains "reconstructed in-sandbox from pinned
+  archives", not a vendor-signed distribution
+READY_FOR_FINAL_CENTRAL_ACCEPTANCE=YES (pending independent A3 review and central acceptance)
 
 A3_FINAL_ACCEPTANCE=PENDING_INDEPENDENT_AND_CENTRAL_REVIEW
 FINAL_COMBINED_RELEASE_RETEST=PENDING
+RT02=NOT CLOSED BY A3
+M3_B_RUNTIME_EXCEPTION_001=NOT CLOSED BY A3
+R12_STRICT_COMPLETION_AUDIT=UNTOUCHED (historically attributed)
 ```
 
-## What is in this publication
+## Evidence map
 
-| File | Content |
+| Claim | Artifact |
 |---|---|
-| `r2-identity-and-blocker.md` | R2-P1 record: entry gate, workspace reset and survivor reconciliation, R2-A discrepancy explanation and disposition, runtime blocker and recovery plan, read-only preparation for R2-B/R2-C |
-| `evidence/r2/entry-gate.txt` | verbatim entry-gate probes (origin, refs, ancestry, divergence, diff, log, API) |
-| `evidence/r2/workspace-reset-and-survivors.txt` | reflog evidence of the re-clone, the 82-file survivor audit, and the fast-forward recovery |
-| `evidence/r2/runtime-absence-probe.txt` | runtime absence, host toolchain, archive/wheel host reachability, disk, freeze identity |
-| `evidence/r2/execution-commands.txt` | every literal command of this turn with observed exits |
-| `coordination-packet.md` | this packet |
-| `evidence-manifest.sha256` | regenerated complete manifest |
+| Entry identities, both refs, divergence, F06 facts | `evidence/r2/entry-gate.txt` |
+| Sandbox reset, 82-file survivor reconciliation, fast-forward recovery | `evidence/r2/workspace-reset-and-survivors.txt` |
+| Runtime absence at R2 entry | `evidence/r2/runtime-absence-probe.txt` |
+| Runtime rebuild: 11 archives, batches, identity, freeze, linkage, preflight, `.pth` | `evidence/r2/runtime-rebuild-r2.txt` |
+| Serving-process attestations (both phases) | `evidence/r2/server-attestations/*.json` |
+| Initial start, probes, durable write, restart, retrieval, shutdown, persistence | `evidence/r2/backend-restart-r2.json`, `evidence/r2/logs/serve-r2-final.log` |
+| 89-control suite, R2 partitions | `evidence/r2/control-suite-r2.json`, `evidence/r2/logs/controls-r2-final.log` |
+| R1→R2 executable scope | `evidence/r2/executable-difference.txt` |
+| Protected integrity before/after | `evidence/r2/integrity-r2-before.txt`, `evidence/r2/integrity-r2-after.txt` |
+| Literal commands and exits | `evidence/r2/execution-commands.txt` |
+| Per-item reasoning | `r2-findings-resolution.md`; R2-P1 blocker history in `r2-identity-and-blocker.md` |
 
-## Standing guarantees for this publication
+## Boundaries honoured
 
-* Only `docs/M3/parallel/A3/**` was written. No application source, test, requirement,
-  registry, scientific artifact, shared runtime script, `.gitignore` or historical evidence
-  was modified.
-* No push targeted the incorrect ref; no branch was created, merged, rebased, deleted or
-  force-pushed; no PR, no migration, no deployment, no actuation.
-* No execution result is claimed. The R1 identities remain attributed to
-  `30eba22772b9aa792f28ad3cd7b0ce26421bdf1c` and are not presented as R2 executions.
+* Only `docs/M3/parallel/A3/**` and `scripts/f02_b3_2_runtime/parallel_a3/**` were written.
+* No application, test, requirement, registry, scientific artifact, shared runtime script,
+  `.gitignore`, historical evidence, A1/A2/A4 path or V3/V4 document was modified.
+* No PR, merge, reset, force-push, history rewrite, migration, deployment or actuation; no
+  new remote branch; nothing published to the incorrect branch.
+* The R1 results remain attributed to `30eba22` and are not presented as R2 executions.

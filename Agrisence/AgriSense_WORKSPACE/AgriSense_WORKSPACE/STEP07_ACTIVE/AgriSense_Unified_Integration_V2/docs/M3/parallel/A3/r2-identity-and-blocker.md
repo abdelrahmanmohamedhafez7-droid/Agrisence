@@ -1,6 +1,6 @@
 # A3-CP01-R2 — Identity, Preservation and Material Blocker Record (R2-P1)
 
-Status: **R2-P1 complete. R2-B and R2-C are BLOCKED by a missing runtime and were not
+Status: **R2-P1 complete. R2-B and R2-C were BLOCKED by a missing runtime and were not
 executed.** No executable change was made, and no execution result is claimed anywhere in
 this document.
 
@@ -13,6 +13,13 @@ A3_FINAL_ACCEPTANCE=PENDING_FINAL_BOUNDED_CORRECTION
 ```
 
 ---
+
+
+> **Resolution (added after the authorised recovery cycle):** the runtime was rebuilt from
+> the pinned archives and R2-B and R2-C were then implemented and executed on
+> `c41657bda0b4a71b4e25022982a78b8dd908a0d1`. See `r2-findings-resolution.md`. The blocker
+> facts in this document are unchanged historical record; they are not restated as current
+> status.
 
 ## 1. Entry gate (all values observed, none assumed)
 

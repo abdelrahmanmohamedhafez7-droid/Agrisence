@@ -36,6 +36,17 @@ scripts/f02_b3_2_runtime/parallel_a3/
   a3_db_guard.py          a3_bootstrap.py        a3_pytest_plugin.py
   a3_run.py               a3_controls.py         a3_controls_r1.py   (R1)
   a3_probe.py             (R1) a3_f04_probe.py   (R1)
+  a3_controls_r2.py       (R2) serving-process attestation controls
+
+R2 additions under docs/M3/parallel/A3/
+-------------------------------------
+  r2-identity-and-blocker.md   (R2-P1: reset, F06 explanation, blocker)
+  r2-findings-resolution.md    (R2-A/B/C resolution record)
+  evidence/r2/{entry-gate.txt, workspace-reset-and-survivors.txt, runtime-absence-probe.txt,
+               runtime-rebuild-r2.txt, backend-restart-r2.json, control-suite-r2.json,
+               executable-difference.txt, execution-commands.txt,
+               integrity-r2-before.txt, integrity-r2-after.txt,
+               server-attestations/*.json, logs/*.log}
   a3_infer.py             a3_serve.py
 
 IGNORED-PATH NOTE (R1/F01)

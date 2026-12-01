@@ -1,0 +1,56 @@
+# R1 tested executable -> R2 executable: scope of the actual difference
+# R1_TESTED_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c  (tree 05b72003)
+# R2_CANDIDATE       =c41657bda0b4a71b4e25022982a78b8dd908a0d1  (tree 40559044)
+
+$ git diff --stat 30eba22 c41657b -- Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/
+ .../f02_b3_2_runtime/parallel_a3/a3_controls.py    |  15 +
+ .../f02_b3_2_runtime/parallel_a3/a3_controls_r2.py | 248 +++++++++++++++++
+ .../f02_b3_2_runtime/parallel_a3/a3_launch.py      | 118 +++++++-
+ .../f02_b3_2_runtime/parallel_a3/a3_serve.py       | 309 ++++++++++++++++++++-
+ 4 files changed, 681 insertions(+), 9 deletions(-)
+
+## Files whose identity matters to the full-regression execution path
+FILE                     STATUS
+a3_bootstrap.py          UNCHANGED
+a3_db_guard.py           UNCHANGED
+a3_pytest_plugin.py      UNCHANGED
+a3_pth_baseline.json     UNCHANGED
+a3_run.py                UNCHANGED
+a3_infer.py              UNCHANGED
+a3_probe.py              UNCHANGED
+a3_f04_probe.py          UNCHANGED
+
+## a3_launch.py — the only changed hunk outside the new server function
++from contextlib import nullcontext
++def write_server_attestation(port: int) -> dict:
++
++
++
++
++
++
++
++
++
++
+-    import uvicorn  # noqa: PLC0415
+
+## direct evidence that the pytest dispatch path is byte-identical
+0
+(0 = no line touching the pytest dispatch was added or removed)
+
+## assertion evaluated from source
+  assert_suppressed      identical=True
+  verify_venv            identical=True
+  verify_pth_baseline    identical=True
+  activate_site          identical=True
+  constrain_path         identical=True
+  pytest dispatch        identical=True
+  assert_suppressed      byte-identical=True
+  verify_venv            byte-identical=True
+  verify_pth_baseline    byte-identical=True
+  activate_site          byte-identical=True
+  constrain_path         byte-identical=True
+  main                   byte-identical=True
+  dispatch pytest branch byte-identical=True
+  dispatch server branch byte-identical=False  (expected False: R2-B lives here)

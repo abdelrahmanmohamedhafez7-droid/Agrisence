@@ -1,57 +1,57 @@
-# A3-CP01-R2 — R2-P1 literal commands and observed exits
-# captured_utc=2026-12-01T21:5xZ (this turn)
-# Repository root: /home/user/Agrisence      Backend: Agrisence/.../AgriSense_Unified_Integration_V2
-# Runtime intended: /home/user/agrisence-a3/runtime/venv/bin/python   → ABSENT (see runtime-absence-probe.txt)
+# A3-CP01-R2 — literal execution commands and observed exits (final sequence)
+# TESTED_EXECUTABLE=c41657bda0b4a71b4e25022982a78b8dd908a0d1   TESTED_TREE=405590445682e948fd8ebc7db04cb0bc5d16e17d
+# Environment for every command: source /home/user/agrisence-a3/logs/build-env.sh
+# (A3_ROOT=/home/user/agrisence-a3, AGRISENSE_RUNTIME_ROOT=$A3_ROOT/runtime, TMPDIR=/tmp/a3-tmp 0700,
+#  LD_LIBRARY_PATH=$AGRISENCE_RUNTIME_ROOT/deps/lib{,64})
 
-# ---- entry gate (read only) ----
-git remote -v                                        # origin = the required repository
-git branch --show-current                            # arena/eb780cb6-agrisence (approved spelling, fresh clone)
-git rev-parse HEAD                                   # d57dfd0 → BASELINE, not the R1 head  (reset detected)
-git rev-parse HEAD^{tree}                            # cf71d1ce… (baseline tree)
-git status --porcelain=v1 -b --ignored=matching      # A3 work present ONLY as untracked/ignored
-git reflog --date=iso                                # d80f903 clone 21:56:54Z; d57dfd0 checkout 21:56:57Z
-git ls-remote --heads origin refs/heads/arena/eb780cb6-agrisence refs/heads/arena/eb780cb6-agrisense
-                                                     # 23566a3 approved / f27007e3 incorrect  (both match the brief)
-git merge-base --is-ancestor d57dfd05… <approved>    # exit 0 → baseline is an ancestor of the approved head
-git rev-list --left-right --count approved...incorrect  # 0   2
-git diff --name-only approved incorrect              # coordination-packet.md, evidence-manifest.sha256 only
-gh api repos/…/branches | grep eb780cb6              # both refs with the same SHAs
-gh api repos/…/events --jq length                    # 0 → no push-event history available
+# ---------- runtime recovery (authorised after the R2-P1 blocker report) ----------
+umask 077; mkdir -p $A3_ROOT/{runtime,build-tools,home,cache,tmp,db-assignments,evidence,checkout,logs}; chmod 700 $A3_ROOT
+mkdir -p /tmp/a3-tmp && chmod 700 /tmp/a3-tmp
+python3 -m venv $A3_ROOT/build-tools/venv
+$A3_ROOT/build-tools/venv/bin/python -m pip install --no-cache-dir 'meson==1.9.2' 'ninja==1.13.0' 'pkgconfig==1.5.5' 'pkgconf==3.0.7.post0'
+# 11 archives fetched from codeload.github.com and verified against the committed pins -> all OK
+cd $BACKEND && bash scripts/f02_b3_2_runtime/runtime.sh --build        # BUILD_EXIT=0
+$AGRISENCE_RUNTIME_ROOT/venv/bin/python -m pip freeze --all | sha256sum # 75d305cf…339597, 123 entries
+cmp <($AGRISENCE_RUNTIME_ROOT/venv/bin/python -m pip freeze --all) docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt  # exit 0
+$AGRISENCE_RUNTIME_ROOT/venv/bin/python -m pip check                    # exit 0
+bash scripts/f02_b3_2_runtime/runtime.sh --preflight                    # LOCAL_RUNTIME_PREFLIGHT=PASS
+sha256sum $AGRISENCE_RUNTIME_ROOT/venv/lib/python3.12/site-packages/*.pth  # 2638ce9e…f5d224 (= pinned)
 
-# ---- survivor reconciliation (read only) ----
-# every A3 file under docs/M3/parallel/** and scripts/…/parallel_a3/** hashed and compared with blob :23566a3:<path>
-# → SURVIVORS=82 IDENTICAL_TO_APPROVED=80 DIFFERS=2 NOT_IN_COMMIT=0
-# → the 2 differing files are byte-identical to the incorrect branch's blobs (e121d4b8…, 186738b5…)
+# ---------- dev smoke of the new attestation path (not evidence) ----------
+A3_SERVE_OUT=$A3_ROOT/evidence/serve-smoke-r2.json $PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+  --mode script --label serve-smoke-r2 -- a3_serve.py                     # overall 0, post_state PASS
 
-# ---- non-destructive recovery ----
-cp -a <survivor trees> /tmp/a3-survivors-backup                        # 82 files
-rm -rf <survivor trees>                                                # held by the commit + backup
-git fetch --no-tags origin refs/heads/arena/eb780cb6-agrisence:refs/remotes/origin/arena/eb780cb6-agrisence
-git merge --ff-only refs/remotes/origin/arena/eb780cb6-agrisence       # d57dfd0 -> 23566a3, fast-forward only
-git rev-parse HEAD                                                     # 23566a3684c2ce058dae47c72f3010adc21a46bd
-git rev-parse HEAD^{tree}                                              # 6ecda73d8a8fbf5d531697395d7a6e50aece0e1c
-git status --porcelain -b                                              # clean
-# backup vs restored: identical=80 differs=2 missing=0
-(cd <A3> && sha256sum -c evidence-manifest.sha256)                      # exit 0, 69/69 entries OK at 23566a3
+# ---------- candidate committed and pushed BEFORE final verification ----------
+git -c user.name='A3 Executor' commit …                                  # c41657bda0b4a71b4e25022982a78b8dd908a0d1
+git push origin HEAD:refs/heads/arena/eb780cb6-agrisence                  # ref spelling verified before/after
 
-# ---- runtime availability (read only) ----
-ls -d /home/user/agrisence-a3 /home/user/agrisence-a3/runtime/venv/bin/python   # both absent
-find / -maxdepth 4 \( -name python312 -o -name 'agrisence-a3' \)                # no output
-python3 -VV                                                                    # 3.11.2 (never used for A3 evidence)
-command -v gcc g++ make patch perl xz tar curl                                  # all present
-df -h /home/user                                                                # 19G available
-curl -s -o /dev/null -w '%{http_code}' https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12   # 200
-curl -s -o /dev/null -w '%{http_code}' https://pypi.org/simple/torch/                                        # 206
-curl -s -o /dev/null -w '%{http_code}' https://download.pytorch.org/whl/torch/                               # 000 (not needed)
-curl -s -o /dev/null -w '%{http_code}' http://deb.debian.org/debian/dists/bookworm/Release                    # 000 (not needed)
+# ---------- before-execution protected integrity ----------
+bash $A3_ROOT/logs/integrity.sh $A3_ROOT/evidence/integrity-r2-before.txt
 
-# ---- read-only preparation for R2-B / R2-C (no execution, no edits) ----
-grep -n "server" scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py     # --mode server dispatch at line 314
-grep -nE "Popen|uvicorn|ready|restart|token|health|probe|attest" scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py
-sed -n '1,80p' tests/test_api_persistence.py                           # the durable-operation fixture used for R2-C
-grep -rnE "@(router|app)\.(post|put)" api/app.py                       # endpoint inventory (read only)
+# ---------- finite controls (89 = 71 retained + 17 R2 partitions + 1 summary) ----------
+$PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py      # {"A3_CONTROLS":"PASS","controls":89,"passed":89,"failed":0} exit 0
 
-# ---- publication (approved ref only) ----
+# ---------- initial server + durable write + controlled restart + retrieval (R2-B, R2-C) ----------
+A3_SERVE_OUT=$A3_ROOT/evidence/backend-startups-r2.json \
+$PY -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+  --mode script --label backend-startup-r2-final -- a3_serve.py          # exit 0, child 0, post_state PASS
+#   start_1   ready 1.02 s  pid 32780  attestation ok
+#   POST /api/v1/irrigation/confirmed-dose -> 200 ; GET state -> 200 (150/150/150/28)
+#   stop_1    TERMINATED (-15)
+#   start_2   ready 1.02 s  pid 32786  CONTROLLED_RESTART attestation ok, same dev/ino
+#   GET state -> 200 (150/150/150/28) ; nonempty tables irrigation_events=1 irrigation_states=1
+#   stop_2    TERMINATED (-15)
+
+# ---------- after-execution protected integrity (same executable) ----------
+bash $A3_ROOT/logs/integrity.sh $A3_ROOT/evidence/integrity-r2-after.txt
+
+# ---------- executable-difference analysis (regression disposition) ----------
+git diff --stat 30eba22 c41657b -- $BACKEND/scripts/f02_b3_2_runtime/parallel_a3/
+git diff --quiet 30eba22 c41657b -- <a3_bootstrap.py|a3_db_guard.py|a3_pytest_plugin.py|a3_pth_baseline.json|a3_run.py|a3_infer.py>  # all UNCHANGED
+#   main(), assert_suppressed, verify_venv, verify_pth_baseline, activate_site, constrain_path and the
+#   dispatch pytest branch are byte-identical between the two executables.
+
+# ---------- evidence publication (approved ref only) ----------
 find docs/M3/parallel/A3 -type f ! -name evidence-manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > evidence-manifest.sha256
-git add <A3 docs>; git add -f <each ignored .log by name>
+git add <A3 docs>; for f in <ignored .log by name>; do git add -f "$f"; done
 git push origin HEAD:refs/heads/arena/eb780cb6-agrisence
