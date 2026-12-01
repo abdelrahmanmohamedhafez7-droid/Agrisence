@@ -1,0 +1,22 @@
+# A3-owned isolated environment for runtime build and execution.
+export A3_ROOT=/home/user/agrisence-a3
+export AGRISENCE_RUNTIME_ROOT="$A3_ROOT/runtime"
+export AGRISENCE_BUILD_TOOLS="$A3_ROOT/build-tools/bin"
+export PATH="$AGRISENCE_BUILD_TOOLS:$PATH"
+export HOME="$A3_ROOT/home"
+export XDG_CACHE_HOME="$A3_ROOT/cache"
+export XDG_CONFIG_HOME="$A3_ROOT/home/.config"
+export XDG_DATA_HOME="$A3_ROOT/home/.local/share"
+export PIP_CACHE_DIR="$A3_ROOT/cache/pip"
+export TORCH_HOME="$A3_ROOT/cache/torch"
+export KERAS_HOME="$A3_ROOT/cache/keras"
+export MPLCONFIGDIR="$A3_ROOT/cache/matplotlib"
+export ULTRALYTICS_CONFIG_DIR="$A3_ROOT/home/.config/Ultralytics"
+export TMPDIR="$A3_ROOT/tmp"
+export YOLO_AUTOINSTALL=False
+export CUDA_VISIBLE_DEVICES=-1
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export TF_NUM_INTRAOP_THREADS=1
+export TF_NUM_INTEROP_THREADS=1
+export TF_CPP_MIN_LOG_LEVEL=2
