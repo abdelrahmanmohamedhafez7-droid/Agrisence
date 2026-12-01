@@ -1,7 +1,7 @@
 ab7424bc58997dd3a932f2ec605eaf53df80352b06d17ce28a7f3db9718fa985  ./CLEAN_RUNTIME_CANDIDATE_REPORT.md
 ee418c1409dd2ec2a2b15a646569b77347c0b244a4d73ed7d5af5ce460084cd2  ./archive-and-wheel-verification.md
 2e3f70e2471563b4acaed6b1981c5c6d7173e0404b4be0c2bfd876aea1956ca5  ./clean-install-runbook.md
-a272434b7a49409b0f95f62cc65bcd60b68a4b5b5cc2f3008c4df6b643c60d49  ./coordination-packet.md
+266c21836a4d1f011ae96739085946a8e9ef20291e23d4d0256ad685a919484d  ./coordination-packet.md
 2c99b3f2444b7e2db6b29b149cf107beab5078cc8e14c014e90677f36d6462cf  ./database-isolation-evidence.md
 6dc018e0dc81f14f8f0a3674b22816be8d71f0759fc39ca23f40699ad652ede4  ./evidence-manifest.cp01-historical.sha256
 505f5999586f46c12fc67cf42a311bd925a7d3b8ac8ffb0aa60c64d2dc1e54e9  ./evidence/cp01-p1/archive-verification.txt
