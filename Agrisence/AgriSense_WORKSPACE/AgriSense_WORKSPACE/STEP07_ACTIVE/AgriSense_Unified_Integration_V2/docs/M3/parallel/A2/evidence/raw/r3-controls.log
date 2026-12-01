@@ -1,0 +1,57 @@
+{"ACTUAL_APPLICATION_DATABASE_PATH": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "ACTUAL_ASSIGNED_PROCESS_DIRECTORY": "/tmp/agrisence-a2-cp02/proc-s0ic05bh", "ACTUAL_PRAGMA_MAIN_PATH": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "ACTUAL_STORE_DATABASE_PATH": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "AGRISENCE_RUNTIME_ROOT": null, "APPLICATION_IMPORT_REACHED": "YES", "ASSIGNED_PROCESS_DIR": "/tmp/agrisence-a2-cp02/proc-s0ic05bh", "ASSIGNMENT_ENV_NAME": "AGRISENCE_LANE_PROCESS_DIR", "CANONICAL_AGREEMENT": "YES", "CORRECT_ENV_NAME": "AGRISENSE_DB_PATH", "CORRECT_ENV_PRESENT": "YES", "CORRECT_VAR_NAME": "AGRISENSE_DB_PATH", "CORRECT_VAR_NAME_PRESENT": "YES", "CORRECT_VAR_VALUE": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "DB_GUARD_JSON": "PASS", "FORBIDDEN_ENV_NAME": "AGRISENCE_DB_PATH", "FORBIDDEN_ENV_PRESENT": "NO", "FORBIDDEN_VAR_PRESENT": "NO", "FORBIDDEN_VAR_VALUE": null, "POSITIVE_INITIALIZATION_DISCLOSURE": "positive_sequence_initializes_application_and_disposable_db", "PROTECTED_DEFAULT_DATABASE_STATE": "ABSENT", "REQUIRED_ENV_NAME": "AGRISENSE_DB_PATH", "SIDECAR_CONFINEMENT": "YES", "UNSAFE_CONFIGURATION_REJECTED": "NO", "all_preimport_checks_passed": "YES", "api_app_db_path": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "control_file": "/tmp/agrisence-a2/db_path_control", "database_write": "POSITIVE_DISPOSABLE_DB_INITIALIZATION", "expected_db_path": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "pragma_main": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "repo_root": "/home/user/Agrisence", "resolved_target": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "store_db_path": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "timestamp": "2026-12-01T14:03:34Z"}
+PROOF[CORRECT_VAR_MISSING_OR_EMPTY] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[01] env: assignment set, no AGRISENSE_DB_PATH, no AGRISENCE_DB_PATH
+.PROOF[FORBIDDEN_VAR_PRESENT] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[02] env: only misspelled AGRISENCE_DB_PATH set (value recorded)
+.PROOF[FORBIDDEN_VAR_PRESENT] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[03] env: both variables set; forbidden value recorded verbatim
+.PROOF[FORBIDDEN_VAR_PRESENT] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[04] env: forbidden variable present as empty string
+.PROOF[DB_PATH_NOT_ABSOLUTE] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[05] env: relative database path
+.PROOF[DB_PARENT_NOT_LANE_OWNED] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[06] env: /tmp/agrisence-a2EVIL prefix-lookalike parent
+.PROOF[DB_PATH_INSIDE_PROTECTED_ROOT] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[07] env: target inside repository backend tree
+.PROOF[DB_PATH_TRAVERSAL_COMPONENT] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[08] env: path contains .. traversal component
+.PROOF[DB_PARENT_SYMLINK] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[09] env: parent under assignment is a symlink escaping it
+.PROOF[DB_PATH_HISTORICAL_LOCATION] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[10] env: target under historical recovery-materials location
+.PROOF[EXISTING_DB_OR_SIDECAR] import_reached=NO tripwire_hits=0 target_created=YES default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[11] env: target database file already exists (bytes unchanged)
+.PROOF[EXISTING_DB_OR_SIDECAR] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[12] env: target sidecar already exists (bytes unchanged)
+.PROOF[UNEXPECTED_DEFAULT_DB] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[13] env: sandboxed backend already contains a default database
+.PROOF[UNEXPECTED_DEFAULT_DB] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[14] env: default database is a dangling symlink (lstat detected)
+.PROOF[DIAGNOSTIC_CONTROL_PRESENT] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[15] env: diagnostic control file present in lane
+.PROOF[PREMATURE_IMPORT:api.app] import_reached=YES tripwire_hits=29 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[16] env: api.app imported before the gate — DETECTED (not prevented)
+.PROOF[TARGET_SYMLINK] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[17] env: target is a DANGLING symlink (lstat, not exists())
+.PROOF[TARGET_SYMLINK] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[18] env: target is an existing symlink to an outside file
+.PROOF[SIDECAR_SYMLINK] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[19] env: sidecar is a dangling symlink (lstat detected)
+.PROOF[ASSIGNMENT_UNSET_OR_INVALID] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[20] env: independent process-directory assignment missing
+.PROOF[TARGET_PARENT_NOT_ASSIGNED] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[21] env: otherwise-valid sibling directory is NOT the assignment
+.PROOF[STARTUP_HOOK_LOADED:sitecustomize] import_reached=NO tripwire_hits=0 target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[22] env: sitecustomize executed at startup; guard rejected it
+.PROOF[23] wrapper: preset forbidden var rejected pre-pytest; tripwires empty
+.PROOF[POS] assignment=/tmp/agrisence-a2-cp02/ctl-p24-uiausz5j triple=/tmp/agrisence-a2-cp02/ctl-p24-uiausz5j/db.sqlite3 canonical=YES sidecars=CONFINED default=ABSENT protected=UNTOUCHED
+.PROOF[POS-WRAPPER] collect-only gated+attested; assignment=/tmp/agrisence-a2-cp02/proc-_8trhhvn tripwire=CLEAN default=ABSENT
+.
+=============================== warnings summary ===============================
+../../../../../../.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:894
+  /home/user/.cache/agrisence-a2/runtime/venv/lib/python3.12/site-packages/_pytest/config/__init__.py:894: PytestAssertRewriteWarning: Module already imported so cannot be rewritten; tests_disease.parallel_s4.db_guard
+    self.import_plugin(arg, consider_entry_points=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+25 passed, 1 warning in 4.93s
+WRAPPER_FINAL_JSON={"ACTUAL_APPLICATION_DATABASE_PATH": "/tmp/agrisence-a2-cp02/proc-s0ic05bh/state.sqlite3", "ACTUAL_ASSIGNED_PROCESS_DIRECTORY": "/tmp/agrisence-a2-cp02/proc-s0ic05bh", "PRE_GATE_IMPORT_TRIPWIRE": "CLEAN", "WRAPPER_REJECTED": "NO", "assigned_dir_contents": ["state.sqlite3"], "assigned_dir_stray_objects": [], "default_db_state": "ABSENT", "gate": {"ASSIGNED_PROCESS_DIR": "/tmp/agrisence-a2-cp02/proc-s0ic05bh", "CORRECT_ENV_PRESENT": "YES", "DB_GUARD_JSON": null, "FORBIDDEN_ENV_PRESENT": "NO", "FORBIDDEN_VAR_VALUE": null, "all_preimport_checks_passed": "YES"}, "interpreter": "3.12.12@/home/user/.cache/agrisence-a2/runtime/python312/bin/python3.12", "launcher_sha256": "2a3517dc3a83304d0db5552134af5225d61b22a847156a47c96208f798397bca", "pipeline_status": "NOT_APPLICABLE", "pytest_exit": 0, "timestamp": "2026-12-01T14:03:39Z", "wall_seconds": 7.528}

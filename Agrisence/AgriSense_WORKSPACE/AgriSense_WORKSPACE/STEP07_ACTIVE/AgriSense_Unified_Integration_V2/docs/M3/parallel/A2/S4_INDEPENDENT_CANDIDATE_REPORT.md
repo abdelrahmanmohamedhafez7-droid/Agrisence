@@ -393,3 +393,56 @@ here, 8 conditions documented); all other R1/R2 dispositions unchanged.
 **Stop:** A2 stops after this evidence-only publication.
 `READY_FOR_REVIEW`; independent review next. `google_drive` connected but OFF — not used
 (none needed).
+
+---
+
+## §11.9 CP02-R3 final residual checkpoint (this report supersedes nothing; R1/R2 sections remain historical)
+
+**Status:** `A2_CP02_R3=COMPLETED_WITH_FINAL_REGRESSION_AND_EVIDENCE`.
+Executables `71a9df1fabd70e75d938c0ddedcd270b30f7605c` (tree `6cd4969f…`),
+published before execution and verified equal to remote.
+
+**Authorized residuals closed:**
+- **R3-A** — symlink-aware (lstat) rejection of dangling/existing target and
+  sidecar symlinks; canonical component containment before any app import;
+  independent per-process directory assignment (`AGRISENCE_LANE_PROCESS_DIR`)
+  with exact-binding enforcement (wrong/other-valid dirs rejected; `exists()`
+  never used as proof of absence; unsafe symlinks never resolved-then-accepted
+  nor modified); bounded threat model documented.
+- **R3-B** — earliest-safe-boundary trusted wrapper
+  `tests_disease/parallel_s4/run_lane.py`: interpreter (3.12.12) + launcher
+  (`2a3517dc…`) verification, safe-env enforcement (preset unsafe values
+  rejected), private dir allocation + binding, stdlib-only pre-import gate with
+  independent import tripwire, controlled startup (torch-first plugin preserved),
+  in-process revalidation, app/store/PRAGMA attestation, status + post-state
+  capture (`WRAPPER_FINAL_JSON`), collect-only accounted for, original launcher
+  bytes preserved separately as historical reference (§11 `3e7c9f1`),
+  in-process guard retained.
+- **R3-C** — 25/25 causal controls (23 negatives incl. all newly required
+  symlink/assignment/default/startup/wrapper-boundary cases + 2 positives),
+  five-line proofs with independent tripwires, no count inflation, no
+  mutation-capable execution before controls passed.
+- **R3-D** — attestation contradiction corrected (`FORBIDDEN_VAR_VALUE` is the
+  forbidden variable's own value or null; correct value recorded only under
+  `CORRECT_VAR_VALUE`; runtime root separate); positive/negative/detection
+  sequences distinguished; narrow consistency assertions in controls; R2 raw
+  log preserved unchanged.
+- **R3-E** — sole production change: explicit frozen-model sentinel identity
+  binding replacing source-text occurrence; inconclusive contract and
+  classified path preserved; malformed → 503; 8 finite identity controls PASS;
+  eight-condition doc reconciled to the canonical §9 list with R3 evidence.
+- **R3-F** — legacy integrated Rule5 test now asserts the mandatory safety
+  properties unconditionally via the shared mandatory helper.
+- **R3-G** — functioning runtime reused (NO rebuild); originals durably
+  preserved at `runtime-recovery/original/` before mutation-capable execution
+  (`3e7c9f1`); secrets scan clean; no binaries/venvs/caches/DBs committed;
+  no transcript manufacturing; no headers inserted into historical logs.
+
+**Final full regression (THE one):** **6367 passed, 1 skipped, 0 failed,
+exit 0, wall 179 s**; JUnit 6368/0/0/1 agrees; protected before+after PASS;
+DB proof PASS; real capture exit 0 (frozen anchors, no accuracy claim).
+R1 (6325P/1S/1W) and R2 (6350P/1S/1W) remain historical-only.
+
+**Unchanged dispositions:** `S4_INTEGRATED=NOT_ACCEPTED`, `S5=NOT_STARTED`,
+`MERGE/RELEASE/PHYSICAL_ACTUATION=NOT_AUTHORIZED`, ENV-002 unchanged,
+SCR-A2-01/02 unchanged, no scientific/registry/shared-path reopening.

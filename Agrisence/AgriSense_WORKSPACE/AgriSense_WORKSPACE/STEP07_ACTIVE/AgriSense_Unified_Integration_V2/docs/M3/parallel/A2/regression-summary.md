@@ -151,3 +151,41 @@ env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/db-finalreg-RL
   and 5-line proofs (`r2b-db-guard-controls.log`).
 - DB isolation proof PASS (`r2-db-proof.log`); real-inference capture exit 0
   (`r2-real-inference-capture.log`, frozen values, no accuracy claim).
+
+## CP02-R3 single final full regression (post-executables; supersedes nothing above)
+
+R2/R1 counts remain historical-only (R1 6325P/1S/1W, R2 6350P/1S/1W — never
+attributed to R3). This section records THE one R3 final regression.
+
+| Field | Value |
+|---|---|
+| Source | executable commit `71a9df1fabd70e75d938c0ddedcd270b30f7605c` (tree `6cd4969f17f02dc4ae9d0ac570b2a035021c0e88`; R3-A/B/D guard+wrapper, R3-C controls, R3-E sentinel binding, R3-F Rule5 fix, eight-condition doc) |
+| Command | `env -u AGRISENSE_DB_PATH -u AGRISENCE_DB_PATH -u AGRISENCE_LANE_PROCESS_DIR /tmp/agrisence-a2/run_a2.sh -m tests_disease.parallel_s4.run_lane -- -q -p tests_disease.parallel_s4.db_guard tests tests_disease -ra --tb=short --junitxml=docs/M3/parallel/A2/evidence/junit-full-regression-r3.xml` (cwd backend root; direct redirection — pipeline status NOT_APPLICABLE) |
+| Result | **6367 passed, 1 skipped, 0 failed, 0 errors, pytest exit 0, enclosing exit 0, wall 179 s** (pytest-reported 173.66 s) |
+| Count reconciliation | R2 6350 + R3 new sentinel-identity tests 8 + controls net +9 (16→25) = 6367 — no count inflation; every R3 addition maps to an authorized control |
+| Skip | pre-existing conditional `tests_disease/test_integration_contracts.py:181` (unchanged) |
+| JUnit | `evidence/junit-full-regression-r3.xml`: tests=6368, failures=0, errors=0, skipped=1, time=173.364 — agrees with raw summary |
+| Warnings | 2: StarletteDeprecation (pre-existing) + PytestAssertRewrite for `tests_disease.parallel_s4.db_guard` (expected: the pre-pytest gate imports the plugin module before pytest can rewrite asserts; benign, no test impact) |
+| Assignment | trusted wrapper `run_lane` allocated fresh `/tmp/agrisence-a2-cp02/proc-fu8l2a71` (0700, uid-owned) and bound `AGRISENSE_DB_PATH`+`AGRISENCE_LANE_PROCESS_DIR`; pre-gate meta_path tripwire **CLEAN**; in-process guard attestation `DB_GUARD_JSON=PASS` with `CANONICAL_AGREEMENT=YES`, `SIDECAR_CONFINEMENT=YES`, `PROTECTED_DEFAULT_DATABASE_STATE=ABSENT`, `FORBIDDEN_VAR_VALUE=null` |
+| Post-state | wrapper `default_db_state=ABSENT`, no stray objects in assignment dir; repo default DB ABSENT after all executions |
+| Protected | BEFORE `r3-protected-before.log` + AFTER `r3-protected-after.log`: 26/26 scientific, six component digests + rollbacks, V3/V4/core/Rule2/owner, matrix + generator `--check` — all MATCH, `failures: []` |
+| Raw log | `evidence/raw/r3-full-regression.log` (complete stdout/stderr + status block + summaries) |
+| Identity record | `evidence/raw/r3-execution-identity.log` (contemporaneous: executable/tree/remote SHAs, clean-worktree observation, literal invocation, env membership, runtime identity, post-state) |
+| Attribution | R3 only; R1/R2 counts remain historical-only |
+
+## CP02-R3 focused verification (pre-final)
+
+- DB-safety controls via wrapper: **25 passed** (`r3-controls.log`) — 23
+  negatives (retained 15 with assignment binding + dangling/existing target
+  symlink, dangling sidecar symlink, assignment unset, other-valid-dir
+  parent, default-DB dangling symlink, startup-hook sitecustomize, wrapper
+  earliest-boundary rejection) + 2 positives (fresh-dir attestation,
+  wrapper collect-only boundary); each negative carries the five-line causal
+  proof with an independent meta_path import tripwire.
+- Sentinel identity + F03 + Rule5: **61 passed** (`r3-f03-sentinel-focused.log`).
+- S4 lane: **171 passed** (`r3-focused-s4.log`); `tests_disease`
+  **256 passed, 1 skipped** (`r3-focused-disease.log`); shared/journey
+  **74 passed** (`r3-focused-shared.log`).
+- DB isolation proof PASS tag=r3-final (`r3-db-proof.log`); real-inference
+  capture exit 0 (`r3-real-inference-capture.log`, tomato 0.396649 /
+  cucumber 0.2139 frozen anchors, no accuracy claim).

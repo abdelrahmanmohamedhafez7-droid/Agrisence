@@ -251,3 +251,149 @@ authorized. Historical ENV-002 and the closed R1 DB incident disposition stand a
 recorded. `google_drive` connected but OFF — not used (none needed).
 
 **Stop:** `READY_FOR_REVIEW` — independent review next.
+
+---
+
+# §19 CP02-R3 coordination packet (final residual checkpoint — published)
+
+## A2_R3_EXECUTION_IDENTITY
+Branch `arena/33eb9825-agrisence` (only), from source baseline
+`d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d`; entry HEAD `ef40dff6295307e59fd21c78e3f77094f87630fc`
++ §11 preservation `3e7c9f13807acea65d8aab2297cebffc9139c6d4`; no reset/rebase/merge/PR/merge,
+no A1 sync (A1 `23cba628…` untouched). Chain:
+`d469dc0 → c250445 → 9988760 → 85db2d6 → cd269188 → bd633a7 → ef40dff → 3e7c9f1 → 71a9df1` → evidence commit.
+Final tested executable **`71a9df1fabd70e75d938c0ddedcd270b30f7605c`**, tree
+**`6cd4969f17f02dc4ae9d0ac570b2a035021c0e88`**, verified equal to remote before execution.
+
+## A2_R3_ENTRY_CHECK
+ALL PASS — entry history/tree clean, ancestry `0/9` vs baseline, 8 changed paths vs
+ef40dff pre-execution (allowlist-verified), no shared/pre-A2 modifications.
+
+## A2_R3_SAFETY_BOUNDARIES_AND_ENVIRONMENT
+NO shared edits; deny-by-default write ownership enforced (staged-path allowlist
+scan printed OK for all 8 executable paths, OUT_OF_ALLOWLIST absent); the only
+production change is the R3-E sentinel identity binding in `agrisense/adapters.py`
+(+19/-9 lines within the R2 inconclusive branch); R2 historical results preserved
+(R1 6325P/1S/1W, R2 6350P/1S/1W — never attributed to R3); ENV-002 unchanged;
+`AGRISENCE_RUNTIME_ROOT` separate; runtime reused (NO rebuild — `RUNTIME_ID_OK`
+3.12.12 / OpenSSL 3.0.20 / SQLite 3.50.4 / zlib 1.3.1, freeze `75d305cf…`,
+launcher `2a3517dc…`); `HOME=/home/user/.agrisence-a2`,
+`XDG_CACHE_HOME=/home/user/.cache/agrisence-a2`, `TMPDIR=/tmp/agrisence-a2/tmp`,
+`PYTHONPATH=<runtime>/pytest-plugin:<backend>`, `YOLO_AUTOINSTALL=False`,
+`CUDA_VISIBLE_DEVICES=-1`, single-line `env -u …` invocations, no credentials,
+original launcher/package-freeze/build-log bytes preserved under
+`docs/M3/parallel/A2/runtime-recovery/original/` (§11 commit `3e7c9f1`),
+original R2 raw log untouched.
+
+## A2_R3_ASSIGNMENT_MODEL
+Independent per-process directory via `AGRISENCE_LANE_PROCESS_DIR` (never inferred
+from the DB path): trusted wrapper `tests_disease/parallel_s4/run_lane.py`
+allocates a fresh `mkdtemp(dir=/tmp/agrisence-a2-cp02, prefix='proc-')` 0700
+uid-owned directory, binds both variables, rejects preset/unsafe values
+(`WRAPPER_PRESET_ENV_UNSAFE`), verifies interpreter (3.12.12 under the runtime)
+and launcher sha `2a3517dc…` BEFORE pytest, runs a stdlib-only pre-import gate
+with an independent meta_path import tripwire, then `pytest.main` with the
+in-process guard plugin (revalidation + app/store/PRAGMA attestation); post-run
+default-DB/sidecar confinement checks + `WRAPPER_FINAL_JSON`. Collection-only
+invocations run the same prerequisites (no bypass). `Path.exists()` is never
+proof of absence — lstat-class inspection throughout; unsafe symlinks are
+rejected, never resolved-then-accepted, never modified.
+
+## A2_R3_DATABASE_INVOCATION
+Final regression (canonical, cwd backend root):
+`env -u AGRISENSE_DB_PATH -u AGRISENCE_DB_PATH -u AGRISENCE_LANE_PROCESS_DIR /tmp/agrisence-a2/run_a2.sh -m tests_disease.parallel_s4.run_lane -- -q -p tests_disease.parallel_s4.db_guard tests tests_disease -ra --tb=short --junitxml=docs/M3/parallel/A2/evidence/junit-full-regression-r3.xml`
+(wrapper → `proc-fu8l2a71`). Controls/proofs/real-capture used single-line
+`env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=<fresh-cp02-dir>/state.sqlite3 AGRISENCE_LANE_PROCESS_DIR=<fresh-cp02-dir> …`
+invocations for probe/workers. Repo default DB never created (verified ABSENT
+after every execution). Historical DBs never opened/restored/deleted/overwritten.
+
+## A2_R3_GUARD_RATIONALE_AND_FAIL_CLOSED_BEHAVIOR
+Pre-import: assignment validity (root existence+lstat-not-symlink, uid, mode
+`&0o077==0`) → correct var present+absolute → parent = lstat-inside-assignment
+(exact binding; prefix-lookalike and other-valid-sibling rejected) →
+lstat-not-symlink parent → protected roots → historical recovery marker →
+symlink-aware target/sidecar/default-DB inspection (`TARGET_SYMLINK`,
+`SIDECAR_SYMLINK`, `EXISTING_DB_OR_SIDECAR`, `UNEXPECTED_DEFAULT_DB` —
+dangling included) → no pre-existing default DB → no startup hooks →
+pre-import app-import tripwire. Any failure ⇒ FAIL JSON + exit 3, no app
+import, no file creation/deletion. Post-import: `api.app._db_path` =
+`GreenhouseStore.db_path` = `PRAGMA database_list main` = assignment target;
+attestation records `FORBIDDEN_VAR_VALUE=null` (absent) and the correct
+variable's value only under `CORRECT_VAR_VALUE` (R3-D correction — the R2 raw
+log is preserved unchanged); positive sequences are explicitly disclosed as
+`positive_sequence_initializes_application_and_disposable_db`.
+
+## A2_R3_CAUSAL_CONTROLS
+25/25 PASS (`evidence/raw/r3-controls.log`): retained R2 reasons
+(`CORRECT_VAR_MISSING_OR_EMPTY`, `FORBIDDEN_VAR_PRESENT`×3, `DB_PATH_NOT_ABSOLUTE`,
+`DB_PARENT_NOT_LANE_OWNED` lookalike, `DB_PATH_INSIDE_PROTECTED_ROOT`,
+`DB_PATH_TRAVERSAL_COMPONENT`, `DB_PARENT_SYMLINK`, `DB_PATH_HISTORICAL_LOCATION`,
+`EXISTING_DB_OR_SIDECAR`×2, `UNEXPECTED_DEFAULT_DB`, `DIAGNOSTIC_CONTROL_PRESENT`,
+`PREMATURE_IMPORT:api.app` — detection-after-violation, tripwire records 29
+pre-gate import modules) + new `TARGET_SYMLINK` (dangling + existing),
+`SIDECAR_SYMLINK` (dangling), `ASSIGNMENT_UNSET_OR_INVALID`,
+`TARGET_PARENT_NOT_ASSIGNED` (other-valid-dir), default-DB dangling symlink,
+`STARTUP_HOOK_LOADED:sitecustomize`, wrapper `WRAPPER_PRESET_ENV_UNSAFE`
+(pre-pytest, tripwire files empty) + positives: full fresh-dir attestation
+(`ACTUAL_ASSIGNED_PROCESS_DIRECTORY`/app/store/PRAGMA triple,
+`CANONICAL_AGREEMENT`, `SIDECAR_CONFINEMENT`, `PROTECTED_DEFAULT_DATABASE_STATE`,
+`FORBIDDEN_VAR_VALUE=null`) and wrapper collect-only boundary. Causal proof =
+independent meta_path tripwire + filesystem observation + 5-line printed proof —
+not the guard's self-report alone.
+
+## A2_R3_F03_SENTINEL_BINDING
+Production change (sole): source-text occurrence predicate replaced by explicit
+frozen-model identity binding — CROP=cucumber, REGISTRY_KEY=v1,
+PUBLIC_VERSION=cucumber-model-v1.0.0, ADAPTER_TYPE=cucumber_hybrid_v1,
+IMPLEMENTATION=models/cucumber/v1/inference.py, SENTINEL='Not Supported'
+(registry entry verified field-by-field). No mutable-active dependence;
+inconclusive contract preserved (raw confidence discarded; normalized
+`None/None/0.0/inconclusive`); classified path untouched; malformed →
+`PredictionContractError` → 503. 8 finite identity controls PASS
+(`test_parallel_s4_f03_sentinel_identity.py`): genuine identity, explicit
+selection independent of active (active key does NOT inherit), another registry
+key, another public version, another adapter type, another implementation
+identity, future implementation containing the same text (rejected), HTTP
+explicit-selection boundary. Real artifacts untouched (implementation sha
+`a78522ba…` RECORDED-observed unchanged). Eight-condition justification updated
+to the canonical §9 list with R3 correction+evidence
+(`A2_R2_F03_EIGHT_CONDITIONS.md`, committed with executables).
+
+## A2_R3_RULE5_ASSERTION_FIX
+`test_f03_integrated_permitted_none_stays_advisory` now asserts unconditionally at
+`body["disease_monitoring"]["rule_5"]["details"]` via the mandatory
+`_assert_integrated_rule5` helper: all six authority flags, `guidance_status=
+no_classification`, empty actions, no confirmed diagnosis, no fabricated healthy,
+no physical eligibility, no actuator authorization, plus honest inconclusive
+prediction + model/version provenance. R2-D integrated Rule5 proof, sensitivity
+controls, and the shared workflow untouched.
+
+## A2_R3_FOCUS_VERIFICATION
+controls 25, sentinel+F03+rule5 61, S4 lane 171, disease 256+1S, shared 74 —
+all PASS via the wrapper (`r3-controls.log`, `r3-f03-sentinel-focused.log`,
+`r3-focused-s4.log`, `r3-focused-disease.log`, `r3-focused-shared.log`);
+default DB absent after each; no mutation-capable F03/full-regression ran
+before these controls passed.
+
+## A2_R3_FULL_REGRESSION
+**6367 passed, 1 skipped, 0 failed, pytest exit 0, enclosing exit 0, wall 179 s**
+(the ONE final full regression; literal command in §A2_R3_DATABASE_INVOCATION;
+complete stdout/stderr `evidence/raw/r3-full-regression.log`; JUnit
+`evidence/junit-full-regression-r3.xml` tests=6368/failures=0/errors=0/skipped=1 —
+agrees; pipeline status NOT_APPLICABLE; runner/producer statuses 0/0; wall 179 s).
+Attribution: R3 executable `71a9df1…` only.
+
+## A2_R3_PROTECTED_STATE
+BEFORE `r3-protected-before.log` + AFTER `r3-protected-after.log`: 26/26
+scientific pins, six component digests + rollbacks, V3/V4/core/Rule2/owner
+digests, matrix + generator `--check` — all MATCH, `failures: []`.
+Default DB ABSENT before/during/after; assignment dirs confined under
+`/tmp/agrisence-a2-cp02`; sidecars confined; no historical DB touched;
+no shared edits; deny-by-default honored; no credentials/secrets/binaries/DBs
+staged (staged diff scanned: NO_SENSITIVES, binary scan clean).
+
+## A2_R3_STATUS
+`A2_CP02_R3=COMPLETED_WITH_FINAL_REGRESSION_AND_EVIDENCE` — all authorized
+residuals closed (R3-A…R3-G); `S4_INTEGRATED=NOT_ACCEPTED`; `S5=NOT_STARTED`;
+`MERGE/RELEASE/PHYSICAL_ACTUATION=NOT_AUTHORIZED`; R1/R2 results historical-only;
+ENV-002 unchanged; stop for final independent review.

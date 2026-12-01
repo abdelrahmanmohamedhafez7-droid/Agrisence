@@ -1,0 +1,31 @@
+=== A2-CP02-R3 CONTEMPORANEOUS EXECUTION IDENTITY ===
+TIMESTAMP_UTC=2026-12-01T14:12:30Z
+FINAL_TESTED_EXECUTABLE=71a9df1fabd70e75d938c0ddedcd270b30f7605c
+FINAL_TESTED_TREE=6cd4969f17f02dc4ae9d0ac570b2a035021c0e88
+VERIFIED_REMOTE_EXECUTABLE=71a9df1fabd70e75d938c0ddedcd270b30f7605c
+CLEAN_WORKTREE_OBSERVATION_BEGIN
+CLEAN_WORKTREE_OBSERVATION_END (empty above = clean)
+BASELINE_ANCESTRY_CHECK=OK
+LEFT_RIGHT_VS_BASE=0	9
+WORKING_DIRECTORY=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+LITERAL_INVOCATION=env -u AGRISENCE_DB_PATH -u AGRISENCE_DB_PATH -u AGRISENCE_LANE_PROCESS_DIR /tmp/agrisence-a2/run_a2.sh -m tests_disease.parallel_s4.run_lane -- -q -p tests_disease.parallel_s4.db_guard tests tests_disease -ra --tb=short --junitxml=docs/M3/parallel/A2/evidence/junit-full-regression-r3.xml
+PIPELINE_STATUS=NOT_APPLICABLE (no pipeline; direct redirection to raw log)
+EFFECTIVE_ENV=HOME:/home/user/.agrisence-a2 XDG_CACHE_HOME:/home/user/.cache/agrisence-a2 TMPDIR:/tmp/agrisence-a2/tmp PYTHONPATH:runtime/pytest-plugin:backend PYTEST_PLUGINS:cp06_torch_first YOLO_AUTOINSTALL:False CUDA_VISIBLE_DEVICES:-1 OMP/OPENBLAS/TF threads:1 TF_CPP_MIN_LOG_LEVEL:2
+CORRECT_VAR_MEMBERSHIP=ABSENT_AT_START (wrapper allocates per execution)
+FORBIDDEN_VAR_MEMBERSHIP=ABSENT_AT_START (wrapper rejects if preset)
+ASSIGNMENT=AGRISENCE_LANE_PROCESS_DIR allocated by run_lane via mkdtemp under /tmp/agrisence-a2-cp02 (0700, uid-owned); fresh proc-* per execution
+RUNTIME_IDENTITY:
+py 3.12.12 openssl 3.0.20 sqlite 3.50.4 source_id 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3 zlib 1.3.1
+FREEZE_SHA256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+LAUNCHER_SHA256=2a3517dc3a83304d0db5552134af5225d61b22a847156a47c96208f798397bca
+PROTECTED_BEFORE_LOG=r3-protected-before.log
+PROTECTED_BEFORE_STATUS="status": "PASS"
+PRE_IMPORT_VALIDATION=db_guard.preimport_gate (stdlib-only) inside run_lane before pytest; in-process revalidation via -p db_guard
+END_IDENTITY_RECORD
+POST_REGRESSION_WRAPPER_LINE=WRAPPER_FINAL_JSON={"ACTUAL_APPLICATION_DATABASE_PATH": "/tmp/agrisence-a2-cp02/proc-fu8l2a71/state.sqlite3", "ACTUAL_ASSIGNED_PROCESS_DIRECTORY": "/tmp/agrisence-a2-cp02/proc-fu8l2a71", "PRE_GATE_IMPORT_TRIPWIRE": "CLEAN", "WRAPPER_REJECTED": "NO", "assigned_dir_contents": ["state.sqlite3"], "assigned_dir_stray_objects": [], "default_db_state": "ABSENT", "gate": {"ASSIGNED_PROCESS_DIR": "/tmp/agrisence-a2-cp02/proc-fu8l2a71", "CORRECT_ENV_PRESENT": "YES", "DB_GUARD_JSON": null, "FORBIDDEN_ENV_PRESENT": "NO", "FORBIDDEN_VAR_VALUE": null, "all_preimport_checks_passed": "YES"}, "interpreter": "3.12.12@/home/user/.cache/agrisence-a2/runtime/python312/bin/python3.12", "launcher_sha256": "2a3517dc3a83304d0db5552134af5225d61b22a847156a47c96208f798397bca", "pipeline_status": "NOT_APPLICABLE", "pytest_exit": 0, "timestamp": "2026-12-01T14:16:04Z", "wall_seconds": 176.642}
+POST_DEFAULT_DB_CHECK=ABSENT
+JUNIT_FILE=00348781e97258fbeb15d4e04982f2a9d9e8cc4c55361cc286115968106327ee
+PROTECTED_AFTER_STATUS="status": "PASS"
+DB_PROOF="status": "PASS" TAG=r3-final EXIT=0
+REAL_CAPTURE_EXIT=0 ANCHORS:tomato=0.396649 cucumber=0.2139 (identical to R2, no accuracy claim)
+DEFAULT_DB_AFTER_ALL=ABSENT

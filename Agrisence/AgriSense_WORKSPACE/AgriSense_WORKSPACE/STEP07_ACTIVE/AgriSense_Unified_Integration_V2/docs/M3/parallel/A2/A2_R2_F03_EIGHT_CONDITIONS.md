@@ -93,8 +93,12 @@ preserved verbatim (asserted by the retained F03 suite).
   Rule5 mandatory proof + sensitivity controls retained (24 tests).
 - Focused verification R3: sentinel+F03+rule5 **61 passed**; full S4 lane
   **171 passed**; disease suite **256 passed, 1 skipped**; shared/journey
-  **74 passed**; then one full regression against the exact committed
-  candidate (see `regression-summary.md`).
+  **74 passed**.
+- Final full regression against the exact committed candidate
+  `71a9df1fabd70e75d938c0ddedcd270b30f7605c`: **6367 passed, 1 skipped,
+  0 failed, exit 0, wall 179 s**; JUnit `evidence/junit-full-regression-r3.xml`
+  tests=6368 / failures=0 / errors=0 / skipped=1 — agrees with the raw
+  summary in `evidence/raw/r3-full-regression.log`.
 
 ## Condition 8 — No conflicting shared-path ownership
 

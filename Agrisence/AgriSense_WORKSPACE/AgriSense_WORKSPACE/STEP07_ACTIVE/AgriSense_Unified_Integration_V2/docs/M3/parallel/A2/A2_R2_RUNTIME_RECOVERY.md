@@ -154,3 +154,21 @@ is unset; the launcher always sets it to `False` (verified).
   (`A2_ENV_002=DOCUMENTED_HISTORICAL_LIMITATION`,
   `INITIAL_DATABASE_FINGERPRINT=UNAVAILABLE`,
   `PREEXISTING_DATABASE_IMPACT=NOT_FULLY_PROVABLE`).
+
+## §9 CP02-R3 preservation addendum (2026-12-01)
+
+R3 reused the functioning runtime (NO rebuild authorized or performed).
+Before any mutation-capable R3 execution, the original recovered artifacts were
+durably preserved in `docs/M3/parallel/A2/runtime-recovery/original/` —
+`run_a2.sh` (1324 B, `2a3517dc…`), `package-freeze.txt` (2292 B, `75d305cf…`),
+and `runtime-build.log` (2 695 695 B, `350287b1…`) — with byte/SHA-256
+verification, `SHA256SUMS.txt`, and `RECOVERY_INSTRUCTIONS.md` (launcher
+labeled historical, non-executable, mode 0644; the new trusted runner is
+`tests_disease/parallel_s4/run_lane.py`).  Credential scan of the recovered
+materials found only benign incidental matches (gcc/`/etc/passwd` filenames).
+Committed as `3e7c9f13807acea65d8aab2297cebffc9139c6d4` (docs-only) after the
+R2 evidence commit `ef40dff`.  Historical R2 raw evidence remains byte-unchanged
+(no retrospective headers).  The runtime identity was re-verified at R3 entry:
+`RUNTIME_ID_OK 3.12.12 / OpenSSL 3.0.20 / SQLite 3.50.4 / zlib 1.3.1`, freeze
+sha `75d305cf…` == embedded == recorded, launcher `2a3517dc…` — matches §4/§8
+exactly, so R3-G's no-rebuild condition held.

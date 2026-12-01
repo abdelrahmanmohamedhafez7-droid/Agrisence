@@ -83,3 +83,33 @@ tests_disease/test_parallel_s4_rule5_guidance.py (modified R2-D, test scope)
 agrisense/adapters.py (modified R2-C single-file production correction, 8 conditions)
 docs/M3/parallel/A2/evidence/raw/r2-*.log (new, evidence scope)
 docs/M3/parallel/A2/evidence/junit-full-regression-r2.xml (new, evidence scope)
+
+## CP02-R3 additions (executable commit 71a9df1 + evidence commit; all paths A2-authorized)
++ tests_disease/parallel_s4/run_lane.py
++ tests_disease/test_parallel_s4_f03_sentinel_identity.py
+~ tests_disease/parallel_s4/db_guard.py (R3-A/B/D rewrite: assignment binding, lstat symlink-aware checks, R3-D attestation)
+~ tests_disease/parallel_s4/guard_probe_driver.py (independent pre-gate import tripwire)
+~ tests_disease/test_parallel_s4_db_guard_controls.py (25 controls with assignment + tripwires)
+~ tests_disease/test_parallel_s4_f03_inconclusive_partitions.py (R3-F unconditional Rule5 assertions)
+~ agrisense/adapters.py (R3-E: sentinel identity binding — sole production change)
+~ docs/M3/parallel/A2/A2_R2_F03_EIGHT_CONDITIONS.md (canonical §9 eight + R3 evidence)
+~ docs/M3/parallel/A2/regression-summary.md (CP02-R3 final section)
+~ docs/M3/parallel/A2/coordination-packet.md (§19 R3 packet)
+~ docs/M3/parallel/A2/S4_INDEPENDENT_CANDIDATE_REPORT.md (§11.9 R3)
+~ docs/M3/parallel/A2/A2_R2_RUNTIME_RECOVERY.md (§11 R3 preservation note)
+~ docs/M3/parallel/A2/path-ownership-manifest.txt (this section)
+~ docs/M3/parallel/A2/evidence-manifest.sha256 (regenerated, no self-ref)
++ docs/M3/parallel/A2/evidence/junit-full-regression-r3.xml
++ docs/M3/parallel/A2/evidence/raw/r3-controls.log
++ docs/M3/parallel/A2/evidence/raw/r3-f03-sentinel-focused.log
++ docs/M3/parallel/A2/evidence/raw/r3-focused-s4.log
++ docs/M3/parallel/A2/evidence/raw/r3-focused-disease.log
++ docs/M3/parallel/A2/evidence/raw/r3-focused-shared.log
++ docs/M3/parallel/A2/evidence/raw/r3-full-regression.log
++ docs/M3/parallel/A2/evidence/raw/r3-execution-identity.log
++ docs/M3/parallel/A2/evidence/raw/r3-protected-before.log
++ docs/M3/parallel/A2/evidence/raw/r3-protected-after.log
++ docs/M3/parallel/A2/evidence/raw/r3-db-proof.log
++ docs/M3/parallel/A2/evidence/raw/r3-real-inference-capture.log
+R3 evidence commit path count: 19 (7 documentation + 1 JUnit + 11 raw logs) —
+this supersedes any earlier provisional 20-path count for R3.
