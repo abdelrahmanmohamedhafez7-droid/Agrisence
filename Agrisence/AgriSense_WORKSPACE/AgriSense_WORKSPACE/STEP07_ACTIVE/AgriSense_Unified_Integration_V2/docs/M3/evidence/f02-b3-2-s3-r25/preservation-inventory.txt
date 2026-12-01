@@ -1,0 +1,31 @@
+R25 BOUNDED READ-ONLY PRESERVATION INVENTORY
+CHECK_DATE=2026-11-26 (metadata timestamps are not used to infer incident chronology)
+ACTIVE_BRANCH=arena/39adb68d-agrisence
+CHECKPOINT_BASE_LOCAL_HEAD=895ecdc4163c9200f29858d1113606fee65cb686
+CHECKPOINT_BASE_REMOTE_HEAD=895ecdc4163c9200f29858d1113606fee65cb686
+PROTECTED_DATA_RESTORE_DELETE_CLEANUP_OR_APPLICATION_PROCESSING=NOT_PERFORMED
+
+PUBLISHED_REPOSITORY_PRESERVATION
+- Current branch worktree changes for this checkpoint are restricted to R25 source, tests, progress, and text evidence; no database or workbook path is modified or staged.
+- Active published project workbook: data/AGRIDATA.xlsx, size 3889638 bytes, SHA-256 d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff. The physical worktree file and the HEAD Git blob both match the previously recorded workbook fingerprint. It is tracked and unchanged. Hash-only inspection; workbook was not opened by application processing.
+- Active project default database data/agrisense_state.sqlite3 is absent; the path is ignored by the project's data/*.sqlite3 rule. This does not establish availability or integrity of the historical database.
+
+ORIGINAL_STASH_AVAILABILITY
+- git stash list has no entry for original stash d5f1d3fe85ab48de5b1d17d57611e0e16a63b39.
+- git cat-file cannot resolve that object as a commit in the current repository object database.
+- Result: original stash contents/availability are UNVERIFIED in this checkout. No recovery, apply, pop, drop, overwrite, or modification was attempted. This is not evidence that the historical stash was deleted or continuously preserved.
+
+HISTORICAL_CACHE_AND_DATABASE/WORKBOOK_AVAILABILITY
+- /home/user/.cache/agrisence-f02 is unavailable in this sandbox snapshot; /home/user/.cache itself is absent.
+- Historical DB path under that cache is unavailable, so current size/hash comparison against expected size 151552 and SHA-256 c03dbcc3fbc276b1081f1f369ff5a91fb805971d1d6b86cd3bc0502478a6c134 cannot be performed.
+- Historical workbook path under that cache is unavailable. The active repository workbook copy matches the previously recorded historical workbook SHA-256, but this does not prove the cache copy remains available or continuously preserved.
+- Prior R18 records are historical reports, not current filesystem verification; no continuous-preservation inference is made from those records.
+
+DATABASE ISOLATION AND EXECUTION RISK
+- The retained last strict-audit log records ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=PASS. Its child attestation shows the actual app/store/PRAGMA database path under a fresh private /tmp/agrisence-r6-audit-*/app.sqlite3 root; proof collection/status passed in that prior supported-runtime execution.
+- The supported CPython 3.12.12 runtime/cache is absent in the current sandbox snapshot. No current preflight, strict-audit rerun, focused-test rerun, or backend regression was performed. Current-snapshot DB isolation is therefore UNVERIFIED; the retained prior run is not represented as a fresh result.
+- Current mutation-capable execution against historical owner data is BLOCKED pending central disposition and restored/verified isolation. No database mutation or workbook application processing was performed during this read-only inventory.
+
+INTERPRETATION
+- Published-repository workbook preservation, original-stash availability, historical-cache availability, historical-DB availability/integrity, prior-run DB isolation, and current-snapshot DB isolation are separate findings above.
+- No S3 acceptance, historical-state restoration, current protected-data integrity, or continuous preservation claim is made.

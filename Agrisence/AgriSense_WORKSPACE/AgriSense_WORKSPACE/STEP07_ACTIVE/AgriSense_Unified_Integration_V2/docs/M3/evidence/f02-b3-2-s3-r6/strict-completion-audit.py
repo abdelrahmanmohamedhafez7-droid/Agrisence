@@ -49,6 +49,9 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r22_d03.py',)
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r23_d04.py',)
 # R24 D05 proves only the bounded vent-lifecycle duration_s override field.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r24_d05.py',)
+# R25 adds finite G01 carrier cross-products and G02 path/intersection/profile
+# probes; they remain bounded subproofs and leave both global obligations open.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s1_r4.py', 'tests/test_f02_b3_2_s3_r25_global_inventory.py')
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -63,6 +66,8 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r22_d03': (43, '3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390'),
     'test_f02_b3_2_s3_r23_d04': (55, '9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572'),
     'test_f02_b3_2_s3_r24_d05': (56, '11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9'),
+    'test_f02_b3_2_s1_r4': (28, '0be0387bfcea60a652e8245f34d71232c2131e0ef561e7a0864ee3699973cfab'),
+    'test_f02_b3_2_s3_r25_global_inventory': (7, 'e85c77e8101a32d6de269b429171dbe773edf91e4860b7ee0c6b04a923a78145'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -85,7 +90,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r6': (958, 'a470748ebac3cbbb0182b41c42071136a5c15c758575d7dbdec722cfffbb182a'),
     'test_f02_b3_2_s3_r7': (144, '5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b'),
     'test_f02_b3_2_s3_r8': (146, '0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1'),
-    'test_f02_b3_2_s3_r9': (63, 'dae5acb42ddb036bc5d079e810db0abb0a8743471a025864533600255a324673'),
+    'test_f02_b3_2_s3_r9': (369, '190f708d2235ccc93328814cfd86687966b1fff0b439e948d338f35fbcb9c878'),
     'test_f02_b3_2_s3_r3': (145, '67aba270e98bb7543d062e2eaa850f9905e1172e6bd60154bbbd256c92f47eb9'),
     'test_f02_b3_2_s3_r4': (30, 'dcf3769dcfe4d163933274a54debeda0bbbeff4366473a6eb811cabdaf094887'),
     'test_m3_d_water_source': (39, '5eda58da957a329da41204bfd17bacee82512ddb18794392a95db156d04b24a1'),
@@ -146,6 +151,114 @@ R9_PROOF_GROUPS = {
     'greenhouse_alias_accounting': ('test_greenhouse_extra_aliases_independent_s1_s2_bidirectional', 'test_greenhouse_shared_alias_accounting_rejects_mutation',),
     'five_evidence_classes_and_carriers': ('test_shared_guard_evidence_types_and_recursive_carriers', 'test_shared_guard_reading_metadata_and_value', 'test_ventilation_result_traversal_metadata', 'test_result_traversal_is_consumer_specific_not_universal', 'test_shared_carrier_probes_detect_real_guard_mutations'),
     'nine_actual_entry_representatives': ('test_nine_actual_boundaries_forward_original_evidence_before_persistence',),
+}
+
+# R25 adds finite G01/G02 subproofs. These support, but do not clear, the
+# global obligations until the complete independent inventory and review.
+G01_PROOF_GROUPS = {
+    'independent_nine_consumer_path_oracle': ('test_f02_b3_2_s3_r1', (
+        'test_independent_paths_and_real_signatures',
+        'test_oracle_detects_mutations')),
+    'simulation_and_greenhouse_semantics': ('test_f02_b3_2_s3_r5', (
+        'test_simulation_contract_oracle', 'test_simulation_oracle_detects_mutations',
+        'test_greenhouse_contract_oracle', 'test_greenhouse_oracle_detects_mutations')),
+    'pump_policy_and_water_source_semantics': ('test_f02_b3_2_s3_r5', (
+        'test_pump_policy_contract_oracle', 'test_policy_oracle_detects_contract_mutations',
+        'test_water_source_contract_oracle', 'test_water_source_oracle_detects_mutations')),
+    'irrigation_and_pump_operation_semantics': ('test_f02_b3_2_s3_r6', (
+        'test_workflow_family_oracle', 'test_workflow_family_oracle_rejects_mutation',
+        'test_pump_create_family_oracle', 'test_pump_create_family_oracle_rejects_mutation',
+        'test_pump_transition_family_oracle', 'test_pump_transition_family_oracle_rejects_mutation')),
+    'ventilation_and_lifecycle_semantics': ('test_f02_b3_2_s3_r6', (
+        'test_vent_climate_family_oracle', 'test_vent_climate_family_oracle_rejects_mutation',
+        'test_vent_policy_family_oracle', 'test_vent_policy_family_oracle_rejects_mutation',
+        'test_vent_weather_family_oracle', 'test_vent_weather_family_oracle_rejects_mutation',
+        'test_vent_projection_family_oracle', 'test_vent_projection_family_oracle_rejects_mutation',
+        'test_vent_rule3_family_oracle', 'test_vent_rule3_family_oracle_rejects_mutation',
+        'test_vent_context_family_oracle', 'test_vent_context_family_oracle_rejects_mutation',
+        'test_vent_optional_light_family_oracle', 'test_vent_optional_light_family_oracle_rejects_mutation',
+        'test_vent_lifecycle_climate_oracle', 'test_vent_lifecycle_climate_oracle_rejects_mutation',
+        'test_vent_initialization_family_oracle', 'test_vent_initialization_family_oracle_rejects_mutation',
+        'test_vent_lifecycle_identity_oracle', 'test_vent_lifecycle_identity_oracle_rejects_mutation',
+        'test_vent_lifecycle_create_context_oracle', 'test_vent_lifecycle_create_context_oracle_rejects_mutation',
+        'test_vent_lifecycle_confirmation_oracle', 'test_vent_lifecycle_confirmation_oracle_rejects_mutation',
+        'test_vent_lifecycle_action_oracle', 'test_vent_lifecycle_action_oracle_rejects_mutation',
+        'test_simulation_profile_metadata_oracle', 'test_simulation_profile_metadata_oracle_rejects_mutation',
+        'test_vent_profile_settings_oracle', 'test_vent_profile_settings_oracle_rejects_mutation',
+        'test_vent_target_grammar_oracle', 'test_vent_target_grammar_oracle_rejects_mutation',
+        'test_vent_historical_bidirectional_oracle',
+        'test_vent_profile_containers_oracle')),
+    'all_nine_actual_entry_carriers': ('test_f02_b3_2_s3_r9', (
+        'test_nine_actual_boundaries_forward_original_evidence_before_persistence',
+        'test_shared_guard_evidence_types_and_recursive_carriers',
+        'test_shared_guard_reading_metadata_and_value',
+        'test_ventilation_result_traversal_metadata',
+        'test_result_traversal_is_consumer_specific_not_universal',
+        'test_shared_carrier_probes_detect_real_guard_mutations')),
+    'greenhouse_request_actual_intersections': ('test_f02_b3_2_s3_r20_d01', (
+        'test_d01_independent_greenhouse_water_and_state_contract_oracle',
+        'test_d01_actual_water_level_defaults_domain_and_rule4_intersection',
+        'test_d01_actual_last_dose_state_wait_response_and_invalid_intersections',
+        'test_d01_all_typed_evidence_rejected_at_water_and_state_paths')),
+    'pump_create_actual_intersections': ('test_f02_b3_2_s3_r21_d02', (
+        'test_d02_independent_actual_create_limit_oracle',
+        'test_d02_actual_first_operation_limit_bounds_reservation',
+        'test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit',
+        'test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes',
+        'test_d02_all_typed_evidence_rejected_at_actual_create_limit')),
+    'pump_transition_actual_intersections': ('test_f02_b3_2_s3_r22_d03', (
+        'test_d03_independent_actual_confirm_volume_contract_oracle',
+        'test_d03_actual_valid_delivery_confirms_and_persists_original_evidence',
+        'test_d03_missing_or_invalid_delivery_rejects_without_mutation',
+        'test_d03_delivery_scope_version_metadata_and_replay_intersections',
+        'test_d03_all_typed_evidence_rejected_at_delivery_path_before_database')),
+    'vent_controller_actual_intersections': ('test_f02_b3_2_s3_r23_d04', (
+        'test_d04_independent_actual_hysteresis_contract_oracle',
+        'test_d04_default_and_profile_gap_bound_control_hysteresis_policy',
+        'test_d04_release_boundary_is_inclusive_and_band_specific',
+        'test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections',
+        'test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation')),
+    'vent_lifecycle_actual_intersections': ('test_f02_b3_2_s3_r24_d05', (
+        'test_d05_independent_actual_duration_contract_oracle',
+        'test_d05_method_scope_and_duration_path_intersections_are_exact',
+        'test_d05_actual_duration_domain_is_bounded_and_checked_before_database',
+        'test_d05_expiry_boundary_is_exact_and_preserves_activation_history',
+        'test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate',
+        'test_d05_all_typed_evidence_rejected_at_duration_before_database')),
+}
+G02_PROOF_GROUPS = {
+    'static_alias_catalog_and_intersections': ('test_f02_b3_2_s3_r25_global_inventory', (
+        'test_static_alias_catalog_and_s3_rows_are_exactly_pinned',
+        'test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve',
+        'test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline')),
+    'independent_s3_expected_paths': ('test_f02_b3_2_s3_r1', (
+        'test_independent_paths_and_real_signatures',)),
+    'all_s3_rows_have_independent_expected_paths': (
+        'test_f02_b3_2_s3_r25_global_inventory', (
+            'test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally',)),
+    'historical_alias_bijections': ('test_f02_b3_2_s3_r8', (
+        'test_seven_consumer_historical_alias_bidirectional_bindings',
+        'test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries')),
+    'legacy_alias_dispositions': ('test_f02_b3_2_s3_r9', (
+        'test_simulation_legacy_positional_aliases_are_direct_guard_only',
+        'test_simulation_legacy_alias_accounting_mutation_detection',
+        'test_greenhouse_extra_aliases_independent_s1_s2_bidirectional',
+        'test_greenhouse_shared_alias_accounting_rejects_mutation')),
+    'rule2_dynamic_grammar_and_live_corpus': ('test_f02_b3_2_s1_r4', (
+        'test_dynamic_grammar_equals_finite_independent_rule2_schema',
+        'test_checked_in_leaf_corpus_agrees_with_structured_resolution',
+        'test_static_and_dynamic_mapping_collision_is_rejected')),
+    'rule2_structured_static_intersections': ('test_f02_b3_2_s3_r25_global_inventory', (
+        'test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict',)),
+    'ventilation_dynamic_grammar': ('test_f02_b3_2_s3_r6', (
+        'test_vent_profile_settings_oracle', 'test_vent_target_grammar_oracle',
+        'test_vent_profile_containers_oracle', 'test_vent_historical_bidirectional_oracle')),
+    'simulation_dynamic_grammar': ('test_f02_b3_2_s3_r8', (
+        'test_simulation_grammar_bidirectional_independent_of_generated_vocabulary',)),
+    'dynamic_static_root_separation': ('test_f02_b3_2_s3_r25_global_inventory', (
+        'test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases',)),
+    'audit_negative_control': ('test_f02_b3_2_s3_r25_global_inventory', (
+        'test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes',)),
 }
 
 # Consumer closure is a finite software contract, pending independent review.
@@ -601,9 +714,18 @@ def r10_consumer_group_issues(xml_path, groups, required=('pump_policy', 'water_
             issues.append(f'{consumer}: consumer proof missing')
     try:
         cases = list(ET.parse(xml_path).getroot().iter('testcase'))
-        for consumer, (suite, nodes) in groups.items():
-            if not nodes:
-                issues.append(f'{consumer}: proof nodes missing')
+        for consumer, spec in groups.items():
+            if not isinstance(spec, (tuple, list)) or len(spec) != 2:
+                issues.append(f'{consumer}: invalid proof group specification')
+                continue
+            suite, nodes = spec
+            if not isinstance(suite, str) or not suite:
+                issues.append(f'{consumer}: proof suite missing')
+                continue
+            if (not isinstance(nodes, (tuple, list)) or not nodes or
+                    any(not isinstance(node, str) or not node for node in nodes)):
+                issues.append(f'{consumer}: proof nodes missing or invalid')
+                continue
             for node in nodes:
                 found = [c for c in cases if c.get('classname', '').rsplit('.', 1)[-1] == suite and
                          (c.get('name', '') == node or c.get('name', '').startswith(node + '['))]
@@ -752,7 +874,26 @@ def main():
             print('DATABASE_ISOLATION_ISSUE=', issue, flush=True)
         print('ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=' + ('PASS' if not isolation_issues else 'FAIL'), flush=True)
         manifest_issues = proof_report(xml, PROOF_MANIFEST)
-        proof_issues = isolation_issues + manifest_issues + proof_group_issues(xml, R9_PROOF_GROUPS, ('simulation_alias_disposition', 'greenhouse_alias_accounting', 'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) + r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) + r10_consumer_group_issues(xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']}, required=('database_isolation',)) + r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS, required=R11_REQUIRED_PROOF_GROUPS)
+        g01_proof_issues = r10_consumer_group_issues(
+            xml, G01_PROOF_GROUPS, required=tuple(G01_PROOF_GROUPS))
+        g02_proof_issues = r10_consumer_group_issues(
+            xml, G02_PROOF_GROUPS, required=tuple(G02_PROOF_GROUPS))
+        proof_issues = (
+            isolation_issues + manifest_issues + g01_proof_issues +
+            proof_group_issues(xml, R9_PROOF_GROUPS, (
+                'simulation_alias_disposition', 'greenhouse_alias_accounting',
+                'five_evidence_classes_and_carriers', 'nine_actual_entry_representatives')) +
+            g02_proof_issues +
+            r10_consumer_group_issues(xml, R10_CONSUMER_GROUPS) +
+            r10_consumer_group_issues(
+                xml, {'database_isolation': R11_CONSUMER_GROUPS['database_isolation']},
+                required=('database_isolation',)) +
+            r10_consumer_group_issues(xml, R11_CONSUMER_GROUPS,
+                                      required=R11_REQUIRED_PROOF_GROUPS))
+        g01_subproof_passed = not (issues or isolation_issues or manifest_issues or
+                                   g01_proof_issues or code != 0)
+        g02_subproof_passed = not (issues or isolation_issues or manifest_issues or
+                                   g02_proof_issues or code != 0)
         package_a_issues = package_a_numerical_issues(xml, code, isolation_issues, manifest_issues)
         proof_issues.extend(f'Package-A conditional closure: {issue}' for issue in package_a_issues)
         for issue in proof_issues:
@@ -772,6 +913,16 @@ def main():
     print('PACKAGE_A_AUDIT_NEGATIVE_CONTROLS=' + ('PASS' if package_a_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for group in R9_PROOF_GROUPS:
         print(f'R9_BOUNDED_PROOF_GROUP={group} ' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('G01_SEMANTICS_AND_CARRIER_SUBPROOFS=' +
+          ('PASS_BOUNDED_ONLY' if g01_subproof_passed else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    for group in G01_PROOF_GROUPS:
+        print(f'G01_SEMANTICS_PROOF_GROUP={group} ' +
+              ('PASS_BOUNDED_ONLY' if g01_subproof_passed else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('G02_STATIC_DYNAMIC_MAPPING_SUBPROOFS=' +
+          ('PASS_BOUNDED_ONLY' if g02_subproof_passed else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    for group in G02_PROOF_GROUPS:
+        print(f'G02_MAPPING_PROOF_GROUP={group} ' +
+              ('PASS_BOUNDED_ONLY' if g02_subproof_passed else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer in ('pump_policy', 'water_source'):
         status = 'ESTABLISHED_PENDING_INDEPENDENT_REVIEW' if not issues and not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'R10_CONSUMER_ACCEPTANCE={consumer} {status}', flush=True)

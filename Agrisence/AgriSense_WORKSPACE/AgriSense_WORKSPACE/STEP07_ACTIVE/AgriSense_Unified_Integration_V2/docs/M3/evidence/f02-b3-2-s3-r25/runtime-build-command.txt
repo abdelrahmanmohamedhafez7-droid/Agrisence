@@ -1,0 +1,3 @@
+COMMAND=env AGRISENCE_RUNTIME_ROOT=/home/user/.cache/agrisense-b32 AGRISENCE_BUILD_TOOLS=/home/user/.cache/agrisense-build-tools/bin PATH=/home/user/.cache/agrisense-build-tools/bin:$PATH bash scripts/f02_b3_2_runtime/runtime.sh --build
+RUNTIME_BUILD_EXIT=0
+DISK_AFTER=/dev/root        21G   12G  9.1G  56% /

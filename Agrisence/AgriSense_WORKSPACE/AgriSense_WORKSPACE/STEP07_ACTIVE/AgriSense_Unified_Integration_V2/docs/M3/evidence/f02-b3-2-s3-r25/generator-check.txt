@@ -1,0 +1,5 @@
+COMMAND=python3 scripts/generate_f02_b3_2_partial_matrix.py --check
+PYTHON_VERSION=3.11.2 (standard-library consistency check only; not the supported acceptance runtime)
+WORKING_DIRECTORY=AgriSense_Unified_Integration_V2
+GENERATOR_CHECK_EXIT=0
+RESULT=canonical generated feature-contract matrix matches the checked-in matrix; no file was written

@@ -235,7 +235,9 @@ def test_result_traversal_is_consumer_specific_not_universal():
 
 
 @pytest.mark.parametrize('consumer',['rule4_simulation','greenhouse_request','irrigation','water_source','pump_create','pump_transition','pump_policy','ventilation','vent_lifecycle'])
-def test_nine_actual_boundaries_forward_original_evidence_before_persistence(consumer,tmp_path,monkeypatch):
+@pytest.mark.parametrize('kind',['SourceEvidence','Quantity','MeasurementResult','SimulationEvidence','DailyIntegral'])
+@pytest.mark.parametrize('carrier',['direct','dict','list','tuple','reading_value','reading_unit','result_details'])
+def test_nine_actual_boundaries_forward_original_evidence_before_persistence(consumer,kind,carrier,tmp_path,monkeypatch):
     from preprocessing.feature_compatibility import EvidenceNotEligible
     from test_f02_b3_2_s2_r1 import all_wrappers
     from services.persistence import GreenhouseStore
@@ -247,25 +249,42 @@ def test_nine_actual_boundaries_forward_original_evidence_before_persistence(con
     from rules.backend_adapter import evaluate_request
     from api.unified_workflow import WorkflowRequest,_independent_rule4
     from datetime import datetime,timezone
-    e=all_wrappers()['MeasurementResult'];store=GreenhouseStore(tmp_path/'boundary.sqlite')
+    from rules.common import Reading,Result
+    e=all_wrappers()[kind]
+    suffixes={'direct':'','dict':'.probe','list':'[0]','tuple':'[0]',
+              'reading_value':'.value','reading_unit':'.unit',
+              'result_details':'.details.probe'}
+    value=e
+    if carrier=='dict':value={'probe':e}
+    elif carrier=='list':value=[e]
+    elif carrier=='tuple':value=(e,)
+    elif carrier=='reading_value':value=Reading(e,'mL')
+    elif carrier=='reading_unit':value=Reading(1,'mL');value.unit=e
+    elif carrier=='result_details':value=Result('probe','ok',details={'probe':e})
+    store=GreenhouseStore(tmp_path/'boundary.sqlite')
     pump=PumpSimulation(store);vent=VentSimulation(store)
     def forbidden(*args,**kwargs):raise AssertionError('guard did not precede persistence')
     monkeypatch.setattr(store,'_connect',forbidden)
-    request=WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato');request.irrigation={'actual_flow_ml':e}
+    request=WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato');request.irrigation={'actual_flow_ml':value}
     calls={
-      'rule4_simulation':(lambda:simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='m',actual_flow_ml=e),'actual_flow_ml','rule4.actual_flow_ml'),
-      'greenhouse_request':(lambda:evaluate_request({'context':{'crop':e}}),'args[0].context.crop','rule3.context_crop'),
+      'rule4_simulation':(lambda:simulation_irrigation_decision('tomato','vegetative','soil',None,None,{}, {},method='m',actual_flow_ml=value),'actual_flow_ml','rule4.actual_flow_ml'),
+      'greenhouse_request':(lambda:evaluate_request({'context':{'crop':value}}),'args[0].context.crop','rule3.context_crop'),
       'irrigation':(lambda:_independent_rule4(request),'args[0].actual_flow_ml','rule4.actual_flow_ml'),
-      'water_source':(lambda:resolve_water_source({'type':'tank','tank':{'level_pct':{'value':e}}}),'water_source.tank.level_pct.value','rule4.water_level'),
-      'pump_create':(lambda:pump.create_operation(event_id=e,farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={},simulation=True,simulation_confirmed=True),'event_id','s3.pump_create_event_id'),
-      'pump_transition':(lambda:pump.transition(e,event_type='confirm',event_id='event',expected_version=1),'operation_id','s3.pump_transition_operation_id'),
-      'pump_policy':(lambda:pump.set_policy(event_id='event',max_daily_ml=e,max_cycle_ml=1,max_run_s=1,nominal_flow_ml_per_min=1,reason='fixture'),'max_daily_ml','s3.pump_policy_max_daily_ml'),
-      'ventilation':(lambda:evaluate_vent_decision(crop=e,stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None),'crop','s3.vent_crop'),
-      'vent_lifecycle':(lambda:vent.initialize_state(state='closed',initialization_evidence={},event_id=e),'event_id','s3.vent_lifecycle_event_id'),
+      'water_source':(lambda:resolve_water_source({'type':'tank','tank':{'level_pct':{'value':value}}}),'water_source.tank.level_pct.value','rule4.water_level'),
+      'pump_create':(lambda:pump.create_operation(event_id=value,farm='f',plot='p',crop='tomato',stage='vegetative',environment='greenhouse',irrigation={},simulation=True,simulation_confirmed=True),'event_id','s3.pump_create_event_id'),
+      'pump_transition':(lambda:pump.transition(value,event_type='confirm',event_id='event',expected_version=1),'operation_id','s3.pump_transition_operation_id'),
+      'pump_policy':(lambda:pump.set_policy(event_id='event',max_daily_ml=value,max_cycle_ml=1,max_run_s=1,nominal_flow_ml_per_min=1,reason='fixture'),'max_daily_ml','s3.pump_policy_max_daily_ml'),
+      'ventilation':(lambda:evaluate_vent_decision(crop=value,stage='vegetative',local_dt=datetime.now(timezone.utc),air_t=None,air_rh=None),'crop','s3.vent_crop'),
+      'vent_lifecycle':(lambda:vent.initialize_state(state='closed',initialization_evidence={},event_id=value),'event_id','s3.vent_lifecycle_event_id'),
     }
     call,path,feature=calls[consumer]
+    expected_path=path+suffixes[carrier]
     with pytest.raises(EvidenceNotEligible) as exc:call()
-    assert exc.value.path==path and exc.value.decision.evidence is e and exc.value.decision.consumer_feature==feature
+    assert exc.value.path==expected_path and exc.value.decision.evidence is e
+    if carrier=='direct':
+        assert exc.value.decision.consumer_feature==feature
+    else:
+        assert exc.value.decision.consumer_feature==consumer+'.unmapped_input'
     assert not exc.value.decision.actuator_authorized
 
 

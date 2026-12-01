@@ -1,0 +1,9 @@
+CHECK_DATE=2026-11-26
+SUPPORTED_RUNTIME=/home/user/.cache/agrisense-b32/venv/bin/python
+CURRENT_SANDBOX_AVAILABILITY=missing
+CURRENT_SANDBOX_PYTHON3=3.11.2
+RETAINED_EXPECTED_FREEZE_SHA256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+RETAINED_FREEZE_SHA256_CHECK=PASS (pip-freeze-before-tests.txt and pip-freeze-after-tests.txt)
+RETAINED_PRIOR_SUPPORTED_RUNTIME_PREFLIGHT=docs/M3/evidence/f02-b3-2-s3-r24/python312-full-runtime-preflight.txt
+CURRENT_PREFLIGHT=NOT_RUN (the supported runtime cache is absent in this sandbox snapshot)
+CURRENT_R25_EXECUTION=not repeated; use the retained R25 focused and strict-audit logs for the earlier supported-runtime execution
