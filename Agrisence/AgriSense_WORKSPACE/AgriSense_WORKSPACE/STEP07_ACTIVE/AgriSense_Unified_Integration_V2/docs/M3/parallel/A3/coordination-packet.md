@@ -15,7 +15,7 @@ EVIDENCE_TREE=9e46bf5ca823e28efcc39dd85b506b67cfa75767
 REMOTE_VERIFICATION_COMMIT=f7d4db69cdc6bfd73152c4cc3bf166f3979f0c18 (adds the verification record + regenerated manifest)
 HEAD_AT_PACKET_WRITE=pending: the commit that publishes this packet (reported in the R1 completion message; it is the remote tip of arena/eb780cb6-agrisence)
 WORKTREE_STATUS=clean (no uncommitted or ignored-but-unpublished file under docs/M3/parallel/A3 or parallel_a3/)
-AHEAD_BEHIND=AHEAD_OF_BASELINE=11 / BEHIND_BASELINE=0
+AHEAD_BEHIND=AHEAD_OF_BASELINE=13 / BEHIND_BASELINE=0 (measured at the commit that contains this file)
 CHANGED_PATHS=27 files in the evidence set (enumerated below) + this packet; all A3-owned
 A3_F01=RESOLVED (5/5 digest-verified recoveries force-added by name; 17 further originals published; historical manifest preserved verbatim)
 A3_F02=RESOLVED (post-state is a schema with predicates; 8 new causal controls, each yields exit 5 where a failure is required)
