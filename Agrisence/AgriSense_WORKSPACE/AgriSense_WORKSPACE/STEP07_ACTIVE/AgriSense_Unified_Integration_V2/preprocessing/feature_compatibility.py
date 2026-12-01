@@ -651,10 +651,22 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
 
 
 def _path_child(path: str, key: Any) -> str:
-    """Keep old display paths for plain keys; quote delimiter-bearing keys."""
+    """Keep plain-string paths and make structured keys display-unambiguous.
+
+    JSON-serializable scalar keys already have distinct JSON encodings from
+    strings. Non-JSON keys whose ``default=repr`` encoding becomes a JSON
+    string (for example ``bytes``) need a type tag: otherwise a Python-only
+    bytes key and a string key equal to its repr have the same diagnostic path.
+    Such keys are not part of the JSON profile vocabulary, but the guard still
+    rejects evidence at direct Python boundaries and must retain a unique path.
+    """
     if isinstance(key, str) and key and not any(c in key for c in '.[]"\\'):
         return path + '.' + key
-    return path + '[' + json.dumps(key, ensure_ascii=False, default=repr) + ']'
+    encoded = json.dumps(key, ensure_ascii=False, default=repr)
+    if not isinstance(key, str) and encoded.startswith('"'):
+        type_name = f'{type(key).__module__}.{type(key).__qualname__}'
+        return path + '[<' + type_name + ':' + encoded + '>]'
+    return path + '[' + encoded + ']'
 
 
 def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict | None = None,

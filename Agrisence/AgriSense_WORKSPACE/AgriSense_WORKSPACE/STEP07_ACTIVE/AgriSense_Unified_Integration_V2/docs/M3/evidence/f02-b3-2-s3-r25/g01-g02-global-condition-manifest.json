@@ -227,7 +227,25 @@
       "source_symbols": [
         "preprocessing.feature_compatibility.guard_consumer_evidence",
         "preprocessing.feature_compatibility._consumer_feature",
-        "all nine consumer entrypoints"
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "rules.backend_adapter.evaluate_request",
+        "api.unified_workflow._independent_rule4",
+        "services.water_source.resolve_water_source",
+        "services.pump_simulation.PumpSimulation.set_policy",
+        "services.pump_simulation.PumpSimulation.create_operation",
+        "services.pump_simulation.PumpSimulation.transition",
+        "services.vent_controller.evaluate_vent_decision",
+        "services.vent_simulation.VentSimulation.initialize_state",
+        "services.vent_simulation.VentSimulation.activate_override",
+        "services.vent_simulation.VentSimulation.release_override",
+        "services.vent_simulation.VentSimulation.create_operation",
+        "services.vent_simulation.VentSimulation.assess_operation_safety",
+        "services.vent_simulation.VentSimulation.acknowledge_operation",
+        "services.vent_simulation.VentSimulation.start_operation",
+        "services.vent_simulation.VentSimulation.mark_result_pending",
+        "services.vent_simulation.VentSimulation.confirm_result",
+        "services.vent_simulation.VentSimulation.fail_operation",
+        "services.vent_simulation.VentSimulation.cancel_operation"
       ],
       "path_families": [
         "dict/list/tuple",
@@ -406,8 +424,26 @@
         "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures"
       ],
       "source_symbols": [
-        "tests/test_f02_b3_2_s3_r1.py:expected",
-        "actual nine production callable signatures"
+        "tests.test_f02_b3_2_s3_r1.expected",
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "rules.backend_adapter.evaluate_request",
+        "api.unified_workflow._independent_rule4",
+        "services.water_source.resolve_water_source",
+        "services.pump_simulation.PumpSimulation.create_operation",
+        "services.pump_simulation.PumpSimulation.set_policy",
+        "services.pump_simulation.PumpSimulation.transition",
+        "services.vent_controller.evaluate_vent_decision",
+        "services.vent_simulation.VentSimulation.initialize_state",
+        "services.vent_simulation.VentSimulation.activate_override",
+        "services.vent_simulation.VentSimulation.release_override",
+        "services.vent_simulation.VentSimulation.create_operation",
+        "services.vent_simulation.VentSimulation.assess_operation_safety",
+        "services.vent_simulation.VentSimulation.acknowledge_operation",
+        "services.vent_simulation.VentSimulation.start_operation",
+        "services.vent_simulation.VentSimulation.mark_result_pending",
+        "services.vent_simulation.VentSimulation.confirm_result",
+        "services.vent_simulation.VentSimulation.fail_operation",
+        "services.vent_simulation.VentSimulation.cancel_operation"
       ],
       "path_families": [
         "540 finite independent witnesses",
@@ -428,7 +464,7 @@
         "test_f02_b3_2_s3_r25_global_inventory::test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally"
       ],
       "source_symbols": [
-        "tests/test_f02_b3_2_s3_r1.py:expected",
+        "tests.test_f02_b3_2_s3_r1.expected",
         "config/f02_b3_2_feature_contracts.json:s3_contract_coverage",
         "preprocessing.feature_compatibility._consumer_feature"
       ],
@@ -452,8 +488,9 @@
         "test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
       ],
       "source_symbols": [
-        "tests/test_f02_b3_2_s3_r8.py",
-        "current compatibility matrix and historical bindings"
+        "preprocessing.feature_compatibility._feature_matrix",
+        "tests.test_f02_b3_2_s3_r8.test_seven_consumer_historical_alias_bidirectional_bindings",
+        "tests.test_f02_b3_2_s3_r8.test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
       ],
       "path_families": [
         "seven historical consumer bindings",
@@ -497,13 +534,26 @@
       "required_proof_nodes": [
         "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
         "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
-        "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected"
+        "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected",
+        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key"
       ],
       "source_symbols": [
         "preprocessing.feature_compatibility._resolve_dynamic_profile",
         "preprocessing.feature_compatibility._path_child",
         "rules.profile_validator.validate_profiles",
-        "config/profiles_dynamic_draft.json"
+        "config/profiles_dynamic_draft.json:crops",
+        "api.app.evaluate_pre_planting",
+        "api.unified_workflow._result",
+        "config/core_component_registry.json:active.rule2",
+        "config/core_component_registry.json:components.rule2.rule2_comprehensive_v3",
+        "services.core_component_registry.selected",
+        "services.core_component_registry.verified",
+        "services.core_component_registry._load_callable",
+        "services.core_component_registry.invoke",
+        "services.preplanting_service.evaluate_preplanting",
+        "services.preplanting_service.evaluate_crops",
+        "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+        "rules.rule2_comprehensive.evaluate_crops"
       ],
       "path_families": [
         "crops and profile_data.crops",
@@ -528,7 +578,19 @@
       "source_symbols": [
         "preprocessing.feature_compatibility._resolve_dynamic_profile",
         "preprocessing.feature_compatibility._consumer_feature",
-        "rules.profile_validator.validate_profiles"
+        "rules.profile_validator.validate_profiles",
+        "api.app.evaluate_pre_planting",
+        "api.unified_workflow._result",
+        "config/core_component_registry.json:active.rule2",
+        "config/core_component_registry.json:components.rule2.rule2_comprehensive_v3",
+        "services.core_component_registry.selected",
+        "services.core_component_registry.verified",
+        "services.core_component_registry._load_callable",
+        "services.core_component_registry.invoke",
+        "services.preplanting_service.evaluate_preplanting",
+        "services.preplanting_service.evaluate_crops",
+        "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+        "rules.rule2_comprehensive.evaluate_crops"
       ],
       "path_families": [
         "Rule2 args[0].crops and profile_data.crops",
@@ -556,7 +618,8 @@
         "preprocessing.feature_compatibility._resolve_dynamic_profile",
         "services.vent_controller._validate_crop_stage",
         "services.vent_controller._profile_targets_for_daypart",
-        "services.vent_controller._rule3_settings"
+        "services.vent_controller._rule3_settings",
+        "services.vent_controller.evaluate_vent_decision"
       ],
       "path_families": [
         "modern and legacy environment/crop branches",
@@ -578,7 +641,8 @@
       ],
       "source_symbols": [
         "services.rule4_simulation.simulation_profile_for",
-        "preprocessing.feature_compatibility._consumer_feature"
+        "preprocessing.feature_compatibility._consumer_feature",
+        "services.rule4_simulation.simulation_irrigation_decision"
       ],
       "path_families": [
         "simulation_profiles entry dictionary key",
@@ -602,7 +666,21 @@
       "source_symbols": [
         "preprocessing.feature_compatibility._resolve_dynamic_profile",
         "preprocessing.feature_compatibility._consumer_feature",
-        "config/f02_b3_2_feature_contracts.json:path_aliases"
+        "config/f02_b3_2_feature_contracts.json:path_aliases",
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "services.vent_controller.evaluate_vent_decision",
+        "api.app.evaluate_pre_planting",
+        "api.unified_workflow._result",
+        "config/core_component_registry.json:active.rule2",
+        "config/core_component_registry.json:components.rule2.rule2_comprehensive_v3",
+        "services.core_component_registry.selected",
+        "services.core_component_registry.verified",
+        "services.core_component_registry._load_callable",
+        "services.core_component_registry.invoke",
+        "services.preplanting_service.evaluate_preplanting",
+        "services.preplanting_service.evaluate_crops",
+        "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+        "rules.rule2_comprehensive.evaluate_crops"
       ],
       "path_families": [
         "ventilation profile_data root",
@@ -618,16 +696,22 @@
     {
       "condition_id": "G02-11",
       "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
-      "proof_group": "audit_negative_control",
+      "proof_group": "source_inventory_and_audit_negative_control",
       "required_proof_nodes": [
+        "test_f02_b3_2_s3_r25_global_inventory::test_guard_callsite_inventory_matches_independent_source_transcription",
+        "test_f02_b3_2_s3_r25_global_inventory::test_condition_source_callsite_and_proof_references_resolve",
         "test_f02_b3_2_s3_r25_global_inventory::test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
         "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
         "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
         "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
       ],
       "source_symbols": [
-        "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py",
-        "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+        "tests.test_f02_b3_2_s3_r25_global_inventory.test_guard_callsite_inventory_matches_independent_source_transcription",
+        "tests.test_f02_b3_2_s3_r25_global_inventory.test_condition_source_callsite_and_proof_references_resolve",
+        "tests.test_f02_b3_2_s3_r25_global_inventory.test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
+        "tests.test_f02_b3_2_s3_r25_global_inventory.test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+        "tests.test_f02_b3_2_s3_r25_global_inventory.test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+        "tests.test_f02_b3_2_s3_r25_global_inventory.test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
       ],
       "path_families": [
         "exact G01/G02 condition identities",

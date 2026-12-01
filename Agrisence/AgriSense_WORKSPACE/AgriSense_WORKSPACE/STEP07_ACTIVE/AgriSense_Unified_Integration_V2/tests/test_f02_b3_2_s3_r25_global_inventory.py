@@ -65,6 +65,98 @@ ALL_ALIAS_SHA256 = '77eb0ac28942539234f5388f79fc036104f227f40ee6bdc55e774dec1be7
 S3_ROW_SHA256 = 'e2b290abf2b8121e04ad3dab01ae15f69ec829733ef6ab65b8a537d2a8754145'
 DYNAMIC_GRAMMAR_SHA256 = 'f903490eba8873125591398e5fe30e321e22f8cc4ec254055889c6fccd3d6cbf'
 
+# Independently transcribed direct guard-call inventory. This is deliberately
+# not derived from the generated compatibility matrix or from the inventory
+# JSON under test; the AST walk below must reconcile all tracked production
+# source call expressions to this literal set.
+EXPECTED_DIRECT_GUARD_CALL_SITES = (
+    ('agrisense/rules_bridge.py', 'evaluate_disease_prediction', 'rule5', 89),
+    ('api/unified_workflow.py', '_independent_rule4', 'irrigation', 363),
+    ('api/unified_workflow.py', '_result', 'rule1', 1140),
+    ('api/unified_workflow.py', '_result', 'nutrition', 1174),
+    ('api/unified_workflow.py', '_result', 'texture', 1188),
+    ('rules/backend_adapter.py', 'assess_greenhouse', 'rule3', 39),
+    ('rules/backend_adapter.py', 'analyze_soil', 'rule1', 43),
+    ('rules/backend_adapter.py', 'greenhouse_irrigation_decision', 'rule4', 56),
+    ('rules/backend_adapter.py', 'evaluate_request', 'greenhouse_request', 346),
+    ('services/preplanting_service.py', 'analyze_soil', 'rule1', 17),
+    ('services/preplanting_service.py', 'evaluate_crops', 'rule2', 21),
+    ('services/preplanting_service.py', 'evaluate_preplanting', 'rule1', 439),
+    ('services/preplanting_service.py', 'evaluate_preplanting', 'rule2', 440),
+    ('services/preplanting_service.py', 'evaluate_preplanting', 'preplanting', 441),
+    ('services/preplanting_service.py', 'evaluate_preplanting', 'nutrition', 560),
+    ('services/preplanting_service.py', 'evaluate_preplanting', 'texture', 573),
+    ('services/pump_simulation.py', 'PumpSimulation.create_operation', 'pump_create', 1492),
+    ('services/pump_simulation.py', 'PumpSimulation.set_policy', 'pump_policy', 1882),
+    ('services/pump_simulation.py', 'PumpSimulation.transition', 'pump_transition', 1967),
+    ('services/rule4_simulation.py', 'simulation_irrigation_decision', 'rule4_simulation', 545),
+    ('services/vent_controller.py', 'evaluate_vent_decision', 'ventilation', 1124),
+    ('services/vent_simulation.py', 'VentSimulation.initialize_state', 'vent_lifecycle', 784),
+    ('services/vent_simulation.py', 'VentSimulation.activate_override', 'vent_lifecycle', 1814),
+    ('services/vent_simulation.py', 'VentSimulation.release_override', 'vent_lifecycle', 2033),
+    ('services/vent_simulation.py', 'VentSimulation.create_operation', 'vent_lifecycle', 2237),
+    ('services/vent_simulation.py', 'VentSimulation.assess_operation_safety', 'vent_lifecycle', 2627),
+    ('services/vent_simulation.py', 'VentSimulation.acknowledge_operation', 'vent_lifecycle', 2913),
+    ('services/vent_simulation.py', 'VentSimulation.start_operation', 'vent_lifecycle', 3007),
+    ('services/vent_simulation.py', 'VentSimulation.mark_result_pending', 'vent_lifecycle', 3190),
+    ('services/vent_simulation.py', 'VentSimulation.confirm_result', 'vent_lifecycle', 3283),
+    ('services/vent_simulation.py', 'VentSimulation.fail_operation', 'vent_lifecycle', 3452),
+    ('services/vent_simulation.py', 'VentSimulation.cancel_operation', 'vent_lifecycle', 3559),
+    ('services/water_source.py', 'resolve_water_source', 'water_source', 306),
+)
+
+S3_GUARD_CONSUMERS = frozenset({
+    'rule4_simulation', 'greenhouse_request', 'irrigation', 'water_source',
+    'pump_create', 'pump_transition', 'pump_policy', 'ventilation',
+    'vent_lifecycle',
+})
+NON_S3_GUARD_DISPOSITIONS = {
+    'rule1': 'Separate Rule 1/S1 boundary; not one of the nine S3 consumer labels.',
+    'rule2': 'Separate Rule 2 validator/plugin boundary; included in G02 source chain, not an S3 consumer label.',
+    'rule3': 'Separate Rule 3 boundary; not one of the nine S3 consumer labels.',
+    'rule4': 'Production Rule 4 compatibility boundary; distinct from rule4_simulation and not an S3 label.',
+    'nutrition': 'Separate nutrition/S1 boundary; not one of the nine S3 consumer labels.',
+    'texture': 'Separate texture/S1 boundary; not one of the nine S3 consumer labels.',
+    'preplanting': 'Preplanting orchestration boundary; not one of the nine S3 consumer labels.',
+    'rule5': 'Legacy Rule 5 bridge boundary; not one of the nine S3 consumer labels.',
+}
+
+# Independent condition-to-callsite scope, transcribed from each manifest
+# condition's source/path family. This prevents a nonempty but unrelated set of
+# guard callsites from masquerading as a source binding. G01-11 is deliberately
+# the D05 activation method only; G02-04 covers the seven historical consumers.
+EXPECTED_CONDITION_CALLSITE_LABELS = {
+    'G01-01': S3_GUARD_CONSUMERS,
+    'G01-02': frozenset({'rule4_simulation', 'greenhouse_request'}),
+    'G01-03': frozenset({'pump_policy', 'water_source'}),
+    'G01-04': frozenset({'irrigation', 'pump_create', 'pump_transition'}),
+    'G01-05': frozenset({'ventilation', 'vent_lifecycle'}),
+    'G01-06': S3_GUARD_CONSUMERS,
+    'G01-07': frozenset({'greenhouse_request'}),
+    'G01-08': frozenset({'pump_create'}),
+    'G01-09': frozenset({'pump_transition'}),
+    'G01-10': frozenset({'ventilation'}),
+    'G01-11': frozenset({'vent_lifecycle'}),
+    'G02-01': S3_GUARD_CONSUMERS,
+    'G02-02': S3_GUARD_CONSUMERS,
+    'G02-03': S3_GUARD_CONSUMERS,
+    'G02-04': frozenset({'irrigation', 'water_source', 'pump_create',
+                         'pump_transition', 'pump_policy', 'ventilation',
+                         'vent_lifecycle'}),
+    'G02-05': frozenset({'rule4_simulation', 'greenhouse_request'}),
+    'G02-06': frozenset({'rule2'}),
+    'G02-07': frozenset({'rule2'}),
+    'G02-08': frozenset({'ventilation'}),
+    'G02-09': frozenset({'rule4_simulation'}),
+    'G02-10': frozenset({'rule2', 'rule4_simulation', 'ventilation'}),
+    'G02-11': frozenset(S3_GUARD_CONSUMERS) | frozenset(NON_S3_GUARD_DISPOSITIONS),
+}
+EXPECTED_CONDITION_CALLSITE_IDS = {
+    'G01-11': frozenset({
+        'services/vent_simulation.py::VentSimulation.activate_override@1814#vent_lifecycle',
+    }),
+}
+
 
 def _canonical_digest(rows: list[dict], fields: tuple[str, ...]) -> str:
     payload = [tuple(row[name] for name in fields) for row in rows]
@@ -401,6 +493,37 @@ def test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict()
         assert compatibility._consumer_feature(
             'rule2', profile_path, profile=BASE, segments=parts) == expected['feature'], profile_path
 
+    # The checked-in registry contains 31 IDs × 12 validator-recognized
+    # metadata fields. Dotted IDs are one actual key segment; quoted display
+    # paths intentionally do not fall through to flattened static aliases.
+    reference_fields = (
+        'title', 'publisher', 'url', 'year', 'section', 'method',
+        'verified_by', 'verified_at', 'verified', 'description',
+        'source_type', 'review_note',
+    )
+    reference_aliases = [re.compile(item['pattern'])
+                         for item in compatibility._feature_matrix()['path_aliases']
+                         if item['consumer'] == 'rule2'
+                         and 'reference_registry' in item['pattern']]
+    assert len(reference_aliases) == 372
+    reference_leaves = 0
+    for reference_id, entry in BASE['reference_registry'].items():
+        for field in reference_fields:
+            assert field in entry, (reference_id, field)
+            parts = ('reference_registry', reference_id, field)
+            resolved = compatibility._resolve_dynamic_profile(BASE, parts)
+            assert resolved == {'status': 'mapped', 'feature': 'rule2.reference_metadata'}, parts
+            for root in ('args[0]', 'profile_data'):
+                path = root
+                for key in parts:
+                    path = compatibility._path_child(path, key)
+                assert not any(alias.fullmatch(path) for alias in reference_aliases), path
+                assert compatibility._consumer_feature(
+                    'rule2', path, profile=BASE, segments=parts) == 'rule2.reference_metadata', path
+            reference_leaves += 1
+    assert len(BASE['reference_registry']) == 31
+    assert reference_leaves == 372
+
 
 def test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases():
     from preprocessing.feature_compatibility import _feature_matrix
@@ -715,3 +838,388 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
         active = private_tmp / 'agrisence-r6-audit-test'
         active.mkdir(mode=0o700)
         assert not audit['strict_safety_preflight'](allow_active_audit_temp=True)
+
+
+def _direct_guard_source_inventory(root):
+    """Scan executable production modules, not tests or generated evidence."""
+    import ast
+
+    excluded = {'tests', 'docs', '.git', '.venv', 'venv', 'node_modules',
+                '__pycache__', 'build', 'dist', 'coverage'}
+    calls = []
+    definitions = {}
+
+    class Visitor(ast.NodeVisitor):
+        def __init__(self, relative):
+            self.relative = relative
+            self.stack = []
+
+        def visit_ClassDef(self, node):
+            self.stack.append(node.name)
+            definitions[(self.relative, '.'.join(self.stack))] = node
+            self.generic_visit(node)
+            self.stack.pop()
+
+        def visit_FunctionDef(self, node):
+            self.stack.append(node.name)
+            definitions[(self.relative, '.'.join(self.stack))] = node
+            self.generic_visit(node)
+            self.stack.pop()
+
+        visit_AsyncFunctionDef = visit_FunctionDef
+
+        def visit_Call(self, node):
+            target = node.func
+            leaf = (target.id if isinstance(target, ast.Name) else
+                    target.attr if isinstance(target, ast.Attribute) else None)
+            if leaf == 'guard_consumer_evidence':
+                if node.args:
+                    consumer_node = node.args[0]
+                else:
+                    consumer_node = next((kw.value for kw in node.keywords
+                                          if kw.arg == 'consumer'), None)
+                if not isinstance(consumer_node, ast.Constant) or not isinstance(consumer_node.value, str):
+                    raise AssertionError(f'{self.relative}:{node.lineno}: dynamic guard consumer label')
+                module = self.relative[:-3].replace('/', '.')
+                qualname = '.'.join(self.stack)
+                callable_symbol = module + '.' + qualname
+                signature_id = self.relative + '::' + qualname
+                call_id = (f'{self.relative}::{qualname}@{node.lineno}#'
+                           f'{consumer_node.value}')
+                calls.append({
+                    'id': call_id,
+                    'source_file': self.relative,
+                    'line': node.lineno,
+                    'callable_symbol': callable_symbol,
+                    'consumer': consumer_node.value,
+                    'scope_class': ('S3' if consumer_node.value in S3_GUARD_CONSUMERS
+                                    else 'NON_S3'),
+                    'guard_symbol': 'preprocessing.feature_compatibility.guard_consumer_evidence',
+                    'signature_id': signature_id,
+                    'argument_bindings': {
+                        'positional': [ast.unparse(arg) for arg in node.args],
+                        'keywords': [
+                            {'name': kw.arg if kw.arg is not None else '**',
+                             'expression': ast.unparse(kw.value)}
+                            for kw in node.keywords
+                        ],
+                    },
+                })
+            self.generic_visit(node)
+
+    for path in sorted(root.rglob('*.py')):
+        relative_path = path.relative_to(root)
+        if any(part in excluded for part in relative_path.parts):
+            continue
+        relative = relative_path.as_posix()
+        try:
+            tree = ast.parse(path.read_text(encoding='utf-8'), filename=relative)
+        except (OSError, UnicodeError, SyntaxError) as exc:
+            raise AssertionError(f'cannot independently parse production source {relative}: {exc}') from exc
+        Visitor(relative).visit(tree)
+
+    def parameter_bindings(node):
+        args = node.args
+        positional = list(args.posonlyargs) + list(args.args)
+        defaults = [None] * (len(positional) - len(args.defaults))
+        defaults.extend(args.defaults)
+        result = []
+        split = len(args.posonlyargs)
+        for index, (argument, default) in enumerate(zip(positional, defaults)):
+            result.append({
+                'name': argument.arg,
+                'kind': 'POSITIONAL_ONLY' if index < split else 'POSITIONAL_OR_KEYWORD',
+                'default': ast.unparse(default) if default is not None else None,
+            })
+        if args.vararg is not None:
+            result.append({'name': args.vararg.arg, 'kind': 'VAR_POSITIONAL', 'default': None})
+        for argument, default in zip(args.kwonlyargs, args.kw_defaults):
+            result.append({
+                'name': argument.arg,
+                'kind': 'KEYWORD_ONLY',
+                'default': ast.unparse(default) if default is not None else None,
+            })
+        if args.kwarg is not None:
+            result.append({'name': args.kwarg.arg, 'kind': 'VAR_KEYWORD', 'default': None})
+        return result
+
+    signatures = []
+    for relative, qualname in sorted({(call['source_file'], call['signature_id'].split('::', 1)[1])
+                                      for call in calls}):
+        node = definitions.get((relative, qualname))
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            raise AssertionError(f'{relative}::{qualname}: guard call has no source callable')
+        signatures.append({
+            'id': relative + '::' + qualname,
+            'source_file': relative,
+            'callable_symbol': relative[:-3].replace('/', '.') + '.' + qualname,
+            'parameters': parameter_bindings(node),
+        })
+    calls.sort(key=lambda item: (item['source_file'], item['line'], item['id']))
+    return calls, signatures
+
+
+def _manifest_inventory_paths(root):
+    from pathlib import Path
+
+    base = Path(root) / 'docs/M3/evidence/f02-b3-2-s3-r25'
+    return (json.loads((base / 'g01-g02-global-condition-manifest.json').read_text(encoding='utf-8')),
+            json.loads((base / 'g01-g02-independent-source-inventory.json').read_text(encoding='utf-8')))
+
+
+def test_guard_callsite_inventory_matches_independent_source_transcription():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    actual, signatures = _direct_guard_source_inventory(root)
+    expected = sorted(EXPECTED_DIRECT_GUARD_CALL_SITES,
+                      key=lambda item: (item[0], item[3], item[1], item[2]))
+    # Module paths have variable depth; compare against the relative callable
+    # spelling by stripping the source-file module prefix exactly.
+    actual_identity = []
+    for item in actual:
+        module = item['source_file'][:-3].replace('/', '.') + '.'
+        assert item['callable_symbol'].startswith(module)
+        actual_identity.append((item['source_file'], item['callable_symbol'][len(module):],
+                                item['consumer'], item['line']))
+    assert actual_identity == expected
+    assert len(actual) == 33
+    assert sum(item['scope_class'] == 'S3' for item in actual) == 19
+    assert sum(item['scope_class'] == 'NON_S3' for item in actual) == 14
+
+    manifest, inventory = _manifest_inventory_paths(root)
+    assert inventory['guard_call_sites'] == actual
+    assert inventory['callable_signatures'] == signatures
+    assert inventory['callsite_scope_summary'] == {
+        'scan_scope': 'all executable production Python modules below the backend root; tests/docs/build artifacts excluded',
+        'guard_symbol': 'preprocessing.feature_compatibility.guard_consumer_evidence',
+        'expected_direct_call_count': 33,
+        'observed_direct_call_count': 33,
+        'expected_s3_call_count': 19,
+        'observed_s3_call_count': 19,
+        'expected_other_label_call_count': 14,
+        'observed_other_label_call_count': 14,
+        'reconciliation_status': 'MATCHED_INDEPENDENT_SOURCE_TRANSCRIPTION',
+    }
+
+    observed_s3 = {item['id'] for item in actual if item['scope_class'] == 'S3'}
+    assert set(inventory['s3_guard_callsite_ids']) == observed_s3
+    by_label = defaultdict(list)
+    for item in actual:
+        if item['scope_class'] == 'NON_S3':
+            by_label[item['consumer']].append(item['id'])
+    dispositions = {item['consumer']: item for item in inventory['non_s3_guard_dispositions']}
+    assert set(dispositions) == set(NON_S3_GUARD_DISPOSITIONS)
+    assert {label: len(ids) for label, ids in by_label.items()} == {
+        'rule1': 4, 'rule2': 2, 'rule3': 1, 'rule4': 1,
+        'nutrition': 2, 'texture': 2, 'preplanting': 1, 'rule5': 1,
+    }
+    for label, ids in by_label.items():
+        entry = dispositions[label]
+        assert entry['callsite_ids'] == ids
+        assert entry['scope_disposition'] == NON_S3_GUARD_DISPOSITIONS[label]
+        assert entry['s3_obligation'] is False
+    assert all(call['source_file'] in inventory['source_files'] for call in actual)
+    consumer_records = {item['consumer']: item for item in inventory['consumers']}
+    assert set(consumer_records) == set(S3_CONSUMERS)
+    signature_by_id = {item['id']: item for item in signatures}
+    for label in S3_CONSUMERS:
+        record = consumer_records[label]
+        consumer_calls = [item for item in actual
+                          if item['scope_class'] == 'S3' and item['consumer'] == label]
+        assert record['source_call_sites'] == [item['id'] for item in consumer_calls]
+        assert record['signature_parameter_bindings'] == sorted(
+            {item['signature_id'] for item in consumer_calls})
+        assert record['complete'] is False
+        assert record['source_callsite_inventory_status'] == 'BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD'
+        assert set(record['source_files']) <= set(inventory['source_files'])
+        for call in consumer_calls:
+            assert call['source_file'] in record['source_files']
+            assert any(call['callable_symbol'] == symbol or
+                       call['callable_symbol'].startswith(symbol + '.')
+                       for symbol in record['source_symbols']), (label, call['id'])
+        for symbol in record['source_symbols']:
+            source_file, qualname = _source_symbol_location(symbol, inventory['source_files'])
+            source = (Path(root) / source_file).read_text(encoding='utf-8')
+            assert _ast_has_qualified_definition(source, '.'.join(qualname)), (label, symbol)
+
+    # For the nine S3 entry families, compare the source signature to the exact
+    # expressions passed at the guard. This is parameter-presence evidence, not
+    # proof that each parameter's nested semantic paths are exhaustive.
+    import ast
+    for call in actual:
+        if call['scope_class'] != 'S3':
+            continue
+        signature = signature_by_id[call['signature_id']]
+        expected_parameters = {parameter['name'] for parameter in signature['parameters']
+                               if parameter['name'] != 'self'}
+        bindings = call['argument_bindings']
+        provided_names = set()
+        for expression in bindings['positional'][1:]:
+            parsed = ast.parse(expression, mode='eval')
+            provided_names.update(node.id for node in ast.walk(parsed)
+                                  if isinstance(node, ast.Name))
+        for keyword in bindings['keywords']:
+            assert keyword['name'] != '**', (call['id'], keyword)
+            if keyword['name'] == '_assessment_context':
+                continue
+            parsed = ast.parse(keyword['expression'], mode='eval')
+            provided_names.update(node.id for node in ast.walk(parsed)
+                                  if isinstance(node, ast.Name))
+        assert provided_names == expected_parameters, (
+            call['id'], sorted(expected_parameters), sorted(provided_names))
+
+
+def _source_symbol_location(symbol, source_files):
+    """Resolve a Python symbol or explicit path/JSON-field reference."""
+    if symbol in source_files:
+        return symbol, ()
+    if ':' in symbol:
+        relative, selector = symbol.split(':', 1)
+        if relative in source_files:
+            return relative, tuple(part for part in selector.split('.') if part)
+    parts = symbol.split('.')
+    for boundary in range(len(parts) - 1, 0, -1):
+        candidate = '/'.join(parts[:boundary]) + '.py'
+        if candidate in source_files:
+            return candidate, tuple(parts[boundary:])
+    raise AssertionError(f'{symbol}: no inventoried source file or module')
+
+
+def _ast_has_qualified_definition(source, qualname):
+    import ast
+
+    tree = ast.parse(source)
+    stack = []
+    found = set()
+
+    class Visitor(ast.NodeVisitor):
+        def _visit_named(self, node):
+            stack.append(node.name)
+            found.add('.'.join(stack))
+            self.generic_visit(node)
+            stack.pop()
+
+        visit_ClassDef = _visit_named
+        visit_FunctionDef = _visit_named
+        visit_AsyncFunctionDef = _visit_named
+
+    Visitor().visit(tree)
+    return qualname in found
+
+
+def test_condition_source_callsite_and_proof_references_resolve():
+    import runpy
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    manifest, inventory = _manifest_inventory_paths(root)
+    audit_path = root / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+    audit = runpy.run_path(str(audit_path))
+
+    assert set(inventory['source_files']) == set(audit['G01_G02_SOURCE_FILES'])
+    actual_calls, _ = _direct_guard_source_inventory(root)
+    assert inventory['guard_call_sites'] == actual_calls
+    callsites = {item['id']: item for item in actual_calls}
+    assert len(callsites) == 33
+    coverage = {item['condition_id']: item for item in inventory['condition_coverage']}
+    conditions = {item['condition_id']: item for item in manifest['conditions']}
+    assert list(coverage) == [condition['condition_id'] for condition in manifest['conditions']]
+    assert set(coverage) == set(EXPECTED_CONDITION_CALLSITE_LABELS)
+    assert inventory['inventory_status'] == 'INCOMPLETE'
+    assert inventory['independent_derivation_complete'] is False
+    assert inventory['independent_review_status'] == 'PENDING'
+    assert inventory['global_closure_authorized'] is False
+    assert manifest['review_status'] == 'PENDING_INDEPENDENT_REVIEW'
+    retained_release_evidence = inventory['retained_release_evidence']
+    retained_releases = {item['release_id']: item for item in retained_release_evidence}
+    assert len(retained_releases) == len(retained_release_evidence)
+
+    for condition_id, condition in conditions.items():
+        binding = coverage[condition_id]
+        expected_ids = [item['id'] for item in actual_calls
+                        if item['consumer'] in EXPECTED_CONDITION_CALLSITE_LABELS[condition_id]]
+        if condition_id in EXPECTED_CONDITION_CALLSITE_IDS:
+            expected_ids = [callsite_id for callsite_id in expected_ids
+                            if callsite_id in EXPECTED_CONDITION_CALLSITE_IDS[condition_id]]
+        assert binding['source_callsite_ids'] == expected_ids, (condition_id, expected_ids)
+        for field in ('source_symbols', 'path_families', 'invariants'):
+            assert binding[field] == condition[field], (condition_id, field)
+        assert binding['mandatory_proof_nodes'] == condition['required_proof_nodes']
+        assert binding['independent_oracle_ids'] == condition['required_proof_nodes']
+        assert binding['proof_mappings'] and [item['proof_node_id'] for item in binding['proof_mappings']] == condition['required_proof_nodes']
+        assert all(item['mapping_status'] == 'BOUNDED_ONLY'
+                   for item in binding['proof_mappings'])
+        assert binding['ambiguity_status'] == 'BOUNDED_ONLY'
+        assert binding['condition_status'] == 'BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED'
+        assert all(binding[field] is False for field in (
+            'bidirectional_path_coverage', 'semantic_branch_coverage',
+            'carrier_applicability_complete', 'missing_error_conditional_complete',
+            'evidence_identity_authority_complete'))
+        assert binding['source_callsite_ids']
+        assert binding['retained_release_ids'] == sorted(set(binding['retained_release_ids']))
+        assert set(binding['retained_release_ids']) <= set(retained_releases)
+        for callsite_id in binding['source_callsite_ids']:
+            assert callsite_id in callsites, (condition_id, callsite_id)
+            assert callsites[callsite_id]['source_file'] in inventory['source_files']
+        for symbol in condition['source_symbols']:
+            source_file, selector = _source_symbol_location(symbol, inventory['source_files'])
+            source_path = root / source_file
+            assert source_path.is_file(), (condition_id, symbol)
+            if source_file.endswith('.json'):
+                value = json.loads(source_path.read_text(encoding='utf-8'))
+                for part in selector:
+                    assert isinstance(value, dict) and part in value, (condition_id, symbol, part)
+                    value = value[part]
+            else:
+                source = source_path.read_text(encoding='utf-8')
+                import ast
+                ast.parse(source, filename=source_file)
+                if selector:
+                    assert _ast_has_qualified_definition(source, '.'.join(selector)), (condition_id, symbol)
+        for node in condition['required_proof_nodes']:
+            suite, test_name = node.split('::', 1)
+            assert suite in audit['PROOF_MANIFEST'], (condition_id, node)
+            release_match = re.search(r'_s3_r(\d+)(?:_|$|\.)', suite)
+            proof_release = (f"R{int(release_match.group(1)):02d}" if release_match else
+                             'R04' if suite.endswith('_s1_r4') else None)
+            assert proof_release in binding['retained_release_ids'], (condition_id, node, proof_release)
+            assert proof_release in retained_releases, (condition_id, node, proof_release)
+            test_path = f'tests/{suite}.py'
+            assert test_path in inventory['source_files'], (condition_id, test_path)
+            source = (root / test_path).read_text(encoding='utf-8')
+            assert _ast_has_qualified_definition(source, test_name), (condition_id, node)
+
+    releases = {release for binding in coverage.values()
+                for release in binding['retained_release_ids']}
+    expected_releases = {f'R{number:02d}' for number in range(1, 26)}
+    assert releases == expected_releases
+    retained_releases = inventory['retained_release_evidence']
+    assert [item['release_id'] for item in retained_releases] == sorted(expected_releases)
+    for item in retained_releases:
+        assert item['source_test_files']
+        assert item['evidence_paths']
+        for test_path in item['source_test_files']:
+            assert test_path in inventory['source_files'], (item['release_id'], test_path)
+            source = (root / test_path).read_text(encoding='utf-8')
+            import ast
+            ast.parse(source, filename=test_path)
+        for evidence_path in item['evidence_paths']:
+            assert (root / evidence_path).exists(), (item['release_id'], evidence_path)
+
+    obligations = inventory['retained_obligation_evidence']
+    assert [item['obligation_id'] for item in obligations] == [
+        'A01', 'A02', 'A03', 'A04', 'A05', 'A06',
+        'B01', 'B02', 'B03', 'B04', 'C01',
+        'D01', 'D02', 'D03', 'D04', 'D05',
+    ]
+    condition_ids = set(coverage)
+    for item in obligations:
+        assert item['proof_node_ids'] and item['condition_ids']
+        assert set(item['condition_ids']) <= condition_ids
+        for node in item['proof_node_ids']:
+            suite, test_name = node.split('::', 1)
+            assert suite in audit['PROOF_MANIFEST']
+            assert f'tests/{suite}.py' in inventory['source_files']
+            source = (root / f'tests/{suite}.py').read_text(encoding='utf-8')
+            assert _ast_has_qualified_definition(source, test_name.split('[', 1)[0])

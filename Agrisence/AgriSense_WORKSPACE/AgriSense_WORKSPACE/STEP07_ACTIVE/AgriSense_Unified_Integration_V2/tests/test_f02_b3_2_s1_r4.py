@@ -317,6 +317,64 @@ def test_dynamic_reference_id_with_delimiter_is_a_single_structured_key():
     assert err.value.decision.consumer_feature=='rule2.reference_metadata' and err.value.decision.evidence is q
     assert not err.value.decision.physical_model_eligible
 
+    # The profile validator admits extra string dayparts and arbitrary
+    # nonempty JSON object keys. Structured segments—not dot-splitting—must
+    # keep the selected stage, period, and reference key distinct.
+    profile=dynamic_profile(crop='custom.review[0]',stage='flowering.day[2]')
+    air=profile['crops']['custom.review[0]']['environments']['greenhouse']['environmental_requirements']['air']
+    period='photoperiod.with[delimiter]'
+    air['flowering.day[2]'][period]=copy.deepcopy(air['flowering.day[2]']['day'])
+    assert validate_profiles(profile)['valid']
+    stage_parts=('crops','custom.review[0]','environments','greenhouse',
+                 'environmental_requirements','air','flowering.day[2]',period,'t',0)
+    assert resolve(profile,stage_parts)=={'status':'mapped','feature':'rule2.profile_air_threshold'}
+    shown='profile_data'
+    for part in stage_parts:
+        shown=shown+f'[{part}]' if isinstance(part,int) else compat._path_child(shown,part)
+    assert compat._consumer_feature('rule2',shown,profile=profile,segments=stage_parts)=='rule2.profile_air_threshold'
+
+    # Python-only non-string keys are accepted by validate_profiles(), but do
+    # not belong to the JSON Rule2 key grammar. A bytes key used to render the
+    # same path as its repr string; type-tagging keeps both actual paths unique.
+    python_profile=dynamic_profile()
+    byte_key=b'faostat.reference'
+    same_repr_string=repr(byte_key)
+    registry=python_profile['reference_registry']
+    template=copy.deepcopy(registry[next(iter(registry))])
+    registry[byte_key]=copy.deepcopy(template)
+    registry[same_repr_string]=copy.deepcopy(template)
+    assert validate_profiles(python_profile)['valid']
+    byte_path=compat._path_child('profile_data.reference_registry',byte_key)
+    string_path=compat._path_child('profile_data.reference_registry',same_repr_string)
+    assert byte_path!=string_path
+    for key,expected_path in ((byte_key,byte_path),(same_repr_string,string_path)):
+        candidate=copy.deepcopy(python_profile)
+        marker=Quantity('soil_ph',6,'pH','decoded','synthetic')
+        candidate['reference_registry'][key]['publisher']=marker
+        with pytest.raises(compat.EvidenceNotEligible) as caught:
+            compat.guard_consumer_evidence('rule2',profile_data=candidate)
+        assert caught.value.decision.evidence is marker
+        assert caught.value.path==expected_path+'.publisher'
+        expected_feature=('rule2.unmapped_input' if key==byte_key else 'rule2.reference_metadata')
+        assert caught.value.decision.consumer_feature==expected_feature
+
+    integer_stage_profile=dynamic_profile()
+    stage_air=(integer_stage_profile['crops']['custom_review']['environments']['greenhouse']
+               ['environmental_requirements']['air'])
+    stage_air[7]=copy.deepcopy(stage_air['flowering'])
+    stage_air[7]['day']['diagnostic']=None
+    integer_parts=('crops','custom_review','environments','greenhouse',
+                   'environmental_requirements','air',7,'day','t',0)
+    assert validate_profiles(integer_stage_profile)['valid']
+    assert resolve(integer_stage_profile,integer_parts)=={'status':'unmapped','feature':None}
+    marker=Quantity('soil_ph',6,'pH','decoded','synthetic')
+    stage_air[7]['day']['diagnostic']=marker
+    with pytest.raises(compat.EvidenceNotEligible) as caught:
+        compat.guard_consumer_evidence('rule2',profile_data=integer_stage_profile)
+    assert caught.value.decision.evidence is marker
+    assert caught.value.decision.consumer_feature=='rule2.unmapped_input'
+    assert '.air[7].day' in caught.value.path
+
 
 def test_preplanting_capability_schema_has_exact_non_measurement_contracts():
     from services.greenhouse_structural_context import CAPABILITY_FIELDS
