@@ -661,7 +661,7 @@ def test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations():
     assert not audit['completion_status']([], 0, unresolved)
 
 
-def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path):
+def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path, monkeypatch):
     import runpy
     from pathlib import Path
 
@@ -702,3 +702,16 @@ def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path
     assert not issues
     assert fresh_destination.read_text(encoding='utf-8') == '<testsuite/>'
     assert fresh_destination.stat().st_mode & 0o077 == 0
+
+    import os
+    import tempfile
+    monkeypatch.delenv('AGRISENSE_DB_PATH', raising=False)
+    monkeypatch.delenv('AGRISENCE_DB_PATH', raising=False)
+    with tempfile.TemporaryDirectory(prefix=audit['AUDIT_TMPDIR_PREFIX'], dir='/tmp') as raw_tmp:
+        private_tmp = Path(raw_tmp)
+        os.chmod(private_tmp, 0o700)
+        monkeypatch.setenv('TMPDIR', str(private_tmp))
+        assert not audit['strict_safety_preflight']()
+        active = private_tmp / 'agrisence-r6-audit-test'
+        active.mkdir(mode=0o700)
+        assert not audit['strict_safety_preflight'](allow_active_audit_temp=True)

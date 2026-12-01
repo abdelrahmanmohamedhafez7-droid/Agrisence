@@ -24,6 +24,7 @@ EXPECTED_ARENA_BRANCH = 'arena/39adb68d-agrisence'
 EXPECTED_RUNTIME_ROOT = Path('/home/user/.cache/agrisense-b32')
 EXPECTED_RUNTIME_EXECUTABLE = EXPECTED_RUNTIME_ROOT / 'python312/bin/python3.12'
 EXPECTED_RUNTIME_EXECUTABLE_SHA256 = 'a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53'
+AUDIT_TMPDIR_PREFIX = 'agrisense-b32-audit-tmp-'
 AUDIT_ARTIFACT_DIR_ENV = 'F02_B3_2_AUDIT_ARTIFACT_DIR'
 ISOLATION_HELPER_DIR = ROOT / 'scripts/f02_b3_2_runtime'
 sys.path.insert(0, str(ISOLATION_HELPER_DIR))
@@ -1228,8 +1229,8 @@ def committed_execution_identity():
     return identity, issues
 
 
-def strict_safety_preflight():
-    """Check A1 roots and owner/default database state before mutation-capable tests."""
+def strict_safety_preflight(*, allow_active_audit_temp=False):
+    """Check A1 roots, dedicated scratch containment and owner/default DB state."""
     issues = []
     raw_root = os.environ.get('AGRISENCE_RUNTIME_ROOT')
     if not raw_root:
@@ -1274,7 +1275,39 @@ def strict_safety_preflight():
             continue
         try:
             resolved = path.resolve(strict=True)
-            if not resolved.is_relative_to(resolved_root):
+            dedicated_tmp = False
+            if label == 'TMPDIR':
+                tmp_parent = Path('/tmp')
+                if tmp_parent.is_symlink():
+                    issues.append('/tmp must not be a symlink')
+                try:
+                    tmp_parent = tmp_parent.resolve(strict=True)
+                    tmp_info = tmp_parent.stat()
+                    if (not stat.S_ISDIR(tmp_info.st_mode) or
+                            not tmp_info.st_mode & stat.S_ISVTX):
+                        issues.append('/tmp is not a sticky directory')
+                    dedicated_tmp = (
+                        resolved.parent == tmp_parent and
+                        resolved.name.startswith(AUDIT_TMPDIR_PREFIX))
+                except OSError as exc:
+                    issues.append(f'/tmp scratch parent unavailable: {type(exc).__name__}')
+                if not resolved.is_relative_to(resolved_root) and not dedicated_tmp:
+                    issues.append('TMPDIR must be under A1 or a dedicated direct child of /tmp')
+                if dedicated_tmp:
+                    entries = list(resolved.iterdir())
+                    if not allow_active_audit_temp and entries:
+                        issues.append('dedicated /tmp audit root is not empty before execution')
+                    if allow_active_audit_temp:
+                        if (len(entries) != 1 or entries[0].is_symlink() or
+                                not entries[0].name.startswith('agrisence-r6-audit-')):
+                            issues.append('dedicated /tmp audit root contains unexpected entries')
+                        else:
+                            child_info = entries[0].stat()
+                            if (not stat.S_ISDIR(child_info.st_mode) or
+                                    child_info.st_uid != os.getuid() or
+                                    stat.S_IMODE(child_info.st_mode) & 0o077):
+                                issues.append('active audit temp root is not a private owned directory')
+            elif not resolved.is_relative_to(resolved_root):
                 issues.append(f'{label} is outside the A1 runtime root')
             info = resolved.stat()
             if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
@@ -1512,7 +1545,7 @@ def main():
             print('AUDIT_ARTIFACT_ISSUE=' + issue, flush=True)
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
-        post_safety_issues = strict_safety_preflight()
+        post_safety_issues = strict_safety_preflight(allow_active_audit_temp=True)
         for issue in post_safety_issues:
             print('POST_TEST_SAFETY_ISSUE=' + issue, flush=True)
     package_a_proven = not package_a_issues
