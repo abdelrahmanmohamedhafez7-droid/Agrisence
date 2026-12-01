@@ -651,17 +651,36 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
 
 
 def _path_child(path: str, key: Any) -> str:
-    """Keep plain-string paths and make structured keys display-unambiguous.
+    """Keep plain-string paths and preserve identity for supported key cases.
 
-    JSON-serializable scalar keys already have distinct JSON encodings from
-    strings. Non-JSON keys whose ``default=repr`` encoding becomes a JSON
-    string (for example ``bytes``) need a type tag: otherwise a Python-only
-    bytes key and a string key equal to its repr have the same diagnostic path.
-    Such keys are not part of the JSON profile vocabulary, but the guard still
-    rejects evidence at direct Python boundaries and must retain a unique path.
+    JSON-serializable scalar keys have distinct JSON encodings from strings.
+    Non-JSON keys whose ``default=repr`` encoding becomes a JSON string (for
+    example ``bytes``) need a type tag. Tuples are serialized by ``json`` as
+    arrays, so a tuple containing a non-JSON value can collide with a tuple
+    containing the value's repr as a string (for example ``(b'x',)`` versus
+    ``("b'x'",)``). Direct simulation accepts tuple mapping keys; type-tag
+    tuples containing non-JSON components while preserving ordinary tuple
+    diagnostics. This is not a serializer for arbitrary custom key objects.
     """
     if isinstance(key, str) and key and not any(c in key for c in '.[]"\\'):
         return path + '.' + key
+
+    def tuple_contains_non_json_component(value):
+        if value is None or isinstance(value, (str, bool, int, float)):
+            return False
+        if type(value) is tuple:
+            return any(tuple_contains_non_json_component(item) for item in value)
+        # Tuple subclasses and all other non-JSON values are rendered through
+        # repr (or may define custom JSON-facing behavior); retain a type tag.
+        return True
+
+    if type(key) is tuple and tuple_contains_non_json_component(key):
+        type_name = f'{type(key).__module__}.{type(key).__qualname__}'
+        return path + '[<' + type_name + ':' + repr(key) + '>]'
+    if isinstance(key, tuple) and type(key) is not tuple:
+        type_name = f'{type(key).__module__}.{type(key).__qualname__}'
+        return path + '[<' + type_name + ':' + repr(key) + '>]'
+
     encoded = json.dumps(key, ensure_ascii=False, default=repr)
     if not isinstance(key, str) and encoded.startswith('"'):
         type_name = f'{type(key).__module__}.{type(key).__qualname__}'

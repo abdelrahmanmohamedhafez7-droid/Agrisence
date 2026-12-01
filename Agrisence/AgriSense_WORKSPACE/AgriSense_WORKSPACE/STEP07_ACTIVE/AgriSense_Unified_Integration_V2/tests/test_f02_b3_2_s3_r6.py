@@ -1786,6 +1786,82 @@ def test_vent_profile_target_layout_boundary(schema):
     assert not exc.value.decision.actuator_authorized
 
 
+def test_vent_profile_validator_modern_legacy_precedence_and_fallbacks():
+    from datetime import datetime,timezone
+    from services.vent_controller import _validate_crop_stage
+    from preprocessing.feature_compatibility import _resolve_dynamic_profile
+
+    def targets(low):
+        return {'vegetative':{
+            'day':{'t':[low,low+10],'rh':[40,70]},
+            'night':{'t':[low-2,low+5],'rh':[45,75]},
+        }}
+
+    legacy_air=targets(10);modern_air=targets(20);other_air=targets(30)
+    legacy_env={'air':legacy_air}
+    modern_env={'environmental_requirements':{'air':modern_air},'air':other_air}
+    crop_def={'environments':{'greenhouse':modern_env},'greenhouse':legacy_env}
+    profile={'crops':{'tomato':crop_def}}
+    context={'crop':'tomato','stage':'vegetative','environment':'greenhouse',
+             'local_dt':datetime(2026,1,1,12,tzinfo=timezone.utc)}
+
+    selected,error=_validate_crop_stage(profile,'tomato','vegetative','greenhouse')
+    assert error is None and selected['env_def'] is modern_env
+    assert selected['stage_air'] is modern_air['vegetative']
+    modern_parts=('crops','tomato','environments','greenhouse','environmental_requirements','air','vegetative','day','t')
+    legacy_environment_parts=('crops','tomato','greenhouse','air','vegetative','day','t')
+    legacy_air_parts=('crops','tomato','environments','greenhouse','air','vegetative','day','t')
+    assert _resolve_dynamic_profile(profile,modern_parts,boundary='ventilation',profile_context=context)['status']=='mapped'
+    assert _resolve_dynamic_profile(profile,legacy_environment_parts,boundary='ventilation',profile_context=context)['status']=='not_selected'
+    assert _resolve_dynamic_profile(profile,legacy_air_parts,boundary='ventilation',profile_context=context)['status']=='not_selected'
+
+    crop_def['environments']['greenhouse']=None
+    selected,error=_validate_crop_stage(profile,'tomato','vegetative','greenhouse')
+    assert error is None and selected['env_def'] is legacy_env
+    assert _resolve_dynamic_profile(profile,legacy_environment_parts,boundary='ventilation',profile_context=context)['status']=='mapped'
+
+    fallback_env={'environmental_requirements':{'air':None},'air':other_air}
+    crop_def['environments']['greenhouse']=fallback_env
+    selected,error=_validate_crop_stage(profile,'tomato','vegetative','greenhouse')
+    assert error is None and selected['stage_air'] is other_air['vegetative']
+    fallback_parts=('crops','tomato','environments','greenhouse','air','vegetative','day','t')
+    assert _resolve_dynamic_profile(profile,fallback_parts,boundary='ventilation',profile_context=context)['status']=='mapped'
+
+    invalid_env={'environmental_requirements':{'air':{}},'air':other_air}
+    crop_def['environments']['greenhouse']=invalid_env
+    selected,error=_validate_crop_stage(profile,'tomato','vegetative','greenhouse')
+    assert selected is None and error
+
+
+def test_vent_profile_context_carrier_applicability_selected_and_unselected():
+    from datetime import datetime,timezone
+    from services.vent_controller import evaluate_vent_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_s2_r1 import all_wrappers
+
+    now=datetime(2026,1,1,12,tzinfo=timezone.utc)
+    carriers=all_wrappers()
+    for carrier in ('SourceEvidence','Quantity','MeasurementResult','SimulationEvidence','DailyIntegral'):
+        for period in ('day','night'):
+            evidence=carriers[carrier]
+            profile={'crops':{'tomato':{'greenhouse':{'air':{
+                'vegetative':{
+                    'day':{'t':[20,30],'rh':[40,70]},
+                    'night':{'t':[18,25],'rh':[45,75]},
+                }
+            }}}}}
+            profile['crops']['tomato']['greenhouse']['air']['vegetative'][period]['t'][0]=evidence
+            with pytest.raises(EvidenceNotEligible) as exc:
+                evaluate_vent_decision(crop='tomato',stage='vegetative',local_dt=now,
+                                       air_t=None,air_rh=None,profile_data=profile)
+            assert exc.value.decision.evidence is evidence
+            assert exc.value.decision.consumer_feature=='rule2.profile_air_threshold'
+            expected_reason=('profile_context_unassessed_typed_evidence' if period=='day'
+                             else 'profile_context_not_selected')
+            assert expected_reason in exc.value.decision.reasons
+            assert not exc.value.decision.actuator_authorized
+
+
 def vent_target_grammar_expected():
     expected={}
     for env in (('environments','greenhouse'),('greenhouse',)):
@@ -1834,28 +1910,43 @@ def test_vent_target_grammar_oracle_rejects_mutation(mutation):
 
 
 @pytest.mark.parametrize('env,air,period,metric,indexed',[(env,air,period,metric,indexed) for env in ('current','legacy') for air in ('current','legacy') for period in ('day','night') for metric in ('t','rh') for indexed in (False,True)])
-@pytest.mark.parametrize('stage',['stage.with[delimiters]',''])
+@pytest.mark.parametrize('stage',['stage.with[delimiters]','',17,False,None,('stage',17)])
 def test_vent_target_grammar_real_boundary(env,air,period,metric,indexed,stage):
     import json
     from datetime import datetime,timezone
     from services.vent_controller import _validate_crop_stage,_profile_targets_for_daypart,evaluate_vent_decision
-    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature
+    from preprocessing.feature_compatibility import EvidenceNotEligible,_consumer_feature,_resolve_dynamic_profile
     from iot.sensor_math_reference import source_result
     from test_f02_b3_2_feature_compatibility import sample
-    crop='crop.with[delimiters]';now=datetime(2026,1,1,12 if period=='day' else 0,tzinfo=timezone.utc)
+    crop='crop.with[delimiters]';crop_input=' '+crop.upper()+' '
+    now=datetime(2026,1,1,12 if period=='day' else 0,tzinfo=timezone.utc)
     targets={stage:{'day':{'t':[20,30],'rh':[40,70]},'night':{'t':[18,25],'rh':[45,75]}}}
     env_dict={'environmental_requirements':{'air':targets}} if air=='current' else {'air':targets}
     crop_dict={'environments':{'greenhouse':env_dict}} if env=='current' else {'greenhouse':env_dict}
     profile={'crops':{crop:crop_dict}}
-    eligibility,error=_validate_crop_stage(profile,crop,stage,'greenhouse')
+    eligibility,error=_validate_crop_stage(profile,crop_input,stage,'greenhouse')
     assert error is None and _profile_targets_for_daypart(eligibility['stage_air'],now)['daypart']==period
+    context={'crop':crop_input,'stage':stage,'environment':'greenhouse','local_dt':now}
+    parts=('crops',crop)+(('environments','greenhouse') if env=='current' else ('greenhouse',))+(('environmental_requirements','air') if air=='current' else ('air',))+(stage,period,metric)+((1,) if indexed else ())
+    path='profile_data.crops['+json.dumps(crop)+']'+('.environments.greenhouse' if env=='current' else '.greenhouse')+('.environmental_requirements.air' if air=='current' else '.air')+'['+json.dumps(stage)+'].'+period+'.'+metric+('[1]' if indexed else '')
+    assert _resolve_dynamic_profile(profile,parts,boundary='ventilation',profile_context=context)=={'status':'mapped','feature':'rule2.profile_air_threshold'}
+    other='night' if period=='day' else 'day'
+    list_parts=parts[:-1] if indexed else parts
+    other_parts=list_parts[:-2]+(other,metric)+((1,) if indexed else ())
+    assert _resolve_dynamic_profile(profile,other_parts,boundary='ventilation',profile_context=context)['status']=='not_selected'
+    for index in (0,1):
+        assert _resolve_dynamic_profile(profile,list_parts+(index,),boundary='ventilation',profile_context=context)['status']=='mapped'
+    assert _resolve_dynamic_profile(profile,list_parts+(2,),boundary='ventilation',profile_context=context)['status']=='missing_context'
+    for index in (-1,True,'0'):
+        assert _resolve_dynamic_profile(profile,list_parts+(index,),boundary='ventilation',profile_context=context)['status']=='unmapped'
+    for hour,expected in ((5,'night'),(6,'day'),(17,'day'),(18,'night')):
+        boundary_dt=datetime(2026,1,1,hour,tzinfo=timezone.utc)
+        assert _profile_targets_for_daypart(eligibility['stage_air'],boundary_dt)['daypart']==expected
     evidence=source_result(sample())
     if indexed:targets[stage][period][metric][1]=evidence
     else:targets[stage][period][metric]=evidence
-    parts=('crops',crop)+(('environments','greenhouse') if env=='current' else ('greenhouse',))+(('environmental_requirements','air') if air=='current' else ('air',))+(stage,period,metric)+((1,) if indexed else ())
-    path='profile_data.crops['+json.dumps(crop)+']'+('.environments.greenhouse' if env=='current' else '.greenhouse')+('.environmental_requirements.air' if air=='current' else '.air')+'['+json.dumps(stage)+'].'+period+'.'+metric+('[1]' if indexed else '')
     assert _consumer_feature('ventilation',path,profile=profile,segments=parts)=='rule2.profile_air_threshold'
-    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(crop=crop,stage=stage,local_dt=now,air_t=None,air_rh=None,profile_data=profile)
+    with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(crop=crop_input,stage=stage,local_dt=now,air_t=None,air_rh=None,profile_data=profile)
     assert exc.value.path==path and exc.value.decision.evidence is evidence
     assert exc.value.decision.consumer_feature=='rule2.profile_air_threshold' and not exc.value.decision.actuator_authorized
 

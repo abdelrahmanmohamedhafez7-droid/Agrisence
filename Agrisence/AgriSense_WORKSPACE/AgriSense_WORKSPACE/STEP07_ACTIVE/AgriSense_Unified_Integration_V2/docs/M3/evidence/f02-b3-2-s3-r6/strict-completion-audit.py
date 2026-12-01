@@ -262,9 +262,25 @@ G02_PROOF_GROUPS = {
         'test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict',)),
     'ventilation_dynamic_grammar': ('test_f02_b3_2_s3_r6', (
         'test_vent_profile_settings_oracle', 'test_vent_target_grammar_oracle',
-        'test_vent_profile_containers_oracle', 'test_vent_historical_bidirectional_oracle')),
+        'test_vent_profile_containers_oracle', 'test_vent_historical_bidirectional_oracle',
+        'test_vent_profile_settings_actual_validation_and_ambiguity',
+        'test_vent_profile_target_layout_boundary',
+        'test_vent_profile_validator_modern_legacy_precedence_and_fallbacks',
+        'test_vent_target_grammar_real_boundary',
+        'test_vent_target_grammar_invalid_context_and_competing_mapping',
+        'test_vent_profile_container_actual_boundary',
+        'test_vent_profile_context_carrier_applicability_selected_and_unselected')),
     'simulation_dynamic_grammar': ('test_f02_b3_2_s3_r8', (
-        'test_simulation_grammar_bidirectional_independent_of_generated_vocabulary',)),
+        'test_simulation_grammar_bidirectional_independent_of_generated_vocabulary',
+        'test_simulation_dynamic_profile_supported_evidence_types',
+        'test_simulation_nested_carrier_remains_unmapped_and_identity_retained',
+        'test_simulation_direct_invalid_root_container',
+        'test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile',
+        'test_simulation_direct_threshold_invalid_types_and_ranges',
+        'test_simulation_selector_missing_match_fields',
+        'test_simulation_approval_first_matching_profile_is_diagnostic_not_selection',
+        'test_simulation_loader_invalid_contract_classes',
+        'test_simulation_loader_media_alias_disabled_entry_and_normalization')),
     'dynamic_static_root_separation': ('test_f02_b3_2_s3_r25_global_inventory', (
         'test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases',)),
     'source_inventory_and_audit_negative_control': ('test_f02_b3_2_s3_r25_global_inventory', (
@@ -313,8 +329,8 @@ G01_G02_CONDITION_MANIFEST = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json')
 G01_G02_SOURCE_INVENTORY = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json')
-G01_G02_CONDITION_MANIFEST_SHA256 = 'a7ca89b678b80ff12a26ece9dcfbb44b47893e7017719a86442fa5055e490259'
-G01_G02_SOURCE_INVENTORY_SHA256 = '5de72a06e7316e880c30e580b2cfa08d56ae62e49fde51647c8fe55ebad68322'
+G01_G02_CONDITION_MANIFEST_SHA256 = 'f8161c6cec11f60ef3b7dc404b5c0d9b31a800beb8ba0fe12f82c183329cf8c7'
+G01_G02_SOURCE_INVENTORY_SHA256 = '3a65c7184fa0f4aae2fb3bfb76b92e3cc5b2218babe9beebd27c1b785d7a3131'
 # Exact Python callsite/consumer/API/validator/config sources plus every
 # registered strict proof module used by the retained R1-R25 and A01-D05 maps.
 G01_G02_SOURCE_FILES = (

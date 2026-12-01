@@ -646,6 +646,185 @@ def _load_global_gate_inputs(audit):
     return manifest, inventory
 
 
+# Frozen status-only record of the published bounded checkpoint. These values
+# are used for historical fail-closed controls, never imposed on live inputs.
+HISTORICAL_INCOMPLETE_STATUS_FIXTURE = {
+    'manifest': {
+        'scope': 'FINITE_BOUNDED_CONDITION_MAP_NOT_GLOBAL_CLOSURE',
+        'review_status': 'PENDING_INDEPENDENT_REVIEW',
+        'global_closure_authorized': False,
+        'coverage_class': 'BOUNDED_ONLY',
+        'global_obligation_status': 'UNESTABLISHED',
+    },
+    'inventory': {
+        'inventory_status': 'INCOMPLETE',
+        'independent_derivation_complete': False,
+        'independent_review_status': 'PENDING',
+        'global_closure_authorized': False,
+        'condition_coverage_status': 'BOUNDED_PARTIAL_NOT_COMPLETE',
+        'condition_status': 'BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED',
+        'mapping_status': 'BOUNDED_ONLY',
+        'ambiguity_status': 'BOUNDED_ONLY',
+        'completion_flags': False,
+        'consumer_complete': False,
+        'consumer_status': 'BOUNDED_ONLY',
+    },
+}
+
+
+def _apply_historical_incomplete_status_fixture(manifest, inventory):
+    historical = HISTORICAL_INCOMPLETE_STATUS_FIXTURE
+    manifest.update(historical['manifest'])
+    for obligation in manifest['global_obligations']:
+        obligation['status'] = historical['manifest']['global_obligation_status']
+    for condition in manifest['conditions']:
+        condition['coverage_class'] = historical['manifest']['coverage_class']
+
+    inventory.update({key: value for key, value in historical['inventory'].items()
+                      if key not in ('condition_status', 'mapping_status', 'ambiguity_status',
+                                     'completion_flags', 'consumer_complete', 'consumer_status')})
+    for dimension in inventory['coverage_dimensions']:
+        inventory['coverage_dimensions'][dimension] = 'UNESTABLISHED'
+    for consumer in inventory['consumers']:
+        consumer['complete'] = historical['inventory']['consumer_complete']
+        for field in ('source_callsite_inventory_status', 'signature_parameter_bindings_status',
+                      'semantic_branch_coverage_status', 'independent_oracle_status'):
+            consumer[field] = historical['inventory']['consumer_status']
+        consumer['carrier_applicability_status'] = 'REPRESENTATIVE_ONLY'
+    for binding in inventory['condition_coverage']:
+        binding['condition_status'] = historical['inventory']['condition_status']
+        binding['ambiguity_status'] = historical['inventory']['ambiguity_status']
+        binding['proof_mappings'] = [
+            {'proof_node_id': node, 'mapping_status': historical['inventory']['mapping_status']}
+            for node in binding['mandatory_proof_nodes']]
+        for field in ('bidirectional_path_coverage', 'semantic_branch_coverage',
+                      'carrier_applicability_complete', 'missing_error_conditional_complete',
+                      'evidence_identity_authority_complete'):
+            binding[field] = historical['inventory']['completion_flags']
+    inventory['known_unresolved_dimensions'] = ['historical bounded source/path coverage']
+    inventory['dynamic_grammars'] = [
+        {'boundary': boundary, 'structural_status': 'UNESTABLISHED',
+         'static_intersection_status': 'BOUNDED_ONLY',
+         'unsupported_syntax_status': 'FAIL_CLOSED',
+         'validator_symbols': [f'{boundary}.validator'],
+         'key_domains': [f'{boundary}.bounded-domain']}
+        for boundary in ('rule2', 'ventilation', 'simulation')]
+    inventory['ambiguity_analysis'] = {
+        'static_languages_complete': False,
+        'dynamic_static_intersections_complete': False,
+        'consumer_path_ambiguities_complete': False,
+        'unresolved_ambiguities': ['historical bounded static/dynamic analysis'],
+    }
+    return manifest, inventory
+
+
+def _candidate_state_issues(manifest, inventory):
+    """Check phase consistency without requiring a particular live status."""
+    issues = []
+    inventory_status = inventory.get('inventory_status')
+    review_status = inventory.get('independent_review_status')
+    inventory_authorized = inventory.get('global_closure_authorized')
+    condition_status = inventory.get('condition_coverage_status')
+    if inventory_status not in ('INCOMPLETE', 'COMPLETE_INDEPENDENT_SOURCE_INVENTORY'):
+        issues.append('inventory status is outside the candidate state machine')
+    if not isinstance(inventory.get('independent_derivation_complete'), bool):
+        issues.append('independent derivation flag is not boolean')
+    if inventory_status == 'COMPLETE_INDEPENDENT_SOURCE_INVENTORY' and inventory.get('independent_derivation_complete') is not True:
+        issues.append('complete inventory lacks completed derivation')
+    if condition_status not in ('BOUNDED_PARTIAL_NOT_COMPLETE', 'COMPLETE'):
+        issues.append('condition coverage status is outside the candidate state machine')
+    if review_status not in ('PENDING', 'APPROVED'):
+        issues.append('inventory review status is outside the approval state machine')
+    if not isinstance(inventory_authorized, bool):
+        issues.append('inventory authorization flag is not boolean')
+    if review_status == 'PENDING' and inventory_authorized:
+        issues.append('pending inventory review cannot authorize global closure')
+    if inventory_authorized and (inventory_status != 'COMPLETE_INDEPENDENT_SOURCE_INVENTORY'
+                                 or inventory.get('independent_derivation_complete') is not True
+                                 or review_status != 'APPROVED'):
+        issues.append('inventory authorization contradicts its completion/review state')
+
+    manifest_scope = manifest.get('scope')
+    manifest_review = manifest.get('review_status')
+    manifest_authorized = manifest.get('global_closure_authorized')
+    if manifest_scope not in (
+            'FINITE_BOUNDED_CONDITION_MAP_NOT_GLOBAL_CLOSURE',
+            'COMPLETE_GLOBAL_CONDITION_MAP_PENDING_INDEPENDENT_REVIEW',
+            'REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP'):
+        issues.append('manifest scope is outside the candidate state machine')
+    if manifest_review not in ('PENDING_INDEPENDENT_REVIEW', 'INDEPENDENTLY_REVIEWED'):
+        issues.append('manifest review status is outside the approval state machine')
+    if not isinstance(manifest_authorized, bool):
+        issues.append('manifest authorization flag is not boolean')
+    if manifest_review == 'PENDING_INDEPENDENT_REVIEW' and manifest_authorized:
+        issues.append('pending manifest review cannot authorize global closure')
+    if manifest_authorized and manifest_review != 'INDEPENDENTLY_REVIEWED':
+        issues.append('manifest authorization contradicts its review state')
+    if manifest_scope == 'COMPLETE_GLOBAL_CONDITION_MAP_PENDING_INDEPENDENT_REVIEW':
+        if (manifest_review != 'PENDING_INDEPENDENT_REVIEW' or manifest_authorized
+                or condition_status != 'COMPLETE'):
+            issues.append('complete pending-review scope contradicts candidate status')
+    if (manifest_scope == 'REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP'
+            and manifest_review != 'INDEPENDENTLY_REVIEWED'):
+        issues.append('reviewed complete scope lacks independent review')
+    if (manifest_authorized or inventory_authorized) and condition_status != 'COMPLETE':
+        issues.append('global authorization requires complete condition coverage')
+
+    if condition_status == 'COMPLETE' and inventory_status != 'COMPLETE_INDEPENDENT_SOURCE_INVENTORY':
+        issues.append('complete condition coverage requires a complete inventory')
+    bindings = inventory.get('condition_coverage', [])
+    conditions = {item.get('condition_id'): item for item in manifest.get('conditions', [])
+                  if isinstance(item, dict)}
+    for binding in bindings:
+        if not isinstance(binding, dict):
+            issues.append('condition binding is not an object')
+            continue
+        cid = binding.get('condition_id')
+        status = binding.get('condition_status')
+        ambiguity = binding.get('ambiguity_status')
+        manifest_class = conditions.get(cid, {}).get('coverage_class')
+        if status not in ('BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED', 'COMPLETE'):
+            issues.append(f'{cid}: condition status is outside the candidate state machine')
+        if ambiguity not in ('BOUNDED_ONLY', 'COMPLETE'):
+            issues.append(f'{cid}: ambiguity status is outside the candidate state machine')
+        expected_class = 'INDEPENDENTLY_COMPLETE' if status == 'COMPLETE' else 'BOUNDED_ONLY'
+        if manifest_class != expected_class:
+            issues.append(f'{cid}: manifest/binding completion classes differ')
+        flags = ('bidirectional_path_coverage', 'semantic_branch_coverage',
+                 'carrier_applicability_complete', 'missing_error_conditional_complete',
+                 'evidence_identity_authority_complete')
+        if any(not isinstance(binding.get(field), bool) for field in flags):
+            issues.append(f'{cid}: condition completion flags are not boolean')
+        if status == 'COMPLETE':
+            if ambiguity != 'COMPLETE' or any(binding.get(field) is not True for field in flags):
+                issues.append(f'{cid}: complete condition lacks complete evidence flags')
+            if any(item.get('mapping_status') != 'COMPLETE'
+                   for item in binding.get('proof_mappings', [])):
+                issues.append(f'{cid}: complete condition has non-complete proof mappings')
+    if condition_status == 'COMPLETE':
+        if any(item.get('condition_status') != 'COMPLETE' for item in bindings):
+            issues.append('complete candidate contains an incomplete condition binding')
+        if any(value != 'COMPLETE' for value in inventory.get('coverage_dimensions', {}).values()):
+            issues.append('complete candidate contains an incomplete coverage dimension')
+        if inventory.get('known_unresolved_dimensions') != []:
+            issues.append('complete candidate retains unresolved dimensions')
+
+    consumer_status_fields = ('source_callsite_inventory_status',
+                              'signature_parameter_bindings_status',
+                              'semantic_branch_coverage_status',
+                              'carrier_applicability_status', 'independent_oracle_status')
+    for consumer in inventory.get('consumers', []):
+        if not isinstance(consumer, dict) or not isinstance(consumer.get('complete'), bool):
+            issues.append('consumer completion record is malformed')
+            continue
+        statuses = [consumer.get(field) for field in consumer_status_fields]
+        if consumer['complete'] and any(value != 'COMPLETE' for value in statuses):
+            issues.append(f"{consumer.get('consumer')}: complete flag contradicts bounded status")
+        if not consumer['complete'] and all(value == 'COMPLETE' for value in statuses):
+            issues.append(f"{consumer.get('consumer')}: incomplete flag contradicts complete statuses")
+    return issues
+
+
 def _synthetic_complete_global_gate_inputs(audit):
     """Construct in-memory accepted fixtures to exercise the gate's PASS branch only."""
     manifest, inventory = _load_global_gate_inputs(audit)
@@ -671,6 +850,9 @@ def _synthetic_complete_global_gate_inputs(audit):
          'path_families': list(condition['path_families']),
          'invariants': list(condition['invariants']),
          'mandatory_proof_nodes': list(condition['required_proof_nodes']),
+         'proof_mappings': [
+             {'proof_node_id': node, 'mapping_status': 'COMPLETE'}
+             for node in condition['required_proof_nodes']],
          'source_callsite_ids': [condition['condition_id'] + ':synthetic-callsite'],
          'independent_oracle_ids': list(condition['required_proof_nodes']),
          'bidirectional_path_coverage': True,
@@ -747,7 +929,25 @@ def test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs():
     audit_path = Path(__file__).resolve().parents[1] / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
     audit = runpy.run_path(str(audit_path))
     manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+    assert not _candidate_state_issues(manifest, inventory)
     assert not _global_gate(audit, manifest, inventory)
+
+    # A technically complete candidate may be reviewable while independent
+    # approval remains pending. It must pass phase-consistency checks but the
+    # global gate must still reject it until the reviewer authorizes transition.
+    pending_manifest = json.loads(json.dumps(manifest))
+    pending_inventory = json.loads(json.dumps(inventory))
+    pending_manifest['scope'] = 'COMPLETE_GLOBAL_CONDITION_MAP_PENDING_INDEPENDENT_REVIEW'
+    pending_manifest['review_status'] = 'PENDING_INDEPENDENT_REVIEW'
+    pending_manifest['global_closure_authorized'] = False
+    pending_inventory['independent_review_status'] = 'PENDING'
+    pending_inventory['global_closure_authorized'] = False
+    assert not _candidate_state_issues(pending_manifest, pending_inventory)
+    assert not audit['g01_g02_condition_source_binding_issues'](pending_manifest, pending_inventory)
+    pending_issues = _global_gate(audit, pending_manifest, pending_inventory)
+    assert any('condition manifest lacks independent review' in issue for issue in pending_issues)
+    assert any('source inventory lacks independent review' in issue for issue in pending_issues)
+    assert any('does not authorize' in issue for issue in pending_issues)
 
     bounded = audit['proven_obligations']([], 0, [])
     conditional_global = audit['G01_G02_GLOBAL_IDS']
@@ -816,12 +1016,18 @@ def test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations():
     assert any('condition manifest digest differs' in issue for issue in issues)
     assert any('source inventory digest differs' in issue for issue in issues)
 
-    current_manifest, current_inventory = _load_global_gate_inputs(audit)
-    current_issues = _global_gate(audit, current_manifest, current_inventory)
-    assert any('independent source inventory is incomplete' in issue for issue in current_issues)
-    assert any('global coverage is not COMPLETE' in issue for issue in current_issues)
+    historical_manifest, historical_inventory = _synthetic_complete_global_gate_inputs(audit)
+    _apply_historical_incomplete_status_fixture(historical_manifest, historical_inventory)
+    assert not _candidate_state_issues(historical_manifest, historical_inventory)
+    historical_issues = _global_gate(audit, historical_manifest, historical_inventory)
+    assert any('independent source inventory is incomplete' in issue
+               for issue in historical_issues)
+    assert any('condition remains bounded or incomplete' in issue
+               for issue in historical_issues)
+    assert any('independent condition proof is incomplete' in issue
+               for issue in historical_issues)
     bounded = audit['proven_obligations']([], 0, [])
-    conditional_global = () if current_issues else audit['G01_G02_GLOBAL_IDS']
+    conditional_global = () if historical_issues else audit['G01_G02_GLOBAL_IDS']
     unresolved = audit['unresolved_obligations'](
         bounded + conditional_global, numerical_proven=True, package_a_proven=True)
     assert set(audit['G01_G02_GLOBAL_IDS']).issubset(unresolved)
@@ -1032,6 +1238,7 @@ def test_guard_callsite_inventory_matches_independent_source_transcription():
     assert sum(item['scope_class'] == 'NON_S3' for item in actual) == 14
 
     manifest, inventory = _manifest_inventory_paths(root)
+    assert not _candidate_state_issues(manifest, inventory)
     assert inventory['guard_call_sites'] == actual
     assert inventory['callable_signatures'] == signatures
     assert inventory['callsite_scope_summary'] == {
@@ -1074,8 +1281,19 @@ def test_guard_callsite_inventory_matches_independent_source_transcription():
         assert record['source_call_sites'] == [item['id'] for item in consumer_calls]
         assert record['signature_parameter_bindings'] == sorted(
             {item['signature_id'] for item in consumer_calls})
-        assert record['complete'] is False
-        assert record['source_callsite_inventory_status'] == 'BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD'
+        assert isinstance(record['complete'], bool)
+        consumer_status_fields = ('source_callsite_inventory_status',
+                                  'signature_parameter_bindings_status',
+                                  'semantic_branch_coverage_status',
+                                  'carrier_applicability_status',
+                                  'independent_oracle_status')
+        consumer_statuses = [record[field] for field in consumer_status_fields]
+        if record['complete']:
+            assert all(value == 'COMPLETE' for value in consumer_statuses)
+        else:
+            assert any(value != 'COMPLETE' for value in consumer_statuses)
+        assert record['source_callsite_inventory_status'] in (
+            'BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD', 'COMPLETE')
         assert set(record['source_files']) <= set(inventory['source_files'])
         for call in consumer_calls:
             assert call['source_file'] in record['source_files']
@@ -1196,11 +1414,7 @@ def test_condition_source_callsite_and_proof_references_resolve():
     conditions = {item['condition_id']: item for item in manifest['conditions']}
     assert list(coverage) == [condition['condition_id'] for condition in manifest['conditions']]
     assert set(coverage) == set(EXPECTED_CONDITION_CALLSITE_LABELS)
-    assert inventory['inventory_status'] == 'INCOMPLETE'
-    assert inventory['independent_derivation_complete'] is False
-    assert inventory['independent_review_status'] == 'PENDING'
-    assert inventory['global_closure_authorized'] is False
-    assert manifest['review_status'] == 'PENDING_INDEPENDENT_REVIEW'
+    assert not _candidate_state_issues(manifest, inventory)
     retained_release_evidence = inventory['retained_release_evidence']
     retained_releases = {item['release_id']: item for item in retained_release_evidence}
     assert len(retained_releases) == len(retained_release_evidence)
@@ -1218,14 +1432,20 @@ def test_condition_source_callsite_and_proof_references_resolve():
         assert binding['mandatory_proof_nodes'] == condition['required_proof_nodes']
         assert binding['independent_oracle_ids'] == condition['required_proof_nodes']
         assert binding['proof_mappings'] and [item['proof_node_id'] for item in binding['proof_mappings']] == condition['required_proof_nodes']
-        assert all(item['mapping_status'] == 'BOUNDED_ONLY'
+        assert all(item['mapping_status'] in ('BOUNDED_ONLY', 'COMPLETE')
                    for item in binding['proof_mappings'])
-        assert binding['ambiguity_status'] == 'BOUNDED_ONLY'
-        assert binding['condition_status'] == 'BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED'
-        assert all(binding[field] is False for field in (
-            'bidirectional_path_coverage', 'semantic_branch_coverage',
-            'carrier_applicability_complete', 'missing_error_conditional_complete',
-            'evidence_identity_authority_complete'))
+        assert binding['ambiguity_status'] in ('BOUNDED_ONLY', 'COMPLETE')
+        assert binding['condition_status'] in (
+            'BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED', 'COMPLETE')
+        completion_flags = ('bidirectional_path_coverage', 'semantic_branch_coverage',
+                            'carrier_applicability_complete', 'missing_error_conditional_complete',
+                            'evidence_identity_authority_complete')
+        assert all(isinstance(binding[field], bool) for field in completion_flags)
+        if binding['condition_status'] == 'COMPLETE':
+            assert binding['ambiguity_status'] == 'COMPLETE'
+            assert all(binding[field] is True for field in completion_flags)
+            assert all(item['mapping_status'] == 'COMPLETE'
+                       for item in binding['proof_mappings'])
         assert binding['source_callsite_ids']
         assert binding['retained_release_ids'] == sorted(set(binding['retained_release_ids']))
         assert set(binding['retained_release_ids']) <= set(retained_releases)
@@ -1334,6 +1554,28 @@ def test_condition_source_callsite_and_proof_references_resolve():
     assert dynamic_rule2['structural_status'] == 'UNESTABLISHED'
     assert dynamic_rule2['static_intersection_status'] == 'BOUNDED_ONLY'
     assert dynamic_rule2['unsupported_syntax_status'] == 'FAIL_CLOSED'
+
+    dynamic_by_boundary = {item['boundary']: item for item in inventory['dynamic_grammars']}
+    ventilation = dynamic_by_boundary['ventilation']
+    assert ventilation['structural_status'] == 'COMPLETE'
+    assert ventilation['static_intersection_status'] == 'BOUNDED_ONLY'
+    assert ventilation['unsupported_syntax_status'] == 'FAIL_CLOSED'
+    assert set(ventilation['validator_symbols']) == {
+        'services.vent_controller._validate_crop_stage',
+        'services.vent_controller._profile_targets_for_daypart',
+        'services.vent_controller._rule3_settings',
+        'preprocessing.feature_compatibility._vent_profile_context_status',
+        'preprocessing.feature_compatibility._resolve_dynamic_profile',
+        'preprocessing.feature_compatibility._path_child',
+    }
+    assert any('any hashable key present' in domain for domain in ventilation['key_domains'])
+    simulation = dynamic_by_boundary['simulation']
+    assert simulation['structural_status'] == 'BOUNDED_ONLY'
+    assert simulation['static_intersection_status'] == 'BOUNDED_ONLY'
+    assert simulation['unsupported_syntax_status'] == 'FAIL_CLOSED'
+    assert any('Python-hashable keys' in domain for domain in simulation['key_domains'])
+    assert any('bytes/complex repr collisions' in domain for domain in simulation['key_domains'])
+    assert any('custom same-repr key objects' in domain for domain in simulation['key_domains'])
 
     releases = {release for binding in coverage.values()
                 for release in binding['retained_release_ids']}

@@ -28,6 +28,65 @@ def test_simulation_grammar_bidirectional_independent_of_generated_vocabulary(mo
         if mutation=='extra':changed['s3_simulation_profile_fields'].append('unconsumed')
         if mutation=='wrong_binding':changed['contracts']['s3.sim_profile_start']['unit']='mL'
         with pytest.raises((AssertionError,KeyError)):check_simulation_profile_metadata_oracle(changed)
+
+    # Direct simulation accepts real dictionary tuple keys. A standard-library
+    # reproduction showed JSON default=repr aliases (b'x',) with ("b'x'",);
+    # check the fixed display at the actual guard boundary for both identities.
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from services.rule4_simulation import simulation_irrigation_decision
+    from test_f02_b3_2_s2_r1 import all_wrappers
+    bytes_key=(b'x',);repr_string_key=("b'x'",)
+    assert len({bytes_key:1,repr_string_key:2})==2
+    bytes_path=c._path_child('simulation_profiles',bytes_key)
+    string_path=c._path_child('simulation_profiles',repr_string_key)
+    assert bytes_path != string_path
+    assert c._path_child('simulation_profiles',('a','b'))=='simulation_profiles[["a", "b"]]'
+    for key,expected_path in ((bytes_key,bytes_path),(repr_string_key,string_path)):
+        evidence=all_wrappers()['MeasurementResult']
+        with pytest.raises(EvidenceNotEligible) as exc:
+            simulation_irrigation_decision(
+                'tomato','vegetative','soil',None,None,{}, {},
+                method='capacitive_calibrated',simulation_profiles={key:{'start':evidence}})
+        assert exc.value.path==c._path_child(expected_path,'start')
+        assert exc.value.decision.evidence is evidence
+        assert exc.value.decision.consumer_feature=='s3.sim_profile_start'
+        assert not exc.value.decision.actuator_authorized
+
+    # A second default=repr collision occurs when a JSON-encoded tuple
+    # contains complex: (1+2j,) and ('(1+2j)',) otherwise share a path.
+    complex_key=(1+2j,);complex_repr_string_key=('(1+2j)',)
+    assert len({complex_key:1,complex_repr_string_key:2})==2
+    complex_path=c._path_child('simulation_profiles',complex_key)
+    complex_string_path=c._path_child('simulation_profiles',complex_repr_string_key)
+    assert complex_path != complex_string_path
+    for key,expected_path in ((complex_key,complex_path),
+                              (complex_repr_string_key,complex_string_path)):
+        evidence=all_wrappers()['MeasurementResult']
+        with pytest.raises(EvidenceNotEligible) as exc:
+            simulation_irrigation_decision(
+                'tomato','vegetative','soil',None,None,{}, {},
+                method='capacitive_calibrated',simulation_profiles={key:{'start':evidence}})
+        assert exc.value.path==c._path_child(expected_path,'start')
+        assert exc.value.decision.evidence is evidence
+        assert exc.value.decision.consumer_feature=='s3.sim_profile_start'
+        assert not exc.value.decision.actuator_authorized
+
+    # Exercise representative direct-dict key classes at the public guard,
+    # separately: Python dict keys are hashable and equality-based, not limited
+    # to the JSON loader's string IDs. The structured segments retain the key.
+    for key in (0,42,False,None,1.5,('a','b'),'','42','id.with[brackets]'):
+        candidate={key:{'start':evidence}}
+        key_path=c._path_child(c._path_child('simulation_profiles',key),'start')
+        assert c._consumer_feature('rule4_simulation',key_path,profile=candidate,
+                                   segments=(key,'start'))=='s3.sim_profile_start'
+        with pytest.raises(EvidenceNotEligible) as exc:
+            simulation_irrigation_decision(
+                'tomato','vegetative','soil',None,None,{}, {},
+                method='capacitive_calibrated',simulation_profiles=candidate)
+        assert exc.value.path==key_path and exc.value.decision.evidence is evidence
+        assert exc.value.decision.consumer_feature=='s3.sim_profile_start'
+        assert not exc.value.decision.actuator_authorized
+
     conflict=copy.deepcopy(matrix)
     conflict['path_aliases'].append({'consumer':'rule4_simulation','pattern':r'^simulation_profiles\[42\]\.start$', 'feature':'rule4.water_level'})
     monkeypatch.setattr(c,'_feature_matrix',lambda:conflict)

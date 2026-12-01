@@ -15,7 +15,7 @@
     "config/f02_b3_2_feature_contracts.json": "d60148ab269bd3e407f82bc38bbf62c08def261c095f231f07244a3b2479c1ff",
     "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
     "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
-    "preprocessing/feature_compatibility.py": "a311200c1b9641bdf81bd27663864ac692034df08a1c2576fe268047bf64b0bc",
+    "preprocessing/feature_compatibility.py": "40d5ca503d7dc991eee8f2af0b31a5047bff046a99c0592c856e3f72b072a899",
     "rules/backend_adapter.py": "990fa17f14a4487b5acb6da1ec3e569cdc3131b2bc0057e8dcabe2e6e1426359",
     "rules/common.py": "e949528c5189bc217b666d481b582dab7f01bedb0c45c8984fda16f26053c225",
     "rules/profile_validator.py": "056112ba3a4113a7fb10aef773d7395449df40e4b553bc9d4faad2c6c57a95ce",
@@ -70,13 +70,13 @@
     "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
     "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
     "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
-    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "3e5b9e723d60b451c13ec756b97d2385bd3c31d0324901884acbbb822eff7c51",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "c0208de622ace837b0815e54e53f8b8d7480a3e0239035a2ea459494eff15e16",
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
     "tests/test_f02_b3_2_s3_r5.py": "0ccc377854cb68f1d6857df9645582ac39762b6a0bca45f5be0dc963a66c9ff4",
-    "tests/test_f02_b3_2_s3_r6.py": "edc264e0b854fc71a83980a3bb4ad6bda8248e93b37e9f303d8e2e9d169b738e",
+    "tests/test_f02_b3_2_s3_r6.py": "558e067837c26949e65be8a71789f67d66930780486382fae81cc8a90b751791",
     "tests/test_f02_b3_2_s3_r7.py": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09",
-    "tests/test_f02_b3_2_s3_r8.py": "49bb6469338e3d7f2b2a470dfed1b640c8e9c4ac937da4b894375d83f0d1f881",
+    "tests/test_f02_b3_2_s3_r8.py": "6290a0026fd02293427b90169e7fcb083a5a040bebbaa36a74c849426c49fedc",
     "tests/test_f02_b3_2_s3_r9.py": "9def110130c8ae591197e7346c6cf8df6b7eeaf79cf212a0eb9b09a1d22e205e",
     "tests/test_m3_d_pump_simulation.py": "d3f928941054a877ed480b7c8d39a126671b033aee1f141b580701b95b089613",
     "tests/test_m3_d_water_source.py": "273049387fbe6ae1e1710482725047fda662a4abf53efb60f1c003390152a676"
@@ -120,7 +120,16 @@
         "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
         "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
         "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
-        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary"
+        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+        "test_f02_b3_2_s3_r8::test_simulation_dynamic_profile_supported_evidence_types",
+        "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_invalid_root_container",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_threshold_invalid_types_and_ranges",
+        "test_f02_b3_2_s3_r8::test_simulation_selector_missing_match_fields",
+        "test_f02_b3_2_s3_r8::test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+        "test_f02_b3_2_s3_r8::test_simulation_loader_invalid_contract_classes",
+        "test_f02_b3_2_s3_r8::test_simulation_loader_media_alias_disabled_entry_and_normalization"
       ],
       "source_files": [
         "preprocessing/feature_compatibility.py",
@@ -2122,22 +2131,32 @@
         "services.vent_controller._validate_crop_stage",
         "services.vent_controller._profile_targets_for_daypart",
         "services.vent_controller._rule3_settings",
-        "services.vent_controller.evaluate_vent_decision"
+        "services.vent_controller.evaluate_vent_decision",
+        "preprocessing.feature_compatibility._path_child"
       ],
       "path_families": [
-        "modern and legacy environment/crop branches",
-        "stage/daypart t/rh and Rule3 limits"
+        "modern environments.greenhouse and legacy greenhouse; modern environmental_requirements.air and legacy air",
+        "normalized nonempty string crop selectors; stage selector uses the actual key present in the selected air mapping",
+        "local-time day/night targets, t/rh pairs and nonnegative nonboolean list indices",
+        "finite nonnegative Rule3 settings from the validator default/key table"
       ],
       "invariants": [
-        "selected/unselected contexts",
-        "missing/invalid/optional branches",
-        "structural grammar and ambiguity checks"
+        "exact 63-entry ventilation dynamic grammar and feature bindings",
+        "modern/legacy validator precedence and representative crop/stage-key applicability are exercised at the real boundary",
+        "selected/unselected daypart, list-boundary, missing and invalid paths remain distinct and fail closed"
       ],
       "mandatory_proof_nodes": [
         "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
         "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
         "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle",
-        "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle"
+        "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_profile_settings_actual_validation_and_ambiguity",
+        "test_f02_b3_2_s3_r6::test_vent_profile_target_layout_boundary",
+        "test_f02_b3_2_s3_r6::test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_real_boundary",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_invalid_context_and_competing_mapping",
+        "test_f02_b3_2_s3_r6::test_vent_profile_container_actual_boundary",
+        "test_f02_b3_2_s3_r6::test_vent_profile_context_carrier_applicability_selected_and_unselected"
       ],
       "proof_mappings": [
         {
@@ -2155,6 +2174,34 @@
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
           "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_settings_actual_validation_and_ambiguity",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_target_layout_boundary",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_real_boundary",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_invalid_context_and_competing_mapping",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_container_actual_boundary",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_context_carrier_applicability_selected_and_unselected",
+          "mapping_status": "BOUNDED_ONLY"
         }
       ],
       "source_callsite_ids": [
@@ -2164,7 +2211,14 @@
         "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
         "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
         "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle",
-        "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle"
+        "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_profile_settings_actual_validation_and_ambiguity",
+        "test_f02_b3_2_s3_r6::test_vent_profile_target_layout_boundary",
+        "test_f02_b3_2_s3_r6::test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_real_boundary",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_invalid_context_and_competing_mapping",
+        "test_f02_b3_2_s3_r6::test_vent_profile_container_actual_boundary",
+        "test_f02_b3_2_s3_r6::test_vent_profile_context_carrier_applicability_selected_and_unselected"
       ],
       "retained_release_ids": [
         "R06",
@@ -2183,24 +2237,74 @@
       "source_symbols": [
         "services.rule4_simulation.simulation_profile_for",
         "preprocessing.feature_compatibility._consumer_feature",
-        "services.rule4_simulation.simulation_irrigation_decision"
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "services.rule4_simulation.load_simulation_thresholds",
+        "services.rule4_simulation._validate_profile",
+        "preprocessing.feature_compatibility._path_child"
       ],
       "path_families": [
-        "simulation_profiles entry dictionary key",
-        "exact eight fields: media/method/unit/start/target/stop/key/source"
+        "direct nonempty simulation_profiles dict: hashable Python keys use normal dict equality/membership semantics",
+        "direct profile-entry mapping for exactly media/method/unit/start/target/stop/key/source; unknown descendants fail closed",
+        "JSON threshold_profiles string IDs validated by the separate loader contract"
       ],
       "invariants": [
-        "finite field schema",
-        "non-string key behavior",
-        "missing/extra/wrong-binding controls",
-        "no arbitrary child grammar"
+        "bidirectional eight-field schema and actual guard mapping for representative scalar, None and tuple keys",
+        "JSON loader validates finite %VWC thresholds and never promotes provisional profiles to verified status",
+        "duplicate media/method matches produce no selected profile; first-match metadata remains diagnostic only",
+        "selected and unselected typed carriers are rejected; nested unknown children remain unmapped",
+        "default=repr tuple collisions for bytes and complex values are type-tagged; arbitrary custom repr uniqueness is not claimed"
       ],
       "mandatory_proof_nodes": [
-        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary"
+        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+        "test_f02_b3_2_s3_r8::test_simulation_dynamic_profile_supported_evidence_types",
+        "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_invalid_root_container",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_threshold_invalid_types_and_ranges",
+        "test_f02_b3_2_s3_r8::test_simulation_selector_missing_match_fields",
+        "test_f02_b3_2_s3_r8::test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+        "test_f02_b3_2_s3_r8::test_simulation_loader_invalid_contract_classes",
+        "test_f02_b3_2_s3_r8::test_simulation_loader_media_alias_disabled_entry_and_normalization"
       ],
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_dynamic_profile_supported_evidence_types",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_direct_invalid_root_container",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_direct_threshold_invalid_types_and_ranges",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_selector_missing_match_fields",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_loader_invalid_contract_classes",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_loader_media_alias_disabled_entry_and_normalization",
           "mapping_status": "BOUNDED_ONLY"
         }
       ],
@@ -2208,7 +2312,16 @@
         "services/rule4_simulation.py::simulation_irrigation_decision@545#rule4_simulation"
       ],
       "independent_oracle_ids": [
-        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary"
+        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+        "test_f02_b3_2_s3_r8::test_simulation_dynamic_profile_supported_evidence_types",
+        "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_invalid_root_container",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+        "test_f02_b3_2_s3_r8::test_simulation_direct_threshold_invalid_types_and_ranges",
+        "test_f02_b3_2_s3_r8::test_simulation_selector_missing_match_fields",
+        "test_f02_b3_2_s3_r8::test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+        "test_f02_b3_2_s3_r8::test_simulation_loader_invalid_contract_classes",
+        "test_f02_b3_2_s3_r8::test_simulation_loader_media_alias_disabled_entry_and_normalization"
       ],
       "retained_release_ids": [
         "R08"
@@ -2411,18 +2524,25 @@
     },
     {
       "boundary": "ventilation",
-      "structural_status": "UNESTABLISHED",
+      "structural_status": "COMPLETE",
       "static_intersection_status": "BOUNDED_ONLY",
       "unsupported_syntax_status": "FAIL_CLOSED",
       "validator_symbols": [
         "services.vent_controller._validate_crop_stage",
         "services.vent_controller._profile_targets_for_daypart",
-        "services.vent_controller._rule3_settings"
+        "services.vent_controller._rule3_settings",
+        "preprocessing.feature_compatibility._vent_profile_context_status",
+        "preprocessing.feature_compatibility._resolve_dynamic_profile",
+        "preprocessing.feature_compatibility._path_child"
       ],
       "key_domains": [
-        "crop/stage/daypart",
-        "temperature/humidity leaves",
-        "Rule3 settings"
+        "crop selector requires a nonempty string and resolves by strip().lower() to the configured crop key",
+        "environment is the literal greenhouse; current environments.greenhouse takes precedence unless absent, with legacy greenhouse fallback",
+        "stage selector accepts any hashable key present in the selected air mapping; no closed stage vocabulary or string-only check",
+        "daypart is selected from local time as day for hour 6 through 17 and night otherwise; path can be present but unselected",
+        "temperature and humidity targets are two-element lists of finite increasing numbers; humidity is bounded to 0..100",
+        "target-list indices are nonnegative ints excluding bool and must exist; unknown descendants remain unmapped",
+        "Rule3 settings use the finite default/key set and effective values must be finite and nonnegative"
       ]
     },
     {
@@ -2431,11 +2551,20 @@
       "static_intersection_status": "BOUNDED_ONLY",
       "unsupported_syntax_status": "FAIL_CLOSED",
       "validator_symbols": [
-        "services.rule4_simulation.simulation_profile_for"
+        "services.rule4_simulation.simulation_profile_for",
+        "services.rule4_simulation.load_simulation_thresholds",
+        "services.rule4_simulation._validate_profile",
+        "preprocessing.feature_compatibility._consumer_feature",
+        "preprocessing.feature_compatibility._path_child"
       ],
       "key_domains": [
-        "profile dictionary key",
-        "media/method/unit/start/target/stop/key/source"
+        "direct simulation_profiles root is a nonempty dict; its key domain is Python-hashable keys with normal dict equality and membership semantics",
+        "direct in-memory probes cover scalar, bool, None, float, delimiter-bearing string and ordinary/non-JSON-containing tuple keys; actual key objects remain in structured segments",
+        "the JSON threshold_profiles loader uses string IDs and is a separate validated input contract",
+        "dynamic feature mapping is limited to dictionary entries and exactly media/method/unit/start/target/stop/key/source; unknown descendants are unmapped",
+        "unique media/method match selects; duplicate matches return no selected profile, while the first-match metadata loop is diagnostic only",
+        "tuples containing non-JSON components are type-tagged, correcting reproduced bytes/complex repr collisions while ordinary JSON-safe tuples retain their display",
+        "custom same-repr key objects are not canonically serialized; unique diagnostic strings are not claimed for all Python key objects"
       ]
     }
   ],
