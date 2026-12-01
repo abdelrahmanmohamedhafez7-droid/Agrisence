@@ -273,7 +273,13 @@ def validate_override_duration(duration_s, *, field="duration_s"):
     """Bounded duration under the documented provisional simulation policy."""
     if isinstance(duration_s, bool) or not isinstance(duration_s, (int, float)):
         raise VentContractError(f"{field} must be a number")
-    value = float(duration_s)
+    try:
+        value = float(duration_s)
+    except (OverflowError, ValueError) as exc:
+        raise VentContractError(
+            f"{field} must be a finite number > 0 and <= "
+            f"{VENT_OVERRIDE_MAX_DURATION_S:.0f} seconds (provisional bounded "
+            "override duration, CP04A)") from exc
     if (not math.isfinite(value) or value <= 0.0
             or value > VENT_OVERRIDE_MAX_DURATION_S):
         raise VentContractError(

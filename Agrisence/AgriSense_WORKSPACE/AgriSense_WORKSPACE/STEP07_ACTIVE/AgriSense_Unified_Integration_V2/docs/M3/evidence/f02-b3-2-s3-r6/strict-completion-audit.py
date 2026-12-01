@@ -47,6 +47,8 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r21_d02.py',)
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r22_d03.py',)
 # R23 D04 proves only the bounded ventilation hysteresis-band policy field.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r23_d04.py',)
+# R24 D05 proves only the bounded vent-lifecycle duration_s override field.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r24_d05.py',)
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -60,6 +62,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r21_d02': (39, '80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b'),
     'test_f02_b3_2_s3_r22_d03': (43, '3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390'),
     'test_f02_b3_2_s3_r23_d04': (55, '9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572'),
+    'test_f02_b3_2_s3_r24_d05': (56, '11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -128,7 +131,14 @@ CONSUMER_PROOF_NODES = {
         'test_f02_b3_2_s3_r23_d04::test_d04_release_boundary_is_inclusive_and_band_specific',
         'test_f02_b3_2_s3_r23_d04::test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections',
         'test_f02_b3_2_s3_r23_d04::test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation'),
-    'vent_lifecycle': ('test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle',),
+    'vent_lifecycle': ('test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle',
+        'test_f02_b3_2_s3_r24_d05::test_d05_independent_actual_duration_contract_oracle',
+        'test_f02_b3_2_s3_r24_d05::test_d05_method_scope_and_duration_path_intersections_are_exact',
+        'test_f02_b3_2_s3_r24_d05::test_d05_actual_duration_domain_is_bounded_and_checked_before_database',
+        'test_f02_b3_2_s3_r24_d05::test_d05_unrepresentable_integer_duration_is_a_controlled_rejection',
+        'test_f02_b3_2_s3_r24_d05::test_d05_expiry_boundary_is_exact_and_preserves_activation_history',
+        'test_f02_b3_2_s3_r24_d05::test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate',
+        'test_f02_b3_2_s3_r24_d05::test_d05_all_typed_evidence_rejected_at_duration_before_database'),
 }
 # R9 groups are bounded checkpoints, not replacements for outstanding proofs.
 R9_PROOF_GROUPS = {
@@ -401,7 +411,19 @@ R11_CONSUMER_GROUPS = {
   'test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections',
   'test_d04_actual_humidity_demand_is_not_cleared_by_temperature_band',
   'test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation',
-  'test_d04_nested_typed_carriers_are_rejected_at_actual_policy_input'))
+  'test_d04_nested_typed_carriers_are_rejected_at_actual_policy_input')),
+ 'd05_vent_lifecycle_override_duration': ('test_f02_b3_2_s3_r24_d05', (
+  'test_d05_independent_actual_duration_contract_oracle',
+  'test_d05_audit_gate_requires_exact_nodes_and_non_skipped_cases',
+  'test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations',
+  'test_d05_method_scope_and_duration_path_intersections_are_exact',
+  'test_d05_missing_duration_is_a_required_method_argument',
+  'test_d05_actual_duration_domain_is_bounded_and_checked_before_database',
+  'test_d05_unrepresentable_integer_duration_is_a_controlled_rejection',
+  'test_d05_expiry_boundary_is_exact_and_preserves_activation_history',
+  'test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate',
+  'test_d05_all_typed_evidence_rejected_at_duration_before_database',
+  'test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion'))
 }
 
 R11_REQUIRED_PROOF_GROUPS = (
@@ -426,6 +448,7 @@ R11_REQUIRED_PROOF_GROUPS = (
  'd02_pump_create_run_limit',
  'd03_pump_transition_delivered_volume',
  'd04_vent_controller_hysteresis',
+ 'd05_vent_lifecycle_override_duration',
 )
 
 # Package-A is deliberately finite: the six existing A01-A06 parent rows and
@@ -758,6 +781,7 @@ def main():
     print('D02_PUMP_CREATE_RUN_LIMIT=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D03_PUMP_TRANSITION_DELIVERED_VOLUME=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D04_VENT_CONTROLLER_HYSTERESIS=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('D05_VENT_LIFECYCLE_OVERRIDE_DURATION=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)

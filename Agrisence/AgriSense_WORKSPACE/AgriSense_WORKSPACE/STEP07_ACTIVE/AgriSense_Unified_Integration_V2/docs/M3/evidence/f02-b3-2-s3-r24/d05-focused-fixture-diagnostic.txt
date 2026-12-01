@@ -1,0 +1,164 @@
+.............................................FFFFFFFFFF                  [100%]
+=================================== FAILURES ===================================
+_ test_d05_all_typed_evidence_rejected_at_duration_before_database[SourceEvidence] _
+tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+__ test_d05_all_typed_evidence_rejected_at_duration_before_database[Quantity] __
+tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_all_typed_evidence_rejected_at_duration_before_database[MeasurementResult] _
+tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_all_typed_evidence_rejected_at_duration_before_database[SimulationEvidence] _
+tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_all_typed_evidence_rejected_at_duration_before_database[DailyIntegral] _
+tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[dict] _
+tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[list] _
+tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[tuple] _
+tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[Reading] _
+tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+_ test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[Result] _
+tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+<string>:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_all_typed_evidence_rejected_at_duration_before_database[SourceEvidence]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_all_typed_evidence_rejected_at_duration_before_database[Quantity]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_all_typed_evidence_rejected_at_duration_before_database[MeasurementResult]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_all_typed_evidence_rejected_at_duration_before_database[SimulationEvidence]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_all_typed_evidence_rejected_at_duration_before_database[DailyIntegral]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[dict]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[list]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[tuple]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[Reading]
+FAILED tests/test_f02_b3_2_s3_r24_d05.py::test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[Result]
+10 failed, 45 passed in 2.11s

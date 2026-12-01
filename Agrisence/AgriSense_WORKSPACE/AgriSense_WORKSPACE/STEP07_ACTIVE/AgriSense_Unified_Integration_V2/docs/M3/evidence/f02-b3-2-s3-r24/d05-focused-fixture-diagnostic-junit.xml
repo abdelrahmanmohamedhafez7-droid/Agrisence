@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="55" time="2.102" timestamp="2026-12-01T00:18:45.884238+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_independent_actual_duration_contract_oracle" time="0.295" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[row_removed]" time="0.024" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[row_duplicated]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[row_pattern]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[feature]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[category]" time="0.023" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[family]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[representation]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[quantity]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[unit]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[applicability]" time="0.035" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[validation]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[missing_behavior]" time="0.020" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[entry_point]" time="0.020" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[actual_entry_points]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[source_scope]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[authority]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[disposition]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[contract_category]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[contract_quantity]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[contract_unit]" time="0.022" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[contract_input_type]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[contract_role]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[contract_execution_restriction]" time="0.022" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[alias_removed]" time="0.038" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[alias_pattern]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[alias_feature]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations[alias_competing]" time="0.021" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_method_scope_and_duration_path_intersections_are_exact" time="0.263" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_missing_duration_is_a_required_method_argument" time="0.020" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[None]" time="0.083" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[True]" time="0.017" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[False]" time="0.018" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[0]" time="0.016" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[-1]" time="0.015" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[-0.01]" time="0.017" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[nan]" time="0.015" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[inf]" time="0.015" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[-inf]" time="0.020" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[3600.000001]" time="0.015" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[1]" time="0.016" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_actual_duration_domain_is_bounded_and_checked_before_database[duration_s11]" time="0.015" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_unrepresentable_integer_duration_is_a_controlled_rejection" time="0.014" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_expiry_boundary_is_exact_and_preserves_activation_history" time="0.030" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate" time="0.033" /><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_all_typed_evidence_rejected_at_duration_before_database[SourceEvidence]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_all_typed_evidence_rejected_at_duration_before_database[Quantity]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_all_typed_evidence_rejected_at_duration_before_database[MeasurementResult]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_all_typed_evidence_rejected_at_duration_before_database[SimulationEvidence]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_all_typed_evidence_rejected_at_duration_before_database[DailyIntegral]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:454: in test_d05_all_typed_evidence_rejected_at_duration_before_database
+    evidence = _typed_evidence_values()[carrier]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[dict]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[list]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[tuple]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[Reading]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r24_d05" name="test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion[Result]" time="0.001"><failure message="iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch">tests/test_f02_b3_2_s3_r24_d05.py:476: in test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion
+    evidence = _typed_evidence_values()["MeasurementResult"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r24_d05.py:413: in _typed_evidence_values
+    source = SourceEvidence(
+&lt;string&gt;:16: in __init__
+    ???
+iot/sensor_math_reference.py:528: in __post_init__
+    if self.stage=='decoded':_validate_unit_value(self.kind,self.unit,self.value)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/sensor_math_reference.py:593: in _validate_unit_value
+    if kind not in MEASUREMENT_UNITS or unit not in MEASUREMENT_UNITS[kind] or kind in ('float_switch','tank_state'):raise MeasurementRejected('measurement kind/unit mismatch')
+                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   iot.sensor_math_reference.MeasurementRejected: measurement kind/unit mismatch</failure></testcase></testsuite></testsuites>
