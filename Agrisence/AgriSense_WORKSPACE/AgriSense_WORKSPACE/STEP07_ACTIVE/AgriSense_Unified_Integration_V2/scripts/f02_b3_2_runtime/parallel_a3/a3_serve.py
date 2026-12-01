@@ -61,6 +61,17 @@ def http(method: str, url: str, payload: dict | None = None, timeout: float = 12
 
 # --- R2-B: mandatory serving-process attestation ------------------------------- #
 SERVER_ATTESTATION_SCHEMA = 'a3-server-db-attestation-v1'
+# every mandatory safety member the producer is required to emit, with its exact
+# successful value; the aggregate `verdict` is one member among them, never the authority
+REQUIRED_SAFETY = {
+    'gate': 'PASS',
+    'tripwire': 'EMPTY',
+    'startup': 'PASS',
+    'launch': 'SUPPRESSED_OK',
+    'db_agreement': 'PASS',
+    'forbidden_variable': 'ABSENT',
+    'verdict': 'PASS',
+}
 SERVER_ATTESTATION_REQUIRED = (
     'SERVER_PHASE', 'SERVER_PID', 'RUN_ID', 'ASSIGNMENT_ID', 'ASSIGNED_DIR',
     'INTERPRETER', 'PYTHON_VERSION', 'STARTUP_SUPPRESSION', 'STARTUP_GATE',
@@ -119,9 +130,24 @@ def validate_server_attestation(path: Path, *, expected_pid: int, expected_phase
     if suppression.get('verdict') != 'SUPPRESSED_OK':
         return bad('SERVER_ATTESTATION_NOT_SUPPRESSED', observed=suppression.get('verdict'))
 
-    safety = record['MANDATORY_SERVER_SAFETY'] if isinstance(record['MANDATORY_SERVER_SAFETY'], dict) else {}
-    if safety.get('verdict') != 'PASS':
-        return bad('SERVER_ATTESTATION_SAFETY_NOT_SATISFIED', observed=safety)
+    # A1 (closeout): the aggregate verdict is never trusted on its own.  Every mandatory
+    # member must be present, well-typed and carry its exact successful value.
+    safety_raw = record['MANDATORY_SERVER_SAFETY']
+    if not isinstance(safety_raw, dict):
+        return bad('SERVER_ATTESTATION_SAFETY_MALFORMED',
+                   observed=f'{safety_raw.__class__.__name__}')
+    missing_members = [k for k in REQUIRED_SAFETY if k not in safety_raw]
+    if missing_members:
+        return bad('SERVER_ATTESTATION_SAFETY_MEMBER_MISSING', missing=missing_members)
+    malformed = [k for k, v in REQUIRED_SAFETY.items() if not isinstance(safety_raw[k], str)]
+    if malformed:
+        return bad('SERVER_ATTESTATION_SAFETY_MEMBER_MALFORMED', members=malformed,
+                   observed={k: safety_raw[k] for k in malformed})
+    wrong = {k: safety_raw[k] for k, v in REQUIRED_SAFETY.items() if safety_raw[k] != v}
+    if wrong:
+        return bad('SERVER_ATTESTATION_SAFETY_MEMBER_WRONG', members=sorted(wrong),
+                   observed=wrong, expected={k: REQUIRED_SAFETY[k] for k in wrong})
+    safety = safety_raw
     if record.get('tripwire_hits'):
         return bad('SERVER_ATTESTATION_TRIPWIRE_NONEMPTY', observed=record['tripwire_hits'])
     if record.get('gate_pass') is not True:
@@ -140,16 +166,35 @@ def validate_server_attestation(path: Path, *, expected_pid: int, expected_phase
         if str(Path(record[field]).resolve()) != expected:
             return bad('SERVER_ATTESTATION_DB_DISAGREEMENT',
                        field=field, observed=record[field], expected=expected)
+    # A2 (closeout): exactly one well-formed `main` row, and it must agree with the
+    # separately reported SQLITE_PRAGMA_MAIN and with every other database identity.
     rows = record['SQLITE_PRAGMA_DATABASE_LIST']
     main_row = record['SQLITE_PRAGMA_MAIN']
     if not isinstance(rows, list) or not rows:
         return bad('SERVER_ATTESTATION_PRAGMA_MISSING')
-    if not isinstance(main_row, list) or len(main_row) < 3 or str(main_row[1]) != 'main':
+    if not all(isinstance(r, list) for r in rows):
+        return bad('SERVER_ATTESTATION_PRAGMA_ROW_MALFORMED', observed=rows)
+    main_rows = [r for r in rows if len(r) >= 2 and str(r[1]) == 'main']
+    if not main_rows:
+        return bad('SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MISSING', observed=rows)
+    if len(main_rows) > 1:
+        return bad('SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DUPLICATE', observed=main_rows)
+    row = main_rows[0]
+    if len(row) != 3 or not isinstance(row[0], int) or str(row[1]) != 'main' or not row[2]:
+        return bad('SERVER_ATTESTATION_PRAGMA_MAIN_ROW_MALFORMED', observed=row)
+    if not isinstance(main_row, list) or len(main_row) != 3 or str(main_row[1]) != 'main':
         return bad('SERVER_ATTESTATION_PRAGMA_MAIN_INVALID', observed=main_row)
+    if row[0] != main_row[0]:
+        return bad('SERVER_ATTESTATION_PRAGMA_MAIN_ROW_IDENTITY_MISMATCH',
+                   list_row=row, pragma_main=main_row)
     if not main_row[2] or str(Path(main_row[2]).resolve()) != expected:
         return bad('SERVER_ATTESTATION_PRAGMA_DISAGREEMENT', observed=main_row[2])
-    if not any(len(r) >= 3 and r[1] == 'main' for r in rows if isinstance(r, list)):
-        return bad('SERVER_ATTESTATION_PRAGMA_DISAGREEMENT', observed=rows)
+    if str(Path(row[2]).resolve()) != str(Path(main_row[2]).resolve()):
+        return bad('SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DISAGREEMENT',
+                   list_row=row[2], pragma_main=main_row[2])
+    if str(Path(row[2]).resolve()) != expected:
+        return bad('SERVER_ATTESTATION_PRAGMA_MAIN_ROW_DB_DISAGREEMENT',
+                   observed=row[2], expected=expected)
 
     identity = record['DATABASE_FILE_IDENTITY']
     if not isinstance(identity, dict) or 'dev' not in identity or 'ino' not in identity:
