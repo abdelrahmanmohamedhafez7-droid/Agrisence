@@ -6,9 +6,22 @@ public version names, digest-verified preflight/activation, digest-bound
 adapter cache keys, per-call registry read) — NOT merely by one digest being
 absent/present in a cache key.
 
-MOD mapping: MOD-01 (rejected candidate preserves active),
-MOD-02 (activation -> routing -> rollback), MOD-06/08 (manifest/version
-consistency), MOD-07 (artifact retirement: NOT_APPLICABLE — no removal API).
+Obligation mapping (corrected per canonical V4 MOD-01..12 table):
+- MOD01_*: registration digest rejection preserving active (MOD-01
+  sub-obligation).
+- MOD02_*: activation -> routing -> rollback inside the sandbox (MOD-02
+  sub-obligation).
+- F04_*: adapter-cache identity semantics (review-hypothesis evidence).
+- OBL_*: descriptive sub-obligations that do NOT establish a complete
+  canonical MOD by themselves — manifest snapshot stability is a MOD-12
+  sub-property; select_model fail-closed is a MOD-07 fail-closed sub-property;
+  the deterministic concurrent-write precheck is MOD09-adjacent but is NOT
+  genuine in-flight concurrency evidence (see
+  test_parallel_s4_f04_ancillary_lifecycle.py::test_mod09_* for the threaded
+  version-consistency sub-obligation); absence of a removal API is a MOD-07
+  surface sub-property, not the full canonical MOD-07 requirement.
+  MOD-06 (sensor suspension), MOD-08 (transport adapter) and the full
+  MOD-09/MOD-12 system requirements are NOT established by this file.
 
 All lifecycle activity runs in a tmp sandbox; production registry and
 artifacts are never written.
@@ -138,11 +151,11 @@ def test_f04_predict_rereads_registry_and_binds_digest_each_call(tmp_path, monke
     get_adapter.cache_clear()
 
 
-def test_f04_detector_digest_change_requires_new_lifecycle_entry(tmp_path, monkeypatch):
-    """Lifecycle rules prevent an artifact-only digest swap under the same
-    (crop, key): registration refuses in-place overwrite and duplicate public
-    version names, so any artifact change must mint a new key/version — which
-    is a new cache key."""
+def test_f04_duplicate_registration_and_public_version_refused(tmp_path, monkeypatch):
+    """F04 identity: lifecycle registration refuses in-place overwrite of an
+    existing key and refuses a duplicate public version under a new key, so
+    any artifact change must mint a new key/version — which is a new cache
+    key (supported registration surface; not a full canonical MOD claim)."""
     sandbox = sandbox_model_registry(tmp_path, monkeypatch)
     p3 = _plugin_spec(sandbox, key="v3", version="tomato-v3-lifecycle")
     register("tomato", "v3", p3)
@@ -158,7 +171,7 @@ def test_f04_detector_digest_change_requires_new_lifecycle_entry(tmp_path, monke
 
 
 # --------------------------------------------------------------------------
-# MOD-01: rejected candidate preserves active selection
+# MOD-01 sub-obligation: rejected candidate preserves active selection
 # --------------------------------------------------------------------------
 
 def test_mod01_wrong_digest_candidate_preserves_active(tmp_path, monkeypatch):
@@ -180,7 +193,7 @@ def test_mod01_wrong_digest_candidate_preserves_active(tmp_path, monkeypatch):
 
 
 # --------------------------------------------------------------------------
-# MOD-02: activation -> routing -> rollback inside the sandbox
+# MOD-02 sub-obligation: activation -> routing -> rollback inside the sandbox
 # --------------------------------------------------------------------------
 
 def test_mod02_activate_route_rollback_sandbox(tmp_path, monkeypatch):
@@ -228,10 +241,12 @@ def test_mod02_activate_route_rollback_sandbox(tmp_path, monkeypatch):
 
 
 # --------------------------------------------------------------------------
-# MOD-02: concurrent registry modification aborts before write
+# Deterministic concurrent-write precheck (MOD09-adjacent; NOT MOD-02 and
+# NOT genuine in-flight concurrency — the threaded MOD-09 sub-obligation
+# lives in test_parallel_s4_f04_ancillary_lifecycle.py)
 # --------------------------------------------------------------------------
 
-def test_mod02_concurrent_registry_modification_aborts(tmp_path, monkeypatch):
+def test_obligation_concurrent_registry_write_precheck_deterministic(tmp_path, monkeypatch):
     sandbox_model_registry(tmp_path, monkeypatch)
     before = registry.REGISTRY_PATH.read_bytes()
     calls = {"n": 0}
@@ -253,10 +268,11 @@ def test_mod02_concurrent_registry_modification_aborts(tmp_path, monkeypatch):
 
 
 # --------------------------------------------------------------------------
-# Select-model / manifest consistency (MOD-06/08-adjacent)
+# Select-model fail-closed (MOD-07 sub) + manifest snapshot stability
+# (MOD-12 sub) — neither is a full canonical MOD acceptance
 # --------------------------------------------------------------------------
 
-def test_select_model_no_fallback_and_stable_manifest():
+def test_obligation_select_model_fails_closed_manifest_snapshot():
     ver, entry = registry.select_model("tomato", None)
     assert ver == registry.read_registry()["active"]["tomato"]
     with pytest.raises(ValueError, match="Unknown model version"):
@@ -269,9 +285,11 @@ def test_select_model_no_fallback_and_stable_manifest():
     assert m1["active"] == registry.read_registry()["active"]
 
 
-def test_mod07_no_removal_api_exists():
-    """Artifact retirement/removal is NOT_APPLICABLE: the lifecycle module
-    exposes no remove/retire/delete operation, and MOD-07 also forbids
-    deleting frozen artifacts."""
+def test_obligation_no_removal_api_exists():
+    """MOD-07 surface sub-property: the supported lifecycle module exposes
+    no remove/retire/delete/unregister operation, so the supported surface
+    cannot delete active/rollback/referenced artifacts. Full canonical MOD-07
+    (refused removal + safe retirement at system level) is a centrally owned
+    integration dependency and is NOT established by this test alone."""
     for name in ("remove", "retire", "delete", "unregister"):
         assert not hasattr(life, name), name
