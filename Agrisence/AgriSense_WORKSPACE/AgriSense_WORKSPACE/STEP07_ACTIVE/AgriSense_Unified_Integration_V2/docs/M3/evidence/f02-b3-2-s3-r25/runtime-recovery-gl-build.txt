@@ -1,0 +1,498 @@
+A1 GLVND/Xorg build using retained build-gl.sh.
+Command: AGRISENCE_RUNTIME_ROOT=/home/user/.cache/agrisense-b32 AGRISENCE_BUILD_TOOLS=/home/user/.cache/agrisense-b32/build-tools/bin HOME=/home/user/.cache/agrisense-b32/home TMPDIR=/home/user/.cache/agrisense-b32/tmp bash Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-gl.sh
+All three GL source archive hashes and all 11 total source archive hashes were verified before extraction. No application tests run.
+
+70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-gl.sh
+e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf  /home/user/.cache/agrisense-b32/src/glvnd.tar.gz
+78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675  /home/user/.cache/agrisense-b32/src/xorgproto.tar.gz
+cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01  /home/user/.cache/agrisense-b32/src/chromium-net.tar.gz
++ R=/home/user/.cache/agrisense-b32
++ D=/home/user/.cache/agrisense-b32/deps
++ T=/home/user/.cache/agrisense-b32/build-tools/bin
++ export PATH=/home/user/.cache/agrisense-b32/build-tools/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games PKG_CONFIG_PATH=/home/user/.cache/agrisense-b32/deps/lib/pkgconfig:/home/user/.cache/agrisense-b32/deps/share/pkgconfig LD_LIBRARY_PATH=/home/user/.cache/agrisense-b32/deps/lib:/home/user/.cache/agrisense-b32/deps/lib64
++ PATH=/home/user/.cache/agrisense-b32/build-tools/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
++ PKG_CONFIG_PATH=/home/user/.cache/agrisense-b32/deps/lib/pkgconfig:/home/user/.cache/agrisense-b32/deps/share/pkgconfig
++ LD_LIBRARY_PATH=/home/user/.cache/agrisense-b32/deps/lib:/home/user/.cache/agrisense-b32/deps/lib64
++ cd /home/user/.cache/agrisense-b32/src
++ sha256sum -c -
++ echo 'cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01  chromium-net.tar.gz'
+chromium-net.tar.gz: OK
++ echo '78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675  xorgproto.tar.gz'
++ sha256sum -c -
+xorgproto.tar.gz: OK
++ echo 'e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf  glvnd.tar.gz'
++ sha256sum -c -
+glvnd.tar.gz: OK
++ test '!' -e xorgproto
++ test '!' -e glvnd
++ mkdir xorgproto glvnd
++ tar -xf xorgproto.tar.gz -C xorgproto --strip-components=1
++ tar -xf glvnd.tar.gz -C glvnd --strip-components=1
++ tar -xf chromium-net.tar.gz -C /home/user/.cache/agrisense-b32/deps/include --strip-components=6 --wildcards '*/debian_wheezy_amd64-sysroot/usr/include/X11/*' '*/debian_wheezy_amd64-sysroot/usr/include/xcb/*'
++ meson setup /home/user/.cache/agrisense-b32/xorg-build /home/user/.cache/agrisense-b32/src/xorgproto --prefix=/home/user/.cache/agrisense-b32/deps --libdir=lib
+The Meson build system
+Version: 1.9.2
+Source dir: /home/user/.cache/agrisense-b32/src/xorgproto
+Build dir: /home/user/.cache/agrisense-b32/xorg-build
+Build type: native build
+Project name: xorgproto
+Project version: 2022.1
+C compiler for the host machine: cc (gcc 12.2.0 "cc (Debian 12.2.0-14+deb12u1) 12.2.0")
+C linker for the host machine: cc ld.bfd 2.40
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Configuring applewmproto.pc using configuration
+Configuring bigreqsproto.pc using configuration
+Configuring compositeproto.pc using configuration
+Configuring damageproto.pc using configuration
+Configuring dmxproto.pc using configuration
+Configuring dpmsproto.pc using configuration
+Configuring dri2proto.pc using configuration
+Configuring dri3proto.pc using configuration
+Configuring fixesproto.pc using configuration
+Configuring fontsproto.pc using configuration
+Configuring glproto.pc using configuration
+Configuring inputproto.pc using configuration
+Configuring kbproto.pc using configuration
+Configuring presentproto.pc using configuration
+Configuring randrproto.pc using configuration
+Configuring recordproto.pc using configuration
+Configuring renderproto.pc using configuration
+Configuring resourceproto.pc using configuration
+Configuring scrnsaverproto.pc using configuration
+Configuring videoproto.pc using configuration
+Configuring xcmiscproto.pc using configuration
+Configuring xextproto.pc using configuration
+Configuring xf86bigfontproto.pc using configuration
+Configuring xf86dgaproto.pc using configuration
+Configuring xf86driproto.pc using configuration
+Configuring xf86vidmodeproto.pc using configuration
+Configuring xineramaproto.pc using configuration
+Configuring xproto.pc using configuration
+Has header "sys/param.h" : YES 
+Has header "sys/types.h" : YES 
+Has header "sys/time.h" : YES 
+Has header "sys/select.h" : YES 
+Checking whether type "fd_set" has member "fds_bits" : NO 
+Checking whether type "fd_set" has member "__fds_bits" : YES 
+Configuring Xpoll.h using configuration
+xorgproto/meson.build:115: WARNING: Project does not target a minimum version but uses feature deprecated since '0.56.0': meson.source_root. use meson.project_source_root() or meson.global_source_root() instead.
+Program scripts/keysym-generator.py found: YES (/home/user/.cache/agrisense-b32/src/xorgproto/scripts/keysym-generator.py)
+Build targets in project: 0
+WARNING: Deprecated features used:
+ * 0.56.0: {'meson.source_root'}
+
+xorgproto 2022.1
+
+  User defined options
+    libdir: lib
+    prefix: /home/user/.cache/agrisense-b32/deps
+
+Found ninja-1.13.0.git.kitware.jobserver-pipe-1 at /home/user/.cache/agrisense-b32/build-tools/bin/ninja
++ meson install -C /home/user/.cache/agrisense-b32/xorg-build
+ninja: Entering directory `/home/user/.cache/agrisense-b32/xorg-build'
+ninja: no work to do.
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/GL/glxint.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/GL/glxmd.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/GL/glxproto.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/GL/glxtokens.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/GL/internal/glcore.h to /home/user/.cache/agrisense-b32/deps/include/GL/internal
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/ap_keysym.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/DECkeysym.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/HPkeysym.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/keysymdef.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/keysym.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Sunkeysym.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xalloca.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xarch.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xatom.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xdefs.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/XF86keysym.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xfuncs.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xfuncproto.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/X.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xmd.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xosdefs.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xos.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xos_r.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xproto.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xprotostr.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xthreads.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xw32defs.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/XWDFile.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xwindows.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/Xwinsock.h to /home/user/.cache/agrisense-b32/deps/include/X11
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/dri/xf86dri.h to /home/user/.cache/agrisense-b32/deps/include/X11/dri
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/dri/xf86driproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/dri
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/dri/xf86dristr.h to /home/user/.cache/agrisense-b32/deps/include/X11/dri
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/ag.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/agproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/applewmconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/applewmproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/bigreqsproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/bigreqstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/composite.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/compositeproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/cup.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/cupproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/damageproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/damagewire.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dbe.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dbeproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dmx.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dmxproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dpmsconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dpmsproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dri2proto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dri2tokens.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/dri3proto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/EVI.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/EVIproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/ge.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/geproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/lbx.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/lbxproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/mitmiscconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/mitmiscproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/multibufconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/multibufproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/panoramiXproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/presentproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/presenttokens.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/randr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/randrproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/recordconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/recordproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/recordstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/render.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/renderproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/saver.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/saverproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/secur.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/securproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/shapeconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/shapeproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/shapestr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/shm.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/shmproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/shmstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/syncconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/syncproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/syncstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xcmiscproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xcmiscstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86bigfont.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86bigfproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86bigfstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dga1const.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dga1proto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dga1str.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dgaconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dga.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dgaproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86dgastr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86vm.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86vmproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xf86vmstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xfixesproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xfixeswire.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XI2.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XI2proto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XI.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XIproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XKB.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XKBproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XKBsrv.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XKBstr.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XResproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xtestconst.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xtestext1const.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xtestext1proto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/xtestproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/Xv.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XvMC.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/XvMCproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/extensions/Xvproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/extensions
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/fonts/font.h to /home/user/.cache/agrisense-b32/deps/include/X11/fonts
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/fonts/fontproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/fonts
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/fonts/fontstruct.h to /home/user/.cache/agrisense-b32/deps/include/X11/fonts
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/fonts/FS.h to /home/user/.cache/agrisense-b32/deps/include/X11/fonts
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/fonts/fsmasks.h to /home/user/.cache/agrisense-b32/deps/include/X11/fonts
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/include/X11/fonts/FSproto.h to /home/user/.cache/agrisense-b32/deps/include/X11/fonts
+Installing /home/user/.cache/agrisense-b32/xorg-build/applewmproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/bigreqsproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/compositeproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/damageproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/dmxproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/dpmsproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/dri2proto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/dri3proto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/fixesproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/fontsproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/glproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/inputproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/kbproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/presentproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/randrproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/recordproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/renderproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/resourceproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/scrnsaverproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/videoproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xcmiscproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xextproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xf86bigfontproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xf86dgaproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xf86driproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xf86vidmodeproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xineramaproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/xorg-build/xproto.pc to /home/user/.cache/agrisense-b32/deps/share/pkgconfig
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/compositeproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/damageproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/dri2proto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/dri3proto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/fixesproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/PM_spec to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/presentproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/randrproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/renderproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/resproto.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/src/xorgproto/xv-protocol-v2.txt to /home/user/.cache/agrisense-b32/deps/share/doc/xorgproto
+Installing /home/user/.cache/agrisense-b32/xorg-build/include/X11/Xpoll.h to /home/user/.cache/agrisense-b32/deps/include/X11
++ ln -sf /usr/lib/x86_64-linux-gnu/libX11.so.6 /home/user/.cache/agrisense-b32/deps/lib/libX11.so
++ ln -sf /usr/lib/x86_64-linux-gnu/libXext.so.6 /home/user/.cache/agrisense-b32/deps/lib/libXext.so
++ cat
++ cat
++ meson setup /home/user/.cache/agrisense-b32/glvnd-build /home/user/.cache/agrisense-b32/src/glvnd --prefix=/home/user/.cache/agrisense-b32/deps --libdir=lib -Dx11=enabled -Dglx=enabled -Degl=false -Dgles1=false -Dgles2=false
+The Meson build system
+Version: 1.9.2
+Source dir: /home/user/.cache/agrisense-b32/src/glvnd
+Build dir: /home/user/.cache/agrisense-b32/glvnd-build
+Build type: native build
+Project name: glvnd
+Project version: 1.6.0
+C compiler for the host machine: cc (gcc 12.2.0 "cc (Debian 12.2.0-14+deb12u1) 12.2.0")
+C linker for the host machine: cc ld.bfd 2.40
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Program python3 found: YES (/home/user/.cache/agrisense-b32/build-tools/bin/python)
+Program nm found: YES (/usr/bin/nm)
+Message: Host CPU family: x86_64
+Message: Host CPU: x86_64
+Library dl found: YES
+Library m found: YES
+Run-time dependency threads found: YES
+Found pkg-config: YES (/home/user/.cache/agrisense-b32/build-tools/bin/pkg-config) 3.0.7
+Run-time dependency x11 found: YES 1.0
+Run-time dependency xext found: YES 1.0
+Run-time dependency glproto found: YES 1.4.17
+Checking if "typeof" compiles: YES 
+Checking if "__thread" compiles: YES 
+Message: Using TLS variable for dispatch table: true
+Header "features.h" has symbol "__GLIBC__" : YES 
+Message: Using dispatch stub type: x86_64_tls
+Compiler for C supports function attribute constructor: YES 
+Checking if "pthread rwlock" compiles: YES 
+Checking if "sync intrinsics" compiles: YES 
+Checking for function "mincore" : YES 
+Header "dlfcn.h" has symbol "RTLD_NOLOAD" : YES 
+Checking whether type "struct dirent" has member "d_type" : YES 
+Program cp found: YES (/usr/bin/cp)
+Build targets in project: 37
+NOTICE: Future-deprecated features used:
+ * 0.55.0: {'ExternalProgram.path'}
+
+glvnd 1.6.0
+
+  User defined options
+    egl   : false
+    gles1 : false
+    gles2 : false
+    glx   : enabled
+    libdir: lib
+    prefix: /home/user/.cache/agrisense-b32/deps
+    x11   : enabled
+
+Found ninja-1.13.0.git.kitware.jobserver-pipe-1 at /home/user/.cache/agrisense-b32/build-tools/bin/ninja
++ meson compile -C /home/user/.cache/agrisense-b32/glvnd-build -j2
+ninja: Entering directory `/home/user/.cache/agrisense-b32/glvnd-build'
+[1/92] Compiling C object src/util/libglvnd_pthread.a.p/glvnd_pthread.c.o
+[2/92] Compiling C object src/util/libapp_error_check.a.p/app_error_check.c.o
+[3/92] Compiling C object src/util/libutils_misc.a.p/utils_misc.c.o
+[4/92] Compiling C object src/util/libtrace.a.p/trace.c.o
+[5/92] Linking static target src/util/libglvnd_pthread.a
+[6/92] Linking static target src/util/libapp_error_check.a
+[7/92] Linking static target src/util/libutils_misc.a
+[8/92] Linking static target src/util/libtrace.a
+[9/92] Compiling C object src/GLdispatch/libGLdispatch.so.0.0.0.p/GLdispatch.c.o
+[10/92] Compiling C object src/util/libwinsys_dispatch.a.p/winsys_dispatch.c.o
+[11/92] Generating src/GLX/g_glx_dispatch_stub_list.h with a custom command (wrapped by meson to capture output)
+[12/92] Linking static target src/util/libwinsys_dispatch.a
+[13/92] Generating src/generate/glapi_mapi_tmp.h with a custom command (wrapped by meson to capture output)
+[14/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/mapi_glapi.c.o
+[15/92] Generating src/generate/g_glapi_mapi_opengl_tmp.h with a custom command (wrapped by meson to capture output)
+[16/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/stub.c.o
+[17/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/u_current_tls.c.o
+[18/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/entry_common.c.o
+[19/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/table.c.o
+In file included from ../src/glvnd/src/GLdispatch/vnd-glapi/mapi_tmp.h:34,
+                 from ../src/glvnd/src/GLdispatch/vnd-glapi/table.c:50:
+/home/user/.cache/agrisense-b32/glvnd-build/src/generate/glapi_mapi_tmp.h:1558:60: warning: argument 1 of type ‘const GLdouble *’ {aka ‘const double *’} declared as a pointer [-Warray-parameter=]
+ 1558 | GLAPI void APIENTRY glLoadTransposeMatrixd(const GLdouble *m);
+      |                                            ~~~~~~~~~~~~~~~~^
+In file included from ../src/glvnd/src/GLdispatch/vnd-glapi/glapi.h:48,
+                 from ../src/glvnd/src/GLdispatch/vnd-glapi/table.h:33,
+                 from ../src/glvnd/src/GLdispatch/vnd-glapi/table.c:31:
+../src/glvnd/include/GL/gl.h:1901:62: note: previously declared as an array ‘const GLdouble[16]’ {aka ‘const double[16]’}
+ 1901 | GLAPI void GLAPIENTRY glLoadTransposeMatrixd( const GLdouble m[16] );
+      |                                               ~~~~~~~~~~~~~~~^~~~~
+/home/user/.cache/agrisense-b32/glvnd-build/src/generate/glapi_mapi_tmp.h:1560:59: warning: argument 1 of type ‘const GLfloat *’ {aka ‘const float *’} declared as a pointer [-Warray-parameter=]
+ 1560 | GLAPI void APIENTRY glLoadTransposeMatrixf(const GLfloat *m);
+      |                                            ~~~~~~~~~~~~~~~^
+../src/glvnd/include/GL/gl.h:1903:61: note: previously declared as an array ‘const GLfloat[16]’ {aka ‘const float[16]’}
+ 1903 | GLAPI void GLAPIENTRY glLoadTransposeMatrixf( const GLfloat m[16] );
+      |                                               ~~~~~~~~~~~~~~^~~~~
+/home/user/.cache/agrisense-b32/glvnd-build/src/generate/glapi_mapi_tmp.h:1662:60: warning: argument 1 of type ‘const GLdouble *’ {aka ‘const double *’} declared as a pointer [-Warray-parameter=]
+ 1662 | GLAPI void APIENTRY glMultTransposeMatrixd(const GLdouble *m);
+      |                                            ~~~~~~~~~~~~~~~~^
+../src/glvnd/include/GL/gl.h:1905:62: note: previously declared as an array ‘const GLdouble[16]’ {aka ‘const double[16]’}
+ 1905 | GLAPI void GLAPIENTRY glMultTransposeMatrixd( const GLdouble m[16] );
+      |                                               ~~~~~~~~~~~~~~~^~~~~
+/home/user/.cache/agrisense-b32/glvnd-build/src/generate/glapi_mapi_tmp.h:1664:59: warning: argument 1 of type ‘const GLfloat *’ {aka ‘const float *’} declared as a pointer [-Warray-parameter=]
+ 1664 | GLAPI void APIENTRY glMultTransposeMatrixf(const GLfloat *m);
+      |                                            ~~~~~~~~~~~~~~~^
+../src/glvnd/include/GL/gl.h:1907:61: note: previously declared as an array ‘const GLfloat[16]’ {aka ‘const float[16]’}
+ 1907 | GLAPI void GLAPIENTRY glMultTransposeMatrixf( const GLfloat m[16] );
+      |                                               ~~~~~~~~~~~~~~^~~~~
+[20/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/entry_simple_asm.c.o
+[21/92] Compiling C object src/GLdispatch/vnd-glapi/liblibglapi.a.p/entry_x86_64_tls.c.o
+[22/92] Linking static target src/GLdispatch/vnd-glapi/liblibglapi.a
+[23/92] Linking target src/GLdispatch/libGLdispatch.so.0.0.0
+[24/92] Generating symbol file src/GLdispatch/libGLdispatch.so.0.0.0.p/libGLdispatch.so.0.0.0.symbols
+[25/92] Generating src/generate/g_glapi_mapi_gl_tmp.h with a custom command (wrapped by meson to capture output)
+[26/92] Compiling C object src/GLX/libGLX.so.0.0.0.p/libglx.c.o
+[27/92] Compiling C object src/GLX/libGLX.so.0.0.0.p/libglxmapping.c.o
+[28/92] Compiling C object src/GLX/libGLX.so.0.0.0.p/glvnd_genentry.c.o
+[29/92] Compiling C object src/GLX/libGLX.so.0.0.0.p/libglxproto.c.o
+[30/92] Generating src/generate/g_libglglxwrapper.c with a custom command (wrapped by meson to capture output)
+[31/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_gl.a.p/entry_common.c.o
+[32/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_gl.a.p/entry_simple_asm.c.o
+[33/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_gl.a.p/stub.c.o
+[34/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_gl.a.p/entry_x86_64_tls.c.o
+[35/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_opengl.a.p/stub.c.o
+[36/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_opengl.a.p/entry_common.c.o
+[37/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_opengl.a.p/entry_simple_asm.c.o
+[38/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_opengl.a.p/entry_x86_64_tls.c.o
+[39/92] Compiling C object src/OpenGL/libopengl_main.a.p/libopengl.c.o
+[40/92] Linking static target src/GLdispatch/vnd-glapi/libglapi_gl.a
+[41/92] Linking static target src/GLdispatch/vnd-glapi/libglapi_opengl.a
+[42/92] Linking static target src/OpenGL/libopengl_main.a
+[43/92] Linking target src/GLX/libGLX.so.0.0.0
+[44/92] Generating symbol file src/GLX/libGLX.so.0.0.0.p/libGLX.so.0.0.0.symbols
+[45/92] Compiling C object src/GL/libGL.so.1.7.0.p/meson-generated_.._.._generate_g_libglglxwrapper.c.o
+[46/92] Compiling C object src/GL/libGL.so.1.7.0.p/libgl.c.o
+[47/92] Generating src/generate/g_glapi_mapi_glesv1_tmp.h with a custom command (wrapped by meson to capture output)
+[48/92] Linking target src/OpenGL/libOpenGL.so.0.0.0
+[49/92] Generating src/generate/g_glapi_mapi_glesv2_tmp.h with a custom command (wrapped by meson to capture output)
+[50/92] Linking target src/GL/libGL.so.1.7.0
+[51/92] Compiling C object tests/dummy/libpatchentrypoints.a.p/patchentrypoints.c.o
+[52/92] Compiling C object src/util/libcJSON.a.p/cJSON.c.o
+[53/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv1.a.p/stub.c.o
+[54/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv1.a.p/entry_simple_asm.c.o
+[55/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv1.a.p/entry_common.c.o
+[56/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv1.a.p/entry_x86_64_tls.c.o
+[57/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv2.a.p/stub.c.o
+[58/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv2.a.p/entry_common.c.o
+[59/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv2.a.p/entry_simple_asm.c.o
+[60/92] Compiling C object src/GLdispatch/vnd-glapi/libglapi_glesv2.a.p/entry_x86_64_tls.c.o
+[61/92] Generating symbol file src/OpenGL/libOpenGL.so.0.0.0.p/libOpenGL.so.0.0.0.symbols
+[62/92] Linking static target tests/dummy/libpatchentrypoints.a
+[63/92] Generating symbol file src/GL/libGL.so.1.7.0.p/libGL.so.1.7.0.symbols
+[64/92] Compiling C object tests/dummy/libGLX_dummy.so.0.p/GLX_dummy.c.o
+[65/92] Compiling C object tests/testgldispatch.p/testgldispatch.c.o
+[66/92] Compiling C object tests/glxcreatecontext.p/testglxcreatecontext.c.o
+[67/92] Compiling C object tests/testgldispatchthread.p/testgldispatchthread.c.o
+[68/92] Compiling C object tests/glxcreatecontext.p/test_utils.c.o
+[69/92] Compiling C object tests/glxmakecurrent.p/testglxmakecurrent.c.o
+[70/92] Compiling C object tests/glxmakecurrent_mt.p/testglxmakecurrent.c.o
+[71/92] Compiling C object tests/glxmakecurrent.p/test_utils.c.o
+[72/92] Compiling C object tests/glxmakecurrent_mt.p/test_utils.c.o
+[73/92] Compiling C object tests/glxmakecurrent_oldlink.p/testglxmakecurrent.c.o
+[74/92] Compiling C object tests/glxmakecurrent_oldlink.p/test_utils.c.o
+[75/92] Compiling C object tests/glxgetprocaddress.p/testglxgetprocaddress.c.o
+[76/92] Compiling C object tests/testglxgetprocaddress_genentry.p/testglxgetprocaddress_genentry.c.o
+[77/92] Compiling C object tests/glxgetclientstr.p/testglxgetclientstr.c.o
+[78/92] Linking static target src/util/libcJSON.a
+[79/92] Linking static target src/GLdispatch/vnd-glapi/libglapi_glesv1.a
+[80/92] Linking static target src/GLdispatch/vnd-glapi/libglapi_glesv2.a
+[81/92] Linking target tests/dummy/libGLX_dummy.so.0
+[82/92] Linking target tests/testgldispatch
+[83/92] Compiling C object tests/glxqueryversion.p/testglxqueryversion.c.o
+[84/92] Linking target tests/testgldispatchthread
+[85/92] Linking target tests/glxcreatecontext
+[86/92] Linking target tests/glxmakecurrent
+[87/92] Linking target tests/glxmakecurrent_mt
+[88/92] Linking target tests/glxmakecurrent_oldlink
+[89/92] Linking target tests/glxgetprocaddress
+[90/92] Linking target tests/testglxgetprocaddress_genentry
+[91/92] Linking target tests/glxgetclientstr
+[92/92] Linking target tests/glxqueryversion
+INFO: autodetecting backend as ninja
+INFO: calculating backend command to run: /home/user/.cache/agrisense-b32/build-tools/bin/ninja -C /home/user/.cache/agrisense-b32/glvnd-build -j 2
++ meson install -C /home/user/.cache/agrisense-b32/glvnd-build
+ninja: Entering directory `/home/user/.cache/agrisense-b32/glvnd-build'
+ninja: no work to do.
+Installing src/GLdispatch/libGLdispatch.so.0.0.0 to /home/user/.cache/agrisense-b32/deps/lib
+Installing src/OpenGL/libOpenGL.so.0.0.0 to /home/user/.cache/agrisense-b32/deps/lib
+Installing src/GLX/libGLX.so.0.0.0 to /home/user/.cache/agrisense-b32/deps/lib
+Installing src/GL/libGL.so.1.7.0 to /home/user/.cache/agrisense-b32/deps/lib
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/glvnd/GLdispatchABI.h to /home/user/.cache/agrisense-b32/deps/include/glvnd
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/glvnd/libglxabi.h to /home/user/.cache/agrisense-b32/deps/include/glvnd
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/glvnd/libeglabi.h to /home/user/.cache/agrisense-b32/deps/include/glvnd
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/GL/gl.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/GL/glcorearb.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/GL/glext.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/KHR/khrplatform.h to /home/user/.cache/agrisense-b32/deps/include/KHR
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/GL/glx.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/src/glvnd/include/GL/glxext.h to /home/user/.cache/agrisense-b32/deps/include/GL
+Installing /home/user/.cache/agrisense-b32/glvnd-build/meson-private/opengl.pc to /home/user/.cache/agrisense-b32/deps/lib/pkgconfig
+Installing /home/user/.cache/agrisense-b32/glvnd-build/meson-private/glx.pc to /home/user/.cache/agrisense-b32/deps/lib/pkgconfig
+Installing /home/user/.cache/agrisense-b32/glvnd-build/meson-private/gl.pc to /home/user/.cache/agrisense-b32/deps/lib/pkgconfig
+Installing /home/user/.cache/agrisense-b32/glvnd-build/meson-private/libglvnd.pc to /home/user/.cache/agrisense-b32/deps/lib/pkgconfig
+Installing symlink pointing to libGLdispatch.so.0.0.0 to /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0
+Installing symlink pointing to libGLdispatch.so.0 to /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so
+Installing symlink pointing to libOpenGL.so.0.0.0 to /home/user/.cache/agrisense-b32/deps/lib/libOpenGL.so.0
+Installing symlink pointing to libOpenGL.so.0 to /home/user/.cache/agrisense-b32/deps/lib/libOpenGL.so
+Installing symlink pointing to libGLX.so.0.0.0 to /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0
+Installing symlink pointing to libGLX.so.0 to /home/user/.cache/agrisense-b32/deps/lib/libGLX.so
+Installing symlink pointing to libGL.so.1.7.0 to /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1
+Installing symlink pointing to libGL.so.1 to /home/user/.cache/agrisense-b32/deps/lib/libGL.so
++ ls -l /home/user/.cache/agrisense-b32/deps/lib/libGL.so /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1 /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1.7.0 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0.0.0 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0.0.0
+lrwxrwxrwx 1 user user      10 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGL.so -> libGL.so.1
+lrwxrwxrwx 1 user user      14 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1 -> libGL.so.1.7.0
+-rwxr-xr-x 1 user user  768328 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1.7.0
+lrwxrwxrwx 1 user user      11 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so -> libGLX.so.0
+lrwxrwxrwx 1 user user      15 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0 -> libGLX.so.0.0.0
+-rwxr-xr-x 1 user user  549632 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0.0.0
+lrwxrwxrwx 1 user user      18 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so -> libGLdispatch.so.0
+lrwxrwxrwx 1 user user      22 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0 -> libGLdispatch.so.0.0.0
+-rwxr-xr-x 1 user user 1077248 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0.0.0
+
+GL BUILD COMPLETED
+lrwxrwxrwx 1 user user      10 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGL.so -> libGL.so.1
+lrwxrwxrwx 1 user user      14 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1 -> libGL.so.1.7.0
+-rwxr-xr-x 1 user user  768328 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1.7.0
+lrwxrwxrwx 1 user user      11 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so -> libGLX.so.0
+lrwxrwxrwx 1 user user      15 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0 -> libGLX.so.0.0.0
+-rwxr-xr-x 1 user user  549632 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0.0.0
+lrwxrwxrwx 1 user user      18 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so -> libGLdispatch.so.0
+lrwxrwxrwx 1 user user      22 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0 -> libGLdispatch.so.0.0.0
+-rwxr-xr-x 1 user user 1077248 Dec  1 13:39 /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0.0.0
+	linux-vdso.so.1 (0x00007ffd5895e000)
+	libGLdispatch.so.0 => not found
+	libGLX.so.0 => not found
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f0840634000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f08408a3000)
+
+CORRECTION TO INITIAL LDD DIAGNOSTIC
+The initial ldd command above omitted LD_LIBRARY_PATH, so the two A1-built GL dependencies were reported "not found" despite successful GL build. Revalidation in runtime-recovery-integrity-validation.txt sets LD_LIBRARY_PATH=/home/user/.cache/agrisense-b32/deps/lib:/home/user/.cache/agrisense-b32/deps/lib64; libGL.so.1 -> A1 libGLX.so.0 and libGLX.so.0 -> A1 libGLdispatch.so.0 both resolve. ISOLATED_GL_LINKING=PASS.

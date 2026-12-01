@@ -1,0 +1,63 @@
+A1 runtime/archive integrity revalidation; no application tests or DB operations in this command.
+Checkout=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+HEAD=23cba62804b513adbff49214485cffeabc5e5d5c
+Branch=arena/39adb68d-agrisence
+Runtime root=/home/user/.cache/agrisense-b32
+Runtime executable=/home/user/.cache/agrisense-b32/venv/bin/python
+Runtime executable SHA-256=a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53
+Runtime preflight freeze SHA-256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+Required F02 freeze SHA-256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+RUNTIME_FREEZE_EXACT_MATCH=PASS
+
+Archive SHA-256 verification against retained build scripts:
+cpython-3.12.12.tar.gz: OK
+zlib.tar.gz: OK
+openssl.tar.gz: OK
+sqlite.tar.gz: OK
+sqlite-header.tar.gz: OK
+bzip.tar.gz: OK
+xz.tar.gz: OK
+ffi.tar.gz: OK
+glvnd.tar.gz: OK
+xorgproto.tar.gz: OK
+chromium-net.tar.gz: OK
+ALL_11_SOURCE_ARCHIVE_SHA256=PASS
+
+Build-script SHA-256:
+319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh
+5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-python.sh
+70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-gl.sh
+fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh
+bff6c3a6e115b0a80ee689ea8a4a4263fbfbb52571035f9f034342c9e7bf1b65  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/isolated_pytest.py
+8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py
+ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7  /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/pytest_db_isolation.py
+
+GL link check with A1 runtime library path:
+	linux-vdso.so.1 (0x00007ffeeac33000)
+	libGLdispatch.so.0 => /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0 (0x00007f7d5e37d000)
+	libGLX.so.0 => /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0 (0x00007f7d5e340000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7d5e15a000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f7d5e018000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f7d5e4bf000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f7d5dfec000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f7d5dfe7000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f7d5dc00000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f7d5dfd1000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f7d5dfc4000)
+	linux-vdso.so.1 (0x00007ffc077ef000)
+	libGLdispatch.so.0 => /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0 (0x00007fb3b16b9000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007fb3b1573000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fb3b1391000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007fb3b1367000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fb3b17b1000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007fb3b1360000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007fb3b1000000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007fb3b134a000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007fb3b133d000)
+	linux-vdso.so.1 (0x00007fff833de000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fb68d141000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007fb68d3e2000)
+ISOLATED_GL_LINKING=PASS
+
+Captured host UTC timestamp: 2026-12-01T13:47:49Z
+Authoritative session date: 2026-11-26 UTC. The captured host timestamp and earlier child report both show 2026-12-01, later than this session date authority. Preserve those values as raw observations only; do not infer chronology or diagnose a clock discrepancy from them.

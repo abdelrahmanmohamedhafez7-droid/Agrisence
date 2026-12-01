@@ -1,0 +1,32 @@
+A1 process-specific prospective DB isolation probe.
+Checkout=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+HEAD=23cba62804b513adbff49214485cffeabc5e5d5c
+Runtime=/home/user/.cache/agrisense-b32/venv/bin/python
+Runtime SHA256=a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53
+Freeze SHA256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+Approved wrapper: scripts/f02_b3_2_runtime/isolated_pytest.py; target is a no-op private probe outside the repository.
+Parent AGRISENSE_DB_PATH=ABSENT; AGRISENCE_DB_PATH=ABSENT. Isolated runner must assign only the correct variable and private path.
+Default DB and WAL/SHM/journal metadata before run: all absent; no default DB was opened.
+
+bff6c3a6e115b0a80ee689ea8a4a4263fbfbb52571035f9f034342c9e7bf1b65  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/isolated_pytest.py
+8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py
+ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/pytest_db_isolation.py
+20a89f14c73a09d3beeca76da148ea424c32065744ead90d9fc4bd41b8d094b1  /home/user/.cache/agrisense-b32/pytest-plugin/cp06_torch_first.py
+ac30bb787b483c93cc45de2b7fdd8a70618fdd4d1ae0924487c32750c52ccfdb  /home/user/.cache/agrisense-b32/pytest-probe/test_private_isolation_probe.py
+ISOLATION_ASSIGNED_DATABASE=/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3
+ISOLATION_ROOT=/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisense-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/pytest-tmp/basetemp -q /home/user/.cache/agrisense-b32/pytest-probe/test_private_isolation_probe.py -ra --tb=short --junitxml=/home/user/.cache/agrisense-b32/pytest-probe/isolation-probe-junit.xml
+.                                                                        [100%]
+1 passed in 0.02s
+ISOLATION_CHILD_REPORT={"application_db_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3", "assigned_database_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3", "environment_database_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3", "executable": "/home/user/.cache/agrisense-b32/python312/bin/python3.12", "executable_sha256": "a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53", "isolation_root": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej", "misspelled_variable_present": false, "pid": 31606, "ppid": 31605, "pragma_database_list": [{"file": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3", "pytest_tmpdir": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/pytest-tmp", "status": "PASS", "store_db_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-23n5ctej/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-12-01T13:45:12.998864+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+
+DEFAULT DB AND SIDECARS AFTER RUN
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3: ABSENT
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal: ABSENT
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm: ABSENT
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal: ABSENT
+
+PRIVATE CHILD JUNIT SHA
+de2bb5b804b09e341be7717b3d504c50db689975a6bc5cf0553c368749a39525  /home/user/.cache/agrisense-b32/pytest-probe/isolation-probe-junit.xml
+PROSPECTIVE_ISOLATION_PROBE=PASS

@@ -1,0 +1,42 @@
+A1 isolated build-tools bootstrap (no application tests executed).
+Destinations: /home/user/.cache/agrisense-b32/build-tools, /home/user/.cache/agrisense-b32/tmp, /home/user/.cache/agrisense-b32/home, /home/user/.cache/agrisense-b32/xdg-cache.
+Protected /home/user/.cache/agrisence-f02 was not used; AGRISENCE_BUILD_TOOLS will be set explicitly to the A1 runtime tree.
+Command: /usr/bin/python3 -m venv /home/user/.cache/agrisense-b32/build-tools; pip install meson==1.9.2 ninja==1.13.0 pkgconfig==1.5.5 pkgconf==3.0.7.post0 from https://pypi.org/simple.
+Collecting meson==1.9.2
+  Downloading meson-1.9.2-py3-none-any.whl (1.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 34.9 MB/s eta 0:00:00
+Collecting ninja==1.13.0
+  Downloading ninja-1.13.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (180 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 180.7/180.7 kB 426.7 MB/s eta 0:00:00
+Collecting pkgconfig==1.5.5
+  Downloading pkgconfig-1.5.5-py3-none-any.whl (6.7 kB)
+Collecting pkgconf==3.0.7.post0
+  Downloading pkgconf-3.0.7.post0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (79 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 79.3/79.3 kB 310.2 MB/s eta 0:00:00
+Installing collected packages: pkgconfig, pkgconf, ninja, meson
+Successfully installed meson-1.9.2 ninja-1.13.0 pkgconf-3.0.7.post0 pkgconfig-1.5.5
+
+TOOL VERSIONS
+1.9.2
+1.13.0.git.kitware.jobserver-pipe-1
+/home/user/.cache/agrisense-b32/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.
+  sys.exit(_vanilla_entrypoint())
+3.0.7
+/home/user/.cache/agrisense-b32/build-tools/bin/pkgconf:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.
+  sys.exit(_vanilla_entrypoint())
+3.0.7
+
+BUILD-TOOLS FREEZE
+meson==1.9.2
+ninja==1.13.0
+pip==23.0.1
+pkgconf==3.0.7.post0
+pkgconfig==1.5.5
+setuptools==66.1.1
+
+DESTINATION MODES
+/home/user/.cache/agrisense-b32 directory mode=700 uid=1001
+/home/user/.cache/agrisense-b32/build-tools directory mode=700 uid=1001
+/home/user/.cache/agrisense-b32/tmp directory mode=700 uid=1001
+/home/user/.cache/agrisense-b32/home directory mode=700 uid=1001
+/home/user/.cache/agrisense-b32/xdg-cache directory mode=700 uid=1001

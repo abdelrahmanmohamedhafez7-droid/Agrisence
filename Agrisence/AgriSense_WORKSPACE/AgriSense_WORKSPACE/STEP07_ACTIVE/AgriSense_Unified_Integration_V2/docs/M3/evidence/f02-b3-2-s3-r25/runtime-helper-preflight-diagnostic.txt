@@ -1,0 +1,23 @@
+Invoking retained runtime.sh --preflight once as the current runtime preflight. No application tests run.
+Correction: the earlier assumption that the helper compares to the CP06 base freeze was mistaken. Source inspection shows it compares against the current F02 freeze `docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt` (SHA 75d305cf); the preflight passed.
+
+No broken requirements found.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/home/user/.cache/agrisense-b32/home/.config/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.
+3.12.12 (main, Dec  1 2026, 13:38:18) [GCC 12.2.0] OpenSSL 3.0.20 7 Apr 2026 3.50.4 1.3.1 2.11.0+cu130 0.26.0+cu130 2.20.0 5.1.0
+LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established
+
+RUNTIME_SH_PREFLIGHT_EXIT=0
+
+Exact command environment:
+AGRISENCE_RUNTIME_ROOT=/home/user/.cache/agrisense-b32
+AGRISENCE_BUILD_TOOLS=/home/user/.cache/agrisense-b32/build-tools/bin
+HOME=/home/user/.cache/agrisense-b32/home
+TMPDIR=/home/user/.cache/agrisense-b32/tmp
+LD_LIBRARY_PATH=/home/user/.cache/agrisense-b32/deps/lib:/home/user/.cache/agrisense-b32/deps/lib64
+Command: bash Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh --preflight
+runtime.sh SHA-256: fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd
+Current freeze SHA-256: 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597 (matches f02-b3-2-execution/pip-freeze-before-tests.txt)
+Runtime executable SHA-256: a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53
+RUNTIME_SH_PREFLIGHT=PASS

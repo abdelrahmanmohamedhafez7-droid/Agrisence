@@ -467,3 +467,238 @@ def test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes(tmp_path):
         'independent_all_nine_consumers_bidirectional_semantics_and_carriers',))
     assert not audit['completion_status']([], 0, (
         'independent_all_supported_paths_and_ambiguities',))
+
+
+def _load_global_gate_inputs(audit):
+    from pathlib import Path
+
+    manifest_path = audit['G01_G02_CONDITION_MANIFEST']
+    inventory_path = audit['G01_G02_SOURCE_INVENTORY']
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    inventory = json.loads(inventory_path.read_text(encoding='utf-8'))
+    return manifest, inventory
+
+
+def _synthetic_complete_global_gate_inputs(audit):
+    """Construct in-memory accepted fixtures to exercise the gate's PASS branch only."""
+    manifest, inventory = _load_global_gate_inputs(audit)
+    manifest['scope'] = 'REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP'
+    manifest['review_status'] = 'INDEPENDENTLY_REVIEWED'
+    manifest['global_closure_authorized'] = True
+    for obligation in manifest['global_obligations']:
+        obligation['status'] = 'PROVEN'
+    for condition in manifest['conditions']:
+        condition['coverage_class'] = 'INDEPENDENTLY_COMPLETE'
+
+    inventory['inventory_status'] = 'COMPLETE_INDEPENDENT_SOURCE_INVENTORY'
+    inventory['independent_derivation_complete'] = True
+    inventory['independent_review_status'] = 'APPROVED'
+    inventory['global_closure_authorized'] = True
+    inventory['coverage_dimensions'] = {
+        key: 'COMPLETE' for key in audit['G01_G02_COVERAGE_DIMENSIONS']}
+    inventory['known_unresolved_dimensions'] = []
+    inventory['condition_coverage_status'] = 'COMPLETE'
+    inventory['condition_coverage'] = [
+        {'condition_id': condition['condition_id'],
+         'source_symbols': list(condition['source_symbols']),
+         'path_families': list(condition['path_families']),
+         'invariants': list(condition['invariants']),
+         'mandatory_proof_nodes': list(condition['required_proof_nodes']),
+         'source_callsite_ids': [condition['condition_id'] + ':synthetic-callsite'],
+         'independent_oracle_ids': list(condition['required_proof_nodes']),
+         'bidirectional_path_coverage': True,
+         'semantic_branch_coverage': True,
+         'carrier_applicability_complete': True,
+         'missing_error_conditional_complete': True,
+         'evidence_identity_authority_complete': True,
+         'ambiguity_status': 'COMPLETE',
+         'condition_status': 'COMPLETE'}
+        for condition in manifest['conditions']]
+    all_source_files = list(inventory['source_files'])
+    proof_nodes = sorted({node for condition in manifest['conditions']
+                          for node in condition['required_proof_nodes']})
+    for consumer in inventory['consumers']:
+        consumer['complete'] = True
+        consumer['source_callsite_inventory_status'] = 'COMPLETE'
+        consumer['signature_parameter_bindings_status'] = 'COMPLETE'
+        consumer['semantic_branch_coverage_status'] = 'COMPLETE'
+        consumer['carrier_applicability_status'] = 'COMPLETE'
+        consumer['independent_oracle_status'] = 'COMPLETE'
+        consumer['source_call_sites'] = [f"{consumer['consumer']}:synthetic-source-callsite"]
+        consumer['signature_parameter_bindings'] = [f"{consumer['consumer']}:synthetic-signature"]
+        consumer['supported_path_families'] = list(consumer['known_path_families'])
+        consumer['semantic_branches'] = ['positive', 'negative', 'missing', 'conditional']
+        consumer['carrier_intersections'] = ['direct', 'nested', 'typed metadata']
+        consumer['authority_restrictions'] = ['no actuation authority']
+        consumer['independent_oracle_nodes'] = list(proof_nodes)
+        consumer['source_files'] = all_source_files
+
+    inventory['dynamic_grammars'] = [
+        {'boundary': name, 'structural_status': 'COMPLETE',
+         'static_intersection_status': 'COMPLETE',
+         'unsupported_syntax_status': 'FAIL_CLOSED',
+         'validator_symbols': [f'{name}.validator'],
+         'key_domains': [f'{name}.validated-key-domain']}
+        for name in ('rule2', 'ventilation', 'simulation')]
+    inventory['ambiguity_analysis'] = {
+        'static_languages_complete': True,
+        'dynamic_static_intersections_complete': True,
+        'consumer_path_ambiguities_complete': True,
+        'unresolved_ambiguities': [],
+    }
+    return manifest, inventory
+
+
+def _global_gate(audit, manifest, inventory, **overrides):
+    import hashlib
+
+    manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + '\\n').encode('utf-8')
+    inventory_bytes = (json.dumps(inventory, ensure_ascii=False, indent=2) + '\\n').encode('utf-8')
+    arguments = {
+        'condition_manifest': manifest,
+        'condition_sha256': hashlib.sha256(manifest_bytes).hexdigest(),
+        'source_inventory': inventory,
+        'source_inventory_sha256': hashlib.sha256(inventory_bytes).hexdigest(),
+        'test_exit': 0,
+        'proof_issues': [],
+        'g01_group_issues': [],
+        'g02_group_issues': [],
+        'isolation_issues': [],
+        'generator_issues': [],
+        'execution_issues': [],
+        'expected_condition_sha256': hashlib.sha256(manifest_bytes).hexdigest(),
+        'expected_source_inventory_sha256': hashlib.sha256(inventory_bytes).hexdigest(),
+    }
+    arguments.update(overrides)
+    return audit['g01_g02_global_gate_issues'](**arguments)
+
+
+def test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs():
+    import runpy
+    from pathlib import Path
+
+    audit_path = Path(__file__).resolve().parents[1] / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+    audit = runpy.run_path(str(audit_path))
+    manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+    assert not _global_gate(audit, manifest, inventory)
+
+    bounded = audit['proven_obligations']([], 0, [])
+    conditional_global = audit['G01_G02_GLOBAL_IDS']
+    unresolved = audit['unresolved_obligations'](
+        bounded + conditional_global, numerical_proven=True, package_a_proven=True)
+    assert not set(conditional_global).intersection(unresolved)
+    assert audit['completion_status']([], 0, unresolved)
+
+
+def test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations():
+    import runpy
+    from pathlib import Path
+
+    audit_path = Path(__file__).resolve().parents[1] / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+    audit = runpy.run_path(str(audit_path))
+    manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+    assert not _global_gate(audit, manifest, inventory)
+
+    altered = json.loads(json.dumps(manifest))
+    altered['conditions'][0]['condition_id'] = 'G01-99'
+    issues = audit['g01_g02_condition_manifest_issues'](altered)
+    assert any('condition IDs are missing' in issue for issue in issues)
+
+    altered = json.loads(json.dumps(manifest))
+    altered['conditions'][0]['required_proof_nodes'][0] = 'substituted::proof_node'
+    issues = audit['g01_g02_condition_manifest_issues'](altered)
+    assert any('exact required proof-node identity mismatch' in issue for issue in issues)
+
+    altered = json.loads(json.dumps(manifest))
+    altered['global_obligations'].append({'id': 'substituted-global', 'condition_ids': [], 'status': 'PROVEN'})
+    issues = audit['g01_g02_condition_manifest_issues'](altered)
+    assert any('missing or non-object values' in issue or
+               'missing, extra, duplicated, or reordered' in issue for issue in issues)
+
+    altered_inventory = json.loads(json.dumps(inventory))
+    altered_inventory['consumers'].append(None)
+    issues = audit['g01_g02_source_inventory_issues'](altered_inventory)
+    assert any('missing, extra, duplicated, or reordered' in issue for issue in issues)
+
+    altered_inventory = json.loads(json.dumps(inventory))
+    altered_inventory['source_files']['services/rule4_simulation.py'] = '0' * 64
+    issues = audit['g01_g02_source_inventory_issues'](altered_inventory)
+    assert any('source identity digest mismatch' in issue for issue in issues)
+
+    altered_inventory = json.loads(json.dumps(inventory))
+    altered_inventory['dynamic_grammars'][1] = None
+    issues = audit['g01_g02_source_inventory_issues'](altered_inventory)
+    assert any('non-object' in issue for issue in issues)
+
+    altered_inventory = json.loads(json.dumps(inventory))
+    altered_inventory['condition_coverage'].pop()
+    issues = audit['g01_g02_condition_source_binding_issues'](manifest, altered_inventory)
+    assert any('missing, extra, duplicated, or reordered' in issue for issue in issues)
+    altered_inventory = json.loads(json.dumps(inventory))
+    altered_inventory['condition_coverage'][0]['path_families'] = ['substituted-path-family']
+    issues = audit['g01_g02_condition_source_binding_issues'](manifest, altered_inventory)
+    assert any('path_families identity differs' in issue for issue in issues)
+    altered_inventory = json.loads(json.dumps(inventory))
+    altered_inventory['condition_coverage'][0]['independent_oracle_ids'] = ['substituted::oracle']
+    issues = audit['g01_g02_condition_source_binding_issues'](manifest, altered_inventory)
+    assert any('independent oracle node identities differ' in issue for issue in issues)
+
+    issues = _global_gate(audit, manifest, inventory,
+                          expected_condition_sha256='0' * 64,
+                          expected_source_inventory_sha256='f' * 64)
+    assert any('condition manifest digest differs' in issue for issue in issues)
+    assert any('source inventory digest differs' in issue for issue in issues)
+
+    current_manifest, current_inventory = _load_global_gate_inputs(audit)
+    current_issues = _global_gate(audit, current_manifest, current_inventory)
+    assert any('independent source inventory is incomplete' in issue for issue in current_issues)
+    assert any('global coverage is not COMPLETE' in issue for issue in current_issues)
+    bounded = audit['proven_obligations']([], 0, [])
+    conditional_global = () if current_issues else audit['G01_G02_GLOBAL_IDS']
+    unresolved = audit['unresolved_obligations'](
+        bounded + conditional_global, numerical_proven=True, package_a_proven=True)
+    assert set(audit['G01_G02_GLOBAL_IDS']).issubset(unresolved)
+    assert not audit['completion_status']([], 0, unresolved)
+
+
+def test_g01_g02_global_gate_requires_child_and_generator_prerequisites(tmp_path):
+    import runpy
+    from pathlib import Path
+
+    audit_path = Path(__file__).resolve().parents[1] / 'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+    audit = runpy.run_path(str(audit_path))
+    manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+    failures = (
+        {'test_exit': 1},
+        {'proof_issues': ['required node skipped']},
+        {'g01_group_issues': ['missing G01 node']},
+        {'g02_group_issues': ['missing G02 node']},
+        {'isolation_issues': ['database path outside root']},
+        {'generator_issues': ['canonical --check failed']},
+        {'execution_issues': ['candidate is not a clean committed tree']},
+        {'execution_issues': ['audit process Python version is not the authorized CPython 3.12.12']},
+    )
+    for failure in failures:
+        issues = _global_gate(audit, manifest, inventory, **failure)
+        assert issues, failure
+        bounded = audit['proven_obligations']([], 0, [])
+        unresolved = audit['unresolved_obligations'](
+            bounded, numerical_proven=True, package_a_proven=True)
+        assert set(audit['G01_G02_GLOBAL_IDS']).issubset(unresolved)
+        assert not audit['completion_status']([], 0, unresolved)
+
+    source = tmp_path / 'source.xml'
+    source.write_text('<testsuite/>', encoding='utf-8')
+    destination = tmp_path / 'retained.xml'
+    destination.write_text('prior-evidence', encoding='utf-8')
+    issues = audit['persist_audit_artifacts'](
+        {'junit': source}, {'junit': destination})
+    assert any('FileExistsError' in issue for issue in issues)
+    assert destination.read_text(encoding='utf-8') == 'prior-evidence'
+
+    fresh_destination = tmp_path / 'new.xml'
+    issues = audit['persist_audit_artifacts'](
+        {'junit': source}, {'junit': fresh_destination})
+    assert not issues
+    assert fresh_destination.read_text(encoding='utf-8') == '<testsuite/>'
+    assert fresh_destination.stat().st_mode & 0o077 == 0

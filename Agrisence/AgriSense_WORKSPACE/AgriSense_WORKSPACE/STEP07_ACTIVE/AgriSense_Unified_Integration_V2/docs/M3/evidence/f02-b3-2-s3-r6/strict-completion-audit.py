@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Interim fail-closed S3-R6/R7 audit; not a substitute for the missing oracle.
+"""Fail-closed strict audit with conditional G01/G02 closure prerequisites.
 
-The bounded pytest outcome and descriptive historical ledger are real inputs.
-The explicit unestablished checks must be replaced by executable independent
-proofs before this audit can ever report completion. R5 audit stays untouched.
+Bounded pytest outcomes and descriptive ledgers are not global closure. The
+G01/G02 markers leave UNESTABLISHED only when pinned independent source and
+condition inventories, exact mandatory proofs, isolation, generator checks,
+and committed-executable identity all pass. R5 audit stays untouched.
 """
 from __future__ import annotations
 
@@ -11,12 +12,19 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[4]
+EXPECTED_ARENA_BRANCH = 'arena/39adb68d-agrisence'
+EXPECTED_RUNTIME_ROOT = Path('/home/user/.cache/agrisense-b32')
+EXPECTED_RUNTIME_EXECUTABLE = EXPECTED_RUNTIME_ROOT / 'python312/bin/python3.12'
+EXPECTED_RUNTIME_EXECUTABLE_SHA256 = 'a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53'
+AUDIT_ARTIFACT_DIR_ENV = 'F02_B3_2_AUDIT_ARTIFACT_DIR'
 ISOLATION_HELPER_DIR = ROOT / 'scripts/f02_b3_2_runtime'
 sys.path.insert(0, str(ISOLATION_HELPER_DIR))
 from database_isolation import executable_sha256, prepare_isolated_environment, validate_report
@@ -67,7 +75,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r23_d04': (55, '9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572'),
     'test_f02_b3_2_s3_r24_d05': (56, '11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9'),
     'test_f02_b3_2_s1_r4': (28, '0be0387bfcea60a652e8245f34d71232c2131e0ef561e7a0864ee3699973cfab'),
-    'test_f02_b3_2_s3_r25_global_inventory': (7, 'e85c77e8101a32d6de269b429171dbe773edf91e4860b7ee0c6b04a923a78145'),
+    'test_f02_b3_2_s3_r25_global_inventory': (10, 'da6973249fb6799f9b9fd5a8760e7c214e298e9a965549adc607f3984a3ebddd'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -258,8 +266,79 @@ G02_PROOF_GROUPS = {
     'dynamic_static_root_separation': ('test_f02_b3_2_s3_r25_global_inventory', (
         'test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases',)),
     'audit_negative_control': ('test_f02_b3_2_s3_r25_global_inventory', (
-        'test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes',)),
+        'test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes',
+        'test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs',
+        'test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations',
+        'test_g01_g02_global_gate_requires_child_and_generator_prerequisites')),
 }
+
+# A global marker is removable only through this conditional, exact-identity
+# gate. The pinned artifacts are intentionally incomplete in this checkpoint;
+# their current digests are identities, not claims of independent closure.
+G01_G02_GLOBAL_IDS = (
+    'independent_all_nine_consumers_bidirectional_semantics_and_carriers',
+    'independent_all_supported_paths_and_ambiguities',
+)
+G01_CONDITION_GROUPS = (
+    ('G01-01', 'independent_nine_consumer_path_oracle'),
+    ('G01-02', 'simulation_and_greenhouse_semantics'),
+    ('G01-03', 'pump_policy_and_water_source_semantics'),
+    ('G01-04', 'irrigation_and_pump_operation_semantics'),
+    ('G01-05', 'ventilation_and_lifecycle_semantics'),
+    ('G01-06', 'all_nine_actual_entry_carriers'),
+    ('G01-07', 'greenhouse_request_actual_intersections'),
+    ('G01-08', 'pump_create_actual_intersections'),
+    ('G01-09', 'pump_transition_actual_intersections'),
+    ('G01-10', 'vent_controller_actual_intersections'),
+    ('G01-11', 'vent_lifecycle_actual_intersections'),
+)
+G02_CONDITION_GROUPS = (
+    ('G02-01', 'static_alias_catalog_and_intersections'),
+    ('G02-02', 'independent_s3_expected_paths'),
+    ('G02-03', 'all_s3_rows_have_independent_expected_paths'),
+    ('G02-04', 'historical_alias_bijections'),
+    ('G02-05', 'legacy_alias_dispositions'),
+    ('G02-06', 'rule2_dynamic_grammar_and_live_corpus'),
+    ('G02-07', 'rule2_structured_static_intersections'),
+    ('G02-08', 'ventilation_dynamic_grammar'),
+    ('G02-09', 'simulation_dynamic_grammar'),
+    ('G02-10', 'dynamic_static_root_separation'),
+    ('G02-11', 'audit_negative_control'),
+)
+G01_G02_CONDITION_MANIFEST = (
+    ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json')
+G01_G02_SOURCE_INVENTORY = (
+    ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json')
+G01_G02_CONDITION_MANIFEST_SHA256 = '9bbb32663f8669c366b2b024d170ed62df892543a86aa0a5cc431f8fc31bc2bd'
+G01_G02_SOURCE_INVENTORY_SHA256 = 'd636701b02636ab2ff09801dfe1c4083bd46363ce2ee82440729a66dbce13f24'
+G01_G02_SOURCE_FILES = (
+    'preprocessing/feature_compatibility.py',
+    'services/rule4_simulation.py',
+    'rules/backend_adapter.py',
+    'services/pump_simulation.py',
+    'services/water_source.py',
+    'api/unified_workflow.py',
+    'services/vent_controller.py',
+    'services/vent_simulation.py',
+    'rules/profile_validator.py',
+    'rules/rule2_comprehensive.py',
+)
+G01_G02_CONSUMERS = (
+    'rule4_simulation', 'greenhouse_request', 'irrigation', 'water_source',
+    'pump_create', 'pump_transition', 'pump_policy', 'ventilation',
+    'vent_lifecycle',
+)
+G01_G02_COVERAGE_DIMENSIONS = (
+    'all_guard_call_sites', 'all_callable_signatures_and_parameters',
+    'all_supported_path_families_bidirectionally',
+    'all_representations_and_applicability',
+    'validation_missing_error_and_conditional_semantics',
+    'evidence_identity_and_authority_restrictions',
+    'consumer_specific_carrier_intersections',
+    'dynamic_key_domains_structurally_bounded',
+    'static_and_dynamic_ambiguities_complete',
+    'unsupported_grammar_fails_closed',
+)
 
 # Consumer closure is a finite software contract, pending independent review.
 # These groups must not imply closure for the other seven consumers.
@@ -740,6 +819,285 @@ def r10_consumer_group_issues(xml_path, groups, required=('pump_policy', 'water_
     return issues
 
 
+def _nonempty_string_list(value):
+    return (isinstance(value, list) and bool(value) and
+            all(isinstance(item, str) and item.strip() for item in value) and
+            len(value) == len(set(value)))
+
+
+def g01_g02_condition_manifest_issues(document):
+    """Require the exact 22-condition identity map and reviewed closure status."""
+    issues = []
+    if not isinstance(document, dict):
+        return ['condition manifest is not an object']
+    if document.get('schema_version') != 1:
+        issues.append('condition manifest schema version mismatch')
+    if document.get('kind') != 'finite-g01-g02-condition-manifest':
+        issues.append('condition manifest kind mismatch')
+    if document.get('scope') != 'REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP':
+        issues.append('condition manifest is not a reviewed complete global map')
+    if document.get('review_status') != 'INDEPENDENTLY_REVIEWED':
+        issues.append('condition manifest lacks independent review')
+    if document.get('global_closure_authorized') is not True:
+        issues.append('condition manifest does not authorize conditional global closure')
+
+    expected = []
+    expected_obligations = []
+    for obligation, groups, group_map in (
+            (G01_G02_GLOBAL_IDS[0], G01_CONDITION_GROUPS, G01_PROOF_GROUPS),
+            (G01_G02_GLOBAL_IDS[1], G02_CONDITION_GROUPS, G02_PROOF_GROUPS)):
+        condition_ids = []
+        for condition_id, group in groups:
+            condition_ids.append(condition_id)
+            expected.append((condition_id, obligation, group, group_map.get(group)))
+        expected_obligations.append((obligation, condition_ids))
+
+    actual_conditions = document.get('conditions')
+    if not isinstance(actual_conditions, list):
+        issues.append('condition manifest conditions are missing')
+        actual_conditions = []
+    actual_ids = [item.get('condition_id') for item in actual_conditions
+                  if isinstance(item, dict)]
+    expected_ids = [item[0] for item in expected]
+    if len(actual_conditions) != len(expected) or actual_ids != expected_ids:
+        issues.append('condition IDs are missing, duplicated, reordered, extra, or substituted')
+
+    by_id = {item.get('condition_id'): item for item in actual_conditions
+             if isinstance(item, dict) and isinstance(item.get('condition_id'), str)}
+    for condition_id, obligation, group, spec in expected:
+        condition = by_id.get(condition_id)
+        if condition is None:
+            continue
+        if condition.get('global_obligation_id') != obligation:
+            issues.append(f'{condition_id}: global obligation binding mismatch')
+        if condition.get('proof_group') != group or spec is None:
+            issues.append(f'{condition_id}: proof group identity mismatch')
+            continue
+        suite, nodes = spec
+        required_nodes = [f'{suite}::{node}' for node in nodes]
+        if condition.get('required_proof_nodes') != required_nodes:
+            issues.append(f'{condition_id}: exact required proof-node identity mismatch')
+        for field in ('source_symbols', 'path_families', 'invariants'):
+            if not _nonempty_string_list(condition.get(field)):
+                issues.append(f'{condition_id}: {field} missing, duplicated, or invalid')
+        if condition.get('coverage_class') != 'INDEPENDENTLY_COMPLETE':
+            issues.append(f'{condition_id}: condition remains bounded or incomplete')
+
+    obligations = document.get('global_obligations')
+    if not isinstance(obligations, list):
+        issues.append('global obligation bindings are missing')
+    else:
+        actual_obligations = [item.get('id') for item in obligations
+                              if isinstance(item, dict)]
+        if len(obligations) != len(expected_obligations):
+            issues.append('global obligation entries contain missing or non-object values')
+        if actual_obligations != [item[0] for item in expected_obligations]:
+            issues.append('global obligation IDs are missing, extra, duplicated, or reordered')
+        by_obligation = {item.get('id'): item for item in obligations
+                         if isinstance(item, dict) and isinstance(item.get('id'), str)}
+        for obligation, condition_ids in expected_obligations:
+            item = by_obligation.get(obligation)
+            if item is None:
+                continue
+            if item.get('condition_ids') != condition_ids:
+                issues.append(f'{obligation}: exact condition binding mismatch')
+            if item.get('status') != 'PROVEN':
+                issues.append(f'{obligation}: global proof status is not PROVEN')
+    return issues
+
+
+def g01_g02_source_inventory_issues(document, source_root=ROOT):
+    """Require a complete independent source/callsite/path inventory, not a corpus count."""
+    issues = []
+    if not isinstance(document, dict):
+        return ['independent source inventory is not an object']
+    if document.get('schema_version') != 1:
+        issues.append('source inventory schema version mismatch')
+    if document.get('kind') != 'g01-g02-independent-source-inventory':
+        issues.append('source inventory kind mismatch')
+    if document.get('inventory_status') != 'COMPLETE_INDEPENDENT_SOURCE_INVENTORY':
+        issues.append('independent source inventory is incomplete')
+    if document.get('independent_derivation_complete') is not True:
+        issues.append('source inventory is not independently derived')
+    if document.get('independent_review_status') != 'APPROVED':
+        issues.append('source inventory lacks independent review')
+    if document.get('global_closure_authorized') is not True:
+        issues.append('source inventory does not authorize global closure')
+
+    source_files = document.get('source_files')
+    if not isinstance(source_files, dict) or set(source_files) != set(G01_G02_SOURCE_FILES):
+        issues.append('source file identity manifest is missing, extra, or substituted')
+        source_files = source_files if isinstance(source_files, dict) else {}
+    source_root = Path(source_root).resolve()
+    for relative in G01_G02_SOURCE_FILES:
+        expected_sha = source_files.get(relative)
+        if not isinstance(expected_sha, str) or len(expected_sha) != 64:
+            issues.append(f'{relative}: source SHA-256 missing or malformed')
+            continue
+        path = source_root / relative
+        try:
+            if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(source_root):
+                issues.append(f'{relative}: source identity path is missing or unsafe')
+                continue
+            actual_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as exc:
+            issues.append(f'{relative}: source identity unavailable ({type(exc).__name__})')
+            continue
+        if actual_sha != expected_sha:
+            issues.append(f'{relative}: source identity digest mismatch')
+
+    consumers = document.get('consumers')
+    if not isinstance(consumers, list):
+        issues.append('consumer source inventory is missing')
+        consumers = []
+    actual_consumers = [item.get('consumer') for item in consumers
+                        if isinstance(item, dict)]
+    if len(consumers) != len(G01_G02_CONSUMERS) or actual_consumers != list(G01_G02_CONSUMERS):
+        issues.append('nine-consumer source inventory is missing, extra, duplicated, or reordered')
+    for item in consumers:
+        if not isinstance(item, dict):
+            issues.append('consumer source inventory contains a non-object')
+            continue
+        name = item.get('consumer', '<unknown>')
+        if item.get('complete') is not True:
+            issues.append(f'{name}: source/path coverage is not complete')
+        for field in ('source_symbols', 'source_call_sites', 'signature_parameter_bindings',
+                      'supported_path_families', 'semantic_branches', 'carrier_intersections',
+                      'authority_restrictions', 'independent_oracle_nodes', 'source_files'):
+            if not _nonempty_string_list(item.get(field)):
+                issues.append(f'{name}: {field} is missing or incomplete')
+        for field in ('source_callsite_inventory_status', 'signature_parameter_bindings_status',
+                      'semantic_branch_coverage_status', 'carrier_applicability_status',
+                      'independent_oracle_status'):
+            if item.get(field) != 'COMPLETE':
+                issues.append(f'{name}: {field} is not COMPLETE')
+
+    dimensions = document.get('coverage_dimensions')
+    if not isinstance(dimensions, dict) or set(dimensions) != set(G01_G02_COVERAGE_DIMENSIONS):
+        issues.append('global coverage dimensions are missing, extra, or substituted')
+    else:
+        for dimension in G01_G02_COVERAGE_DIMENSIONS:
+            if dimensions.get(dimension) != 'COMPLETE':
+                issues.append(f'{dimension}: global coverage is not COMPLETE')
+
+    dynamic = document.get('dynamic_grammars')
+    expected_dynamic = ('rule2', 'ventilation', 'simulation')
+    if (not isinstance(dynamic, list) or len(dynamic) != len(expected_dynamic) or
+            any(not isinstance(item, dict) for item in dynamic) or
+            [item.get('boundary') for item in dynamic] != list(expected_dynamic)):
+        issues.append('structural dynamic-grammar inventory is missing, extra, reordered, or non-object')
+    else:
+        for item in dynamic:
+            boundary = item.get('boundary', '<unknown>')
+            if (item.get('structural_status') != 'COMPLETE' or
+                    item.get('static_intersection_status') != 'COMPLETE' or
+                    item.get('unsupported_syntax_status') != 'FAIL_CLOSED' or
+                    not _nonempty_string_list(item.get('validator_symbols')) or
+                    not _nonempty_string_list(item.get('key_domains'))):
+                issues.append(f'{boundary}: structural grammar proof or key-domain binding incomplete')
+
+    ambiguity = document.get('ambiguity_analysis')
+    if not isinstance(ambiguity, dict):
+        issues.append('independent ambiguity analysis is missing')
+    else:
+        for field in ('static_languages_complete', 'dynamic_static_intersections_complete',
+                      'consumer_path_ambiguities_complete', 'unresolved_ambiguities'):
+            if field == 'unresolved_ambiguities':
+                if ambiguity.get(field) != []:
+                    issues.append('unresolved supported-path or alias ambiguity remains')
+            elif ambiguity.get(field) is not True:
+                issues.append(f'{field}: independent ambiguity proof incomplete')
+    unresolved = document.get('known_unresolved_dimensions')
+    if unresolved != []:
+        issues.append('source inventory retains unresolved global dimensions')
+    return issues
+
+
+def g01_g02_condition_source_binding_issues(condition_manifest, source_inventory):
+    """Bind every condition to independently inventoried sources, paths, nodes and oracles."""
+    issues = []
+    if not isinstance(condition_manifest, dict) or not isinstance(source_inventory, dict):
+        return ['condition/source binding inputs are unavailable']
+    expected = condition_manifest.get('conditions')
+    coverage = source_inventory.get('condition_coverage')
+    if source_inventory.get('condition_coverage_status') != 'COMPLETE':
+        issues.append('independent per-condition source/path coverage is not COMPLETE')
+    if not isinstance(expected, list) or not isinstance(coverage, list):
+        return issues + ['independent per-condition source/path bindings are missing']
+    expected_ids = [item.get('condition_id') for item in expected if isinstance(item, dict)]
+    actual_ids = [item.get('condition_id') for item in coverage if isinstance(item, dict)]
+    if (len(coverage) != len(expected) or actual_ids != expected_ids):
+        issues.append('per-condition source bindings are missing, extra, duplicated, or reordered')
+    coverage_by_id = {item.get('condition_id'): item for item in coverage
+                      if isinstance(item, dict) and isinstance(item.get('condition_id'), str)}
+    exact_fields = (
+        ('source_symbols', 'source_symbols'),
+        ('path_families', 'path_families'),
+        ('invariants', 'invariants'),
+        ('mandatory_proof_nodes', 'required_proof_nodes'),
+    )
+    for condition in expected:
+        if not isinstance(condition, dict):
+            issues.append('condition manifest contains a non-object entry')
+            continue
+        condition_id = condition.get('condition_id', '<unknown>')
+        item = coverage_by_id.get(condition_id)
+        if item is None:
+            issues.append(f'{condition_id}: independent source binding missing')
+            continue
+        for inventory_field, condition_field in exact_fields:
+            if item.get(inventory_field) != condition.get(condition_field):
+                issues.append(f'{condition_id}: {inventory_field} identity differs from the condition manifest')
+        if item.get('independent_oracle_ids') != condition.get('required_proof_nodes'):
+            issues.append(f'{condition_id}: independent oracle node identities differ from mandatory proof nodes')
+        for field in ('source_callsite_ids', 'independent_oracle_ids'):
+            if not _nonempty_string_list(item.get(field)):
+                issues.append(f'{condition_id}: {field} missing or incomplete')
+        for field in ('bidirectional_path_coverage', 'semantic_branch_coverage',
+                      'carrier_applicability_complete', 'missing_error_conditional_complete',
+                      'evidence_identity_authority_complete'):
+            if item.get(field) is not True:
+                issues.append(f'{condition_id}: {field} is not proven')
+        if item.get('ambiguity_status') != 'COMPLETE':
+            issues.append(f'{condition_id}: ambiguity disposition is incomplete')
+        if item.get('condition_status') != 'COMPLETE':
+            issues.append(f'{condition_id}: independent condition proof is incomplete')
+    return issues
+
+
+def g01_g02_global_gate_issues(
+        condition_manifest, condition_sha256, source_inventory, source_inventory_sha256,
+        test_exit, proof_issues, g01_group_issues, g02_group_issues,
+        isolation_issues, generator_issues, execution_issues=(),
+        expected_condition_sha256=None, expected_source_inventory_sha256=None):
+    """Conditional global gate: exact reviewed source proof + all executable prerequisites."""
+    expected_condition_sha256 = (G01_G02_CONDITION_MANIFEST_SHA256
+                                 if expected_condition_sha256 is None
+                                 else expected_condition_sha256)
+    expected_source_inventory_sha256 = (G01_G02_SOURCE_INVENTORY_SHA256
+                                        if expected_source_inventory_sha256 is None
+                                        else expected_source_inventory_sha256)
+    issues = []
+    if condition_sha256 != expected_condition_sha256:
+        issues.append('condition manifest digest differs from the reviewed identity')
+    if source_inventory_sha256 != expected_source_inventory_sha256:
+        issues.append('source inventory digest differs from the reviewed identity')
+    issues.extend(g01_g02_condition_manifest_issues(condition_manifest))
+    issues.extend(g01_g02_source_inventory_issues(source_inventory))
+    issues.extend(g01_g02_condition_source_binding_issues(condition_manifest, source_inventory))
+    if test_exit != 0:
+        issues.append(f'mandatory isolated proof process exit={test_exit}')
+    for label, values in (
+            ('mandatory proof', proof_issues),
+            ('G01 condition nodes', g01_group_issues),
+            ('G02 condition nodes', g02_group_issues),
+            ('process-specific database isolation', isolation_issues),
+            ('canonical generator --check', generator_issues),
+            ('committed executable identity', execution_issues)):
+        issues.extend(f'{label}: {item}' for item in values)
+    return issues
+
+
 def package_a_group_issues(xml_path):
     """Require the exact finite A01-A06/N1-N7 mapping and every proof node."""
     issues = []
@@ -795,7 +1153,7 @@ def package_a_numerical_issues(xml_path, test_exit, isolation_errors, manifest_e
 
 
 def unresolved_obligations(proven, numerical_proven, package_a_proven):
-    """Resolve only executable bounded markers; never clear global obligations."""
+    """Remove only obligations explicitly returned by their bounded or conditional gates."""
     return (tuple(item for item in UNESTABLISHED if item not in proven) +
             (() if numerical_proven else R14_UNRESOLVED) +
             (() if package_a_proven else R16_UNRESOLVED))
@@ -813,7 +1171,257 @@ def proven_obligations(ledger_errors, test_exit, proof_errors):
             'ventilation_modern_and_legacy_dynamic_profile_grammar')
 
 
+def committed_execution_identity():
+    """Capture exact committed checkout and runtime executable; reject dirty/wrong branch."""
+    issues = []
+    identity = {}
+    commands = {
+        'repository_root': ('rev-parse', '--show-toplevel'),
+        'branch': ('branch', '--show-current'),
+        'commit': ('rev-parse', 'HEAD'),
+        'tree': ('rev-parse', 'HEAD^{tree}'),
+        'tracked_status': ('status', '--porcelain', '--untracked-files=no'),
+    }
+    for key, args in commands.items():
+        try:
+            result = subprocess.run(['git', '-C', str(ROOT), *args], check=False,
+                                    capture_output=True, text=True)
+        except OSError as exc:
+            issues.append(f'git identity {key} unavailable: {type(exc).__name__}')
+            continue
+        if result.returncode != 0:
+            issues.append(f'git identity {key} exit={result.returncode}')
+            continue
+        identity[key] = result.stdout.strip()
+    expected_git_root = ROOT.parents[4].resolve()
+    if identity.get('repository_root') and Path(identity['repository_root']).resolve() != expected_git_root:
+        issues.append('checkout is not the authorized repository root')
+    if identity.get('branch') != EXPECTED_ARENA_BRANCH:
+        issues.append('checkout is not on the authorized Arena branch')
+    if not identity.get('commit') or not identity.get('tree'):
+        issues.append('committed executable identity is incomplete')
+    if identity.get('tracked_status'):
+        issues.append('tracked worktree is not clean at strict execution')
+    try:
+        executable = Path(sys.executable).resolve(strict=True)
+        identity['executable'] = str(executable)
+        identity['executable_sha256'] = executable_sha256(executable)
+        expected_executable = EXPECTED_RUNTIME_EXECUTABLE.resolve(strict=True)
+        identity['expected_executable'] = str(expected_executable)
+        identity['expected_executable_sha256'] = EXPECTED_RUNTIME_EXECUTABLE_SHA256
+        identity['python_version'] = list(sys.version_info[:3])
+        identity['prefix'] = str(Path(sys.prefix).resolve())
+        identity['base_prefix'] = str(Path(sys.base_prefix).resolve())
+        if executable != expected_executable:
+            issues.append('audit process is not running the authorized A1 CPython executable')
+        if identity['executable_sha256'] != EXPECTED_RUNTIME_EXECUTABLE_SHA256:
+            issues.append('audit process CPython executable digest differs from the authorized A1 runtime')
+        if tuple(sys.version_info[:3]) != (3, 12, 12):
+            issues.append('audit process Python version is not the authorized CPython 3.12.12')
+        if Path(sys.prefix).resolve() != (EXPECTED_RUNTIME_ROOT / 'venv').resolve(strict=True):
+            issues.append('audit process virtualenv prefix differs from the authorized A1 venv')
+        if Path(sys.base_prefix).resolve() != (EXPECTED_RUNTIME_ROOT / 'python312').resolve(strict=True):
+            issues.append('audit process base prefix differs from the authorized A1 CPython install')
+    except (OSError, RuntimeError) as exc:
+        issues.append(f'Python executable identity unavailable: {type(exc).__name__}')
+    print('STRICT_EXECUTION_IDENTITY=' + json.dumps(identity, sort_keys=True), flush=True)
+    return identity, issues
+
+
+def strict_safety_preflight():
+    """Check A1 roots and owner/default database state before mutation-capable tests."""
+    issues = []
+    raw_root = os.environ.get('AGRISENCE_RUNTIME_ROOT')
+    if not raw_root:
+        issues.append('AGRISENCE_RUNTIME_ROOT is required')
+        raw_root = str(EXPECTED_RUNTIME_ROOT)
+    root = Path(raw_root)
+    if not root.is_absolute() or root.is_symlink():
+        issues.append('runtime root must be an absolute non-symlink path')
+    try:
+        resolved_root = root.resolve(strict=True)
+        if resolved_root != EXPECTED_RUNTIME_ROOT:
+            issues.append('runtime root differs from the authorized A1 root')
+        root_info = resolved_root.stat()
+        if (not stat.S_ISDIR(root_info.st_mode) or root_info.st_uid != os.getuid() or
+                stat.S_IMODE(root_info.st_mode) & 0o077):
+            issues.append('A1 runtime root is not a private owned directory')
+    except OSError as exc:
+        resolved_root = EXPECTED_RUNTIME_ROOT
+        issues.append(f'A1 runtime root unavailable: {type(exc).__name__}')
+
+    for variable in ('AGRISENSE_DB_PATH', 'AGRISENCE_DB_PATH'):
+        if variable in os.environ:
+            issues.append(f'parent process must not set {variable}')
+
+    private_paths = {
+        'TMPDIR': os.environ.get('TMPDIR'),
+        'HOME': os.environ.get('HOME'),
+        'XDG_CACHE_HOME': os.environ.get('XDG_CACHE_HOME'),
+    }
+    build_tools = os.environ.get('AGRISENCE_BUILD_TOOLS')
+    if not build_tools:
+        issues.append('AGRISENCE_BUILD_TOOLS is required')
+    else:
+        private_paths['AGRISENCE_BUILD_TOOLS'] = build_tools
+    for label, raw_path in private_paths.items():
+        if not raw_path:
+            issues.append(f'{label} is required')
+            continue
+        path = Path(raw_path)
+        if not path.is_absolute() or path.is_symlink():
+            issues.append(f'{label} must be absolute and not a symlink')
+            continue
+        try:
+            resolved = path.resolve(strict=True)
+            if not resolved.is_relative_to(resolved_root):
+                issues.append(f'{label} is outside the A1 runtime root')
+            info = resolved.stat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+                issues.append(f'{label} is not an owned directory')
+            if label != 'AGRISENCE_BUILD_TOOLS' and stat.S_IMODE(info.st_mode) & 0o077:
+                issues.append(f'{label} is not private')
+        except OSError as exc:
+            issues.append(f'{label} unavailable: {type(exc).__name__}')
+
+    data_directory = ROOT / 'data'
+    if data_directory.is_symlink() or not data_directory.is_dir():
+        issues.append('backend data directory is missing or a symlink; default DB containment is not established')
+    else:
+        try:
+            if not data_directory.resolve(strict=True).is_relative_to(ROOT.resolve(strict=True)):
+                issues.append('backend data directory resolves outside the authorized checkout')
+        except OSError as exc:
+            issues.append(f'backend data directory containment unavailable: {type(exc).__name__}')
+    default_database = data_directory / 'agrisense_state.sqlite3'
+    for path in (default_database, Path(str(default_database) + '-wal'),
+                 Path(str(default_database) + '-shm'), Path(str(default_database) + '-journal')):
+        if path.exists() or path.is_symlink():
+            issues.append(f'owner/default database or sidecar exists; stop without opening it: {path}')
+    for issue in issues:
+        print('STRICT_SAFETY_PREFLIGHT_ISSUE=' + issue, flush=True)
+    print('STRICT_SAFETY_PREFLIGHT=' + ('PASS' if not issues else 'FAIL'), flush=True)
+    return issues
+
+
+def _run_readonly_check(label, command, cwd=ROOT):
+    """Run a read-only preflight and retain its literal command and output."""
+    print(f'{label}_COMMAND=' + ' '.join(str(item) for item in command), flush=True)
+    try:
+        result = subprocess.run(command, cwd=cwd, env=os.environ.copy(), check=False,
+                                capture_output=True, text=True)
+    except OSError as exc:
+        print(f'{label}_ERROR={type(exc).__name__}', flush=True)
+        return 127, [f'command unavailable: {type(exc).__name__}']
+    for line in (result.stdout + result.stderr).splitlines():
+        print(f'{label}_OUTPUT={line}', flush=True)
+    print(f'{label}_EXIT={result.returncode}', flush=True)
+    return result.returncode, ([] if result.returncode == 0 else
+                               [f'command exit={result.returncode}'])
+
+
+def audit_artifact_destinations(identity):
+    """Require pre-created private A1 destinations; never overwrite prior evidence."""
+    issues = []
+    raw = os.environ.get(AUDIT_ARTIFACT_DIR_ENV)
+    if not raw:
+        return None, {}, [f'{AUDIT_ARTIFACT_DIR_ENV} is required to retain JUnit and DB attestation']
+    directory = Path(raw)
+    if not directory.is_absolute() or directory.is_symlink():
+        return None, {}, [f'{AUDIT_ARTIFACT_DIR_ENV} must be absolute and not a symlink']
+    try:
+        directory = directory.resolve(strict=True)
+        if not directory.is_relative_to(EXPECTED_RUNTIME_ROOT):
+            issues.append('audit evidence directory is outside the A1 runtime root')
+        info = directory.stat()
+        if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or
+                stat.S_IMODE(info.st_mode) & 0o077):
+            issues.append('audit evidence directory is not private and owned')
+    except OSError as exc:
+        return None, {}, [f'audit evidence directory unavailable: {type(exc).__name__}']
+    suffix = str(identity.get('commit', 'unknown'))[:12]
+    destinations = {
+        'junit': directory / f'strict-audit-{suffix}-proof.xml',
+        'database_attestation': directory / f'strict-audit-{suffix}-database-attestation.json',
+    }
+    for path in destinations.values():
+        if path.exists() or path.is_symlink():
+            issues.append(f'audit artifact destination already exists; preserve it: {path}')
+    return directory, destinations, issues
+
+
+def persist_audit_artifacts(sources, destinations):
+    """Copy only the required text report/JUnit out of the temporary isolation root."""
+    issues = []
+    for key, source in sources.items():
+        destination = destinations.get(key)
+        if destination is None:
+            issues.append(f'{key}: evidence destination missing')
+            continue
+        try:
+            if not source.is_file() or source.is_symlink():
+                issues.append(f'{key}: source artifact missing or unsafe')
+                continue
+            fd = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            try:
+                with source.open('rb') as input_stream, os.fdopen(fd, 'wb') as output_stream:
+                    shutil.copyfileobj(input_stream, output_stream)
+                    output_stream.flush()
+                    os.fsync(output_stream.fileno())
+            except BaseException:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                raise
+            digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+            print(f'AUDIT_ARTIFACT_{key.upper()}={destination} SHA256={digest}', flush=True)
+        except OSError as exc:
+            issues.append(f'{key}: artifact persistence failed ({type(exc).__name__})')
+    return issues
+
+
 def main():
+    identity, execution_issues = committed_execution_identity()
+    safety_issues = strict_safety_preflight()
+    if execution_issues or safety_issues:
+        for issue in execution_issues:
+            print('EXECUTION_IDENTITY_ISSUE=' + issue, flush=True)
+        return 2
+
+    artifact_directory, artifact_destinations, artifact_issues = audit_artifact_destinations(identity)
+    if artifact_issues:
+        for issue in artifact_issues:
+            print('AUDIT_ARTIFACT_PREFLIGHT_ISSUE=' + issue, flush=True)
+        return 2
+
+    runtime_code, runtime_issues = _run_readonly_check(
+        'RUNTIME_PREFLIGHT', ['bash', str(ROOT / 'scripts/f02_b3_2_runtime/runtime.sh'), '--preflight'])
+    if runtime_code != 0:
+        for issue in runtime_issues:
+            print('RUNTIME_PREFLIGHT_ISSUE=' + issue, flush=True)
+        return 2
+    generator_code, generator_issues = _run_readonly_check(
+        'CANONICAL_GENERATOR_CHECK',
+        [sys.executable, str(ROOT / 'scripts/generate_f02_b3_2_partial_matrix.py'), '--check'])
+    print('CANONICAL_GENERATOR_STATUS=' + ('PASS' if generator_code == 0 else 'FAIL'), flush=True)
+    print('STRICT_PRETEST_GATES=PASS', flush=True)
+
+    try:
+        condition_bytes = G01_G02_CONDITION_MANIFEST.read_bytes()
+        condition_manifest = json.loads(condition_bytes.decode('utf-8'))
+        condition_sha256 = hashlib.sha256(condition_bytes).hexdigest()
+    except (OSError, UnicodeError, ValueError, TypeError) as exc:
+        condition_manifest, condition_sha256 = None, ''
+        print('G01_G02_CONDITION_MANIFEST_READ_ISSUE=' + type(exc).__name__, flush=True)
+    try:
+        source_inventory_bytes = G01_G02_SOURCE_INVENTORY.read_bytes()
+        source_inventory = json.loads(source_inventory_bytes.decode('utf-8'))
+        source_inventory_sha256 = hashlib.sha256(source_inventory_bytes).hexdigest()
+    except (OSError, UnicodeError, ValueError, TypeError) as exc:
+        source_inventory, source_inventory_sha256 = None, ''
+        print('G01_G02_SOURCE_INVENTORY_READ_ISSUE=' + type(exc).__name__, flush=True)
+
     try:
         matrix = json.loads(MATRIX.read_text(encoding='utf-8'))
         issues = ledger_issues(matrix)
@@ -841,6 +1449,7 @@ def main():
         xml = isolation_root / 'proof.xml'
         cmd = [
             sys.executable, '-m', 'pytest', '-q', '-p', 'pytest_db_isolation',
+            '-o', 'xfail_strict=true',
             '--basetemp', str(pytest_tmpdir / 'basetemp'),
             *PROOF_TESTS, *EXTRA_PROOF_TESTS, '--tb=short', '--junitxml=' + str(xml),
         ]
@@ -896,9 +1505,25 @@ def main():
                                    g02_proof_issues or code != 0)
         package_a_issues = package_a_numerical_issues(xml, code, isolation_issues, manifest_issues)
         proof_issues.extend(f'Package-A conditional closure: {issue}' for issue in package_a_issues)
+        artifact_issues = persist_audit_artifacts(
+            {'junit': xml, 'database_attestation': isolation_report}, artifact_destinations)
+        proof_issues.extend(f'audit evidence persistence: {issue}' for issue in artifact_issues)
+        for issue in artifact_issues:
+            print('AUDIT_ARTIFACT_ISSUE=' + issue, flush=True)
         for issue in proof_issues:
             print('PROOF_ISSUE=', issue, flush=True)
+        post_safety_issues = strict_safety_preflight()
+        for issue in post_safety_issues:
+            print('POST_TEST_SAFETY_ISSUE=' + issue, flush=True)
     package_a_proven = not package_a_issues
+    global_gate_issues = g01_g02_global_gate_issues(
+        condition_manifest, condition_sha256, source_inventory, source_inventory_sha256,
+        code, proof_issues, g01_proof_issues, g02_proof_issues,
+        isolation_issues, generator_issues,
+        execution_issues + post_safety_issues + artifact_issues)
+    print('G01_G02_GLOBAL_GATE=' + ('PASS' if not global_gate_issues else 'FAIL'), flush=True)
+    for issue in global_gate_issues:
+        print('G01_G02_GLOBAL_GATE_ISSUE=' + issue, flush=True)
     print('INDEPENDENT_BOUNDED_TEST_EXIT=', code, flush=True)
     print('PROOF_COLLECTION_AND_STATUS=' + ('FAIL' if proof_issues else 'PASS'), flush=True)
     print('PACKAGE_A_NUMERICAL_CLOSURE=' + ('PASS_FINITE_BOUND' if package_a_proven else 'OPEN'), flush=True)
@@ -936,15 +1561,19 @@ def main():
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)
-    proven = proven_obligations(issues, code, proof_issues)
+    bounded_proven = proven_obligations(issues, code, proof_issues)
+    conditional_global_proven = G01_G02_GLOBAL_IDS if not global_gate_issues else ()
+    proven = bounded_proven + conditional_global_proven
     numerical_proven = not issues and not proof_issues and code == 0
     print('R14_BINARY_BOUNDARY_PROOF=' + ('PASS_BOUNDED_PENDING_REVIEW' if numerical_proven else 'FAIL_OR_UNAVAILABLE'), flush=True)
     unresolved = unresolved_obligations(proven, numerical_proven, package_a_proven)
-    for item in proven:
+    for item in bounded_proven:
         print('ESTABLISHED_BOUNDED=', item, flush=True)
+    for item in conditional_global_proven:
+        print('ESTABLISHED_GLOBAL_CONDITIONAL=', item, flush=True)
     for item in unresolved:
         print('UNESTABLISHED=', item, flush=True)
-    complete = completion_status(issues + proof_issues, code, unresolved)
+    complete = completion_status(issues + proof_issues + global_gate_issues, code, unresolved)
     print('STRICT_COMPLETION=' + ('PASS' if complete else 'FAIL'), flush=True)
     return 0 if complete else 1
 

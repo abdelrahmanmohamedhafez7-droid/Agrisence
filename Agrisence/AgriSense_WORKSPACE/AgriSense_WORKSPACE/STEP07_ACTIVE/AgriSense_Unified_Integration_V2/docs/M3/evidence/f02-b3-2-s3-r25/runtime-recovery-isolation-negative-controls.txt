@@ -1,0 +1,6 @@
+Negative pre-import guard controls; expected process failure before api.app import; no tests execute.
+Default DB and sidecars absent before both attempts.
+
+CASE 1: only misspelled AGRISENCE_DB_PATH points at repository default; correct AGRISENSE_DB_PATH absent.
+pytest 9.2.0
+UNEXPECTED_SUCCESS

@@ -1,0 +1,24 @@
+{
+  "application_db_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/app.sqlite3",
+  "assigned_database_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/app.sqlite3",
+  "environment_database_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/app.sqlite3",
+  "executable": "/home/user/.cache/agrisense-b32/python312/bin/python3.12",
+  "executable_sha256": "a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53",
+  "isolation_root": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e",
+  "misspelled_variable_present": false,
+  "pid": 32289,
+  "ppid": 32287,
+  "pragma_database_list": [
+    {
+      "file": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/app.sqlite3",
+      "name": "main",
+      "seq": 0
+    }
+  ],
+  "pragma_main_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/app.sqlite3",
+  "pytest_tmpdir": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/pytest-tmp",
+  "status": "PASS",
+  "store_db_path": "/home/user/.cache/agrisense-b32/tmp/agrisense-pytest-isolation-p6qiid2e/app.sqlite3",
+  "uid": 1001,
+  "verified_at_utc": "2026-12-01T14:09:06.740261+00:00"
+}

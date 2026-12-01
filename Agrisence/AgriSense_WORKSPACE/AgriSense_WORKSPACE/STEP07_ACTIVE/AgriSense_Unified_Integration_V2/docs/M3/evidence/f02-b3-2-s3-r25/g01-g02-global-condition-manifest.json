@@ -1,0 +1,645 @@
+{
+  "schema_version": 1,
+  "kind": "finite-g01-g02-condition-manifest",
+  "scope": "FINITE_BOUNDED_CONDITION_MAP_NOT_GLOBAL_CLOSURE",
+  "review_status": "PENDING_INDEPENDENT_REVIEW",
+  "global_closure_authorized": false,
+  "global_obligations": [
+    {
+      "id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "condition_ids": [
+        "G01-01",
+        "G01-02",
+        "G01-03",
+        "G01-04",
+        "G01-05",
+        "G01-06",
+        "G01-07",
+        "G01-08",
+        "G01-09",
+        "G01-10",
+        "G01-11"
+      ],
+      "status": "UNESTABLISHED"
+    },
+    {
+      "id": "independent_all_supported_paths_and_ambiguities",
+      "condition_ids": [
+        "G02-01",
+        "G02-02",
+        "G02-03",
+        "G02-04",
+        "G02-05",
+        "G02-06",
+        "G02-07",
+        "G02-08",
+        "G02-09",
+        "G02-10",
+        "G02-11"
+      ],
+      "status": "UNESTABLISHED"
+    }
+  ],
+  "conditions": [
+    {
+      "condition_id": "G01-01",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "independent_nine_consumer_path_oracle",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures",
+        "test_f02_b3_2_s3_r1::test_oracle_detects_mutations"
+      ],
+      "source_symbols": [
+        "preprocessing.feature_compatibility._consumer_feature",
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "rules.backend_adapter.evaluate_request",
+        "api.unified_workflow._independent_rule4",
+        "services.water_source.resolve_water_source",
+        "services.pump_simulation.PumpSimulation.set_policy",
+        "services.pump_simulation.PumpSimulation.create_operation",
+        "services.pump_simulation.PumpSimulation.transition",
+        "services.vent_controller.evaluate_vent_decision",
+        "services.vent_simulation.VentSimulation"
+      ],
+      "path_families": [
+        "all nine current S3 consumer roots",
+        "real callable signatures",
+        "direct and structured dynamic roots"
+      ],
+      "invariants": [
+        "independent source-derived inventory",
+        "exact forward and reverse bindings",
+        "mutation detection"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-02",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "simulation_and_greenhouse_semantics",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
+        "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
+        "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
+        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations"
+      ],
+      "source_symbols": [
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "rules.backend_adapter.evaluate_request"
+      ],
+      "path_families": [
+        "simulation readings, metadata, water-source branches and profile/configuration",
+        "greenhouse request readings, irrigation config and context",
+        "96 S1/S2 greenhouse extras separately dispositioned"
+      ],
+      "invariants": [
+        "feature/category/representation",
+        "applicability and conditional branches",
+        "validation and missing/error behavior",
+        "authority restriction"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-03",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "pump_policy_and_water_source_semantics",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle",
+        "test_f02_b3_2_s3_r5::test_policy_oracle_detects_contract_mutations",
+        "test_f02_b3_2_s3_r5::test_water_source_contract_oracle",
+        "test_f02_b3_2_s3_r5::test_water_source_oracle_detects_mutations"
+      ],
+      "source_symbols": [
+        "services.pump_simulation.PumpSimulation.set_policy",
+        "services.water_source.resolve_water_source"
+      ],
+      "path_families": [
+        "policy identity, scope and numeric limit parameters",
+        "tank/float, network/alternative, quality/time and freshness branches"
+      ],
+      "invariants": [
+        "exact parameter binding",
+        "branch and metadata semantics",
+        "invalid/missing behavior",
+        "no actuation authority"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-04",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "irrigation_and_pump_operation_semantics",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r6::test_workflow_family_oracle",
+        "test_f02_b3_2_s3_r6::test_workflow_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
+        "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
+        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation"
+      ],
+      "source_symbols": [
+        "api.unified_workflow._independent_rule4",
+        "services.pump_simulation.PumpSimulation.create_operation",
+        "services.pump_simulation.PumpSimulation.transition"
+      ],
+      "path_families": [
+        "workflow irrigation readings/configuration/scope",
+        "pump operation creation and policy precedence",
+        "transition identity, version, time and delivery evidence"
+      ],
+      "invariants": [
+        "source-bound semantics",
+        "evidence identity",
+        "pre-write rejection",
+        "A01-A06/B01-B04/C01 scopes preserved"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-05",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "ventilation_and_lifecycle_semantics",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_policy_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_policy_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_weather_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_weather_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_projection_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_projection_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_rule3_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_rule3_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_context_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_context_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_optional_light_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_optional_light_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_climate_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_climate_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_initialization_family_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_initialization_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_create_context_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_create_context_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_confirmation_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_confirmation_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_action_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_lifecycle_action_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_simulation_profile_metadata_oracle",
+        "test_f02_b3_2_s3_r6::test_simulation_profile_metadata_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle"
+      ],
+      "source_symbols": [
+        "services.vent_controller.evaluate_vent_decision",
+        "services.vent_simulation.VentSimulation"
+      ],
+      "path_families": [
+        "climate/weather/policy/Rule3/light/profile contexts",
+        "all declared vent lifecycle methods and evidence"
+      ],
+      "invariants": [
+        "selected and unselected context",
+        "missing/optional/invalid branches",
+        "profile and metadata binding",
+        "authority restriction"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-06",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "all_nine_actual_entry_carriers",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r9::test_nine_actual_boundaries_forward_original_evidence_before_persistence",
+        "test_f02_b3_2_s3_r9::test_shared_guard_evidence_types_and_recursive_carriers",
+        "test_f02_b3_2_s3_r9::test_shared_guard_reading_metadata_and_value",
+        "test_f02_b3_2_s3_r9::test_ventilation_result_traversal_metadata",
+        "test_f02_b3_2_s3_r9::test_result_traversal_is_consumer_specific_not_universal",
+        "test_f02_b3_2_s3_r9::test_shared_carrier_probes_detect_real_guard_mutations"
+      ],
+      "source_symbols": [
+        "preprocessing.feature_compatibility.guard_consumer_evidence",
+        "preprocessing.feature_compatibility._consumer_feature",
+        "all nine consumer entrypoints"
+      ],
+      "path_families": [
+        "dict/list/tuple",
+        "Reading.value/unit",
+        "consumer-specific Result.details and metadata"
+      ],
+      "invariants": [
+        "original evidence object preserved",
+        "actual boundary rejection before persistence",
+        "consumer-specific carrier applicability",
+        "no universal Result.status traversal"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-07",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "greenhouse_request_actual_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r20_d01::test_d01_independent_greenhouse_water_and_state_contract_oracle",
+        "test_f02_b3_2_s3_r20_d01::test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
+        "test_f02_b3_2_s3_r20_d01::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
+        "test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths"
+      ],
+      "source_symbols": [
+        "rules.backend_adapter.evaluate_request"
+      ],
+      "path_families": [
+        "D01 water-level and prior-dose/state intersections",
+        "Rule4 overlap"
+      ],
+      "invariants": [
+        "actual-boundary evidence rejection",
+        "default/domain and missing/error behavior",
+        "pre-write no-mutation"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-08",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "pump_create_actual_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r21_d02::test_d02_independent_actual_create_limit_oracle",
+        "test_f02_b3_2_s3_r21_d02::test_d02_actual_first_operation_limit_bounds_reservation",
+        "test_f02_b3_2_s3_r21_d02::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit",
+        "test_f02_b3_2_s3_r21_d02::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes",
+        "test_f02_b3_2_s3_r21_d02::test_d02_all_typed_evidence_rejected_at_actual_create_limit"
+      ],
+      "source_symbols": [
+        "services.pump_simulation.PumpSimulation.create_operation"
+      ],
+      "path_families": [
+        "D02 first-operation max_run_s",
+        "persisted policy versus caller precedence"
+      ],
+      "invariants": [
+        "first-operation scope",
+        "missing/invalid fail-closed",
+        "pre-write no-mutation",
+        "A01-A06 numerical scope preserved"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-09",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "pump_transition_actual_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r22_d03::test_d03_independent_actual_confirm_volume_contract_oracle",
+        "test_f02_b3_2_s3_r22_d03::test_d03_actual_valid_delivery_confirms_and_persists_original_evidence",
+        "test_f02_b3_2_s3_r22_d03::test_d03_missing_or_invalid_delivery_rejects_without_mutation",
+        "test_f02_b3_2_s3_r22_d03::test_d03_delivery_scope_version_metadata_and_replay_intersections",
+        "test_f02_b3_2_s3_r22_d03::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database"
+      ],
+      "source_symbols": [
+        "services.pump_simulation.PumpSimulation.transition"
+      ],
+      "path_families": [
+        "D03 confirm evidence.delivered_ml",
+        "event/operation/scope/version/replay intersections"
+      ],
+      "invariants": [
+        "original evidence persistence",
+        "missing/invalid rejection",
+        "pre-database rejection",
+        "cancel/fault/timeout scopes distinct"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-10",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "vent_controller_actual_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r23_d04::test_d04_independent_actual_hysteresis_contract_oracle",
+        "test_f02_b3_2_s3_r23_d04::test_d04_default_and_profile_gap_bound_control_hysteresis_policy",
+        "test_f02_b3_2_s3_r23_d04::test_d04_release_boundary_is_inclusive_and_band_specific",
+        "test_f02_b3_2_s3_r23_d04::test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections",
+        "test_f02_b3_2_s3_r23_d04::test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation"
+      ],
+      "source_symbols": [
+        "services.vent_controller.evaluate_vent_decision"
+      ],
+      "path_families": [
+        "D04 policy.hysteresis_band_c",
+        "forecast remains diagnostic"
+      ],
+      "invariants": [
+        "default/profile gap semantics",
+        "inclusive release boundary",
+        "actual controller boundary",
+        "no new thresholds"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G01-11",
+      "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "proof_group": "vent_lifecycle_actual_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r24_d05::test_d05_independent_actual_duration_contract_oracle",
+        "test_f02_b3_2_s3_r24_d05::test_d05_method_scope_and_duration_path_intersections_are_exact",
+        "test_f02_b3_2_s3_r24_d05::test_d05_actual_duration_domain_is_bounded_and_checked_before_database",
+        "test_f02_b3_2_s3_r24_d05::test_d05_expiry_boundary_is_exact_and_preserves_activation_history",
+        "test_f02_b3_2_s3_r24_d05::test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate",
+        "test_f02_b3_2_s3_r24_d05::test_d05_all_typed_evidence_rejected_at_duration_before_database"
+      ],
+      "source_symbols": [
+        "services.vent_simulation.VentSimulation.activate_override"
+      ],
+      "path_families": [
+        "D05 duration_s and exact lifecycle method/scope"
+      ],
+      "invariants": [
+        "bounded duration domain",
+        "expiry boundary",
+        "pre-database rejection",
+        "A/B identity and legacy noncoverage separate"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-01",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "static_alias_catalog_and_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r25_global_inventory::test_static_alias_catalog_and_s3_rows_are_exactly_pinned",
+        "test_f02_b3_2_s3_r25_global_inventory::test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve",
+        "test_f02_b3_2_s3_r25_global_inventory::test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline"
+      ],
+      "source_symbols": [
+        "config/f02_b3_2_feature_contracts.json:path_aliases",
+        "preprocessing.feature_compatibility._feature_matrix",
+        "preprocessing.feature_compatibility._consumer_feature",
+        "scripts/generate_f02_b3_2_partial_matrix.py"
+      ],
+      "path_families": [
+        "4,855 aliases across 16 namespaces",
+        "528 S3 rows",
+        "anchored supported regex grammar"
+      ],
+      "invariants": [
+        "exact alias and row identities",
+        "cross-feature language intersection checks",
+        "unsupported syntax fails closed",
+        "generator consistency"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-02",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "independent_s3_expected_paths",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures"
+      ],
+      "source_symbols": [
+        "tests/test_f02_b3_2_s3_r1.py:expected",
+        "actual nine production callable signatures"
+      ],
+      "path_families": [
+        "540 finite independent witnesses",
+        "all current S3 consumer roots"
+      ],
+      "invariants": [
+        "independent path transcription",
+        "signature binding",
+        "mutation controls"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-03",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "all_s3_rows_have_independent_expected_paths",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r25_global_inventory::test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally"
+      ],
+      "source_symbols": [
+        "tests/test_f02_b3_2_s3_r1.py:expected",
+        "config/f02_b3_2_feature_contracts.json:s3_contract_coverage",
+        "preprocessing.feature_compatibility._consumer_feature"
+      ],
+      "path_families": [
+        "540 witnesses against 528 declared rows",
+        "12 shared-root rows with two witnesses"
+      ],
+      "invariants": [
+        "forward and reverse coverage",
+        "exact feature/category binding",
+        "current row-set identity"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-04",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "historical_alias_bijections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r8::test_seven_consumer_historical_alias_bidirectional_bindings",
+        "test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
+      ],
+      "source_symbols": [
+        "tests/test_f02_b3_2_s3_r8.py",
+        "current compatibility matrix and historical bindings"
+      ],
+      "path_families": [
+        "seven historical consumer bindings",
+        "ventilation profile aggregate"
+      ],
+      "invariants": [
+        "bidirectional exact bindings",
+        "no extra/conflicting aggregate entries"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-05",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "legacy_alias_dispositions",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
+        "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
+        "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
+        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation"
+      ],
+      "source_symbols": [
+        "services.rule4_simulation.simulation_irrigation_decision",
+        "rules.backend_adapter.evaluate_request"
+      ],
+      "path_families": [
+        "simulation args[3]/args[4] direct-guard aliases",
+        "96 greenhouse S1/S2 aliases"
+      ],
+      "invariants": [
+        "independent finite disposition",
+        "mutation detection",
+        "no silent widening to S3 scalar support"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-06",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "rule2_dynamic_grammar_and_live_corpus",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+        "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
+        "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected"
+      ],
+      "source_symbols": [
+        "preprocessing.feature_compatibility._resolve_dynamic_profile",
+        "preprocessing.feature_compatibility._path_child",
+        "rules.profile_validator.validate_profiles",
+        "config/profiles_dynamic_draft.json"
+      ],
+      "path_families": [
+        "crops and profile_data.crops",
+        "crop/stage/medium and reference/schema key domains",
+        "1,736 checked-in leaves"
+      ],
+      "invariants": [
+        "validator-derived admissible keys",
+        "delimiter-bearing key handling",
+        "static/dynamic collision rejection",
+        "finite corpus is regression evidence only"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-07",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "rule2_structured_static_intersections",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict"
+      ],
+      "source_symbols": [
+        "preprocessing.feature_compatibility._resolve_dynamic_profile",
+        "preprocessing.feature_compatibility._consumer_feature",
+        "rules.profile_validator.validate_profiles"
+      ],
+      "path_families": [
+        "Rule2 args[0].crops and profile_data.crops",
+        "all static Rule2 aliases"
+      ],
+      "invariants": [
+        "structural language intersection proof",
+        "concrete corpus reconciled bidirectionally",
+        "unknown key behavior"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-08",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "ventilation_dynamic_grammar",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle",
+        "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle"
+      ],
+      "source_symbols": [
+        "preprocessing.feature_compatibility._vent_profile_context_status",
+        "preprocessing.feature_compatibility._resolve_dynamic_profile",
+        "services.vent_controller._validate_crop_stage",
+        "services.vent_controller._profile_targets_for_daypart",
+        "services.vent_controller._rule3_settings"
+      ],
+      "path_families": [
+        "modern and legacy environment/crop branches",
+        "stage/daypart t/rh and Rule3 limits"
+      ],
+      "invariants": [
+        "selected/unselected contexts",
+        "missing/invalid/optional branches",
+        "structural grammar and ambiguity checks"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-09",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "simulation_dynamic_grammar",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary"
+      ],
+      "source_symbols": [
+        "services.rule4_simulation.simulation_profile_for",
+        "preprocessing.feature_compatibility._consumer_feature"
+      ],
+      "path_families": [
+        "simulation_profiles entry dictionary key",
+        "exact eight fields: media/method/unit/start/target/stop/key/source"
+      ],
+      "invariants": [
+        "finite field schema",
+        "non-string key behavior",
+        "missing/extra/wrong-binding controls",
+        "no arbitrary child grammar"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-10",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "dynamic_static_root_separation",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases"
+      ],
+      "source_symbols": [
+        "preprocessing.feature_compatibility._resolve_dynamic_profile",
+        "preprocessing.feature_compatibility._consumer_feature",
+        "config/f02_b3_2_feature_contracts.json:path_aliases"
+      ],
+      "path_families": [
+        "ventilation profile_data root",
+        "simulation_profiles root",
+        "Rule2 structured profile paths"
+      ],
+      "invariants": [
+        "root and nested language separation",
+        "static/dynamic collisions fail closed"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    },
+    {
+      "condition_id": "G02-11",
+      "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+      "proof_group": "audit_negative_control",
+      "required_proof_nodes": [
+        "test_f02_b3_2_s3_r25_global_inventory::test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
+        "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+        "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+        "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
+      ],
+      "source_symbols": [
+        "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py",
+        "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+      ],
+      "path_families": [
+        "exact G01/G02 condition identities",
+        "proof nodes/manifests",
+        "source inventory/generator/isolation predicates"
+      ],
+      "invariants": [
+        "missing/substituted identity fails",
+        "failed/skipped proof fails",
+        "no unconditional global-marker removal"
+      ],
+      "coverage_class": "BOUNDED_ONLY"
+    }
+  ]
+}

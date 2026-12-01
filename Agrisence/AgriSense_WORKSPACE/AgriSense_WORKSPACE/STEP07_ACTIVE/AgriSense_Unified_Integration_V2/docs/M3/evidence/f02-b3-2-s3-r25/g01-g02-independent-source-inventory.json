@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "kind": "g01-g02-independent-source-inventory",
+  "inventory_status": "INCOMPLETE",
+  "basis": "R25 finite crosswalk and retained R1-R25 evidence; not a complete independent source-derived inventory.",
+  "independent_derivation_complete": false,
+  "independent_review_status": "PENDING",
+  "global_closure_authorized": false,
+  "source_files": {
+    "preprocessing/feature_compatibility.py": "e0a25e3dc82fe6d436fb20bc29ea282eef96845fe409ac663834013391903258",
+    "services/rule4_simulation.py": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+    "rules/backend_adapter.py": "990fa17f14a4487b5acb6da1ec3e569cdc3131b2bc0057e8dcabe2e6e1426359",
+    "services/pump_simulation.py": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+    "services/water_source.py": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651",
+    "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+    "services/vent_controller.py": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+    "services/vent_simulation.py": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
+    "rules/profile_validator.py": "056112ba3a4113a7fb10aef773d7395449df40e4b553bc9d4faad2c6c57a95ce",
+    "rules/rule2_comprehensive.py": "594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b"
+  },
+  "consumers": [
+    {
+      "consumer": "rule4_simulation",
+      "source_symbols": [
+        "services/rule4_simulation.simulation_irrigation_decision",
+        "services.rule4_simulation.simulation_profile_for"
+      ],
+      "known_path_families": [
+        "simulation roots, readings/metadata, water-source branches, profile/configuration, args[3]/args[4]"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "greenhouse_request",
+      "source_symbols": [
+        "rules.backend_adapter.evaluate_request"
+      ],
+      "known_path_families": [
+        "request readings/metadata, irrigation config/context, Rule4 overlap, separately dispositioned S1/S2 aliases"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "irrigation",
+      "source_symbols": [
+        "api.unified_workflow._independent_rule4",
+        "api.unified_workflow.WorkflowRequest"
+      ],
+      "known_path_families": [
+        "workflow moisture/water/dose/state/flow, scope and claims"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "water_source",
+      "source_symbols": [
+        "services.water_source.resolve_water_source"
+      ],
+      "known_path_families": [
+        "tank/float, network/alternative, source/quality/time, threshold/freshness"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "pump_create",
+      "source_symbols": [
+        "services.pump_simulation.PumpSimulation.create_operation"
+      ],
+      "known_path_families": [
+        "event/scope/crop/stage/environment, irrigation payload, simulation claims"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "pump_transition",
+      "source_symbols": [
+        "services.pump_simulation.PumpSimulation.transition"
+      ],
+      "known_path_families": [
+        "operation/event/version/scope/time and delivery/water-source evidence"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "pump_policy",
+      "source_symbols": [
+        "services.pump_simulation.PumpSimulation.set_policy"
+      ],
+      "known_path_families": [
+        "event/scope, daily/cycle/run/flow limits, tolerance/reason/time"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "ventilation",
+      "source_symbols": [
+        "services.vent_controller.evaluate_vent_decision"
+      ],
+      "known_path_families": [
+        "climate/readings, forecast/weather, reported state/operations, policy, Rule3/light/profile/settings"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    },
+    {
+      "consumer": "vent_lifecycle",
+      "source_symbols": [
+        "services.vent_simulation.VentSimulation.initialize_state",
+        "services.vent_simulation.VentSimulation.activate_override",
+        "services.vent_simulation.VentSimulation.release_override",
+        "services.vent_simulation.VentSimulation.create_operation",
+        "services.vent_simulation.VentSimulation.assess_operation_safety",
+        "services.vent_simulation.VentSimulation.acknowledge_operation",
+        "services.vent_simulation.VentSimulation.start_operation",
+        "services.vent_simulation.VentSimulation.mark_result_pending",
+        "services.vent_simulation.VentSimulation.confirm_result",
+        "services.vent_simulation.VentSimulation.fail_operation",
+        "services.vent_simulation.VentSimulation.cancel_operation"
+      ],
+      "known_path_families": [
+        "climate/weather and metadata, lifecycle identity/state/evidence/actions, override duration/time"
+      ],
+      "source_callsite_inventory_status": "UNESTABLISHED",
+      "signature_parameter_bindings_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage_status": "BOUNDED_ONLY",
+      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
+      "independent_oracle_status": "BOUNDED_ONLY",
+      "complete": false
+    }
+  ],
+  "coverage_dimensions": {
+    "all_guard_call_sites": "UNESTABLISHED",
+    "all_callable_signatures_and_parameters": "BOUNDED_ONLY",
+    "all_supported_path_families_bidirectionally": "UNESTABLISHED",
+    "all_representations_and_applicability": "BOUNDED_ONLY",
+    "validation_missing_error_and_conditional_semantics": "BOUNDED_ONLY",
+    "evidence_identity_and_authority_restrictions": "BOUNDED_ONLY",
+    "consumer_specific_carrier_intersections": "REPRESENTATIVE_ONLY",
+    "dynamic_key_domains_structurally_bounded": "UNESTABLISHED",
+    "static_and_dynamic_ambiguities_complete": "UNESTABLISHED",
+    "unsupported_grammar_fails_closed": "BOUNDED_CURRENT_REGEX_PARSER"
+  },
+  "known_unresolved_dimensions": [
+    "complete production guard-callsite inventory",
+    "complete independently justified supported paths",
+    "per-consumer complete carrier applicability",
+    "validator-derived dynamic key domains for all supported profiles",
+    "complete dynamic/static ambiguity proof",
+    "independent review of all source mappings"
+  ],
+  "preservation_boundary": "No protected historical owner data was read or reconstructed for this inventory.",
+  "condition_coverage_status": "UNESTABLISHED",
+  "condition_coverage": [],
+  "dynamic_grammars": [
+    {
+      "boundary": "rule2",
+      "structural_status": "UNESTABLISHED",
+      "static_intersection_status": "BOUNDED_ONLY",
+      "unsupported_syntax_status": "FAIL_CLOSED",
+      "validator_symbols": [
+        "rules.profile_validator.validate_profiles",
+        "preprocessing.feature_compatibility._resolve_dynamic_profile"
+      ],
+      "key_domains": [
+        "crops",
+        "references",
+        "stages",
+        "indices"
+      ]
+    },
+    {
+      "boundary": "ventilation",
+      "structural_status": "UNESTABLISHED",
+      "static_intersection_status": "BOUNDED_ONLY",
+      "unsupported_syntax_status": "FAIL_CLOSED",
+      "validator_symbols": [
+        "services.vent_controller._validate_crop_stage",
+        "services.vent_controller._profile_targets_for_daypart",
+        "services.vent_controller._rule3_settings"
+      ],
+      "key_domains": [
+        "crop/stage/daypart",
+        "temperature/humidity leaves",
+        "Rule3 settings"
+      ]
+    },
+    {
+      "boundary": "simulation",
+      "structural_status": "BOUNDED_ONLY",
+      "static_intersection_status": "BOUNDED_ONLY",
+      "unsupported_syntax_status": "FAIL_CLOSED",
+      "validator_symbols": [
+        "services.rule4_simulation.simulation_profile_for"
+      ],
+      "key_domains": [
+        "profile dictionary key",
+        "media/method/unit/start/target/stop/key/source"
+      ]
+    }
+  ],
+  "ambiguity_analysis": {
+    "static_languages_complete": false,
+    "dynamic_static_intersections_complete": false,
+    "consumer_path_ambiguities_complete": false,
+    "unresolved_ambiguities": [
+      "independent source completeness",
+      "validator-derived dynamic-key completeness",
+      "unreviewed dynamic/static intersections"
+    ]
+  }
+}

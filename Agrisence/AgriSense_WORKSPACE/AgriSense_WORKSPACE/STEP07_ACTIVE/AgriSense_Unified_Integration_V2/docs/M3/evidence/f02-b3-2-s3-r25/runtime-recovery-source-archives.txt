@@ -1,0 +1,99 @@
+A1 isolated source archive download and SHA-256 verification.
+AGRISENCE_RUNTIME_ROOT=/home/user/.cache/agrisense-b32
+AGRISENCE_BUILD_TOOLS=/home/user/.cache/agrisense-b32/build-tools/bin
+HOME=/home/user/.cache/agrisense-b32/home
+TMPDIR=/home/user/.cache/agrisense-b32/tmp
+No extraction/compilation occurred in this step. Every archive verified before any build script is run.
+
+DOWNLOAD /home/user/.cache/agrisense-b32/cpython-3.12.12.tar.gz
+URL https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12
+EXPECTED_SHA256 75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  149k    0  149k    0     0   203k      0 --:--:-- --:--:-- --:--:--  202k100 10.0M    0 10.0M    0     0  5847k      0 --:--:--  0:00:01 --:--:-- 5848k100 19.0M    0 19.0M    0     0  7103k      0 --:--:--  0:00:02 --:--:-- 7103k100 25.3M    0 25.3M    0     0  6933k      0 --:--:--  0:00:03 --:--:-- 6932k100 25.8M    0 25.8M    0     0  5596k      0 --:--:--  0:00:04 --:--:-- 5595k100 26.4M    0 26.4M    0     0  4857k      0 --:--:--  0:00:05 --:--:-- 5564k
+/home/user/.cache/agrisense-b32/cpython-3.12.12.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/zlib.tar.gz
+URL https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.3.1
+EXPECTED_SHA256 17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 1535k  100 1535k    0     0  4596k      0 --:--:-- --:--:-- --:--:-- 4584k
+/home/user/.cache/agrisense-b32/src/zlib.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/openssl.tar.gz
+URL https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.0.20
+EXPECTED_SHA256 ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  784k    0  784k    0     0  1135k      0 --:--:-- --:--:-- --:--:-- 1134k100 5984k    0 5984k    0     0  3586k      0 --:--:--  0:00:01 --:--:-- 3585k100 12.9M    0 12.9M    0     0  4977k      0 --:--:--  0:00:02 --:--:-- 4976k100 14.7M    0 14.7M    0     0  5025k      0 --:--:--  0:00:02 --:--:-- 5025k
+/home/user/.cache/agrisense-b32/src/openssl.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/sqlite.tar.gz
+URL https://codeload.github.com/weiwenhao/nature-sqlite/tar.gz/refs/heads/main
+EXPECTED_SHA256 33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  208k    0  208k    0     0   360k      0 --:--:-- --:--:-- --:--:--  359k100  786k    0  786k    0     0   469k      0 --:--:--  0:00:01 --:--:--  469k100 4346k    0 4346k    0     0  2480k      0 --:--:--  0:00:01 --:--:-- 2479k
+/home/user/.cache/agrisense-b32/src/sqlite.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/sqlite-header.tar.gz
+URL https://codeload.github.com/nodejs/node/tar.gz/d795edb56765d4ec743bcda5a0c1452bed74de0c
+EXPECTED_SHA256 6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  212k    0  212k    0     0   256k      0 --:--:-- --:--:-- --:--:--  256k100 5904k    0 5904k    0     0  3277k      0 --:--:--  0:00:01 --:--:-- 3276k100 18.0M    0 18.0M    0     0  6621k      0 --:--:--  0:00:02 --:--:-- 6621k100 22.0M    0 22.0M    0     0  5872k      0 --:--:--  0:00:03 --:--:-- 5871k100 24.3M    0 24.3M    0     0  5158k      0 --:--:--  0:00:04 --:--:-- 5157k100 28.5M    0 28.5M    0     0  5032k      0 --:--:--  0:00:05 --:--:-- 5825k100 31.7M    0 31.7M    0     0  4782k      0 --:--:--  0:00:06 --:--:-- 5323k100 34.5M    0 34.5M    0     0  4528k      0 --:--:--  0:00:07 --:--:-- 3366k100 38.7M    0 38.7M    0     0  4498k      0 --:--:--  0:00:08 --:--:-- 3441k100 42.3M    0 42.3M    0     0  4422k      0 --:--:--  0:00:09 --:--:-- 3708k100 47.5M    0 47.5M    0     0  4486k      0 --:--:--  0:00:10 --:--:-- 3858k100 52.2M    0 52.2M    0     0  4525k      0 --:--:--  0:00:11 --:--:-- 4178k100 57.7M    0 57.7M    0     0  4622k      0 --:--:--  0:00:12 --:--:-- 4771k100 63.0M    0 63.0M    0     0  4677k      0 --:--:--  0:00:13 --:--:-- 4993k100 68.0M    0 68.0M    0     0  4705k      0 --:--:--  0:00:14 --:--:-- 5257k100 73.8M    0 73.8M    0     0  4776k      0 --:--:--  0:00:15 --:--:-- 5406k100 79.2M    0 79.2M    0     0  4831k      0 --:--:--  0:00:16 --:--:-- 5560k100 84.2M    0 84.2M    0     0  4842k      0 --:--:--  0:00:17 --:--:-- 5399k100 89.3M    0 89.3M    0     0  4864k      0 --:--:--  0:00:18 --:--:-- 5382k100 95.1M    0 95.1M    0     0  4921k      0 --:--:--  0:00:19 --:--:-- 5565k100  102M    0  102M    0     0  5023k      0 --:--:--  0:00:20 --:--:-- 5809k100  108M    0  108M    0     0  5108k      0 --:--:--  0:00:21 --:--:-- 6036k100  116M    0  116M    0     0  5233k      0 --:--:--  0:00:22 --:--:-- 6632k100  117M    0  117M    0     0  5247k      0 --:--:--  0:00:22 --:--:-- 7008k
+/home/user/.cache/agrisense-b32/src/sqlite-header.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/bzip.tar.gz
+URL https://codeload.github.com/libarchive/bzip2/tar.gz/refs/tags/bzip2-1.0.8
+EXPECTED_SHA256 db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0 69  356k   69  249k    0     0   750k      0 --:--:-- --:--:-- --:--:--  749k100  356k  100  356k    0     0  1043k      0 --:--:-- --:--:-- --:--:-- 1043k
+/home/user/.cache/agrisense-b32/src/bzip.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/xz.tar.gz
+URL https://codeload.github.com/tukaani-project/xz/tar.gz/refs/tags/v5.4.1
+EXPECTED_SHA256 65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100 1202k    0 1202k    0     0  3074k      0 --:--:-- --:--:-- --:--:-- 3076k
+/home/user/.cache/agrisense-b32/src/xz.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/ffi.tar.gz
+URL https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.4
+EXPECTED_SHA256 828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  560k    0  560k    0     0  1544k      0 --:--:-- --:--:-- --:--:-- 1549k
+/home/user/.cache/agrisense-b32/src/ffi.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/glvnd.tar.gz
+URL https://codeload.github.com/NVIDIA/libglvnd/tar.gz/refs/tags/v1.6.0
+EXPECTED_SHA256 e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  813k    0  813k    0     0  1781k      0 --:--:-- --:--:-- --:--:-- 1779k
+/home/user/.cache/agrisense-b32/src/glvnd.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/xorgproto.tar.gz
+URL https://codeload.github.com/wep21/xorgproto/tar.gz/refs/tags/xorgproto-2022.1
+EXPECTED_SHA256 78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  958k    0  958k    0     0  2184k      0 --:--:-- --:--:-- --:--:-- 2188k
+/home/user/.cache/agrisense-b32/src/xorgproto.tar.gz: OK
+DOWNLOAD /home/user/.cache/agrisense-b32/src/chromium-net.tar.gz
+URL https://codeload.github.com/hanpfei/chromium-net/tar.gz/9df8ce98c2a14fb60c2f581853011e32eb4bed0f
+EXPECTED_SHA256 cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  1990    0  1990    0     0   5336      0 --:--:-- --:--:-- --:--:--  5335100 6672k    0 6672k    0     0  5229k      0 --:--:--  0:00:01 --:--:-- 5228k100 14.3M    0 14.3M    0     0  6394k      0 --:--:--  0:00:02 --:--:-- 6392k100 22.2M    0 22.2M    0     0  6942k      0 --:--:--  0:00:03 --:--:-- 6941k100 29.1M    0 29.1M    0     0  6997k      0 --:--:--  0:00:04 --:--:-- 6996k100 35.5M    0 35.5M    0     0  6904k      0 --:--:--  0:00:05 --:--:-- 7427k100 42.2M    0 42.2M    0     0  6898k      0 --:--:--  0:00:06 --:--:-- 7323k100 49.4M    0 49.4M    0     0  6956k      0 --:--:--  0:00:07 --:--:-- 7214k100 57.3M    0 57.3M    0     0  7074k      0 --:--:--  0:00:08 --:--:-- 7160k100 65.0M    0 65.0M    0     0  7180k      0 --:--:--  0:00:09 --:--:-- 7337k100 71.2M    0 71.2M    0     0  7105k      0 --:--:--  0:00:10 --:--:-- 7317k100 77.5M    0 77.5M    0     0  7033k      0 --:--:--  0:00:11 --:--:-- 7203k100 82.2M    0 82.2M    0     0  6832k      0 --:--:--  0:00:12 --:--:-- 6654k100 82.7M    0 82.7M    0     0  6382k      0 --:--:--  0:00:13 --:--:-- 5231k100 83.3M    0 83.3M    0     0  5945k      0 --:--:--  0:00:14 --:--:-- 3692k100  110M    0  110M    0     0  7407k      0 --:--:--  0:00:15 --:--:-- 8027k100  118M    0  118M    0     0  7444k      0 --:--:--  0:00:16 --:--:-- 8368k100  134M    0  134M    0     0  7971k      0 --:--:--  0:00:17 --:--:-- 10.5M100  141M    0  141M    0     0  7911k      0 --:--:--  0:00:18 --:--:-- 11.6M100  149M    0  149M    0     0  7919k      0 --:--:--  0:00:19 --:--:-- 13.2M100  157M    0  157M    0     0  7937k      0 --:--:--  0:00:20 --:--:-- 9548k100  164M    0  164M    0     0  7904k      0 --:--:--  0:00:21 --:--:-- 9414k100  171M    0  171M    0     0  7898k      0 --:--:--  0:00:22 --:--:-- 7642k100  178M    0  178M    0     0  7846k      0 --:--:--  0:00:23 --:--:-- 7606k100  184M    0  184M    0     0  7778k      0 --:--:--  0:00:24 --:--:-- 7219k100  193M    0  193M    0     0  7832k      0 --:--:--  0:00:25 --:--:-- 7401k100  202M    0  202M    0     0  7885k      0 --:--:--  0:00:26 --:--:-- 7805k100  217M    0  217M    0     0  8149k      0 --:--:--  0:00:27 --:--:-- 9265k100  227M    0  227M    0     0  8222k      0 --:--:--  0:00:28 --:--:-- 9971k100  235M    0  235M    0     0  8237k      0 --:--:--  0:00:29 --:--:-- 10.2M100  241M    0  241M    0     0  8152k      0 --:--:--  0:00:30 --:--:-- 9768k100  246M    0  246M    0     0  8056k      0 --:--:--  0:00:31 --:--:-- 8958k100  252M    0  252M    0     0  8011k      0 --:--:--  0:00:32 --:--:-- 7264k100  257M    0  257M    0     0  7910k      0 --:--:--  0:00:33 --:--:-- 6147k100  262M    0  262M    0     0  7844k      0 --:--:--  0:00:34 --:--:-- 5541k100  270M    0  270M    0     0  7840k      0 --:--:--  0:00:35 --:--:-- 5946k100  277M    0  277M    0     0  7841k      0 --:--:--  0:00:36 --:--:-- 6495k100  285M    0  285M    0     0  7836k      0 --:--:--  0:00:37 --:--:-- 6701k100  291M    0  291M    0     0  7790k      0 --:--:--  0:00:38 --:--:-- 6995k100  297M    0  297M    0     0  7756k      0 --:--:--  0:00:39 --:--:-- 7152k100  304M    0  304M    0     0  7737k      0 --:--:--  0:00:40 --:--:-- 7009k100  308M    0  308M    0     0  7721k      0 --:--:--  0:00:40 --:--:-- 6773k
+/home/user/.cache/agrisense-b32/src/chromium-net.tar.gz: OK
+
+ALL_SOURCE_ARCHIVES_SHA256=PASS
+
+ARCHIVE INVENTORY
+75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c  /home/user/.cache/agrisense-b32/cpython-3.12.12.tar.gz
+17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c  /home/user/.cache/agrisense-b32/src/zlib.tar.gz
+ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece  /home/user/.cache/agrisense-b32/src/openssl.tar.gz
+33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4  /home/user/.cache/agrisense-b32/src/sqlite.tar.gz
+6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d  /home/user/.cache/agrisense-b32/src/sqlite-header.tar.gz
+db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df  /home/user/.cache/agrisense-b32/src/bzip.tar.gz
+65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1  /home/user/.cache/agrisense-b32/src/xz.tar.gz
+828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867  /home/user/.cache/agrisense-b32/src/ffi.tar.gz
+e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf  /home/user/.cache/agrisense-b32/src/glvnd.tar.gz
+78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675  /home/user/.cache/agrisense-b32/src/xorgproto.tar.gz
+cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01  /home/user/.cache/agrisense-b32/src/chromium-net.tar.gz

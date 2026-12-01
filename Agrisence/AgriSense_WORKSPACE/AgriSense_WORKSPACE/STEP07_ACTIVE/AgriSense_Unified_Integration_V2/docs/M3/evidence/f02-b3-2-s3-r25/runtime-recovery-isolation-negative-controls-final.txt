@@ -1,0 +1,30 @@
+Final negative pre-import controls. Earlier attempts are retained in sibling logs; a `pytest --version` diagnostic did not load plugins, and one intermediate containment attempt used a relative DB path and was rejected at absolute-path validation. The controls below run a no-op test target with the plugin loaded and absolute values.
+Plugin SHA-256: ac7e2764b386b2768b76231cb06c2a2f66cb002f5b2fd859ad9582658c9508e7
+Guard SHA-256: 8a4f07714e3aa161ea34f8b657c64083c3560b1bcfcd626f8df95035ee1ad5c7
+Target SHA-256: ac30bb787b483c93cc45de2b7fdd8a70618fdd4d1ae0924487c32750c52ccfdb
+Validation is called at plugin import before the plugin imports api.app.
+
+CASE 1: only misspelled AGRISENCE_DB_PATH points to absolute repository default; correct AGRISENSE_DB_PATH absent.
+Error while loading plugin "pytest_db_isolation".
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/pytest_db_isolation.py:16: in <module>
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py:75: in validate_environment
+    raise DatabaseIsolationError(
+E   database_isolation.DatabaseIsolationError: AGRISENCE_DB_PATH is forbidden; use AGRISENSE_DB_PATH
+EXPECTED_REJECT_EXIT=3
+DEFAULT_DATABASE_AND_SIDECARS_AFTER_CASE_1=ABSENT
+
+CASE 2: correct DB variable and assigned DB are absolute and point outside a valid private isolation root.
+Error while loading plugin "pytest_db_isolation".
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/pytest_db_isolation.py:16: in <module>
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/database_isolation.py:99: in validate_environment
+    raise DatabaseIsolationError("assigned database must be below the private isolation root")
+E   database_isolation.DatabaseIsolationError: assigned database must be below the private isolation root
+EXPECTED_REJECT_EXIT=3
+DEFAULT_DATABASE_AND_SIDECARS_AFTER_CASE_2=ABSENT
+
+NEGATIVE_PREIMPORT_CONTROLS=PASS
+Both expected errors occurred in validate_environment() during plugin import before api.app import and before test collection. No test body or DB operation ran; checkout default DB and sidecars remained absent.
