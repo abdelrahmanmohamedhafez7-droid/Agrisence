@@ -127,3 +127,27 @@ env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/db-finalreg-RL
 | V3/V4/core registry/Rule2/owner inventory | MATCH | MATCH |
 | Shared matrix + generator `--check` | MATCH (read-only) | MATCH (read-only) |
 | Default DB absence | PASS | PASS |
+
+## CP02-R2 single final full regression (post-executables)
+
+| Field | Value |
+|---|---|
+| Source | executable commit `bd633a7af140ff595eaad9b0fd1529d7971b62a7` (adapters R2-C + guard R2-B + tests R2-B/C/D) |
+| Command | `env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/r2final.gL2MDEIw/state.sqlite3 HOME=/home/user/.agrisence-a2 YOLO_AUTOINSTALL=False /tmp/agrisence-a2/run_a2.sh -m pytest -q -p tests_disease.parallel_s4.db_guard tests tests_disease -ra --tb=short --junitxml=docs/M3/parallel/A2/evidence/junit-full-regression-r2.xml` |
+| Result | **6350 passed, 1 skipped, 0 failed, exit 0, 182.60 s** (1 pre-existing StarletteDeprecation warning) |
+| Skip | pre-existing conditional `tests_disease/test_integration_contracts.py:181` (Ultralytics installed; full cucumber tested separately) |
+| JUnit | `evidence/junit-full-regression-r2.xml`: tests=6351, failures=0, errors=0, skipped=1 — agrees |
+| Guard | `DB_GUARD_JSON PASS` in-process (triple match on fresh exclusive lane DB); default DB absent after run |
+| Protected | BEFORE `r2-protected-before.log` + AFTER `r2-protected-after.log`: 26/26 scientific, six component digests + rollbacks, V3/V4/core/Rule2/owner, matrix + generator `--check` — all MATCH, `failures: []` |
+| Raw log | `evidence/raw/r2-full-regression.log` (literal command header + guard JSON + summary) |
+| Attribution | R2 only; R1 6325P/1S + JUnit 6326 remain historical-only |
+
+## CP02-R2 supplementary proofs
+
+- Focused (pre-final): S4 lane **154 passed** (`r2-focused-s4.log`), `tests_disease`
+  **239 passed, 1 skipped** (`r2-focused-disease.log`), shared/journey **74 passed**
+  (`r2-focused-shared.log`).
+- DB-safety controls: **15 negative + 1 positive = 16 passed** with per-case REASON codes
+  and 5-line proofs (`r2b-db-guard-controls.log`).
+- DB isolation proof PASS (`r2-db-proof.log`); real-inference capture exit 0
+  (`r2-real-inference-capture.log`, frozen values, no accuracy claim).

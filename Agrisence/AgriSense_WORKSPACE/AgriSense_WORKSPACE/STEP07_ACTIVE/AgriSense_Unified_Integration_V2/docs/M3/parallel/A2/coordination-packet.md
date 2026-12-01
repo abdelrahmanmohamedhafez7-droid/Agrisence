@@ -125,12 +125,13 @@
 | SCR-A2-02 | `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` | central decision; additive/versioned requirement recorded |
 | 11 candidate dispositions (CP02) | all `EXISTING_CONTRACT_ALREADY_PROTECTS` | candidate report §4 (unchanged by R1) |
 
-**CP02-R2 partial progress (this session, runtime-independent subset):** workspace recovered
-from sandbox git-history reset to published `85db2d6` (48 files byte-identical verified);
-R2-A incident disposition written (`A2_R1_DB_INCIDENT.md`); MOD-03 evidence-basis correction
-(§14); F04 limitations documented (§13); inaccurate evidence references corrected (§16).
-R2-B/R2-C/R2-D and the final regression are BLOCKED: runtime, launcher and CP01 local archives
-disappeared in the pause wipe — no rebuild without separate authorization (§17 of R2 order).
+**CP02-R2 partial progress (runtime-independent subset, completed earlier this session):**
+workspace recovered from sandbox git-history reset to published `85db2d6` (48 files
+byte-identical verified); R2-A incident disposition written (`A2_R1_DB_INCIDENT.md`);
+MOD-03 evidence-basis correction (§14); F04 limitations documented (§13); inaccurate
+evidence references corrected (§16). The subsequent runtime-blocked stop was SUPERSEDED by
+the central runtime-recovery authorization — see §19 for the completed R2-B/R2-C/R2-D and
+final regression.
 
 Central statuses honored: `A2_CP01_FULL_GATE=ACCEPTED_WITH_DOCUMENTED_LIMITATIONS`,
 `A2_CP02=IMPLEMENTED_PENDING_TARGETED_CORRECTIONS`, `A2_CP02_R1=AUTHORIZED_BOUNDED_CORRECTIVE_SCOPE`,
@@ -187,5 +188,66 @@ synthetic fixture disclosed; Rule5 advisory-only; `google_drive` connected but O
 **Publication gate (executed at close):** allowlist PASS → `ls-remote` pre-check →
 `git push origin HEAD:refs/heads/arena/33eb9825-agrisence` → fast-forward verified →
 remote == local HEAD. Evidence-only final commit (no Python/test/helper files in it).
+
+**Stop:** `READY_FOR_REVIEW` — independent review next.
+
+## §19 — CP02-R2 final coordination packet (runtime recovery + gates + corrections)
+
+**Executables commit (all R2 code, pushed with gate):**
+`bd633a7af140ff595eaad9b0fd1529d7971b62a7` (parent `cd269188…`; `ls-remote` pre-check =
+`cd269188` ✓, fast-forward ✓, post-push remote == local ✓, porcelain clean). Contents
+(8 files, allowlist-verified): `agrisense/adapters.py` (+15 lines, inconclusive-branch raw
+gate ONLY), `tests_disease/parallel_s4/db_guard.py` (fail-closed rewrite),
+`tests_disease/parallel_s4/guard_probe_driver.py` (new lane probe),
+`tests_disease/test_parallel_s4_db_guard_controls.py` (new, 15+1 controls),
+`tests_disease/test_parallel_s4_f03_inconclusive_partitions.py` (29 tests),
+`tests_disease/test_parallel_s4_rule5_guidance.py` (+R2-D section),
+`docs/M3/parallel/A2/A2_R2_F03_EIGHT_CONDITIONS.md`, `A2_R2_RUNTIME_RECOVERY.md`.
+
+**Environment:** second sandbox git-history reset recovered by byte-verified FF to
+`cd269188` (30 untracked + 19 ignored files all MATCH, backup
+`/tmp/agrisence-a2-recovery2.wVeEHXfS`); embedded originals decoded
+(`run_a2.sh` `2a3517dc…` 1324 B, freeze `75d305cf…` 2292 B == recorded baseline);
+runtime rebuilt via immutable R12 `runtime.sh --build` at
+`/home/user/.cache/agrisence-a2/runtime` with A2-owned build tools —
+`LOCAL_RUNTIME_PREFLIGHT=PASS`, `BUILD_EXIT=0`; identities CPython 3.12.12 / SQLite
+3.50.4 (`4d8adfb3…` source id) / OpenSSL 3.0.20 / zlib 1.3.1 / freeze `75d305cf…` /
+pip check clean. Launcher staged original bytes at `/tmp/agrisence-a2/run_a2.sh`;
+torch-first plugin restored from documented recipe. ENV-002 unchanged; CP01 archives
+untouched outside Arena; no system-wide installs; no shared script/requirements edits.
+
+**R2-B PASS:** fail-closed pre-import guard + in-process app/store/PRAGMA triple on one
+fresh exclusive lane DB; 15 negative causal controls (specific REASON codes, 5-line
+proofs, import-reached flags, no PASS verdict on unsafe input) + 1 positive → 16 passed
+(`evidence/raw/r2b-db-guard-controls.log`); no default DB ever created.
+
+**R2-C PASS:** bounded `adapters.py` correction under the documented 8 conditions; 29
+partition tests (permitted → 200 exact envelope; 8 malformed classes → 503 exact detail,
+standalone AND integrated; cucumber sentinel positive; tomato sentinel negative)
+(`evidence/raw/r2c-f03-focused.log`).
+
+**R2-D PASS:** integrated assertions on `body["disease_monitoring"]["rule_5"]["details"]`
++ six unconditional authority flags at actual locations + 3 assertion-sensitivity
+controls (`evidence/raw/r2d-rule5-focused.log`, 24 passed).
+
+**Focused runs:** S4 lane 154 passed; `tests_disease` 239 passed + 1 skipped;
+shared/journey 74 passed — default DB absent after each.
+
+**Single final full R2 regression (after executables committed):**
+`6350 passed, 1 skipped, 0 failed, exit 0, 182.60 s` (literal command in report §11 and
+`evidence/raw/r2-full-regression.log`); JUnit `evidence/junit-full-regression-r2.xml`
+tests=6351 / failures=0 / errors=0 / skipped=1; DB guard PASS; default DB absent.
+Protected BEFORE + AFTER: 26/26 scientific + all six component/rollback/pinned digests +
+matrix `--check` MATCH (`r2-protected-before.log`, `r2-protected-after.log`).
+DB isolation proof PASS (`r2-db-proof.log`); real-inference capture exit 0 with frozen
+values (tomato 0.396649 / cucumber 0.2139) and all authority flags false
+(`r2-real-inference-capture.log`).
+
+**Attribution:** R1 `6325P/1S` + JUnit 6326 remain historical-only, never attributed to
+R2. R2 evidence is attributed only to `bd633a7…` + the evidence commit that carries it.
+No accuracy claims; Rule5 advisory-only; `S4_INTEGRATED=NOT_ACCEPTED`; no system-wide MOD
+acceptance; no S3 acceptance; `MERGE/RELEASE/PHYSICAL_ACTUATION` not started/not
+authorized. Historical ENV-002 and the closed R1 DB incident disposition stand as
+recorded. `google_drive` connected but OFF — not used (none needed).
 
 **Stop:** `READY_FOR_REVIEW` — independent review next.

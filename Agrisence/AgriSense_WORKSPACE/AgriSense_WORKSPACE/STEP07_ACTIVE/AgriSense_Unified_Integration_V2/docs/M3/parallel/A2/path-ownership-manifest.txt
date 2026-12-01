@@ -73,3 +73,13 @@ REPO root .git, all other branches (arena/39adb68d-agrisence, parallel/*, notebo
 #   docs/M3/parallel/A2/** (docs + evidence; R01/R05 reports added)
 # Production edits in R1: NONE (agrisense/images.py + agrisense/adapters.py untouched;
 # all 8 conditions therefore never invoked).
+docs/M3/parallel/A2/A2_R2_F03_EIGHT_CONDITIONS.md (new, CP02-R2 docs scope)
+docs/M3/parallel/A2/A2_R2_RUNTIME_RECOVERY.md (new, CP02-R2 docs scope)
+tests_disease/parallel_s4/guard_probe_driver.py (new, lane scope)
+tests_disease/test_parallel_s4_db_guard_controls.py (new, test scope)
+tests_disease/parallel_s4/db_guard.py (modified R2-B, lane scope)
+tests_disease/test_parallel_s4_f03_inconclusive_partitions.py (modified R2-C, test scope)
+tests_disease/test_parallel_s4_rule5_guidance.py (modified R2-D, test scope)
+agrisense/adapters.py (modified R2-C single-file production correction, 8 conditions)
+docs/M3/parallel/A2/evidence/raw/r2-*.log (new, evidence scope)
+docs/M3/parallel/A2/evidence/junit-full-regression-r2.xml (new, evidence scope)

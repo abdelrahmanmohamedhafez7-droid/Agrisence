@@ -1,0 +1,34 @@
+{"ACTUAL_ENV_NAME": "AGRISENSE_DB_PATH", "ACTUAL_VAR_NAME": "AGRISENSE_DB_PATH", "AGRISENCE_DB_PATH": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "AGRISENCE_RUNTIME_ROOT": "UNSET", "AGRISENSE_DB_PATH": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "APPLICATION_IMPORT_REACHED": "YES", "CORRECT_ENV_NAME": "AGRISENSE_DB_PATH", "CORRECT_ENV_PRESENT": "YES", "CORRECT_VAR_NAME": "AGRISENSE_DB_PATH", "CORRECT_VAR_NAME_PRESENT": "YES", "DB_GUARD_JSON": "PASS", "EXPECTED_ENV_NAME": "AGRISENSE_DB_PATH", "EXPECTED_VAR_NAME": "AGRISENSE_DB_PATH", "FORBIDDEN_ENV_NAME": "AGRISENCE_DB_PATH", "FORBIDDEN_ENV_PRESENT": "NO", "FORBIDDEN_VAR_PRESENT": "NO", "REQUIRED_ENV_NAME": "AGRISENSE_DB_PATH", "UNSAFE_CONFIGURATION_REJECTED": "NO", "all_preimport_checks_passed": "YES", "api_app_db_path": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "control_file": "/tmp/agrisence-a2/db_path_control", "database_write": "NONE_BY_GUARD", "db_path": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "expected_db_path": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "lane_dir": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM", "pragma_main": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "repo_root": "/home/user/Agrisence", "resolved_target": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "store_db_path": "/tmp/agrisence-a2-cp02/r2b.mQZuAqxM/state.sqlite3", "timestamp": "2026-12-01T13:01:39Z"}
+PROOF[CORRECT_VAR_MISSING_OR_EMPTY] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[01] env: no AGRISENSE_DB_PATH, no AGRISENCE_DB_PATH
+.PROOF[FORBIDDEN_VAR_PRESENT] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[02] env: only misspelled AGRISENCE_DB_PATH set
+.PROOF[FORBIDDEN_VAR_PRESENT] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[03] env: correct and misspelled variables both set
+.PROOF[FORBIDDEN_VAR_PRESENT] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[04] env: forbidden variable present as empty string
+.PROOF[DB_PATH_NOT_ABSOLUTE] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[05] env: relative database path
+.PROOF[DB_PARENT_NOT_LANE_OWNED] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[06] env: /tmp/agrisence-a2EVIL prefix-lookalike parent
+.PROOF[DB_PATH_INSIDE_PROTECTED_ROOT] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[07] env: target inside repository backend tree
+.PROOF[DB_PATH_TRAVERSAL_COMPONENT] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[08] env: path contains .. traversal component
+.PROOF[DB_PARENT_SYMLINK] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[09] env: lane parent is a symlink escaping the lane
+.PROOF[DB_PATH_HISTORICAL_LOCATION] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[10] env: target under historical recovery-materials location
+.PROOF[EXISTING_DB_OR_SIDECAR] import_reached=NO target_created=YES default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[11] env: target database file already exists (bytes unchanged)
+.PROOF[EXISTING_DB_OR_SIDECAR] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[12] env: target sidecar already exists (bytes unchanged)
+.PROOF[UNEXPECTED_DEFAULT_DB] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[13] env: sandboxed backend already contains a default database
+.PROOF[DIAGNOSTIC_CONTROL_PRESENT] import_reached=NO target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[14] env: diagnostic control file present in lane
+.PROOF[PREMATURE_IMPORT:api.app] import_reached=YES target_created=NO default_db=ABSENT protected_sentinel=UNCHANGED
+PROOF[15] env: api.app imported before the gate (boundary violation)
+.PROOF[POS] triple=/tmp/agrisence-a2-guardctl-32139-8728257c/lane-16/db.sqlite3 default_db=ABSENT protected_sentinel=UNTOUCHED
+.
+16 passed in 1.38s

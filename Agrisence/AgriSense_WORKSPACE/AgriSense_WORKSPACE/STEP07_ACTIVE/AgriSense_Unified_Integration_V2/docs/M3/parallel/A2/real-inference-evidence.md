@@ -86,3 +86,9 @@ consumer fusion logic executed is the frozen production source (`models/cucumber
   exit 0): synthetic fixture sha `a419254d963c3a56f200903030065ce2b86a91e35310540fc9cad679f1782657`
   identical to CP01/CP02; REAL/CONTROLLED labels, synthetic limitation and no-accuracy-claim
   policy unchanged.
+
+## R2 capture (CP02-R2, source `bd633a7…`)
+
+- Command: `env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/r2ri.<mktemp>/state.sqlite3 HOME=/home/user/.agrisence-a2 YOLO_AUTOINSTALL=False /tmp/agrisence-a2/run_a2.sh -m tests_disease.parallel_s4.real_inference_capture` → **exit 0** (`evidence/raw/r2-real-inference-capture.log`).
+- Tomato route 200: `Tomato___Leaf_Mold`, confidence 0.396649 (inconclusive partition), all six authority flags false; cucumber route 200: `Powdery_Mildew`, confidence 0.2139; pipeline constants and hybrid debug identical to the frozen historical capture (detector `15d4399e…`, weights `b5c498e2…`/`22b80a15…`, synthetic q90 JPEG `a419254d…`).
+- No accuracy claim; advisory-only; synthetic fixture disclosed; ENV-002 unchanged.

@@ -200,13 +200,14 @@ Branch `arena/33eb9825-agrisence`; HEAD `c2504458d6d40a9242347431a9a74f082eafb5c
 
 ### 10.3 R02/F03 — malformed inconclusive partitions (25 tests, no production edit)
 
-> **R2 SUPERSESSION NOTE (central):** `S4_F03=AUTHORIZED_BOUNDED_CONTRACT_CORRECTION` — the
-> binding central contract now permits only missing/None/registered-class-string/applicable
+> **R2 SUPERSESSION NOTE (central, now COMPLETED):** `S4_F03=AUTHORIZED_BOUNDED_CONTRACT_CORRECTION`
+> — the binding central contract permits only missing/None/registered-class-string/applicable
 > frozen-sentinel raw labels and requires `PredictionContractError` → HTTP 503 for malformed
 > exposed raw labels. The R1 disposition and HTTP-200/500 results below are PRESERVED as
-> historical exact-reproduction evidence of the pre-correction behavior; the bounded
-> `agrisense/adapters.py` correction and updated partitions are PENDING at this session's
-> stop (runtime missing — see `A2_R1_DB_INCIDENT.md` §9 and the R2 stop report).
+> historical exact-reproduction evidence of the pre-correction behavior. The bounded
+> `agrisense/adapters.py` correction (8-condition justification:
+> `A2_R2_F03_EIGHT_CONDITIONS.md`) and the updated 29-test partitions were completed and
+> published in executable commit `bd633a7af140ff595eaad9b0fd1529d7971b62a7`; see §11.
 
 Contract derived from frozen outputs/registry/HTTP/Rule5; finite partitions executed through the
 real `adapters.predict` consumer with `TestClient(raise_server_exceptions=False)`:
@@ -315,6 +316,80 @@ real `adapters.predict` consumer with `TestClient(raise_server_exceptions=False)
 | SCR-A2-02 | `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` |
 | 11 candidate dispositions | all `EXISTING_CONTRACT_ALREADY_PROTECTS` (CP02 §4, unchanged) |
 
-**Stop:** A2 stops after this single final regression and the evidence-only publication.
+## §11 — CP02-R2 completion (runtime recovery + gates + corrections + final regression)
+
+**Environment recovery (`A2_R2_RUNTIME_RECOVERY.md`, full text record):** second sandbox
+git-history reset detected and recovered by byte-verified fast-forward to published
+`cd269188` (49 files, 0 diffs); embedded original materials decoded and verified
+(`run_a2.sh` 1324 B `2a3517dc…`, freeze 2292 B `75d305cf…` == recorded baseline); runtime
+rebuilt ONLY from the immutable R12 scripts with `AGRISENCE_RUNTIME_ROOT=
+/home/user/.cache/agrisence-a2/runtime` and A2-owned build tools (pinned meson/ninja/
+pkgconf; the `agrisence-f02` default was never used):
+`LOCAL_RUNTIME_PREFLIGHT=PASS; BUILD_EXIT=0`. Identities: CPython 3.12.12, SQLite 3.50.4
+(source id `2025-07-30 19:33:53 4d8adfb3…`), OpenSSL 3.0.20, zlib 1.3.1, freeze
+`75d305cf…` byte-clean, pip check clean, native libs linked to A2 deps, AUTOINSTALL off.
+Launcher staged at `/tmp/agrisence-a2/run_a2.sh` (original bytes, smoke-tested);
+torch-first plugin restored from the documented recipe (docstring + `import torch` +
+`import torchvision`, no hooks). No historical DB touched; no system-wide installs; no
+shared script/requirements edits; no `sitecustomize`.
+
+**R2-B database-safety gate — PASS.** `tests_disease/parallel_s4/db_guard.py` rewritten
+fail-closed: every prerequisite (correct `AGRISENSE_DB_PATH` present+nonempty; forbidden
+`AGRISENCE_DB_PATH` absent including empty-set; canonical absolute lane-owned parent by
+path components; repo/runtime/HOME/historical-location denial; traversal/symlink/
+prefix-lookalike rejection; existing target+sidecar rejection; default-DB absence;
+diagnostic-control absence; premature-import tripwire) is validated BEFORE any `api.app`
+import, then the in-process `api.app._db_path` / `GreenhouseStore.db_path` /
+`PRAGMA database_list` main triple must identify the same fresh exclusive path. Causal
+controls `tests_disease/test_parallel_s4_db_guard_controls.py` + lane probe driver:
+**15 negative controls (each with a case-specific REASON code + 5-line proof, never a
+PASS verdict) + 1 positive control → 16 passed** (`evidence/raw/r2b-db-guard-controls.log`).
+No default DB was created at any point.
+
+**R2-C F03 correction — COMPLETED (8 conditions, `A2_R2_F03_EIGHT_CONDITIONS.md`).**
+`agrisense/adapters.py` inconclusive branch now type-checks the exposed raw label before
+membership and raises `PredictionContractError` for anything outside
+{missing, None, registered-class string, cucumber-only `Not Supported` sentinel derived
+from `adapter_type` + registered implementation}; route 503 standalone AND integrated;
+no coercion/silent-None; classified path and envelope
+(`predicted_class=None, rule_label=None, confidence=0.0, status=inconclusive`) untouched;
+raw confidence still discarded. Updated partitions: **29 passed**
+(`evidence/raw/r2c-f03-focused.log`).
+
+**R2-D integrated Rule5 assertions — PASS.** `test_parallel_s4_rule5_guidance.py` now
+asserts UNCONDITIONALLY on `body["disease_monitoring"]["rule_5"]["details"]` with all six
+authority flags at their actual locations (4 at details level, `physical_model_eligible` +
+`actuator_authorized` under `details.input_compatibility`), plus three
+assertion-sensitivity controls (missing `rule_5` → KeyError; wrong authority flag →
+AssertionError; wrong compat flag → AssertionError): **24 passed**
+(`evidence/raw/r2d-rule5-focused.log`).
+
+**Focused runs (post-commit code, pre-final-regression):** S4 lane 154 passed
+(`r2-focused-s4.log`), full `tests_disease` 239 passed + 1 skipped
+(`r2-focused-disease.log`), shared/journey 74 passed (`r2-focused-shared.log`); default DB
+absent after every run.
+
+**Single final full regression (R2, after executable commit `bd633a7…`):**
+`env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/r2final.gL2MDEIw/state.sqlite3 HOME=/home/user/.agrisence-a2 YOLO_AUTOINSTALL=False /tmp/agrisence-a2/run_a2.sh -m pytest -q -p tests_disease.parallel_s4.db_guard tests tests_disease -ra --tb=short --junitxml=docs/M3/parallel/A2/evidence/junit-full-regression-r2.xml`
+→ **6350 passed, 1 skipped, 0 failed, exit 0, 182.60 s**, 1 pre-existing Starlette
+deprecation warning (`evidence/raw/r2-full-regression.log`); the 1 skip = pre-existing
+conditional `test_integration_contracts.py:181` (Ultralytics installed). JUnit
+`evidence/junit-full-regression-r2.xml`: tests=6351, failures=0, errors=0, skipped=1 —
+agrees with the log. DB guard PASS in-process; default DB absent. Protected BEFORE
+(`r2-protected-before.log`) and AFTER (`r2-protected-after.log`): 26/26 scientific pins,
+six component digests + rollbacks, V3 `46d4a1d4…`, V4 `61d2ec02…`, core `f3e2ebe7…`,
+Rule2 `594dbeba…`, owner `8c6f3c2c…`, matrix `2c9a9bd2…` + generator `--check` — all
+MATCH, `failures: []`. DB isolation proof PASS (`r2-db-proof.log`); real-inference capture
+exit 0 with the same frozen values as historical evidence (tomato 0.396649
+`Tomato___Leaf_Mold`, cucumber 0.2139 `Powdery_Mildew`, all authority flags false;
+`r2-real-inference-capture.log`).
+
+**Historical attribution:** R1 `6325 passed/1 skipped` + JUnit 6326 remain historical-only
+and are never attributed to R2; ENV-002 permanent; CP01 archives remain outside Arena.
+`S4_INTEGRATED=NOT_ACCEPTED`; `MERGE/RELEASE/PHYSICAL_ACTUATION` not started/not
+authorized. R2 dispositions: S4_F03 = `AUTHORIZED_BOUNDED_CONTRACT_CORRECTION` (completed
+here, 8 conditions documented); all other R1/R2 dispositions unchanged.
+
+**Stop:** A2 stops after this evidence-only publication.
 `READY_FOR_REVIEW`; independent review next. `google_drive` connected but OFF — not used
 (none needed).
