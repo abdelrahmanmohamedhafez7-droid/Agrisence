@@ -1,0 +1,66 @@
+A3 PATH OWNERSHIP MANIFEST
+=======================
+Lane: A3 (independent clean-host runtime reproducibility and QA)
+Approved execution branch: arena/eb780cb6-agrisence
+Base commit: d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+Backend root (all relative paths below are relative to this directory):
+  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/
+
+RULE: deny-by-default. A path is writable ONLY if it matches one of the two ALLOWED prefixes
+below and does not match any DENIED rule. Rename sources and destinations are both checked.
+File-mode changes, symlinks and binary blobs are treated as content: same rules apply.
+
+ALLOWED (new files only; existing files inside these trees are never rewritten)
+--------------------------------------------------------------------------------
+docs/M3/parallel/A3/**
+scripts/f02_b3_2_runtime/parallel_a3/**
+
+DENIED (read-only; verified unchanged before every commit)
+---------------------------------------------------------
+scripts/f02_b3_2_runtime/runtime.sh                    (blob 08cb0a79f83b532b6a142ed4ce1e789e58142201)
+scripts/f02_b3_2_runtime/build-native.sh               (blob aa39cf30099759940f2ca8fc6b4c51299eb1c93b)
+scripts/f02_b3_2_runtime/build-python.sh               (blob 5d01047bb42b233e56f6891776bdea09ff349ee6)
+scripts/f02_b3_2_runtime/build-gl.sh                   (blob 0a6c4b6480896f6fc125870dcdcbd3d6a0d5934a)
+tests/**            tests_disease/**            (existing tests: never edited)
+api/**              agrisense/**   components/**   controllers/**   rules/**   models/**
+config/**           contracts/**   artifacts/**    data/**        preprocessing/**
+component_registry.json   model_registry.json   RELEASE_INFO.json   INTEGRATION_INVENTORY.json
+requirements.txt          requirements-unified.txt      requirements-contract-tests.txt
+docs/M3/**  (all historical evidence, plans, registries) EXCEPT docs/M3/parallel/A3/**
+docs/M3/evidence/**                      (historical evidence, incl. f02-b3-2-*, cp06-*, r25)
+docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md               (46d4a1d4…cec3cdc)
+docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md (61d2ec02…4b1309d)
+docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt     (75d305cf…ed339597)
+docs/M3/evidence/cp06-2/pip-freeze-before.txt                       (5315e2ed…c09fb198d)
+docs/M3/parallel/A1/**   docs/M3/parallel/A2/**   docs/M3/parallel/A4/**
+data/agrisense_state.sqlite3 and its sidecars (-wal, -shm, -journal): never created or mutated
+
+OWNERSHIP OF EXECUTION ROOTS (outside the repository, not committed)
+---------------------------------------------------------------------
+/home/user/agrisence-a3/                     owner user:user mode 0700 (A3_ROOT)
+  runtime/  build-tools/  home/  cache/  tmp/  db-assignments/  evidence/  checkout/  logs/
+All are real directories; symlinked/aliased/shared writable roots are rejected by the wrapper.
+
+DENIED additional destinations (verified absent in this sandbox; rejected if they appear)
+----------------------------------------------------------------------------------------
+/home/user/.cache/agrisence-b32     /home/user/.cache/agrisence-f02
+/home/user/.cache/agrisence-a2      /home/user/.cache/agrisence-cp05
+/home/user/.agrisence-a2            /tmp/agrisence-a2       /tmp/agrisence-a2-cp02
+(plus any other /tmp/agrisence-* , /home/user/.cache/agrisence-* , /home/user/.agrisence-* path
+ discovered at execution time — the guard rejects them by prefix rule)
+
+PROTECTED APPLICATION DATABASE
+------------------------------
+The baseline application constructs its GreenhouseStore during import and falls back to
+  <backend>/data/agrisense_state.sqlite3
+A3 never intentionally creates, opens for mutation, deletes or modifies that file or its
+sidecars. Presence and symlink-aware absence of that path are asserted before and after every
+application-capable execution.
+
+COMMIT-TIME ENFORCEMENT
+-----------------------
+Before each commit and push, the staged path set is enumerated with
+  git diff --cached --name-only --diff-filter=ACDMRTUXB
+and every path is checked against the ALLOWED prefixes; any DENIED or unmatched path aborts the
+commit. Both sides of any rename are checked. After each commit, the four shared runtime script
+blobs and the four protected document digests are re-verified.

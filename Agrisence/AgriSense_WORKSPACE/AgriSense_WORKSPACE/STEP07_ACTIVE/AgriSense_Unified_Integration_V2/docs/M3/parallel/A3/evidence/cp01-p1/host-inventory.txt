@@ -1,0 +1,58 @@
+CAPTURE_UTC=2026-12-01T18:44:56Z
+--- os-release ---
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+--- uname ---
+Linux e2b.local 6.1.158+ #1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026 x86_64 GNU/Linux
+--- glibc ---
+ldd (Debian GLIBC 2.36-9+deb12u14) 2.36
+--- gcc ---
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+--- cpu ---
+2
+model name	: Intel(R) Xeon(R) Processor @ 2.60GHz
+--- mem ---
+               total        used        free      shared  buff/cache   available
+Mem:      4131278848   364560384  2509942784     1081344  1502441472  3766718464
+Swap:              0           0           0
+--- disk ---
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/root      21834924032 2104377344 19445334016  10% /
+/dev/root      21834924032 2104377344 19445334016  10% /
+--- inodes ---
+Filesystem      Inodes IUsed   IFree IUse% Mounted on
+/dev/root      5714800 32009 5682791    1% /
+--- mounts ---
+/dev/vda /      ext4   rw,relatime,discard
+--- sandbox identity ---
+E2B_EVENTS_ADDRESS=http://192.0.2.1
+E2B_SANDBOX=true
+E2B_SANDBOX_ID=ixirxl42i678vca8i3unx
+E2B_TEMPLATE_ID=jalyrq61z6ksrcytlqtk
+--- pid1 cgroup ---
+0::/init.scope
+--- limits ---
+real-time non-blocking time  (microseconds, -R) unlimited
+core file size              (blocks, -c) 0
+data seg size               (kbytes, -d) unlimited
+scheduling priority                 (-e) 0
+file size                   (blocks, -f) unlimited
+pending signals                     (-i) 15734
+max locked memory           (kbytes, -l) 8192
+max memory size             (kbytes, -m) unlimited
+open files                          (-n) 1024
+pipe size                (512 bytes, -p) 8
+POSIX message queues         (bytes, -q) 819200
+real-time priority                  (-r) 0
+stack size                  (kbytes, -s) 8192
+cpu time                   (seconds, -t) unlimited
+max user processes                  (-u) 15734
+virtual memory              (kbytes, -v) unlimited
+file locks                          (-x) unlimited
