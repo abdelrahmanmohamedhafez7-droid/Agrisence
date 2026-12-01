@@ -23,3 +23,35 @@ tested_tree          = 05b72003fc63fc1192e1291ba224440e0fd739e9
 Results and the exact commands/output are appended below by the lane after the push;
 entries that are intentionally absent from any earlier manifest are identified in
 evidence/historical-preservation-inventory.md §7 (none remain absent in this set).
+
+Results (remote object store, after push)
+----------------------------------------
+Commands actually run, from the repository root:
+
+  git fetch -q --no-tags origin arena/eb780cb6-agrisence
+  git rev-parse FETCH_HEAD
+  git ls-tree -r --name-only <remote> -- <A3>
+  git cat-file blob <remote>:<path> | sha256sum   (for every manifested path)
+
+  REMOTE_MANIFEST_ENTRIES                     = 69
+  REMOTE_MANIFEST_PRESENT_AND_MATCHING        = 69
+  REMOTE_MANIFEST_MISSING                     = 0
+  REMOTE_MANIFEST_DIGEST_MISMATCH             = 0
+  REMOTE_TREE_FILES_UNDER_A3                  = 69
+  REMOTE_TREE_FILES_NOT_IN_MANIFEST           = 0
+  REMOTE_MANIFEST_COMPLETENESS                = COMPLETE
+  REMOTE_MANIFEST_BYTE_VERIFICATION           = ALL_MATCH
+  REMOTE_HISTORICAL_MANIFEST_SHA256           = 6dc018e0dc81f14f8f0a3674b22816be8d71f0759fc39ca23f40699ad652ede4
+  REMOTE_HISTORICAL_MANIFEST_ENTRIES          = 31 (unchanged, never rewritten)
+
+F01 members verified present in the remote tree with their recorded digests:
+  evidence/logs/controls-final.log            8337 bytes   cef03684048cdced...
+  evidence/logs/full-regression-final.log    11356 bytes   2b86e83164a466f6...
+  evidence/logs/inference-final.log           4055 bytes   3f3c0f3f08f10ad6...
+  evidence/logs/runtime-build-conclusion.txt  2913 bytes   452d7b0dab74edde...
+  evidence/logs/serve-final.log               3740 bytes   441084ac1daba43d...
+
+Interpretation: completeness is measured against the remote tree itself — every file
+under docs/M3/parallel/A3 in the remote tree is manifested, and every manifested file
+exists remotely with matching bytes. This is the check the CP01 package failed: there,
+five manifested members were absent from the tree.
