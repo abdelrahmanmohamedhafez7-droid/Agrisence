@@ -10,13 +10,13 @@ PRESERVATION_COMMIT=e3cdee0ce6011ed8a70f1f8565c74afe01fa63df
 EXECUTABLE_CANDIDATE=163fd0646a90e9ed538203b2a11e698618762a19
 TESTED_EXECUTABLE=30eba22772b9aa792f28ad3cd7b0ce26421bdf1c
 TESTED_TREE=05b72003fc63fc1192e1291ba224440e0fd739e9
-REMOTE_EVIDENCE_HEAD=<the commit that adds this packet and evidence/r1/**>
-EVIDENCE_TREE=<the tree of REMOTE_EVIDENCE_HEAD>
-LOCAL_HEAD=<same as REMOTE_EVIDENCE_HEAD>
-REMOTE_HEAD=<same as REMOTE_EVIDENCE_HEAD>
-WORKTREE_STATUS=clean
+REMOTE_EVIDENCE_HEAD=b46b3add270ff5a506b85d347a7490325dd2c431 (evidence set)
+EVIDENCE_TREE=9e46bf5ca823e28efcc39dd85b506b67cfa75767
+REMOTE_VERIFICATION_COMMIT=f7d4db69cdc6bfd73152c4cc3bf166f3979f0c18 (adds the verification record + regenerated manifest)
+HEAD_AT_PACKET_WRITE=pending: the commit that publishes this packet (reported in the R1 completion message; it is the remote tip of arena/eb780cb6-agrisence)
+WORKTREE_STATUS=clean (no uncommitted or ignored-but-unpublished file under docs/M3/parallel/A3 or parallel_a3/)
 AHEAD_BEHIND=AHEAD_OF_BASELINE=8 / BEHIND_BASELINE=0
-CHANGED_PATHS=<enumerated in section "Changed paths">
+CHANGED_PATHS=27 files in the evidence set (enumerated below) + this packet; all A3-owned
 A3_F01=RESOLVED (5/5 digest-verified recoveries force-added by name; 17 further originals published; historical manifest preserved verbatim)
 A3_F02=RESOLVED (post-state is a schema with predicates; 8 new causal controls, each yields exit 5 where a failure is required)
 A3_F03=RESOLVED (startup-suppressed launcher -E -s -S -B for every application-capable process; .pth approved by pinned bytes; backend root added only after the gate; 13 prevention/causality controls)
@@ -24,9 +24,9 @@ A3_F04=RESOLVED (literal-component validation before resolution; unsafe destinat
 A3_F05=RESOLVED (historical tree corrected to f8cce4e5...; true snapshot identities recorded; corrected executable committed and bound before verification)
 HISTORICAL_EVIDENCE_AVAILABILITY=COMPLETE (all 5 previously unpublished originals recovered byte-identical; further pre-fix runs preserved)
 HISTORICAL_MANIFEST_PRESERVED=YES (evidence-manifest.cp01-historical.sha256, 31 entries, sha256 6dc018e0...)
-REMOTE_MANIFEST_ENTRIES=<verified after push, see "Remote verification">
-REMOTE_MANIFEST_COMPLETENESS=<verified after push>
-REMOTE_MANIFEST_BYTE_VERIFICATION=<verified after push>
+REMOTE_MANIFEST_ENTRIES=69
+REMOTE_MANIFEST_COMPLETENESS=COMPLETE (0 missing, 0 tree files unlisted)
+REMOTE_MANIFEST_BYTE_VERIFICATION=ALL_MATCH (69/69 recomputed from the remote object store)
 RUNTIME_REUSED=YES
 RUNTIME_REBUILT=NO
 RUNTIME_PREFLIGHT=LOCAL_RUNTIME_PREFLIGHT=PASS
@@ -119,10 +119,23 @@ scripts/f02_b3_2_runtime/parallel_a3/{a3_run,a3_db_guard,a3_bootstrap,a3_pytest_
    randomization active (CP01 used seed 0). Recorded in the launch state as
    `pythonhashseed_honoured: false`; no effect on the result.
 
-## Remote verification
+## Remote verification (actual)
 
-Filled in after the evidence commit is pushed; the values in this file are the ones
-verified from the **remote** tree (`git ls-tree -r origin/…`) and, for content,
-`git cat-file blob origin/…:<path> | sha256sum` compared against the local manifest —
-never from a local `sha256sum -c` alone. See `A3_CP01_R1_REMOTE_VERIFICATION.txt` in
-`evidence/r1/`.
+Method: `git fetch --no-tags origin arena/eb780cb6-agrisence`, then
+`git ls-tree -r --name-only <remote> -- <A3>` and
+`git cat-file blob <remote>:<path> | sha256sum` for **every** manifested path, compared
+against `evidence-manifest.sha256`. Never a local `sha256sum -c` alone.
+
+| Check | Result |
+|---|---|
+| Manifest entries | **69** |
+| Entries present in the remote tree and byte-matching | **69 / 69** |
+| Entries missing remotely | **0** |
+| Digest mismatches | **0** |
+| Files under `docs/M3/parallel/A3` in the remote tree | 70 (69 manifested + the manifest itself) |
+| Tree files absent from the manifest | **0** |
+| Verdict | **COMPLETENESS=COMPLETE, BYTE_VERIFICATION=ALL_MATCH** |
+| Historical CP01 manifest (remote) | `6dc018e0dc81f14f8f0a3674b22816be8d71f0759fc39ca23f40699ad652ede4`, 31 entries, unchanged |
+| The five F01 members (remote) | present: 8337 / 11356 / 4055 / 2913 / 3740 bytes, digests `cef03684…`, `2b86e831…`, `3f3c0f3f…`, `452d7b0d…`, `441084ac…` |
+
+Full record: `evidence/r1/A3_CP01_R1_REMOTE_VERIFICATION.txt`.
