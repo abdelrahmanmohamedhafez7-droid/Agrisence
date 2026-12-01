@@ -607,6 +607,7 @@ def main() -> int:
     # silently drop every R1 control from the summary.  Alias it first.
     sys.modules.setdefault('a3_controls', sys.modules[__name__])
     import a3_controls_r1  # noqa: PLC0415 - R1 extension, same result sink
+    import a3_controls_r2  # noqa: PLC0415 - R2 serving-process attestation controls
 
     for section in (controls_q3, controls_variables_and_paths,
                     controls_symlinks_and_preexisting, controls_q2,
@@ -619,6 +620,20 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001 - a crashed section is a failed control
             record(f'section {section.__name__} completed without exception', False,
                    {'error': f'{exc.__class__.__name__}: {exc}'})
+
+    # R2-B: finite causal controls for the serving-process attestation.  These are
+    # synthetic stand-ins validated by the parent-side validator; they never start a
+    # server and never touch the default or a historical database.
+    try:
+        r2 = a3_controls_r2.run_all()
+        for item in r2['results']:
+            record(item['control'], item['passed'], {'detail': item['detail'], 'suite': 'R2'})
+        r2_summary = {k: r2[k] for k in ('controls', 'passed', 'failed')}
+        record('R2 server attestation control partition complete',
+               r2['failed'] == 0, r2_summary)
+    except Exception as exc:  # noqa: BLE001 - a crashed section is a failed control
+        record('R2 server attestation control partition complete', False,
+               {'error': f'{exc.__class__.__name__}: {exc}'})
 
     after = {str(p): os.lstat(p).st_mtime_ns for p in
              [default_db] + [Path(str(default_db) + s) for s in ('-wal', '-shm', '-journal')]

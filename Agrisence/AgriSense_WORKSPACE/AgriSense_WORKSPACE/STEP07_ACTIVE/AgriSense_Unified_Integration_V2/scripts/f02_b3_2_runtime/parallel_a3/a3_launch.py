@@ -52,6 +52,7 @@ import os
 import runpy
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -290,6 +291,116 @@ def record_post_state_if_absent(status: int) -> None:
                                              extra={'driver': 'launcher-script'}))
 
 
+def write_server_attestation(port: int) -> dict:
+    """Emit the mandatory database attestation *from inside the serving process*.
+
+    R2-B: the parent driver's own application attestation is not a substitute for
+    the serving process's attestation.  This runs in the process that will actually
+    serve requests, after the guarded import, and derives every field from the
+    imported application object and its own store connection -- never from a
+    separate connection opened by the parent.
+
+    Written atomically (temp + ``os.replace``) with mode 0600 *before* uvicorn is
+    started, so the parent cannot observe a healthy HTTP endpoint without a complete
+    record already on disk.
+    """
+    target = os.environ.get('A3_SERVER_ATTESTATION_PATH')
+    if not target:
+        _fail('LAUNCH_SERVER_ATTESTATION_PATH_MISSING')
+    phase = 'CONTROLLED_RESTART' if os.environ.get('A3_CONTROLLED_RESTART') else 'INITIAL'
+    expected_db = os.environ.get('AGRISENSE_DB_PATH')
+    if not expected_db:
+        _fail('LAUNCH_SERVER_DB_ENV_MISSING')
+
+    import api.app as app_module  # noqa: PLC0415 - the real application, post-gate
+    store = getattr(app_module, 'store', None)
+    if store is None:
+        _fail('LAUNCH_SERVER_STORE_MISSING')
+    store_db = Path(store.db_path).resolve()
+    # the application module's own configured database path (module-level
+    # `_db_path`, which it passes to GreenhouseStore at import time)
+    app_db_declared = getattr(app_module, '_db_path', store.db_path)
+    app_db = Path(app_db_declared).resolve()
+
+    # the store's own connection and its own PRAGMA view
+    lock = getattr(store, '_lock', None)
+    ctx = lock if lock is not None else nullcontext()
+    with ctx:
+        conn = store._connect()
+        try:
+            database_list = [list(row) for row in conn.execute('PRAGMA database_list').fetchall()]
+        finally:
+            conn.close()
+    main_rows = [row for row in database_list if str(row[1]) == 'main']
+    if not main_rows:
+        _fail('LAUNCH_SERVER_PRAGMA_MAIN_MISSING')
+    pragma_main = main_rows[0]
+    pragma_main_path = Path(pragma_main[2]).resolve() if pragma_main[2] else None
+
+    identity = None
+    if store_db.is_file():
+        st = store_db.stat()
+        identity = {'dev': st.st_dev, 'ino': st.st_ino, 'size': st.st_size,
+                    'mtime_ns': st.st_mtime_ns, 'mode': oct(st.st_mode),
+                    'uid': st.st_uid, 'gid': st.st_gid, 'path': str(store_db)}
+    agreement = bool(
+        app_db == store_db
+        and pragma_main_path is not None and pragma_main_path == store_db
+        and Path(expected_db).resolve() == store_db)
+    forbidden_absent = 'AGRISENCE_DB_PATH' not in os.environ
+
+    import a3_bootstrap  # noqa: PLC0415
+    extras = a3_bootstrap.post_state_extras(GATE_REPORT, status=None,
+                                            extra={'driver': 'launcher-server'})
+    safety = dict(extras['mandatory_safety'])
+    safety['db_agreement'] = 'PASS' if agreement else 'FAIL'
+    safety['forbidden_variable'] = 'ABSENT' if forbidden_absent else 'PRESENT'
+    safety['verdict'] = 'PASS' if (safety['gate'] == 'PASS' and safety['tripwire'] == 'EMPTY'
+                                   and safety['startup'] == 'PASS'
+                                   and safety['launch'] == 'SUPPRESSED_OK'
+                                   and agreement and forbidden_absent) else 'FAIL'
+
+    record = {
+        'schema': 'a3-server-db-attestation-v1',
+        'SERVER_PHASE': phase,
+        'SERVER_PID': os.getpid(),
+        'RUN_ID': os.environ.get('A3_RUN_ID'),
+        'ASSIGNMENT_ID': Path(os.environ.get('A3_LANE_PROCESS_DIR', '.')).name,
+        'ASSIGNED_DIR': os.environ.get('A3_LANE_PROCESS_DIR'),
+        'INTERPRETER': sys.executable,
+        'PYTHON_VERSION': '%d.%d.%d' % sys.version_info[:3],
+        'STARTUP_SUPPRESSION': {'verdict': STATE.get('A3_LAUNCH'),
+                                'flags': STATE.get('flags'),
+                                'site_activation': STATE.get('site_activation')},
+        'STARTUP_GATE': {'A3_DB_GUARD': GATE_REPORT.get('A3_DB_GUARD'),
+                         'REASON': GATE_REPORT.get('REASON'),
+                         'startup_problems': (GATE_REPORT.get('startup') or {}).get('problems')},
+        'DB_ENV_NAME': 'AGRISENSE_DB_PATH',
+        'DB_ENV_VALUE': expected_db,
+        'FORBIDDEN_DB_VARIABLE_ABSENT': forbidden_absent,
+        'APP_DB_PATH': str(app_db),
+        'STORE_DB_PATH': str(store_db),
+        'SQLITE_PRAGMA_DATABASE_LIST': database_list,
+        'SQLITE_PRAGMA_MAIN': pragma_main,
+        'EXPECTED_DISPOSABLE_DB': str(Path(expected_db)),
+        'DATABASE_FILE_IDENTITY': identity,
+        'MANDATORY_SERVER_SAFETY': safety,
+        'tripwire_hits': list(extras['tripwire_hits']),
+        'gate_pass': extras['gate_pass'],
+        'startup': extras['startup'],
+        'port': port,
+        'written_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+    }
+
+    path = Path(target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(json.dumps(record, indent=2, sort_keys=True, default=str), encoding='utf-8')
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+    return record
+
+
 def dispatch(mode: str, rest: list[str], port: int | None) -> int:
     if mode == 'pytest':
         import pytest  # noqa: PLC0415
@@ -314,10 +425,15 @@ def dispatch(mode: str, rest: list[str], port: int | None) -> int:
     # mode == 'server'
     if port is None:
         _fail('LAUNCH_SERVER_REQUIRES_PORT')
-    import uvicorn  # noqa: PLC0415
     bind = os.environ.get('A3_SERVER_BIND', '127.0.0.1')
     if bind != '127.0.0.1':
         _fail('LAUNCH_SERVER_BIND_UNSAFE', bind=bind)
+    # R2-B: attest this serving process's own database before it can answer HTTP.
+    attestation = write_server_attestation(port)
+    if attestation['MANDATORY_SERVER_SAFETY']['verdict'] != 'PASS':
+        _fail('LAUNCH_SERVER_SAFETY_NOT_SATISFIED',
+              detail=attestation['MANDATORY_SERVER_SAFETY'])
+    import uvicorn  # noqa: PLC0415
     uvicorn.run('api.app:app', host=bind, port=port, log_level='warning', access_log=False)
     return 0
 
