@@ -1,0 +1,122 @@
+HISTORICAL_S3_ROWS= 528
+S3_GENERIC_SUPPORTED_CONTRACT_ROWS= 0
+ROWS_WITHOUT_EXPLICIT_FAMILY= 0
+S3_UNMAPPED_SUPPORTED_FAMILIES=UNESTABLISHED
+S3_AMBIGUOUS_SUPPORTED_MAPPINGS=UNESTABLISHED
+DESCRIPTIVE_LEDGER_ISSUES= 0
+INDEPENDENT_BOUNDED_TEST_DB= /tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3
+INDEPENDENT_BOUNDED_TEST_MISSPELLED_ENV_PRESENT= False
+INDEPENDENT_BOUNDED_TEST_COMMAND= /home/user/.cache/agrisence-b32/venv/bin/python -m pytest -q -p pytest_db_isolation --basetemp /tmp/agrisence-r6-audit-dmvtotnv/pytest-tmp/basetemp tests/test_f02_b3_2_s3_r6.py tests/test_f02_b3_2_s3_r7.py tests/test_f02_b3_2_s3_r1.py tests/test_f02_b3_2_s3_r5.py tests/test_f02_b3_2_s3_r8.py tests/test_f02_b3_2_s3_r9.py tests/test_f02_b3_2_s3_r3.py tests/test_f02_b3_2_s3_r4.py tests/test_m3_d_water_source.py tests/test_m3_d_pump_simulation.py tests/test_f02_b3_2_s3_r10_policy.py tests/test_f02_b3_2_s3_r10_water.py tests/test_f02_b3_2_s3_r10_simulation.py tests/test_f02_b3_2_s3_r10_audit.py tests/test_f02_b3_2_s3_r11_scope.py tests/test_f02_b3_2_s3_r11_simulation.py tests/test_f02_b3_2_s3_r12_callers.py tests/test_f02_b3_2_s3_r12_simulation.py tests/test_f02_b3_2_s3_r13_policy.py tests/test_f02_b3_2_s3_r13_flags.py tests/test_f02_b3_2_s3_r13_simulation.py tests/test_f02_b3_2_s3_r14_representation.py tests/test_f02_b3_2_s3_r14_shared_carrier.py tests/test_f02_b3_2_s3_r14_downstream.py tests/test_f02_b3_2_s3_r14_audit.py tests/test_f02_b3_2_s3_r14_rounding_discovery.py tests/test_f02_b3_2_s3_r15_numerical.py tests/test_f02_b3_2_s3_r15_confirmation_discovery.py tests/test_f02_b3_2_s3_r15_audit.py tests/test_f02_b3_2_s3_r16_numerical.py tests/test_f02_b3_2_s3_r16_audit.py tests/test_f02_b3_2_s3_r17_accounting.py tests/test_f02_b3_2_s3_r17_flow_discovery.py tests/test_f02_b3_2_s3_r17_simulation.py tests/test_f02_b3_2_s3_r18_flow.py tests/test_f02_b3_2_s3_r18_accounting.py tests/test_f02_b3_2_s3_r18_a06.py tests/test_f02_b3_2_s3_r18_numeric_domain.py tests/test_f02_b3_2_s3_r18_numeric_audit.py tests/test_f02_b3_2_s3_r18_package_b.py tests/test_f02_b3_2_database_isolation.py tests/test_f02_b3_2_s3_r19_c01.py tests/test_f02_b3_2_s3_r20_d01.py tests/test_f02_b3_2_s3_r21_d02.py tests/test_f02_b3_2_s3_r22_d03.py tests/test_f02_b3_2_s3_r23_d04.py tests/test_f02_b3_2_s3_r24_d05.py --tb=short --junitxml=/tmp/agrisence-r6-audit-dmvtotnv/proof.xml
+........................................................................ [  2%]
+........................................................................ [  4%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 24%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 33%]
+........................................................................ [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+........................................................................ [ 72%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+........................................................................ [ 99%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+../../../../../../.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisence-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3256 passed, 1 warning in 63.28s (0:01:03)
+ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION_REPORT= {"application_db_path": "/tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3", "assigned_database_path": "/tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3", "environment_database_path": "/tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisence-r6-audit-dmvtotnv", "misspelled_variable_present": false, "pid": 92471, "ppid": 92470, "pragma_database_list": [{"file": "/tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3", "pytest_tmpdir": "/tmp/agrisence-r6-audit-dmvtotnv/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisence-r6-audit-dmvtotnv/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-12-01T00:36:33.683080+00:00"}
+ACTUAL_CHILD_PROCESS_DATABASE_ISOLATION=PASS
+INDEPENDENT_BOUNDED_TEST_EXIT= 0
+PROOF_COLLECTION_AND_STATUS=PASS
+PACKAGE_A_NUMERICAL_CLOSURE=PASS_FINITE_BOUND
+PACKAGE_A_PARENT=A01 PASS
+PACKAGE_A_PARENT=A02 PASS
+PACKAGE_A_PARENT=A03 PASS
+PACKAGE_A_PARENT=A04 PASS
+PACKAGE_A_PARENT=A05 PASS
+PACKAGE_A_PARENT=A06 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N1.1 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N1.2 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N1.3 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N2.1 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N2.2 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N2.3 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N3.1 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N3.2 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N3.3 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N4.1 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N4.2 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N5.1 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N6.1 PASS
+PACKAGE_A_NUMERICAL_SUBCONDITION=N7.1 PASS
+PACKAGE_A_AUXILIARY=A2-ENV-001 PASS
+PACKAGE_A_AUXILIARY=audit-negative-controls PASS
+R18_SUMMATION_POSITIVE_CONTROL=PASS
+R18_AGGREGATE_OVERFLOW_DEFENSE=PASS
+PACKAGE_A_AUDIT_NEGATIVE_CONTROLS=PASS
+R9_BOUNDED_PROOF_GROUP=simulation_alias_disposition PASS_BOUNDED_ONLY
+R9_BOUNDED_PROOF_GROUP=greenhouse_alias_accounting PASS_BOUNDED_ONLY
+R9_BOUNDED_PROOF_GROUP=five_evidence_classes_and_carriers PASS_BOUNDED_ONLY
+R9_BOUNDED_PROOF_GROUP=nine_actual_entry_representatives PASS_BOUNDED_ONLY
+R10_CONSUMER_ACCEPTANCE=pump_policy ESTABLISHED_PENDING_INDEPENDENT_REVIEW
+R10_CONSUMER_ACCEPTANCE=water_source ESTABLISHED_PENDING_INDEPENDENT_REVIEW
+R11_SCOPE_PROOF=PASS_BOUNDED_ONLY
+C01_WORKFLOW_DOSE_FEEDBACK=PASS_BOUNDED_ONLY
+D01_GREENHOUSE_WATER_AND_STATE=PASS_BOUNDED_ONLY
+D02_PUMP_CREATE_RUN_LIMIT=PASS_BOUNDED_ONLY
+D03_PUMP_TRANSITION_DELIVERED_VOLUME=PASS_BOUNDED_ONLY
+D04_VENT_CONTROLLER_HYSTERESIS=PASS_BOUNDED_ONLY
+D05_VENT_LIFECYCLE_OVERRIDE_DURATION=PASS_BOUNDED_ONLY
+CONSUMER_BOUNDED_PROOF=rule4_simulation PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r5::test_simulation_contract_oracle,test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary
+CONSUMER_BOUNDED_PROOF=greenhouse_request PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle,test_f02_b3_2_s3_r20_d01::test_d01_independent_greenhouse_water_and_state_contract_oracle,test_f02_b3_2_s3_r20_d01::test_d01_actual_water_level_defaults_domain_and_rule4_intersection,test_f02_b3_2_s3_r20_d01::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections,test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths
+CONSUMER_BOUNDED_PROOF=irrigation PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r6::test_workflow_family_oracle
+CONSUMER_BOUNDED_PROOF=water_source PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r5::test_water_source_contract_oracle
+CONSUMER_BOUNDED_PROOF=pump_create PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r6::test_pump_create_family_oracle,test_f02_b3_2_s3_r21_d02::test_d02_independent_actual_create_limit_oracle,test_f02_b3_2_s3_r21_d02::test_d02_actual_first_operation_limit_bounds_reservation,test_f02_b3_2_s3_r21_d02::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit,test_f02_b3_2_s3_r21_d02::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes,test_f02_b3_2_s3_r21_d02::test_d02_all_typed_evidence_rejected_at_actual_create_limit
+CONSUMER_BOUNDED_PROOF=pump_transition PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r6::test_pump_transition_family_oracle,test_f02_b3_2_s3_r22_d03::test_d03_independent_actual_confirm_volume_contract_oracle,test_f02_b3_2_s3_r22_d03::test_d03_actual_valid_delivery_confirms_and_persists_original_evidence,test_f02_b3_2_s3_r22_d03::test_d03_missing_or_invalid_delivery_rejects_without_mutation,test_f02_b3_2_s3_r22_d03::test_d03_delivery_scope_version_metadata_and_replay_intersections,test_f02_b3_2_s3_r22_d03::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database,test_f02_b3_2_s3_r22_d03::test_d03_nonfinite_delivery_http_is_controlled_422
+CONSUMER_BOUNDED_PROOF=pump_policy PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle
+CONSUMER_BOUNDED_PROOF=ventilation PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle,test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries,test_f02_b3_2_s3_r23_d04::test_d04_independent_actual_hysteresis_contract_oracle,test_f02_b3_2_s3_r23_d04::test_d04_default_and_profile_gap_bound_control_hysteresis_policy,test_f02_b3_2_s3_r23_d04::test_d04_release_boundary_is_inclusive_and_band_specific,test_f02_b3_2_s3_r23_d04::test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections,test_f02_b3_2_s3_r23_d04::test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation
+CONSUMER_BOUNDED_PROOF=vent_lifecycle PASS_BOUNDED_ONLY nodes=test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle,test_f02_b3_2_s3_r24_d05::test_d05_independent_actual_duration_contract_oracle,test_f02_b3_2_s3_r24_d05::test_d05_method_scope_and_duration_path_intersections_are_exact,test_f02_b3_2_s3_r24_d05::test_d05_actual_duration_domain_is_bounded_and_checked_before_database,test_f02_b3_2_s3_r24_d05::test_d05_unrepresentable_integer_duration_is_a_controlled_rejection,test_f02_b3_2_s3_r24_d05::test_d05_expiry_boundary_is_exact_and_preserves_activation_history,test_f02_b3_2_s3_r24_d05::test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate,test_f02_b3_2_s3_r24_d05::test_d05_all_typed_evidence_rejected_at_duration_before_database
+R14_BINARY_BOUNDARY_PROOF=PASS_BOUNDED_PENDING_REVIEW
+ESTABLISHED_BOUNDED= rule4_simulation_non_string_profile_key_disposition
+ESTABLISHED_BOUNDED= ventilation_modern_and_legacy_dynamic_profile_grammar
+UNESTABLISHED= independent_all_nine_consumers_bidirectional_semantics_and_carriers
+UNESTABLISHED= independent_all_supported_paths_and_ambiguities
+STRICT_COMPLETION=FAIL
+
+STRICT_AUDIT_EXIT=1

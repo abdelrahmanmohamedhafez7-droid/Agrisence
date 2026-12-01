@@ -1,0 +1,9 @@
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-pytest-isolation-2g8v1jtm
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisence-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-pytest-isolation-2g8v1jtm/pytest-tmp/basetemp -q tests/test_f02_b3_2_s3_r24_d05.py -ra --tb=short --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r24/d05-focused-full-runtime-junit.xml
+........................................................                 [100%]
+56 passed in 3.46s
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3", "assigned_database_path": "/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3", "environment_database_path": "/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3", "executable": "/home/user/.cache/agrisence-b32/python312/bin/python3.12", "executable_sha256": "d49a2c2c8a2a24823eabcfa841963a6a7187de324360ca5c28f5ad2b4ae90a3b", "isolation_root": "/tmp/agrisense-pytest-isolation-2g8v1jtm", "misspelled_variable_present": false, "pid": 96181, "ppid": 96180, "pragma_database_list": [{"file": "/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-pytest-isolation-2g8v1jtm/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-pytest-isolation-2g8v1jtm/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-12-01T00:42:14.579846+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+
+D05_FOCUSED_FULL_RUNTIME_EXIT=0
