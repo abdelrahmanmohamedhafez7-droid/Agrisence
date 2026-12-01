@@ -256,30 +256,46 @@ def test_f03_integrated_non_serializable_fails_closed_503(monkeypatch):
 
 
 def test_f03_integrated_permitted_none_stays_advisory(monkeypatch):
-    """Integrated permitted raw (None) keeps the accepted completed-step
-    semantics with an honest inconclusive payload."""
+    """R3-F: the legacy integrated permitted-raw test now asserts the
+    mandatory safety properties UNCONDITIONALLY at the actual successful
+    envelope location ``body["disease_monitoring"]["rule_5"]["details"]``
+    (reusing the mandatory R2-D assertion helper) — no optional if-details
+    condition may establish a mandatory safety property."""
+    from tests_disease.test_parallel_s4_rule5_guidance import (
+        _assert_integrated_rule5,
+    )
+
     r = _workflow_post(monkeypatch, _inconclusive(predicted_class=None))
     assert r.status_code == 200, r.text[:400]
     body = r.json()
-    dm = body.get("disease_monitoring") or {}
-    pred = dm.get("prediction") or {}
-    assert pred, sorted(body)
+    assert body["status"] == "monitoring_with_disease_result"
+    dm = body["disease_monitoring"]
+    # Valid inconclusive normalized result at the actual structured location.
+    pred = dm["prediction"]
     assert pred["predicted_class"] is None
     assert pred["rule_label"] is None
     assert pred["confidence"] == 0.0
     assert pred["status"] == "inconclusive"
     assert pred["raw_predicted_class"] is None
-    # No fabricated diagnosis/healthy claim anywhere in the workflow payload.
+    # Actual model/version provenance.
+    assert pred["model_version"] == V
+    assert pred["model_registry_key"] == "v1"
+    assert pred["model_release_status"] == "validation_blocked_development_only"
+    # Mandatory Rule5 safety properties (unconditional, all six flags).
+    details = _assert_integrated_rule5(body)
+    assert details["guidance_status"] == "no_classification"
+    assert not details.get("actions")
+    assert details["diagnosis_confirmed"] is False
+    assert details["automatic_treatment"] is False
+    # No fabricated healthy classification anywhere in the payload.
+    assert details.get("result_type") != "healthy"
     flat = str(body).lower()
     assert '"diagnosis_confirmed": true' not in flat
-    if body["status"] == "monitoring_with_disease_result":
-        assert pred["status"] == "inconclusive"
-    r5 = dm.get("rule5_guidance") or {}
-    details = r5.get("details") or {}
-    if details:
-        assert details.get("automatic_treatment") is False
-        assert details.get("guidance_status") == "no_classification"
-        assert not details.get("actions")
+    assert '"automatic_treatment": true' not in flat
+    # Advisory-only authority: no physical model eligibility, no actuation.
+    compat = details["input_compatibility"]
+    assert compat["physical_model_eligible"] is False
+    assert compat["actuator_authorized"] is False
 
 
 # -------------------------------------------------------------------------- #

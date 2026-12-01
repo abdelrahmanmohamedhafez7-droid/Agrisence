@@ -1,104 +1,115 @@
-# A2-R2-C — F03 production correction eight-condition justification
+# F03 production correction — original eight-condition authorization gate
 
-Authorized correction: `A2_CP02_R2_CONTINUATION` (S4-F03
-`AUTHORIZED_BOUNDED_CONTRACT_CORRECTION`).  Single production file:
-`agrisense/adapters.py` (inconclusive-branch raw-label validation only).
-No other production file, no new production helper, no
-`images.py` change.
+Authorized corrections: R2 `S4_F03=AUTHORIZED_BOUNDED_CONTRACT_CORRECTION`
+(executable `bd633a7…`) and R3 `F03_CURRENT_CONTRACT_CORRECTION=ACCEPTED_SUBJECT_TO_NARROW_SENTINEL_BINDING`
+(this checkpoint).  Production file: `agrisense/adapters.py` only.
 
-## Condition 1 — Existing S4 independent test demonstrated an observable contract error
+**This document presents THE original eight central conditions (as restated in
+the R3 authorization §9).  An earlier R2 revision of this file framed a
+different, non-canonical eight-item list; that framing is superseded — the
+conditions below are the binding set and must not be substituted.**
 
-R1's independent S4 suite (`tests_disease/test_parallel_s4_f03_inconclusive_partitions.py`,
-historical run `9988760…`/`85db2d6…`) demonstrated the observed
-pre-correction behavior on the real route: serializable malformed raw labels
-were exposed as HTTP 200 provenance (`raw_predicted_class` passthrough of
-int/bool/list/dict/empty/unsupported strings) and non-serializable values
-produced HTTP 500.  The repro (raw injection at the model-execution seam +
-real route) is preserved in the updated test file; historical logs
-`evidence/raw/r1-full-regression.log` remain untouched as historical facts.
+Scope of the corrections:
 
-## Condition 2 — No simpler consumer-owned normalization boundary
+- **R2:** inconclusive raw-label gate — permitted raw = missing / None /
+  registered-class string / applicable frozen sentinel; everything else →
+  `PredictionContractError` → HTTP 503 before serialization (+15 lines).
+- **R3:** replaced ONLY the sentinel's source-text occurrence predicate with
+  the narrow explicit frozen-model identity binding
+  (`CROP=cucumber, REGISTRY_KEY=v1, PUBLIC_VERSION=cucumber-model-v1.0.0,
+  ADAPTER_TYPE=cucumber_hybrid_v1,
+  IMPLEMENTATION=models/cucumber/v1/inference.py,
+  PERMITTED_SENTINEL=Not Supported`); net production diff vs baseline:
+  `agrisense/adapters.py` single file.
 
-The exposed raw provenance is produced at exactly one shared boundary:
-`agrisense/adapters.py::predict`'s inconclusive projection — the last point
-before the payload enters JSON serialization and both the standalone and
-integrated consumers.  Downstream consumers (`rules_bridge`, `rule5_guidance`,
-workflow assembly) receive the already-projected envelope; validating there
-would require editing shared consumer files outside the A2 write ownership
-(`rules_bridge.py`, `api/app.py`, `api/unified_workflow.py` — all shared,
-denied).  No lane-owned wrapper exists on the production path.  Therefore the
-adapters projection is the only correctable boundary within the authorized
-write scope.
+## Condition 1 — Actual defect reproduced
 
-## Condition 3 — Existing normalization contract established
+R2's predicate granted sentinel eligibility by reading the registered
+implementation file and testing `'Not Supported' in source_text` — a textual
+occurrence test, not a semantic capability declaration.  Reproduction of the
+defect class: any implementation file containing the literal text (e.g., a
+future model that merely documents or prints the string) satisfied the
+predicate.  The R3 control
+`test_sentinel_future_implementation_with_same_text_rejected` builds exactly
+that sandbox (implementation path swapped, file contains the sentinel text)
+and now proves rejection; under the R2 predicate the same fixture would have
+granted eligibility.  The R2 source (git `bd633a7`, predicate lines) is the
+preserved reproduction artifact.
 
-The accepted contract (CP02 ledger, F03 R1 partitions, F04 lifecycle tests)
-fixes the inconclusive envelope: `predicted_class=None`, `rule_label=None`,
-`confidence=0.0`, `status='inconclusive'`, with `raw_predicted_class` as
-provenance.  The correction preserves this envelope byte-for-byte for
-permitted raw values and extends it with a pre-serialization gate for
-impermissible raw values (fail closed as `PredictionContractError` → HTTP
-503).  Raw-confidence discard behavior is untouched.
+## Condition 2 — Exact affected source and behavior identified
 
-## Condition 4 — No weights, detector labels, preprocessing or thresholds changed
+`agrisense/adapters.py::predict`, inconclusive branch, the `sentinel_ok`
+expression only (R3 hunk replaces that expression; the surrounding
+`PredictionContractError` gate, envelope fields and classified path are
+byte-identical to R2).  Observable behavior affected: whether a
+`'Not Supported'` raw label is exposed as permitted provenance or rejected
+with HTTP 503 for non-approved identities.
 
-`git diff` for the correction touches only `agrisense/adapters.py` inside the
-inconclusive branch.  No model weight, detector label, calibration,
-preprocessing, threshold, matrix-generator, runtime script or requirements
-file is modified.  The frozen cucumber source
-(`models/cucumber/v1/inference.py`) is read (not written) solely to derive
-sentinel applicability for the selected registry entry.
+## Condition 3 — Affected implementation verified nonprotected for the correction
 
-## Condition 5 — No blanket conversion and no silent normalization
+`agrisense/adapters.py` is the conditionally authorized A2 production file
+(deny-by-default write ownership).  It is NOT among the protected scientific
+pins: the authoritative manifest `docs/M3/evidence/cp06-1/scientific-artifacts.sha256`
+(26 entries) and the six component digests are unaffected; the protected
+integrity checker records the tomato implementation as RECORDED-observed
+only (no pinned expected digest), and all pinned identities are re-verified
+before/after execution (R3 protected logs).  The frozen cucumber
+implementation `models/cucumber/v1/inference.py` (sha256
+`a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73`)
+is read for identity inspection only and is never modified.
 
-The gate performs a strict type check first (`isinstance(label, str)`), then
-membership against the selected entry's `classes`, then an exact sentinel
-test (`label == 'Not Supported'`) that additionally requires the selected
-entry's `adapter_type == 'cucumber_hybrid_v1'` **and** the registered
-implementation artifact to actually contain the sentinel.  There is no
-`str()` coercion, no defaulting to `None`, no broad exception swallowing, and
-the classified path is untouched.  The tomato entry (whose `implementation`
-key points at `agrisense/adapters.py` itself) is rejected for the sentinel by
-the `adapter_type` clause, so the sentinel is never accepted
-indiscriminately.
+## Condition 4 — Change exclusively disease-specific
 
-## Condition 6 — Deterministic independent route tests exist
+The binding references only cucumber disease-model identity constants and
+the inconclusive raw-label path of the disease adapter.  No climate, rule,
+transport, sensor, persistence, workflow or client code is touched.
 
-`tests_disease/test_parallel_s4_f03_inconclusive_partitions.py` (29 tests)
-exercises the standalone route (`POST /api/v1/disease/predict`) and the
-integrated route (`POST /api/v1/workflow/monitor`) with deterministic
-model-execution seams: permitted partitions → HTTP 200 with exact envelope;
-eight malformed partitions (empty, unsupported string, int, bool, list,
-mapping, NaN, non-serializable) → HTTP 503 with the exact contract detail,
-never 200/500; cucumber sentinel positive; tomato sentinel negative;
-cucumber unsupported-string negative; integrated contract errors re-raised as
-503 (no `monitoring_partial` degradation).  Focused run:
-`evidence/raw/r2c-f03-focused.log` (29 passed).
+## Condition 5 — No unauthorized public or registry contract change
 
-## Condition 7 — Rollback equals a single-file revert
+No registry schema, no new registry keys, no sentinel architecture, no
+public API change.  The binding consumes existing entry fields
+(`version`, `adapter_type`, `implementation`) exactly as pinned in
+`model_registry.json` (verified: `v1` / `cucumber-model-v1.0.0` /
+`cucumber_hybrid_v1` / `models/cucumber/v1/inference.py`).  Future sentinel
+capabilities require explicit reviewed contracts (not implemented here).
 
-Rollback = `git revert` of the single `agrisense/adapters.py` hunk (or
-manual restore of the inconclusive branch to its previous five lines).  No
-other production file participates; tests remain valid historical records of
-both behaviors (the file documents the R1→R2-C behavior change explicitly).
+## Condition 6 — Frozen scientific preprocessing and model behavior preserved
 
-## Condition 8 — No claim that all prior results remain behaviorally identical
+No weight, detector, label list, calibration, preprocessing, threshold or
+matrix change; the frozen cucumber source and tomato model behavior are
+untouched; `predicted_class=None, rule_label=None, confidence=0.0,
+status=inconclusive`, raw-confidence discard and the classified path are
+preserved verbatim (asserted by the retained F03 suite).
 
-This correction intentionally CHANGES observable behavior for malformed raw
-inputs: HTTP 200 raw passthrough and HTTP 500 serialization failures become
-HTTP 503 contract rejections.  R1's historical results (6325 passed, JUnit
-6326, focused runs) remain historical facts attributed to source `9988760…`
-and are never re-attributed to the R2 source.  The final R2 regression will
-be a separate, newly executed run attributed only to the committed R2 tree.
+## Condition 7 — Meaningful regression protection of existing valid behavior
 
-## Sentinel derivation (registry/implementation/version contract)
+- Genuine approved identity accepts the sentinel (direct adapter + HTTP
+  route controls, `test_parallel_s4_f03_sentinel_identity.py`).
+- Explicit selection independent of mutable active selection; negative
+  identity controls for another registry key / public version / adapter
+  type / implementation identity / same-text future implementation.
+- Tomato rejects the cucumber sentinel (retained HTTP control).
+- Malformed raw labels still → 503 with exact details (29-test F03 suite);
+  Rule5 mandatory proof + sensitivity controls retained (24 tests).
+- Focused verification R3: sentinel+F03+rule5 **61 passed**; full S4 lane
+  **171 passed**; disease suite **256 passed, 1 skipped**; shared/journey
+  **74 passed**; then one full regression against the exact committed
+  candidate (see `regression-summary.md`).
 
-| Check | Cucumber v1 | Tomato v1 | python_plugin_v1 |
-|---|---|---|---|
-| `adapter_type == 'cucumber_hybrid_v1'` | yes | no | no |
-| registered implementation contains `'Not Supported'` | yes (`models/cucumber/v1/inference.py:417`) | n/a (short-circuit) | n/a (short-circuit) |
-| sentinel accepted | **yes** | no → 503 | no → 503 |
+## Condition 8 — No conflicting shared-path ownership
 
-The frozen cucumber README documents the sentinel semantics ("Not Supported
-currently represents an unreadable or…").  No other label outside
-`entry['classes']` is accepted for any model.
+Only `agrisense/adapters.py` (A2 conditionally authorized), lane test files
+(`tests_disease/test_parallel_s4_*.py`, `tests_disease/parallel_s4/**`) and
+A2 docs change.  No shared API/workflow/registry/lifecycle/runtime-script,
+no pre-A2 accepted test, no other workstream path is modified.
+
+## Evidence index
+
+| Item | Evidence |
+|---|---|
+| R2 predicate reproduction | git `bd633a7` diff; control `…future_implementation_with_same_text_rejected` |
+| R3 identity binding | git R3 executable commit; `test_parallel_s4_f03_sentinel_identity.py` (8 controls) |
+| Route boundary | `test_parallel_s4_f03_inconclusive_partitions.py` (29), `r3-f03-sentinel-focused.log` |
+| Focused runs | `evidence/raw/r3-controls.log` (25), `r3-focused-s4.log` (171), `r3-focused-disease.log` (256+1S), `r3-focused-shared.log` (74) |
+| Final regression | `evidence/raw/r3-full-regression.log`, `evidence/junit-full-regression-r3.xml` |
+| Protected preservation | `evidence/raw/r3-protected-before.log`, `r3-protected-after.log` |
