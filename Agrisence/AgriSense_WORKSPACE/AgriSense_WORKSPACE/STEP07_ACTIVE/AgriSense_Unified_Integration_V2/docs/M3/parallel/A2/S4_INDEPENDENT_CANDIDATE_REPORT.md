@@ -2,8 +2,8 @@
 
 **Workstream:** A2 · **Checkpoint:** CP02 — bounded independent S4 disease compatibility implementation
 **Branch:** `arena/33eb9825-agrisence` · **Baseline / immutable source:** `d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d` (`parallel/s4-disease-compatibility`)
-**Status:** `READY_FOR_REVIEW` (all CP02 obligations completed; stop point = completed independent candidate)
-**A1 lane:** continues independently at `arena/39adb68d-agrisence` — never synced, never modified.
+**Status:** `READY_FOR_REVIEW` (all CP02 obligations completed; **CP02-R1 bounded corrective continuation completed — see §10**; stop point = completed independent candidate)
+**A1 lane:** continues independently at `arena/39adb68d-agrisence` — never synced, never modified (observational remote head at R1 entry: `659fe7c7…`).
 
 ---
 
@@ -20,8 +20,16 @@ guarantees; prospective DB isolation proofs; a full `tests tests_disease` regres
 verification (**26/26 scientific + 6/6 core files MATCH both times**).
 
 **All 11 dispositions are `EXISTING_CONTRACT_ALREADY_PROTECTS`.** No production file was modified.
-Two low-severity observations are filed as *proposed* shared change requests (central decision
-required; A2 applied none).
+Two low-severity observations were filed as shared change requests; **CP02-R1 central decisions:**
+`SCR_A2_01=REJECTED_AS_BLANKET_CONVERSION`, `SCR_A2_02=DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW`
+(both recorded in `shared-change-requests.md`; A2 applied none either way).
+
+**CP02-R1 (bounded corrective continuation, this report §10):** corrected the R01 traceability
+defects (canonical MOD-01..12 mapping with 11 fields each; misleading test names/docstrings
+renamed), completed the R02/F03 finite-partition battery (25 tests) and R03/F04 ancillary
+identity/warm-cache/activation/concurrency evidence (13 tests + renamed lifecycle tests), added
+R05 protected-integrity + db-guard verification workers and the six-journey applicability
+mapping, and executed exactly one committed-candidate final regression (§10.6).
 
 ## 2. Checkpoint entry facts (preflight, all PASS)
 
@@ -49,9 +57,13 @@ required; A2 applied none).
 | C3 | cucumber hybrid REAL + fusion branches REAL/CONTROLLED + frozen identities | `test_parallel_s4_cucumber_hybrid.py` (16) |
 | C4 | Rule 5 advisory partitions + authority flags + input contract | `test_parallel_s4_rule5_guidance.py` (15) |
 | C4 seam | standalone vs integrated error classification (F02) | `test_parallel_s4_integration_seams.py` (6) |
-| lifecycle | F04 cache identity + MOD-01..07 | `test_parallel_s4_lifecycle_cache.py` (8) |
+| lifecycle | F04 cache identity + MOD-01/02 sub-obligations (R01-renamed, descriptive OBL IDs) | `test_parallel_s4_lifecycle_cache.py` (8) |
 | DB isolation | prospective proof + two-direction posthoc workers | `parallel_s4/db_isolation_proof.py`, `posthoc_isolation_check.py` |
 | evidence | capture worker + raw logs + JUnit | `evidence/` |
+| **R1-R02** | F03 finite partitions (14 raw partitions + confidence discards + contract errors + integrated + sentinel) | `test_parallel_s4_f03_inconclusive_partitions.py` (25) |
+| **R1-R03** | cucumber ancillary identity, warm cache, activation/routing/rollback with real frozen inference, threaded MOD-09 sub-obligation, MOD-07 surface sub-obligations | `test_parallel_s4_f04_ancillary_lifecycle.py` (13) |
+| **R1-R05** | process DB guard plugin (pytest `-p`) + protected integrity verifier (26 scientific + 6 components + rollbacks + pinned identities + generator `--check`) | `parallel_s4/db_guard.py`, `parallel_s4/protected_integrity_check.py` |
+| **R1-R01/R05** | canonical MOD-01..12 mapping (11 fields each) + six-journey applicability mapping (10 fields each) | `A2_R01_CANONICAL_MOD_MAPPING.md`, `A2_R05_SIX_JOURNEY_APPLICABILITY.md` |
 
 Focused suite final: **91 passed** (`evidence/raw/s4-focused-run5.log`).
 Full regression: **6287 passed / 1 skipped / 0 failed / exit 0** (`evidence/raw/full-regression.log`,
@@ -132,9 +144,12 @@ See `real-inference-evidence.md`. Highlights:
 4. Detector/class_names/implementation digests are not in the adapter cache *key*; protection
    relies on construction-time re-verification + immutable versioned lifecycle (tested). Residual
    risk limited to out-of-contract manual registry edits (covered by repo/manifest integrity).
-5. MOD-03 per-crop atomicity only (no joint-release API exists).
-6. SCR-A2-01/SCR-A2-02 proposed, not applied (central decision required; `agrisense/api.py`
-   read-only for A2).
+5. ~~MOD-03 per-crop atomicity~~ — **withdrawn by R01**: canonical MOD-03 is the R1–R5
+   reviewed-candidate requirement; disease-side slice recorded as `PARTIAL_APPLICABLE_PROOF`
+   in `A2_R01_CANONICAL_MOD_MAPPING.md`.
+6. SCR-A2-01 **rejected as blanket conversion**; SCR-A2-02 **deferred to central API
+   compatibility review** (additive/versioned error proposal required) — A2 applied neither;
+   `agrisense/api.py` read-only for A2.
 7. CP01 historical record gaps remain as accepted (archives byte-exact, never rebuilt).
 8. Full regression skip = pre-existing conditional (ultralytics present → absent-dep test skips;
    the absent-dep contract is covered by the new typed-unavailability test).
@@ -144,3 +159,141 @@ See `real-inference-evidence.md`. Highlights:
 A2 stops here at a **completed independent candidate** (`READY_FOR_REVIEW`). No merge, no PR,
 no release, no system-wide MOD acceptance claim, no claim of S3/S4-integrated acceptance.
 Next steps belong to central review of the coordination packet.
+
+---
+
+## 10. CP02-R1 — bounded corrective continuation record
+
+**Central decisions applied:** `A2_CP01_FULL_GATE=ACCEPTED_WITH_DOCUMENTED_LIMITATIONS` ·
+`A2_CP02=IMPLEMENTED_PENDING_TARGETED_CORRECTIONS` · `A2_CP02_R1=AUTHORIZED_BOUNDED_CORRECTIVE_SCOPE` ·
+five confirmed findings `R01–R05` · `S4_INTEGRATED=NOT_ACCEPTED` · `MERGE/RELEASE=NOT_AUTHORIZED`.
+No CP01/runtime/historical retrieval restart; no unrelated acceptance requirements.
+
+### 10.1 Entry identity (all PASS)
+
+Branch `arena/33eb9825-agrisence`; HEAD `c2504458d6d40a9242347431a9a74f082eafb5c0` (tree
+`91cbac14ec159963f1e622b8cd73e0303890474f`) == expected; porcelain clean; baseline
+`d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d` ancestor YES; `LEFT_RIGHT=0 2`; diff 33 A / 0 M / 0 D;
+`ls-remote` work branch == `c250445`, source branch == `d57dfd05`; A1 remote observed at
+`659fe7c7e98146758728a5dc8d3287196780da74` (observational only).
+
+### 10.2 R01 — traceability corrections
+
+- Canonical MOD-01..12 definitions taken verbatim from frozen V4 §4.2.5 (lines 180–191);
+  **11-field records** for all twelve MODs in `A2_R01_CANONICAL_MOD_MAPPING.md`.
+- Misleading CP02 MOD claims withdrawn in `disease-contract-ledger.md` (correction trail retained):
+  MOD-03 ≠ joint tomato/cucumber atomicity; MOD-04 ≠ adapter-cache rollback; MOD-05 ≠ concurrent
+  registry writing; MOD-06 ≠ manifest consistency (that is a MOD-12 sub-property); MOD-07 ≠ mere
+  absence of removal functions; concurrent activation evidence → MOD-09 sub-obligations; stable
+  client-envelope/integration snapshots → MOD-12; Rule5 advisory alone ≠ MOD-03/MOD-11.
+- Misleading A2 test names/docstrings corrected in `test_parallel_s4_lifecycle_cache.py`
+  (behavior-preserving renames to `test_obligation_*`/`test_f04_*` + corrected module docstring);
+  valid cache/registration/concurrency/manifest tests kept with descriptive obligation IDs.
+- Dispositions use only the closed set; no system-wide MOD acceptance anywhere.
+
+### 10.3 R02/F03 — malformed inconclusive partitions (25 tests, no production edit)
+
+Contract derived from frozen outputs/registry/HTTP/Rule5; finite partitions executed through the
+real `adapters.predict` consumer with `TestClient(raise_server_exceptions=False)`:
+- 10 serializable raw-label partitions (missing/None/valid/`Not Supported` sentinel/empty/
+  unsupported/int/bool/list/mapping) → HTTP 200, exact normalized fields
+  (`predicted_class=null, rule_label=null, confidence=0.0`), `raw_predicted_class` echoed as
+  provenance; integrated consumer stays advisory with honest inconclusive payload.
+- Raw confidence (NaN/string/out-of-range/None/bool) intentionally discarded → 0.0; no
+  `raw_confidence` field exists in the accepted contract.
+- Non-finite label / non-serializable label → actual HTTP 500 (loud; never fabricated success).
+- Wrong/missing `model_version` → 503 contract error; invalid `status` → 503; non-dict → 503.
+- Rule5 on every partition: `no_classification`, `automatic_treatment=False`,
+  `diagnosis_confirmed=False`, no actions.
+- **Disposition: `EXISTING_CONTRACT_ALREADY_PROTECTS`** — evidence-backed; no defect; no
+  production edit; no broad exception swallowing.
+
+### 10.4 R03/F04 — ancillary identity / warm cache / lifecycle (13 new + 8 renamed tests)
+
+- Cucumber detector identity via sandbox copies: valid identity re-verified; wrong detector
+  digest refused at registration; artifact mismatch refused at `ensure_artifact`; originals
+  untouched; duplicate key/public-version refused; supported new-version registration succeeds
+  but incompatible smoke activation is rejected preserving active + audit.
+- Warm-cache: cold construct → same-identity hit → compatible new version rebuild →
+  changed-identity routing → rejected mismatch without stale reuse; external-mutation probes
+  labeled isolated-copy probes (no continuous warm-cache tamper-detection claim).
+- Activation proof: frozen route + envelope → PLUGIN-labeled candidate activation + actual
+  candidate routing → rejected activation preserving selection → supported rollback → REAL
+  frozen model inference after rollback + post-rollback client response; no unrelated fallback;
+  Rule5 advisory throughout.
+- Bounded concurrency: 4 genuine reader threads × 12 activation flips — zero key/version
+  violations; deterministic SHA pre-write rejection recorded separately; **no MOD-09 acceptance
+  claim; no shared locking added.**
+- **Disposition: `EXISTING_CONTRACT_ALREADY_PROTECTS`** (F04) with canonical MOD records as in §10.2.
+
+### 10.5 R05 — protected + integration evidence
+
+- **Protected BEFORE final execution:** PASS — 26/26 scientific artifacts, six registered
+  component digests (from `component_registry.json`) MATCH, active + rollback selections,
+  disease/model/core registries, Rule5+guidance, Rule2 `594dbeba…`, owner inventory `8c6f3c2c…`,
+  V3 `46d4a1d4…`, V4 `61d2ec02…`, core registry `f3e2ebe7…`, shared matrix
+  `2c9a9bd2…` + generator `--check` MATCH (read-only, never overwritten). Log:
+  `evidence/raw/r1-integrity-before.log`.
+- **Six-journey applicability mapping** (10 fields each, J1–J6) in
+  `A2_R05_SIX_JOURNEY_APPLICABILITY.md`: disease/R5 applies to J3 + J6 only (optional);
+  existing tests + final regression used; no new journey testing; no invented journeys; no S3
+  claims; R12 strict S3 markers preserved.
+- **DB evidence:** `db_guard.py` (`-p tests_disease.parallel_s4.db_guard`) verified at configure
+  of the final run: wrong var unset, correct var fresh exclusive DB, `api.app._db_path` /
+  store path / `PRAGMA database_list` all match, sitecustomize absent, default DB absent
+  (`DB_GUARD_JSON ... "status": "PASS"` inside `r1-full-regression.log`).
+- **Protected AFTER final execution:** PASS — identical scope. Log:
+  `evidence/raw/r1-integrity-after.log`.
+- Workspace preservation + exact observability boundary: assertions limited to A2-observable
+  artifacts; no unsupported cross-workspace claims.
+
+### 10.6 R04 — committed-candidate final verification
+
+- **Executable commit first:** `9988760d73d25725d8ef7f33c40db7a325776896`
+  (`TESTED_EXECUTABLE`), tree `50af9fa071c258ec3c58868a974730c38f5a4d2c` (`TESTED_TREE`);
+  allowlist PASS; docs uncommitted at execution time.
+- **Focused candidate verification (after executable commit):**
+  - all `tests_disease` (91 original s4 + 38 R1 + pre-A2 accepted): **214 passed, 1 skipped,
+    exit 0**, DB guard PASS → `evidence/raw/r1-focused-disease.log`
+  - s4 guarded subset: **129 passed** → `evidence/raw/r1-s4-guarded-129.log`
+  - shared/journey regressions (`test_m3_b_multipart_rule5`, `test_unified_disease_phase4`,
+    `test_m3_c_workflow`, `test_unified_workflow_v2`): **74 passed** →
+    `evidence/raw/r1-focused-shared.log`
+  - REAL tomato + cucumber CPU inference capture re-run, exit 0, synthetic fixture sha
+    `a419254d…` → `evidence/raw/r1-real-inference-capture.log` (REAL/CONTROLLED labels kept;
+    synthetic limitation; no accuracy claim).
+- **ONE final full regression** (single execution against the exact committed candidate):
+  `env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=<fresh> /tmp/agrisence-a2/run_a2.sh -m pytest -q
+  tests tests_disease -ra --tb=short -p tests_disease.parallel_s4.db_guard
+  --junitxml=<evidence>/junit-full-regression-r1.xml`
+  (inner command is literally `"$P" -m pytest -q tests tests_disease -ra --tb=short …`,
+  `P=/home/user/.cache/agrisence-a2/runtime/venv/bin/python`, launcher sha `2a3517dc…`).
+  **Result: 6325 passed, 1 skipped (pre-existing conditional), 0 failed, 0 errors, exit 0,
+  wall 211 s (pytest 204.84 s), 1 warning (pre-existing StarletteDeprecation).**
+  JUnit agrees: 6326 tests = 6325 + 1 skipped, 0 failures, 0 errors.
+  Raw log: `evidence/raw/r1-full-regression.log` (literal invocation, guard JSON, exit, wall).
+  The 1 skip = `test_missing_ultralytics_never_silent_classifier_fallback` pre-existing
+  conditional — preserved, not modified; no weakened tests, no xfails added.
+- **Post-execution checks:** default DB + sidecars absent; launcher/freeze shas unchanged;
+  protected-after PASS; JUnit/log agreement verified.
+
+### 10.7 R1 dispositions summary
+
+| ID | Disposition |
+|---|---|
+| A2_R01 | `CORRECTED_IN_DOCUMENTATION_AND_TEST_NAMING` (canonical MOD records + renames; no production edit) |
+| A2_R02 | `EXISTING_CONTRACT_ALREADY_PROTECTS` (F03 partitions; no defect; no production edit) |
+| A2_R03 | `EXISTING_CONTRACT_ALREADY_PROTECTS` (F04 identity/cache/lifecycle; no production edit) |
+| A2_R04 | `COMPLETED_SINGLE_COMMITTED_FINAL_REGRESSION` (6325/1/0, exit 0, JUnit agrees) |
+| A2_R05 | `VERIFIED_BEFORE_AND_AFTER` (protected + DB + journeys mapping) |
+| S4_F01 | `EXISTING_INDEPENDENT_ALLOWLIST_SEMANTICS_ACCEPTED_BOUNDED_SCOPE` |
+| S4_F02 | `EXISTING_PROTECTION_ACCEPTED_WITHIN_TESTED_SCOPE` |
+| S4_F03 | `EXISTING_CONTRACT_ALREADY_PROTECTS` |
+| S4_F04 | `EXISTING_CONTRACT_ALREADY_PROTECTS` |
+| SCR-A2-01 | `REJECTED_AS_BLANKET_CONVERSION` |
+| SCR-A2-02 | `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` |
+| 11 candidate dispositions | all `EXISTING_CONTRACT_ALREADY_PROTECTS` (CP02 §4, unchanged) |
+
+**Stop:** A2 stops after this single final regression and the evidence-only publication.
+`READY_FOR_REVIEW`; independent review next. `google_drive` connected but OFF — not used
+(none needed).

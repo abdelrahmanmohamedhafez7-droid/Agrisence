@@ -79,3 +79,51 @@ read-only extraction). Logs: `evidence/raw/protected-before.log`, `evidence/raw/
   **zero modified tracked files** (production untouched; deny-by-default ownership held).
 - No protected artifact modified (section 4).
 - No repo-side database created or modified (section 3).
+
+
+---
+
+# CP02-R1 regression record (single committed-candidate execution)
+
+**TESTED_EXECUTABLE:** `9988760d73d25725d8ef7f33c40db7a325776896`
+**TESTED_TREE:** `50af9fa071c258ec3c58868a974730c38f5a4d2c`
+**Date (UTC):** 2026-12-01 · **Launcher:** `/tmp/agrisence-a2/run_a2.sh` sha `2a3517dc…` · **Freeze:** `75d305cf…` MATCH
+
+## Focused candidate verification (post-commit; fresh exclusive DB per process)
+
+| Run | Literal command (backend root) | Result |
+|---|---|---|
+| Disease suite | `env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=<fresh> /tmp/agrisence-a2/run_a2.sh -m pytest -q tests_disease -p tests_disease.parallel_s4.db_guard --tb=short -rf` | **214 passed, 1 skipped, exit 0** (log `evidence/raw/r1-focused-disease.log`, DB_GUARD PASS) |
+| S4 subset | same form, 8 `test_parallel_s4_*` files | **129 passed, exit 0** (`evidence/raw/r1-s4-guarded-129.log`) |
+| Shared/journey | `... run_a2.sh -m pytest -q tests/test_m3_b_multipart_rule5.py tests/test_unified_disease_phase4.py tests/test_m3_c_workflow.py tests/test_unified_workflow_v2.py --tb=short` | **74 passed, exit 0** (`evidence/raw/r1-focused-shared.log`) |
+| REAL capture | `... run_a2.sh tests_disease/parallel_s4/real_inference_capture.py` | **exit 0** (`evidence/raw/r1-real-inference-capture.log`, synthetic sha `a419254d…`) |
+
+## ONE final full regression (exactly one execution against the committed candidate)
+
+```text
+env -u AGRISENCE_DB_PATH AGRISENSE_DB_PATH=/tmp/agrisence-a2-cp02/db-finalreg-RLixJP/state.sqlite3 /tmp/agrisence-a2/run_a2.sh -m pytest -q tests tests_disease -ra --tb=short -p tests_disease.parallel_s4.db_guard --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A2/evidence/junit-full-regression-r1.xml
+```
+(inner command is literally `"$P" -m pytest -q tests tests_disease -ra --tb=short …` with
+`P=/home/user/.cache/agrisence-a2/runtime/venv/bin/python`, executed under the run_a2.sh frozen env.)
+
+- **Result: 6325 passed, 1 skipped, 0 failed, 0 errors — EXIT_CODE=0, WALL_SECONDS=211**
+  (pytest summary `6325 passed, 1 skipped, 1 warning in 204.84s`).
+- The 1 skip = pre-existing conditional `test_missing_ultralytics_never_silent_classifier_fallback`
+  (preserved; not weakened). The 1 warning = pre-existing StarletteDeprecation.
+- JUnit `evidence/junit-full-regression-r1.xml`: tests=6326, failures=0, errors=0, skipped=1
+  — agrees with the log (6325 + 1).
+- DB_GUARD_JSON PASS inside the log: wrong var unset, correct var fresh exclusive DB,
+  `api.app._db_path`/store/`PRAGMA database_list` match, sitecustomize absent, default DB absent.
+- Raw stdout/stderr: `evidence/raw/r1-full-regression.log` (includes literal invocation header,
+  guard JSON, exit code, wall time). Failed/aborted attempts preserved separately.
+
+## R05 protected before/after (final execution)
+
+| Set | BEFORE (`r1-integrity-before.log`) | AFTER (`r1-integrity-after.log`) |
+|---|---|---|
+| 26 scientific artifacts | **26 OK / 0 fail — PASS** | **26 OK / 0 fail — PASS** |
+| Six registered component digests | all MATCH | all MATCH |
+| Rollback artifacts (guidance v1_4, rule5 v1_5 frozen) | MATCH | MATCH |
+| V3/V4/core registry/Rule2/owner inventory | MATCH | MATCH |
+| Shared matrix + generator `--check` | MATCH (read-only) | MATCH (read-only) |
+| Default DB absence | PASS | PASS |

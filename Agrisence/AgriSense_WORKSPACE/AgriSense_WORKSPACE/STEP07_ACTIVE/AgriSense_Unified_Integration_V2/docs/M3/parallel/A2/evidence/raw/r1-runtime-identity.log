@@ -1,0 +1,5 @@
+=== R1 runtime identity ===
+2026-12-01T00:15:07Z
+2a3517dc3a83304d0db5552134af5225d61b22a847156a47c96208f798397bca  /tmp/agrisence-a2/run_a2.sh
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  /home/user/.cache/agrisence-a2/runtime/runtime-preflight-freeze.txt
+Python 3.12.12

@@ -70,3 +70,19 @@ consumer fusion logic executed is the frozen production source (`models/cucumber
 | Detector digest mismatch (sandbox registry) | `RegistryError("Artifact SHA-256 mismatch: models/cucumber/v1/lesion_detector_yolo11n.pt")` → route 503, construction aborted before inference |
 | Weights digest mismatch (sandbox registry, tomato) | `RegistryError("Artifact SHA-256 mismatch: models/tomato/v1/best_finetuned_model.pth")` → route 503 |
 | Legacy conditional skip | `tests_disease/test_integration_contracts.py:181` skips only when ultralytics is absent; this environment has ultralytics (installed) → that test skips (the single skip in the full regression) and the real hybrid is exercised in `test_parallel_s4_cucumber_hybrid.py` instead |
+
+
+---
+
+## CP02-R1 central decisions affecting this evidence (F01/F02)
+
+- `S4_F01_LEGACY_DISEASE_API=EXISTING_INDEPENDENT_ALLOWLIST_SEMANTICS_ACCEPTED_BOUNDED_SCOPE` —
+  the allowlist behavior, decoded-format authority and caps exercised by these REAL runs are the
+  accepted bounded scope; future ESP32-CAM transport requirements are documented as future-only
+  (no camera work performed).
+- `S4_F02=EXISTING_PROTECTION_ACCEPTED_WITHIN_TESTED_SCOPE` — degradation tests were extended
+  only where F03/F04 required; the REAL capture itself is unchanged.
+- R1 re-executed the capture after the executable commit (`evidence/raw/r1-real-inference-capture.log`,
+  exit 0): synthetic fixture sha `a419254d963c3a56f200903030065ce2b86a91e35310540fc9cad679f1782657`
+  identical to CP01/CP02; REAL/CONTROLLED labels, synthetic limitation and no-accuracy-claim
+  policy unchanged.

@@ -1,6 +1,8 @@
 # A2-CP02 — Shared Change Requests (proposals only; A2 applied NO shared change)
 
-**Checkpoint:** A2-CP02 · **Status of both requests:** `PROPOSED` · `CENTRAL_DECISION_REQUIRED`
+**Checkpoint:** A2-CP02 · **Status of both requests (CP02-R1 central decisions):**
+- **SCR-A2-01 → `REJECTED_AS_BLANKET_CONVERSION`** — original proposal retained below for the record; central owner rejected converting `ComponentError` into blanket unavailability typing. **Retained behavior:** `ComponentError` stays a loud 503 (fails safe, never a fabricated success; F02 protection unchanged within tested scope). **Dependent owner:** central API/workflow owner (no A2 action).
+- **SCR-A2-02 → `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW`** — original proposal retained below; any structured-error change must be **additive/versioned** (e.g., an optional `code` field or versioned error envelope) so existing `{"detail": ...}` clients keep working unchanged. **Dependent owner:** central API compatibility review + Flutter consumer; A2 applies nothing.
 **A2 production edits performed:** NONE (deny-by-default write ownership; `agrisense/api.py`,
 `api/unified_workflow.py`, `agrisense/rules_bridge.py`, `agrisense/rule5_guidance.py`,
 `agrisense/component_registry.py`, `agrisense/registry.py`, `agrisense/model_lifecycle.py`
@@ -65,7 +67,9 @@ verification plan, status, decision required from.
     declaring hard-fail intentional.
 17. **Verification plan:** extend the F02 matrix with the ComponentError case asserting
     `monitoring_partial_disease_unavailable` (if typed) or documenting hard-fail (if kept);
-    rerun `tests tests_disease`. **Status:** PROPOSED — **decision required from central owner.**
+    rerun `tests tests_disease`. **Status: `REJECTED_AS_BLANKET_CONVERSION` (central decision,
+    CP02-R1)** — blanket conversion rejected; loud hard-fail retained as the accepted behavior;
+    no A2 production edit; dependent owner: central API/workflow owner.
 
 ---
 
@@ -108,7 +112,10 @@ verification plan, status, decision required from.
     attribute + exception handler serializing `{"error": {"code", "message"}}`; keep
     `DiseaseComponentUnavailable` behavior identical (workflow typing depends on the class).
 17. **Verification plan:** contract tests for all three codes + full regression + Flutter
-    consumer review. **Status:** PROPOSED — **decision required from central owner.**
+    consumer review. **Status: `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` (central
+    decision, CP02-R1)** — if ever applied, must be ADDITIVE/VERSIONED and preserve existing
+    `{"detail": ...}` clients byte-for-byte; dependent owner: central API compatibility review
+    + Flutter consumer; A2 applies nothing.
 
 ---
 

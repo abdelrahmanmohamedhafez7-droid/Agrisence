@@ -107,7 +107,7 @@ For obligations that are not findings, the disposition states the verified contr
 ### S4-OB-11 — Model lifecycle (register/preflight/activate)
 - **Source/symbol:** `agrisense/model_lifecycle.py` (`dd9591f5ceeaf337b3fe39365641391ae5d607c1419d64c8b06b255be3091be3`)
 - **Behaviors:** register refuses duplicate key (`never overwrite versions in place`) and duplicate public version (`unique within each crop`); registration forces artifacts under `models/<crop>/<key>/`, recomputes all digests, forces `release_status=development_only_unvalidated`; preflight re-validates digests + runs technical smoke (`scientific_accuracy_checked=False`); activate = preflight then `_atomic_registry_write` (concurrent-sha re-check → `'Concurrent registry modification; no change made'` BEFORE any write, backup + audit jsonl); no remove/retire/delete API exists.
-- **Test mapping:** `test_parallel_s4_lifecycle_cache` (F04 + MOD-01/02/05/06/07).
+- **Test mapping:** `test_parallel_s4_lifecycle_cache` (F04 cache/registration/concurrency/manifest sub-obligations; MOD-01/MOD-02 sub-obligations; OBL-prefixed descriptive obligations), `test_parallel_s4_f04_ancillary_lifecycle` (cucumber identity, warm cache, activation/rollback, MOD-09 threaded sub-obligation, MOD-07 surface sub-obligations). Canonical MOD records: `A2_R01_CANONICAL_MOD_MAPPING.md`.
 - **Disposition:** see §4 MOD table.
 
 ### S4-OB-12 — Integrated workflow seam
@@ -152,6 +152,7 @@ For obligations that are not findings, the disposition states the verified contr
 - **Reproduction:** full declared×decoded matrix (9 partitions) at the real route; boundary seams for the byte cap (exactly-cap accepted by size gate, cap+1 rejected) and pixel cap (exactly-cap accepted, +1 rejected); read window `MAX_FILE_BYTES+1` proven to feed the same decoder cap; EXIF/grayscale/alpha/palette/crop-size partitions at `read_upload`.
 - **Result:** both gates are independent and both enforced: declared ∉ {jpeg,png,octet-stream} → 415; decoded ∉ {JPEG,PNG} → 422; declared/decoded mismatch *within* the accepted sets succeeds and the decoded truth is reported in `image_validation.format`. The 15 MiB route window and the 15 MiB decoder cap are the same constant but verified through two distinct code paths (route read vs decoder size check) — no envelope/decoder conflation defect observed.
 - **Disposition:** **EXISTING_CONTRACT_ALREADY_PROTECTS**
+- **Central decision (CP02-R1):** `S4_F01_LEGACY_DISEASE_API=EXISTING_INDEPENDENT_ALLOWLIST_SEMANTICS_ACCEPTED_BOUNDED_SCOPE` — current allowlist behavior + decoded-format authority + caps preserved; future ESP32-CAM transport requirements documented as future-only (no camera work in A2; MOD-08 centrally owned).
 - **Evidence:** `test_parallel_s4_image_validation.py` (18 tests), `evidence/raw/s4-focused-run5.log`.
 
 ### S4-F02 — Internal defect treated as optional-component unavailability?
@@ -159,34 +160,46 @@ For obligations that are not findings, the disposition states the verified contr
 - **Reproduction:** single seam `agrisense.api.predict` raising `ModelUnavailable` / `PredictionContractError` / `RuntimeError`, exercised through BOTH entry points; plus invalid-image and bad-MIME workflow paths.
 - **Result:** degradation fires only for `DiseaseComponentUnavailable` (raised exclusively for `ModelUnavailable`). Contract errors and internal defects re-raise as 503 and are absent from the degraded JSON; invalid image → 422; bad MIME → 415/422. The degraded body carries `disease_monitoring.prediction=None`, `image_validation='not_established'` and an explicit reason — receipt is never presented as validity.
 - **Disposition:** **EXISTING_CONTRACT_ALREADY_PROTECTS**
+- **Central decision (CP02-R1):** `S4_F02=EXISTING_PROTECTION_ACCEPTED_WITHIN_TESTED_SCOPE` — tests extended only where F03/F04 required; no production edit.
 - **Evidence:** `test_parallel_s4_integration_seams.py` (6 tests).
-- **Residual observation:** guidance-component state errors (`ComponentError`) are loud 503s but not typed as unavailability → SCR-A2-01 (does not weaken F02: still never a fabricated success).
+- **Residual observation:** guidance-component state errors (`ComponentError`) are loud 503s but not typed as unavailability → SCR-A2-01, now **REJECTED_AS_BLANKET_CONVERSION** by central decision (does not weaken F02: still never a fabricated success; see `shared-change-requests.md`).
 
 ### S4-F03 — Inconclusive/malformed adapter outputs bypass validation?
 - **Hypothesis:** confidence/version/provenance checks might be skipped on the inconclusive branch.
 - **Reproduction:** fault battery through the real `adapters.predict` consumer: wrong version, invalid status, unknown class, NaN/bool/out-of-range confidence, non-dict output — plus inconclusive normalization checks.
 - **Result:** `model_version` equality and `status` membership are validated BEFORE the inconclusive branch (missing/wrong version = contract error, never a KeyError); classified-only checks (label membership, confidence range) are correctly skipped for inconclusive because the output normalizes `predicted_class=None, confidence=0.0, rule_label=None`; `model_registry_key`/`model_release_status` are set from the registry, not from raw output; Rule5 receives `image_ok=False` → `no_classification` (no fabricated guidance). No bypass of any *applicable* validation found.
-- **Disposition:** **EXISTING_CONTRACT_ALREADY_PROTECTS**
-- **Evidence:** `test_parallel_s4_tomato_model.py` fault tests + `test_parallel_s4_rule5_guidance.py` inconclusive partition.
+- **R1 finite partitions (CP02-R1, contract derived from actual outputs/registry/HTTP/Rule5):** missing key, None, registered valid label, frozen cucumber sentinel `Not Supported`, empty string, unsupported string, int, bool, list, mapping → all HTTP 200 with exact normalized fields (`predicted_class=null, rule_label=null, confidence=0.0`) and `raw_predicted_class` echoed as provenance only; raw confidence (NaN/string/-1/1e9/None/true) intentionally DISCARDED → 0.0 (no raw-confidence field in contract); non-finite label and non-serializable label → actual HTTP 500 (lenient client; loud response-serialization failure, never fabricated success); wrong/missing `model_version` → 503 contract error; invalid `status` → 503; non-dict raw → 503; integrated consumer: serializable malformed stays advisory with honest inconclusive payload, non-serializable → 500; Rule5 `guidance_status=no_classification`, `automatic_treatment=False`, `diagnosis_confirmed=False`, no actions on every partition.
+- **Disposition:** **EXISTING_CONTRACT_ALREADY_PROTECTS** (evidence-backed; no production edit)
+- **Evidence:** `test_parallel_s4_tomato_model.py` fault tests, `test_parallel_s4_rule5_guidance.py` inconclusive partition, **`test_parallel_s4_f03_inconclusive_partitions.py` (25 tests)**, `evidence/raw/f03-f04-run*.log`.
 
 ### S4-F04 — Adapter cache missing detector/class_names/implementation digest → stale reuse?
 - **Hypothesis:** cache keying on weights digest alone could serve stale detector/class code.
 - **Reproduction:** cache identity tests (hit requires identical `(crop, version, weights_sha256)`; different digest = different key = fresh construction that re-verifies artifacts and fails loudly on mismatch); per-call registry re-read test (digest change ⇒ miss ⇒ construction-time `Artifact SHA-256 mismatch`); lifecycle rules test (in-place overwrite refused, duplicate public version refused ⇒ artifact change must mint new key/version ⇒ new cache key); MOD-01 rejected-candidate test (active preserved, registry bytes unchanged).
 - **Result:** stale reuse cannot occur through the supported lifecycle: registration is immutable and versioned, activation re-validates all digests + smoke before routing changes, `predict` re-reads the registry every call and passes the current digest, and every construction re-verifies ALL declared artifacts (weights, detector, class_names, implementation) via `ensure_artifact`/implementation pinning. The absence of detector/class_names/implementation digests from the cache *key* is compensated by construction-time verification of exactly those files. Residual risk limited to out-of-contract manual registry edits (protected by repo/manifest integrity, disclosed).
+- **R1 completion (CP02-R1):** cucumber detector identity verified through sandbox copies (valid unchanged identity re-verified; wrong detector digest refused at registration; artifact-mismatch refused at ensure; originals untouched); warm-cache sequence (cold → same-identity hit → compatible new version rebuild → changed-identity routing → rejected mismatch without stale reuse; external-mutation probes labeled as isolated-copy probes, no continuous warm-cache rehash claim); activation proof (frozen route + envelope → PLUGIN-labeled candidate activation + actual candidate routing → rejected activation preserving selection → supported rollback → REAL frozen inference after rollback + post-rollback client response; no unrelated fallback; Rule5 advisory); bounded genuine-thread version-consistency during activation/rollback (no MOD-09 acceptance claim; deterministic SHA pre-write rejection recorded separately).
 - **Disposition:** **EXISTING_CONTRACT_ALREADY_PROTECTS**
-- **Evidence:** `test_parallel_s4_lifecycle_cache.py` (8 tests).
+- **Evidence:** `test_parallel_s4_lifecycle_cache.py` (8 tests, R01-renamed), **`test_parallel_s4_f04_ancillary_lifecycle.py` (13 tests)**, focused run `evidence/raw/s4-r1-focused.log`.
 
-### MOD-01..MOD-07 dispositions (disease-side lifecycle seam)
+### MOD-01..MOD-12 dispositions (corrected per canonical V4 table — R01)
 
-| MOD | Concern | Reproduction | Disposition |
-|---|---|---|---|
-| MOD-01 | rejected candidate changes active selection | wrong-digest candidate `activate` → `ReleaseError`, active stays `v1`, registry bytes unchanged | **EXISTING_CONTRACT_ALREADY_PROTECTS** |
-| MOD-02 | activation→routing→rollback + races | sandbox: register→activate v2→`select_model`/`predict` route to v2→activate v1 rollback→audit jsonl has both activations; concurrent-sha write aborts pre-write with file unchanged | **EXISTING_CONTRACT_ALREADY_PROTECTS** |
-| MOD-03 | joint cucumber+tomato release atomicity | no joint-release API exists; each crop activates independently through the same atomic writer; tested per-crop (tomato full cycle; cucumber digest gate) | **EXISTING_CONTRACT_ALREADY_PROTECTS** (per-crop atomicity verified; no cross-crop transaction exists to violate — disclosed) |
-| MOD-04 | rollback reuses stale adapters | version+digest keyed cache; rollback to v1 selects v1 entry and (re)constructs under the v1 digest key; stale v2 entries are never consulted after active flips (tested in MOD-02 cycle + cache identity tests) | **EXISTING_CONTRACT_ALREADY_PROTECTS** |
-| MOD-05 | concurrent registry write | `_atomic_registry_write` re-checks file sha between snapshot and commit → `'Concurrent registry modification; no change made'`, bytes unchanged (tested) | **EXISTING_CONTRACT_ALREADY_PROTECTS** |
-| MOD-06 | manifest/version consistency | `manifest()` repeated reads deep-equal; `active` matches registry; models keyed by crop (tested) | **EXISTING_CONTRACT_ALREADY_PROTECTS** |
-| MOD-07 | artifact removal/retirement API | no `remove/retire/delete/unregister` symbol exists in `model_lifecycle` (negative test) — frozen artifacts cannot be retired through the tool | **EXISTING_CONTRACT_ALREADY_PROTECTS** (absence of any removal path; NOT_APPLICABLE as a defect — no removal capability to misuse) |
+**The CP02-era MOD-01..07 table below this line has been WITHDRAWN and replaced.** The canonical MOD definitions live in V4 §4.2.5 (lines 180–191); the full 11-field records for MOD-01..12 are in **`A2_R01_CANONICAL_MOD_MAPPING.md`** (this directory). Corrected headline mapping (disease side only; no system-wide MOD acceptance):
+
+| MOD | Canonical concern (frozen) | Disposition (closed set) |
+|---|---|---|
+| MOD-01 | register with digests; wrong digest reject | `DISEASE_SIDE_SUB_OBLIGATION_VERIFIED` (6 tests) |
+| MOD-02 | activation → routing → rollback | `DISEASE_SIDE_SUB_OBLIGATION_VERIFIED` (4 tests) |
+| MOD-03 | R1–R5 reviewed candidate versions / checksum / selection / rollback | `PARTIAL_APPLICABLE_PROOF` (disease slice; R1–R5 pipeline central) — **≠ joint tomato/cucumber atomicity; ≠ Rule5-advisory-only** |
+| MOD-04 | rule graph | `NOT_APPLICABLE_WITH_REASON` — **≠ adapter-cache rollback** |
+| MOD-05 | sensor calibration | `NOT_APPLICABLE_WITH_REASON` — **≠ concurrent registry writing** |
+| MOD-06 | optional sensor suspension | `NOT_APPLICABLE_WITH_REASON` — **≠ manifest consistency (that is a MOD-12 sub-property)** |
+| MOD-07 | refused removal of active/rollback/referenced + safe retirement | `PARTIAL_APPLICABLE_PROOF` — **≠ mere absence of remove functions** (absence is only the surface sub-property) |
+| MOD-08 | transport adapter | `NOT_APPLICABLE_WITH_REASON` (F01 documents future ESP32-CAM transport as future-only) |
+| MOD-09 | concurrent activation / in-flight / rollback / restart | `PARTIAL_APPLICABLE_PROOF` (threaded version-consistency sub-obligations + deterministic pre-write rejection; **no MOD-09 acceptance claim**) |
+| MOD-10 | missing dependency fails closed | `DISEASE_SIDE_SUB_OBLIGATION_VERIFIED` (disease slice) |
+| MOD-11 | permission/simulation vs physical | `DISEASE_SIDE_SUB_OBLIGATION_VERIFIED` (disease-side authority flags; **Rule5 advisory alone ≠ MOD-11**) |
+| MOD-12 | stable integration snapshots | `DISEASE_SIDE_SUB_OBLIGATION_VERIFIED` (envelope + manifest snapshots; unrelated surfaces central) |
+
+**Withdrawn CP02 claims (R01 corrections, retained here only as a correction trail):** "MOD-03 = joint tomato/cucumber atomicity", "MOD-04 = rollback reuses stale adapters", "MOD-05 = concurrent registry write", "MOD-06 = manifest/version consistency", "MOD-07 = absence of removal API", and the EXISTING_CONTRACT_ALREADY_PROTECTS pseudo-dispositions on MOD rows — all replaced by the canonical records above. Concurrent activation evidence is recorded under MOD-09 sub-obligations; stable client-envelope/integration snapshots under MOD-12.
 
 **No `CONFIRMED_FIXED` / `CONFIRMED_SHARED_CHANGE_REQUEST` / `NOT_REPRODUCED_WITH_EVIDENCE` / `BLOCKED_WITH_EXACT_REPRODUCTION` dispositions arise for F01–F04: all four hypotheses were actively reproduced and the existing contract protected the behavior in every partition.** Two non-blocking observations were filed as SCR proposals in `shared-change-requests.md` (availability typing + error-code distinguishability); neither is a reproduced safety defect.
 
@@ -199,4 +212,4 @@ For obligations that are not findings, the disposition states the verified contr
 | SCR-A2-01 | `ComponentError` (guidance component missing/corrupt) → plain 503, not typed `DiseaseComponentUnavailable`; workflow therefore hard-fails instead of explicit degraded monitoring (fail-safe but inconsistent with ModelUnavailable handling) | sandbox corrupt-guidance repro in `test_parallel_s4_rule5_guidance::test_guidance_component_checksum_failure_is_explicit_unavailable` (route side) + workflow classification code path | `shared-change-requests.md` |
 | SCR-A2-02 | Response bodies distinguish unavailable vs contract vs internal only via free-text `detail`; no machine-readable error `code` on plain `HTTPException` responses | fault battery details captured in `s4-focused-run5.log` | `shared-change-requests.md` |
 
-Neither SCR requires an A2 production patch; both are proposed for central/owner decision (`agrisense/api.py` and workflow are A2-read-only).
+Neither SCR requires an A2 production patch. **Central decisions (CP02-R1):** `SCR_A2_01=REJECTED_AS_BLANKET_CONVERSION`; `SCR_A2_02=DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` (additive/versioned structured-error proposal preserving existing clients — see `shared-change-requests.md`). `agrisense/api.py` and workflow remain A2-read-only.

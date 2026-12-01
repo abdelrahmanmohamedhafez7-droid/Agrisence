@@ -62,3 +62,14 @@ REPO root .git, all other branches (arena/39adb68d-agrisence, parallel/*, notebo
 # - persistence migration, Flutter/firmware duplication, physical actuation
 # - protected scientific artifact edits, retraining, threshold tuning, registry active-selection changes
 # - PR, force-push, merge, release, new branches
+
+#
+# CP02-R1 ADDENDUM (concrete files under the same AUTHORIZED_NEW patterns):
+#   tests_disease/test_parallel_s4_f03_inconclusive_partitions.py   (new, R02)
+#   tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py       (new, R03)
+#   tests_disease/test_parallel_s4_lifecycle_cache.py               (modified: R01 renames/docstrings only)
+#   tests_disease/parallel_s4/db_guard.py                           (new, R05 worker)
+#   tests_disease/parallel_s4/protected_integrity_check.py          (new, R05 worker)
+#   docs/M3/parallel/A2/** (docs + evidence; R01/R05 reports added)
+# Production edits in R1: NONE (agrisense/images.py + agrisense/adapters.py untouched;
+# all 8 conditions therefore never invoked).

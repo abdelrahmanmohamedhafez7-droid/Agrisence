@@ -1,7 +1,7 @@
-# A2-CP02 — Coordination Packet (§23)
+# A2-CP02-R1 — Coordination Packet (§23)
 
 **From:** A2 lane (`arena/33eb9825-agrisence`) · **To:** central review / lead / owners
-**Subject:** A2-CP02 bounded independent S4 disease compatibility implementation — complete
+**Subject:** A2-CP02 + A2-CP02-R1 bounded independent S4 disease compatibility implementation — corrective continuation complete
 **Status:** `READY_FOR_REVIEW`
 
 ## 1. What was delivered
@@ -19,16 +19,34 @@
 | Tests (6 files, 91 items) | `tests_disease/test_parallel_s4_*.py` |
 | Lane helpers + DB proof workers + capture worker | `tests_disease/parallel_s4/**` |
 | Raw evidence logs (failed attempts preserved) + JUnit + manifests | `docs/M3/parallel/A2/evidence/**` |
+| **R01 canonical MOD-01..12 mapping (11 fields each)** | `docs/M3/parallel/A2/A2_R01_CANONICAL_MOD_MAPPING.md` |
+| **R05 six-journey applicability mapping (10 fields each)** | `docs/M3/parallel/A2/A2_R05_SIX_JOURNEY_APPLICABILITY.md` |
+| **R02 F03 partition tests (25)** | `tests_disease/test_parallel_s4_f03_inconclusive_partitions.py` |
+| **R03 F04 ancillary lifecycle tests (13)** | `tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py` |
+| **R05 DB guard + protected integrity workers** | `tests_disease/parallel_s4/db_guard.py`, `protected_integrity_check.py` |
 
-## 2. Headline results
+## 2. Headline results (CP02-R1 final)
 
-- **11/11 dispositions: `EXISTING_CONTRACT_ALREADY_PROTECTS`** (F01–F04 + MOD-01..07);
-  details in the candidate report §4 and ledger §4.
-- Focused suite: **91 passed** (run5; runs 1–4 preserved as failed-attempt evidence).
-- Full regression: **`tests tests_disease` → 6287 passed, 1 pre-existing conditional skip,
-  0 failed, exit 0**, JUnit + raw log committed.
-- Protected: **26/26 scientific artifacts + V3/V4/core-registry/Rule2/owner-inventory/Rule5-frozen
-  MATCH before AND after** regression.
+- **11/11 CP02 dispositions: `EXISTING_CONTRACT_ALREADY_PROTECTS`** (candidate report §4);
+  **R1 dispositions in report §10.7** (A2_R01..R05 + S4_F01..F04 + SCR decisions).
+- **R01:** canonical MOD-01..12 mapping (11 fields each) committed; misleading MOD claims and
+  test names corrected (withdrawal trail retained); no system-wide MOD acceptance.
+- **R02/F03:** 25 finite-partition tests — contract holds (200-normalize / 500-loud /
+  503-fail-closed); disposition `EXISTING_CONTRACT_ALREADY_PROTECTS`; no production edit.
+- **R03/F04:** 13 new + 8 renamed tests — cucumber identity, warm cache, activation→routing→
+  rollback with REAL frozen inference, threaded version consistency; disposition
+  `EXISTING_CONTRACT_ALREADY_PROTECTS`; no production edit.
+- Focused (after executable commit `9988760`): disease **214 passed / 1 skip**, s4 subset
+  **129 passed**, shared/journey **74 passed**, real capture exit 0.
+- **ONE final full regression: `tests tests_disease` → 6325 passed, 1 pre-existing conditional
+  skip, 0 failed, exit 0, wall 211 s** — JUnit `junit-full-regression-r1.xml` agrees
+  (6326 = 6325 + 1, 0 failures, 0 errors); literal invocation + DB_GUARD_JSON in
+  `evidence/raw/r1-full-regression.log`.
+- **R05 protected: 26/26 scientific + six registered component digests + rollbacks + pinned
+  identities + generator `--check` MATCH before AND after** the final regression
+  (`r1-integrity-before.log` / `r1-integrity-after.log`).
+- DB: db_guard PASS in-process (wrong var unset, fresh exclusive DB, PRAGMA match, default DB
+  absent); repo default DB absent throughout post-checks.
 - DB isolation: prospective proofs A/B PASS + two-direction posthoc PASS; wrong var unset;
   repo default DB absent throughout.
 - REAL inference (synthetic input, disclosed): tomato 0.396636/0.396649, cucumber 0.2139 —
@@ -38,13 +56,14 @@
 
 ## 3. Decisions requested from central/owners
 
-1. **SCR-A2-01** — type guidance-component state failures (`ComponentError`) as explicit
-   unavailability (or document hard-fail as intentional). `agrisense/api.py` +
-   `api/unified_workflow.py` are A2-read-only; patch proposed, not applied.
-2. **SCR-A2-02** — machine-readable error codes on disease-route 503s (schema change → central
-   milestone; proposed, not applied).
-3. Accept/reject the CP02 candidate and its dispositions; no other owner decision is required
-   for A2 (routine in-scope test additions did not need owner decisions; no blockers hit).
+1. **SCR-A2-01 — `REJECTED_AS_BLANKET_CONVERSION`** (central decision applied; original
+   proposal retained in `shared-change-requests.md`; loud hard-fail behavior retained; no A2
+   action pending).
+2. **SCR-A2-02 — `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW`** (central decision applied;
+   any future structured-error change must be additive/versioned and preserve existing
+   `{"detail": ...}` clients; dependent owner: central API compatibility review + Flutter).
+3. Accept/reject the CP02+R1 candidate and its dispositions (report §4 + §10.7); independent
+   review is the next step. No other owner decision is required for A2; no blockers hit.
 
 ## 4. Explicit non-claims
 
@@ -63,8 +82,10 @@
 |---|---|
 | Checkpoint 1 (executable first: tests + C1 docs + raw evidence) | commit `d469dc0` — 23 files, allowlist check PASS |
 | First push (remote was ABSENT; created by this push, no force) | `git push origin HEAD:refs/heads/arena/33eb9825-agrisence` → `* [new branch]`, verified remote == `d469dc0…` |
-| Evidence commit (this packet + regression artifacts + reports) | see candidate report §6 / final `git log` |
-| Final remote verification | `git ls-remote --heads origin refs/heads/arena/33eb9825-agrisence` matches local HEAD |
+| CP02 evidence commit | `c250445` (remote == local at R1 entry) |
+| **R1 executable commit (tests + workers first; TESTED_EXECUTABLE)** | `9988760d73d25725d8ef7f33c40db7a325776896`, tree `50af9fa071c258ec3c58868a974730c38f5a4d2c` |
+| **R1 evidence commit (docs + logs + JUnit; no executables)** | see final `git log` after publication |
+| **R1 publish (only after allowlist + `ls-remote` + fast-forward check)** | `git push origin HEAD:refs/heads/arena/33eb9825-agrisence` → final remote verification |
 
 ## 6. Handover notes for the next A2 checkpoint
 
@@ -84,3 +105,80 @@
 - Every future relevant process still needs a fresh exclusive `AGRISENSE_DB_PATH`
   (`env -u AGRISENCE_DB_PATH` first; never set the wrong var to an empty string — that failed
   attempt is preserved in `evidence/raw/db-proof.log`).
+
+---
+
+## §17 — CP02-R1 dispositions (returned to central)
+
+| ID | Disposition | Basis |
+|---|---|---|
+| A2_R01 | `CORRECTED_IN_DOCUMENTATION_AND_TEST_NAMING` | canonical MOD-01..12 11-field records (`A2_R01_CANONICAL_MOD_MAPPING.md`); ledger/report corrections; lifecycle test renames (behavior preserved) |
+| A2_R02 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | 25 F03 partitions through real consumer; no defect; no production edit |
+| A2_R03 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | F04 identity/warm-cache/activation/rollback/concurrency evidence; no production edit |
+| A2_R04 | `COMPLETED_SINGLE_COMMITTED_FINAL_REGRESSION` | executable `9988760` → ONE final run: 6325 passed / 1 skip / 0 failed / exit 0; JUnit agrees |
+| A2_R05 | `VERIFIED_BEFORE_AND_AFTER` | protected 26/26 + 6 components + pinned MATCH both phases; db_guard PASS; six-journey mapping committed |
+| S4_F01 | `EXISTING_INDEPENDENT_ALLOWLIST_SEMANTICS_ACCEPTED_BOUNDED_SCOPE` | allowlist + decoded-format authority + caps preserved; ESP32-CAM transport documented future-only |
+| S4_F02 | `EXISTING_PROTECTION_ACCEPTED_WITHIN_TESTED_SCOPE` | only `DiseaseComponentUnavailable` degrades; tests extended only where F03/F04 required |
+| S4_F03 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | R02 partitions (see A2_R02) |
+| S4_F04 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | R03 evidence (see A2_R03) |
+| SCR-A2-01 | `REJECTED_AS_BLANKET_CONVERSION` | central decision recorded in `shared-change-requests.md` |
+| SCR-A2-02 | `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` | central decision; additive/versioned requirement recorded |
+| 11 candidate dispositions (CP02) | all `EXISTING_CONTRACT_ALREADY_PROTECTS` | candidate report §4 (unchanged by R1) |
+
+Central statuses honored: `A2_CP01_FULL_GATE=ACCEPTED_WITH_DOCUMENTED_LIMITATIONS`,
+`A2_CP02=IMPLEMENTED_PENDING_TARGETED_CORRECTIONS`, `A2_CP02_R1=AUTHORIZED_BOUNDED_CORRECTIVE_SCOPE`,
+`S4_INTEGRATED=NOT_ACCEPTED`, `MERGE/RELEASE=NOT_AUTHORIZED`.
+
+## §18 — Full coordination packet (CP02-R1)
+
+**Entry identity:** branch `arena/33eb9825-agrisence`; entry HEAD `c2504458…` == expected;
+tree `91cbac14…`; 0 behind / 2 ahead of baseline `d57dfd05…`; 33 A / 0 M / 0 D; porcelain clean;
+remote work == local; remote source == baseline; A1 remote observed `659fe7c7…` (not touched).
+
+**Executables committed before execution (deny-by-default allowlist PASS):**
+`tests_disease/test_parallel_s4_f03_inconclusive_partitions.py`,
+`test_parallel_s4_f04_ancillary_lifecycle.py`, `test_parallel_s4_lifecycle_cache.py` (renames),
+`tests_disease/parallel_s4/db_guard.py`, `parallel_s4/protected_integrity_check.py`
+→ `TESTED_EXECUTABLE=9988760d73d25725d8ef7f33c40db7a325776896`,
+`TESTED_TREE=50af9fa071c258ec3c58868a974730c38f5a4d2c`.
+
+**Runtime:** launcher `/tmp/agrisence-a2/run_a2.sh` sha `2a3517dc…` (unchanged);
+freeze `runtime-preflight-freeze.txt` sha `75d305cf…` MATCH; Python 3.12.12; `YOLO_AUTOINSTALL=False`;
+CPU-only; wrong var `AGRISENCE_DB_PATH` unset (`env -u`), correct `AGRISENSE_DB_PATH` set to a
+fresh exclusive DB per process; db routing verified in-process before writes via
+`-p tests_disease.parallel_s4.db_guard` (env-based; launcher unsets `PYTEST_ADDOPTS`).
+
+**Focused candidate verification (post-commit):** disease 214/1/0; s4 129/0; shared+journey
+74/0; REAL capture exit 0 (synthetic `a419254d…`, no accuracy claim); protected-before PASS.
+
+**Single final regression:** literal command recorded in `evidence/raw/r1-full-regression.log`;
+**6325 passed, 1 skipped (pre-existing conditional), 0 failed, 0 errors, exit 0, wall 211 s**;
+JUnit `evidence/junit-full-regression-r1.xml` (6326 tests, 0 failures, 0 errors, 1 skipped);
+DB_GUARD_JSON PASS inside the log; no weakened tests, no xfails, failed attempts preserved.
+
+**Post-execution:** protected-after PASS (same scope as before); default DB + sidecars absent;
+runtime shas unchanged; observability boundary respected (A2-observable artifacts only).
+
+**Protected evidence scope:** 26 scientific artifacts
+(`docs/M3/evidence/cp06-1/scientific-artifacts.sha256`), six registered component digests from
+`component_registry.json` with COMPONENT_ID/REGISTRY_ENTRY/ACTIVE_VERSION/ROLLBACK_VERSION/
+ACTUAL_ARTIFACT_PATH/EXPECTED_SHA256/OBSERVED_SHA256/RESULT rows, active+rollback selections,
+disease/component/core registries, classifier+ancillary identities, Rule5+guidance,
+Rule2 `594dbeba…`, owner inventory `8c6f3c2c…`, V3 `46d4a1d4…`, V4 `61d2ec02…`,
+core registry `f3e2ebe7…`, shared matrix `2c9a9bd2…` + generator `--check` (read-only).
+
+**Six journeys:** J1–J6 mapped with 10 fields each in `A2_R05_SIX_JOURNEY_APPLICABILITY.md`;
+disease/R5 applicable to J3 + J6 only (optional); existing tests + final regression only;
+no new journey testing; no invented journeys; no S3 claims; R12 strict S3 markers preserved.
+
+**Non-claims:** no merge/PR/force-push/new-branch/release/A1 sync/physical actuation;
+no system-wide MOD acceptance; no S3/S4-integrated acceptance; no camera/Flutter/firmware/
+persistence/retraining/threshold work; ENV-002 preserved; CP01 archives untouched;
+synthetic fixture disclosed; Rule5 advisory-only; `google_drive` connected but OFF — not used
+(none needed).
+
+**Publication gate (executed at close):** allowlist PASS → `ls-remote` pre-check →
+`git push origin HEAD:refs/heads/arena/33eb9825-agrisence` → fast-forward verified →
+remote == local HEAD. Evidence-only final commit (no Python/test/helper files in it).
+
+**Stop:** `READY_FOR_REVIEW` — independent review next.
