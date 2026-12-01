@@ -1,0 +1,4 @@
+Python 3.11.2
+PROJECT_SUPPORTED_RUNTIME=Python 3.12.x or 3.13.x
+D04_TEST_RUNTIME=Python 3.11.2 (recreated test venv; full strict/final regression not run)
+PYTHON_3_12_RESTORE=attempted via allowed GitHub standalone build; TLS transport failure; no workspace/source change

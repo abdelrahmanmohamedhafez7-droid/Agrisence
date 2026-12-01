@@ -45,6 +45,8 @@ EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r20_d01.py',)
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r21_d02.py',)
 # R22 D03 proves only bounded confirm evidence.delivered_ml semantics.
 EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r22_d03.py',)
+# R23 D04 proves only the bounded ventilation hysteresis-band policy field.
+EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r23_d04.py',)
 # Exact collected testcase identity and count; changes require explicit review.
 PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r18_flow': (36, '8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca'),
@@ -57,6 +59,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r20_d01': (28, '0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd'),
     'test_f02_b3_2_s3_r21_d02': (39, '80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b'),
     'test_f02_b3_2_s3_r22_d03': (43, '3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390'),
+    'test_f02_b3_2_s3_r23_d04': (55, '9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -118,7 +121,13 @@ CONSUMER_PROOF_NODES = {
         'test_f02_b3_2_s3_r22_d03::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database',
         'test_f02_b3_2_s3_r22_d03::test_d03_nonfinite_delivery_http_is_controlled_422'),
     'pump_policy': ('test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle',),
-    'ventilation': ('test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle', 'test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries'),
+    'ventilation': ('test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle',
+        'test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries',
+        'test_f02_b3_2_s3_r23_d04::test_d04_independent_actual_hysteresis_contract_oracle',
+        'test_f02_b3_2_s3_r23_d04::test_d04_default_and_profile_gap_bound_control_hysteresis_policy',
+        'test_f02_b3_2_s3_r23_d04::test_d04_release_boundary_is_inclusive_and_band_specific',
+        'test_f02_b3_2_s3_r23_d04::test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections',
+        'test_f02_b3_2_s3_r23_d04::test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation'),
     'vent_lifecycle': ('test_f02_b3_2_s3_r6::test_vent_lifecycle_historical_bidirectional_oracle',),
 }
 # R9 groups are bounded checkpoints, not replacements for outstanding proofs.
@@ -380,7 +389,19 @@ R11_CONSUMER_GROUPS = {
   'test_d03_all_typed_evidence_rejected_at_delivery_path_before_database',
   'test_d03_delivery_on_cancel_is_not_a_confirmed_delivery',
   'test_d03_nonfinite_delivery_http_is_controlled_422',
-  'test_d03_delivery_error_normalization_omission_recreates_http_500'))
+  'test_d03_delivery_error_normalization_omission_recreates_http_500')),
+ 'd04_vent_controller_hysteresis': ('test_f02_b3_2_s3_r23_d04', (
+  'test_d04_independent_actual_hysteresis_contract_oracle',
+  'test_d04_audit_gate_requires_exact_nodes_and_non_skipped_cases',
+  'test_d04_contract_oracle_rejects_mapping_metadata_and_domain_mutations',
+  'test_d04_invalid_hysteresis_overrides_block_actual_decisions_without_actuation',
+  'test_d04_default_and_profile_gap_bound_control_hysteresis_policy',
+  'test_d04_open_position_holds_inside_actual_profile_hysteresis_band',
+  'test_d04_release_boundary_is_inclusive_and_band_specific',
+  'test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections',
+  'test_d04_actual_humidity_demand_is_not_cleared_by_temperature_band',
+  'test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation',
+  'test_d04_nested_typed_carriers_are_rejected_at_actual_policy_input'))
 }
 
 R11_REQUIRED_PROOF_GROUPS = (
@@ -404,6 +425,7 @@ R11_REQUIRED_PROOF_GROUPS = (
  'd01_greenhouse_water_level_and_prior_dose_state',
  'd02_pump_create_run_limit',
  'd03_pump_transition_delivered_volume',
+ 'd04_vent_controller_hysteresis',
 )
 
 # Package-A is deliberately finite: the six existing A01-A06 parent rows and
@@ -735,6 +757,7 @@ def main():
     print('D01_GREENHOUSE_WATER_AND_STATE=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D02_PUMP_CREATE_RUN_LIMIT=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     print('D03_PUMP_TRANSITION_DELIVERED_VOLUME=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
+    print('D04_VENT_CONTROLLER_HYSTERESIS=' + ('PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'), flush=True)
     for consumer, nodes in CONSUMER_PROOF_NODES.items():
         status = 'PASS_BOUNDED_ONLY' if not proof_issues and code == 0 else 'FAIL_OR_UNAVAILABLE'
         print(f'CONSUMER_BOUNDED_PROOF={consumer} {status} nodes={",".join(nodes)}', flush=True)
