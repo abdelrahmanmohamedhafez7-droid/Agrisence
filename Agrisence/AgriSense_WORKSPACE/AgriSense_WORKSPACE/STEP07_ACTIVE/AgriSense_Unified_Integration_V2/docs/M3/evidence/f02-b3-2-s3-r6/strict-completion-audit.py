@@ -314,7 +314,7 @@ G01_G02_CONDITION_MANIFEST = (
 G01_G02_SOURCE_INVENTORY = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json')
 G01_G02_CONDITION_MANIFEST_SHA256 = 'a7ca89b678b80ff12a26ece9dcfbb44b47893e7017719a86442fa5055e490259'
-G01_G02_SOURCE_INVENTORY_SHA256 = '3f2ba2824682b345844849627ed3cd283a00ca09a7c068662377a44702e14d73'
+G01_G02_SOURCE_INVENTORY_SHA256 = '82c151f5566850ab7955706517de75d57a67a3c7e1600a32261580448629ba35'
 # Exact Python callsite/consumer/API/validator/config sources plus every
 # registered strict proof module used by the retained R1-R25 and A01-D05 maps.
 G01_G02_SOURCE_FILES = (

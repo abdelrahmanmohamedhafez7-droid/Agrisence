@@ -493,6 +493,50 @@ def test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict()
         assert compatibility._consumer_feature(
             'rule2', profile_path, profile=BASE, segments=parts) == expected['feature'], profile_path
 
+    # Reconcile one canonical shortest witness from every static crop alias
+    # against the structured Rule2 grammar. This is bounded witness matching,
+    # not a proof over each whole regex language or every validator-admissible
+    # key. It supplements the checked-in 1,736-leaf corpus above.
+    dynamic_templates = [row for row in compatibility._feature_matrix()['dynamic_profile_grammar']
+                         if row['boundary'] == 'rule2']
+    crop_aliases = [row for row in compatibility._feature_matrix()['path_aliases']
+                    if row['consumer'] == 'rule2' and 'crops' in row['pattern']]
+    assert len(crop_aliases) == 3269
+
+    def template_accepts(template, segments):
+        if len(template) != len(segments):
+            return False
+        for token, segment in zip(template, segments):
+            if token == '$index':
+                if not isinstance(segment, int) or isinstance(segment, bool) or segment < 0:
+                    return False
+            elif token == '$environment':
+                if segment not in ('open_field', 'greenhouse'):
+                    return False
+            elif token in ('$crop', '$stage', '$period', '$reference'):
+                if not isinstance(segment, str) or not segment:
+                    return False
+            elif token != segment:
+                return False
+        return True
+
+    for alias in crop_aliases:
+        witness = _emit(list(_parser.parse(alias['pattern'], 0))[1:-1])
+        assert re.fullmatch(alias['pattern'], witness), alias['pattern']
+        prefix = 'args[0].crops.'
+        assert witness.startswith(prefix), (alias['pattern'], witness)
+        segments = ['crops']
+        for segment in witness[len(prefix):].split('.'):
+            match = re.fullmatch(r'([^\[\]]+)(?:\[(\d+)\])?', segment)
+            assert match, (alias['pattern'], witness, segment)
+            segments.append(match.group(1))
+            if match.group(2) is not None:
+                segments.append(int(match.group(2)))
+        matches = [row for row in dynamic_templates
+                   if template_accepts(row['segments'], segments)]
+        assert len(matches) == 1, (alias['pattern'], witness, matches)
+        assert matches[0]['feature'] == alias['feature'], (alias, witness, matches[0])
+
     # The checked-in registry contains 31 IDs × 12 validator-recognized
     # metadata fields. Dotted IDs are one actual key segment; quoted display
     # paths intentionally do not fall through to flattened static aliases.
