@@ -18,8 +18,10 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -223,26 +225,66 @@ def rule5(crop: str, prediction: dict) -> dict:
             'guidance': guidance}
 
 
+
+
 def import_order_checks() -> list[dict]:
+    """Real import-order proofs, each in its own startup-suppressed process.
+
+    R1/F03: these are application-capable children, so they go through the same
+    verified launcher as everything else — never a bare ``python -c`` with an
+    implicit ``sys.path`` and no gate.
+    """
     runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', '/home/user/agrisence-a3/runtime'))
     interpreter = sys.executable
+    launcher = HERE / 'a3_launch.py'
     env = dict(os.environ)
     env['LD_LIBRARY_PATH'] = f'{runtime}/deps/lib:{runtime}/deps/lib64'
-    env['PYTHONPATH'] = f'{HERE}:{BACKEND}'
+    env.pop('PYTHONPATH', None)
     cases = {
-        'pure_import_api_app': 'import api.app; print("STARTUP_OK")',
-        'disease_first': ('import torch, torchvision; print("DISEASE_OK", flush=True); '
-                          'import tensorflow; print("CLIMATE_OK", flush=True)'),
-        'climate_first': ('import tensorflow; print("CLIMATE_OK", flush=True); '
-                          'import torch, torchvision; print("DISEASE_OK", flush=True)'),
+        'pure_import_api_app': ('import api.app', None),
+        'disease_first': ('torch, torchvision', 'tensorflow'),
+        'climate_first': ('tensorflow', 'torch'),
     }
     out = []
-    for name, code in cases.items():
-        proc = subprocess.run([interpreter, '-c', code], cwd=str(BACKEND), env=env,
-                              capture_output=True, text=True, timeout=600)
-        out.append({'case': name, 'exit': proc.returncode,
-                    'stdout': proc.stdout.strip().splitlines(),
-                    'stderr_tail': proc.stderr.strip().splitlines()[-3:]})
+    for name, spec in cases.items():
+        if name == 'pure_import_api_app':
+            body = 'import api.app\nprint("STARTUP_OK", flush=True)\n'
+        elif name == 'disease_first':
+            body = ('import torch, torchvision\nprint("DISEASE_OK", flush=True)\n'
+                    'import tensorflow\nprint("CLIMATE_OK", flush=True)\n'
+                    'import api.app\nprint("STARTUP_OK", flush=True)\n')
+        else:
+            body = ('import tensorflow\nprint("CLIMATE_OK", flush=True)\n'
+                    'import torch, torchvision\nprint("DISEASE_OK", flush=True)\n'
+                    'import api.app\nprint("STARTUP_OK", flush=True)\n')
+        # generated probe scripts live in the A3 runtime root, never in the checkout
+        target = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3')) / 'tmp' / \
+            f'import-order-{name}.py'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding='utf-8')
+        argv = [interpreter, '-E', '-s', '-S', '-B', str(launcher),
+                '--mode', 'script', '--', str(target)]
+        # Each probe is an independent application-capable process, so it gets its
+        # own fresh disposable assignment (the same rule the wrapper applies): the
+        # parent's database already exists and reusing it would be refused.
+        assigned = Path(tempfile.mkdtemp(prefix=f'a3-infer-{name}-',
+                                         dir=os.environ.get('A3_DB_ASSIGNMENT_ROOT',
+                                                            '/home/user/agrisence-a3/db-assignments')))
+        os.chmod(assigned, 0o700)
+        probe_env = dict(env)
+        probe_env['A3_LANE_PROCESS_DIR'] = str(assigned)
+        probe_env['AGRISENSE_DB_PATH'] = str(assigned / 'state.sqlite3')
+        probe_env.pop('AGRISENCE_DB_PATH', None)
+        try:
+            proc = subprocess.run(argv, cwd=str(BACKEND), env=probe_env,
+                                  capture_output=True, text=True, timeout=900)
+            out.append({'case': name, 'exit': proc.returncode,
+                        'launch': 'startup_suppressed_launcher',
+                        'assignment': str(assigned),
+                        'stdout': proc.stdout.strip().splitlines(),
+                        'stderr_tail': proc.stderr.strip().splitlines()[-3:]})
+        finally:
+            shutil.rmtree(assigned, ignore_errors=True)
     return out
 
 

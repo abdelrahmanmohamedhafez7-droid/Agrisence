@@ -54,9 +54,8 @@ def pytest_sessionfinish(session, exitstatus):  # noqa: ANN001
         guard.write_post_state(
             run_id=os.environ.get('A3_RUN_ID'),
             attestation=attestation,
-            extra={'pytest_exitstatus': int(exitstatus),
-                   'tripwire_hits': list(a3_bootstrap._state['hits']),
-                   'gate_pass': _gate_report.get('A3_DB_GUARD') == 'PASS',
-                   'startup': _gate_report.get('startup', {})})
+            extra=a3_bootstrap.post_state_extras(
+                _gate_report, extra={'pytest_exitstatus': int(exitstatus),
+                                     'driver': 'pytest'}))
     except BaseException as exc:  # noqa: BLE001
         print(f'A3_POST_STATE_WRITE_FAILED: {exc.__class__.__name__}: {exc}', file=sys.stderr)

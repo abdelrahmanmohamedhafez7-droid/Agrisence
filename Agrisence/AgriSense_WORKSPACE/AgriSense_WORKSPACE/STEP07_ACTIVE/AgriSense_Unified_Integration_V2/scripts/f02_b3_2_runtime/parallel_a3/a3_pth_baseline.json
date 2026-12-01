@@ -1,0 +1,18 @@
+{
+  "files": {
+    "distutils-precedence.pth": {
+      "bytes": 151,
+      "content_first_line": "import os; var = 'SETUPTOOLS_USE_DISTUTILS'; enabled = os.environ.get(var, 'local') == 'local'; enabled and __import__('",
+      "sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "source": "installed into the A3 virtualenv by the A3-02 wheel install (setuptools distutils shim); bytes are the installed bytes, not a historical authentication"
+    }
+  },
+  "generated_at": "2026-12-01T19:29:15Z",
+  "generated_by": "A3-CP01-R1 (F03) from the installed runtime bytes",
+  "interpreter_at_generation": "3.12.12",
+  "interpreter_path_at_generation": "/home/user/agrisence-a3/runtime/venv/bin/python",
+  "platform_at_generation": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "provenance": "SHA-256 of every .pth file present in the A3 runtime venv site-packages at R1 start, read from the actual installed files. It is a freeze of observed bytes, not an authenticated historical record.",
+  "site_packages_at_generation": "/home/user/agrisence-a3/runtime/venv/lib/python3.12/site-packages",
+  "verification_semantics": "each .pth found in the trusted venv site-packages must appear here with identical bytes; unknown, modified, symlinked or missing baseline members are rejected; approval is never by filename alone"
+}

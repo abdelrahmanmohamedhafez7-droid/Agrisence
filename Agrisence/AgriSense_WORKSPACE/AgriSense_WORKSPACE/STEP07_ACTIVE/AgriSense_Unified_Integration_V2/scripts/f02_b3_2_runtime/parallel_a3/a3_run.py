@@ -1,43 +1,60 @@
 """A3 trusted execution wrapper (lane-local; the only approved launch path).
 
+R1 (A3-CP01-R1) changes, in order of the authorised findings:
+
+F02 — the mandatory post-state (Q1) is now a *schema with predicates*, not a set of
+    optional lookups.  ``gate_pass``, the startup-boundary evidence, the empty
+    pre-gate tripwire, the suppressed-launch evidence and an explicit
+    ``mandatory_safety`` block are all required with the correct type and value, and
+    the parent re-derives them from the raw fields instead of trusting a child's
+    verdict string.
+F03 — the wrapper refuses to run unless *it* was started startup-suppressed, and
+    every application-capable child is launched through ``a3_launch.py`` under
+    ``-E -s -S -B`` and the fail-closed gate, so no ``site``/``sitecustomize``/
+    ``usercustomize``/``.pth``/``PYTHON*`` injection can execute before validation.
+F04 — ``A3_ROOT``, the assignment parent-root and ``TMPDIR`` are validated as
+    *literal* path components (each component ``lstat``-checked, symlinks and aliases
+    refused) before anything is resolved, created, chmod-ed or reused; an unsafe
+    existing destination is rejected, never repaired.
+
 What it guarantees, in this order:
 
-1. **Identity** — the interpreter is the A3 source-built CPython 3.12.12 inside
+1. **Suppression** — ``sys.flags`` must show ``no_site``/``ignore_environment``/
+   ``no_user_site``.
+2. **Identity** — the interpreter is the A3 source-built CPython 3.12.12 inside
    ``AGRISENCE_RUNTIME_ROOT``; the backend root is the real one.
-2. **No caller-supplied database state** — ``AGRISENSE_DB_PATH``,
+3. **No caller-supplied database state** — ``AGRISENSE_DB_PATH``,
    ``AGRISENCE_DB_PATH``, ``A3_LANE_PROCESS_DIR`` and ``A3_POST_STATE_PATH`` must
    be absent in the invoking environment.  They are allocated here, not accepted.
-3. **Q3 before Q3-children** — the trusted assignment parent-root is validated
-   (real directory, owner, private mode, canonical identity) before any process
-   directory is created under it.
-4. **Independent assignment** — a fresh ``mkdtemp`` child of that root is bound to
-   the process; the database target is always ``<assignment>/state.sqlite3`` and
-   is never derived from anything the caller passed.
-5. **Sanitised environment** — dedicated HOME/XDG/caches/TMPDIR, controlled
-   ``PYTHONPATH``, ``PYTHONNOUSERSITE=1``, no ``PYTHONSTARTUP``/``PYTHONHOME``,
-   no inherited ``PYTEST_ADDOPTS``, CPU-only and ``YOLO_AUTOINSTALL=False``.
-6. **Mandatory post-state (Q1)** — after the child exits, the child's post-state
-   record is re-read and re-validated by the *parent*, and the parent performs its
-   own symlink-aware checks of the repository default database and of the
-   assigned directory contents.  A missing, malformed, incomplete or failing
-   record yields a nonzero overall status **even if the child exited 0**, and a
-   failing child is never converted into success.
+4. **Q3 before Q3-children** — the trusted assignment parent-root is validated
+   (literal components, real directory, owner, private mode, canonical identity)
+   before any process directory is created under it.
+5. **Independent assignment** — a fresh ``mkdtemp`` child of that root is bound to
+   the process; the database target is always ``<assignment>/state.sqlite3``.
+6. **Sanitised environment** — dedicated HOME/XDG/caches, a validated private
+   ``TMPDIR``, no inherited ``PYTHONPATH``/``PYTHONSTARTUP``/``PYTHONHOME``/
+   ``PYTEST_*`` state, CPU-only and ``YOLO_AUTOINSTALL=False``.
+7. **Mandatory post-state (Q1)** — the child's post-state is re-validated by the
+   parent against the full schema, and the parent performs its own symlink-aware
+   checks of the repository default database and the assignment contents.  A
+   missing, malformed, incomplete, unproven or failing record yields a nonzero
+   overall status **even if the child exited 0**, and a failing child is never
+   converted into success.
 
 Exit statuses: ``0`` success · child status propagated when nonzero ·
-``3`` wrapper/guard rejection · ``5`` mandatory post-state failure.
+``3`` wrapper/guard/launch rejection · ``5`` mandatory post-state failure.
 
-Usage (from the backend root)::
+Usage (from the backend root; note the mandatory suppression flags)::
 
-    <A3_PY> scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
+    <A3_PY> -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \\
         --mode pytest --label full-regression -- -q tests tests_disease -ra --tb=short
-    <A3_PY> scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \
-        --mode script --label real-inference -- a3_infer.py --crop tomato
+    <A3_PY> -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \\
+        --mode script --label real-inference -- a3_infer.py
 """
 from __future__ import annotations
 
 import json
 import os
-import shutil
 import stat
 import subprocess
 import sys
@@ -52,9 +69,11 @@ EXIT_POST_STATE = 5
 
 HERE = Path(__file__).resolve().parent
 BACKEND = HERE.parents[2]
-A3_ROOT = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3')).resolve()
-ASSIGNMENT_ROOT = Path(os.environ.get('A3_DB_ASSIGNMENT_ROOT', str(A3_ROOT / 'db-assignments'))).resolve()
-TMPDIR = Path('/tmp/a3-tmp')
+LAUNCHER = HERE / 'a3_launch.py'
+PTH_BASELINE = HERE / 'a3_pth_baseline.json'
+
+DEFAULT_A3_ROOT = '/home/user/agrisence-a3'
+A3_ROOT_ENV = 'A3_ROOT'
 
 REQUIRED_ENV_NAME = 'AGRISENSE_DB_PATH'
 FORBIDDEN_ENV_NAME = 'AGRISENCE_DB_PATH'
@@ -65,10 +84,20 @@ TRIPWIRE_ENV_NAME = 'A3_TRIPWIRE_PATH'
 RESERVED_CALLER_VARS = (REQUIRED_ENV_NAME, FORBIDDEN_ENV_NAME, ASSIGNMENT_ENV_NAME,
                         POST_STATE_ENV_NAME, TRIPWIRE_ENV_NAME, 'A3_RUN_ID',
                         'A3_REQUIRE_APP_ATTEST', 'A3_DB_ASSIGNMENT_ROOT',
-                        'A3_CONTROLLED_RESTART')
+                        'A3_CONTROLLED_RESTART', 'A3_REQUIRE_SUPPRESSED_LAUNCH',
+                        'A3_LAUNCH_STATE')
 
 SIDECAR_SUFFIXES = ('-wal', '-shm', '-journal')
 EXPECTED_ASSIGNMENT_CONTENT = {'state.sqlite3'} | {f'state.sqlite3{s}' for s in SIDECAR_SUFFIXES}
+
+# F03: the flags the trusted launcher must have been started with.
+REQUIRED_FLAGS = (('no_site', '-S'), ('ignore_environment', '-E'), ('no_user_site', '-s'))
+
+STARTUP_REQUIRED_KEYS = (
+    'user_site_enabled', 'sitecustomize_loaded', 'usercustomize_loaded',
+    'pth_files', 'pythonstartup_set', 'pythonhome_set', 'sys_path_head',
+    'app_modules_imported_before_gate', 'interpreter', 'version', 'launch',
+)
 
 
 def _die(reason: str, **extra) -> None:
@@ -88,10 +117,97 @@ def _lstat_present(path: Path) -> bool:
 
 
 # --------------------------------------------------------------------------- #
-# 1. identity
+# F04 — literal path validation (before anything is resolved or modified)
 # --------------------------------------------------------------------------- #
+def _literal_components(raw: str, label: str) -> list[str]:
+    """Split a path *without* normalising it, and refuse non-literal forms."""
+    if not isinstance(raw, str) or not raw:
+        _die(f'{label}_UNSAFE', detail='empty')
+    if not raw.startswith('/'):
+        _die(f'{label}_UNSAFE', detail='not absolute')
+    if raw != os.path.normpath(raw):
+        _die(f'{label}_UNSAFE', detail='not normalised', raw=raw)
+    parts = [p for p in raw.split('/') if p]
+    if any(p in ('.', '..') for p in parts):
+        _die(f'{label}_UNSAFE', detail='non-canonical component', raw=raw)
+    if '//' in raw:
+        _die(f'{label}_UNSAFE', detail='duplicate separator', raw=raw)
+    return parts
+
+
+def validate_literal_dir(raw: str, label: str, *, create: bool = False,
+                         require_private: bool = True) -> dict:
+    """Validate every literal component of *raw*; optionally create the leaf.
+
+    Each existing component must be a real directory — a symlink anywhere in the
+    chain is refused, because resolving first would hide it.  The leaf must be owned
+    by this uid and (by default) carry no group/other bits.  An unsafe existing
+    destination is **rejected, never repaired**: nothing is chmod-ed or deleted.
+    """
+    parts = _literal_components(raw, label)
+    prefix = ''
+    created = False
+    for index, part in enumerate(parts):
+        prefix = f'{prefix}/{part}'
+        is_leaf = index == len(parts) - 1
+        try:
+            st = os.lstat(prefix)
+        except FileNotFoundError:
+            if not (create and is_leaf):
+                _die(f'{label}_UNSAFE', detail='missing component', component=prefix)
+            os.mkdir(prefix, mode=0o700)
+            created = True
+            st = os.lstat(prefix)
+        except OSError as exc:
+            _die(f'{label}_UNSAFE', detail=f'lstat failed: {exc.__class__.__name__}',
+                 component=prefix)
+        if stat.S_ISLNK(st.st_mode):
+            _die(f'{label}_UNSAFE', detail='symlink in path', component=prefix)
+        if not stat.S_ISDIR(st.st_mode):
+            _die(f'{label}_UNSAFE', detail='not a directory', component=prefix)
+        if is_leaf:
+            if st.st_uid != os.getuid():
+                _die(f'{label}_OWNERSHIP_UNSAFE', component=prefix, uid=st.st_uid)
+            if require_private and (st.st_mode & 0o077):
+                _die(f'{label}_PERMISSIONS_UNSAFE', component=prefix,
+                     mode=oct(st.st_mode & 0o777))
+    if os.path.realpath(raw) != raw:
+        _die(f'{label}_UNSAFE', detail='non-canonical real path', raw=raw)
+    st = os.lstat(raw)
+    return {'path': raw, 'mode': oct(st.st_mode & 0o777), 'uid': st.st_uid,
+            'created': created, 'components_checked': len(parts)}
+
+
+def ensure_tmpdir(path: Path) -> dict:
+    """Validate (or create 0700) the private ``TMPDIR`` below ``/tmp``.
+
+    The baseline F02 preflight requires its private database sandboxes below
+    ``/tmp``, so this location is a contract, not a preference.  A pre-existing
+    destination is only *accepted* if it is already safe — it is never chmod-ed or
+    emptied to make it fit.
+    """
+    raw = str(path)
+    info = validate_literal_dir(raw, 'TMPDIR', create=True, require_private=True)
+    return info
+
+
+# --------------------------------------------------------------------------- #
+# 1. identity and suppression
+# --------------------------------------------------------------------------- #
+def verify_suppression() -> dict:
+    flags = {name: bool(getattr(sys.flags, name)) for name, _ in REQUIRED_FLAGS}
+    missing = [flag for (name, flag) in REQUIRED_FLAGS if not flags[name]]
+    if missing:
+        _die('LAUNCH_NOT_SUPPRESSED', missing=missing,
+             detail='run as: python -E -s -S -B a3_run.py …')
+    if 'site' in sys.modules or 'sitecustomize' in sys.modules or 'usercustomize' in sys.modules:
+        _die('LAUNCH_NOT_SUPPRESSED', detail='site/startup customisation already imported')
+    return {'suppressed': True, 'flags': flags}
+
+
 def verify_interpreter() -> dict:
-    runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(A3_ROOT / 'runtime'))).resolve()
+    a3_root = Path(os.environ.get(A3_ROOT_ENV, DEFAULT_A3_ROOT))
+    runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(a3_root / 'runtime')))
     exe = Path(sys.executable)
     resolved = Path(os.path.realpath(exe))
     if sys.version_info[:3] != (3, 12, 12):
@@ -110,6 +226,13 @@ def verify_backend() -> dict:
     return {'backend_root': str(BACKEND)}
 
 
+def verify_launcher() -> dict:
+    for path in (LAUNCHER, PTH_BASELINE):
+        if not path.is_file():
+            _die('LAUNCHER_ARTIFACT_MISSING', path=str(path))
+    return {'launcher': str(LAUNCHER), 'pth_baseline': str(PTH_BASELINE)}
+
+
 # --------------------------------------------------------------------------- #
 # 2. caller-environment hygiene
 # --------------------------------------------------------------------------- #
@@ -124,29 +247,32 @@ def reject_caller_state() -> None:
 # 3. Q3 — assignment parent-root
 # --------------------------------------------------------------------------- #
 def prepare_assignment_root() -> dict:
-    raw = str(ASSIGNMENT_ROOT)
-    if _lstat_present(ASSIGNMENT_ROOT):
-        st = os.lstat(ASSIGNMENT_ROOT)
-        if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
-            _die('ASSIGNMENT_ROOT_UNSAFE', detail='not a real directory')
-        if os.path.realpath(raw) != raw:
-            _die('ASSIGNMENT_ROOT_UNSAFE', detail='non-canonical real path')
-        if st.st_uid != os.getuid():
-            _die('ASSIGNMENT_ROOT_OWNERSHIP_UNSAFE', detail=f'uid={st.st_uid}')
-        if st.st_mode & 0o077:
-            _die('ASSIGNMENT_ROOT_PERMISSIONS_UNSAFE', detail=oct(st.st_mode & 0o777))
-    else:
-        ASSIGNMENT_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
-        os.chmod(ASSIGNMENT_ROOT, 0o700)
-    st = os.lstat(ASSIGNMENT_ROOT)
-    return {'assignment_root': raw, 'mode': oct(st.st_mode & 0o777), 'uid': st.st_uid}
+    # F04: the *raw* environment strings are validated first.  Converting to Path
+    # before validating would normalise '//' or trailing separators away and hide
+    # exactly the aliasing this check exists to refuse.
+    a3_root_raw = os.environ.get(A3_ROOT_ENV) or DEFAULT_A3_ROOT
+    raw_parts = _literal_components(a3_root_raw, 'A3_ROOT')
+    a3_root = Path('/' + '/'.join(raw_parts))
+    root_raw = os.environ.get('A3_DB_ASSIGNMENT_ROOT') or f'{a3_root}/db-assignments'
+    # F04: the parent-root's literal components are validated first.  The parent of
+    # the trusted root (the A3 root) must already exist and be safe; only the leaf
+    # may be created, and it is created 0700 by this uid.
+    a3_info = validate_literal_dir(str(a3_root), 'A3_ROOT', create=False)
+    root_info = validate_literal_dir(root_raw, 'ASSIGNMENT_ROOT', create=True)
+    return {'assignment_root': root_raw, 'a3_root': str(a3_root),
+            'assignment_root_mode': root_info['mode'], 'assignment_root_uid': root_info['uid'],
+            'assignment_root_created': root_info['created'],
+            'a3_root_mode': a3_info['mode'],
+            'a3_root_components_checked': a3_info['components_checked']}
 
 
-def allocate_assignment(run_id: str) -> tuple[Path, Path]:
-    assigned = Path(tempfile.mkdtemp(prefix=f'a3-{run_id[:8]}-', dir=str(ASSIGNMENT_ROOT)))
+def allocate_assignment(run_id: str, assignment_root: Path) -> tuple[Path, Path]:
+    assigned = Path(tempfile.mkdtemp(prefix=f'a3-{run_id[:8]}-', dir=str(assignment_root)))
     st = os.lstat(assigned)
     if stat.S_ISLNK(st.st_mode) or st.st_uid != os.getuid() or (st.st_mode & 0o077):
         _die('ASSIGNMENT_CREATION_UNSAFE', detail=oct(st.st_mode & 0o777))
+    if os.path.realpath(str(assigned)) != str(assigned) or assigned.parent != assignment_root:
+        _die('ASSIGNMENT_CREATION_UNSAFE', detail='not a direct real child of the trusted root')
     return assigned, assigned / 'state.sqlite3'
 
 
@@ -154,33 +280,36 @@ def allocate_assignment(run_id: str) -> tuple[Path, Path]:
 # 5. environment
 # --------------------------------------------------------------------------- #
 def build_environment(run_id: str, assigned: Path, db_path: Path,
-                      post_state: Path, tripwire: Path, require_attest: bool) -> dict:
-    runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(A3_ROOT / 'runtime'))).resolve()
+                      post_state: Path, tripwire: Path, require_attest: bool,
+                      a3_root: Path, assignment_root: Path, tmpdir: Path) -> dict:
+    runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(a3_root / 'runtime')))
     env = {k: v for k, v in os.environ.items()
-           if k not in ('PYTHONSTARTUP', 'PYTHONHOME', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS',
-                        'PYTEST_DEBUG', 'PYTEST_CURRENT_TEST', 'A3_ROOT',
-                        'A3_CONTROLLED_RESTART')}
+           if k not in ('PYTHONSTARTUP', 'PYTHONHOME', 'PYTHONPATH', 'PYTEST_ADDOPTS',
+                        'PYTEST_PLUGINS', 'PYTEST_DEBUG', 'PYTEST_CURRENT_TEST',
+                        'A3_ROOT', 'A3_CONTROLLED_RESTART', 'A3_LAUNCH_STATE',
+                        'A3_REQUIRE_SUPPRESSED_LAUNCH')}
     env.update({
-        'A3_ROOT': str(A3_ROOT),
+        'A3_ROOT': str(a3_root),
         'AGRISENCE_RUNTIME_ROOT': str(runtime),
-        'AGRISENCE_BUILD_TOOLS': str(A3_ROOT / 'build-tools' / 'bin'),
-        'HOME': str(A3_ROOT / 'home'),
-        'XDG_CACHE_HOME': str(A3_ROOT / 'cache'),
-        'XDG_CONFIG_HOME': str(A3_ROOT / 'home' / '.config'),
-        'XDG_DATA_HOME': str(A3_ROOT / 'home' / '.local' / 'share'),
-        'PIP_CACHE_DIR': str(A3_ROOT / 'cache' / 'pip'),
-        'TORCH_HOME': str(A3_ROOT / 'cache' / 'torch'),
-        'KERAS_HOME': str(A3_ROOT / 'cache' / 'keras'),
-        'MPLCONFIGDIR': str(A3_ROOT / 'cache' / 'matplotlib'),
-        'ULTRALYTICS_CONFIG_DIR': str(A3_ROOT / 'home' / '.config' / 'Ultralytics'),
-        # The baseline's own F02 preflight (iot/f02_b1_preflight.py) requires its
-        # private database sandboxes to live below /tmp, so TMPDIR must be a real
-        # /tmp child.  It is still A3-exclusive: created 0700, owned by this uid,
-        # and disjoint from every historical /tmp/agrisence-* destination.
-        'TMPDIR': TMPDIR,
+        'AGRISENCE_BUILD_TOOLS': str(a3_root / 'build-tools' / 'bin'),
+        'HOME': str(a3_root / 'home'),
+        'XDG_CACHE_HOME': str(a3_root / 'cache'),
+        'XDG_CONFIG_HOME': str(a3_root / 'home' / '.config'),
+        'XDG_DATA_HOME': str(a3_root / 'home' / '.local' / 'share'),
+        'PIP_CACHE_DIR': str(a3_root / 'cache' / 'pip'),
+        'TORCH_HOME': str(a3_root / 'cache' / 'torch'),
+        'KERAS_HOME': str(a3_root / 'cache' / 'keras'),
+        'MPLCONFIGDIR': str(a3_root / 'cache' / 'matplotlib'),
+        'ULTRALYTICS_CONFIG_DIR': str(a3_root / 'home' / '.config' / 'Ultralytics'),
+        # F04: a validated private directory below /tmp (the baseline F02 preflight
+        # refuses sandboxes outside /tmp).  It is never "repaired" — only accepted
+        # when already safe, or created 0700 where absent.
+        'TMPDIR': str(tmpdir),
         'PYTHONNOUSERSITE': '1',
         'PYTHONDONTWRITEBYTECODE': '1',
-        'PYTHONPATH': f'{HERE}:{BACKEND}',
+        # PYTHONPATH is deliberately NOT set any more: children are launched under
+        # -E (which ignores it) and a3_launch.py sets sys.path explicitly, so an
+        # injected PYTHONPATH has no effect at all.
         'PYTHONHASHSEED': '0',
         'LD_LIBRARY_PATH': f'{runtime}/deps/lib:{runtime}/deps/lib64',
         'YOLO_AUTOINSTALL': 'False',
@@ -192,19 +321,18 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
         'TF_CPP_MIN_LOG_LEVEL': '2',
         'MPLBACKEND': 'Agg',
         'A3_RUN_ID': run_id,
-        'A3_DB_ASSIGNMENT_ROOT': str(ASSIGNMENT_ROOT),
+        'A3_DB_ASSIGNMENT_ROOT': str(assignment_root),
         ASSIGNMENT_ENV_NAME: str(assigned),
         REQUIRED_ENV_NAME: str(db_path),
         POST_STATE_ENV_NAME: str(post_state),
         TRIPWIRE_ENV_NAME: str(tripwire),
         'A3_REQUIRE_APP_ATTEST': '1' if require_attest else '0',
+        'A3_REQUIRE_SUPPRESSED_LAUNCH': '1',
     })
     for directory in ('home', 'cache/pip', 'cache/torch', 'cache/keras',
                       'cache/matplotlib', 'tmp', 'home/.config/Ultralytics',
                       'home/.local/share'):
-        Path(env['A3_ROOT'], directory).mkdir(parents=True, exist_ok=True)
-    TMPDIR.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(TMPDIR, 0o700)
+        Path(a3_root, directory).mkdir(parents=True, exist_ok=True)
     return env
 
 
@@ -217,6 +345,66 @@ def _requirement_failure(field: str, **extra) -> dict:
     return out
 
 
+def _pth_baseline_digests() -> dict:
+    try:
+        payload = json.loads(PTH_BASELINE.read_text(encoding='utf-8'))
+        return {name: meta.get('sha256') for name, meta in (payload.get('files') or {}).items()}
+    except (OSError, ValueError):
+        return {}
+
+
+def _check_startup(startup) -> dict | None:
+    """Return a failure dict, or None when the startup evidence is fully proven."""
+    if not isinstance(startup, dict):
+        return _requirement_failure('POST_STATE_STARTUP_MISSING', detail='not an object')
+    missing = [k for k in STARTUP_REQUIRED_KEYS if k not in startup]
+    if missing:
+        return _requirement_failure('POST_STATE_STARTUP_INCOMPLETE', missing=missing)
+
+    # booleans must be exactly False — a string, 0 or a missing value never passes
+    for key, reason in (('user_site_enabled', 'POST_STATE_USER_SITE_ACTIVE'),
+                        ('sitecustomize_loaded', 'POST_STATE_SITECUSTOMIZE_ACTIVE'),
+                        ('usercustomize_loaded', 'POST_STATE_USERCUSTOMIZE_ACTIVE'),
+                        ('pythonstartup_set', 'POST_STATE_PYTHONSTARTUP_ACTIVE'),
+                        ('pythonhome_set', 'POST_STATE_PYTHONHOME_ACTIVE')):
+        value = startup[key]
+        if value is not False:
+            return _requirement_failure(reason, startup_field=key, value=value)
+
+    before = startup['app_modules_imported_before_gate']
+    if not isinstance(before, list) or before:
+        return _requirement_failure('POST_STATE_APP_IMPORTED_BEFORE_GATE', value=before)
+    if not isinstance(startup['pth_files'], list):
+        return _requirement_failure('POST_STATE_STARTUP_INCOMPLETE',
+                                    detail='pth_files not a list')
+    baseline = _pth_baseline_digests()
+    verified = startup.get('pth_verified') or {}
+    for pth in startup['pth_files']:
+        name = os.path.basename(str(pth))
+        if name not in baseline:
+            return _requirement_failure('POST_STATE_PTH_UNVERIFIED', path=str(pth))
+        if verified.get(name) != baseline[name]:
+            return _requirement_failure('POST_STATE_PTH_UNVERIFIED', path=str(pth),
+                                        detail='digest not re-proven by the child')
+    if startup.get('problems'):
+        return _requirement_failure('POST_STATE_STARTUP_PROBLEMS',
+                                    problems=startup['problems'])
+    if startup['version'] != '3.12.12':
+        return _requirement_failure('POST_STATE_VERSION_MISMATCH', actual=startup['version'])
+
+    launch = startup['launch']
+    if not isinstance(launch, dict):
+        return _requirement_failure('POST_STATE_LAUNCH_MISSING', detail='not an object')
+    if launch.get('present') is not True:
+        return _requirement_failure('POST_STATE_LAUNCH_MISSING', launch=launch)
+    if launch.get('verdict') != 'SUPPRESSED_OK':
+        return _requirement_failure('POST_STATE_LAUNCH_NOT_SUPPRESSED', launch=launch)
+    flags = launch.get('flags') or {}
+    if not all(flags.get(k) is True for k in ('no_site', 'ignore_environment', 'no_user_site')):
+        return _requirement_failure('POST_STATE_LAUNCH_NOT_SUPPRESSED', flags=flags)
+    return None
+
+
 def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
                         run_id: str, interpreter: str) -> dict:
     if not _lstat_present(post_state):
@@ -224,6 +412,10 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
     st = os.lstat(post_state)
     if stat.S_ISLNK(st.st_mode):
         return _requirement_failure('POST_STATE_SYMLINK', path=str(post_state))
+    if not stat.S_ISREG(st.st_mode):
+        return _requirement_failure('POST_STATE_NOT_REGULAR', path=str(post_state))
+    if st.st_uid != os.getuid():
+        return _requirement_failure('POST_STATE_OWNERSHIP_UNSAFE', path=str(post_state))
     try:
         text = post_state.read_text(encoding='utf-8')
     except OSError as exc:
@@ -235,10 +427,16 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
     if not isinstance(payload, dict):
         return _requirement_failure('POST_STATE_MALFORMED', detail='not an object')
 
-    required = ('run_id', 'attestation', 'assigned_dir', 'db_path', 'interpreter', 'version')
+    required = ('run_id', 'attestation', 'assigned_dir', 'db_path', 'interpreter',
+                'version', 'gate_pass', 'tripwire_hits', 'startup', 'mandatory_safety')
     missing = [k for k in required if k not in payload]
     if missing:
         return _requirement_failure('POST_STATE_INCOMPLETE', missing=missing)
+
+    for key in ('run_id', 'assigned_dir', 'db_path', 'interpreter', 'version'):
+        if not isinstance(payload[key], str):
+            return _requirement_failure('POST_STATE_TYPE_INVALID', bad_field=key,
+                                        actual=type(payload[key]).__name__)
 
     expected_db = str(db_path)
     if payload['run_id'] != run_id:
@@ -255,6 +453,34 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
                                     expected=interpreter, actual=payload['interpreter'])
     if payload['version'] != '3.12.12':
         return _requirement_failure('POST_STATE_VERSION_MISMATCH', actual=payload['version'])
+
+    # -- F02: mandatory gate / tripwire / startup / safety predicates --------- #
+    if payload['gate_pass'] is not True:
+        return _requirement_failure('POST_STATE_GATE_NOT_PASSED', value=payload['gate_pass'])
+    hits = payload['tripwire_hits']
+    if not isinstance(hits, list):
+        return _requirement_failure('POST_STATE_TYPE_INVALID', bad_field='tripwire_hits',
+                                    actual=type(hits).__name__)
+    if hits:
+        return _requirement_failure('POST_STATE_TRIPWIRE_NONEMPTY', hits=hits)
+    startup_failure = _check_startup(payload['startup'])
+    if startup_failure is not None:
+        return startup_failure
+
+    safety = payload['mandatory_safety']
+    if not isinstance(safety, dict):
+        return _requirement_failure('POST_STATE_SAFETY_MISSING', detail='not an object')
+    expected_safety = {'gate': 'PASS', 'tripwire': 'EMPTY', 'startup': 'PASS',
+                       'launch': 'SUPPRESSED_OK'}
+    for key, want in expected_safety.items():
+        if safety.get(key) != want:
+            return _requirement_failure('POST_STATE_SAFETY_NOT_SATISFIED',
+                                        safety_field=key, expected=want,
+                                        actual=safety.get(key))
+    if 'child_status' in payload and not (payload['child_status'] is None
+                                          or isinstance(payload['child_status'], int)):
+        return _requirement_failure('POST_STATE_TYPE_INVALID', bad_field='child_status',
+                                    actual=type(payload['child_status']).__name__)
 
     att = payload['attestation']
     if not isinstance(att, dict):
@@ -299,9 +525,10 @@ def validate_post_state(*, post_state: Path, db_path: Path, assigned: Path,
     return {'post_state': 'PASS', 'db_path': expected_db,
             'assignment_entries': entries,
             'attestation': att,
-            'tripwire_hits': payload.get('tripwire_hits', []),
-            'gate_pass': payload.get('gate_pass'),
-            'startup': payload.get('startup', {}),
+            'tripwire_hits': hits,
+            'gate_pass': payload['gate_pass'],
+            'startup': payload['startup'],
+            'mandatory_safety': safety,
             'pytest_exitstatus': payload.get('pytest_exitstatus')}
 
 
@@ -337,40 +564,65 @@ def parse_args(argv: list[str]) -> tuple[str, str, bool, list[str]]:
     return mode, label, require_attest, rest
 
 
+def child_command(mode: str, rest: list[str]) -> list[str]:
+    """Application-capable children always go through the suppressed launcher."""
+    if mode == 'raw':
+        # Negative-control mode only: a plain interpreter with no gate and no
+        # post-state, used to prove that a successful child alone cannot yield 0.
+        if not rest:
+            _die('MODE_RAW_REQUIRES_COMMAND')
+        return [sys.executable, *rest]
+    if mode == 'pytest':
+        return [sys.executable, '-E', '-s', '-S', '-B', str(LAUNCHER),
+                '--mode', 'pytest', '--', *rest]
+    if not rest:
+        _die('MODE_SCRIPT_REQUIRES_PATH')
+    target = Path(rest[0])
+    if not target.is_absolute():
+        target = HERE / target
+    if not target.is_file():
+        _die('SCRIPT_NOT_FOUND', detail=str(target))
+    return [sys.executable, '-E', '-s', '-S', '-B', str(LAUNCHER),
+            '--mode', 'script', '--', str(target), *rest[1:]]
+
+
 def main(argv: list[str]) -> int:
     mode, label, require_attest, rest = parse_args(argv)
     started = time.time()
+    suppression = verify_suppression()
     identity = verify_interpreter()
     backend_info = verify_backend()
+    launcher_info = verify_launcher()
     reject_caller_state()
+
+    a3_root = Path(os.environ.get(A3_ROOT_ENV, DEFAULT_A3_ROOT))
     root_info = prepare_assignment_root()
+    assignment_root = Path(root_info['assignment_root'])
+    tmpdir = Path(os.environ.get('A3_TMPDIR', '/tmp/a3-tmp'))
+    if str(tmpdir) != '/tmp/a3-tmp':
+        _die('TMPDIR_UNSAFE', detail='TMPDIR is fixed at /tmp/a3-tmp for this lane',
+             value=str(tmpdir))
+    tmp_info = ensure_tmpdir(tmpdir)
 
     run_id = uuid.uuid4().hex
-    assigned, db_path = allocate_assignment(run_id)
-    post_state_dir = A3_ROOT / 'evidence' / 'poststate'
+    assigned, db_path = allocate_assignment(run_id, assignment_root)
+    post_state_dir = a3_root / 'evidence' / 'poststate'
     post_state_dir.mkdir(parents=True, exist_ok=True)
     post_state = post_state_dir / f'{run_id}.json'
-    tripwire = A3_ROOT / 'tmp' / f'tripwire-{run_id}.log'
-    env = build_environment(run_id, assigned, db_path, post_state, tripwire, require_attest)
+    tripwire = a3_root / 'tmp' / f'tripwire-{run_id}.log'
+    env = build_environment(run_id, assigned, db_path, post_state, tripwire,
+                            require_attest, a3_root, assignment_root, tmpdir)
 
-    if mode == 'pytest':
-        cmd = [sys.executable, '-m', 'pytest', '-p', 'a3_pytest_plugin', *rest]
-    elif mode == 'script':
-        if not rest:
-            _die('MODE_SCRIPT_REQUIRES_PATH')
-        target = Path(rest[0])
-        if not target.is_absolute():
-            target = HERE / target
-        if not target.is_file():
-            _die('SCRIPT_NOT_FOUND', detail=str(target))
-        cmd = [sys.executable, str(target), *rest[1:]]
-    else:
-        cmd = [sys.executable, *rest]
+    cmd = child_command(mode, rest)
 
     print(json.dumps({'A3_WRAPPER': 'START', 'mode': mode, 'label': label,
                       'run_id': run_id, 'child_cmd': cmd,
                       'assigned_dir': str(assigned), 'db_path': str(db_path),
-                      'post_state': str(post_state), **identity, **backend_info,
+                      'post_state': str(post_state),
+                      'launch_suppression': suppression,
+                      'tmpdir': tmp_info,
+                      'raw_mode_without_gate': mode == 'raw',
+                      **identity, **backend_info, **launcher_info,
                       **root_info}, sort_keys=True), flush=True)
 
     child_status = subprocess.call(cmd, cwd=str(BACKEND), env=env)
@@ -398,7 +650,7 @@ def main(argv: list[str]) -> int:
                'post_state_path': str(post_state),
                'post_state_detail': post}
     print(json.dumps(summary, sort_keys=True, default=str), flush=True)
-    (A3_ROOT / 'evidence' / 'poststate' / f'{run_id}.summary.json').write_text(
+    (post_state_dir / f'{run_id}.summary.json').write_text(
         json.dumps(summary, sort_keys=True, default=str, indent=2), encoding='utf-8')
     return overall
 

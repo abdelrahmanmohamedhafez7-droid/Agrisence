@@ -76,6 +76,7 @@ def enter_guarded_context(*, exit_code: int | None = None) -> dict:
         guard._fail('PRE_GATE_IMPORT_DETECTED', report, exit_code=exit_code or guard.EXIT_GUARD)
     _state['gate_passed'] = True
     _state['gate'] = report
+    _state['started'] = time.time()
     return report
 
 
@@ -107,13 +108,36 @@ def guarded_main(fn, *, app_module: str = 'api.app', extra: dict | None = None) 
         guard.write_post_state(
             run_id=os.environ.get('A3_RUN_ID'),
             attestation=attestation,
-            extra={'duration_seconds': round(time.time() - started, 3),
-                   'child_status': status, 'child_error': error,
-                   'tripwire_hits': list(_state['hits']),
-                   'gate_pass': report.get('A3_DB_GUARD') == 'PASS',
-                   'startup': report.get('startup', {}),
-                   **(extra or {})})
+            extra=post_state_extras(report, status=status, error=error, extra=extra))
     return status
+
+
+def post_state_extras(report: dict, *, status: int | None = None,
+                      error: str | None = None, extra: dict | None = None) -> dict:
+    """The mandatory fields a guarded child must publish (R1/F02).
+
+    The parent re-derives every predicate from these raw fields; it never trusts a
+    child-provided verdict string.  ``mandatory_safety`` is therefore recorded as
+    evidence of *what the child observed*, not as an authority.
+    """
+    payload = {
+        'duration_seconds': round(time.time() - _state.get('started', time.time()), 3),
+        'child_status': status,
+        'child_error': error,
+        'tripwire_hits': list(_state['hits']),
+        'gate_pass': report.get('A3_DB_GUARD') == 'PASS',
+        'gate_report_keys': sorted(k for k in report if k != 'startup'),
+        'startup': report.get('startup', {}),
+        'mandatory_safety': {
+            'gate': 'PASS' if report.get('A3_DB_GUARD') == 'PASS' else 'FAIL',
+            'tripwire': 'EMPTY' if not _state['hits'] else 'HITS',
+            'startup': 'PASS' if not (report.get('startup') or {}).get('problems') else 'FAIL',
+            'launch': (report.get('startup') or {}).get('launch', {}).get('verdict') or 'ABSENT',
+        },
+    }
+    if extra:
+        payload.update(extra)
+    return payload
 
 
 def json_dump(obj) -> str:

@@ -30,14 +30,7 @@ sys.path.insert(0, str(HERE))
 
 import a3_bootstrap  # noqa: E402
 
-SERVE_PREAMBLE = """
-import sys
-sys.path.insert(0, {here!r})
-import a3_bootstrap
-a3_bootstrap.enter_guarded_context()
-import uvicorn
-uvicorn.run('api.app:app', host='127.0.0.1', port={port}, log_level='warning', access_log=False)
-"""
+LAUNCHER = HERE / 'a3_launch.py'
 
 
 def free_port() -> int:
@@ -65,14 +58,21 @@ def http(method: str, url: str, payload: dict | None = None, timeout: float = 12
 
 
 def start_server(port: int, restart_token: Path | None = None) -> subprocess.Popen:
+    """Start the real server through the startup-suppressed launcher (R1/F03).
+
+    The server is a *separate application-capable process*, so it gets the same
+    treatment as every other one: ``-E -s -S -B`` plus the verified ``.pth``
+    baseline, the import tripwire and the fail-closed gate — never a bare
+    interpreter and never a ``-c`` preamble with an implicit ``sys.path``.
+    """
     env = dict(os.environ)
     if restart_token is not None:
         # The only authorised reuse of one disposable database: phase 2 of this
         # same guarded driver, bound to a single-use token naming this exact file.
         env['A3_CONTROLLED_RESTART'] = 'allow-existing-target'
-    env['PYTHONPATH'] = f'{HERE}:{BACKEND}'
-    code = SERVE_PREAMBLE.format(here=str(HERE), port=port)
-    proc = subprocess.Popen([sys.executable, '-c', code], cwd=str(BACKEND), env=env,
+    cmd = [sys.executable, '-E', '-s', '-S', '-B', str(LAUNCHER),
+           '--mode', 'server', '--port', str(port)]
+    proc = subprocess.Popen(cmd, cwd=str(BACKEND), env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     return proc
 

@@ -32,7 +32,13 @@ BACKEND = HERE.parents[2]
 A3_ROOT = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3')).resolve()
 GUARD = HERE / 'a3_db_guard.py'
 WRAPPER = HERE / 'a3_run.py'
+LAUNCHER = HERE / 'a3_launch.py'
+PROBE = HERE / 'a3_probe.py'
+F04_PROBE = HERE / 'a3_f04_probe.py'
+PTH_BASELINE = HERE / 'a3_pth_baseline.json'
 PY = sys.executable
+# R1/F03: the trusted wrapper only accepts a startup-suppressed interpreter.
+SUPPRESSED = ['-E', '-s', '-S', '-B']
 CONTROL_ROOT = A3_ROOT / 'db-assignments' / 'controls'
 
 results: list[dict] = []
@@ -420,8 +426,10 @@ def wrapper_env() -> dict:
     return env
 
 
-def run_wrapper(mode: str, rest: list[str], *, env: dict, label: str) -> tuple[int, dict]:
-    args = [PY, str(WRAPPER), '--mode', mode, '--label', label, '--', *rest]
+def run_wrapper(mode: str, rest: list[str], *, env: dict, label: str,
+                suppressed: bool = True) -> tuple[int, dict]:
+    flags = list(SUPPRESSED) if suppressed else []
+    args = [PY, *flags, str(WRAPPER), '--mode', mode, '--label', label, '--', *rest]
     proc = subprocess.run(args, cwd=str(BACKEND), env=env, capture_output=True, text=True, timeout=900)
     payload: dict = {}
     for line in reversed(proc.stdout.strip().splitlines()):
@@ -433,6 +441,19 @@ def run_wrapper(mode: str, rest: list[str], *, env: dict, label: str) -> tuple[i
             payload = candidate
             break
     return proc.returncode, payload
+
+
+# Every Q1 fixture runs the real gate first and then writes a *schema-complete*
+# post-state that differs from a valid one only in the field under test — so a
+# rejection can only be caused by that field.
+FIXTURE_HEAD = (
+    'import json, os, sys\n'
+    f'sys.path.insert(0, {str(HERE)!r})\n'
+    'import a3_bootstrap\n'
+    'report = a3_bootstrap.enter_guarded_context()\n'
+    'guard = a3_bootstrap._guard_module()\n'
+    'extra = a3_bootstrap.post_state_extras(report, status=0)\n'
+)
 
 
 def fixture(path: Path, body: str) -> Path:
@@ -473,17 +494,13 @@ def controls_q1() -> None:
            code == 5 and (payload.get('post_state_detail') or {}).get('reason') == 'POST_STATE_INCOMPLETE',
            {'exit': code, 'detail': payload.get('post_state_detail')})
 
-    # 4. well-formed post-state whose attestation fails (matches False)
-    failing = (
-        'import json, os\n'
+    # 4. well-formed, schema-complete post-state whose attestation fails
+    failing = FIXTURE_HEAD + (
         'db = os.environ["AGRISENSE_DB_PATH"]\n'
-        'payload = {"run_id": os.environ["A3_RUN_ID"],'
-        ' "attestation": {"app_module": "api.app", "env_db_path": db, "app_db_path": db,'
-        ' "store_db_path": db, "pragma_main": "/wrong/path.sqlite3", "matches": False},'
-        ' "assigned_dir": os.environ["A3_LANE_PROCESS_DIR"], "db_path": db,'
-        ' "interpreter": %r, "version": "3.12.12"}\n'
-        'open(os.environ["A3_POST_STATE_PATH"], "w").write(json.dumps(payload))\n'
-        'open(db, "w").write("synthetic")\n' % PY)
+        'open(db, "w").write("synthetic")\n'
+        'att = {"app_module": "api.app", "env_db_path": db, "app_db_path": db,'
+        ' "store_db_path": db, "pragma_main": "/wrong/path.sqlite3", "matches": False}\n'
+        'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], attestation=att, extra=extra)\n')
     script = fixture(fixtures / 'attest-fail.py', failing)
     code, payload = run_wrapper('script', [str(script)], env=env, label='q1-attest-fail')
     record('Q1 failing app/store/PRAGMA attestation yields nonzero overall',
@@ -491,18 +508,10 @@ def controls_q1() -> None:
            {'exit': code, 'detail': payload.get('post_state_detail')})
 
     # 5. child failure is preserved (never converted to success)
-    good = (
-        'import json, os, sys\n'
-        'db = os.environ["AGRISENSE_DB_PATH"]\n'
-        'open(db, "w").write("synthetic")\n'
-        'payload = {"run_id": os.environ["A3_RUN_ID"],'
-        ' "attestation": {"app_module": "api.app", "env_db_path": db, "app_db_path": db,'
-        ' "store_db_path": db, "pragma_main": db, "matches": True},'
-        ' "assigned_dir": os.environ["A3_LANE_PROCESS_DIR"], "db_path": db,'
-        ' "interpreter": %r, "version": "3.12.12"}\n'
-        'open(os.environ["A3_POST_STATE_PATH"], "w").write(json.dumps(payload))\n'
-        'sys.exit(7)\n' % PY)
-    script = fixture(fixtures / 'child-fail.py', good)
+    script = fixture(fixtures / 'child-fail.py', FIXTURE_HEAD + (
+        'guard.write_post_state(run_id=os.environ["A3_RUN_ID"], '
+        'attestation=guard.attest_application("api.app"), extra=extra)\n'
+        'sys.exit(7)\n'))
     code, payload = run_wrapper('script', [str(script)], env=env, label='q1-child-fail')
     record('Q1 child exit 7 preserved with a valid post-state (no rescue)',
            code == 7 and payload.get('child_status') == 7 and payload.get('post_state_status') == 'PASS',
@@ -532,8 +541,17 @@ def controls_q1() -> None:
            code == 3 and payload.get('REASON') == 'WRAPPER_PRESET_ENV_UNSAFE',
            {'exit': code, 'reason': payload.get('REASON')})
 
-    # 8. wrapper rejects a non-A3 interpreter (system python3 3.11)
-    proc = subprocess.run([shutil.which('python3') or '/usr/bin/python3', str(WRAPPER),
+    # 8. wrapper rejects an unsuppressed invocation of itself (R1/F03)
+    code, payload = run_wrapper('raw', ['-c', 'pass'], env=env, label='q1-unsuppressed',
+                                suppressed=False)
+    record('wrapper rejects an unsuppressed launch of itself',
+           code == 3 and payload.get('REASON') == 'LAUNCH_NOT_SUPPRESSED',
+           {'exit': code, 'reason': payload.get('REASON'),
+            'missing_flags': payload.get('missing')})
+
+    # 9. wrapper rejects a non-A3 interpreter, even when suppression flags are used
+    system_python = shutil.which('python3') or '/usr/bin/python3'
+    proc = subprocess.run([system_python, *SUPPRESSED, str(WRAPPER),
                            '--mode', 'raw', '--label', 'q1-bad-interpreter', '--', '-c', 'pass'],
                           cwd=str(BACKEND), env=env, capture_output=True, text=True, timeout=120)
     reason = ''
@@ -546,7 +564,7 @@ def controls_q1() -> None:
         break
     record('wrapper rejects a non-A3 interpreter',
            proc.returncode == 3 and reason == 'INTERPRETER_UNSUPPORTED',
-           {'exit': proc.returncode, 'reason': reason})
+           {'exit': proc.returncode, 'reason': reason, 'interpreter': system_python})
 
 
 # --------------------------------------------------------------------------- #
@@ -584,9 +602,18 @@ def main() -> int:
               [default_db] + [Path(str(default_db) + s) for s in ('-wal', '-shm', '-journal')]
               if os.path.lexists(p)}
 
+    # The R1 extension imports this module's helpers; while running as __main__ that
+    # would otherwise create a second module object with its own `results` list and
+    # silently drop every R1 control from the summary.  Alias it first.
+    sys.modules.setdefault('a3_controls', sys.modules[__name__])
+    import a3_controls_r1  # noqa: PLC0415 - R1 extension, same result sink
+
     for section in (controls_q3, controls_variables_and_paths,
                     controls_symlinks_and_preexisting, controls_q2,
-                    controls_q1, controls_ab_isolation):
+                    controls_q1, controls_ab_isolation,
+                    a3_controls_r1.controls_q1_r1,
+                    a3_controls_r1.controls_f03_prevention,
+                    a3_controls_r1.controls_f04_paths):
         try:
             section()
         except Exception as exc:  # noqa: BLE001 - a crashed section is a failed control

@@ -66,11 +66,36 @@ PROTECTED_PREFIXES = (
 
 SIDECAR_SUFFIXES = ('-wal', '-shm', '-journal')
 
-# ``.pth`` files that a stock CPython virtualenv is expected to contain.  They are
-# recorded in the evidence but are not treated as injection: the setuptools shim
-# is installed by the venv itself during the build.  Any *other* executable .pth,
-# and any .pth that references an application root, is still rejected.
-VENV_BASELINE_PTH = {'distutils-precedence.pth'}
+# ``.pth`` approval is by pinned bytes, never by filename (R1/F03).  The baseline
+# is a freeze of the bytes actually installed in the A3 virtualenv and is verified
+# here for every ``.pth`` visible on ``sys.path``: an unknown file, a digest
+# mismatch, a symlink or a missing baseline member is a hard rejection.
+PTH_BASELINE_PATH = Path(__file__).resolve().parent / 'a3_pth_baseline.json'
+PTH_BASELINE_ENV = 'A3_PTH_BASELINE'
+SUPPRESSED_LAUNCH_ENV = 'A3_REQUIRE_SUPPRESSED_LAUNCH'
+LAUNCH_STATE_ENV = 'A3_LAUNCH_STATE'
+
+
+def load_pth_baseline() -> tuple[dict, str]:
+    """Return (baseline files mapping, baseline path) or ({}, reason)."""
+    raw = os.environ.get(PTH_BASELINE_ENV) or str(PTH_BASELINE_PATH)
+    try:
+        payload = json.loads(Path(raw).read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        return {}, f'{exc.__class__.__name__}: {raw}'
+    files = payload.get('files')
+    if not isinstance(files, dict) or not files:
+        return {}, f'empty baseline: {raw}'
+    return files, raw
+
+
+def _sha256(path: str) -> str | None:
+    import hashlib
+    try:
+        with open(path, 'rb') as fh:
+            return hashlib.sha256(fh.read()).hexdigest()
+    except OSError:
+        return None
 
 
 # --------------------------------------------------------------------------- #
@@ -254,19 +279,80 @@ def startup_boundary() -> dict:
     for p in report['pythonpath']:
         if any(p.startswith(x) for x in PROTECTED_PREFIXES):
             problems.append(f'PROTECTED_PYTHONPATH:{p}')
+    baseline_files, baseline_src = load_pth_baseline()
+    report['pth_baseline'] = baseline_src
+    report['pth_verified'] = {}
+    if not baseline_files:
+        problems.append(f'PTH_BASELINE_UNREADABLE:{baseline_src}')
     for pth in report['pth_files']:
+        name = os.path.basename(pth)
+        try:
+            st = os.lstat(pth)
+        except OSError:
+            problems.append(f'PTH_UNREADABLE:{pth}')
+            continue
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+            problems.append(f'PTH_NOT_REGULAR:{pth}')
+            continue
+        digest = _sha256(pth)
+        want = (baseline_files or {}).get(name)
+        if want is None:
+            # Not "allowed because the filename looks standard" — only bytes that
+            # match the pinned baseline are ever executed.
+            problems.append(f'PTH_NOT_IN_BASELINE:{pth}')
+        elif digest != want.get('sha256'):
+            problems.append(f'PTH_DIGEST_MISMATCH:{pth}:{digest}')
+        else:
+            report['pth_verified'][name] = digest
         try:
             text = Path(pth).read_text(encoding='utf-8', errors='replace')
         except OSError:
             problems.append(f'PTH_UNREADABLE:{pth}')
             continue
-        baseline = os.path.basename(pth) in VENV_BASELINE_PTH
         for line in text.splitlines():
             line = line.strip()
-            if line.startswith('import ') and not baseline:
-                problems.append(f'PTH_EXECUTES_CODE:{pth}:{line}')
             if 'api' in line or 'agrisense' in line or 'services' in line:
                 problems.append(f'PTH_REFERENCES_APP:{pth}:{line}')
+    missing_baseline = sorted(set(baseline_files or {}) - set(report['pth_verified']))
+    if missing_baseline:
+        problems.append(f'PTH_BASELINE_MEMBER_MISSING:{missing_baseline}')
+
+    # -- suppressed-launch evidence (R1/F03) --------------------------------- #
+    launch_raw = os.environ.get(LAUNCH_STATE_ENV)
+    launch_state: dict = {}
+    if launch_raw:
+        try:
+            launch_state = json.loads(launch_raw)
+        except ValueError:
+            problems.append('LAUNCH_STATE_MALFORMED')
+    report['launch'] = {
+        'present': bool(launch_state),
+        'verdict': launch_state.get('A3_LAUNCH'),
+        'flags': launch_state.get('flags'),
+        'backend_deferred_until_after_gate': (launch_state.get('exposed') or {}).get(
+            'backend_root') is not None,
+        'pythonhashseed_honoured': launch_state.get('pythonhashseed_honoured'),
+    }
+    if os.environ.get(SUPPRESSED_LAUNCH_ENV) == '1':
+        if not (sys.flags.no_site and sys.flags.ignore_environment and sys.flags.no_user_site):
+            problems.append('LAUNCH_NOT_SUPPRESSED')
+        if launch_state.get('A3_LAUNCH') != 'SUPPRESSED_OK':
+            problems.append('LAUNCH_STATE_ABSENT')
+
+    # -- an application root must not be shadowed by an untrusted path entry -- #
+    backend_root = Path(__file__).resolve().parents[3]
+    for entry in sys.path:
+        if not entry or not os.path.isdir(entry):
+            continue
+        try:
+            same_as_backend = Path(entry).resolve() == backend_root
+        except OSError:
+            same_as_backend = False
+        if same_as_backend:
+            break
+        for app in APP_ROOTS:
+            if os.path.exists(os.path.join(entry, app)):
+                problems.append(f'APP_ROOT_SHADOWED:{app}:{entry}')
     if problems:
         report['problems'] = problems
     return report
