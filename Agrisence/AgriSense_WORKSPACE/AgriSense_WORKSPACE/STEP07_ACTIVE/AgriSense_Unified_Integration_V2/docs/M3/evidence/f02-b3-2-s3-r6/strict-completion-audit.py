@@ -1259,6 +1259,8 @@ def strict_safety_preflight(*, allow_active_audit_temp=False):
         'TMPDIR': os.environ.get('TMPDIR'),
         'HOME': os.environ.get('HOME'),
         'XDG_CACHE_HOME': os.environ.get('XDG_CACHE_HOME'),
+        'TORCHINDUCTOR_CACHE_DIR': os.environ.get('TORCHINDUCTOR_CACHE_DIR'),
+        'TRITON_CACHE_DIR': os.environ.get('TRITON_CACHE_DIR'),
     }
     build_tools = os.environ.get('AGRISENCE_BUILD_TOOLS')
     if not build_tools:
