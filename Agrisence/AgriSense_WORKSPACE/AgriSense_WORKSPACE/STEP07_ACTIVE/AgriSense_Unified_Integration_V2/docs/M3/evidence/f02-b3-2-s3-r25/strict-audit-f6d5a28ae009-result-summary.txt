@@ -1,0 +1,35 @@
+Final strict G01/G02 audit checkpoint
+====================================
+
+Branch: arena/39adb68d-agrisence
+Candidate commit: f6d5a28ae00932ebb68cbc983699e36daa005ca2
+Candidate tree: a66d470bb77e0b7f879e4388093b596705e022c6
+Runtime: CPython 3.12.12; executable SHA-256 a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53
+Required freeze SHA-256: 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+
+Runtime preflight: PASS (exit 0)
+Canonical generator --check: PASS (exit 0; existing invalid-escape SyntaxWarnings were emitted)
+Isolated proof process: PASS (3,600 passed, 1 warning; JUnit has 3,600 cases, 0 failures, 0 errors, 0 skips)
+Child database attestation: PASS; assigned/environment/application/store/PRAGMA main paths all matched inside the unique private audit root
+Post-test safety: PASS; checkout default database and SQLite sidecars absent before and after
+Dedicated /tmp scratch: empty before; only the private active audit root during post-check; empty and removed after execution
+A1 TorchInductor/Triton cache directories: private paths under /home/user/.cache/agrisense-b32/xdg-cache/
+
+Conditional G01/G02 gate: FAIL, as required for the pinned input state.
+- The condition manifest remains finite/bounded, pending independent review, and does not authorize closure.
+- The independent source inventory is explicitly INCOMPLETE and unreviewed.
+- Per-condition source/path bindings are UNESTABLISHED; unresolved source, supported-path, dynamic-grammar, and ambiguity dimensions remain.
+- Both global obligations remain UNESTABLISHED:
+  * independent_all_nine_consumers_bidirectional_semantics_and_carriers
+  * independent_all_supported_paths_and_ambiguities
+
+STRICT_COMPLETION=FAIL
+Strict audit process exit: 1
+No full backend regression was run because strict completion did not pass. No S3 acceptance is claimed. Historical stash/cache/database availability, integrity, impact, and continuous preservation remain unverified.
+
+Private A1 artifact directory: /home/user/.cache/agrisense-b32/strict-audit-f6d5a28ae009-run-auqTlT
+Console SHA-256: ac877dd4b2aab8f4c57ec7967e21b7586d3c49b3ab0d369217be11edd102f773
+JUnit SHA-256: eed0b3fe1287285a7a5bf69893b54c7a67ce628b0ff1d2cc4d91b8cd2089aeaa
+DB-attestation SHA-256: 14408fbf0f087f4204587a75e42f913510cf2514f328abb4bc22a985f47882bc
+
+The host/child timestamps are retained as raw observations. The authoritative session date is 2026-11-26 UTC; no chronology or clock-diagnosis claim is inferred from the captured timestamps.
