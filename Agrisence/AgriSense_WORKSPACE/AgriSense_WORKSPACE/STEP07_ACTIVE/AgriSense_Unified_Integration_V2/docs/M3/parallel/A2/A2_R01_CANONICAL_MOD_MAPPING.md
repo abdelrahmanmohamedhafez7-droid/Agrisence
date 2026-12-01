@@ -45,15 +45,15 @@
 
 - **CANONICAL_ID:** MOD-03
 - **CANONICAL_TEXT:** "R1–R5 reviewed candidate versions, consumer routing, checksum, selection and rollback" (V4 line 182).
-- **APPLICABILITY_TO_DISEASE_SIDE:** Applies only to the disease/R5 slice of the five-rule pipeline. **Correction (R01):** MOD-03 is NOT "joint tomato/cucumber atomicity" (CP02 ledger claim withdrawn) and NOT Rule5-advisory-only evidence.
-- **DISEASE_SIDE_SUB_OBLIGATIONS (disease slice):** candidate versions are registered with checksums; consumers route by selection; checksum verification gates construction; selection and rollback are supported. Rule5 (R5) advisory behavior is covered separately as its own component evidence, not as MOD-03 proof.
-- **EVIDENCE:** MOD-01/MOD-02 records above (registration/checksum/selection/rollback), `F04::test_f04_warm_cache_same_identity_hits_distinct_identity_rebuilds` (compatible new version routes distinctly), `F04::test_f04_rejected_ancillary_mismatch_never_serves_stale_adapter`; R5 advisory evidence in `R5` file + `F03` partitions (`guidance_status=no_classification`, `automatic_treatment=False` on malformed inputs).
+- **APPLICABILITY_TO_DISEASE_SIDE:** Applies to RULE (R1–R5) implementation version replacement — not to disease MODEL registration. **Correction (R01):** MOD-03 is NOT "joint tomato/cucumber atomicity". **Correction (R02/central):** disease MODEL registration, activation and rollback do NOT prove Rule5 implementation replacement; Rule5 advisory-only verification does NOT establish MOD-03.
+- **DISEASE_SIDE_SUB_OBLIGATIONS (rule-lifecycle slice):** applicable sub-obligations are established ONLY by the pre-A2 accepted component-lifecycle suite (read-only, runs in the final regression): rule plugin swap with API contract preserved, guidance text swap restores previous version, unsafe/unreviewed plugin rejected with existing version kept, tampered artifact fails closed, rule5 code plugin swap respects abstention and rollback.
+- **EVIDENCE:** pre-A2 accepted `tests_disease/test_component_lifecycle_v1_5.py` — `test_rule3_plugin_swap_rollback_and_api_contract`, `test_rule5_guidance_swap_restores_previous_text`, `test_unsafe_rule_plugin_is_rejected_and_existing_version_stays`, `test_tampered_artifact_fails_closed`, `test_rule5_code_plugin_swap_respects_abstention_and_rollback` (all passing in the R1 final regression `6325 passed`). **Explicitly NOT MOD-03 evidence:** disease model lifecycle tests (those remain under MOD-01/MOD-02/MOD-09/MOD-12 records) and Rule5 advisory-only partition tests.
 - **DISPOSITION:** `PARTIAL_APPLICABLE_PROOF`
-- **COMPLETENESS:** Disease-slice proof only.
-- **CENTRALLY_OWNED_RESIDUAL:** The full R1–R5 reviewed-version pipeline across all five rules (joint review, cross-rule candidate governance) is a centrally owned integration dependency; A2 does not review or accept it.
+- **COMPLETENESS:** Specific rule-lifecycle sub-obligations only (swap/checksum/selection/rollback/abstention for rule components); reviewed-version GOVERNANCE unverified within A2.
+- **CENTRALLY_OWNED_RESIDUAL:** R1–R5 reviewed-version governance (human review of candidate rule versions, cross-rule reviewed-version compatibility, review records) is centrally owned and unverified within A2; no rule infrastructure implemented by A2.
 - **RELATED_SCR:** none
-- **TEST_COUNT:** 6 (disease slice)
-- **RATIONALE:** The disease slice demonstrably satisfies candidate/checksum/selection/rollback sub-obligations; the canonical requirement spans R1–R5 centrally.
+- **TEST_COUNT:** 5 (pre-A2 accepted rule-lifecycle tests; 0 new A2 tests claim MOD-03)
+- **RATIONALE:** The canonical requirement concerns RULE version replacement; the accepted component-lifecycle suite establishes the listed sub-obligations, while disease model lifecycle and Rule5 advisory behavior are excluded from MOD-03 proof per central decision.
 
 ## MOD-04 — Rule graph
 
@@ -189,7 +189,7 @@
 |-----|--------------------|-------------|-------|
 | MOD-01 | register + wrong-digest reject | DISEASE_SIDE_SUB_OBLIGATION_VERIFIED | 6 |
 | MOD-02 | activation → routing → rollback | DISEASE_SIDE_SUB_OBLIGATION_VERIFIED | 4 |
-| MOD-03 | R1–R5 reviewed candidates/checksum/selection/rollback | PARTIAL_APPLICABLE_PROOF | 6 |
+| MOD-03 | R1–R5 reviewed candidates/checksum/selection/rollback | PARTIAL_APPLICABLE_PROOF (rule-lifecycle tests only; disease MODEL lifecycle excluded) | 5 |
 | MOD-04 | rule graph | NOT_APPLICABLE_WITH_REASON | 0 |
 | MOD-05 | sensor calibration | NOT_APPLICABLE_WITH_REASON | 0 |
 | MOD-06 | optional sensor suspension | NOT_APPLICABLE_WITH_REASON | 0 |
@@ -200,4 +200,4 @@
 | MOD-11 | permission/simulation vs physical | DISEASE_SIDE_SUB_OBLIGATION_VERIFIED | ≥15 |
 | MOD-12 | stable integration snapshots | DISEASE_SIDE_SUB_OBLIGATION_VERIFIED | 3 |
 
-**Explicit non-claims:** no system-wide MOD acceptance; no S3/S4-integrated acceptance; MOD-03/MOD-11 are not established by Rule5 advisory behavior alone; MOD-09 has no acceptance claim; MOD-04/05/06/08 are out of disease-side scope by canonical definition, not by convenient reading.
+**Explicit non-claims:** no system-wide MOD acceptance; no S3/S4-integrated acceptance; MOD-03/MOD-11 are not established by Rule5 advisory behavior alone; MOD-03 is not established by disease MODEL lifecycle (only by rule-lifecycle sub-obligations); MOD-09 has no acceptance claim; MOD-04/05/06/08 are out of disease-side scope by canonical definition, not by convenient reading.

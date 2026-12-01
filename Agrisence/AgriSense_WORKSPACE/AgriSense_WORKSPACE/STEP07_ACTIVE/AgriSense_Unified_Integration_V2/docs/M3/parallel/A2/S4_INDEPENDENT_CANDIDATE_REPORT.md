@@ -190,8 +190,23 @@ Branch `arena/33eb9825-agrisence`; HEAD `c2504458d6d40a9242347431a9a74f082eafb5c
   (behavior-preserving renames to `test_obligation_*`/`test_f04_*` + corrected module docstring);
   valid cache/registration/concurrency/manifest tests kept with descriptive obligation IDs.
 - Dispositions use only the closed set; no system-wide MOD acceptance anywhere.
+- **R2 residual (central `A2_R01=RESIDUAL_MOD03_DOCUMENTATION_CORRECTION`):** MOD-03 evidence
+  basis corrected — disease MODEL registration/activation/rollback is NOT MOD-03 proof; the
+  applicable sub-obligations come only from the pre-A2 accepted rule-lifecycle suite
+  (`test_component_lifecycle_v1_5.py`: swap/checksum/selection/rollback/abstention); reviewed
+  R1–R5 version governance is marked centrally owned/unverified within A2. Model lifecycle
+  evidence retained under MOD-01/MOD-02/MOD-09/MOD-12. All twelve canonical definitions
+  preserved (mapping doc MOD-03 record + ledger table updated).
 
 ### 10.3 R02/F03 — malformed inconclusive partitions (25 tests, no production edit)
+
+> **R2 SUPERSESSION NOTE (central):** `S4_F03=AUTHORIZED_BOUNDED_CONTRACT_CORRECTION` — the
+> binding central contract now permits only missing/None/registered-class-string/applicable
+> frozen-sentinel raw labels and requires `PredictionContractError` → HTTP 503 for malformed
+> exposed raw labels. The R1 disposition and HTTP-200/500 results below are PRESERVED as
+> historical exact-reproduction evidence of the pre-correction behavior; the bounded
+> `agrisense/adapters.py` correction and updated partitions are PENDING at this session's
+> stop (runtime missing — see `A2_R1_DB_INCIDENT.md` §9 and the R2 stop report).
 
 Contract derived from frozen outputs/registry/HTTP/Rule5; finite partitions executed through the
 real `adapters.predict` consumer with `TestClient(raise_server_exceptions=False)`:
@@ -224,7 +239,13 @@ real `adapters.predict` consumer with `TestClient(raise_server_exceptions=False)
 - Bounded concurrency: 4 genuine reader threads × 12 activation flips — zero key/version
   violations; deterministic SHA pre-write rejection recorded separately; **no MOD-09 acceptance
   claim; no shared locking added.**
-- **Disposition: `EXISTING_CONTRACT_ALREADY_PROTECTS`** (F04) with canonical MOD records as in §10.2.
+- **Accepted limitations (central `S4_F04=EXISTING_LIFECYCLE_PROTECTION_ACCEPTED_WITH_EXPLICIT_LIMITATIONS`;
+  not reopened):** thread tests observe `select_model` only — complete in-flight inference
+  consistency NOT established; observation of both versions not guaranteed by current final
+  assertions; thread exception capture limited; restart safety outside the bounded proof;
+  continuous warm-cache tamper detection NOT established (construction-time verification only).
+- **Disposition: `EXISTING_CONTRACT_ALREADY_PROTECTS`** (R1) → R2 central:
+  `ACCEPTED_BOUNDED_LIFECYCLE_AND_ROUTING_SCOPE` with the limitations above.
 
 ### 10.5 R05 — protected + integration evidence
 

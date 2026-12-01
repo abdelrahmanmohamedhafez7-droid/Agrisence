@@ -114,16 +114,23 @@
 |---|---|---|
 | A2_R01 | `CORRECTED_IN_DOCUMENTATION_AND_TEST_NAMING` | canonical MOD-01..12 11-field records (`A2_R01_CANONICAL_MOD_MAPPING.md`); ledger/report corrections; lifecycle test renames (behavior preserved) |
 | A2_R02 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | 25 F03 partitions through real consumer; no defect; no production edit |
-| A2_R03 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | F04 identity/warm-cache/activation/rollback/concurrency evidence; no production edit |
+| A2_R03 | `ACCEPTED_BOUNDED_LIFECYCLE_AND_ROUTING_SCOPE` (R2 central) | F04 identity/warm-cache/activation/rollback/concurrency evidence + documented limitations; no production edit |
 | A2_R04 | `COMPLETED_SINGLE_COMMITTED_FINAL_REGRESSION` | executable `9988760` → ONE final run: 6325 passed / 1 skip / 0 failed / exit 0; JUnit agrees |
 | A2_R05 | `VERIFIED_BEFORE_AND_AFTER` | protected 26/26 + 6 components + pinned MATCH both phases; db_guard PASS; six-journey mapping committed |
 | S4_F01 | `EXISTING_INDEPENDENT_ALLOWLIST_SEMANTICS_ACCEPTED_BOUNDED_SCOPE` | allowlist + decoded-format authority + caps preserved; ESP32-CAM transport documented future-only |
 | S4_F02 | `EXISTING_PROTECTION_ACCEPTED_WITHIN_TESTED_SCOPE` | only `DiseaseComponentUnavailable` degrades; tests extended only where F03/F04 required |
 | S4_F03 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | R02 partitions (see A2_R02) |
-| S4_F04 | `EXISTING_CONTRACT_ALREADY_PROTECTS` | R03 evidence (see A2_R03) |
+| S4_F04 | `EXISTING_LIFECYCLE_PROTECTION_ACCEPTED_WITH_EXPLICIT_LIMITATIONS` (R2 central) | R03 evidence + limitations in ledger F04 / report §10.4 |
 | SCR-A2-01 | `REJECTED_AS_BLANKET_CONVERSION` | central decision recorded in `shared-change-requests.md` |
 | SCR-A2-02 | `DEFERRED_TO_CENTRAL_API_COMPATIBILITY_REVIEW` | central decision; additive/versioned requirement recorded |
 | 11 candidate dispositions (CP02) | all `EXISTING_CONTRACT_ALREADY_PROTECTS` | candidate report §4 (unchanged by R1) |
+
+**CP02-R2 partial progress (this session, runtime-independent subset):** workspace recovered
+from sandbox git-history reset to published `85db2d6` (48 files byte-identical verified);
+R2-A incident disposition written (`A2_R1_DB_INCIDENT.md`); MOD-03 evidence-basis correction
+(§14); F04 limitations documented (§13); inaccurate evidence references corrected (§16).
+R2-B/R2-C/R2-D and the final regression are BLOCKED: runtime, launcher and CP01 local archives
+disappeared in the pause wipe — no rebuild without separate authorization (§17 of R2 order).
 
 Central statuses honored: `A2_CP01_FULL_GATE=ACCEPTED_WITH_DOCUMENTED_LIMITATIONS`,
 `A2_CP02=IMPLEMENTED_PENDING_TARGETED_CORRECTIONS`, `A2_CP02_R1=AUTHORIZED_BOUNDED_CORRECTIVE_SCOPE`,
