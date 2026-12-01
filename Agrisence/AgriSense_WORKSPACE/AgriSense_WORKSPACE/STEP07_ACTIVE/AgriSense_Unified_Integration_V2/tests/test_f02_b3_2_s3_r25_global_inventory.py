@@ -1152,6 +1152,32 @@ def _ast_has_qualified_definition(source, qualname):
     return qualname in found
 
 
+def _ast_call_targets(source, qualname):
+    """Return call target leaves inside one source-qualified callable."""
+    import ast
+
+    parts = qualname.split('.')
+
+    def find(nodes, remaining):
+        for node in nodes:
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == remaining[0]:
+                return node if len(remaining) == 1 else find(node.body, remaining[1:])
+        return None
+
+    node = find(ast.parse(source).body, parts)
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        raise AssertionError(f'{qualname}: callable not found')
+    targets = set()
+    for call in ast.walk(node):
+        if not isinstance(call, ast.Call):
+            continue
+        if isinstance(call.func, ast.Name):
+            targets.add(call.func.id)
+        elif isinstance(call.func, ast.Attribute):
+            targets.add(call.func.attr)
+    return targets
+
+
 def test_condition_source_callsite_and_proof_references_resolve():
     import runpy
     from pathlib import Path
@@ -1233,6 +1259,81 @@ def test_condition_source_callsite_and_proof_references_resolve():
             assert test_path in inventory['source_files'], (condition_id, test_path)
             source = (root / test_path).read_text(encoding='utf-8')
             assert _ast_has_qualified_definition(source, test_name), (condition_id, node)
+
+    # Reconcile the Rule2 dynamic-grammar source symbols as a production call
+    # chain, including the active registry-selected plugin. These are source
+    # reachability facts, not proof that its input/profile domain is complete.
+    rule2_chain = {
+        'api.app.evaluate_pre_planting',
+        'api.unified_workflow._result',
+        'config/core_component_registry.json:active.rule2',
+        'config/core_component_registry.json:components.rule2.rule2_comprehensive_v3',
+        'services.core_component_registry.selected',
+        'services.core_component_registry.verified',
+        'services.core_component_registry._load_callable',
+        'services.core_component_registry.invoke',
+        'services.preplanting_service.evaluate_preplanting',
+        'services.preplanting_service.evaluate_crops',
+        'components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate',
+        'rules.rule2_comprehensive.evaluate_crops',
+    }
+    for condition_id in ('G02-06', 'G02-07'):
+        assert rule2_chain <= set(conditions[condition_id]['source_symbols'])
+    assert 'preprocessing.feature_compatibility._consumer_feature' in conditions['G02-07']['source_symbols']
+
+    def call_targets(symbol):
+        source_file, qualname = _source_symbol_location(symbol, inventory['source_files'])
+        return _ast_call_targets((root / source_file).read_text(encoding='utf-8'),
+                                 '.'.join(qualname))
+
+    assert 'evaluate_preplanting' in call_targets('api.app.evaluate_pre_planting')
+    assert 'evaluate_preplanting' in call_targets('api.unified_workflow._result')
+    assert 'evaluate_crops' in call_targets('services.preplanting_service.evaluate_preplanting')
+    assert {'guard_consumer_evidence', 'invoke'} <= call_targets('services.preplanting_service.evaluate_crops')
+    assert {'_resolve_dynamic_profile', '_consumer_feature'} <= call_targets(
+        'preprocessing.feature_compatibility.guard_consumer_evidence')
+    assert '_resolve_dynamic_profile' in call_targets('preprocessing.feature_compatibility._consumer_feature')
+    assert {'_feature_matrix', 'validate_profiles'} <= call_targets(
+        'preprocessing.feature_compatibility._resolve_dynamic_profile')
+    assert 'read_registry' in call_targets('services.core_component_registry.selected')
+    assert {'selected', '_load_callable', '_validate_result'} <= call_targets('services.core_component_registry.invoke')
+    assert 'verified' in call_targets('services.core_component_registry._load_callable')
+
+    registry = json.loads((root / 'config/core_component_registry.json').read_text(encoding='utf-8'))
+    assert registry['active']['rule2'] == 'rule2_comprehensive_v3'
+    plugin_entry = registry['components']['rule2'][registry['active']['rule2']]
+    plugin_relative = 'components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py'
+    assert plugin_entry['type'] == 'reviewed_rule_plugin_v1'
+    assert plugin_entry['trusted_code_reviewed'] is True
+    assert plugin_entry['artifact'] == plugin_relative
+    plugin_bytes = (root / plugin_relative).read_bytes()
+    assert hashlib.sha256(plugin_bytes).hexdigest() == plugin_entry['artifact_sha256']
+    assert inventory['source_files'][plugin_relative] == hashlib.sha256(plugin_bytes).hexdigest()
+    plugin_tree = ast.parse(plugin_bytes.decode('utf-8'), filename=plugin_relative)
+    assert any(isinstance(node, ast.ImportFrom) and node.module == 'rules.rule2_comprehensive'
+               and any(alias.name == 'evaluate_crops' and alias.asname == '_evaluate_crops'
+                       for alias in node.names) for node in plugin_tree.body)
+    assert '_evaluate_crops' in _ast_call_targets(plugin_bytes.decode('utf-8'), 'evaluate')
+
+    # Pin the grammar data reached by the guard resolver and retain its
+    # bounded/fail-closed status; matrix presence is not validator-domain
+    # completeness or a proof of every accepted key.
+    matrix_relative = 'config/f02_b3_2_feature_contracts.json'
+    matrix_bytes = (root / matrix_relative).read_bytes()
+    assert inventory['source_files'][matrix_relative] == hashlib.sha256(matrix_bytes).hexdigest()
+    matrix = json.loads(matrix_bytes.decode('utf-8'))
+    assert matrix['schema'] == 'f02-b3-2-feature-contracts/1'
+    assert any(entry.get('boundary') == 'rule2'
+               for entry in matrix.get('dynamic_profile_grammar', []))
+    dynamic_rule2 = next(item for item in inventory['dynamic_grammars']
+                         if item['boundary'] == 'rule2')
+    assert set(dynamic_rule2['validator_symbols']) == {
+        'rules.profile_validator.validate_profiles',
+        'preprocessing.feature_compatibility._resolve_dynamic_profile',
+    }
+    assert dynamic_rule2['structural_status'] == 'UNESTABLISHED'
+    assert dynamic_rule2['static_intersection_status'] == 'BOUNDED_ONLY'
+    assert dynamic_rule2['unsupported_syntax_status'] == 'FAIL_CLOSED'
 
     releases = {release for binding in coverage.values()
                 for release in binding['retained_release_ids']}
