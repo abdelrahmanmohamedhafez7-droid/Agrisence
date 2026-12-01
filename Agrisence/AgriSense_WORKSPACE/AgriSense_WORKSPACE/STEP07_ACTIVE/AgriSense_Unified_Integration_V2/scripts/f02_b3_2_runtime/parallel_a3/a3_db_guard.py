@@ -45,6 +45,8 @@ FORBIDDEN_ENV_NAME = 'AGRISENCE_DB_PATH'
 ASSIGNMENT_ENV_NAME = 'A3_LANE_PROCESS_DIR'
 ASSIGNMENT_ROOT_ENV = 'A3_DB_ASSIGNMENT_ROOT'
 POST_STATE_ENV_NAME = 'A3_POST_STATE_PATH'
+CONTROLLED_RESTART_ENV = 'A3_CONTROLLED_RESTART'
+CONTROLLED_RESTART_VALUE = 'allow-existing-target'
 DEFAULT_ASSIGNMENT_ROOT = '/home/user/agrisence-a3/db-assignments'
 
 EXIT_GUARD = 3        # guard rejection from a plain interpreter / script
@@ -63,6 +65,12 @@ PROTECTED_PREFIXES = (
 )
 
 SIDECAR_SUFFIXES = ('-wal', '-shm', '-journal')
+
+# ``.pth`` files that a stock CPython virtualenv is expected to contain.  They are
+# recorded in the evidence but are not treated as injection: the setuptools shim
+# is installed by the venv itself during the build.  Any *other* executable .pth,
+# and any .pth that references an application root, is still rejected.
+VENV_BASELINE_PTH = {'distutils-precedence.pth'}
 
 
 # --------------------------------------------------------------------------- #
@@ -252,11 +260,12 @@ def startup_boundary() -> dict:
         except OSError:
             problems.append(f'PTH_UNREADABLE:{pth}')
             continue
+        baseline = os.path.basename(pth) in VENV_BASELINE_PTH
         for line in text.splitlines():
             line = line.strip()
-            if line.startswith('import ') and 'setuptools' not in line:
+            if line.startswith('import ') and not baseline:
                 problems.append(f'PTH_EXECUTES_CODE:{pth}:{line}')
-            if 'api' in line or 'agrisense' in line:
+            if 'api' in line or 'agrisense' in line or 'services' in line:
                 problems.append(f'PTH_REFERENCES_APP:{pth}:{line}')
     if problems:
         report['problems'] = problems
@@ -362,7 +371,44 @@ def preimport_gate(*, backend_root: Path | str | None = None,
         _fail('DB_PATH_IS_APPLICATION_DEFAULT', report, exit_code=exit_code)
 
     # -- H: symlink-aware absence of the target and its sidecars. --------- #
-    for candidate in sidecars(db_path):
+    # Sole exception: an explicitly authorised controlled restart, bound to a
+    # single-use token written by the owning A3 process for THIS assignment.  The
+    # token must name this exact database; without it the ordinary rule applies.
+    restart_allowed = False
+    if environ.get(CONTROLLED_RESTART_ENV) == CONTROLLED_RESTART_VALUE:
+        a3_root = Path(environ.get('A3_ROOT', '/home/user/agrisence-a3'))
+        token = a3_root / 'tmp' / 'restart-tokens' / assigned.name
+        report['controlled_restart_token'] = str(token)
+        try:
+            token_text = token.read_text(encoding='utf-8').strip() if token.is_file() else None
+        except OSError:
+            token_text = None
+        if token_text != db_raw:
+            _fail('CONTROLLED_RESTART_NOT_AUTHORISED', report, exit_code=exit_code,
+                  extra={'token_present': token.is_file(), 'token_matches': False})
+        for candidate in sidecars(db_path):
+            try:
+                present = lstat_present(candidate)
+            except OSError as exc:
+                _fail('TARGET_INSPECTION_FAILED', report, exit_code=exit_code,
+                      extra={'path': str(candidate), 'error': exc.__class__.__name__})
+            if not present:
+                continue
+            st = os.lstat(candidate)
+            if stat.S_ISLNK(st.st_mode) or not stat.S_ISREG(st.st_mode):
+                _fail('CONTROLLED_RESTART_TARGET_UNSAFE', report, exit_code=exit_code,
+                      extra={'path': str(candidate)})
+            if st.st_uid != os.getuid():
+                _fail('CONTROLLED_RESTART_TARGET_UNSAFE', report, exit_code=exit_code,
+                      extra={'path': str(candidate), 'detail': 'uid'})
+        unexpected = [e for e in os.listdir(assigned) if e not in
+                      {'state.sqlite3'} | {f'state.sqlite3{x}' for x in SIDECAR_SUFFIXES}]
+        if unexpected:
+            _fail('CONTROLLED_RESTART_TARGET_UNSAFE', report, exit_code=exit_code,
+                  extra={'entries': unexpected})
+        restart_allowed = lstat_present(db_path)
+        report['CONTROLLED_RESTART'] = 'AUTHORISED' if restart_allowed else 'TOKEN_ONLY'
+    for candidate in ([] if restart_allowed else sidecars(db_path)):
         try:
             present = lstat_present(candidate)
         except OSError as exc:

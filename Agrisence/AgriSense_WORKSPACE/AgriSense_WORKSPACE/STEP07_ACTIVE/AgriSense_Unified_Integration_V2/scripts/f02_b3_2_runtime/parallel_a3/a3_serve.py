@@ -59,10 +59,17 @@ def http(method: str, url: str, payload: dict | None = None, timeout: float = 12
             return response.status, json.loads(body) if body else None
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode('utf-8', 'replace')[:400]
+    except urllib.error.URLError as exc:
+        # Server not listening yet (or already gone): a polling outcome, not a crash.
+        return 0, f'URLError: {exc.reason}'
 
 
-def start_server(port: int) -> subprocess.Popen:
+def start_server(port: int, restart_token: Path | None = None) -> subprocess.Popen:
     env = dict(os.environ)
+    if restart_token is not None:
+        # The only authorised reuse of one disposable database: phase 2 of this
+        # same guarded driver, bound to a single-use token naming this exact file.
+        env['A3_CONTROLLED_RESTART'] = 'allow-existing-target'
     env['PYTHONPATH'] = f'{HERE}:{BACKEND}'
     code = SERVE_PREAMBLE.format(here=str(HERE), port=port)
     proc = subprocess.Popen([sys.executable, '-c', code], cwd=str(BACKEND), env=env,
@@ -173,20 +180,35 @@ def run(_report: dict) -> int:
 
     result['phases']['stop_1'] = stop_server(proc)
     result['phases']['db_after_phase_1'] = db_inventory(db_path)
+    if db_path.is_file():
+        st = db_path.stat()
+        result['phases']['db_after_phase_1'].update({'bytes': st.st_size, 'inode': st.st_ino,
+                                                     'device': st.st_dev})
+
+    a3_root = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3'))
+    token_dir = a3_root / 'tmp' / 'restart-tokens'
+    token_dir.mkdir(parents=True, exist_ok=True)
+    os.chmod(token_dir, 0o700)
+    restart_token = token_dir / Path(os.environ['A3_LANE_PROCESS_DIR']).name
+    restart_token.write_text(str(db_path) + '\n', encoding='utf-8')
+    os.chmod(restart_token, 0o600)
 
     # ---------------- phase 2: controlled restart, same disposable DB --------
     port2 = free_port()
-    proc2 = start_server(port2)
+    proc2 = start_server(port2, restart_token=restart_token)
     ready2 = wait_ready(port2, proc2)
     result['phases']['start_2_restart'] = {'port': port2, 'explicit_restart_scenario': True, **ready2}
     if ready2.get('ready'):
         base2 = f'http://127.0.0.1:{port2}'
+        st2 = db_path.stat() if db_path.is_file() else None
         result['phases']['restart_probes'] = {
+            'same_file_identity': bool(st2 and result['phases']['db_after_phase_1'].get('inode') == st2.st_ino),
             'health': http('GET', f'{base2}/api/v1/health'),
             'irrigation_state': http('GET', f'{base2}/api/v1/irrigation/state')[0],
             'integration_status': http('GET', f'{base2}/api/v1/integration/status')[0],
         }
         result['phases']['stop_2'] = stop_server(proc2)
+        restart_token.unlink(missing_ok=True)
         result['phases']['db_after_phase_2'] = db_inventory(db_path)
         before = result['phases']['db_after_phase_1']['row_counts']
         after = result['phases']['db_after_phase_2']['row_counts']
@@ -198,6 +220,7 @@ def run(_report: dict) -> int:
             status = 1
     else:
         stop_server(proc2)
+        restart_token.unlink(missing_ok=True)
         status = 1
 
     out = Path(os.environ.get('A3_SERVE_OUT',

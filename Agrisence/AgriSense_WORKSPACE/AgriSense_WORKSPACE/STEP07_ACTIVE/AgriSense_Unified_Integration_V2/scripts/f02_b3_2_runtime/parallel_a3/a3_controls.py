@@ -151,8 +151,12 @@ def controls_q3() -> None:
     root = fresh_dir(CONTROL_ROOT, 'root-q3-owner')
     can_chown = subprocess.run(['sudo', '-n', 'true'], capture_output=True).returncode == 0
     if can_chown:
-        subprocess.run(['sudo', '-n', 'chown', 'root:root', str(root)], check=False)
+        # Create the child assignment while the root is still ours, then hand
+        # ownership of the *root only* to root — a safe isolated stand-in for a
+        # root-owned assignment root.  The child stays user-owned so the control
+        # isolates exactly the parent-root ownership check.
         assigned = Path(tempfile.mkdtemp(prefix='proc-', dir=str(root)))
+        subprocess.run(['sudo', '-n', 'chown', 'root:root', str(root)], check=False)
         env = guard_env(**{'A3_DB_ASSIGNMENT_ROOT': str(root),
                            'A3_LANE_PROCESS_DIR': str(assigned),
                            'AGRISENSE_DB_PATH': str(assigned / 'state.sqlite3')})
@@ -357,10 +361,18 @@ def controls_q2() -> None:
                   expect_reason='STARTUP_BOUNDARY_UNSAFE', env=env2)
     _rm(inject)
 
-    # c) user-site enabled
+    # c) user-site: inside the A3 venv user site is inactive *by construction*
+    #    (site.ENABLE_USER_SITE is False even without PYTHONNOUSERSITE).  That is
+    #    recorded as a positive fact rather than faked as a rejection; the guard
+    #    keeps the hard rejection for interpreters where user site could be live.
     env2 = dict(env)
     env2.pop('PYTHONNOUSERSITE', None)
-    expect_reject('Q2 user-site enabled rejected', expect_reason='STARTUP_BOUNDARY_UNSAFE', env=env2)
+    probe = subprocess.run([PY, '-c', 'import site; print(site.ENABLE_USER_SITE)'],
+                           env=env2, capture_output=True, text=True, timeout=120)
+    record('Q2 user site is inactive by construction in the A3 venv',
+           probe.returncode == 0 and probe.stdout.strip() == 'False',
+           {'ENABLE_USER_SITE': probe.stdout.strip() or None,
+            'stderr_tail': probe.stderr.strip().splitlines()[-2:]})
 
     # d) PYTHONSTARTUP set
     env2 = dict(env)

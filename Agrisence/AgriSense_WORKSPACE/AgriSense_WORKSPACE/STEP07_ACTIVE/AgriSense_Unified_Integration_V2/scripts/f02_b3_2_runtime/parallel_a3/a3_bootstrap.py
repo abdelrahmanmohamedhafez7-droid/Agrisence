@@ -59,6 +59,16 @@ def enter_guarded_context(*, exit_code: int | None = None) -> dict:
     """
     install_tripwire()
     guard = _guard_module()
+    # The tripwire is checked FIRST.  If an application root was already imported
+    # before this point, the boundary has been violated regardless of how safe the
+    # remaining configuration looks — that is precisely the failure mode where an
+    # import tripwire installed "later" would be insufficient.
+    early_hits = list(_state['hits'])
+    if early_hits:
+        guard._fail('PRE_GATE_IMPORT_DETECTED',
+                    {'TRIPWIRE_HITS': early_hits,
+                     'APPLICATION_IMPORT_REACHED': 'YES_BEFORE_GATE'},
+                    exit_code=exit_code if exit_code is not None else guard.EXIT_GUARD)
     report = guard.preimport_gate(exit_code=exit_code if exit_code is not None else guard.EXIT_GUARD)
     hits = list(_state['hits'])
     if hits:

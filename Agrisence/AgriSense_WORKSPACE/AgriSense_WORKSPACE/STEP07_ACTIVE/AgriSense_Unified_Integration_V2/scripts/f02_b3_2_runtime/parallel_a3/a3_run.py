@@ -63,7 +63,8 @@ TRIPWIRE_ENV_NAME = 'A3_TRIPWIRE_PATH'
 
 RESERVED_CALLER_VARS = (REQUIRED_ENV_NAME, FORBIDDEN_ENV_NAME, ASSIGNMENT_ENV_NAME,
                         POST_STATE_ENV_NAME, TRIPWIRE_ENV_NAME, 'A3_RUN_ID',
-                        'A3_REQUIRE_APP_ATTEST', 'A3_DB_ASSIGNMENT_ROOT')
+                        'A3_REQUIRE_APP_ATTEST', 'A3_DB_ASSIGNMENT_ROOT',
+                        'A3_CONTROLLED_RESTART')
 
 SIDECAR_SUFFIXES = ('-wal', '-shm', '-journal')
 EXPECTED_ASSIGNMENT_CONTENT = {'state.sqlite3'} | {f'state.sqlite3{s}' for s in SIDECAR_SUFFIXES}
@@ -156,7 +157,8 @@ def build_environment(run_id: str, assigned: Path, db_path: Path,
     runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(A3_ROOT / 'runtime'))).resolve()
     env = {k: v for k, v in os.environ.items()
            if k not in ('PYTHONSTARTUP', 'PYTHONHOME', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS',
-                        'PYTEST_DEBUG', 'PYTEST_CURRENT_TEST', 'A3_ROOT')}
+                        'PYTEST_DEBUG', 'PYTEST_CURRENT_TEST', 'A3_ROOT',
+                        'A3_CONTROLLED_RESTART')}
     env.update({
         'A3_ROOT': str(A3_ROOT),
         'AGRISENCE_RUNTIME_ROOT': str(runtime),

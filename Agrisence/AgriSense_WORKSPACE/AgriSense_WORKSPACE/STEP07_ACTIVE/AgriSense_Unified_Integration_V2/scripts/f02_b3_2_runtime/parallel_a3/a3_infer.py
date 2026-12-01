@@ -65,25 +65,71 @@ def sha256(path: Path) -> str:
 
 
 def artifact_identities() -> dict:
+    """Digest every registered artifact that the inference paths actually load."""
     registry = json.loads((BACKEND / 'model_registry.json').read_text(encoding='utf-8'))
-    out: dict = {'registry': str(BACKEND / 'model_registry.json'), 'entries': []}
-    for crop, versions in (registry.get('crops') or registry).items():
-        if not isinstance(versions, dict):
-            continue
+    out: dict = {'registry': 'model_registry.json',
+                 'registry_sha256': sha256(BACKEND / 'model_registry.json'),
+                 'entries': []}
+
+    def add(rel: str, *, declared: str | None, source: str, crop: str, version: str, key: str) -> None:
+        path = (BACKEND / rel) if not os.path.isabs(rel) else Path(rel)
+        if not path.is_file():
+            out['entries'].append({'crop': crop, 'version': version, 'key': key,
+                                   'path': rel, 'status': 'MISSING'})
+            return
+        digest = sha256(path)
+        out['entries'].append({
+            'crop': crop, 'version': version, 'key': key, 'path': rel,
+            'bytes': path.stat().st_size, 'sha256': digest,
+            'declared_sha256': declared, 'source_of_truth': source,
+            'matches_declared': (declared is None or digest == declared),
+            'status': 'PRESENT' if (declared is None or digest == declared) else 'DIGEST_MISMATCH'})
+
+    for crop, versions in (registry.get('models') or {}).items():
         for version, entry in versions.items():
             if not isinstance(entry, dict):
                 continue
-            for key in ('weights', 'weights_path', 'path', 'detector', 'detector_path'):
+            for key in ('weights', 'detector'):
                 rel = entry.get(key)
-                if not isinstance(rel, str) or not rel.endswith(('.pt', '.pth', '.keras', '.cbm', '.json', '.npz', '.txt')):
-                    continue
-                candidate = (BACKEND / rel) if not os.path.isabs(rel) else Path(rel)
-                if not candidate.is_file():
-                    continue
-                out['entries'].append({'crop': crop, 'version': version, 'key': key,
-                                       'path': str(candidate.relative_to(BACKEND)) if str(candidate).startswith(str(BACKEND)) else str(candidate),
-                                       'sha256': sha256(candidate),
-                                       'bytes': candidate.stat().st_size})
+                if isinstance(rel, str):
+                    add(rel, declared=entry.get(f'{key}_sha256'),
+                        source='model_registry.json', crop=crop, version=version, key=key)
+
+    # Tomato climate artifacts: the recorded identities live in
+    # docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md §2 (there is no config/metadata.json
+    # in the baseline tree), so the digests are compared against that record.
+    tomato_recorded = {
+        'catboost_tair.cbm': '1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8',
+        'gru_model.keras': 'b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142',
+        'feature_scaler.json': 'b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5',
+        'target_scaler.json': '1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b',
+        'metadata.json': '92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b',
+    }
+    for name, declared in tomato_recorded.items():
+        add(f'artifacts/{name}', declared=declared,
+            source='docs/M3/M3_B_RUNTIME_REPRODUCIBILITY.md', crop='tomato',
+            version='v1', key=name)
+
+    manifest_path = BACKEND / 'artifacts' / 'cucumber_ensemble_manifest.json'
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        out['cucumber_manifest_sha256'] = sha256(manifest_path)
+        for target, spec in (manifest.get('targets') or {}).items():
+            if not isinstance(spec, dict):
+                continue
+            for engine in ('lightgbm', 'xgboost', 'extratrees'):
+                rel_file = spec.get(engine)
+                if isinstance(rel_file, str):
+                    add(f'artifacts/cucumber_models/{rel_file}', declared=None,
+                        source='artifacts/cucumber_ensemble_manifest.json',
+                        crop='cucumber', version='v1', key=f'{target}_{engine}')
+
+    out['summary'] = {
+        'total': len(out['entries']),
+        'present': sum(1 for e in out['entries'] if e.get('status') == 'PRESENT'),
+        'missing': sum(1 for e in out['entries'] if e.get('status') == 'MISSING'),
+        'digest_mismatch': sum(1 for e in out['entries'] if e.get('status') == 'DIGEST_MISMATCH'),
+    }
     return out
 
 
@@ -144,18 +190,36 @@ def disease(crop: str) -> dict:
 
 
 def rule5(crop: str, prediction: dict) -> dict:
-    from agrisense.rule5_guidance import disease_guidance
+    """Existing Rule 5 guidance through the application's own bridge.
+
+    ``api/app.py::evaluate_disease_rule_only`` calls
+    ``agrisense.rules_bridge.evaluate_rule(5, payload)``; this driver calls the
+    same supported entry point with the real prediction produced above.  (The
+    *direct* ``agrisense.rule5_guidance`` import is not a supported path on its
+    own: that module is loaded after ``rules_bridge`` puts the vendored rules
+    directory on ``sys.path``.)
+    """
+    from agrisense.rules_bridge import evaluate_rule
 
     payload = {
         'crop_type': crop,
-        'predicted_class': prediction.get('rule_label') or prediction.get('predicted_class'),
-        'confidence': prediction.get('confidence'),
-        'status': prediction.get('status'),
+        'setting': 'greenhouse',
+        'stage': 'vegetative',
+        'now': datetime.now(timezone.utc).isoformat(),
+        'readings': {'air_rh': {'value': 78.0, 'unit': '%', 'source': 'simulation'}},
+        'prediction': {
+            'predicted_class': prediction.get('predicted_class'),
+            'confidence': float(prediction.get('confidence') or 0.0),
+            'status': prediction.get('status'),
+            'model_registry_key': prediction.get('model_registry_key'),
+            'model_version': prediction.get('model_version'),
+        },
     }
-    guidance = disease_guidance(**{k: v for k, v in payload.items() if k != 'status'})
-    return {'path': 'agrisense.rule5_guidance.disease_guidance',
+    guidance = evaluate_rule(5, payload)
+    return {'path': 'agrisense.rules_bridge.evaluate_rule(5, ...)',
             'execution': 'REAL_CODE_PATH', 'crop': crop,
-            'input': payload, 'guidance_keys': sorted(guidance) if isinstance(guidance, dict) else None,
+            'input': payload,
+            'rule': guidance.get('rule') if isinstance(guidance, dict) else None,
             'guidance': guidance}
 
 
