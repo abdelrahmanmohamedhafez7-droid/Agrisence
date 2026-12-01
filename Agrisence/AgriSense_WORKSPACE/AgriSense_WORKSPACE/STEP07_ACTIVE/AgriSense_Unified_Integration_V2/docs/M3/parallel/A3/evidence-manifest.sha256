@@ -4,6 +4,11 @@ ee418c1409dd2ec2a2b15a646569b77347c0b244a4d73ed7d5af5ce460084cd2  ./archive-and-
 259a5b1c40f92254b4b2042bf7e5cf7198f1201614dc8c58105434cb870247dc  ./coordination-packet.md
 2c99b3f2444b7e2db6b29b149cf107beab5078cc8e14c014e90677f36d6462cf  ./database-isolation-evidence.md
 6dc018e0dc81f14f8f0a3674b22816be8d71f0759fc39ca23f40699ad652ede4  ./evidence-manifest.cp01-historical.sha256
+074cffb10ac5018935618db6e6fc1801686a7bc8d399443257cc2249c54a7ca2  ./evidence/closeout/recovery/README.md
+74772432d350b8c0fb3eb3322c5618d3ed4231c1c209ed859b0694e4f0036d1d  ./evidence/closeout/recovery/integrity-retained-procedure.sh
+6e074c7a1ad4cbe7bfd1b37d68692aed50f06138ca1651f51bfdcaa54c087860  ./evidence/closeout/recovery/recovery-environment-closeout.txt
+3e06963719459b379b9d39263a5a71c71e10726f71d3112df7383461449bff4b  ./evidence/closeout/recovery/runtime-build.log
+f8b89f5d1f0bb4bb1fc0975fd04dfc4fc51d68d4e0ac8ddf3cd754c3044ee363  ./evidence/closeout/recovery/runtime-identity-closeout.txt
 505f5999586f46c12fc67cf42a311bd925a7d3b8ac8ffb0aa60c64d2dc1e54e9  ./evidence/cp01-p1/archive-verification.txt
 b51becc77121fa6be74ace3d31058b4eb5f240150238726a48e2c6a4c6ee95ec  ./evidence/cp01-p1/host-inventory.txt
 0a41e5201eca197b77988937ffeb3cb2ba3c321a27ff59a159e7028f8422d02d  ./evidence/cp01-p2/downloaded-wheels.txt

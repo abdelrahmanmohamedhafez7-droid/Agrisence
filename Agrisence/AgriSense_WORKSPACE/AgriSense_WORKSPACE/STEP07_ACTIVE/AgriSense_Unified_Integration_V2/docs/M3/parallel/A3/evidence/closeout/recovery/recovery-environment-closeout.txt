@@ -1,0 +1,85 @@
+# A3 final closeout — contemporaneous recovery environment record
+# captured_utc=2026-12-01T22:34:07Z  (runtime built 2026-12-01T22:04:21Z -> 22:15:58Z)
+
+== destination ownership and safety ==
+drwx------ user:user uid=1001 gid=1001 /home/user/agrisence-a3
+drwx------ user:user uid=1001 gid=1001 /home/user/agrisence-a3/runtime
+drwxr-xr-x user:user uid=1001 gid=1001 /home/user/agrisence-a3/runtime/src
+drwx------ user:user uid=1001 gid=1001 /home/user/agrisence-a3/build-tools
+drwx------ user:user uid=1001 gid=1001 /home/user/agrisence-a3/evidence
+drwx------ user:user uid=1001 gid=1001 /home/user/agrisence-a3/home
+drwx------ user:user uid=1001 gid=1001 /home/user/agrisence-a3/cache
+drwx------ user:user uid=1001 gid=1001 /tmp/a3-tmp
+umask_note: the lane ran with umask 077 for every private root creation
+
+== disk / inode capacity ==
+  Filesystem      Size  Used Avail Use% Mounted on
+  /dev/root        21G   12G  9.1G  56% /
+  /dev/root        21G   12G  9.1G  56% /
+  Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+  /dev/root      5714800 123975 5590825    3% /
+  /dev/root      5714800 123975 5590825    3% /
+
+== build-tool identity and provenance (bootstrapped, pinned) ==
+Python 3.11.2
+1.9.2
+1.13.0.git.kitware.jobserver-pipe-1
+/home/user/agrisence-a3/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.
+  sys.exit(_vanilla_entrypoint())
+3.0.7
+  meson==1.9.2
+  ninja==1.13.0
+  pip==23.0.1
+  pkgconf==3.0.7.post0
+  pkgconfig==1.5.5
+  setuptools==66.1.1
+
+== compiler / linker identity ==
+gcc (Debian 12.2.0-14+deb12u1) 12.2.0
+GNU ld (GNU Binutils for Debian) 2.40
+GNU Make 4.3
+
+== native build commands (transcript head, verbatim) ==
+  + R=/home/user/agrisence-a3/runtime
+  + D=/home/user/agrisence-a3/runtime/deps
+  + mkdir -p /home/user/agrisence-a3/runtime/src /home/user/agrisence-a3/runtime/deps/include /home/user/agrisence-a3/runtime/deps/lib
+  + cd /home/user/agrisence-a3/runtime/src
+  + test -f zlib.tar.gz
+  + echo '17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c  zlib.tar.gz'
+  + sha256sum -c -
+  zlib.tar.gz: OK
+  + test -f openssl.tar.gz
+  + echo 'ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece  openssl.tar.gz'
+  + sha256sum -c -
+  openssl.tar.gz: OK
+
+== source archive verification (transcript, verbatim) ==
+  zlib.tar.gz: OK
+  openssl.tar.gz: OK
+  sqlite.tar.gz: OK
+  sqlite-header.tar.gz: OK
+  bzip.tar.gz: OK
+  xz.tar.gz: OK
+  ffi.tar.gz: OK
+  /home/user/agrisence-a3/runtime/cpython-3.12.12.tar.gz: OK
+  chromium-net.tar.gz: OK
+  xorgproto.tar.gz: OK
+  glvnd.tar.gz: OK
+
+== package installation output (transcript, verbatim) ==
+  Successfully installed pip-25.0.1
+  Successfully installed MarkupSafe-3.0.4 cuda-bindings-13.5.0 cuda-pathfinder-1.9.1 cuda-toolkit-13.0.2 filelock-4.3.2 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.1.3 nvidia-cublas-13.1.0.3 nvidia-cuda-cupti-13.0.85 nvidia-cuda-nvrtc-13.0.88 nvidia-cuda-runtime-13.0.96 nvidia-cudnn-cu13-9.19.0.56 nvidia-cufft-12.0.0.61 nvidia-cufile-1.15.1.6 nvidia-curand-10.4.0.35 nvidia-cusolver-12.0.4.66 nvidia-cusparse-12.6.3.3 nvidia-cusparselt-cu13-0.8.0 nvidia-nccl-cu13-2.28.9 nvidia-nvjitlink-13.0.88 nvidia-nvshmem-cu13-3.4.5 nvidia-nvtx-13.0.85 pillow-13.0.0 setuptools-81.0.0 sympy-1.14.0 torch-2.11.0 torchvision-0.26.0 triton-3.6.0 typing-extensions-4.16.0
+  Successfully installed absl-py-2.5.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 astunparse-1.6.3 catboost-1.2.8 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 contourpy-1.4.0 cycler-0.12.1 fastapi-0.165.0 flatbuffers-25.12.19 fonttools-4.69.1 gast-0.7.0 google_pasta-0.2.0 graphviz-0.21 grpcio-1.85.4 h11-0.16.0 h5py-3.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 keras-3.13.2 kiwisolver-1.5.1 libclang-18.1.1 lightgbm-4.6.0 markdown-3.11.4 markdown-it-py-4.3.0 matplotlib-3.11.2 mdurl-0.1.2 ml_dtypes-0.7.0 namex-0.1.0 narwhals-2.29.0 nvidia-ml-py-13.615.71 nvidia-nccl-cu12-2.32.6 opencv-python-5.1.0.95 opentelemetry-api-1.45.2 opt_einsum-3.4.0 optree-0.20.0 packaging-26.4 pandas-2.2.3 plotly-7.2.0 pluggy-1.7.0 polars-2.2.0 polars-runtime-32-2.2.0 protobuf-7.36.2 psutil-7.2.2 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pyparsing-3.3.3 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-multipart-0.0.34 pytz-2026.6 pyyaml-6.0.4 requests-2.34.2 rfc8785-0.1.4 rich-15.0.0 scipy-1.18.1 six-1.17.0 starlette-1.10.0 tensorboard-2.20.0 tensorboard-data-server-0.7.2 tensorflow-2.20.0 termcolor-3.3.0 typing-inspection-0.4.5 tzdata-2026.6 ultralytics-8.4.192 ultralytics-platform-0.1.121 ultralytics-thop-2.2.5 urllib3-2.8.0 uvicorn-0.54.0 uvloop-0.23.0 watchfiles-1.3.0 websockets-17.4 werkzeug-3.1.9 wheel-0.48.0 wrapt-2.5.2 xgboost-3.1.3
+  Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 pi-heif-1.4.0 referencing-0.37.0 rpds-py-2026.9.1
+
+== runtime preflight re-verification ==
+  3.12.12 (main, Dec  1 2026, 22:08:47) [GCC 12.2.0] OpenSSL 3.0.20 7 Apr 2026 3.50.4 1.3.1 2.11.0+cu130 0.26.0+cu130 2.20.0 5.1.0
+  LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established
+
+== original recovery transcript identity ==
+path=/home/user/agrisence-a3/logs/runtime-build.log
+bytes=2595860  lines=11466
+sha256=3e06963719459b379b9d39263a5a71c71e10726f71d3112df7383461449bff4b
+mtime=2026-12-01 22:12:45.268759554 +0000
+sensitive_scan: no private keys, no cloud credentials, no tokens; the only pattern hits are
+  benign build identifiers (apps/passwd.c, Parser/token.c, tokenizer.c)
