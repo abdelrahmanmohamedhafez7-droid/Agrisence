@@ -428,7 +428,7 @@ class Broker:
                 if self._log_contains("Opening ipv4 listen socket") or self._log_contains("Running"):
                     try:
                         self.netns = os.readlink(f"/proc/{self.proc.pid}/ns/net")
-                        self.listener_snapshot = self.listener_report()
+                        self.listener_snapshot = self.listener_report(include_all_owned=self._supported_selected)
                         expected = {listener.port for listener in self.spec.listeners}
                         actual = {entry["port"] for entry in self.listener_snapshot
                                   if entry["owned_by_this_broker"] and entry["address"] == "127.0.0.1"}
@@ -460,7 +460,7 @@ class Broker:
             if (self.netns != os.readlink("/proc/self/ns/net")
                 or self.netns != os.readlink(f"/proc/{self.proc.pid}/ns/net")):
                 raise EnvironmentBlocked("supported broker namespace changed")
-            current = self.listener_report()
+            current = self.listener_report(include_all_owned=True)
             if len(current) != 1 or not current[0]["owned_by_this_broker"] or current[0]["address"] != "127.0.0.1":
                 raise EnvironmentBlocked("supported listener attribution changed")
             result = validate_supported_tls(self, self._supported_registry, self.proc.pid)
@@ -528,8 +528,8 @@ class Broker:
             time.sleep(0.05)
 
     # -- listener attribution --------------------------------------------
-    def listener_report(self) -> list[dict[str, Any]]:
-        """Attribute listening sockets to this broker process via /proc inodes."""
+    def listener_report(self, *, include_all_owned: bool = False) -> list[dict[str, Any]]:
+        """Attribute expected listeners, and optionally all broker-owned TCP listeners."""
         if self.proc is None:
             return []
         inodes = set()
@@ -556,13 +556,14 @@ class Broker:
                     continue
                 addr, port_hex = parts[1].rsplit(":", 1)
                 port = int(port_hex, 16)
-                if port not in {l.port for l in self.spec.listeners}:
+                inode = parts[9]
+                if (port not in {l.port for l in self.spec.listeners}
+                    and not (include_all_owned and inode in inodes)):
                     continue
                 if v6:
                     ip = ":".join(addr[i:i + 4] for i in range(0, 32, 4))
                 else:
                     ip = ".".join(str(int(addr[i:i + 2], 16)) for i in (6, 4, 2, 0))
-                inode = parts[9]
                 rows.append(
                     {
                         "port": port,

@@ -179,3 +179,24 @@ def test_selected_receiver_reuse_is_refused_before_dispatch(brokers, boundaries,
         assert broker.proc and broker.proc.poll() is not None
         ctl.observe(reused_assignment_refused=True, additional_receivers_dispatched=0, broker_stopped=True)
         ctl.finish("PASS")
+
+
+def test_selected_unexpected_owned_listener_observation_stops_broker(brokers, registry, recorder, monkeypatch):
+    broker = _broker(brokers, registry)
+    brokers._all.append(broker)
+    with recorder.control("A7-R1-07", family="supported_configuration",
+                          title="unexpected owned listener observation fails selected lifecycle",
+                          expected="an additional reported owned listener triggers broker shutdown",
+                          causal_stage="supported_listener_post_start") as ctl:
+        broker.start()
+        actual = broker.listener_report(include_all_owned=True)
+        assert len(actual) == 1 and actual[0]["owned_by_this_broker"]
+        injected = {"port": broker.spec.listeners[0].port + 1, "address": "127.0.0.1",
+                    "inode": "synthetic-injection", "owned_by_this_broker": True, "family": "ipv4"}
+        monkeypatch.setattr(broker, "listener_report", lambda **kwargs: actual + [injected])
+        with pytest.raises(EnvironmentBlocked):
+            broker.verify_supported_live()
+        assert broker.proc and broker.proc.poll() is not None
+        ctl.observe(additional_listener_observation_injected=True, broker_stopped=True)
+        ctl.note("The unexpected listener entry is injected; the live broker was not made to open an extra listener.")
+        ctl.finish("PASS")
