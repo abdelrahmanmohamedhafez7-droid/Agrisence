@@ -49,11 +49,13 @@ def load_validator(backend_root: Path):
 
 
 def main(argv):
-    if len(argv) != 3:
+    no_evidence = "--no-evidence" in argv[1:]
+    pos = [a for a in argv[1:] if not a.startswith("--")]
+    if len(pos) != 2:
         print(__doc__, file=sys.stderr)
         return 2
-    backend = Path(argv[1]).resolve()
-    a4 = Path(argv[2]).resolve()
+    backend = Path(pos[0]).resolve()
+    a4 = Path(pos[1]).resolve()
     try:
         import rfc8785  # noqa: F401
     except ImportError as exc:
@@ -209,7 +211,8 @@ def main(argv):
         "part3_pass": sum(1 for x in RESULTS["part3_probes"] if x["pass"]),
         "total_failures": total_fail,
     }
-    _write(a4)
+    if not no_evidence:
+        _write(a4)
     print(json.dumps(RESULTS["manifest"]["summary"], indent=2))
     return 1 if total_fail else 0
 

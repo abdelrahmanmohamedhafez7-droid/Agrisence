@@ -164,3 +164,35 @@ M docs/M3/parallel/A4/source-evidence-manifest.json
 # journey-map + state-mapping + endpoint inventory, packages/embedded resource-ids + contract-coverage,
 # interface-inventory.json, contracts/f01/vectors/v2/vectors.json.
 # GUI loads fixtures via local <script> only: zero network I/O; FIXTURE_ONLY; PHYSICAL_ACTUATION=NOT_AUTHORIZED.
+
+# --- A4-CP05 (A4-05 downstream design/test plans) additions ---
+A docs/M3/parallel/A4/future-design/README.md
+A docs/M3/parallel/A4/future-design/crosswalk.json
+A docs/M3/parallel/A4/future-design/WP-01-b4-trusted-v3-ingestion.md
+A docs/M3/parallel/A4/future-design/WP-02-f02-c-durable-freshness-recovery.md
+A docs/M3/parallel/A4/future-design/WP-03-f03-command-ledger-outbox.md
+A docs/M3/parallel/A4/future-design/WP-04-f04-secure-transport.md
+A docs/M3/parallel/A4/future-design/WP-05-f05-iot-integration-acceptance.md
+A docs/M3/parallel/A4/future-design/WP-06-m3-g01-tenant-auth.md
+A docs/M3/parallel/A4/future-design/WP-07-m3-g02-autonomous-scheduler.md
+A docs/M3/parallel/A4/future-design/WP-08-m3-g03-camera-inference-jobs.md
+A docs/M3/parallel/A4/future-design/WP-09-m3-g04-faults-alerts.md
+A docs/M3/parallel/A4/future-design/WP-10-m3-g05-lifecycle-mod01-12.md
+A docs/M3/parallel/A4/future-design/WP-11-m3-g06-six-journey-acceptance.md
+A docs/M3/parallel/A4/future-design/WP-12-m5-release-readiness.md
+A docs/M3/parallel/A4/conformance/tools/build_future_design.py
+A docs/M3/parallel/A4/evidence/a4-05/future-design-build-check.txt
+# Generator consumes read-only baseline sources (69 citations hash-verified; NO modification).
+# PLANNED; NO_DOWNSTREAM_IMPLEMENTATION; M3-G01/G02 distinguished from A1-internal labels.
+
+# --- A4-CP06 (A4-06 conformance and delivery) additions ---
+A docs/M3/parallel/A4/conformance/run_all_checks.py
+A docs/M3/parallel/A4/evidence/a4-06/run-all-checks-run.txt
+A docs/M3/parallel/A4/INTEGRATION_PREPARATION_REPORT.md
+A docs/M3/parallel/A4/shared-change-requests.md
+A docs/M3/parallel/A4/COORDINATION_PACKET.txt
+M docs/M3/parallel/A4/conformance/tools/run_f01_reference_checks.py   # added --no-evidence flag (A4-06 runner must not rewrite committed A4-03 evidence)
+M docs/M3/parallel/A4/path-ownership-manifest.txt
+M docs/M3/parallel/A4/source-evidence-manifest.json
+# Primary conformance command + 8 mandated negative-control categories (N1..N8), all detected.
+# PHYSICAL_ACTUATION=NOT_AUTHORIZED; MERGE=NOT_AUTHORIZED; stop for independent review.
