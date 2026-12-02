@@ -1,0 +1,2224 @@
+{
+  "CP01B_S3_STATIC_HANDOFF": "PREPARED_NOT_EXECUTED",
+  "condition_manifest": {
+    "conditions": [
+      {
+        "condition_id": "G01-01",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "independent source-derived inventory",
+          "exact forward and reverse bindings",
+          "mutation detection"
+        ],
+        "path_families": [
+          "all nine current S3 consumer roots",
+          "real callable signatures",
+          "direct and structured dynamic roots"
+        ],
+        "proof_group": "independent_nine_consumer_path_oracle",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures",
+          "test_f02_b3_2_s3_r1::test_oracle_detects_mutations"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility._consumer_feature",
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "rules.backend_adapter.evaluate_request",
+          "api.unified_workflow._independent_rule4",
+          "services.water_source.resolve_water_source",
+          "services.pump_simulation.PumpSimulation.set_policy",
+          "services.pump_simulation.PumpSimulation.create_operation",
+          "services.pump_simulation.PumpSimulation.transition",
+          "services.vent_controller.evaluate_vent_decision",
+          "services.vent_simulation.VentSimulation"
+        ]
+      },
+      {
+        "condition_id": "G01-02",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "feature/category/representation",
+          "applicability and conditional branches",
+          "validation and missing/error behavior",
+          "authority restriction"
+        ],
+        "path_families": [
+          "simulation readings, metadata, water-source branches and profile/configuration",
+          "greenhouse request readings, irrigation config and context",
+          "96 S1/S2 greenhouse extras separately dispositioned"
+        ],
+        "proof_group": "simulation_and_greenhouse_semantics",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
+          "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
+          "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
+          "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
+          "test_f02_b3_2_s3_r5::test_greenhouse_source_metadata_semantics_at_actual_boundary"
+        ],
+        "source_symbols": [
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "rules.backend_adapter.evaluate_request"
+        ]
+      },
+      {
+        "condition_id": "G01-03",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "exact parameter binding",
+          "branch and metadata semantics",
+          "invalid/missing behavior",
+          "no actuation authority"
+        ],
+        "path_families": [
+          "policy identity, scope and numeric limit parameters",
+          "tank/float, network/alternative, quality/time and freshness branches"
+        ],
+        "proof_group": "pump_policy_and_water_source_semantics",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle",
+          "test_f02_b3_2_s3_r5::test_policy_oracle_detects_contract_mutations",
+          "test_f02_b3_2_s3_r5::test_water_source_contract_oracle",
+          "test_f02_b3_2_s3_r5::test_water_source_oracle_detects_mutations"
+        ],
+        "source_symbols": [
+          "services.pump_simulation.PumpSimulation.set_policy",
+          "services.water_source.resolve_water_source"
+        ]
+      },
+      {
+        "condition_id": "G01-04",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "source-bound semantics",
+          "evidence identity",
+          "pre-write rejection",
+          "A01-A06/B01-B04/C01 scopes preserved"
+        ],
+        "path_families": [
+          "workflow irrigation readings/configuration/scope",
+          "pump operation creation and policy precedence",
+          "transition identity, version, time and delivery evidence"
+        ],
+        "proof_group": "irrigation_and_pump_operation_semantics",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r6::test_workflow_family_oracle",
+          "test_f02_b3_2_s3_r6::test_workflow_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
+          "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
+          "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
+        ],
+        "source_symbols": [
+          "api.unified_workflow._independent_rule4",
+          "services.pump_simulation.PumpSimulation.create_operation",
+          "services.pump_simulation.PumpSimulation.transition"
+        ]
+      },
+      {
+        "condition_id": "G01-05",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "selected and unselected context",
+          "missing/optional/invalid branches",
+          "profile and metadata binding",
+          "authority restriction"
+        ],
+        "path_families": [
+          "climate/weather/policy/Rule3/light/profile contexts",
+          "all declared vent lifecycle methods and evidence"
+        ],
+        "proof_group": "ventilation_and_lifecycle_semantics",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_policy_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_policy_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_weather_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_weather_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_projection_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_projection_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_rule3_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_rule3_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_context_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_context_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_optional_light_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_optional_light_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_climate_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_climate_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_initialization_family_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_initialization_family_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_create_context_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_create_context_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_confirmation_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_confirmation_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_action_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_lifecycle_action_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_simulation_profile_metadata_oracle",
+          "test_f02_b3_2_s3_r6::test_simulation_profile_metadata_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle_rejects_mutation",
+          "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle"
+        ],
+        "source_symbols": [
+          "services.vent_controller.evaluate_vent_decision",
+          "services.vent_simulation.VentSimulation"
+        ]
+      },
+      {
+        "condition_id": "G01-06",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "original evidence object preserved",
+          "actual boundary rejection before persistence",
+          "consumer-specific carrier applicability",
+          "no universal Result.status traversal"
+        ],
+        "path_families": [
+          "dict/list/tuple",
+          "Reading.value/unit",
+          "consumer-specific Result.details and metadata"
+        ],
+        "proof_group": "all_nine_actual_entry_carriers",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r9::test_nine_actual_boundaries_forward_original_evidence_before_persistence",
+          "test_f02_b3_2_s3_r9::test_shared_guard_evidence_types_and_recursive_carriers",
+          "test_f02_b3_2_s3_r9::test_shared_guard_reading_metadata_and_value",
+          "test_f02_b3_2_s3_r9::test_ventilation_result_traversal_metadata",
+          "test_f02_b3_2_s3_r9::test_result_traversal_is_consumer_specific_not_universal",
+          "test_f02_b3_2_s3_r9::test_shared_carrier_probes_detect_real_guard_mutations"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility.guard_consumer_evidence",
+          "preprocessing.feature_compatibility._consumer_feature",
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "rules.backend_adapter.evaluate_request",
+          "api.unified_workflow._independent_rule4",
+          "services.water_source.resolve_water_source",
+          "services.pump_simulation.PumpSimulation.set_policy",
+          "services.pump_simulation.PumpSimulation.create_operation",
+          "services.pump_simulation.PumpSimulation.transition",
+          "services.vent_controller.evaluate_vent_decision",
+          "services.vent_simulation.VentSimulation.initialize_state",
+          "services.vent_simulation.VentSimulation.activate_override",
+          "services.vent_simulation.VentSimulation.release_override",
+          "services.vent_simulation.VentSimulation.create_operation",
+          "services.vent_simulation.VentSimulation.assess_operation_safety",
+          "services.vent_simulation.VentSimulation.acknowledge_operation",
+          "services.vent_simulation.VentSimulation.start_operation",
+          "services.vent_simulation.VentSimulation.mark_result_pending",
+          "services.vent_simulation.VentSimulation.confirm_result",
+          "services.vent_simulation.VentSimulation.fail_operation",
+          "services.vent_simulation.VentSimulation.cancel_operation"
+        ]
+      },
+      {
+        "condition_id": "G01-07",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "actual-boundary evidence rejection",
+          "default/domain and missing/error behavior",
+          "pre-write no-mutation"
+        ],
+        "path_families": [
+          "D01 water-level and prior-dose/state intersections",
+          "Rule4 overlap"
+        ],
+        "proof_group": "greenhouse_request_actual_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r20_d01::test_d01_independent_greenhouse_water_and_state_contract_oracle",
+          "test_f02_b3_2_s3_r20_d01::test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
+          "test_f02_b3_2_s3_r20_d01::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
+          "test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths"
+        ],
+        "source_symbols": [
+          "rules.backend_adapter.evaluate_request"
+        ]
+      },
+      {
+        "condition_id": "G01-08",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "first-operation scope",
+          "missing/invalid fail-closed",
+          "pre-write no-mutation",
+          "A01-A06 numerical scope preserved"
+        ],
+        "path_families": [
+          "D02 first-operation max_run_s",
+          "persisted policy versus caller precedence"
+        ],
+        "proof_group": "pump_create_actual_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r21_d02::test_d02_independent_actual_create_limit_oracle",
+          "test_f02_b3_2_s3_r21_d02::test_d02_actual_first_operation_limit_bounds_reservation",
+          "test_f02_b3_2_s3_r21_d02::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit",
+          "test_f02_b3_2_s3_r21_d02::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes",
+          "test_f02_b3_2_s3_r21_d02::test_d02_all_typed_evidence_rejected_at_actual_create_limit"
+        ],
+        "source_symbols": [
+          "services.pump_simulation.PumpSimulation.create_operation"
+        ]
+      },
+      {
+        "condition_id": "G01-09",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "original evidence persistence",
+          "missing/invalid rejection",
+          "pre-database rejection",
+          "cancel/fault/timeout scopes distinct"
+        ],
+        "path_families": [
+          "D03 confirm evidence.delivered_ml",
+          "event/operation/scope/version/replay intersections"
+        ],
+        "proof_group": "pump_transition_actual_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r22_d03::test_d03_independent_actual_confirm_volume_contract_oracle",
+          "test_f02_b3_2_s3_r22_d03::test_d03_actual_valid_delivery_confirms_and_persists_original_evidence",
+          "test_f02_b3_2_s3_r22_d03::test_d03_missing_or_invalid_delivery_rejects_without_mutation",
+          "test_f02_b3_2_s3_r22_d03::test_d03_delivery_scope_version_metadata_and_replay_intersections",
+          "test_f02_b3_2_s3_r22_d03::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database"
+        ],
+        "source_symbols": [
+          "services.pump_simulation.PumpSimulation.transition"
+        ]
+      },
+      {
+        "condition_id": "G01-10",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "default/profile gap semantics",
+          "inclusive release boundary",
+          "actual controller boundary",
+          "no new thresholds"
+        ],
+        "path_families": [
+          "D04 policy.hysteresis_band_c",
+          "forecast remains diagnostic"
+        ],
+        "proof_group": "vent_controller_actual_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r23_d04::test_d04_independent_actual_hysteresis_contract_oracle",
+          "test_f02_b3_2_s3_r23_d04::test_d04_default_and_profile_gap_bound_control_hysteresis_policy",
+          "test_f02_b3_2_s3_r23_d04::test_d04_release_boundary_is_inclusive_and_band_specific",
+          "test_f02_b3_2_s3_r23_d04::test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections",
+          "test_f02_b3_2_s3_r23_d04::test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation"
+        ],
+        "source_symbols": [
+          "services.vent_controller.evaluate_vent_decision"
+        ]
+      },
+      {
+        "condition_id": "G01-11",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "invariants": [
+          "bounded duration domain",
+          "expiry boundary",
+          "pre-database rejection",
+          "A/B identity and legacy noncoverage separate"
+        ],
+        "path_families": [
+          "D05 duration_s and exact lifecycle method/scope"
+        ],
+        "proof_group": "vent_lifecycle_actual_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r24_d05::test_d05_independent_actual_duration_contract_oracle",
+          "test_f02_b3_2_s3_r24_d05::test_d05_method_scope_and_duration_path_intersections_are_exact",
+          "test_f02_b3_2_s3_r24_d05::test_d05_actual_duration_domain_is_bounded_and_checked_before_database",
+          "test_f02_b3_2_s3_r24_d05::test_d05_expiry_boundary_is_exact_and_preserves_activation_history",
+          "test_f02_b3_2_s3_r24_d05::test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate",
+          "test_f02_b3_2_s3_r24_d05::test_d05_all_typed_evidence_rejected_at_duration_before_database"
+        ],
+        "source_symbols": [
+          "services.vent_simulation.VentSimulation.activate_override"
+        ]
+      },
+      {
+        "condition_id": "G02-01",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "exact alias and row identities",
+          "cross-feature language intersection checks",
+          "unsupported syntax fails closed",
+          "generator consistency"
+        ],
+        "path_families": [
+          "4,866 current aliases across 16 namespaces (4,855 historical plus 10 greenhouse and 1 workflow root)",
+          "528 S3 rows",
+          "anchored supported regex grammar"
+        ],
+        "proof_group": "static_alias_catalog_and_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r25_global_inventory::test_static_alias_catalog_and_s3_rows_are_exactly_pinned",
+          "test_f02_b3_2_s3_r25_global_inventory::test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve",
+          "test_f02_b3_2_s3_r25_global_inventory::test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline"
+        ],
+        "source_symbols": [
+          "config/f02_b3_2_feature_contracts.json:path_aliases",
+          "preprocessing.feature_compatibility._feature_matrix",
+          "preprocessing.feature_compatibility._consumer_feature",
+          "scripts/generate_f02_b3_2_partial_matrix.py"
+        ]
+      },
+      {
+        "condition_id": "G02-02",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "independent path transcription",
+          "signature binding",
+          "mutation controls"
+        ],
+        "path_families": [
+          "540 finite independent witnesses",
+          "all current S3 consumer roots"
+        ],
+        "proof_group": "independent_s3_expected_paths",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures"
+        ],
+        "source_symbols": [
+          "tests.test_f02_b3_2_s3_r1.expected",
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "rules.backend_adapter.evaluate_request",
+          "api.unified_workflow._independent_rule4",
+          "services.water_source.resolve_water_source",
+          "services.pump_simulation.PumpSimulation.create_operation",
+          "services.pump_simulation.PumpSimulation.set_policy",
+          "services.pump_simulation.PumpSimulation.transition",
+          "services.vent_controller.evaluate_vent_decision",
+          "services.vent_simulation.VentSimulation.initialize_state",
+          "services.vent_simulation.VentSimulation.activate_override",
+          "services.vent_simulation.VentSimulation.release_override",
+          "services.vent_simulation.VentSimulation.create_operation",
+          "services.vent_simulation.VentSimulation.assess_operation_safety",
+          "services.vent_simulation.VentSimulation.acknowledge_operation",
+          "services.vent_simulation.VentSimulation.start_operation",
+          "services.vent_simulation.VentSimulation.mark_result_pending",
+          "services.vent_simulation.VentSimulation.confirm_result",
+          "services.vent_simulation.VentSimulation.fail_operation",
+          "services.vent_simulation.VentSimulation.cancel_operation"
+        ]
+      },
+      {
+        "condition_id": "G02-03",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "forward and reverse coverage",
+          "exact feature/category binding",
+          "current row-set identity"
+        ],
+        "path_families": [
+          "540 witnesses against 528 declared rows",
+          "12 shared-root rows with two witnesses"
+        ],
+        "proof_group": "all_s3_rows_have_independent_expected_paths",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r25_global_inventory::test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally"
+        ],
+        "source_symbols": [
+          "tests.test_f02_b3_2_s3_r1.expected",
+          "config/f02_b3_2_feature_contracts.json:s3_contract_coverage",
+          "preprocessing.feature_compatibility._consumer_feature"
+        ]
+      },
+      {
+        "condition_id": "G02-04",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "bidirectional exact bindings",
+          "no extra/conflicting aggregate entries"
+        ],
+        "path_families": [
+          "seven historical consumer bindings",
+          "ventilation profile aggregate"
+        ],
+        "proof_group": "historical_alias_bijections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r8::test_seven_consumer_historical_alias_bidirectional_bindings",
+          "test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility._feature_matrix",
+          "tests.test_f02_b3_2_s3_r8.test_seven_consumer_historical_alias_bidirectional_bindings",
+          "tests.test_f02_b3_2_s3_r8.test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
+        ]
+      },
+      {
+        "condition_id": "G02-05",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "independent finite disposition",
+          "mutation detection",
+          "no silent widening to S3 scalar support"
+        ],
+        "path_families": [
+          "simulation args[3]/args[4] direct-guard aliases",
+          "96 greenhouse S1/S2 aliases and 10 exact source-derived greenhouse metadata/container aliases"
+        ],
+        "proof_group": "legacy_alias_dispositions",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
+          "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
+          "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
+          "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation",
+          "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
+          "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved"
+        ],
+        "source_symbols": [
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "rules.backend_adapter.evaluate_request"
+        ]
+      },
+      {
+        "condition_id": "G02-06",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "validator-derived admissible keys",
+          "delimiter-bearing key handling",
+          "static/dynamic collision rejection",
+          "finite corpus is regression evidence only"
+        ],
+        "path_families": [
+          "crops and profile_data.crops",
+          "crop/stage/medium and reference/schema key domains",
+          "1,736 checked-in leaves",
+          "20 exact Rule2 structural-container templates, actual terminal evidence and internal-note disposition"
+        ],
+        "proof_group": "rule2_dynamic_grammar_and_live_corpus",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
+          "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
+          "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected",
+          "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+          "test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic",
+          "test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls",
+          "test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility._resolve_dynamic_profile",
+          "preprocessing.feature_compatibility._path_child",
+          "rules.profile_validator.validate_profiles",
+          "config/profiles_dynamic_draft.json:crops",
+          "api.app.evaluate_pre_planting",
+          "api.unified_workflow._result",
+          "config/core_component_registry.json:active.rule2",
+          "config/core_component_registry.json:components.rule2.rule2_comprehensive_v3",
+          "services.core_component_registry.selected",
+          "services.core_component_registry.verified",
+          "services.core_component_registry._load_callable",
+          "services.core_component_registry.invoke",
+          "services.preplanting_service.evaluate_preplanting",
+          "services.preplanting_service.evaluate_crops",
+          "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+          "rules.rule2_comprehensive.evaluate_crops"
+        ]
+      },
+      {
+        "condition_id": "G02-07",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "structural language intersection proof",
+          "concrete corpus reconciled bidirectionally",
+          "unknown key behavior"
+        ],
+        "path_families": [
+          "Rule2 args[0].crops and profile_data.crops",
+          "all static Rule2 aliases"
+        ],
+        "proof_group": "rule2_structured_static_intersections",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+          "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+          "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar",
+          "test_f02_b3_2_s3_r25_global_inventory::test_rule2_reference_static_languages_and_supported_identity_partitions"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility._resolve_dynamic_profile",
+          "preprocessing.feature_compatibility._consumer_feature",
+          "rules.profile_validator.validate_profiles",
+          "api.app.evaluate_pre_planting",
+          "api.unified_workflow._result",
+          "config/core_component_registry.json:active.rule2",
+          "config/core_component_registry.json:components.rule2.rule2_comprehensive_v3",
+          "services.core_component_registry.selected",
+          "services.core_component_registry.verified",
+          "services.core_component_registry._load_callable",
+          "services.core_component_registry.invoke",
+          "services.preplanting_service.evaluate_preplanting",
+          "services.preplanting_service.evaluate_crops",
+          "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+          "rules.rule2_comprehensive.evaluate_crops"
+        ]
+      },
+      {
+        "condition_id": "G02-08",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "exact 63-entry ventilation dynamic grammar and feature bindings",
+          "modern/legacy validator precedence and representative crop/stage-key applicability are exercised at the real boundary",
+          "selected/unselected daypart, list-boundary, missing and invalid paths remain distinct and fail closed"
+        ],
+        "path_families": [
+          "modern environments.greenhouse and legacy greenhouse; modern environmental_requirements.air and legacy air",
+          "normalized nonempty string crop selectors; stage selector uses the actual key present in the selected air mapping",
+          "local-time day/night targets, t/rh pairs and nonnegative nonboolean list indices",
+          "finite nonnegative Rule3 settings from the validator default/key table"
+        ],
+        "proof_group": "ventilation_dynamic_grammar",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
+          "test_f02_b3_2_s3_r6::test_vent_profile_settings_actual_validation_and_ambiguity",
+          "test_f02_b3_2_s3_r6::test_vent_profile_target_layout_boundary",
+          "test_f02_b3_2_s3_r6::test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
+          "test_f02_b3_2_s3_r6::test_vent_target_grammar_real_boundary",
+          "test_f02_b3_2_s3_r6::test_vent_target_grammar_invalid_context_and_competing_mapping",
+          "test_f02_b3_2_s3_r6::test_vent_profile_container_actual_boundary",
+          "test_f02_b3_2_s3_r6::test_vent_profile_context_carrier_applicability_selected_and_unselected"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility._vent_profile_context_status",
+          "preprocessing.feature_compatibility._resolve_dynamic_profile",
+          "services.vent_controller._validate_crop_stage",
+          "services.vent_controller._profile_targets_for_daypart",
+          "services.vent_controller._rule3_settings",
+          "services.vent_controller.evaluate_vent_decision",
+          "preprocessing.feature_compatibility._path_child"
+        ]
+      },
+      {
+        "condition_id": "G02-09",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "bidirectional eight-field schema and actual guard mapping for representative scalar, None and tuple keys",
+          "JSON loader validates finite %VWC thresholds and never promotes provisional profiles to verified status",
+          "duplicate media/method matches produce no selected profile; first-match metadata remains diagnostic only",
+          "selected and unselected typed carriers are rejected; nested unknown children remain unmapped",
+          "default=repr tuple collisions for bytes and complex values are type-tagged; arbitrary custom repr uniqueness is not claimed"
+        ],
+        "path_families": [
+          "direct nonempty simulation_profiles dict: hashable Python keys use normal dict equality/membership semantics",
+          "direct profile-entry mapping for exactly media/method/unit/start/target/stop/key/source; unknown descendants fail closed",
+          "JSON threshold_profiles string IDs validated by the separate loader contract"
+        ],
+        "proof_group": "simulation_dynamic_grammar",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+          "test_f02_b3_2_s3_r8::test_simulation_dynamic_profile_supported_evidence_types",
+          "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+          "test_f02_b3_2_s3_r8::test_simulation_direct_invalid_root_container",
+          "test_f02_b3_2_s3_r8::test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+          "test_f02_b3_2_s3_r8::test_simulation_direct_threshold_invalid_types_and_ranges",
+          "test_f02_b3_2_s3_r8::test_simulation_selector_missing_match_fields",
+          "test_f02_b3_2_s3_r8::test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+          "test_f02_b3_2_s3_r8::test_simulation_loader_invalid_contract_classes",
+          "test_f02_b3_2_s3_r8::test_simulation_loader_media_alias_disabled_entry_and_normalization"
+        ],
+        "source_symbols": [
+          "services.rule4_simulation.simulation_profile_for",
+          "preprocessing.feature_compatibility._consumer_feature",
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "services.rule4_simulation.load_simulation_thresholds",
+          "services.rule4_simulation._validate_profile",
+          "preprocessing.feature_compatibility._path_child"
+        ]
+      },
+      {
+        "condition_id": "G02-10",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "root and nested language separation",
+          "static/dynamic collisions fail closed"
+        ],
+        "path_families": [
+          "over-approximate descendants below ventilation profile_data and simulation_profiles roots",
+          "all-Unicode suffixes cover dot/bracket path display of dynamic keys",
+          "Rule2 structured profile paths remain separately bound by G02-07"
+        ],
+        "proof_group": "dynamic_static_root_separation",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+          "test_f02_b3_2_s3_r25_global_inventory::test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+          "test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+          "test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics"
+        ],
+        "source_symbols": [
+          "preprocessing.feature_compatibility._resolve_dynamic_profile",
+          "preprocessing.feature_compatibility._consumer_feature",
+          "config/f02_b3_2_feature_contracts.json:path_aliases",
+          "services.rule4_simulation.simulation_irrigation_decision",
+          "services.vent_controller.evaluate_vent_decision",
+          "api.app.evaluate_pre_planting",
+          "api.unified_workflow._result",
+          "config/core_component_registry.json:active.rule2",
+          "config/core_component_registry.json:components.rule2.rule2_comprehensive_v3",
+          "services.core_component_registry.selected",
+          "services.core_component_registry.verified",
+          "services.core_component_registry._load_callable",
+          "services.core_component_registry.invoke",
+          "services.preplanting_service.evaluate_preplanting",
+          "services.preplanting_service.evaluate_crops",
+          "components.team_rule2.rule2_comprehensive_v3.rule2_comprehensive_v3.evaluate",
+          "rules.rule2_comprehensive.evaluate_crops",
+          "preprocessing.feature_compatibility._path_child"
+        ]
+      },
+      {
+        "condition_id": "G02-11",
+        "coverage_class": "INDEPENDENTLY_COMPLETE",
+        "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
+        "invariants": [
+          "missing/substituted identity fails",
+          "failed/skipped proof fails",
+          "no unconditional global-marker removal"
+        ],
+        "path_families": [
+          "exact G01/G02 condition identities",
+          "proof nodes/manifests",
+          "source inventory/generator/isolation predicates"
+        ],
+        "proof_group": "source_inventory_and_audit_negative_control",
+        "required_proof_nodes": [
+          "test_f02_b3_2_s3_r25_global_inventory::test_guard_callsite_inventory_matches_independent_source_transcription",
+          "test_f02_b3_2_s3_r25_global_inventory::test_condition_source_callsite_and_proof_references_resolve",
+          "test_f02_b3_2_s3_r25_global_inventory::test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
+          "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+          "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+          "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
+        ],
+        "source_symbols": [
+          "tests.test_f02_b3_2_s3_r25_global_inventory.test_guard_callsite_inventory_matches_independent_source_transcription",
+          "tests.test_f02_b3_2_s3_r25_global_inventory.test_condition_source_callsite_and_proof_references_resolve",
+          "tests.test_f02_b3_2_s3_r25_global_inventory.test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
+          "tests.test_f02_b3_2_s3_r25_global_inventory.test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+          "tests.test_f02_b3_2_s3_r25_global_inventory.test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+          "tests.test_f02_b3_2_s3_r25_global_inventory.test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
+        ]
+      }
+    ],
+    "global_closure_authorized": true,
+    "global_obligations": [
+      {
+        "condition_ids": [
+          "G01-01",
+          "G01-02",
+          "G01-03",
+          "G01-04",
+          "G01-05",
+          "G01-06",
+          "G01-07",
+          "G01-08",
+          "G01-09",
+          "G01-10",
+          "G01-11"
+        ],
+        "id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+        "status": "PROVEN"
+      },
+      {
+        "condition_ids": [
+          "G02-01",
+          "G02-02",
+          "G02-03",
+          "G02-04",
+          "G02-05",
+          "G02-06",
+          "G02-07",
+          "G02-08",
+          "G02-09",
+          "G02-10",
+          "G02-11"
+        ],
+        "id": "independent_all_supported_paths_and_ambiguities",
+        "status": "PROVEN"
+      }
+    ],
+    "kind": "finite-g01-g02-condition-manifest",
+    "review_status": "INDEPENDENTLY_REVIEWED",
+    "schema_version": 1,
+    "scope": "REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP"
+  },
+  "coverage_dimensions": [
+    "all_guard_call_sites",
+    "all_callable_signatures_and_parameters",
+    "all_supported_path_families_bidirectionally",
+    "all_representations_and_applicability",
+    "validation_missing_error_and_conditional_semantics",
+    "evidence_identity_and_authority_restrictions",
+    "consumer_specific_carrier_intersections",
+    "dynamic_key_domains_structurally_bounded",
+    "static_and_dynamic_ambiguities_complete",
+    "unsupported_grammar_fails_closed"
+  ],
+  "global_obligation_ids": [
+    "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+    "independent_all_supported_paths_and_ambiguities"
+  ],
+  "historical_results_are_not_integrated_execution": true,
+  "immutable_artifacts": {
+    "config/f02_b3_2_feature_contracts.json": "123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24",
+    "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json": "98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff",
+    "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json": "812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2",
+    "docs/M3/evidence/f02-b3-2-s3-r26/final-inventory-identity-proposal.json": "4f4ab41181f6873bf047ead0089be0d3244bd38aa3e1d23d4b3f97a9be73d9f0",
+    "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py": "22cffbbb9656731504b047cef5447aba4d7272bd536864e65c063fb5dd240261",
+    "scripts/generate_f02_b3_2_partial_matrix.py": "240894ad46e9dc308a3b7989c3ceea4ba39506ca01cff3a094df1859463a07a3"
+  },
+  "mandatory_condition_group_bindings": {
+    "G01": [
+      [
+        "G01-01",
+        "independent_nine_consumer_path_oracle"
+      ],
+      [
+        "G01-02",
+        "simulation_and_greenhouse_semantics"
+      ],
+      [
+        "G01-03",
+        "pump_policy_and_water_source_semantics"
+      ],
+      [
+        "G01-04",
+        "irrigation_and_pump_operation_semantics"
+      ],
+      [
+        "G01-05",
+        "ventilation_and_lifecycle_semantics"
+      ],
+      [
+        "G01-06",
+        "all_nine_actual_entry_carriers"
+      ],
+      [
+        "G01-07",
+        "greenhouse_request_actual_intersections"
+      ],
+      [
+        "G01-08",
+        "pump_create_actual_intersections"
+      ],
+      [
+        "G01-09",
+        "pump_transition_actual_intersections"
+      ],
+      [
+        "G01-10",
+        "vent_controller_actual_intersections"
+      ],
+      [
+        "G01-11",
+        "vent_lifecycle_actual_intersections"
+      ]
+    ],
+    "G02": [
+      [
+        "G02-01",
+        "static_alias_catalog_and_intersections"
+      ],
+      [
+        "G02-02",
+        "independent_s3_expected_paths"
+      ],
+      [
+        "G02-03",
+        "all_s3_rows_have_independent_expected_paths"
+      ],
+      [
+        "G02-04",
+        "historical_alias_bijections"
+      ],
+      [
+        "G02-05",
+        "legacy_alias_dispositions"
+      ],
+      [
+        "G02-06",
+        "rule2_dynamic_grammar_and_live_corpus"
+      ],
+      [
+        "G02-07",
+        "rule2_structured_static_intersections"
+      ],
+      [
+        "G02-08",
+        "ventilation_dynamic_grammar"
+      ],
+      [
+        "G02-09",
+        "simulation_dynamic_grammar"
+      ],
+      [
+        "G02-10",
+        "dynamic_static_root_separation"
+      ],
+      [
+        "G02-11",
+        "source_inventory_and_audit_negative_control"
+      ]
+    ]
+  },
+  "mandatory_proof_groups": {
+    "G01": {
+      "all_nine_actual_entry_carriers": [
+        "test_f02_b3_2_s3_r9",
+        [
+          "test_nine_actual_boundaries_forward_original_evidence_before_persistence",
+          "test_shared_guard_evidence_types_and_recursive_carriers",
+          "test_shared_guard_reading_metadata_and_value",
+          "test_ventilation_result_traversal_metadata",
+          "test_result_traversal_is_consumer_specific_not_universal",
+          "test_shared_carrier_probes_detect_real_guard_mutations"
+        ]
+      ],
+      "greenhouse_request_actual_intersections": [
+        "test_f02_b3_2_s3_r20_d01",
+        [
+          "test_d01_independent_greenhouse_water_and_state_contract_oracle",
+          "test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
+          "test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
+          "test_d01_all_typed_evidence_rejected_at_water_and_state_paths"
+        ]
+      ],
+      "independent_nine_consumer_path_oracle": [
+        "test_f02_b3_2_s3_r1",
+        [
+          "test_independent_paths_and_real_signatures",
+          "test_oracle_detects_mutations"
+        ]
+      ],
+      "irrigation_and_pump_operation_semantics": [
+        "test_f02_b3_2_s3_r6",
+        [
+          "test_workflow_family_oracle",
+          "test_workflow_family_oracle_rejects_mutation",
+          "test_pump_create_family_oracle",
+          "test_pump_create_family_oracle_rejects_mutation",
+          "test_pump_transition_family_oracle",
+          "test_pump_transition_family_oracle_rejects_mutation",
+          "test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
+        ]
+      ],
+      "pump_create_actual_intersections": [
+        "test_f02_b3_2_s3_r21_d02",
+        [
+          "test_d02_independent_actual_create_limit_oracle",
+          "test_d02_actual_first_operation_limit_bounds_reservation",
+          "test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit",
+          "test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes",
+          "test_d02_all_typed_evidence_rejected_at_actual_create_limit"
+        ]
+      ],
+      "pump_policy_and_water_source_semantics": [
+        "test_f02_b3_2_s3_r5",
+        [
+          "test_pump_policy_contract_oracle",
+          "test_policy_oracle_detects_contract_mutations",
+          "test_water_source_contract_oracle",
+          "test_water_source_oracle_detects_mutations"
+        ]
+      ],
+      "pump_transition_actual_intersections": [
+        "test_f02_b3_2_s3_r22_d03",
+        [
+          "test_d03_independent_actual_confirm_volume_contract_oracle",
+          "test_d03_actual_valid_delivery_confirms_and_persists_original_evidence",
+          "test_d03_missing_or_invalid_delivery_rejects_without_mutation",
+          "test_d03_delivery_scope_version_metadata_and_replay_intersections",
+          "test_d03_all_typed_evidence_rejected_at_delivery_path_before_database"
+        ]
+      ],
+      "simulation_and_greenhouse_semantics": [
+        "test_f02_b3_2_s3_r5",
+        [
+          "test_simulation_contract_oracle",
+          "test_simulation_oracle_detects_mutations",
+          "test_greenhouse_contract_oracle",
+          "test_greenhouse_oracle_detects_mutations",
+          "test_greenhouse_source_metadata_semantics_at_actual_boundary"
+        ]
+      ],
+      "vent_controller_actual_intersections": [
+        "test_f02_b3_2_s3_r23_d04",
+        [
+          "test_d04_independent_actual_hysteresis_contract_oracle",
+          "test_d04_default_and_profile_gap_bound_control_hysteresis_policy",
+          "test_d04_release_boundary_is_inclusive_and_band_specific",
+          "test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections",
+          "test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation"
+        ]
+      ],
+      "vent_lifecycle_actual_intersections": [
+        "test_f02_b3_2_s3_r24_d05",
+        [
+          "test_d05_independent_actual_duration_contract_oracle",
+          "test_d05_method_scope_and_duration_path_intersections_are_exact",
+          "test_d05_actual_duration_domain_is_bounded_and_checked_before_database",
+          "test_d05_expiry_boundary_is_exact_and_preserves_activation_history",
+          "test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate",
+          "test_d05_all_typed_evidence_rejected_at_duration_before_database"
+        ]
+      ],
+      "ventilation_and_lifecycle_semantics": [
+        "test_f02_b3_2_s3_r6",
+        [
+          "test_vent_climate_family_oracle",
+          "test_vent_climate_family_oracle_rejects_mutation",
+          "test_vent_policy_family_oracle",
+          "test_vent_policy_family_oracle_rejects_mutation",
+          "test_vent_weather_family_oracle",
+          "test_vent_weather_family_oracle_rejects_mutation",
+          "test_vent_projection_family_oracle",
+          "test_vent_projection_family_oracle_rejects_mutation",
+          "test_vent_rule3_family_oracle",
+          "test_vent_rule3_family_oracle_rejects_mutation",
+          "test_vent_context_family_oracle",
+          "test_vent_context_family_oracle_rejects_mutation",
+          "test_vent_optional_light_family_oracle",
+          "test_vent_optional_light_family_oracle_rejects_mutation",
+          "test_vent_lifecycle_climate_oracle",
+          "test_vent_lifecycle_climate_oracle_rejects_mutation",
+          "test_vent_initialization_family_oracle",
+          "test_vent_initialization_family_oracle_rejects_mutation",
+          "test_vent_lifecycle_identity_oracle",
+          "test_vent_lifecycle_identity_oracle_rejects_mutation",
+          "test_vent_lifecycle_create_context_oracle",
+          "test_vent_lifecycle_create_context_oracle_rejects_mutation",
+          "test_vent_lifecycle_confirmation_oracle",
+          "test_vent_lifecycle_confirmation_oracle_rejects_mutation",
+          "test_vent_lifecycle_action_oracle",
+          "test_vent_lifecycle_action_oracle_rejects_mutation",
+          "test_simulation_profile_metadata_oracle",
+          "test_simulation_profile_metadata_oracle_rejects_mutation",
+          "test_vent_profile_settings_oracle",
+          "test_vent_profile_settings_oracle_rejects_mutation",
+          "test_vent_target_grammar_oracle",
+          "test_vent_target_grammar_oracle_rejects_mutation",
+          "test_vent_historical_bidirectional_oracle",
+          "test_vent_profile_containers_oracle"
+        ]
+      ]
+    },
+    "G02": {
+      "all_s3_rows_have_independent_expected_paths": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally"
+        ]
+      ],
+      "dynamic_static_root_separation": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+          "test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+          "test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+          "test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics"
+        ]
+      ],
+      "historical_alias_bijections": [
+        "test_f02_b3_2_s3_r8",
+        [
+          "test_seven_consumer_historical_alias_bidirectional_bindings",
+          "test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
+        ]
+      ],
+      "independent_s3_expected_paths": [
+        "test_f02_b3_2_s3_r1",
+        [
+          "test_independent_paths_and_real_signatures"
+        ]
+      ],
+      "legacy_alias_dispositions": [
+        "test_f02_b3_2_s3_r9",
+        [
+          "test_simulation_legacy_positional_aliases_are_direct_guard_only",
+          "test_simulation_legacy_alias_accounting_mutation_detection",
+          "test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
+          "test_greenhouse_shared_alias_accounting_rejects_mutation",
+          "test_greenhouse_source_metadata_actual_boundary",
+          "test_greenhouse_unknown_descendants_and_scalar_request_preserved"
+        ]
+      ],
+      "rule2_dynamic_grammar_and_live_corpus": [
+        "test_f02_b3_2_s1_r4",
+        [
+          "test_dynamic_grammar_equals_finite_independent_rule2_schema",
+          "test_checked_in_leaf_corpus_agrees_with_structured_resolution",
+          "test_static_and_dynamic_mapping_collision_is_rejected",
+          "test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+          "test_rule2_actual_terminal_structural_container_diagnostic",
+          "test_rule2_structural_container_fail_closed_controls",
+          "test_rule2_internal_anchor_note_remains_unmapped_and_rejected"
+        ]
+      ],
+      "rule2_structured_static_intersections": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+          "test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+          "test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar",
+          "test_rule2_reference_static_languages_and_supported_identity_partitions"
+        ]
+      ],
+      "simulation_dynamic_grammar": [
+        "test_f02_b3_2_s3_r8",
+        [
+          "test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+          "test_simulation_dynamic_profile_supported_evidence_types",
+          "test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+          "test_simulation_direct_invalid_root_container",
+          "test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+          "test_simulation_direct_threshold_invalid_types_and_ranges",
+          "test_simulation_selector_missing_match_fields",
+          "test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+          "test_simulation_loader_invalid_contract_classes",
+          "test_simulation_loader_media_alias_disabled_entry_and_normalization"
+        ]
+      ],
+      "source_inventory_and_audit_negative_control": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_guard_callsite_inventory_matches_independent_source_transcription",
+          "test_condition_source_callsite_and_proof_references_resolve",
+          "test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
+          "test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+          "test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+          "test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
+        ]
+      ],
+      "static_alias_catalog_and_intersections": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_static_alias_catalog_and_s3_rows_are_exactly_pinned",
+          "test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve",
+          "test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline"
+        ]
+      ],
+      "ventilation_dynamic_grammar": [
+        "test_f02_b3_2_s3_r6",
+        [
+          "test_vent_profile_settings_oracle",
+          "test_vent_target_grammar_oracle",
+          "test_vent_profile_containers_oracle",
+          "test_vent_historical_bidirectional_oracle",
+          "test_vent_profile_settings_actual_validation_and_ambiguity",
+          "test_vent_profile_target_layout_boundary",
+          "test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
+          "test_vent_target_grammar_real_boundary",
+          "test_vent_target_grammar_invalid_context_and_competing_mapping",
+          "test_vent_profile_container_actual_boundary",
+          "test_vent_profile_context_carrier_applicability_selected_and_unselected"
+        ]
+      ]
+    }
+  },
+  "non_test_conditions": [
+    "exact condition and source-inventory SHA-256",
+    "all 73 source identities and 7 protected identities",
+    "nine consumers and all coverage dimensions",
+    "exact 22-condition/source/path/invariant/oracle bindings",
+    "G01 and G02 mandatory groups and every parameterized instance",
+    "Package-A A01-A06/N1-N7/auxiliary groups and mapping digest",
+    "process-specific DB isolation verdict",
+    "canonical generator --check",
+    "committed executable/runtime/package identity",
+    "child exit and all failure/error/skip outcomes"
+  ],
+  "numerical_conditions": {
+    "PACKAGE_A_EXPECTED_AUXILIARY_IDS": [
+      "A2-ENV-001",
+      "audit-negative-controls"
+    ],
+    "PACKAGE_A_EXPECTED_PARENT_IDS": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06"
+    ],
+    "PACKAGE_A_EXPECTED_SUBCONDITION_IDS": [
+      "N1.1",
+      "N1.2",
+      "N1.3",
+      "N2.1",
+      "N2.2",
+      "N2.3",
+      "N3.1",
+      "N3.2",
+      "N3.3",
+      "N4.1",
+      "N4.2",
+      "N5.1",
+      "N6.1",
+      "N7.1"
+    ],
+    "PACKAGE_A_MAPPING_SHA256": "278124884fd4d76ab58d0b585917ab0600253960970bac736bb11f6c3f4f9eb5",
+    "PACKAGE_A_REQUIRED_GROUPS": {
+      "A01": [
+        "r14_simulation_zero_regressions",
+        "r14_representation",
+        "r15_numerical",
+        "r15_audit_negative"
+      ],
+      "A02": [
+        "r16_numerical",
+        "r16_audit_negative",
+        "r18_a06"
+      ],
+      "A03": [
+        "r15_confirmation",
+        "r16_numerical",
+        "r17_accounting",
+        "r18_a04",
+        "r18_a05",
+        "r18_a06"
+      ],
+      "A04": [
+        "r17_flow_discovery",
+        "r18_a04"
+      ],
+      "A05": [
+        "r16_numerical",
+        "r17_accounting",
+        "r18_a05",
+        "r18_numeric_domain"
+      ],
+      "A06": [
+        "r16_numerical",
+        "r18_a06"
+      ],
+      "A2-ENV-001": [
+        "database_isolation"
+      ],
+      "N1.1": [
+        "r14_representation",
+        "r15_numerical",
+        "r15_audit_negative"
+      ],
+      "N1.2": [
+        "r15_confirmation",
+        "r16_numerical",
+        "r17_accounting"
+      ],
+      "N1.3": [
+        "r17_flow_discovery",
+        "r18_a04"
+      ],
+      "N2.1": [
+        "r14_known_rounding_defect",
+        "r15_numerical",
+        "r15_audit_negative"
+      ],
+      "N2.2": [
+        "r15_numerical",
+        "r16_numerical",
+        "r18_a05",
+        "r18_a06"
+      ],
+      "N2.3": [
+        "r16_numerical",
+        "r18_numeric_domain",
+        "r18_a05"
+      ],
+      "N3.1": [
+        "r17_accounting",
+        "r18_a05"
+      ],
+      "N3.2": [
+        "r17_accounting",
+        "r18_a05"
+      ],
+      "N3.3": [
+        "r18_a05"
+      ],
+      "N4.1": [
+        "r16_numerical",
+        "r18_numeric_domain"
+      ],
+      "N4.2": [
+        "r18_numeric_domain"
+      ],
+      "N5.1": [
+        "r16_numerical",
+        "r18_a05",
+        "r18_a06"
+      ],
+      "N6.1": [
+        "r15_confirmation",
+        "r16_numerical",
+        "r17_accounting",
+        "r18_a04",
+        "r18_a05",
+        "r18_a06"
+      ],
+      "N7.1": [
+        "r16_numerical",
+        "r18_a04",
+        "r18_a05",
+        "r18_a06"
+      ],
+      "audit-negative-controls": [
+        "r18_numeric_audit"
+      ]
+    },
+    "R11_CONSUMER_GROUPS": {
+      "b01_actual_dose_state_paths": [
+        "test_f02_b3_2_s3_r17_simulation",
+        [
+          "test_actual_simulation_each_dose_state_field_preserves_typed_identity",
+          "test_actual_simulation_dose_and_state_nested_container_equivalence",
+          "test_actual_simulation_both_reading_roots_metadata_identity"
+        ]
+      ],
+      "b01_actual_reading_root_carriers": [
+        "test_f02_b3_2_s3_r13_simulation",
+        [
+          "test_each_direct_simulation_root_rejects_original_typed_evidence",
+          "test_reading_fields_at_actual_simulation_guard_preserve_evidence"
+        ]
+      ],
+      "b01_direct_dose_recursive_carriers": [
+        "test_f02_b3_2_s3_r13_simulation",
+        [
+          "test_simulation_actual_dose_nested_carriers_preserve_typed_diagnostic"
+        ]
+      ],
+      "b01_profile_result_carriers": [
+        "test_f02_b3_2_s3_r14_shared_carrier",
+        [
+          "test_shared_result_cannot_hide_evidence_from_profile_provenance",
+          "test_shared_result_profile_metadata_checks_each_evidence_class"
+        ]
+      ],
+      "b01_state_recursive_carriers": [
+        "test_f02_b3_2_s3_r18_package_b",
+        [
+          "test_b01_state_recursive_carrier_preserves_exact_path_and_evidence"
+        ]
+      ],
+      "b02_profile_identity_and_typed_evidence": [
+        "test_f02_b3_2_s3_r1",
+        [
+          "test_dynamic_simulation_profile_resolves_real_structured_identity"
+        ]
+      ],
+      "b02_profile_mapping_oracle": [
+        "test_f02_b3_2_s3_r8",
+        [
+          "test_simulation_grammar_bidirectional_independent_of_generated_vocabulary"
+        ]
+      ],
+      "b02_profile_selection_and_competing_binding": [
+        "test_f02_b3_2_s3_r18_package_b",
+        [
+          "test_b02_unique_matching_profile_beats_first_unselected_conflict_and_keeps_provenance",
+          "test_b02_selected_profile_rejects_competing_wrong_static_binding"
+        ]
+      ],
+      "b02_profile_typed_selection_and_ambiguity": [
+        "test_f02_b3_2_s3_r8",
+        [
+          "test_simulation_dynamic_profile_supported_evidence_types",
+          "test_simulation_approval_first_matching_profile_is_diagnostic_not_selection"
+        ]
+      ],
+      "b03_previous_dose_branch_intersections": [
+        "test_f02_b3_2_s3_r18_package_b",
+        [
+          "test_b03_previous_dose_branch_intersections_fail_closed_with_valid_control"
+        ]
+      ],
+      "b04_direct_simulation_numeric_dependencies": [
+        "test_f02_b3_2_s3_r18_package_b",
+        [
+          "test_b04_direct_numeric_advisory_uses_only_caller_state_and_preserves_bounds"
+        ]
+      ],
+      "c01_workflow_dose_feedback_semantics": [
+        "test_f02_b3_2_s3_r19_c01",
+        [
+          "test_c01_exact_family_metadata_and_bidirectional_actual_bindings",
+          "test_c01_exact_contract_oracle_rejects_metadata_mutations",
+          "test_c01_wrong_static_binding_is_detected_by_oracle",
+          "test_c01_competing_static_binding_is_rejected_by_actual_resolver",
+          "test_c01_all_typed_carriers_reject_at_exact_actual_workflow_path",
+          "test_c01_valid_dose_ml_controls_actual_evaluate_only_output",
+          "test_c01_missing_or_invalid_dose_ml_cannot_yield_valid_decision",
+          "test_c01_invalid_raw_feedback_flag_is_rejected_before_storage",
+          "test_c01_feedback_default_and_actual_previous_dose_dependencies"
+        ]
+      ],
+      "d01_greenhouse_water_level_and_prior_dose_state": [
+        "test_f02_b3_2_s3_r20_d01",
+        [
+          "test_d01_independent_greenhouse_water_and_state_contract_oracle",
+          "test_d01_audit_gate_requires_manifest_and_specific_group_nodes",
+          "test_d01_contract_oracle_detects_row_alias_and_semantic_mutations",
+          "test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
+          "test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
+          "test_d01_all_typed_evidence_rejected_at_water_and_state_paths"
+        ]
+      ],
+      "d02_pump_create_run_limit": [
+        "test_f02_b3_2_s3_r21_d02",
+        [
+          "test_d02_independent_actual_create_limit_oracle",
+          "test_d02_audit_gate_requires_exact_nodes_and_non_skipped_cases",
+          "test_d02_contract_oracle_rejects_row_alias_and_semantic_mutations",
+          "test_d02_actual_first_operation_limit_bounds_reservation",
+          "test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit",
+          "test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes",
+          "test_d02_all_typed_evidence_rejected_at_actual_create_limit"
+        ]
+      ],
+      "d03_pump_transition_delivered_volume": [
+        "test_f02_b3_2_s3_r22_d03",
+        [
+          "test_d03_independent_actual_confirm_volume_contract_oracle",
+          "test_d03_audit_gate_requires_exact_nodes_and_non_skipped_cases",
+          "test_d03_contract_oracle_rejects_mapping_semantics_and_manifest_mutations",
+          "test_d03_actual_valid_delivery_confirms_and_persists_original_evidence",
+          "test_d03_missing_or_invalid_delivery_rejects_without_mutation",
+          "test_d03_delivery_scope_version_metadata_and_replay_intersections",
+          "test_d03_all_typed_evidence_rejected_at_delivery_path_before_database",
+          "test_d03_delivery_on_cancel_is_not_a_confirmed_delivery",
+          "test_d03_nonfinite_delivery_http_is_controlled_422",
+          "test_d03_delivery_error_normalization_omission_recreates_http_500"
+        ]
+      ],
+      "d04_vent_controller_hysteresis": [
+        "test_f02_b3_2_s3_r23_d04",
+        [
+          "test_d04_independent_actual_hysteresis_contract_oracle",
+          "test_d04_audit_gate_requires_exact_nodes_and_non_skipped_cases",
+          "test_d04_contract_oracle_rejects_mapping_metadata_and_domain_mutations",
+          "test_d04_invalid_hysteresis_overrides_block_actual_decisions_without_actuation",
+          "test_d04_default_and_profile_gap_bound_control_hysteresis_policy",
+          "test_d04_open_position_holds_inside_actual_profile_hysteresis_band",
+          "test_d04_release_boundary_is_inclusive_and_band_specific",
+          "test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections",
+          "test_d04_actual_humidity_demand_is_not_cleared_by_temperature_band",
+          "test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation",
+          "test_d04_nested_typed_carriers_are_rejected_at_actual_policy_input"
+        ]
+      ],
+      "d05_vent_lifecycle_override_duration": [
+        "test_f02_b3_2_s3_r24_d05",
+        [
+          "test_d05_independent_actual_duration_contract_oracle",
+          "test_d05_audit_gate_requires_exact_nodes_and_non_skipped_cases",
+          "test_d05_contract_oracle_rejects_method_mapping_and_metadata_mutations",
+          "test_d05_method_scope_and_duration_path_intersections_are_exact",
+          "test_d05_missing_duration_is_a_required_method_argument",
+          "test_d05_actual_duration_domain_is_bounded_and_checked_before_database",
+          "test_d05_unrepresentable_integer_duration_is_a_controlled_rejection",
+          "test_d05_expiry_boundary_is_exact_and_preserves_activation_history",
+          "test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate",
+          "test_d05_all_typed_evidence_rejected_at_duration_before_database",
+          "test_d05_nested_typed_evidence_rejected_without_scalar_alias_promotion"
+        ]
+      ],
+      "database_isolation": [
+        "test_f02_b3_2_database_isolation",
+        [
+          "test_missing_correct_database_configuration_fails_before_import",
+          "test_misspelled_only_configuration_fails_without_opening_owner_sentinel",
+          "test_correct_but_ineffective_assignment_mismatch_fails_before_import",
+          "test_real_store_with_ineffective_path_is_rejected_without_identity_patching",
+          "test_child_attestation_rejects_parent_or_runtime_identity_mismatch",
+          "test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged",
+          "test_hash_pinned_fixture_raw_writable_connection_is_blocked",
+          "test_sqlite_open_outside_private_root_is_blocked_before_file_mutation"
+        ]
+      ],
+      "r12_policy_callers": [
+        "test_f02_b3_2_s3_r12_callers",
+        [
+          "test_workflow_explicit_absent_component_cannot_override_top_scope",
+          "test_accounting_invalid_scope_uses_existing_422_error_envelope",
+          "test_actual_workflow_rejects_malformed_scope_before_policy_lookup",
+          "test_scope_resolution_preserves_valid_identity",
+          "test_absent_scope_remains_absent",
+          "test_pump_rest_rejects_malformed_scope_before_mutation"
+        ]
+      ],
+      "r12_simulation_bounded": [
+        "test_f02_b3_2_s3_r12_simulation",
+        [
+          "test_network_freshness_uses_valid_source_and_limit_causally",
+          "test_none_freshness_changes_only_limit",
+          "test_unrepresentable_numeric_values_fail_closed_without_overflow",
+          "test_unrepresentable_decision_and_feedback_values_fail_closed",
+          "test_non_boolean_control_carriers_are_not_interpreted_as_flags",
+          "test_literal_cycle_active_changes_hysteresis_advisory_only",
+          "test_literal_feedback_requirement_preserves_advisory_gating",
+          "test_flag_validation_omission_mutation_is_detected"
+        ]
+      ],
+      "r13_policy_conformance": [
+        "test_f02_b3_2_s3_r13_policy",
+        [
+          "test_fixture_revision_and_existing_diagnostic_matrix_version",
+          "test_policy_versioned_identity_fixtures",
+          "test_policy_invalid_scope_fixture_rejects_before_any_write",
+          "test_workflow_conflicting_scope_never_selects_policy"
+        ]
+      ],
+      "r13_upstream_flags": [
+        "test_f02_b3_2_s3_r13_flags",
+        [
+          "test_pump_create_rejects_unsupported_raw_feedback_before_database",
+          "test_workflow_rejects_unsupported_raw_feedback_before_decision",
+          "test_workflow_http_classifies_invalid_raw_feedback",
+          "test_valid_feedback_flags_forward_without_coercion",
+          "test_pump_rest_schema_rejects_invalid_flags_without_mutation",
+          "test_pump_rest_valid_nullable_flag_forwarding",
+          "test_typed_feedback_evidence_keeps_original_identity_path",
+          "test_raw_feedback_validation_precedes_database_access",
+          "test_removing_early_feedback_validation_reaches_database_mutation_sentinel"
+        ]
+      ],
+      "r14_audit_negative": [
+        "test_f02_b3_2_s3_r14_audit",
+        [
+          "test_r14_mandatory_proof_cannot_be_missing_skipped_or_expected_failure",
+          "test_r14_does_not_clear_global_obligations"
+        ]
+      ],
+      "r14_downstream": [
+        "test_f02_b3_2_s3_r14_downstream",
+        [
+          "test_actual_pump_transaction_rejects_blocked_recommendation_without_records",
+          "test_actual_workflow_http_reports_block_without_recommendation_or_write",
+          "test_actual_pump_http_rejects_block_without_reservation",
+          "test_same_scope_confirmed_usage_is_not_reset_by_blocked_dose",
+          "test_independently_rounded_advice_is_reinterpreted_by_lifecycle_not_as_delivery"
+        ]
+      ],
+      "r14_known_rounding_defect": [
+        "test_f02_b3_2_s3_r14_rounding_discovery",
+        [
+          "test_reproduce_simulation_binary_scale_overshoots_existing_volume_limit",
+          "test_reproduce_pump_binary_scale_overshoots_existing_reservation_limit"
+        ]
+      ],
+      "r14_representation": [
+        "test_f02_b3_2_s3_r14_representation",
+        [
+          "test_zero_or_unrepresentable_never_yields_authority",
+          "test_existing_representation_boundary_is_not_a_physical_threshold",
+          "test_zero_representation_guard_omission_reproduces_both",
+          "test_separate_conservative_rounding_is_not_a_delivery_measurement"
+        ]
+      ],
+      "r14_shared_carrier": [
+        "test_f02_b3_2_s3_r14_shared_carrier",
+        [
+          "test_shared_result_cannot_hide_evidence_from_profile_provenance",
+          "test_shared_result_profile_metadata_checks_each_evidence_class",
+          "test_shared_profile_carrier_fix_omission_is_detected",
+          "test_cyclic_irrelevant_container_is_handled_without_recursion"
+        ]
+      ],
+      "r14_simulation_zero_regressions": [
+        "test_f02_b3_2_s3_r13_simulation",
+        [
+          "test_calculated_recommendation_never_overflows_or_rounds_to_zero[dose-rounded-to-zero]",
+          "test_calculated_recommendation_never_overflows_or_rounds_to_zero[runtime-rounded-to-zero]",
+          "test_simulation_static_and_dynamic_language_partition",
+          "test_simulation_static_language_mutations_fail",
+          "test_simulation_actual_dose_nested_carriers_preserve_typed_diagnostic"
+        ]
+      ],
+      "r15_audit_negative": [
+        "test_f02_b3_2_s3_r15_audit",
+        [
+          "test_numerical_manifest_rejects_missing_or_nonpassing_proofs",
+          "test_r15_requires_actual_advisory_and_independent_downstream_omissions_and_preserves_globals"
+        ]
+      ],
+      "r15_confirmation": [
+        "test_f02_b3_2_s3_r15_confirmation_discovery",
+        [
+          "test_reproduce_confirmation_accepts_synthetic_delivery_above_immutable_authorization"
+        ]
+      ],
+      "r15_numerical": [
+        "test_f02_b3_2_s3_r15_numerical",
+        [
+          "test_simulation_neighboring_binary_boundaries_use_exact_original_limits",
+          "test_simulation_exact_original_remainder_with_nonzero_usage",
+          "test_simulation_runtime_cap_and_nominal_rate_do_not_widen_limits",
+          "test_simulation_underflow_overflow_nonfinite_fail_closed",
+          "test_simulation_exact_guard_omission_recreates_r14_overshoot",
+          "test_pump_independent_guard_rejects_unsafe_advisory_and_rolls_back",
+          "test_pump_guard_omission_reproduces_overshoot_even_when_advisory_bypassed",
+          "test_exact_snapshot_addition_includes_existing_real_usage",
+          "test_actual_http_limits_reject_binary_overshoot_without_writes",
+          "test_pump_reservation_neighbors_independent_of_advisory",
+          "test_exact_accounting_snapshot_avoids_rounded_sum_loss",
+          "test_first_operation_rejects_integer_policy_conversion_that_widens_or_changes_flow",
+          "test_first_operation_retains_non_widening_integer_limit_conversion",
+          "test_policy_update_does_not_erase_adjacent_narrowing_or_widen_integer"
+        ]
+      ],
+      "r16_audit_negative": [
+        "test_f02_b3_2_s3_r16_audit",
+        [
+          "test_r16_exact_manifest_never_accepts_missing_or_nonpassing",
+          "test_r16_keeps_global_obligations_and_requires_causal_actual_nodes"
+        ]
+      ],
+      "r16_numerical": [
+        "test_f02_b3_2_s3_r16_numerical",
+        [
+          "test_actual_sqlite_history_direct_and_http_workflow_authority",
+          "test_actual_workflow_projection_guard_omission_recreates_reproduced_defect",
+          "test_sqlite_policy_and_usage_are_read_in_same_snapshot",
+          "test_original_integer_confirmation_is_not_rounded_below_hard_cap",
+          "test_confirmation_exact_lower_and_adjacent_with_raw_event_and_replay",
+          "test_confirmation_hardcap_guard_omission_accepts_adjacent_overshoot",
+          "test_decision_ceiling_is_exact_or_smallest_higher_float",
+          "test_persisted_exact_accounting_across_lifecycle_midnight_and_uncertainty",
+          "test_actual_persisted_cycle_budget_and_sqlite_history_bind_workflow",
+          "test_actual_http_adjacent_confirmation_is_fault_not_delivery_and_replay_safe",
+          "test_confirmation_wrong_scope_does_not_change_either_resource",
+          "test_inexact_integer_under_cap_does_not_become_fabricated_confirmed_delivery"
+        ]
+      ],
+      "r17_accounting": [
+        "test_f02_b3_2_s3_r17_accounting",
+        [
+          "test_real_persisted_confirmations_exact_sum_independent_of_operation_order",
+          "test_malformed_persisted_active_reservation_fails_closed_without_mutation",
+          "test_confirmation_replaces_only_own_reservation_preserving_prior_exact_usage",
+          "test_successful_confirmation_replaces_own_reservation_once",
+          "test_actual_configured_trusted_timezone_reservation_and_confirmation_day"
+        ]
+      ],
+      "r17_flow_discovery": [
+        "test_f02_b3_2_s3_r17_flow_discovery",
+        [
+          "test_reproduce_original_integer_flow_crossing_existing_consistency_boundary"
+        ]
+      ],
+      "r18_a04": [
+        "test_f02_b3_2_s3_r18_flow",
+        [
+          "test_actual_direct_rejects_invalid_flow_without_durable_mutation",
+          "test_actual_valid_representation_continues_existing_consistency_checks",
+          "test_actual_http_invalid_flow_is_controlled_422_and_does_not_write",
+          "test_invalid_flow_does_not_bypass_scope_or_version",
+          "test_actual_flow_representation_guard_omission_recreates_historical_confirmation",
+          "test_existing_consistency_inclusive_limit_and_adjacent_outside",
+          "test_actual_http_valid_flow_and_framework_malformed_json_are_distinct",
+          "test_invalid_representable_flow_after_deadline_preserves_legitimate_timeout_reconciliation"
+        ]
+      ],
+      "r18_a05": [
+        "test_f02_b3_2_s3_r18_accounting",
+        [
+          "test_actual_fault_event_day_not_creation_day_with_cross_midnight",
+          "test_missing_fault_event_created_day_fallback_defensive_malformed_fixture",
+          "test_selected_malformed_persisted_accounting_value_is_controlled_and_not_written",
+          "test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates",
+          "test_selected_exact_integer_storage_preserves_exact_existing_quantity",
+          "test_valid_closed_cycle_uncertainty_still_blocks_new_cycle",
+          "test_malformed_closed_cycle_carried_uncertainty_blocks_new_cycle_without_write",
+          "test_closed_cycle_uncertainty_default_omission_mutation_reopens_unauthorized_cycle",
+          "test_malformed_active_reservation_cannot_timeout_reconcile_to_zero",
+          "test_malformed_persisted_current_cycle_budget_fails_closed_without_write",
+          "test_exact_integer_current_cycle_budget_is_preserved",
+          "test_operation_cycle_payload_relational_binding_mismatch_fails_closed_and_omission_recreates",
+          "test_legacy_payload_missing_cycle_number_uses_migration_backfill",
+          "test_malformed_operation_cycle_identity_fails_closed_without_write",
+          "test_stale_advisory_does_not_authorize_later_creation_after_policy_change",
+          "test_malformed_confirmed_accounting_blocks_actual_create_without_writes",
+          "test_active_negative_zero_reservation_cannot_timeout_reconcile_to_zero",
+          "test_zero_confirmed_delivery_fails_closed_in_workflow_and_http"
+        ]
+      ],
+      "r18_a06": [
+        "test_f02_b3_2_s3_r18_a06",
+        [
+          "test_concurrent_policy_commit_between_advisory_and_create_is_recomputed_and_durable",
+          "test_workflow_policy_cycle_and_usage_share_one_snapshot_during_concurrent_commit",
+          "test_persisted_runtime_authority_mismatch_is_rejected_without_writes",
+          "test_persisted_runtime_authority_mismatch_has_http_422_without_writes",
+          "test_authorized_runtime_snapshot_guard_omission_recreates_widening",
+          "test_unrepresentable_reported_duration_is_controlled_direct_error_without_writes",
+          "test_unrepresentable_reported_duration_has_http_422_envelope_without_writes",
+          "test_unrepresentable_immutable_authority_is_controlled_direct_error_without_writes",
+          "test_unrepresentable_immutable_authority_has_http_422_envelope_without_writes",
+          "test_valid_immutable_runtime_and_duration_control_still_confirms"
+        ]
+      ],
+      "r18_numeric_audit": [
+        "test_f02_b3_2_s3_r18_numeric_audit",
+        [
+          "test_package_a_gate_accepts_complete_required_groups",
+          "test_package_a_gate_rejects_missing_failed_skipped_xfailed_or_substituted_proof",
+          "test_package_a_gate_requires_successful_child_and_database_isolation",
+          "test_package_a_gate_rejects_missing_subcondition_mapping"
+        ]
+      ],
+      "r18_numeric_domain": [
+        "test_f02_b3_2_s3_r18_numeric_domain",
+        [
+          "test_actual_lifecycle_exact_daily_and_cycle_sum_is_order_independent",
+          "test_finite_selected_rows_with_unrepresentable_aggregate_fail_closed_without_writes"
+        ]
+      ],
+      "scope_validation": [
+        "test_f02_b3_2_s3_r11_scope",
+        [
+          "test_policy_malformed_scope_cannot_update_absent_resource",
+          "test_create_malformed_scope_cannot_create_absent_resource",
+          "test_transition_malformed_scope_cannot_mutate_unscoped_operation",
+          "test_scope_rejected_before_db_access_all_pump_boundaries",
+          "test_policy_none_scope_and_string_normalization_are_preserved",
+          "test_scope_typed_evidence_keeps_original_guard_diagnostic",
+          "test_scope_validation_omission_mutation_is_detected"
+        ]
+      ],
+      "simulation_time_freshness": [
+        "test_f02_b3_2_s3_r11_simulation",
+        [
+          "test_supplied_falsy_time_is_invalid_not_server_clock",
+          "test_none_age_cannot_disable_legacy_freshness",
+          "test_default_clock_and_age_still_support_fresh_advisory",
+          "test_freshness_inclusive_boundary",
+          "test_structured_source_none_freshness_is_blocked",
+          "test_time_and_freshness_omission_mutations_are_detected"
+        ]
+      ]
+    },
+    "R11_REQUIRED_PROOF_GROUPS": [
+      "scope_validation",
+      "simulation_time_freshness",
+      "r12_policy_callers",
+      "r12_simulation_bounded",
+      "r13_policy_conformance",
+      "r13_upstream_flags",
+      "r14_simulation_zero_regressions",
+      "r14_representation",
+      "r14_shared_carrier",
+      "r14_downstream",
+      "r14_audit_negative",
+      "r14_known_rounding_defect",
+      "r15_numerical",
+      "r15_confirmation",
+      "r15_audit_negative",
+      "r16_numerical",
+      "r16_audit_negative",
+      "r18_a04",
+      "r18_a05",
+      "r18_a06",
+      "r18_numeric_domain",
+      "r17_accounting",
+      "r17_flow_discovery",
+      "r18_numeric_audit",
+      "b01_actual_dose_state_paths",
+      "b01_actual_reading_root_carriers",
+      "b01_direct_dose_recursive_carriers",
+      "b01_state_recursive_carriers",
+      "b01_profile_result_carriers",
+      "b02_profile_selection_and_competing_binding",
+      "b02_profile_mapping_oracle",
+      "b02_profile_identity_and_typed_evidence",
+      "b02_profile_typed_selection_and_ambiguity",
+      "b03_previous_dose_branch_intersections",
+      "b04_direct_simulation_numeric_dependencies",
+      "c01_workflow_dose_feedback_semantics",
+      "d01_greenhouse_water_level_and_prior_dose_state",
+      "d02_pump_create_run_limit",
+      "d03_pump_transition_delivered_volume",
+      "d04_vent_controller_hysteresis",
+      "d05_vent_lifecycle_override_duration"
+    ],
+    "R14_UNRESOLVED": [
+      "rule4_simulation_binary_rounding_can_exceed_existing_limits"
+    ],
+    "R16_UNRESOLVED": [
+      "end_to_end_numerical_domain_and_accounting_equivalence"
+    ],
+    "UNESTABLISHED": [
+      "ventilation_modern_and_legacy_dynamic_profile_grammar",
+      "rule4_simulation_non_string_profile_key_disposition",
+      "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+      "independent_all_supported_paths_and_ambiguities"
+    ]
+  },
+  "proof_case_count_sum": 3795,
+  "proof_files": [
+    "tests/test_f02_b3_2_s3_r6.py",
+    "tests/test_f02_b3_2_s3_r7.py",
+    "tests/test_f02_b3_2_s3_r1.py",
+    "tests/test_f02_b3_2_s3_r5.py",
+    "tests/test_f02_b3_2_s3_r8.py",
+    "tests/test_f02_b3_2_s3_r9.py",
+    "tests/test_f02_b3_2_s3_r3.py",
+    "tests/test_f02_b3_2_s3_r4.py",
+    "tests/test_m3_d_water_source.py",
+    "tests/test_m3_d_pump_simulation.py",
+    "tests/test_f02_b3_2_s3_r10_policy.py",
+    "tests/test_f02_b3_2_s3_r10_water.py",
+    "tests/test_f02_b3_2_s3_r10_simulation.py",
+    "tests/test_f02_b3_2_s3_r10_audit.py",
+    "tests/test_f02_b3_2_s3_r11_scope.py",
+    "tests/test_f02_b3_2_s3_r11_simulation.py",
+    "tests/test_f02_b3_2_s3_r12_callers.py",
+    "tests/test_f02_b3_2_s3_r12_simulation.py",
+    "tests/test_f02_b3_2_s3_r13_policy.py",
+    "tests/test_f02_b3_2_s3_r13_flags.py",
+    "tests/test_f02_b3_2_s3_r13_simulation.py",
+    "tests/test_f02_b3_2_s3_r14_representation.py",
+    "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+    "tests/test_f02_b3_2_s3_r14_downstream.py",
+    "tests/test_f02_b3_2_s3_r14_audit.py",
+    "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+    "tests/test_f02_b3_2_s3_r15_numerical.py",
+    "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+    "tests/test_f02_b3_2_s3_r15_audit.py",
+    "tests/test_f02_b3_2_s3_r16_numerical.py",
+    "tests/test_f02_b3_2_s3_r16_audit.py",
+    "tests/test_f02_b3_2_s3_r17_accounting.py",
+    "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+    "tests/test_f02_b3_2_s3_r17_simulation.py",
+    "tests/test_f02_b3_2_s3_r18_flow.py",
+    "tests/test_f02_b3_2_s3_r18_accounting.py",
+    "tests/test_f02_b3_2_s3_r18_a06.py",
+    "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+    "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+    "tests/test_f02_b3_2_s3_r18_package_b.py",
+    "tests/test_f02_b3_2_database_isolation.py",
+    "tests/test_f02_b3_2_s3_r19_c01.py",
+    "tests/test_f02_b3_2_s3_r20_d01.py",
+    "tests/test_f02_b3_2_s3_r21_d02.py",
+    "tests/test_f02_b3_2_s3_r22_d03.py",
+    "tests/test_f02_b3_2_s3_r23_d04.py",
+    "tests/test_f02_b3_2_s3_r24_d05.py",
+    "tests/test_f02_b3_2_s1_r4.py",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+  ],
+  "proof_manifest": {
+    "test_f02_b3_2_database_isolation": [
+      8,
+      "d41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d"
+    ],
+    "test_f02_b3_2_s1_r4": [
+      70,
+      "8f27b759ca5aa95c1ada8a6156cf26503f7bad60a7dcd984934207917a438f6b"
+    ],
+    "test_f02_b3_2_s3_r1": [
+      82,
+      "f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4"
+    ],
+    "test_f02_b3_2_s3_r10_audit": [
+      9,
+      "bb9af71c5cfb5bf19a8d7391d317c0a22851a97749e6fa83dd894eb9b29168a7"
+    ],
+    "test_f02_b3_2_s3_r10_policy": [
+      173,
+      "e2e07355ef9c227a4dbfd94d8814dc02c4ae5f5b14a896bc6566643cbcc68606"
+    ],
+    "test_f02_b3_2_s3_r10_simulation": [
+      20,
+      "0e903a763980e262887bc771d01370b6e3c486de9a7f27dd712ac09cd20b2797"
+    ],
+    "test_f02_b3_2_s3_r10_water": [
+      191,
+      "6f57c740be6991961888cd674f96e02f705a90f0aa2d049e26cc367934169a6a"
+    ],
+    "test_f02_b3_2_s3_r11_scope": [
+      54,
+      "fa3ebf9ba3e5e476c6215dfe9eb7da3aa3e65d13c9da4057ea0c24c84e16fc55"
+    ],
+    "test_f02_b3_2_s3_r11_simulation": [
+      16,
+      "2cf332d76909fcd129fe56d109442f296fe42c2de09b29daeb93ae20dfc48769"
+    ],
+    "test_f02_b3_2_s3_r12_callers": [
+      67,
+      "06884b77c8d79618674912e7e989f6abe6131a6d93732e97a9101dbb2fcb9358"
+    ],
+    "test_f02_b3_2_s3_r12_simulation": [
+      28,
+      "b105a8feeb457686d74c0f9075636a07616552eb5d693345b0febfac1192b327"
+    ],
+    "test_f02_b3_2_s3_r13_flags": [
+      53,
+      "51ef0b5698ceaf963b409085f44d40a21dbf6680b6bef468b2881ae00a3a35d3"
+    ],
+    "test_f02_b3_2_s3_r13_policy": [
+      25,
+      "549161d5bbdfa6ca485dd91fbb858059dfa4dd3da9a706024259de2abf8af071"
+    ],
+    "test_f02_b3_2_s3_r13_simulation": [
+      191,
+      "2f0c8dd90e9cd2a250ebcde8e6d1738c152d83834a6896dd5c079a86e3256f08"
+    ],
+    "test_f02_b3_2_s3_r14_audit": [
+      7,
+      "0fcc5679b28935e8d579efdbe4066bacacb1c788aa63dcf25cb00165dcd803c5"
+    ],
+    "test_f02_b3_2_s3_r14_downstream": [
+      8,
+      "418408934e85a626e337035e4652166ebdd3e4965574191e69d1ea969bc954b3"
+    ],
+    "test_f02_b3_2_s3_r14_representation": [
+      20,
+      "746ab17c2c1b204f69e79c84a0de7ef4662c901f7059bd1b182e32938aa246f3"
+    ],
+    "test_f02_b3_2_s3_r14_rounding_discovery": [
+      2,
+      "35bd9647722b92ae95c70d6818cc9b40a03c1d524a1f3e4d9227e36af89d6f32"
+    ],
+    "test_f02_b3_2_s3_r14_shared_carrier": [
+      33,
+      "305513b8eb63e463005ea17c2d2a10fdd90df000149c02aa766153a188a31849"
+    ],
+    "test_f02_b3_2_s3_r15_audit": [
+      5,
+      "425eb12a379728e492f65e4ae069a3fe0e1011c9acfb0a81083390c83d5015c4"
+    ],
+    "test_f02_b3_2_s3_r15_confirmation_discovery": [
+      1,
+      "c9843c077adef80a22e8d89d0369c09f3853ec5d01af94294ae14d126d5d241b"
+    ],
+    "test_f02_b3_2_s3_r15_numerical": [
+      57,
+      "ab8253ce70bac41cc342cbc8d50b274c8b411e73b906dd886d912bb50f46a87e"
+    ],
+    "test_f02_b3_2_s3_r16_audit": [
+      5,
+      "7a96094a4f991637e5d5670957576e9f102c4991699f26ce2da644661b90d9cd"
+    ],
+    "test_f02_b3_2_s3_r16_numerical": [
+      15,
+      "4c2b4e0bde08917cbf9d5de63b40c8b4f7c5748f0156ae4d93aa5993b04efe88"
+    ],
+    "test_f02_b3_2_s3_r17_accounting": [
+      7,
+      "50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7"
+    ],
+    "test_f02_b3_2_s3_r17_flow_discovery": [
+      1,
+      "e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af"
+    ],
+    "test_f02_b3_2_s3_r17_simulation": [
+      99,
+      "feeab099ff180e234b16263488f9fde49060234e66f8132924e7a7310964b40b"
+    ],
+    "test_f02_b3_2_s3_r18_a06": [
+      12,
+      "e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766"
+    ],
+    "test_f02_b3_2_s3_r18_accounting": [
+      69,
+      "9b521b7764fa3cdae644070f2ed635a22d3d5244693cf9777c199745f9e62546"
+    ],
+    "test_f02_b3_2_s3_r18_flow": [
+      36,
+      "8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca"
+    ],
+    "test_f02_b3_2_s3_r18_numeric_audit": [
+      8,
+      "256c1f6b83c6e79a5acdcb9aa54418098e4dc97089e3735b706102afb13a4097"
+    ],
+    "test_f02_b3_2_s3_r18_numeric_domain": [
+      3,
+      "265571a142b8f90460f95506cac18bdd1dad6348959b96093b5723b0ee3edcdc"
+    ],
+    "test_f02_b3_2_s3_r18_package_b": [
+      33,
+      "031b3674f208d77485a47c4cd372b611d35cc951217c9992b112068f44f54061"
+    ],
+    "test_f02_b3_2_s3_r19_c01": [
+      29,
+      "1a790a4058d0ee5585944ea2de55143033621fd54dd2b342fd1656644e9183b9"
+    ],
+    "test_f02_b3_2_s3_r20_d01": [
+      28,
+      "0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd"
+    ],
+    "test_f02_b3_2_s3_r21_d02": [
+      39,
+      "80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b"
+    ],
+    "test_f02_b3_2_s3_r22_d03": [
+      43,
+      "3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390"
+    ],
+    "test_f02_b3_2_s3_r23_d04": [
+      55,
+      "9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572"
+    ],
+    "test_f02_b3_2_s3_r24_d05": [
+      56,
+      "11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9"
+    ],
+    "test_f02_b3_2_s3_r25_global_inventory": [
+      18,
+      "b5abc04b8c3d25e0d21dea9d3b4988313655201328cae0bd6a63456ecb75146a"
+    ],
+    "test_f02_b3_2_s3_r3": [
+      145,
+      "67aba270e98bb7543d062e2eaa850f9905e1172e6bd60154bbbd256c92f47eb9"
+    ],
+    "test_f02_b3_2_s3_r4": [
+      30,
+      "dcf3769dcfe4d163933274a54debeda0bbbeff4366473a6eb811cabdaf094887"
+    ],
+    "test_f02_b3_2_s3_r5": [
+      68,
+      "d29d5e33ed52ec7814e35dda5e72198d6f35b517f716337bc73adafded6493d8"
+    ],
+    "test_f02_b3_2_s3_r6": [
+      1091,
+      "1740116af19a0b726a92030a85a8d7d278c69456c139c5ea20d60a1ba155823f"
+    ],
+    "test_f02_b3_2_s3_r7": [
+      144,
+      "5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b"
+    ],
+    "test_f02_b3_2_s3_r8": [
+      146,
+      "0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1"
+    ],
+    "test_f02_b3_2_s3_r9": [
+      380,
+      "953840dcec2664c37634d771d0541d8dd3339b1f401e84c95e37774913cee4a7"
+    ],
+    "test_m3_d_pump_simulation": [
+      76,
+      "9cd7c202883b1c7b64670a7c667225d488d630ac1bbea7ae30865bbd0e6d086a"
+    ],
+    "test_m3_d_water_source": [
+      39,
+      "5eda58da957a329da41204bfd17bacee82512ddb18794392a95db156d04b24a1"
+    ]
+  },
+  "proof_suite_count": 49,
+  "protected_source_sha256": {
+    "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
+    "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
+    "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
+    "data/AGRIDATA.xlsx": "d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff",
+    "docs/M3/M3_A_EXECUTION_PLAN.md": "117dd48028f7ba2238f19d40928b35f2188a329e1d5a6ce3188b75e080f4a30f",
+    "docs/M3/M3_F_F02_B3_2_CLOSURE_EVIDENCE.md": "4b6228851b051d89185c961b2cd5718d4e5d82f3a49cb9fbbe2656023c45b85f",
+    "docs/M3/M3_F_F02_B3_2_S3_IRRIGATION_AND_VENTILATION_EVIDENCE.md": "02045d2db9e3588dbb447b66f8facb948a87e85181410ba85eb18994c1bd54f1"
+  },
+  "pure_reusable_proof_function_identities": [
+    {
+      "first_line": 807,
+      "last_line": 827,
+      "name": "ledger_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "73ffc48e0e3f68973688ea06c8020acab98503ddef6ff66edd46c9e6d3f0d353"
+    },
+    {
+      "first_line": 830,
+      "last_line": 831,
+      "name": "completion_status",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "f3aad2f71990c8425dcef9fe4159eb9f1ede11575c49e494684bc70d54a39cfd"
+    },
+    {
+      "first_line": 834,
+      "last_line": 858,
+      "name": "proof_report",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "e55e4db7d09e1b7baee3f3b88305bc6c3e7a80441901f8433e1564ad3b66dcca"
+    },
+    {
+      "first_line": 861,
+      "last_line": 884,
+      "name": "proof_group_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "9e922cb85da3ec4e552c5e02e12fa95c09bb706d4867e1195f8e52d04547e413"
+    },
+    {
+      "first_line": 887,
+      "last_line": 918,
+      "name": "r10_consumer_group_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "9ea60e6bd008912b0895175e781a18c958a4cd5329805a77d1dfd6d4a9fadc46"
+    },
+    {
+      "first_line": 927,
+      "last_line": 1005,
+      "name": "g01_g02_condition_manifest_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "ebdcf232e7e82ffb1e0ae5e60a7b733cc24c610e4fb381752fe228d3a78629f2"
+    },
+    {
+      "first_line": 1008,
+      "last_line": 1112,
+      "name": "g01_g02_source_inventory_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "0aaa26594418731c9dca93e9c77ce5fcefeb12556afd9d2e68deab65d136ea73"
+    },
+    {
+      "first_line": 1115,
+      "last_line": 1164,
+      "name": "g01_g02_condition_source_binding_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "210bd8b0026dba2238ddea42de1eb65e97ce61d0b061de8f2ad602c94b98e862"
+    },
+    {
+      "first_line": 1167,
+      "last_line": 1197,
+      "name": "g01_g02_global_gate_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "1a8c53b068cefe144b3d4dd9f1c64040f6e8189055ae634e1bdfa558b8809d35"
+    },
+    {
+      "first_line": 1200,
+      "last_line": 1240,
+      "name": "package_a_group_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "ba0fe9cae65ac41fafe81cf81baaf834bd6b7c2e264e45b44e2967c0937f4fd3"
+    },
+    {
+      "first_line": 1243,
+      "last_line": 1251,
+      "name": "package_a_numerical_issues",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "e1cdc7c833bd4d75d25476c654e55db528ddf915c6e558959d1959dae1629938"
+    },
+    {
+      "first_line": 1254,
+      "last_line": 1258,
+      "name": "unresolved_obligations",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "ae315de93a10b12728ae6009b2785804949c3c081ff901ca3ffc288b98791933"
+    },
+    {
+      "first_line": 1261,
+      "last_line": 1270,
+      "name": "proven_obligations",
+      "reuse": "extract this exact function definition by AST from the pinned audit; do not reimplement or invoke audit main",
+      "source_sha256": "bbb6ef4c39edf3e0743e72432501ce508d140e27fdfcd906520ef621af01ca08"
+    }
+  ],
+  "reuse_boundary": "Pure verification functions only; never import the pinned audit to run main, never emit a fresh strict marker, and pass the recovered Central executable/runtime identity as separate proposed authority inputs for CP01-B review.",
+  "source_candidate": "7652f0c27e9624880f5c7b53d196f9df7a8a876c",
+  "source_consumers": [
+    "rule4_simulation",
+    "greenhouse_request",
+    "irrigation",
+    "water_source",
+    "pump_create",
+    "pump_transition",
+    "pump_policy",
+    "ventilation",
+    "vent_lifecycle"
+  ],
+  "source_identity_manifest": {
+    "agrisense/rules_bridge.py": "ad09d321a54b56211b307e5ce7bdad639a370c1227a770ba8ca58c44f32f4a07",
+    "api/app.py": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+    "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+    "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473",
+    "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
+    "config/f02_b3_2_feature_contracts.json": "123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24",
+    "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
+    "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
+    "preprocessing/feature_compatibility.py": "7604c87bec3dd8f905d8f03b3ba9ca47d5a6f4c904df0d728cea9e2074471c10",
+    "rules/backend_adapter.py": "990fa17f14a4487b5acb6da1ec3e569cdc3131b2bc0057e8dcabe2e6e1426359",
+    "rules/common.py": "e949528c5189bc217b666d481b582dab7f01bedb0c45c8984fda16f26053c225",
+    "rules/greenhouse_observations.py": "bc3736c5ae2f7cf4b62f9fa283b0973beaf47e07068ca4aeb73b6008176a7d3b",
+    "rules/profile_validator.py": "056112ba3a4113a7fb10aef773d7395449df40e4b553bc9d4faad2c6c57a95ce",
+    "rules/rule2_comprehensive.py": "594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b",
+    "scripts/generate_f02_b3_2_partial_matrix.py": "240894ad46e9dc308a3b7989c3ceea4ba39506ca01cff3a094df1859463a07a3",
+    "services/core_component_registry.py": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28",
+    "services/greenhouse_structural_context.py": "1f6d18dc5608026c27dae4c3bc171111c6ba6b4646acf191c412311ff7dee618",
+    "services/preplanting_service.py": "c0f0d0ab089bf4570556542c17a6d6aa7d11c1aa3ea42205d08c5ff6cc3f47f4",
+    "services/pump_simulation.py": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+    "services/rule4_simulation.py": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+    "services/vent_controller.py": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+    "services/vent_simulation.py": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
+    "services/water_source.py": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651",
+    "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
+    "tests/test_f02_b3_2_s1_r4.py": "32b85d587fd269d255a31ae89d74b705cac60087f1cb45d47d1041dac9ca5027",
+    "tests/test_f02_b3_2_s3_r1.py": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
+    "tests/test_f02_b3_2_s3_r10_audit.py": "8083d71b4763950d0f32e77ea779a50e878fc6f3b50c78a5a75c02ae90cd82eb",
+    "tests/test_f02_b3_2_s3_r10_policy.py": "8cb6be6ebe9275b4a534104474923e112c0cf6afd978ed07e2f225b0de1a7e5a",
+    "tests/test_f02_b3_2_s3_r10_simulation.py": "529b1062900a366932adcff52d560afba8a9aabefa5d6af651fcfe221c86d341",
+    "tests/test_f02_b3_2_s3_r10_water.py": "a6f99ebfa524deed5f77053d9d65ee3af81a2066022f6752588f0545bbb627b7",
+    "tests/test_f02_b3_2_s3_r11_scope.py": "b111ea275ab41ecf2ee4936a4b799ee09c18cdaf54ae16c68f745ae96670e249",
+    "tests/test_f02_b3_2_s3_r11_simulation.py": "3a58307c1faf1098ce517f2b2113d89c32627731d780a3630a31fbcb80b1b5ca",
+    "tests/test_f02_b3_2_s3_r12_callers.py": "d06d80408e22724a5815c80eece5cf09de03c98f0d28cf38907fd7c2cec68a9a",
+    "tests/test_f02_b3_2_s3_r12_simulation.py": "4155b514ab00e13b7f095831d6677d95ca0ccc8c14c592c1ecdf11ec11199bc3",
+    "tests/test_f02_b3_2_s3_r13_flags.py": "58f9007fe69ae6438927c1784d04f83f54ba1d82aa1c12114ce3f2221ba3782d",
+    "tests/test_f02_b3_2_s3_r13_policy.py": "7eb2dda1d31df0cad1229f585e98459dd6d1236053591f2f881c7887f4d894cc",
+    "tests/test_f02_b3_2_s3_r13_simulation.py": "efa0cd79c8c9ef73a40f706577ad638386437390d5e8f263007bc15487e46609",
+    "tests/test_f02_b3_2_s3_r14_audit.py": "a2cba5da7aa766edffe132229b72c9bea394beb9a812d95e975b0e7cd013c0c2",
+    "tests/test_f02_b3_2_s3_r14_downstream.py": "eee202c98242070c6cca55b8e13cd2fe632a0cbed19040bdb192c52333be6784",
+    "tests/test_f02_b3_2_s3_r14_representation.py": "1adf66e98a5be7eca918b14bc8813b78fd8843233517024c47c5ba43f8e963e3",
+    "tests/test_f02_b3_2_s3_r14_rounding_discovery.py": "b7867178db3e797340968e08afab436ffaf6b74b229a57929bb9aa96e50009e4",
+    "tests/test_f02_b3_2_s3_r14_shared_carrier.py": "65a48b957d30f6ca00a0579266a90af9995ee383fdf22e860a4b19e9b2e01629",
+    "tests/test_f02_b3_2_s3_r15_audit.py": "1c63fb4cac7d2b79739e40583595a3dff716cfbc7b2c04e56ec35f544fd43268",
+    "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py": "e70acf1f5513bc87807a8b3a287f1332a3a09519b727e8571b709d1809e0d8fe",
+    "tests/test_f02_b3_2_s3_r15_numerical.py": "8fb4df599bcc0ac73bb85d993311edc62d8b54d32196c0d012155bcc5819743a",
+    "tests/test_f02_b3_2_s3_r16_audit.py": "a4dbcdc51eb8ce43bfc48e3253abd2558bb5e6a717d6992067a4fa2de1390177",
+    "tests/test_f02_b3_2_s3_r16_numerical.py": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+    "tests/test_f02_b3_2_s3_r17_accounting.py": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+    "tests/test_f02_b3_2_s3_r17_flow_discovery.py": "4527511bf89d6c9ab9687b09f00aed8b346042edee74e8efd03ccf0400920ff6",
+    "tests/test_f02_b3_2_s3_r17_simulation.py": "58de87e5523cec796a34eba28346c875ef3bf743ba5dc73e626b6fe7bccbe181",
+    "tests/test_f02_b3_2_s3_r18_a06.py": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+    "tests/test_f02_b3_2_s3_r18_accounting.py": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+    "tests/test_f02_b3_2_s3_r18_flow.py": "e111464f701a57f09e5e7d5e5daf00553b7d52d424598c0a013823018feb3361",
+    "tests/test_f02_b3_2_s3_r18_numeric_audit.py": "e3c78b0893b749f2b959af13cfdd2510a88939136ac163679068671af1566934",
+    "tests/test_f02_b3_2_s3_r18_numeric_domain.py": "a47809b8294b90aed5ae4257f2547b44ebfc95d241a76bc92775a38b0eaf7ea8",
+    "tests/test_f02_b3_2_s3_r18_package_b.py": "adacb7edffb43bee1a20b037e72765d7e2c5c8aba5360ae4c90a4d1dab8ce4e4",
+    "tests/test_f02_b3_2_s3_r19_c01.py": "9d219ca3b6d3a39cbf7add76f352270afaf7a4c4e969297029007d7adfd8c58c",
+    "tests/test_f02_b3_2_s3_r2.py": "1525342bbd71ba66a7deeecbf929f6302b3f1be4046acb675aee4d3936370870",
+    "tests/test_f02_b3_2_s3_r20_d01.py": "197d5277e914078375e331df752b41e94ccd23a68881bdadc158c57074e3be0f",
+    "tests/test_f02_b3_2_s3_r21_d02.py": "1e4221ace6991177268e94cbc35a18a5dd1b643d402b0ba1ea0fbc6a271fcece",
+    "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
+    "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
+    "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+    "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
+    "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
+    "tests/test_f02_b3_2_s3_r5.py": "3e44f38b8bc34c7b4d7dfffd467aaf6491a6238f0e72bd793169ce359e6a4965",
+    "tests/test_f02_b3_2_s3_r6.py": "44087565f9d8a8041b86deed160894fdd8ffc4ac9766fbd1570cf62aef5eb8d0",
+    "tests/test_f02_b3_2_s3_r7.py": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09",
+    "tests/test_f02_b3_2_s3_r8.py": "9cbb166a329a7549a851629d0fe7699e7af28b89b9799176ee0558f5b7dd4416",
+    "tests/test_f02_b3_2_s3_r9.py": "f647f24afadafa958d27ae885227b33888577f73e7d67bde4a19001d4996eee4",
+    "tests/test_m3_d_pump_simulation.py": "d3f928941054a877ed480b7c8d39a126671b033aee1f141b580701b95b089613",
+    "tests/test_m3_d_water_source.py": "273049387fbe6ae1e1710482725047fda662a4abf53efb60f1c003390152a676"
+  },
+  "strict_completion_marker_emitted": false
+}

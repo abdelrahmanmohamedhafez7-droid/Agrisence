@@ -1,0 +1,16 @@
+CP01A_RUNTIME_ROOT_ALLOCATION
+Q3_PARENT_CANONICAL_OWNER_CHECK=PASS
+CENTRAL_ROOT=/home/user/central-integration-cp01-a-runtime-d047b5b9
+AGRISENCE_RUNTIME_ROOT=/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime
+A3_ROOT=/home/user/central-integration-cp01-a-runtime-d047b5b9
+Q3_PRIVATE_ROOT_POST_ALLOCATION=PASS
+ROOT_METADATA path=/home/user/central-integration-cp01-a-runtime-d047b5b9 mode=700 uid=1001 type=directory
+ROOT_METADATA path=/home/user/central-integration-cp01-a-runtime-d047b5b9/evidence mode=700 uid=1001 type=directory
+ROOT_METADATA path=/home/user/central-integration-cp01-a-runtime-d047b5b9/home mode=700 uid=1001 type=directory
+ROOT_METADATA path=/home/user/central-integration-cp01-a-runtime-d047b5b9/cache mode=700 uid=1001 type=directory
+ROOT_METADATA path=/home/user/central-integration-cp01-a-runtime-d047b5b9/tmp mode=700 uid=1001 type=directory
+ROOT_METADATA path=/home/user/central-integration-cp01-a-runtime-d047b5b9/db-assignments mode=700 uid=1001 type=directory
+DEFAULT_DB_SIDECAR_CHECK=ABSENT
+HEAD=7652f0c27e9624880f5c7b53d196f9df7a8a876c
+TREE=d005143f96c76f3785cff8ad16ec7ea3986aeb19
+CHECKOUT_CLEAN=PASS

@@ -1,0 +1,41 @@
+{
+  "CP01A_SOURCE_INTEGRATION": "PASS",
+  "branch": "arena/d047b5b9-agrisence",
+  "start_head": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+  "start_tree": "ebfbe9ab58df5e95b809de903259e77a1c264680",
+  "cp00_preservation_commit": "93d6b52101409f22db39448eee9b2ef835fac833",
+  "cp00_preservation_tree": "fbe6fca747148292fce557026c96d0ea30228920",
+  "source_candidate_commit": "7652f0c27e9624880f5c7b53d196f9df7a8a876c",
+  "source_candidate_tree": "d005143f96c76f3785cff8ad16ec7ea3986aeb19",
+  "source_parent": "93d6b52101409f22db39448eee9b2ef835fac833",
+  "payload_manifest_sha256": "f3cc70142555d08ad1d628a7950533129d52f470e2ee234f51d0dcfe6f5c9475",
+  "payload_path_count": 24,
+  "A2": {
+    "source_commit": "71a9df1fabd70e75d938c0ddedcd270b30f7605c",
+    "path_count": 12,
+    "adapter_foundation_blob": "66309a0ba1f74cbad55613edbf997a70388f494b",
+    "adapter_source_blob": "b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7",
+    "adapter_numstat": "20 0"
+  },
+  "A3": {
+    "source_commit": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
+    "path_count": 12
+  },
+  "all_source_modes": "100644",
+  "all_source_blobs_and_sha256": "EXACT_MATCH",
+  "static_syntax": "PASS_NO_APPLICATION_IMPORT",
+  "deletions": 0,
+  "unapproved_paths": 0,
+  "protected_identities": "126/126 PASS before and after integration/recovery",
+  "scientific_artifacts": "26/26 PASS before and after integration/recovery",
+  "default_database_and_sidecars": "ABSENT metadata-only before and after",
+  "backend_pytest": "NOT_RUN",
+  "application_imports": "NONE",
+  "A3_controls": "NOT_RUN",
+  "inference": "NOT_RUN",
+  "serving": "NOT_RUN",
+  "application_database_operations": "NONE",
+  "original_strict_audit": "NOT_RUN",
+  "integrated_S4_acceptance": "NOT_CLAIMED",
+  "fresh_strict_completion_marker_emitted": false
+}

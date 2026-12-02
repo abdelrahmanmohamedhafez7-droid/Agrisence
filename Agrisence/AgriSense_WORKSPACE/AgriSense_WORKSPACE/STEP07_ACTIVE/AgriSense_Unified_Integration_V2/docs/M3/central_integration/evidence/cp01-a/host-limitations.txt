@@ -1,0 +1,27 @@
+CP01A_HOST_LIMITATIONS
+HOST=Debian 12 x86_64; GCC 12.2.0; local private recovery only
+PORTABLE_DEPLOYMENT=NOT_ESTABLISHED
+INDEPENDENT_FINAL_APPROVAL=NOT_ESTABLISHED
+CPU_ONLY=CUDA_VISIBLE_DEVICES=-1 and torch.cuda.is_available=False; cu130 wheel tag is not GPU use
+SYSTEM_NATIVE_PREREQUISITES=libffi.so.8 liblzma.so.5 libX11.so.6 libXext.so.6
+PRIVATE_RUNTIME_SIZE=9.7G approximate; not committed
+REBUILT_BASE_INTERPRETER_HASH_DIFFERS_FROM_HISTORICAL=YES; bounded approval required
+BUILD_TOOLS_PYTHON_3_11_2=BUILD_TOOLING_ONLY
+PKG_CONFIG_SYSTEM_PATH_WARNING=OBSERVED; private PKG_CONFIG_PATH used by build-gl.sh; build and preflight passed
+PASSWORDLESS_SUDO=AVAILABLE for future synthetic wrong-owner controls; controls not run
+APPLICATION_TESTS=NOT_RUN
+APPLICATION_IMPORTS=NONE
+INFERENCE=NOT_RUN
+SERVING=NOT_RUN
+APPLICATION_DATABASE_OPERATIONS=NONE
+ORIGINAL_STRICT_AUDIT=NOT_RUN
+FUTURE_CONTROLS_NOTE=some causal negative controls intentionally use unsuppressed children and synthetic DB writes; F03-P6 temporarily tampers/restores private .pth
+HISTORICAL_OR_CONTROL_PATH_UNTOUCHED=/home/user/.cache/agrisence-b32 ABSENT
+HISTORICAL_OR_CONTROL_PATH_UNTOUCHED=/home/user/agrisence-a3 ABSENT
+HISTORICAL_OR_CONTROL_PATH_UNTOUCHED=/tmp/a3-tmp ABSENT
+HISTORICAL_OR_CONTROL_PATH_UNTOUCHED=/tmp/agrisence-a3-control-protected ABSENT
+DEFAULT_DB_AND_SIDECARS=ABSENT_METADATA_ONLY
+ROOT_METADATA=/home/user/central-integration-cp01-a-runtime-d047b5b9 mode=700 uid=1001 type=directory
+ROOT_METADATA=/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime mode=700 uid=1001 type=directory
+ROOT_METADATA=/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/python312 mode=755 uid=1001 type=directory
+ROOT_METADATA=/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/venv mode=700 uid=1001 type=directory
