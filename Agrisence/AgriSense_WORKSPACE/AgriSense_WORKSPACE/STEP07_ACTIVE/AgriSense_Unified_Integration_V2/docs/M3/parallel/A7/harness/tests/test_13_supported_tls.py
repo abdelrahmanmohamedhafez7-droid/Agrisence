@@ -26,7 +26,7 @@ def test_selected_tls_envelope_and_denials(brokers, boundaries, devices, passwor
                           causal_stage="supported_tls_envelope") as ctl:
         broker.start()  # Mandatory built-in validator; no external callback.
         assert broker.profile_attestation and broker.verify_supported_live() == broker.profile_attestation
-        boundary = start_supported_receiver(boundaries, broker, passwords)
+        boundary = start_supported_receiver(boundaries, broker, passwords, name="r1-positive")
         receiver = verify_supported_receiver(broker, boundary)
         port = broker.spec.listeners[0].port
         device, connection = connect_device(devices, client_id="a7-r1-tls-device", port=port,
@@ -131,7 +131,7 @@ def test_selected_receiver_mutation_stops_processes(brokers, boundaries, passwor
                           expected="valid selected receiver then changed trust configuration stops receiver and broker",
                           causal_stage="supported_receiver_post_start") as ctl:
         broker.start()
-        boundary = start_supported_receiver(boundaries, broker, passwords)
+        boundary = start_supported_receiver(boundaries, broker, passwords, name="r1-trust-change")
         config = json.loads(boundary.config_path.read_text())
         config["tls"]["cafile"] = str(broker.root.base / "pki" / "untrusted-ca.crt")
         boundary.config_path.write_text(json.dumps(config))
@@ -150,7 +150,7 @@ def test_selected_receiver_unlisted_field_change_is_refused(brokers, boundaries,
                           expected="mutation of an assigned non-TLS field stops both processes",
                           causal_stage="supported_receiver_post_start") as ctl:
         broker.start()
-        boundary = start_supported_receiver(boundaries, broker, passwords)
+        boundary = start_supported_receiver(boundaries, broker, passwords, name="r1-extra-field")
         config = json.loads(boundary.config_path.read_text())
         config["clean_start"] = False
         boundary.config_path.write_text(json.dumps(config))
@@ -158,4 +158,24 @@ def test_selected_receiver_unlisted_field_change_is_refused(brokers, boundaries,
             verify_supported_receiver(broker, boundary)
         assert broker.proc.poll() is not None and boundary.proc.poll() is not None
         ctl.observe(assigned_clean_start_mutation_refused=True, broker_stopped=True, receiver_stopped=True)
+        ctl.finish("PASS")
+
+
+def test_selected_receiver_reuse_is_refused_before_dispatch(brokers, boundaries, passwords, registry, recorder):
+    broker = _broker(brokers, registry)
+    brokers._all.append(broker)
+    with recorder.control("A7-R1-06", family="supported_configuration",
+                          title="receiver assignment reuse is refused",
+                          expected="a prior receiver directory cannot be reused or mistaken for a new ready process",
+                          causal_stage="supported_receiver_assignment") as ctl:
+        broker.start()
+        boundary = start_supported_receiver(boundaries, broker, passwords, name="r1-unique")
+        assert boundary.proc and boundary.proc.poll() is None
+        boundary.stop()
+        previous_count = len(boundaries._all)
+        with pytest.raises(UnsupportedProfile):
+            start_supported_receiver(boundaries, broker, passwords, name="r1-unique")
+        assert len(boundaries._all) == previous_count, "no replacement receiver was dispatched"
+        assert broker.proc and broker.proc.poll() is not None
+        ctl.observe(reused_assignment_refused=True, additional_receivers_dispatched=0, broker_stopped=True)
         ctl.finish("PASS")

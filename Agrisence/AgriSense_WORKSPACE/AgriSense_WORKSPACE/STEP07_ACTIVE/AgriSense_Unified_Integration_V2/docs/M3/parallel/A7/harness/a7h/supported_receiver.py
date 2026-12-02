@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import sys
@@ -74,13 +75,18 @@ def verify_supported_receiver(broker, boundary) -> dict[str, object]:
         raise
 
 
-def start_supported_receiver(manager, broker, passwords):
+def start_supported_receiver(manager, broker, passwords, *, name: str):
     """Start exactly the finite selected TLS receiver, then bind actual process."""
     broker.verify_supported_live()
     boundary = None
     try:
+        if not re.fullmatch(r"r1-[a-z0-9-]+", name):
+            raise UnsupportedProfile("invalid supported receiver assignment")
+        receiver_dir = broker.root.base / "boundaries" / name
+        if os.path.lexists(receiver_dir):
+            raise UnsupportedProfile("receiver assignment is not fresh")
         boundary = manager.start(
-            "supported-tls", port=broker.spec.listeners[0].port, mode="envelope",
+            name, port=broker.spec.listeners[0].port, mode="envelope",
             username=hs.BOUNDARY_PRINCIPAL, password=passwords[hs.BOUNDARY_PRINCIPAL],
             tls={"cafile": str(broker.root.base / "pki" / "ca.crt")},
             subscriptions=[{"topic": "a7/trusted/#", "qos": 1}],
