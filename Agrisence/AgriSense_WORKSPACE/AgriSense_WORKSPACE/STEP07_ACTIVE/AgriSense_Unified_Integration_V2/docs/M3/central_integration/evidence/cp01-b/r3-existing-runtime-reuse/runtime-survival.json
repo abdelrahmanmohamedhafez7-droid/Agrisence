@@ -1,0 +1,138 @@
+{
+  "ADDITIONAL_ARENA_RUNTIME_RECONSTRUCTION": "NOT_AUTHORIZED",
+  "ADDITIONAL_RUNTIME_RECONSTRUCTION_ATTEMPTS": 0,
+  "EXISTING_R2_RUNTIME_SURVIVAL": "ABSENT_EXACT_AUTHORIZED_WORKSPACE",
+  "PERSISTENT_HOST_FALLBACK_REQUIRED": "YES",
+  "R3_RECOVERY_CLASSIFICATION": "R3-B_EXISTING_RUNTIME_MISSING_OR_NOT_RECOVERABLE",
+  "archives_downloaded": false,
+  "failed_attempts": [
+    "Initial inspection assertion stopped on the first absent R2 root; a read-only record-only pass preserved all literal component observations."
+  ],
+  "native_libraries_rebuilt": false,
+  "packages_installed": false,
+  "paths": [
+    {
+      "exists": true,
+      "group": "root",
+      "literal_parent": "/",
+      "mode_octal": "0755",
+      "owner": "root",
+      "path": "/home",
+      "resolved": "/home",
+      "symlink": false,
+      "type": "directory"
+    },
+    {
+      "exists": true,
+      "group": "user",
+      "literal_parent": "/home",
+      "mode_octal": "0700",
+      "owner": "user",
+      "path": "/home/user",
+      "resolved": "/home/user",
+      "symlink": false,
+      "type": "directory"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/checkout",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/python312",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/venv",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/src",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    },
+    {
+      "exists": false,
+      "group": null,
+      "literal_parent": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime",
+      "mode_octal": null,
+      "owner": null,
+      "path": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/evidence",
+      "resolved": null,
+      "symlink": false,
+      "type": "absent"
+    }
+  ],
+  "runtime_interpreter_invoked": false,
+  "unexpected_environment_repaired_or_overwritten": false
+}

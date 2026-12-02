@@ -1,0 +1,698 @@
+{
+  "CENTRAL_CP01_B_R3_PERSISTENT_HOST_MATERIALS": "PASS",
+  "archives": {
+    "entries": [
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/cpython-3.12.12.tar.gz",
+        "sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/zlib.tar.gz",
+        "sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/openssl.tar.gz",
+        "sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/sqlite.tar.gz",
+        "sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/sqlite-header.tar.gz",
+        "sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/bzip.tar.gz",
+        "sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/xz.tar.gz",
+        "sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/ffi.tar.gz",
+        "sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/glvnd.tar.gz",
+        "sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/xorgproto.tar.gz",
+        "sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675"
+      },
+      {
+        "historical_path": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/src/chromium-net.tar.gz",
+        "sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01"
+      }
+    ],
+    "original_manifest": {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/runtime/source-archives-original.sha256",
+      "sha256": "bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f"
+    },
+    "r2_path_specific_manifest": {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/runtime/source-archives.sha256",
+      "sha256": "66c05ba536a1f40b0bf143157af4b6df263a78131a66d43d349c23d12e14390d"
+    }
+  },
+  "authoritative_execution": {
+    "backend_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/",
+    "branch": "arena/d047b5b9-agrisence",
+    "head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+    "note": "Evidence commits may advance the publication branch; application execution remains attributed to this exact subject.",
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6"
+  },
+  "build_procedure": {
+    "build_exit": "0",
+    "build_log_identity": [
+      "PRIVATE_COMPLETE_BUILD_LOG=/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/evidence/runtime-build.log",
+      "BYTES=2999904",
+      "SHA256=57bdb4c18fa42ac0456f98b703de882fe345b317cc37826b05adde9d50b2a82e",
+      "PUBLICATION=tail retained below; complete private log not copied"
+    ],
+    "build_tools": [
+      "meson==1.9.2",
+      "ninja==1.13.0",
+      "pip==23.0.1",
+      "pkgconf==3.0.7.post0",
+      "pkgconfig==1.5.5",
+      "setuptools==66.1.1"
+    ],
+    "build_tools_manifest": {
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/runtime/build-tools-freeze.txt",
+      "sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2"
+    },
+    "ordered_private_wrappers": [
+      {
+        "bytes": 2674,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2-fetch-verified-archives.sh",
+        "sha256": "0ce7ebdd74cca8b6e78012506456a773fac7c10b28cf7d326a63b867a9c9e1bc"
+      },
+      {
+        "bytes": 834,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2-install-build-tools.sh",
+        "sha256": "d2aea93b467e9215f1f128b0daf9174f7e9f079da23e197c4cc1d76340208821"
+      },
+      {
+        "bytes": 1435,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2-run-runtime-build.sh",
+        "sha256": "4aa31a284adb3c277b15b76b6b6778671561220b5726749d697f782dbf68af94"
+      }
+    ],
+    "runtime_scripts": {
+      "build-gl.sh": {
+        "bytes": 2005,
+        "path": "scripts/f02_b3_2_runtime/build-gl.sh",
+        "sha256": "70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d"
+      },
+      "build-native.sh": {
+        "bytes": 3053,
+        "path": "scripts/f02_b3_2_runtime/build-native.sh",
+        "sha256": "319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1"
+      },
+      "build-python.sh": {
+        "bytes": 1675,
+        "path": "scripts/f02_b3_2_runtime/build-python.sh",
+        "sha256": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543"
+      },
+      "runtime.sh": {
+        "bytes": 4020,
+        "path": "scripts/f02_b3_2_runtime/runtime.sh",
+        "sha256": "fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd"
+      }
+    }
+  },
+  "full_regression_expectation": {
+    "collected": 7804,
+    "errors": 0,
+    "failed": 0,
+    "passed": 7803,
+    "skipped": 1,
+    "sole_skip": {
+      "classname": "tests_disease.test_integration_contracts",
+      "message": "Ultralytics installed; test the full cucumber model separately",
+      "name": "test_missing_ultralytics_never_silent_classifier_fallback"
+    }
+  },
+  "immutable_identities": {
+    "common_baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "common_baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
+    "cp00": "93d6b52101409f22db39448eee9b2ef835fac833",
+    "cp01a_evidence": "0644da84d2b874e100bd260b2bfea3dd93be2399",
+    "cp01a_source": "7652f0c27e9624880f5c7b53d196f9df7a8a876c",
+    "cp01a_source_tree": "d005143f96c76f3785cff8ad16ec7ea3986aeb19",
+    "cp01b": "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+    "r1": "80e7a6c85685583ece050ed5701a2aa54cbda322",
+    "r2": "9055dcc85cfc237aa731f6503ed47337d3965b81"
+  },
+  "linux_source_derived_dependencies": {
+    "compiled_private": [
+      "zlib 1.3.1",
+      "OpenSSL 3.0.20",
+      "SQLite 3.50.4",
+      "GLVND 1.6.0",
+      "CPython 3.12.12"
+    ],
+    "note": "readelf/objdump/file are qualification tools; package-name mapping and versions must be reviewed on the selected host.",
+    "system_libraries": [
+      "/usr/lib/x86_64-linux-gnu/libffi.so.8",
+      "/usr/lib/x86_64-linux-gnu/liblzma.so.5",
+      "/usr/lib/x86_64-linux-gnu/libX11.so.6",
+      "/usr/lib/x86_64-linux-gnu/libXext.so.6"
+    ],
+    "tools": [
+      "bash",
+      "gcc",
+      "make",
+      "curl",
+      "tar",
+      "sha256sum",
+      "python3==3.11.2 for build-tool venv only",
+      "meson==1.9.2",
+      "ninja==1.13.0",
+      "pkg-config/pkgconf==3.0.7.post0",
+      "pkgconfig==1.5.5",
+      "perl for OpenSSL configuration",
+      "git",
+      "ldd",
+      "readelf",
+      "objdump",
+      "file",
+      "stat",
+      "readlink",
+      "find",
+      "ps",
+      "sudo"
+    ]
+  },
+  "native_identities": {
+    "approved_r2_reuse": {
+      "interpreter": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+      "libGL": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8",
+      "libGLX": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d",
+      "libcrypto": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09"
+    },
+    "measured_r2_only": {
+      "runtime/deps/lib/libGL.so.1": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8",
+      "runtime/deps/lib/libGLX.so.0": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d",
+      "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "runtime/deps/lib64/libcrypto.so.3": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09",
+      "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "runtime/python312/bin/python3.12": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+      "runtime/venv/bin/python": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+      "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    "new_host_warning": "These are not prospective approvals for newly built binaries; a different host requires a separate bounded native-candidate qualification.",
+    "unchanged_r2_reuse_pins": {
+      "libsqlite3": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "libssl": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "libz": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    }
+  },
+  "observed_resources": {
+    "build_parallelism": "make -j2 and meson compile -j2",
+    "complete_build_log_bytes": 2999904,
+    "filesystem_available_initial": "19G",
+    "filesystem_size": "21G",
+    "kernel": "Linux 6.1.158+ x86_64",
+    "logical_cpus": 2,
+    "memory_available_initial": "3.6 GiB",
+    "memory_total": "3.8 GiB",
+    "peak_cpu_memory_storage": "NOT_MEASURED",
+    "source": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/environment/environment-initial.txt",
+    "surviving_runtime_disk_usage": "NOT_AVAILABLE_RUNTIME_ABSENT",
+    "swap": "0B"
+  },
+  "orchestration": {
+    "a3_sources": {
+      "parallel_a3/a3_controls.py": {
+        "bytes": 32739,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py",
+        "sha256": "8b6103ddafc6ce137b9165b5a8966cdc3afc24c82bcea69098081176a8379f12"
+      },
+      "parallel_a3/a3_controls_r1.py": {
+        "bytes": 23970,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r1.py",
+        "sha256": "c1232b34f209d7782dca1e1bc8d1f4a99979fcce2f3f209272eacf2a3cb43236"
+      },
+      "parallel_a3/a3_controls_r2.py": {
+        "bytes": 16890,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r2.py",
+        "sha256": "a8e1aa6a127ca41f1972a581f3c511e3e64c45e8c72861b8c4260b3b59940d11"
+      },
+      "parallel_a3/a3_db_guard.py": {
+        "bytes": 27320,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+        "sha256": "f9cce4d579fd84a441f0ecd2f3b2a89218ebeea3c34ae72269cb8a7c3f318c44"
+      },
+      "parallel_a3/a3_launch.py": {
+        "bytes": 21389,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+        "sha256": "2f465b758a2942e3486be89c11dda3c78cd77ffff38407b9e3f5b3803f68f15b"
+      },
+      "parallel_a3/a3_run.py": {
+        "bytes": 31777,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+        "sha256": "da09e356b906adff3da43248ffef0f2bc10831e443393a1f2fa2e5816af8c394"
+      },
+      "parallel_a3/a3_serve.py": {
+        "bytes": 30308,
+        "path": "scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py",
+        "sha256": "ceb89b244f1baeb7d35354b1cc5c24790907d0958b99a9205326e2c24c5c8331"
+      }
+    },
+    "generator": {
+      "generate_f02_b3_2_partial_matrix.py": {
+        "bytes": 237464,
+        "path": "scripts/generate_f02_b3_2_partial_matrix.py",
+        "sha256": "240894ad46e9dc308a3b7989c3ceea4ba39506ca01cff3a094df1859463a07a3"
+      }
+    },
+    "r2_commands": {
+      "finalize_r2_publication.py": {
+        "bytes": 5465,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/finalize_r2_publication.py",
+        "sha256": "0b206848b49afa2051d02f3c80759fc9cf334def4d135e47e46279793cf89f9c"
+      },
+      "r2-fetch-verified-archives.sh": {
+        "bytes": 2674,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2-fetch-verified-archives.sh",
+        "sha256": "0ce7ebdd74cca8b6e78012506456a773fac7c10b28cf7d326a63b867a9c9e1bc"
+      },
+      "r2-install-build-tools.sh": {
+        "bytes": 834,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2-install-build-tools.sh",
+        "sha256": "d2aea93b467e9215f1f128b0daf9174f7e9f079da23e197c4cc1d76340208821"
+      },
+      "r2-run-runtime-build.sh": {
+        "bytes": 1435,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2-run-runtime-build.sh",
+        "sha256": "4aa31a284adb3c277b15b76b6b6778671561220b5726749d697f782dbf68af94"
+      },
+      "r2_application_stages.sh": {
+        "bytes": 16202,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_application_stages.sh",
+        "sha256": "7724799e3e7ceb10327d776c4ad6e0a955b927be4976f7eaeb75a8ab04d95dad"
+      },
+      "r2_assert_authority.py": {
+        "bytes": 2429,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_assert_authority.py",
+        "sha256": "969f1d4e6b24ae61a4e922d972d3f5e364a550121ceb9af0c374c56761150da1"
+      },
+      "r2_composed_proof_verifier.py": {
+        "bytes": 10105,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_composed_proof_verifier.py",
+        "sha256": "ee7d6fc0569652ec8d720692483c27fb5934bfbf13b7862511733ae9ff3d258e"
+      },
+      "r2_create_authority.py": {
+        "bytes": 2633,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_create_authority.py",
+        "sha256": "cd964bab4efef1f0a344f51321831ab9c80165d565dd28d07934af8f60c20f1a"
+      },
+      "r2_finalize_runtime.py": {
+        "bytes": 3134,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_finalize_runtime.py",
+        "sha256": "cd4acc363369d59f7859f133e90a6674b304dc09e08f448fc865e21f6d8982da"
+      },
+      "r2_inference_attestation.py": {
+        "bytes": 1812,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_inference_attestation.py",
+        "sha256": "2a4830804af466cf968b347165aff640abccdf2a5aef67dff5492b9b199470d9"
+      },
+      "r2_initial_startup.py": {
+        "bytes": 1171,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_initial_startup.py",
+        "sha256": "9515f19ab894c5b7130c5df795bbaabb068f8120b9511212c8b55314d041c50f"
+      },
+      "r2_measure_execution_issues.py": {
+        "bytes": 3883,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_measure_execution_issues.py",
+        "sha256": "b50e6b7ca34a6e20552b2040deccae919b20cc2f13a213f44a59c04644218ff6"
+      },
+      "r2_repository_gate.py": {
+        "bytes": 5114,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_repository_gate.py",
+        "sha256": "3573e2d725b559347606b063bf8f62cafca67400845777f9dc6603f74ab4626e"
+      },
+      "r2_runtime_dependency_gate.py": {
+        "bytes": 3768,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_runtime_dependency_gate.py",
+        "sha256": "46c75d09a39c5e109afb92fe34f5826ab192afced9eb9ffe710ac7ddbbc833b5"
+      },
+      "r2_runtime_reverify.py": {
+        "bytes": 1676,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_runtime_reverify.py",
+        "sha256": "d0542c06e38014bd433eb70eb52b05407587afcda7dd34c7fbda92a904ae626b"
+      },
+      "r2_runtime_static_gate.py": {
+        "bytes": 5353,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_runtime_static_gate.py",
+        "sha256": "79ec216e33bb01b0de0b682e9a066a3c82675c904c4b9c5e385e26d8f7f86d0c"
+      },
+      "r2_verifier_preflight.py": {
+        "bytes": 5364,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/r2_verifier_preflight.py",
+        "sha256": "a6881598b30b5e54eb80b032b39c5aaf510a49e3ba9d98e8a5d649c2d9cf5090"
+      },
+      "stage_r2_blocked_evidence.py": {
+        "bytes": 9855,
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/commands/stage_r2_blocked_evidence.py",
+        "sha256": "37e80f3462cfa49095c598da04a344b0d22aa95ea9bb0c4cd901aec347fc36f6"
+      }
+    },
+    "r2_verifier_preflight": {
+      "causal_rejections": 5,
+      "fixture_only": true,
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/verifier/verifier-preflight.json",
+      "sha256": "e6fb8312c166034192a084494a4c618be683191b74dd03cd518f30646d71eb72"
+    },
+    "s3_handoff": {
+      "path": "docs/M3/central_integration/evidence/cp01-a/s3-proof-handoff.json",
+      "sha256": "007ce8b4c3b41317f7a5ae8dae146fb10b38ae8de90122438374123853c91b38"
+    }
+  },
+  "package_freeze": {
+    "entries": [
+      "absl-py==2.5.1",
+      "annotated-doc==0.0.7",
+      "annotated-types==0.8.0",
+      "anyio==4.16.0",
+      "astunparse==1.6.3",
+      "attrs==26.1.0",
+      "catboost==1.2.8",
+      "certifi==2026.11.20",
+      "charset-normalizer==3.5.3",
+      "click==8.5.1",
+      "contourpy==1.4.0",
+      "cuda-bindings==13.5.0",
+      "cuda-pathfinder==1.9.1",
+      "cuda-toolkit==13.0.2",
+      "cycler==0.12.1",
+      "fastapi==0.165.0",
+      "filelock==4.3.2",
+      "flatbuffers==25.12.19",
+      "fonttools==4.69.1",
+      "fsspec==2026.9.0",
+      "gast==0.7.0",
+      "google-pasta==0.2.0",
+      "graphviz==0.21",
+      "grpcio==1.85.4",
+      "h11==0.16.0",
+      "h5py==3.16.0",
+      "httpcore==1.0.9",
+      "httptools==0.9.0",
+      "httpx==0.29.0",
+      "idna==3.20",
+      "iniconfig==2.3.1",
+      "Jinja2==3.1.6",
+      "jsonschema==4.26.0",
+      "jsonschema-specifications==2025.9.1",
+      "keras==3.13.2",
+      "kiwisolver==1.5.1",
+      "libclang==18.1.1",
+      "lightgbm==4.6.0",
+      "Markdown==3.11.4",
+      "markdown-it-py==4.3.0",
+      "MarkupSafe==3.0.4",
+      "matplotlib==3.11.2",
+      "mdurl==0.1.2",
+      "ml_dtypes==0.7.0",
+      "mpmath==1.3.0",
+      "namex==0.1.0",
+      "narwhals==2.29.0",
+      "networkx==3.7",
+      "numpy==2.1.3",
+      "nvidia-cublas==13.1.0.3",
+      "nvidia-cuda-cupti==13.0.85",
+      "nvidia-cuda-nvrtc==13.0.88",
+      "nvidia-cuda-runtime==13.0.96",
+      "nvidia-cudnn-cu13==9.19.0.56",
+      "nvidia-cufft==12.0.0.61",
+      "nvidia-cufile==1.15.1.6",
+      "nvidia-curand==10.4.0.35",
+      "nvidia-cusolver==12.0.4.66",
+      "nvidia-cusparse==12.6.3.3",
+      "nvidia-cusparselt-cu13==0.8.0",
+      "nvidia-ml-py==13.615.71",
+      "nvidia-nccl-cu12==2.32.6",
+      "nvidia-nccl-cu13==2.28.9",
+      "nvidia-nvjitlink==13.0.88",
+      "nvidia-nvshmem-cu13==3.4.5",
+      "nvidia-nvtx==13.0.85",
+      "opencv-python==5.1.0.95",
+      "opentelemetry-api==1.45.2",
+      "opt_einsum==3.4.0",
+      "optree==0.20.0",
+      "packaging==26.4",
+      "pandas==2.2.3",
+      "pi_heif==1.4.0",
+      "pillow==13.0.0",
+      "pip==25.0.1",
+      "plotly==7.2.0",
+      "pluggy==1.7.0",
+      "polars==2.2.0",
+      "polars-runtime-32==2.2.0",
+      "protobuf==7.36.2",
+      "psutil==7.2.2",
+      "pydantic==2.14.4",
+      "pydantic_core==2.50.5",
+      "Pygments==2.21.0",
+      "pyparsing==3.3.3",
+      "pytest==9.2.0",
+      "python-dateutil==4.0.0",
+      "python-dotenv==1.2.4",
+      "python-multipart==0.0.34",
+      "pytz==2026.6",
+      "PyYAML==6.0.4",
+      "referencing==0.37.0",
+      "requests==2.34.2",
+      "rfc8785==0.1.4",
+      "rich==15.0.0",
+      "rpds-py==2026.9.1",
+      "scipy==1.18.1",
+      "setuptools==81.0.0",
+      "six==1.17.0",
+      "starlette==1.10.0",
+      "sympy==1.14.0",
+      "tensorboard==2.20.0",
+      "tensorboard-data-server==0.7.2",
+      "tensorflow==2.20.0",
+      "termcolor==3.3.0",
+      "torch==2.11.0",
+      "torchvision==0.26.0",
+      "triton==3.6.0",
+      "typing-inspection==0.4.5",
+      "typing_extensions==4.16.0",
+      "tzdata==2026.6",
+      "ultralytics==8.4.192",
+      "ultralytics-platform==0.1.121",
+      "ultralytics-thop==2.2.5",
+      "urllib3==2.8.0",
+      "uvicorn==0.54.0",
+      "uvloop==0.23.0",
+      "watchfiles==1.3.0",
+      "websockets==17.4",
+      "Werkzeug==3.1.9",
+      "wheel==0.48.0",
+      "wrapt==2.5.2",
+      "xgboost==3.1.3"
+    ],
+    "entry_count": 123,
+    "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/runtime/runtime-preflight-freeze.txt",
+    "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+  },
+  "publication": {
+    "branch": "arena/d047b5b9-agrisence",
+    "merge_pr_deployment": false,
+    "normal_non_force_only": true,
+    "prefix": "docs/M3/central_integration/evidence/cp01-b/r3-existing-runtime-reuse/**",
+    "target": "refs/heads/arena/d047b5b9-agrisence"
+  },
+  "real_inference_nodes": {
+    "cucumber": [
+      "test_real_direct_prediction_percent_to_probability",
+      "test_real_route_prediction_envelope",
+      "test_real_hybrid_execution_with_debug_fusion_fields"
+    ],
+    "tomato": [
+      "test_real_direct_prediction_contract",
+      "test_real_route_prediction_envelope"
+    ]
+  },
+  "runtime_requirements": {
+    "CPython": "3.12.12",
+    "GLVND": "1.6.0",
+    "OpenSSL": "3.0.20",
+    "SQLite": "3.50.4",
+    "SQLite_source_id": "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
+    "package_freeze_entries": 123,
+    "package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "startup_flags": [
+      "-E",
+      "-s",
+      "-S",
+      "-B"
+    ],
+    "zlib": "1.3.1"
+  },
+  "source_verification": {
+    "R3_HANDOFF_SOURCE_VERIFICATION": "PASS",
+    "application_code_imported": false,
+    "application_execution": false,
+    "archive_manifest": {
+      "entries": 11,
+      "sha256": "bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f"
+    },
+    "default_db_and_sidecars": "ABSENT_METADATA_ONLY",
+    "head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+    "leaves": 3285,
+    "lineage": [
+      "9055dcc85cfc237aa731f6503ed47337d3965b81",
+      "80e7a6c85685583ece050ed5701a2aa54cbda322",
+      "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+      "0644da84d2b874e100bd260b2bfea3dd93be2399",
+      "7652f0c27e9624880f5c7b53d196f9df7a8a876c",
+      "93d6b52101409f22db39448eee9b2ef835fac833",
+      "41db190a46bd7427c0077035df8d13c0ceb34a22"
+    ],
+    "manifests": [
+      {
+        "entries": 147,
+        "name": "CP00",
+        "path": "docs/M3/central_integration/evidence/cp00-r1/PRESERVATION_SHA256SUMS",
+        "sha256": "fc9bae28ea48c2e053f0c008ec8305373666c98dfddf4c6e6d728b5ae940fa14"
+      },
+      {
+        "entries": 55,
+        "name": "CP01-A",
+        "path": "docs/M3/central_integration/evidence/cp01-a/PUBLISHED_SHA256SUMS",
+        "sha256": "b67c994f3bccc9dc846ccd656471251fa56304457159a1425ce3fb40ebba722b"
+      },
+      {
+        "entries": 44,
+        "name": "CP01-B",
+        "path": "docs/M3/central_integration/evidence/cp01-b/PUBLISHED_SHA256SUMS",
+        "sha256": "2942612357f232e02e0966430e4738acc5b979f15d77de5f4fb367a80f1f45be"
+      },
+      {
+        "entries": 23,
+        "name": "CP01-B-R1",
+        "path": "docs/M3/central_integration/evidence/cp01-b/r1-runtime-reentry/PUBLISHED_SHA256SUMS",
+        "sha256": "138434226baa7d6d18d02341fd5828dee415af70837d32d0fdf142b007249199"
+      },
+      {
+        "entries": 76,
+        "name": "CP01-B-R2",
+        "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/PUBLISHED_SHA256SUMS",
+        "sha256": "35f071ef1cccac8494332f72846910ecadc1b63e6cf36af0f02b6223e1248b93"
+      }
+    ],
+    "package_freeze": {
+      "byte_equal_to_approved": true,
+      "entries": 123,
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+    },
+    "protected_paths": 126,
+    "s3": {
+      "cases": 3795,
+      "conditions": 22,
+      "source_identities": 73,
+      "suites": 49
+    },
+    "scientific_artifacts": 26,
+    "source_payload": 24,
+    "source_to_current_evidence_additions": 208,
+    "tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6"
+  },
+  "test_selections": {
+    "disease_146": [
+      "tests_disease/test_parallel_s4_cucumber_hybrid.py",
+      "tests_disease/test_parallel_s4_f03_inconclusive_partitions.py",
+      "tests_disease/test_parallel_s4_f03_sentinel_identity.py",
+      "tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py",
+      "tests_disease/test_parallel_s4_image_validation.py",
+      "tests_disease/test_parallel_s4_integration_seams.py",
+      "tests_disease/test_parallel_s4_lifecycle_cache.py",
+      "tests_disease/test_parallel_s4_rule5_guidance.py",
+      "tests_disease/test_parallel_s4_tomato_model.py"
+    ],
+    "full_regression": [
+      "tests",
+      "tests_disease"
+    ],
+    "s1_265": [
+      "tests/test_f02_b3_2_s1.py",
+      "tests/test_f02_b3_2_s1_r1.py",
+      "tests/test_f02_b3_2_s1_r2.py",
+      "tests/test_f02_b3_2_s1_r3.py",
+      "tests/test_f02_b3_2_s1_r4.py",
+      "tests/test_f02_b3_2_s1_r5.py"
+    ],
+    "s2_140": [
+      "tests/test_f02_b3_2_s2.py",
+      "tests/test_f02_b3_2_s2_r1.py"
+    ],
+    "s3_proof_files": [
+      "tests/test_f02_b3_2_s3_r6.py",
+      "tests/test_f02_b3_2_s3_r7.py",
+      "tests/test_f02_b3_2_s3_r1.py",
+      "tests/test_f02_b3_2_s3_r5.py",
+      "tests/test_f02_b3_2_s3_r8.py",
+      "tests/test_f02_b3_2_s3_r9.py",
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_f02_b3_2_s3_r4.py",
+      "tests/test_m3_d_water_source.py",
+      "tests/test_m3_d_pump_simulation.py",
+      "tests/test_f02_b3_2_s3_r10_policy.py",
+      "tests/test_f02_b3_2_s3_r10_water.py",
+      "tests/test_f02_b3_2_s3_r10_simulation.py",
+      "tests/test_f02_b3_2_s3_r10_audit.py",
+      "tests/test_f02_b3_2_s3_r11_scope.py",
+      "tests/test_f02_b3_2_s3_r11_simulation.py",
+      "tests/test_f02_b3_2_s3_r12_callers.py",
+      "tests/test_f02_b3_2_s3_r12_simulation.py",
+      "tests/test_f02_b3_2_s3_r13_policy.py",
+      "tests/test_f02_b3_2_s3_r13_flags.py",
+      "tests/test_f02_b3_2_s3_r13_simulation.py",
+      "tests/test_f02_b3_2_s3_r14_representation.py",
+      "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+      "tests/test_f02_b3_2_s3_r14_downstream.py",
+      "tests/test_f02_b3_2_s3_r14_audit.py",
+      "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+      "tests/test_f02_b3_2_s3_r15_numerical.py",
+      "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+      "tests/test_f02_b3_2_s3_r15_audit.py",
+      "tests/test_f02_b3_2_s3_r16_numerical.py",
+      "tests/test_f02_b3_2_s3_r16_audit.py",
+      "tests/test_f02_b3_2_s3_r17_accounting.py",
+      "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+      "tests/test_f02_b3_2_s3_r17_simulation.py",
+      "tests/test_f02_b3_2_s3_r18_flow.py",
+      "tests/test_f02_b3_2_s3_r18_accounting.py",
+      "tests/test_f02_b3_2_s3_r18_a06.py",
+      "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+      "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+      "tests/test_f02_b3_2_s3_r18_package_b.py",
+      "tests/test_f02_b3_2_database_isolation.py",
+      "tests/test_f02_b3_2_s3_r19_c01.py",
+      "tests/test_f02_b3_2_s3_r20_d01.py",
+      "tests/test_f02_b3_2_s3_r21_d02.py",
+      "tests/test_f02_b3_2_s3_r22_d03.py",
+      "tests/test_f02_b3_2_s3_r23_d04.py",
+      "tests/test_f02_b3_2_s3_r24_d05.py",
+      "tests/test_f02_b3_2_s1_r4.py",
+      "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+    ],
+    "workflows_74": [
+      "tests/test_m3_b_multipart_rule5.py",
+      "tests/test_unified_disease_phase4.py",
+      "tests/test_m3_c_workflow.py",
+      "tests/test_unified_workflow_v2.py"
+    ]
+  }
+}

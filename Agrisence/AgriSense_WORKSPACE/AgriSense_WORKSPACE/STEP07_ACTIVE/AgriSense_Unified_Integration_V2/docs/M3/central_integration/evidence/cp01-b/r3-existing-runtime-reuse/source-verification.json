@@ -1,0 +1,69 @@
+{
+  "R3_HANDOFF_SOURCE_VERIFICATION": "PASS",
+  "application_code_imported": false,
+  "application_execution": false,
+  "archive_manifest": {
+    "entries": 11,
+    "sha256": "bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f"
+  },
+  "default_db_and_sidecars": "ABSENT_METADATA_ONLY",
+  "head": "9055dcc85cfc237aa731f6503ed47337d3965b81",
+  "leaves": 3285,
+  "lineage": [
+    "9055dcc85cfc237aa731f6503ed47337d3965b81",
+    "80e7a6c85685583ece050ed5701a2aa54cbda322",
+    "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+    "0644da84d2b874e100bd260b2bfea3dd93be2399",
+    "7652f0c27e9624880f5c7b53d196f9df7a8a876c",
+    "93d6b52101409f22db39448eee9b2ef835fac833",
+    "41db190a46bd7427c0077035df8d13c0ceb34a22"
+  ],
+  "manifests": [
+    {
+      "entries": 147,
+      "name": "CP00",
+      "path": "docs/M3/central_integration/evidence/cp00-r1/PRESERVATION_SHA256SUMS",
+      "sha256": "fc9bae28ea48c2e053f0c008ec8305373666c98dfddf4c6e6d728b5ae940fa14"
+    },
+    {
+      "entries": 55,
+      "name": "CP01-A",
+      "path": "docs/M3/central_integration/evidence/cp01-a/PUBLISHED_SHA256SUMS",
+      "sha256": "b67c994f3bccc9dc846ccd656471251fa56304457159a1425ce3fb40ebba722b"
+    },
+    {
+      "entries": 44,
+      "name": "CP01-B",
+      "path": "docs/M3/central_integration/evidence/cp01-b/PUBLISHED_SHA256SUMS",
+      "sha256": "2942612357f232e02e0966430e4738acc5b979f15d77de5f4fb367a80f1f45be"
+    },
+    {
+      "entries": 23,
+      "name": "CP01-B-R1",
+      "path": "docs/M3/central_integration/evidence/cp01-b/r1-runtime-reentry/PUBLISHED_SHA256SUMS",
+      "sha256": "138434226baa7d6d18d02341fd5828dee415af70837d32d0fdf142b007249199"
+    },
+    {
+      "entries": 76,
+      "name": "CP01-B-R2",
+      "path": "docs/M3/central_integration/evidence/cp01-b/r2-environment-recovery/PUBLISHED_SHA256SUMS",
+      "sha256": "35f071ef1cccac8494332f72846910ecadc1b63e6cf36af0f02b6223e1248b93"
+    }
+  ],
+  "package_freeze": {
+    "byte_equal_to_approved": true,
+    "entries": 123,
+    "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+  },
+  "protected_paths": 126,
+  "s3": {
+    "cases": 3795,
+    "conditions": 22,
+    "source_identities": 73,
+    "suites": 49
+  },
+  "scientific_artifacts": 26,
+  "source_payload": 24,
+  "source_to_current_evidence_additions": 208,
+  "tree": "0c1d851b5517dcd974e79872b1def0e6c497fcc6"
+}

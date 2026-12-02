@@ -1,0 +1,3 @@
+PUBLICATION_CLONE_ATTEMPT1=FAIL_REPOSITORY_NOT_FOUND
+CAUSE=transcribed Agrisense instead of exact EXPECTED_ORIGIN Agrisence; no destination survived; no source or runtime effect.
+CORRECTION=use exact authorized https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
