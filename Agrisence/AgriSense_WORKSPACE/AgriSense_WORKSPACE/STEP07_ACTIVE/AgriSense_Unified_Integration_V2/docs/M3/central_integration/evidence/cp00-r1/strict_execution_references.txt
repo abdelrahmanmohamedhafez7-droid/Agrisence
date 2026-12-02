@@ -1,0 +1,21 @@
+35:PROOF_TESTS = (
+40:EXTRA_PROOF_TESTS = ('tests/test_f02_b3_2_s3_r1.py', 'tests/test_f02_b3_2_s3_r5.py', 'tests/test_f02_b3_2_s3_r8.py', 'tests/test_f02_b3_2_s3_r9.py', 'tests/test_f02_b3_2_s3_r3.py', 'tests/test_f02_b3_2_s3_r4.py', 'tests/test_m3_d_water_source.py', 'tests/test_m3_d_pump_simulation.py', 'tests/test_f02_b3_2_s3_r10_policy.py', 'tests/test_f02_b3_2_s3_r10_water.py', 'tests/test_f02_b3_2_s3_r10_simulation.py', 'tests/test_f02_b3_2_s3_r10_audit.py', 'tests/test_f02_b3_2_s3_r11_scope.py', 'tests/test_f02_b3_2_s3_r11_simulation.py', 'tests/test_f02_b3_2_s3_r12_callers.py', 'tests/test_f02_b3_2_s3_r12_simulation.py', 'tests/test_f02_b3_2_s3_r13_policy.py', 'tests/test_f02_b3_2_s3_r13_flags.py', 'tests/test_f02_b3_2_s3_r13_simulation.py', 'tests/test_f02_b3_2_s3_r14_representation.py', 'tests/test_f02_b3_2_s3_r14_shared_carrier.py', 'tests/test_f02_b3_2_s3_r14_downstream.py', 'tests/test_f02_b3_2_s3_r14_audit.py', 'tests/test_f02_b3_2_s3_r14_rounding_discovery.py', 'tests/test_f02_b3_2_s3_r15_numerical.py', 'tests/test_f02_b3_2_s3_r15_confirmation_discovery.py', 'tests/test_f02_b3_2_s3_r15_audit.py', 'tests/test_f02_b3_2_s3_r16_numerical.py', 'tests/test_f02_b3_2_s3_r16_audit.py')
+43:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r17_accounting.py', 'tests/test_f02_b3_2_s3_r17_flow_discovery.py', 'tests/test_f02_b3_2_s3_r17_simulation.py')
+46:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r18_flow.py', 'tests/test_f02_b3_2_s3_r18_accounting.py', 'tests/test_f02_b3_2_s3_r18_a06.py', 'tests/test_f02_b3_2_s3_r18_numeric_domain.py', 'tests/test_f02_b3_2_s3_r18_numeric_audit.py', 'tests/test_f02_b3_2_s3_r18_package_b.py', 'tests/test_f02_b3_2_database_isolation.py')
+49:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r19_c01.py',)
+52:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r20_d01.py',)
+54:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r21_d02.py',)
+56:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r22_d03.py',)
+58:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r23_d04.py',)
+60:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s3_r24_d05.py',)
+64:EXTRA_PROOF_TESTS += ('tests/test_f02_b3_2_s1_r4.py', 'tests/test_f02_b3_2_s3_r25_global_inventory.py')
+1286:            result = subprocess.run(['git', '-C', str(ROOT), *args], check=False,
+1305:        executable = Path(sys.executable).resolve(strict=True)
+1444:        result = subprocess.run(command, cwd=cwd, env=os.environ.copy(), check=False,
+1539:        [sys.executable, str(ROOT / 'scripts/generate_f02_b3_2_partial_matrix.py'), '--check'])
+1583:        cmd = [
+1584:            sys.executable, '-m', 'pytest', '-q', '-p', 'pytest_db_isolation',
+1587:            *PROOF_TESTS, *EXTRA_PROOF_TESTS, '--tb=short', '--junitxml=' + str(xml),
+1593:            code = subprocess.run(cmd, cwd=ROOT, env=env, check=False).returncode
+1609:                    expected_executable=sys.executable,
+1610:                    expected_executable_sha256=executable_sha256(sys.executable),

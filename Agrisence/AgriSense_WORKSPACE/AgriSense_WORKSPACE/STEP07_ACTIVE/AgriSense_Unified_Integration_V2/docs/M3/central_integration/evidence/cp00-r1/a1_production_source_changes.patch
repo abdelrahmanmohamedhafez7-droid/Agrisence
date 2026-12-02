@@ -1,0 +1,996 @@
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py
+index 8c8a2c9ae5300a16f4d876ce2eca1178aeae3fe7..3f06c080619ecc19c8b9220e908daebf52ed6cb3 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py
+@@ -886,7 +886,7 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
+         "dose": item.dose,
+         "low_tank_pct": item.low_tank_pct if item.low_tank_pct is not None else 5.0,
+         "actual_flow_ml": item.actual_flow_ml,
+-        "require_flow_feedback": bool(item.require_flow_feedback),
++        "require_flow_feedback": False if item.require_flow_feedback is None else item.require_flow_feedback,
+     }
+     if item.water_source is not None:
+         irrigation["water_source"] = item.water_source
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py
+index 1e46a304077a32d86c80b0bcf64bdcabb05f5538..448f4a6886b82eeddbf38cc2b6f895c36f25c849 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py
+@@ -397,7 +397,11 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+     min_response_pct = DEFAULT_MIN_RESPONSE_PCT
+     tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
+     actual_flow_ml = block.get("actual_flow_ml")
+-    require_flow_feedback = block.get("require_flow_feedback", False)
++    require_flow_feedback = block.get("require_flow_feedback")
++    if require_flow_feedback is None:
++        require_flow_feedback = False
++    elif not isinstance(require_flow_feedback, bool):
++        raise IrrigationInputError("require_flow_feedback must be a boolean when provided")
+ 
+     if not isinstance(medium, str) or not medium.strip():
+         missing.append("medium")
+@@ -514,14 +518,27 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+         # the evaluate-only workflow never mutates simulation lifecycle state.
+         try:
+             pump_sim = _irrigation_dependency_call("simulation ledger", PumpSimulation, store)
+-            sim_projection = _irrigation_dependency_call(
+-                "simulation ledger", pump_sim.project_simulation_state, farm, plot, now=now)
+-        except IrrigationServiceUnavailable:
++            # SQLite read transaction binds policy, cycle and exact ledger
++            # usage to one snapshot. Public projection stays display-only.
++            def _read_simulation_snapshot():
++                with store._lock, store._connect() as conn:
++                    conn.execute("BEGIN")
++                    projection, decision_usage = _irrigation_dependency_call(
++                        "simulation ledger", pump_sim.project_simulation_state,
++                        farm, plot, now=now, _conn=conn, _authorization_usage=True)
++                    policy, source = _irrigation_dependency_call(
++                        "simulation policy", resolve_effective_policy,
++                        conn, resource_key(farm, plot), dose=dose)
++                    return projection, decision_usage, policy, source
++            sim_projection, decision_usage, effective_policy, policy_source = _read_simulation_snapshot()
++        except (IrrigationServiceUnavailable, PumpSimulationError, PersistenceError, sqlite3.Error) as exc:
++            is_policy = isinstance(exc, IrrigationServiceUnavailable) and str(exc) == "simulation policy"
+             return {
+                 "evaluated": False,
+                 "status": "insufficient_data",
+-                "missing": ["state"],
+-                "reason": "Simulation ledger unavailable; no irrigation decision was made",
++                "missing": ["policy" if is_policy else "state"],
++                "reason": ("Effective simulation policy unavailable; no irrigation decision was made" if is_policy else
++                           "Simulation ledger unavailable; no irrigation decision was made"),
+                 "failure_kind": "service_unavailable",
+                 "pump_command_sent": False,
+                 "farm": farm,
+@@ -550,8 +567,8 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+                     "simulated": True,
+                 }
+         effective_state = {
+-            "daily_used_ml": float(sim_projection["daily_used_ml"]),
+-            "cycle_used_ml": float(sim_projection["cycle_used_ml"]),
++            "daily_used_ml": decision_usage["daily_used_ml"],
++            "cycle_used_ml": decision_usage["cycle_used_ml"],
+             "irrigating": bool(sim_projection.get("irrigating")),
+             "daily_date": sim_projection.get("irrigation_day"),
+             "last_dose_time": last_dose_ts,
+@@ -568,25 +585,6 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+         # Genuinely absent → documented first-operation defaults (validated
+         # dose). Malformed/unreadable persisted policy → fail closed (never a
+         # positive recommendation based on more permissive defaults).
+-        def _read_effective_policy():
+-            with store._lock, store._connect() as conn:
+-                return resolve_effective_policy(conn, resource_key(farm, plot), dose=dose)
+-        try:
+-            effective_policy, policy_source = _irrigation_dependency_call(
+-                "simulation policy", _read_effective_policy)
+-        except IrrigationServiceUnavailable:
+-            return {
+-                "evaluated": False,
+-                "status": "insufficient_data",
+-                "missing": ["policy"],
+-                "reason": "Effective simulation policy unavailable; no irrigation decision was made",
+-                "failure_kind": "service_unavailable",
+-                "pump_command_sent": False,
+-                "farm": farm,
+-                "plot": plot,
+-                "simulated": True,
+-                "state_source": state_source,
+-            }
+         low_tank_pct = float(effective_policy["low_tank_pct"])
+         tank_max_age_s = float(effective_policy["tank_max_age_s"])
+         wait_s = float(effective_policy["wait_s"])
+@@ -742,7 +740,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+                 dose, effective_state,
+                 method=moisture_method, now=now, tank_unit=tank_unit,
+                 low_tank_pct=low_tank_pct, actual_flow_ml=actual_flow_ml,
+-                require_flow_feedback=bool(require_flow_feedback),
++                require_flow_feedback=require_flow_feedback,
+                 simulation_profiles=simulation_profiles,
+                 environment=item.environment,
+                 water_source=water_source_in,
+@@ -760,7 +758,7 @@ def _independent_rule4(item: "WorkflowRequest") -> dict[str, AnyT]:
+                 dose, effective_state,
+                 method=moisture_method, now=now, tank_unit=tank_unit,
+                 low_tank_pct=prod_low_tank_pct, actual_flow_ml=actual_flow_ml,
+-                require_flow_feedback=bool(require_flow_feedback),
++                require_flow_feedback=require_flow_feedback,
+             )
+     except Rule4SimulationError:
+         return {
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py
+index 529cee5a1311ec2a2c8eec90f29fb5b5e71ab4ce..517f404fab546603d4032628c6fd0a70cf1647fc 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py
+@@ -531,7 +531,9 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
+             if not present:
+                 # Dynamic identities must really exist; an optional concrete
+                 # leaf may be absent without inventing a value.
+-                if token.startswith('$'):
++                if (token.startswith('$') or
++                        boundary == 'rule2' and i == len(segments)-1 and
++                        _feature_matrix()['contracts'][feature].get('rule2_container_diagnostic') is True):
+                     return {'status': 'missing_context', 'feature': None}
+                 if i == len(segments)-1:
+                     return {'status': 'optional_absent' if validity == 'mapped' else validity, 'feature': feature}
+@@ -543,6 +545,17 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
+             node = node[key]
+         else:
+             return {'status': 'invalid_context', 'feature': None}
++        # A supported Rule2 container may itself be typed evidence instead of
++        # its required dictionary. Diagnose only the actual terminal value
++        # reached by membership through real ancestors, never a caller-supplied
++        # status or a fabricated path. This is still an invalid profile; it is
++        # not scalar extraction, a validation success, or authority.
++        if (boundary == 'rule2' and i == len(segments)-1
++                and _feature_matrix()['contracts'][feature].get('rule2_container_diagnostic') is True):
++            if is_b31_evidence(node):
++                return {'status': 'invalid_profile', 'feature': feature}
++            if not isinstance(node, dict):
++                return {'status': 'invalid_context', 'feature': None}
+         if token == '$crop':
+             crop = node
+             if not isinstance(crop, dict) and not (boundary == 'ventilation' and i == len(segments)-1):
+@@ -651,10 +664,41 @@ def _consumer_feature(consumer: str, path: str, *, profile: Any = None,
+ 
+ 
+ def _path_child(path: str, key: Any) -> str:
+-    """Keep old display paths for plain keys; quote delimiter-bearing keys."""
++    """Keep plain-string paths and preserve identity for supported key cases.
++
++    JSON-serializable scalar keys have distinct JSON encodings from strings.
++    Non-JSON keys whose ``default=repr`` encoding becomes a JSON string (for
++    example ``bytes``) need a type tag. Tuples are serialized by ``json`` as
++    arrays, so a tuple containing a non-JSON value can collide with a tuple
++    containing the value's repr as a string (for example ``(b'x',)`` versus
++    ``("b'x'",)``). Direct simulation accepts tuple mapping keys; type-tag
++    tuples containing non-JSON components while preserving ordinary tuple
++    diagnostics. This is not a serializer for arbitrary custom key objects.
++    """
+     if isinstance(key, str) and key and not any(c in key for c in '.[]"\\'):
+         return path + '.' + key
+-    return path + '[' + json.dumps(key, ensure_ascii=False, default=repr) + ']'
++
++    def tuple_contains_non_json_component(value):
++        if value is None or isinstance(value, (str, bool, int, float)):
++            return False
++        if type(value) is tuple:
++            return any(tuple_contains_non_json_component(item) for item in value)
++        # Tuple subclasses and all other non-JSON values are rendered through
++        # repr (or may define custom JSON-facing behavior); retain a type tag.
++        return True
++
++    if type(key) is tuple and tuple_contains_non_json_component(key):
++        type_name = f'{type(key).__module__}.{type(key).__qualname__}'
++        return path + '[<' + type_name + ':' + repr(key) + '>]'
++    if isinstance(key, tuple) and type(key) is not tuple:
++        type_name = f'{type(key).__module__}.{type(key).__qualname__}'
++        return path + '[<' + type_name + ':' + repr(key) + '>]'
++
++    encoded = json.dumps(key, ensure_ascii=False, default=repr)
++    if not isinstance(key, str) and encoded.startswith('"'):
++        type_name = f'{type(key).__module__}.{type(key).__qualname__}'
++        return path + '[<' + type_name + ':' + encoded + '>]'
++    return path + '[' + encoded + ']'
+ 
+ 
+ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict | None = None,
+@@ -698,9 +742,17 @@ def guard_consumer_evidence(consumer: str, *args: Any, _assessment_context: dict
+             raise EvidenceNotEligible(consumer, path, decision)
+         if isinstance(value, (dict, list, tuple, Reading, Result)):
+             identity = id(value)
+-            if identity in seen:
++            # Simulation profiles have stricter Result-metadata traversal than
++            # other roots. A shared object first encountered under another
++            # root must still be examined in the profile context; retaining a
++            # context-specific visited set also prevents recursive cycles.
++            visit_key = ((identity, path == 'simulation_profiles' or
++                          path.startswith('simulation_profiles.') or
++                          path.startswith('simulation_profiles['))
++                         if consumer == 'rule4_simulation' else identity)
++            if visit_key in seen:
+                 continue
+-            seen.add(identity)
++            seen.add(visit_key)
+             if isinstance(value, dict):
+                 pending.extend((_path_child(path, key), item, parts + (key,)) for key, item in value.items())
+             elif isinstance(value, (list, tuple)):
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py
+index da010af9975a13c529ce3bad1582556b3ba289ab..472fe274546ce59d8daf355bf49be549cfb3d078 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py
+@@ -53,6 +53,7 @@ import json
+ import sqlite3
+ import math
+ import os
++from fractions import Fraction
+ from datetime import datetime, timezone, timedelta
+ from typing import Any, Optional
+ 
+@@ -115,6 +116,15 @@ class PumpSimulationError(ValueError):
+     pass
+ 
+ 
++def _feedback_flag(value):
++    """Optional absent claim defaults false; supplied flags must be booleans."""
++    if value is None:
++        return False
++    if not isinstance(value, bool):
++        raise PumpSimulationError("require_flow_feedback must be a boolean when provided")
++    return value
++
++
+ def _utc_iso(dt):
+     return dt.astimezone(timezone.utc).isoformat()
+ 
+@@ -359,6 +369,18 @@ def _source_identity_mismatch(auth, evidence):
+     return None
+ 
+ 
++def _require_safe_policy_float(label, value, *, flow=False):
++    """Never widen an existing limit when storing accepted numeric values.
++
++    A flow rate affects volume and runtime in opposite directions, so it must
++    convert exactly; a maximum may only convert exactly or downward.
++    """
++    converted = Fraction(float(value))
++    original = Fraction(value)
++    if (flow and converted != original) or (not flow and converted > original):
++        raise PumpSimulationError(f"{label} cannot be represented without widening a limit")
++
++
+ def _first_operation_policy(resource_key, dose):
+     """Documented first-operation effective policy.
+ 
+@@ -481,8 +503,14 @@ def resolve_effective_policy(conn, resource_key, dose=None):
+         )
+     for label in ("max_daily_ml", "max_cycle_ml", "max_run_s", "flow_ml_per_min"):
+         v = dose.get(label)
+-        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)) or float(v) <= 0:
++        try:
++            valid = (not isinstance(v, bool) and isinstance(v, (int, float)) and
++                     math.isfinite(float(v)) and float(v) > 0)
++        except OverflowError:
++            valid = False
++        if not valid:
+             raise PumpSimulationError(f"dose.{label} must be a finite positive number")
++        _require_safe_policy_float(f"dose.{label}", v, flow=label == "flow_ml_per_min")
+     return _first_operation_policy(resource_key, dose), "first_operation"
+ 
+ 
+@@ -554,20 +582,44 @@ class PumpSimulation:
+         ).fetchall()
+         return [dict(r) for r in rows]
+ 
++    @classmethod
++    def _validate_cycle_identity(cls, record, relational_cycle_number):
++        """Keep the payload's cycle binding equal to its persisted row key.
++
++        Older accepted rows may omit the payload field; their relational column
++        is the migration-backed value (defaulting to cycle one), so use it only
++        for that legacy omission. Never coerce a present malformed/mismatched
++        binding into a different cycle.
++        """
++        if (isinstance(relational_cycle_number, bool) or
++                not isinstance(relational_cycle_number, int) or relational_cycle_number < 1):
++            raise PumpSimulationError("stored operation cycle identity is malformed")
++        if "cycle_number" not in record:
++            record["cycle_number"] = relational_cycle_number
++        else:
++            payload_cycle = record["cycle_number"]
++            if (isinstance(payload_cycle, bool) or not isinstance(payload_cycle, int) or
++                    payload_cycle < 1 or payload_cycle != relational_cycle_number):
++                raise PumpSimulationError("stored operation cycle identity is malformed or inconsistent")
++        return record
++
+     def _row_for_resource(self, conn, resource_key):
+         rows = conn.execute(
+-            "SELECT payload FROM pump_simulation_operations WHERE resource_key=? ORDER BY created_at ASC",
++            "SELECT payload, cycle_number FROM pump_simulation_operations WHERE resource_key=? ORDER BY created_at ASC",
+             (resource_key,),
+         ).fetchall()
+         records = []
+         for row in rows:
+             try:
+-                records.append(json.loads(row["payload"]))
++                record = json.loads(row["payload"])
+             except (ValueError, TypeError) as exc:
+                 raise PumpSimulationError(
+                     f"stored payload for a resource {resource_key!r} operation is unreadable ({exc}); "
+                     "refusing to silently reinterpret it"
+                 ) from exc
++            if not isinstance(record, dict):
++                raise PumpSimulationError("stored operation payload must be an object")
++            records.append(self._validate_cycle_identity(record, row["cycle_number"]))
+         return records
+ 
+     def _dict(self, record):
+@@ -690,6 +742,9 @@ class PumpSimulation:
+         ).fetchone()
+         if already:
+             return record
++        # Do not turn a missing or malformed active reservation into zero
++        # uncertainty during a legitimate timeout reconciliation.
++        self._selected_accounting_value(record)
+         if prior_status == "simulated_running":
+             authorized = float(record.get("authorized_runtime_s") or record.get("max_run_s") or 0.0)
+             reason = (
+@@ -779,7 +834,13 @@ class PumpSimulation:
+             "WHERE resource_key=? AND status='closed'",
+             (resource_key,),
+         ).fetchall()
+-        return float(sum((float(r["unresolved_uncertainty_ml"] or 0.0) for r in rows)))
++        values = [self._stored_accounting_value(
++            row["unresolved_uncertainty_ml"], "closed-cycle unresolved_uncertainty_ml")
++            for row in rows]
++        total = sum(values)
++        if not math.isfinite(total):
++            raise PumpSimulationError("stored closed-cycle uncertainty total is not representable")
++        return total
+ 
+     def carried_unresolved_uncertainty_ml(self, resource_key, *, now=None):
+         """Public helper: carried unresolved uncertainty across CLOSED cycles."""
+@@ -795,7 +856,15 @@ class PumpSimulation:
+             "SELECT * FROM pump_simulation_cycles WHERE resource_key=? AND status='active'",
+             (resource_key,),
+         ).fetchone()
+-        return dict(row) if row is not None else None
++        if row is None:
++            return None
++        cycle = dict(row)
++        cycle["budget_ml"] = self._stored_accounting_value(cycle.get("budget_ml"), "current-cycle budget_ml")
++        if cycle["budget_ml"] <= 0:
++            raise PumpSimulationError("stored current-cycle budget_ml must be positive")
++        cycle["unresolved_uncertainty_ml"] = self._stored_accounting_value(
++            cycle.get("unresolved_uncertainty_ml"), "current-cycle unresolved_uncertainty_ml")
++        return cycle
+ 
+     def _open_next_cycle(self, conn, resource_key, now, budget_ml, wait_s=None, notes=None):
+         """Persist and return the next cycle after the resource's last cycle."""
+@@ -837,6 +906,45 @@ class PumpSimulation:
+             return row
+         return self._open_next_cycle(conn, resource_key, now, budget_ml, wait_s=wait_s, notes=notes)
+ 
++    @staticmethod
++    def _stored_accounting_value(value, field):
++        """Convert only an exact supported persisted accounting scalar.
++
++        Persisted lifecycle quantities originate as JSON-compatible ints or
++        floats. Missing, boolean, string, non-finite, negative or inexact values
++        are not zero usage. No row is rewritten or migrated by this check.
++        """
++        try:
++            converted = float(value) if not isinstance(value, bool) and isinstance(value, (int, float)) else None
++        except OverflowError:
++            converted = None
++        if (converted is None or not math.isfinite(converted) or converted < 0 or converted != value):
++            raise PumpSimulationError(
++                f"stored accounting value {field} must be a finite non-negative exactly representable number"
++            )
++        return converted
++
++    @classmethod
++    def _selected_accounting_value(cls, record):
++        """Return the persisted quantity that contributes for this status.
++
++        Reachable non-terminal reservations and confirmed deliveries are
++        strictly positive. A persisted signed zero is exactly representable
++        but cannot stand in for either authority; accepting it would erase
++        usage during projection or timeout reconciliation. Failed/cancelled
++        uncertainty remains non-negative because its reachable semantics can
++        include a known-zero outcome.
++        """
++        status = record["status"]
++        field = ("reservation_ml" if status in NON_TERMINAL_STATES else
++                 "delivered_ml" if status == "confirmed" else "uncertain_ml")
++        value = cls._stored_accounting_value(record.get(field), field)
++        if status in NON_TERMINAL_STATES and value <= 0:
++            raise PumpSimulationError("stored active reservation_ml must be positive")
++        if status == "confirmed" and value <= 0:
++            raise PumpSimulationError("stored confirmed delivered_ml must be positive")
++        return value
++
+     def _cycle_usage(self, conn, resource_key, cycle_number, now, tz):
+         """Quantities scoped to ONE persisted cycle.
+ 
+@@ -850,16 +958,14 @@ class PumpSimulation:
+         delivered = 0.0
+         uncertain = 0.0
+         for r in rows:
+-            res = float(r.get("reservation_ml") or 0.0)
+-            dlv = float(r.get("delivered_ml") or 0.0)
+-            unc = float(r.get("uncertain_ml") or 0.0)
++            value = self._selected_accounting_value(r)
+             status = r["status"]
+             if status in NON_TERMINAL_STATES:
+-                reserved += res
++                reserved += value
+             elif status == "confirmed":
+-                delivered += dlv
++                delivered += value
+             else:
+-                uncertain += unc
++                uncertain += value
+         return {
+             "reserved_ml": reserved,
+             "delivered_ml": delivered,
+@@ -930,11 +1036,19 @@ class PumpSimulation:
+                 failed_day = self._local_day(ts, tz)
+         return confirmed_day, failed_day
+ 
+-    def _usage_today_and_lifetime(self, conn, resource_key, now, tz):
+-        """Single consistent accounting snapshot (fail-closed)."""
++    def _usage_today_and_lifetime(self, conn, resource_key, now, tz, *, exact_authorization=False):
++        """Single consistent accounting snapshot (fail-closed).
++
++        Creation can request exact sums of the same persisted float values,
++        without changing the existing public accounting projection.
++        """
+         rows = self._row_for_resource(conn, resource_key)
+         events_by_op = self._events_by_op(conn, [r["operation_id"] for r in rows])
+         today = self._local_day(now, tz)
++        current = self._current_cycle(conn, resource_key)
++        current_cycle_number = int(current["cycle_number"]) if current is not None else None
++        exact_daily = Fraction(0)
++        exact_cycle = Fraction(0)
+         reserved_today = 0.0
+         delivered_today = 0.0
+         uncertain_today = 0.0
+@@ -945,10 +1059,11 @@ class PumpSimulation:
+             created_day = self._local_day(_parse_time(r["created_at"], "created_at"), tz)
+             events = events_by_op.get(r["operation_id"], [])
+             confirmed_day, failed_day = self._op_day_evidence(r, events, tz)
+-            res = float(r.get("reservation_ml") or 0.0)
+-            dlv = float(r.get("delivered_ml") or 0.0)
+-            unc = float(r.get("uncertain_ml") or 0.0)
++            selected = self._selected_accounting_value(r)
+             status = r["status"]
++            res = selected if status in NON_TERMINAL_STATES else 0.0
++            dlv = selected if status == "confirmed" else 0.0
++            unc = selected if status not in NON_TERMINAL_STATES and status != "confirmed" else 0.0
+             if status in NON_TERMINAL_STATES:
+                 # An active reservation counts against the CURRENT calendar day
+                 # regardless of the day it was created — an operation that
+@@ -964,14 +1079,25 @@ class PumpSimulation:
+                 if day == today:
+                     uncertain_today += unc
+                 uncertain_lifetime += unc
+-        current = self._current_cycle(conn, resource_key)
+-        current_cycle_number = int(current["cycle_number"]) if current is not None else None
++            if exact_authorization:
++                # Identical day/status attribution to the existing accounting
++                # above, with no rounded addition or subtraction in the guard.
++                chosen = res if status in NON_TERMINAL_STATES else (dlv if status == "confirmed" else unc)
++                if not math.isfinite(chosen) or chosen < 0:
++                    raise PumpSimulationError("stored accounting value must be finite and non-negative")
++                exact_value = Fraction(chosen)
++                if (status in NON_TERMINAL_STATES or
++                        status == "confirmed" and confirmed_day == today or
++                        status not in NON_TERMINAL_STATES and status != "confirmed" and (failed_day or created_day) == today):
++                    exact_daily += exact_value
++                if current_cycle_number is not None and int(r.get("cycle_number", 1) or 1) == current_cycle_number:
++                    exact_cycle += exact_value
+         current_cycle_usage = None
+         if current is not None:
+             usage = self._cycle_usage(conn, resource_key, current_cycle_number, now, tz)
+             current_cycle_usage = usage
+         lifetime_used = reserved_lifetime + delivered_lifetime + uncertain_lifetime
+-        return {
++        snapshot = {
+             "today": today,
+             "reserved_today_ml": reserved_today,
+             "delivered_today_ml": delivered_today,
+@@ -995,9 +1121,33 @@ class PumpSimulation:
+             "lifetime_delivered_ml": delivered_lifetime,
+             "lifetime_uncertain_ml": uncertain_lifetime,
+         }
++        if exact_authorization:
++            snapshot["_exact_daily_used"] = exact_daily
++            snapshot["_exact_cycle_used"] = exact_cycle
++        return snapshot
++
++    @staticmethod
++    def _decision_usage_ceiling(exact):
++        """Smallest binary64 no smaller than a nonnegative exact ledger sum.
++
++        This is private decision input, never a replacement for the public
++        accounting display or a fabricated delivery. If it cannot be finite,
++        no numerical decision can safely be made.
++        """
++        try:
++            value = float(exact)
++        except OverflowError as exc:
++            raise PumpSimulationError("exact accounting usage is not representable") from exc
++        if not math.isfinite(value) or value < 0:
++            raise PumpSimulationError("exact accounting usage is not representable")
++        if Fraction(value) < exact:
++            value = math.nextafter(value, math.inf)
++        if not math.isfinite(value):
++            raise PumpSimulationError("exact accounting usage is not representable")
++        return value
+ 
+     # ---- ledger state projection (UNIFORM, used by decisions & tests) ----
+-    def project_simulation_state(self, farm=None, plot=None, *, now=None, _conn=None):
++    def project_simulation_state(self, farm=None, plot=None, *, now=None, _conn=None, _authorization_usage=False):
+         """Authoritative simulated-history projection for one resource scope.
+ 
+         Read-only (no lazy reconciliation, no mutation). Fail-closed: malformed
+@@ -1024,9 +1174,10 @@ class PumpSimulation:
+             ).fetchall()
+             closed_cycles = [r for r in cycle_rows if r["status"] == "closed"]
+             active_cycle_row = next((r for r in cycle_rows if r["status"] == "active"), None)
+-            carried_uncertain = float(sum(
+-                (float(r["unresolved_uncertainty_ml"] or 0.0) for r in closed_cycles)
+-            ))
++            carried_uncertain = self._carried_unresolved_uncertainty(conn, key)
++            # Validate selected persisted accounting values before reading any
++            # confirmed delivery into the decision-state projection.
++            usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=_authorization_usage)
+             last_dose_ts = None
+             last_dose_ml = None
+             prev_moisture_vwc_pct = None
+@@ -1043,9 +1194,8 @@ class PumpSimulation:
+                     last_dose_ml = float(r.get("delivered_ml") or 0.0)
+                     snap = (r.get("authorization") or {}).get("decision_snapshot") or {}
+                     prev_moisture_vwc_pct = snap.get("moisture_vwc_pct")
+-            usage = self._usage_today_and_lifetime(conn, key, now, tz)
+             active_op = active[-1] if active else None
+-            return {
++            projection = {
+                 "resource_key": key,
+                 "resource_scope": {"farm": farm_n, "plot": plot_n},
+                 "irrigation_day": today,
+@@ -1099,6 +1249,12 @@ class PumpSimulation:
+                 "prev_moisture_vwc_pct": prev_moisture_vwc_pct,
+                 "state_basis": "simulation_ledger",
+             }
++            if _authorization_usage:
++                return projection, {
++                    "daily_used_ml": self._decision_usage_ceiling(usage["_exact_daily_used"]),
++                    "cycle_used_ml": self._decision_usage_ceiling(usage["_exact_cycle_used"]),
++                }
++            return projection
+ 
+         if _conn is not None:
+             return _body(_conn)
+@@ -1145,7 +1301,7 @@ class PumpSimulation:
+         dose = irrigation.get("dose")
+         tank_unit = irrigation.get("tank_unit", "%")
+         actual_flow_ml = irrigation.get("actual_flow_ml")
+-        require_flow_feedback = bool(irrigation.get("require_flow_feedback", False))
++        require_flow_feedback = _feedback_flag(irrigation.get("require_flow_feedback"))
+ 
+         if not isinstance(medium, str) or not medium.strip():
+             raise PumpSimulationError("medium is required")
+@@ -1168,7 +1324,8 @@ class PumpSimulation:
+         # Authoritative simulated-history projection (pure read; no mutation).
+         # Runs against the caller's transaction so any lazy reconciliation in
+         # this transaction is visible.
+-        projection = self.project_simulation_state(farm, plot, now=now, _conn=conn)
++        projection, authorization_usage = self.project_simulation_state(
++            farm, plot, now=now, _conn=conn, _authorization_usage=True)
+         if projection.get("active_operation_id"):
+             raise PumpSimulationError(
+                 f"an active simulated operation {projection['active_operation_id']!r} is already running for this resource; "
+@@ -1207,8 +1364,8 @@ class PumpSimulation:
+         last_dose_time = _parse_time(last_dose_ts, "last_dose_time") if last_dose_ts else None
+         last_dose_ml = projection.get("last_dose_ml")
+         effective_state = {
+-            "daily_used_ml": float(projection["daily_used_ml"]),
+-            "cycle_used_ml": float(projection["cycle_used_ml"]),
++            "daily_used_ml": authorization_usage["daily_used_ml"],
++            "cycle_used_ml": authorization_usage["cycle_used_ml"],
+             "irrigating": bool(projection.get("irrigating")),
+             "daily_date": projection["irrigation_day"],
+             "last_dose_time": last_dose_time,
+@@ -1356,6 +1513,7 @@ class PumpSimulation:
+             raise PumpSimulationError("environment must be 'open_field' or 'greenhouse'")
+         if not isinstance(irrigation, dict) or not irrigation:
+             raise PumpSimulationError("irrigation decision inputs are required")
++        _feedback_flag(irrigation.get("require_flow_feedback"))
+         now = self._now(now)
+         key = resource_key(farm, plot)
+         farm_n, plot_n = _norm_scope(farm, plot)
+@@ -1494,8 +1652,9 @@ class PumpSimulation:
+             )
+             cycle_number = int(current_cycle["cycle_number"])
+ 
+-            # Single consistent budget snapshot (fail-closed).
+-            usage = self._usage_today_and_lifetime(conn, key, now, tz)
++            # Single consistent budget snapshot (fail-closed). Exact sums use
++            # the same persisted rows and attribution as the public projection.
++            usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=True)
+ 
+             remaining_daily = max(0.0, float(policy["max_daily_ml"]) - usage["daily_used_ml"])
+             remaining_cycle = max(
+@@ -1517,18 +1676,41 @@ class PumpSimulation:
+ 
+             flow = float(policy["nominal_flow_ml_per_min"])
+             run_est = proposed / flow * 60.0
++            if not math.isfinite(run_est):
++                raise PumpSimulationError("calculated reservation runtime is not finite")
+             if run_est > float(policy["max_run_s"]):
+                 run_est = float(policy["max_run_s"])
+                 proposed = run_est / 60.0 * flow
++            if not math.isfinite(proposed * 10):
++                raise PumpSimulationError("calculated reservation cannot be represented")
+             dose = math.floor(proposed * 10) / 10.0
+-            run_final = math.floor((dose / flow * 60.0) * 10) / 10.0
++            scaled_run = (dose / flow * 60.0) * 10
++            if not math.isfinite(scaled_run):
++                raise PumpSimulationError("calculated reservation runtime cannot be represented")
++            run_final = math.floor(scaled_run) / 10.0
+             if run_final > float(policy["max_run_s"]):
+                 run_final = float(policy["max_run_s"])
+-                dose = math.floor((run_final / 60.0 * flow) * 10) / 10.0
++                scaled_dose = (run_final / 60.0 * flow) * 10
++                if not math.isfinite(scaled_dose):
++                    raise PumpSimulationError("calculated reservation cannot be represented")
++                dose = math.floor(scaled_dose) / 10.0
+             if dose <= 0 or run_final <= 0:
+                 raise PumpSimulationError(
+                     "no permitted irrigation volume remains for this resource after runtime bounding"
+                 )
++            # Independent final authority check: compare the actual represented
++            # floats as exact rationals against original policy, cycle and
++            # snapshot values, not rounded float subtraction or sums.
++            exact_dose, exact_run = Fraction(dose), Fraction(run_final)
++            exact_flow = Fraction(flow)
++            exact_max_run = Fraction(policy["max_run_s"])
++            if (exact_dose > Fraction(server_dose) or
++                    exact_dose + usage["_exact_daily_used"] > Fraction(policy["max_daily_ml"]) or
++                    exact_dose + usage["_exact_cycle_used"] > Fraction(current_cycle["budget_ml"]) or
++                    exact_dose * 60 > exact_max_run * exact_flow or
++                    exact_run > exact_max_run or
++                    exact_run * exact_flow > exact_dose * 60):
++                raise PumpSimulationError("represented reservation or runtime exceeds an existing limit")
+ 
+             # P0-4: authorized volume is FIXED at creation. The reservation is
+             # never widened beyond tolerance — only consumed (zeroed) or
+@@ -1725,6 +1907,7 @@ class PumpSimulation:
+                 valid = False
+             if not valid:
+                 raise PumpSimulationError(f"{label} must be a finite positive number")
++            _require_safe_policy_float(label, value, flow=label == "nominal_flow_ml_per_min")
+         if tolerance_pct is None:
+             tolerance_pct = DEFAULT_FLOW_TOLERANCE_PCT
+         try:
+@@ -1754,7 +1937,9 @@ class PumpSimulation:
+             new_values = {"max_daily_ml": float(max_daily_ml), "max_cycle_ml": float(max_cycle_ml),
+                           "max_run_s": float(max_run_s), "nominal_flow_ml_per_min": float(nominal_flow_ml_per_min)}
+             for label, new_value in new_values.items():
+-                if abs(new_value - float(policy[label])) > 1e-9:
++                # A strict change, even by one float step, can narrow a hard
++                # authorization bound and must not be erased by an epsilon.
++                if new_value != float(policy[label]):
+                     changes.append({"field": label, "from": float(policy[label]), "to": new_value})
+                     new_policy[label] = new_value
+             if abs(float(tolerance_pct) - float(policy["tolerance_pct"])) > 1e-9:
+@@ -1841,19 +2026,32 @@ class PumpSimulation:
+                 self._timezone(record.get("farm"))
+ 
+             # Replay detection on the full canonical intent (never on the free-form payload).
+-            incoming_fingerprint = _fingerprint({
+-                "event_type": event_type,
+-                "expected_version": int(expected_version),
+-                "evidence": _canonical_evidence(evidence or {}),
+-                "farm": record.get("farm"),
+-                "plot": record.get("plot"),
+-                "resource_key": record.get("resource_key"),
+-                "crop": record.get("crop"),
+-                "medium": record.get("medium"),
+-                "method": record.get("method"),
+-                "environment": record.get("environment"),
+-                "stage": record.get("stage"),
+-            })
++            try:
++                incoming_fingerprint = _fingerprint({
++                    "event_type": event_type,
++                    "expected_version": int(expected_version),
++                    "evidence": _canonical_evidence(evidence or {}),
++                    "farm": record.get("farm"),
++                    "plot": record.get("plot"),
++                    "resource_key": record.get("resource_key"),
++                    "crop": record.get("crop"),
++                    "medium": record.get("medium"),
++                    "method": record.get("method"),
++                    "environment": record.get("environment"),
++                    "stage": record.get("stage"),
++                })
++            except ValueError as exc:
++                # JSON fingerprinting rejects NaN/Infinity before confirm
++                # validation is reached. Preserve the controlled service
++                # envelope for these two explicitly validated confirm scalars.
++                flow = evidence.get("flow_ml_per_min") if isinstance(evidence, dict) else None
++                if event_type == "confirm" and isinstance(flow, float) and not math.isfinite(flow):
++                    raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number exactly representable as a float") from exc
++                delivered_value = evidence.get("delivered_ml") if isinstance(evidence, dict) else None
++                if (event_type == "confirm" and isinstance(delivered_value, float)
++                        and not math.isfinite(delivered_value)):
++                    raise PumpSimulationError("confirm evidence delivered_ml must be a finite positive number") from exc
++                raise
+             existing_event = conn.execute(
+                 "SELECT operation_id, payload FROM pump_simulation_events WHERE event_id=?",
+                 (event_id,),
+@@ -1922,6 +2120,10 @@ class PumpSimulation:
+                     f"invalid transition {event_type!r} from state {record['status']!r}"
+                 )
+ 
++            # Every ordinary transition below carries or replaces the active
++            # reservation; a malformed authoritative value is not zero.
++            self._selected_accounting_value(record)
++
+             # ---- event-type-specific evidence validation ----
+             confirm_deliverable = None
+             confirm_outcome = None
+@@ -2173,7 +2375,12 @@ class PumpSimulation:
+                 "persisted authorization decision_snapshot.authorized_dose_ml is missing or malformed; "
+                 "failing closed"
+             )
+-        authorized = float(authorized)
++        try:
++            authorized = float(authorized)
++        except OverflowError as exc:
++            raise PumpSimulationError(
++                "persisted authorization decision_snapshot.authorized_dose_ml is not representable; failing closed"
++            ) from exc
+         if not math.isfinite(authorized) or authorized <= 0:
+             raise PumpSimulationError(
+                 "persisted authorization decision_snapshot.authorized_dose_ml must be a "
+@@ -2190,7 +2397,7 @@ class PumpSimulation:
+             )
+         try:
+             reservation = float(reservation)
+-        except (TypeError, ValueError):
++        except (TypeError, ValueError, OverflowError):
+             raise PumpSimulationError(
+                 "persisted reservation_ml is malformed; failing closed"
+             )
+@@ -2209,6 +2416,39 @@ class PumpSimulation:
+             )
+         return authorized
+ 
++    def _authorized_runtime_from_snapshot(self, record):
++        """Validate immutable runtime authority against its creation snapshot."""
++        auth = record.get("authorization")
++        snap = auth.get("decision_snapshot") if isinstance(auth, dict) else None
++        if not isinstance(snap, dict):
++            raise PumpSimulationError(
++                "confirm requires a persisted decision_snapshot for authorized runtime; failing closed"
++            )
++        stored_runtime = record.get("authorized_runtime_s")
++        snapshot_runtime = snap.get("estimated_run_s")
++        try:
++            runtime = (float(stored_runtime)
++                       if not isinstance(stored_runtime, bool) and isinstance(stored_runtime, (int, float))
++                       else None)
++            authorized = (float(snapshot_runtime)
++                          if not isinstance(snapshot_runtime, bool) and isinstance(snapshot_runtime, (int, float))
++                          else None)
++        except OverflowError as exc:
++            raise PumpSimulationError(
++                "persisted authorized runtime is not representable; failing closed"
++            ) from exc
++        if (runtime is None or authorized is None or not math.isfinite(runtime) or
++                not math.isfinite(authorized) or runtime <= 0 or authorized <= 0 or
++                runtime != stored_runtime or authorized != snapshot_runtime):
++            raise PumpSimulationError(
++                "persisted authorized runtime is missing, malformed, or non-finite; failing closed"
++            )
++        if runtime != authorized:
++            raise PumpSimulationError(
++                "persisted authorized runtime is inconsistent with the immutable authorization snapshot; failing closed"
++            )
++        return runtime
++
+     def _validate_confirm_evidence(self, record, evidence, now, conn, policy):
+         if not isinstance(evidence, dict):
+             raise PumpSimulationError("confirm requires an evidence object")
+@@ -2217,13 +2457,24 @@ class PumpSimulation:
+         # widened by tolerance). Missing/malformed authorization fails closed.
+         authorized_dose_ml = self._authorized_dose_from_snapshot(record)
+         delivered = evidence.get("delivered_ml")
+-        if isinstance(delivered, bool) or not isinstance(delivered, (int, float)) or not math.isfinite(float(delivered)) or float(delivered) <= 0:
++        try:
++            valid_delivered = (not isinstance(delivered, bool) and isinstance(delivered, (int, float))
++                               and math.isfinite(float(delivered)) and float(delivered) > 0)
++        except OverflowError:
++            valid_delivered = False
++        if not valid_delivered:
+             raise PumpSimulationError("confirm evidence delivered_ml must be a finite positive number")
++        original_delivered = Fraction(delivered)
+         delivered = float(delivered)
+         flow = evidence.get("flow_ml_per_min")
+-        if isinstance(flow, bool) or not isinstance(flow, (int, float)) or not math.isfinite(float(flow)) or float(flow) <= 0:
+-            raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number")
+-        flow = float(flow)
++        try:
++            converted_flow = float(flow) if not isinstance(flow, bool) and isinstance(flow, (int, float)) else None
++        except OverflowError:
++            converted_flow = None
++        if (converted_flow is None or not math.isfinite(converted_flow) or
++                converted_flow <= 0 or converted_flow != flow):
++            raise PumpSimulationError("confirm evidence flow_ml_per_min must be a finite positive number exactly representable as a float")
++        flow = converted_flow
+ 
+         quality = evidence.get("quality")
+         if not isinstance(quality, str) or quality.strip().lower() != "ok":
+@@ -2277,11 +2528,20 @@ class PumpSimulation:
+             raise PumpSimulationError("confirm requires a non-zero execution duration")
+         reported_duration = evidence.get("execution_duration_s")
+         if reported_duration is not None:
+-            if isinstance(reported_duration, bool) or not isinstance(reported_duration, (int, float)) or not math.isfinite(float(reported_duration)) or float(reported_duration) < 0:
++            try:
++                reported_duration_value = (
++                    float(reported_duration)
++                    if not isinstance(reported_duration, bool) and isinstance(reported_duration, (int, float))
++                    else None
++                )
++            except OverflowError:
++                reported_duration_value = None
++            if (reported_duration_value is None or not math.isfinite(reported_duration_value) or
++                    reported_duration_value < 0):
+                 raise PumpSimulationError("execution_duration_s must be a finite non-negative number when provided")
+-            if abs(float(reported_duration) - computed_duration) > computed_duration * 0.10:
++            if abs(reported_duration_value - computed_duration) > computed_duration * 0.10:
+                 raise PumpSimulationError(
+-                    f"reported execution_duration_s={float(reported_duration):.1f}s is inconsistent with the recorded "
++                    f"reported execution_duration_s={reported_duration_value:.1f}s is inconsistent with the recorded "
+                     f"operation duration ({computed_duration:.1f}s)"
+                 )
+         # Op-specific authorized runtime (fixed at creation, never widened):
+@@ -2289,8 +2549,8 @@ class PumpSimulation:
+         # runtime is bounded by the same deadline as the stop/lazy
+         # reconciliation paths. No temporal-resolution tolerance extends the
+         # immutable authorized runtime.
+-        authorized_runtime = float(record.get("authorized_runtime_s") or 0.0)
+-        if authorized_runtime > 0 and computed_duration > authorized_runtime:
++        authorized_runtime = self._authorized_runtime_from_snapshot(record)
++        if computed_duration > authorized_runtime:
+             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                 f"flow_fault: recorded execution duration {computed_duration:.1f}s exceeds the "
+                 f"operation-specific authorized runtime {authorized_runtime:.1f}s"
+@@ -2301,7 +2561,7 @@ class PumpSimulation:
+         # closed and open cycles).
+         tz = self._timezone(record.get("farm"))
+         key = record.get("resource_key")
+-        usage = self._usage_today_and_lifetime(conn, key, now, tz)
++        usage = self._usage_today_and_lifetime(conn, key, now, tz, exact_authorization=True)
+         this_op_reserved_today = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
+         others_daily = usage["daily_used_ml"] - this_op_reserved_today
+         this_op_reserved_current_cycle = float(record.get("reservation_ml") or 0.0) if record["status"] in NON_TERMINAL_STATES else 0.0
+@@ -2321,11 +2581,18 @@ class PumpSimulation:
+         # Tolerance never widens it — an excessive delivery is an explicit fault
+         # (excessive volume is preserved in the audit event, never clipped into
+         # success). No caller-supplied value may substitute for this bound.
+-        if delivered > authorized_dose_ml + 1e-9:
+-            return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
++        if original_delivered > Fraction(authorized_dose_ml):
++            return {"delivered_ml": self._decision_usage_ceiling(original_delivered), "flow_ml_per_min": flow}, (
+                 f"hard_cap_fault: delivered_ml={delivered:.1f} exceeds the immutable authorized dose "
+                 f"{authorized_dose_ml:.1f}ml"
+             )
++        # A successful confirmation must not persist a different delivery
++        # from the original supported int/float evidence. A failed event keeps
++        # that raw evidence and conservatively accounts for its ceiling.
++        if Fraction(delivered) != original_delivered:
++            return {"delivered_ml": self._decision_usage_ceiling(original_delivered), "flow_ml_per_min": flow}, (
++                "insufficient_evidence: delivered volume cannot be represented exactly"
++            )
+ 
+         tolerance = float(policy["tolerance_pct"])
+         lower = reservation * (1 - tolerance / 100)
+@@ -2338,7 +2605,10 @@ class PumpSimulation:
+ 
+         remaining_daily_after = float(policy["max_daily_ml"]) - others_daily
+         remaining_cycle_after = current_cycle_budget - others_current_cycle
+-        if delivered > remaining_daily_after + 1e-9 or delivered > remaining_cycle_after + 1e-9:
++        exact_others_daily = usage["_exact_daily_used"] - Fraction(this_op_reserved_today)
++        exact_others_cycle = usage["_exact_cycle_used"] - Fraction(this_op_reserved_current_cycle)
++        if (Fraction(delivered) + exact_others_daily > Fraction(policy["max_daily_ml"]) or
++                Fraction(delivered) + exact_others_cycle > Fraction(current_cycle_budget)):
+             return {"delivered_ml": delivered, "flow_ml_per_min": flow}, (
+                 "hard_cap_fault: delivered_ml="
+                 f"{delivered:.1f} exceeds the remaining daily/cycle hard limit "
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/rule4_simulation.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/rule4_simulation.py
+index 4fcbacfc67545bd2171fc54269a5f932b79c3049..d20ff8aedd824d9f52b6114e5fcc681f149b51b8 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/rule4_simulation.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/rule4_simulation.py
+@@ -33,6 +33,7 @@ from __future__ import annotations
+ 
+ import json
+ import math
++from fractions import Fraction
+ from datetime import datetime, timezone
+ from pathlib import Path
+ from typing import Any, Optional
+@@ -460,15 +461,37 @@ def _simulation_decision_body(
+         return _stop(result, "limit_reached", "Daily or cycle irrigation volume limit has been reached.")
+ 
+     run_s = amount / float(dose["flow_ml_per_min"]) * 60
++    if not math.isfinite(run_s):
++        return _stop(result, "insufficient_data", "Calculated run time is not finite.")
+     if run_s > dose["max_run_s"]:
+         run_s = float(dose["max_run_s"])
+         amount = run_s / 60 * float(dose["flow_ml_per_min"])
++    if not math.isfinite(amount) or not math.isfinite(run_s):
++        return _stop(result, "insufficient_data", "Calculated dose or run time is not finite.")
+     if amount <= 0 or run_s <= 0:
+         return _stop(result, "limit_reached", "No permitted irrigation volume remains.")
+ 
+-    import math as _math
+-    safe_amount = _math.floor(amount * 10) / 10.0
+-    safe_run_s = _math.floor(run_s * 10) / 10.0
++    scaled_amount, scaled_run_s = amount * 10, run_s * 10
++    if not math.isfinite(scaled_amount) or not math.isfinite(scaled_run_s):
++        return _stop(result, "insufficient_data", "Calculated dose or run time cannot be represented.")
++    safe_amount = math.floor(scaled_amount) / 10.0
++    safe_run_s = math.floor(scaled_run_s) / 10.0
++    if safe_amount <= 0 or safe_run_s <= 0:
++        return _stop(result, "insufficient_data", "Calculated dose or run time cannot be represented as positive.")
++    # Fraction represents the actual accepted Python numbers exactly, not a
++    # decimal reinterpretation. Compare against original bounds rather than
++    # rounded subtraction, multiplication, division or scaling intermediates.
++    requested = Fraction(dose["dose_ml"])
++    daily_remaining = Fraction(dose["max_daily_ml"]) - Fraction(state.get("daily_used_ml", 0))
++    cycle_remaining = Fraction(dose["max_cycle_ml"]) - Fraction(state.get("cycle_used_ml", 0))
++    flow = Fraction(dose["flow_ml_per_min"])
++    max_run = Fraction(dose["max_run_s"])
++    permitted_volume = min(requested, daily_remaining, cycle_remaining)
++    if (Fraction(safe_amount) > permitted_volume or
++            Fraction(safe_amount) * 60 > max_run * flow or
++            Fraction(safe_run_s) > max_run or
++            Fraction(safe_run_s) * flow > permitted_volume * 60):
++        return _stop(result, "insufficient_data", "Calculated dose or run time exceeds an existing limit.")
+     result.status = ADJUST
+     result.details.update({
+         "decision": "irrigate_recommended",
+@@ -548,6 +571,11 @@ def simulation_irrigation_decision(
+             matched = item
+             break
+     result.details.update(simulation_approval_block(matched))
++    # Early fail-closed returns use the shared Rule4 stop helper, which
++    # guarantees pump_on=False but predates the simulation-only
++    # automatic_actuation field. Keep the public simulation result contract
++    # uniform on every conditional path, not only a positive recommendation.
++    result.details["automatic_actuation"] = False
+     result.details["environment"] = environment
+     result.details["common_irrigation_architecture"] = "common_simulation_decision_v1"
+     result.reasons.append(
+diff --git a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_contracts.py b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_contracts.py
+index b4e1817156dc7065d850c90af5031fb609e5ac45..9c49b1ddb491bf90efe52661520563c6cde9aaa8 100644
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_contracts.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_contracts.py
+@@ -273,7 +273,13 @@ def validate_override_duration(duration_s, *, field="duration_s"):
+     """Bounded duration under the documented provisional simulation policy."""
+     if isinstance(duration_s, bool) or not isinstance(duration_s, (int, float)):
+         raise VentContractError(f"{field} must be a number")
+-    value = float(duration_s)
++    try:
++        value = float(duration_s)
++    except (OverflowError, ValueError) as exc:
++        raise VentContractError(
++            f"{field} must be a finite number > 0 and <= "
++            f"{VENT_OVERRIDE_MAX_DURATION_S:.0f} seconds (provisional bounded "
++            "override duration, CP04A)") from exc
+     if (not math.isfinite(value) or value <= 0.0
+             or value > VENT_OVERRIDE_MAX_DURATION_S):
+         raise VentContractError(

@@ -1,0 +1,19 @@
+RUNTIME_FILESYSTEM_DISCOVERY
+ABSENT /home/user/.cache/agrisence-b32
+ABSENT /home/user/agrisence-a3
+ABSENT /home/user/.cache/agrisence-a2
+ABSENT /home/user/central-integration-cp01-runtime
+CANDIDATE_INTERPRETERS
+ABSENT /home/user/.cache/agrisence-b32/venv/bin/python
+ABSENT /home/user/.cache/agrisence-b32/python312/bin/python3.12
+ABSENT /home/user/agrisence-a3/runtime/venv/bin/python
+ABSENT /home/user/agrisence-a3/runtime/python312/bin/python3.12
+ABSENT /home/user/.cache/agrisence-a2/runtime/venv/bin/python
+DATABASE_ENVIRONMENT_PRESENCE
+AGRISENSE_DB_PATH=ABSENT
+AGRISENCE_DB_PATH=ABSENT
+OWNER_DEFAULT_DB_LSTAT_PRESENCE_ONLY
+ABSENT /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3
+ABSENT /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal
+ABSENT /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm
+ABSENT /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal

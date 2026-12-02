@@ -1,0 +1,257 @@
+{
+  "current_path_count": 15,
+  "lane": "A3",
+  "new_commit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+  "old_commit": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
+  "path_count": 15,
+  "path_semantics": "involved_paths includes both source and destination for renames/copies; current_paths excludes deletion sources",
+  "record_count": 15,
+  "records": [
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/closeout-findings-resolution.md",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/closeout-findings-resolution.md"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "1a6da23",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/closeout-findings-resolution.md",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/coordination-packet.md",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/coordination-packet.md"
+      ],
+      "mode_changed": false,
+      "new_mode": "100644",
+      "new_oid": "7f21450",
+      "new_path": null,
+      "old_mode": "100644",
+      "old_oid": "ef82a93",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/coordination-packet.md",
+      "status": "M",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence-manifest.sha256",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence-manifest.sha256"
+      ],
+      "mode_changed": false,
+      "new_mode": "100644",
+      "new_oid": "6565921",
+      "new_path": null,
+      "old_mode": "100644",
+      "old_oid": "1a9e042",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence-manifest.sha256",
+      "status": "M",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/backend-restart-closeout.json",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/backend-restart-closeout.json"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "7c0aba5",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/backend-restart-closeout.json",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/control-suite-closeout.json",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/control-suite-closeout.json"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "1425e7f",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/control-suite-closeout.json",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/executable-difference-closeout.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/executable-difference-closeout.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "e938603",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/executable-difference-closeout.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/execution-commands.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/execution-commands.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "b7b6080",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/execution-commands.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/integrity-closeout-after.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/integrity-closeout-after.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "624362a",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/integrity-closeout-after.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/integrity-closeout-before.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/integrity-closeout-before.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "e829822",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/integrity-closeout-before.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/logs/controls-closeout-final.log",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/logs/controls-closeout-final.log"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "382ee22",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/logs/controls-closeout-final.log",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/logs/serve-closeout-final.log",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/logs/serve-closeout-final.log"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "feb23c4",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/logs/serve-closeout-final.log",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/server-attestations/540d534ba77141968bfaea310cea618b-initial.json",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/server-attestations/540d534ba77141968bfaea310cea618b-initial.json"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "094f4ae",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/server-attestations/540d534ba77141968bfaea310cea618b-initial.json",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/server-attestations/540d534ba77141968bfaea310cea618b-restart.json",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/server-attestations/540d534ba77141968bfaea310cea618b-restart.json"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "48b31d4",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/evidence/closeout/server-attestations/540d534ba77141968bfaea310cea618b-restart.json",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/path-ownership-manifest.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/path-ownership-manifest.txt"
+      ],
+      "mode_changed": false,
+      "new_mode": "100644",
+      "new_oid": "9233eb2",
+      "new_path": null,
+      "old_mode": "100644",
+      "old_oid": "a4d7fb8",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/path-ownership-manifest.txt",
+      "status": "M",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/r2-findings-resolution.md",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/r2-findings-resolution.md"
+      ],
+      "mode_changed": false,
+      "new_mode": "100644",
+      "new_oid": "531f5ea",
+      "new_path": null,
+      "old_mode": "100644",
+      "old_oid": "d355930",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A3/r2-findings-resolution.md",
+      "status": "M",
+      "symlink_old_or_new": false
+    }
+  ],
+  "rename_detection": true,
+  "status_counts": {
+    "A": 11,
+    "M": 4
+  },
+  "transition": "executable_to_frozen"
+}

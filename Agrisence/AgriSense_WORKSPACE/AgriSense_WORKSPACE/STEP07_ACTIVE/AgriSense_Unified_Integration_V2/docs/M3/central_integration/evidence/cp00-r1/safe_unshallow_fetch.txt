@@ -1,0 +1,6 @@
+From https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence
+ * branch            parallel/central-integration -> FETCH_HEAD
+ * branch            arena/39adb68d-agrisence -> FETCH_HEAD
+ * branch            arena/33eb9825-agrisence -> FETCH_HEAD
+ * branch            arena/eb780cb6-agrisence -> FETCH_HEAD
+ * branch            arena/ab4efc72-agrisence -> FETCH_HEAD

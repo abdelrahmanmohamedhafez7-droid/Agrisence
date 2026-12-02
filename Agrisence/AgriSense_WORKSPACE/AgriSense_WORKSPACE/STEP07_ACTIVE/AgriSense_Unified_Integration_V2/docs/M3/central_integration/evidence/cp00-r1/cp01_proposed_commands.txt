@@ -1,0 +1,500 @@
+CENTRAL-INTEGRATION-CP01 — PROPOSED COMMANDS ONLY
+Status: NOT_AUTHORIZED / NOT_STARTED / NOT_EXECUTED_DURING_CP00
+Foundation: arena/d047b5b9-agrisence @ 41db190a46bd7427c0077035df8d13c0ceb34a22
+Payload: exactly 24 paths in cp01_proposed_file_manifest.json
+Expected pytest counts: S4=146; shared=74; S1=265; S2=140; S3 proof cases=3795;
+full=7804 collected / 7803 passed / 0 failed / 0 errors / 1 known conditional skip.
+Separate safety gate: A3 controls=121/121.  No fresh STRICT_COMPLETION marker is proposed.
+
+All blocks are sequential and fail-closed.  Do not skip a failed block, delete a
+partial runtime/assignment, regenerate a .pth baseline, weaken a test, or continue
+with a different runtime.  Commands are written for Bash on the current Debian 12
+x86_64 sandbox.  Variables are literal definitions, not unresolved placeholders.
+
+===============================================================================
+0. EXPLICIT AUTHORIZATION AND ENTRY GATE
+===============================================================================
+
+set -Eeuo pipefail
+umask 077
+
+# This guard must be satisfied by a later explicit CP01 authorization.  It was
+# intentionally not satisfied or bypassed in CP00.
+test "${CENTRAL_CP01_AUTHORIZED:-}" = EXACT_24_PATH_PROPOSAL_APPROVED
+
+REPO=/home/user/Agrisence
+BACKEND="$REPO/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
+CP00=/home/user/central-integration-cp00-r1-arena-d047b5b9
+CROOT=/home/user/central-integration-cp01-runtime
+R="$CROOT/runtime"
+P="$R/venv/bin/python"
+TOOLS="$CROOT/build-tools"
+OUT="$CROOT/evidence"
+FOUNDATION=41db190a46bd7427c0077035df8d13c0ceb34a22
+FOUNDATION_TREE=ebfbe9ab58df5e95b809de903259e77a1c264680
+A2=71a9df1fabd70e75d938c0ddedcd270b30f7605c
+A3=697f140e8cdc3cb4715f5704aedce6ba84b636c0
+
+cd "$BACKEND"
+test "$(git -C "$REPO" branch --show-current)" = arena/d047b5b9-agrisence
+test "$(git -C "$REPO" rev-parse HEAD)" = "$FOUNDATION"
+test "$(git -C "$REPO" rev-parse 'HEAD^{tree}')" = "$FOUNDATION_TREE"
+test -z "$(git -C "$REPO" status --porcelain=v1 --untracked-files=all)"
+test "$(git -C "$REPO" remote get-url origin)" = https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+test -z "${AGRISENSE_DB_PATH+x}"
+test -z "${AGRISENCE_DB_PATH+x}"
+for object in "$FOUNDATION" "$A2" "$A3"; do git -C "$REPO" cat-file -e "$object^{commit}"; done
+
+# Frozen remote identities; an absent remote Arena execution ref is not a blocker.
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/parallel/central-integration)" = $'41db190a46bd7427c0077035df8d13c0ceb34a22\trefs/heads/parallel/central-integration'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/39adb68d-agrisence)" = $'41db190a46bd7427c0077035df8d13c0ceb34a22\trefs/heads/arena/39adb68d-agrisence'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/33eb9825-agrisence)" = $'73075c2952d1fc4d42a82735e09a883f5443d150\trefs/heads/arena/33eb9825-agrisence'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/eb780cb6-agrisence)" = $'2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4\trefs/heads/arena/eb780cb6-agrisence'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/ab4efc72-agrisence)" = $'40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9\trefs/heads/arena/ab4efc72-agrisence'
+
+# Presence-only checks; never open, remove, migrate, or repair an unexpected target.
+test ! -e "$CROOT" && test ! -L "$CROOT"
+test ! -e /tmp/a3-tmp && test ! -L /tmp/a3-tmp
+test ! -e /tmp/agrisence-a3-control-protected && test ! -L /tmp/agrisence-a3-control-protected
+for suffix in '' -wal -shm -journal; do
+  test ! -e "$BACKEND/data/agrisense_state.sqlite3$suffix"
+  test ! -L "$BACKEND/data/agrisense_state.sqlite3$suffix"
+done
+
+mkdir -m 700 "$CROOT"
+mkdir "$OUT" "$CROOT/tmp" "$CROOT/db-assignments"
+mkdir -m 700 /tmp/a3-tmp
+
+python3 "$CP00/cp01_integrity_snapshot.py" \
+  --repo "$REPO" --protected "$CP00/cp01_protected_identities.json" \
+  --output "$OUT/foundation-integrity.json" \
+  --expected-head "$FOUNDATION" --expected-tree "$FOUNDATION_TREE" \
+  > "$OUT/foundation-integrity.log" 2>&1
+
+===============================================================================
+1. MATERIALIZE ONLY THE APPROVED BLOBS; EXECUTABLE COMMIT BEFORE ANY TEST
+===============================================================================
+
+A2_PATHS=(
+  'agrisense/adapters.py'
+  'tests_disease/parallel_s4/__init__.py'
+  'tests_disease/parallel_s4/helpers.py'
+  'tests_disease/test_parallel_s4_cucumber_hybrid.py'
+  'tests_disease/test_parallel_s4_f03_inconclusive_partitions.py'
+  'tests_disease/test_parallel_s4_f03_sentinel_identity.py'
+  'tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py'
+  'tests_disease/test_parallel_s4_image_validation.py'
+  'tests_disease/test_parallel_s4_integration_seams.py'
+  'tests_disease/test_parallel_s4_lifecycle_cache.py'
+  'tests_disease/test_parallel_s4_rule5_guidance.py'
+  'tests_disease/test_parallel_s4_tomato_model.py'
+)
+A3_PATHS=(
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r1.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_controls_r2.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_f04_probe.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_probe.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_pth_baseline.json'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_run.py'
+  'scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py'
+)
+
+git -C "$BACKEND" restore --source="$A2" --staged --worktree -- "${A2_PATHS[@]}"
+git -C "$BACKEND" restore --source="$A3" --staged --worktree -- "${A3_PATHS[@]}"
+python3 "$CP00/cp01_verify_payload.py" --repo "$REPO" \
+  --manifest "$CP00/cp01_proposed_file_manifest.json" \
+  --output "$OUT/payload-staged.json" --require-staged \
+  > "$OUT/payload-staged.log" 2>&1
+
+git -C "$REPO" diff --cached --check
+git -C "$REPO" commit -m 'CENTRAL-INTEGRATION-CP01: bounded A2/A3 composition'
+CANDIDATE="$(git -C "$REPO" rev-parse HEAD)"
+CANDIDATE_TREE="$(git -C "$REPO" rev-parse 'HEAD^{tree}')"
+printf 'CP01_CANDIDATE=%s\nCP01_CANDIDATE_TREE=%s\n' "$CANDIDATE" "$CANDIDATE_TREE" \
+  > "$OUT/candidate-identity.txt"
+python3 "$CP00/cp01_verify_payload.py" --repo "$REPO" \
+  --manifest "$CP00/cp01_proposed_file_manifest.json" \
+  --output "$OUT/payload-committed.json" --require-committed \
+  > "$OUT/payload-committed.log" 2>&1
+
+# No push, PR, merge, cherry-pick, branch switch/create, or production remap.
+
+===============================================================================
+2. VERIFIED EXACT RUNTIME RECOVERY — MANDATORY BEFORE TEST/INFERENCE/APP IMPORT
+===============================================================================
+
+# Python 3.11 is used only to bootstrap Meson/Ninja/pkg-config build tools.
+# It is never the application/test interpreter.
+python3 -c 'import sys; assert sys.version_info[:3] == (3, 11, 2)'
+python3 -m venv "$TOOLS"
+"$TOOLS/bin/python" -m pip install --no-cache-dir \
+  'meson==1.9.2' 'ninja==1.13.0' 'pkgconf==3.0.7.post0' 'pkgconfig==1.5.5' \
+  > "$OUT/build-tools-install.log" 2>&1
+for tool in gcc make curl tar sha256sum meson ninja pkg-config perl git; do
+  command -v "$tool" >/dev/null 2>&1 || test -x "$TOOLS/bin/$tool"
+done
+for lib in \
+  /usr/lib/x86_64-linux-gnu/libffi.so.8 \
+  /usr/lib/x86_64-linux-gnu/liblzma.so.5 \
+  /usr/lib/x86_64-linux-gnu/libX11.so.6 \
+  /usr/lib/x86_64-linux-gnu/libXext.so.6; do test -e "$lib"; done
+
+# Unmodified A1 runtime recipes verify all 11 source archives and the SQLite
+# header, refuse overwrite, install privately, then run the exact preflight.
+env -u AGRISENSE_DB_PATH -u AGRISENCE_DB_PATH \
+  AGRISENCE_RUNTIME_ROOT="$R" AGRISENCE_BUILD_TOOLS="$TOOLS/bin" \
+  PATH="$TOOLS/bin:$PATH" \
+  bash "$BACKEND/scripts/f02_b3_2_runtime/runtime.sh" --build \
+  > "$OUT/runtime-build.log" 2>&1
+grep -Fx 'LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established' \
+  "$OUT/runtime-build.log"
+
+test "$(readlink -f "$P")" = "$R/python312/bin/python3.12"
+"$P" -E -s -S -B -c 'import sys; assert sys.version_info[:3] == (3, 12, 12)'
+"$P" -m pip check > "$OUT/pip-check-before.txt" 2>&1
+"$P" -m pip freeze --all > "$OUT/freeze-before.txt"
+test "$(wc -l < "$OUT/freeze-before.txt")" = 123
+printf '%s  %s\n' \
+  '75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597' \
+  "$OUT/freeze-before.txt" | sha256sum -c -
+cmp "$OUT/freeze-before.txt" \
+  "$BACKEND/docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt"
+printf '%s  %s\n' \
+  '2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224' \
+  "$R/venv/lib/python3.12/site-packages/distutils-precedence.pth" | sha256sum -c -
+sha256sum "$R/python312/bin/python3.12" > "$OUT/runtime-binary-before.sha256"
+
+env -u AGRISENSE_DB_PATH -u AGRISENCE_DB_PATH \
+  AGRISENCE_RUNTIME_ROOT="$R" AGRISENCE_BUILD_TOOLS="$TOOLS/bin" \
+  PATH="$TOOLS/bin:$PATH" \
+  bash "$BACKEND/scripts/f02_b3_2_runtime/runtime.sh" --preflight \
+  > "$OUT/runtime-preflight-before.log" 2>&1
+grep -Fx 'LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established' \
+  "$OUT/runtime-preflight-before.log"
+
+python3 "$CP00/cp01_integrity_snapshot.py" \
+  --repo "$REPO" --protected "$CP00/cp01_protected_identities.json" \
+  --output "$OUT/protected-before.json" \
+  --expected-head "$CANDIDATE" --expected-tree "$CANDIDATE_TREE" \
+  > "$OUT/protected-before.log" 2>&1
+
+===============================================================================
+3. COMMON FAIL-CLOSED WRAPPER DEFINITIONS
+===============================================================================
+
+# The wrapper alone allocates AGRISENSE_DB_PATH after Q3 validation.  The
+# forbidden AGRISENCE_DB_PATH must not exist, even empty.  Each invocation gets
+# a new direct-child assignment and state.sqlite3.  No caller DB is supplied.
+RUN_ENV=(
+  env
+  -u AGRISENSE_DB_PATH -u AGRISENCE_DB_PATH
+  -u A3_LANE_PROCESS_DIR -u A3_DB_ASSIGNMENT_ROOT
+  -u A3_POST_STATE_PATH -u A3_TRIPWIRE_PATH -u A3_RUN_ID
+  -u A3_REQUIRE_APP_ATTEST -u A3_REQUIRE_SUPPRESSED_LAUNCH
+  -u A3_LAUNCH_STATE -u A3_CONTROLLED_RESTART
+  -u PYTHONPATH -u PYTHONHOME -u PYTHONSTARTUP
+  -u PYTEST_ADDOPTS -u PYTEST_PLUGINS -u PYTEST_DEBUG -u PYTEST_CURRENT_TEST
+  "A3_ROOT=$CROOT" "AGRISENCE_RUNTIME_ROOT=$R" 'A3_TMPDIR=/tmp/a3-tmp'
+)
+A3_RUN=(
+  "$P" -E -s -S -B
+  "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_run.py"
+)
+
+===============================================================================
+4. A3 Q1/Q2/Q3 AND FINITE CAUSAL CONTROLS — EXPECTED 121/121
+===============================================================================
+
+"${RUN_ENV[@]}" "$P" -E -s -S -B \
+  "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_controls.py" \
+  > "$OUT/controls.log" 2>&1
+"$P" -E -s -S -B - "$OUT/control-suite.json" "$OUT/controls-verdict.json" <<'PY'
+import json, sys
+from pathlib import Path
+source, output = map(Path, sys.argv[1:])
+data = json.loads(source.read_text(encoding='utf-8'))
+ok = (data.get('A3_CONTROLS') == 'PASS' and data.get('controls') == 121
+      and data.get('passed') == 121 and data.get('failed') == 0
+      and data.get('failures') == [] and len(data.get('results', [])) == 121
+      and all(x.get('result') == 'PASS' for x in data['results']))
+out = {'CP01_A3_CONTROLS': 'PASS' if ok else 'FAIL', 'controls': data.get('controls'),
+       'passed': data.get('passed'), 'failed': data.get('failed'),
+       'failures': data.get('failures')}
+output.write_text(json.dumps(out, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+print(json.dumps(out, sort_keys=True))
+raise SystemExit(0 if ok else 1)
+PY
+test ! -e /tmp/agrisence-a3-control-protected && test ! -L /tmp/agrisence-a3-control-protected
+for suffix in '' -wal -shm -journal; do
+  test ! -e "$BACKEND/data/agrisense_state.sqlite3$suffix"
+  test ! -L "$BACKEND/data/agrisense_state.sqlite3$suffix"
+done
+
+===============================================================================
+5. FOCUSED A2 FUNCTIONAL DISEASE SUITE — EXPECTED 146/146
+===============================================================================
+
+S4_PATHS=(
+  'tests_disease/test_parallel_s4_cucumber_hybrid.py'
+  'tests_disease/test_parallel_s4_f03_inconclusive_partitions.py'
+  'tests_disease/test_parallel_s4_f03_sentinel_identity.py'
+  'tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py'
+  'tests_disease/test_parallel_s4_image_validation.py'
+  'tests_disease/test_parallel_s4_integration_seams.py'
+  'tests_disease/test_parallel_s4_lifecycle_cache.py'
+  'tests_disease/test_parallel_s4_rule5_guidance.py'
+  'tests_disease/test_parallel_s4_tomato_model.py'
+)
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode pytest --label focused-s4 -- \
+  -q -ra --tb=short -o xfail_strict=true \
+  --junitxml="$OUT/focused-s4.xml" "${S4_PATHS[@]}" \
+  > "$OUT/focused-s4.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/focused-s4.log" --output "$OUT/focused-s4-verdict.json" \
+  --central-root "$CROOT" --label focused-s4 --mode pytest \
+  --junit "$OUT/focused-s4.xml" --expected-collected 146 --expected-passed 146 \
+  > "$OUT/focused-s4-verdict.log" 2>&1
+
+===============================================================================
+6. SHARED WORKFLOW / SIX-JOURNEY COVERAGE — EXPECTED 74/74
+===============================================================================
+
+WORKFLOW_PATHS=(
+  'tests/test_m3_b_multipart_rule5.py'
+  'tests/test_unified_disease_phase4.py'
+  'tests/test_m3_c_workflow.py'
+  'tests/test_unified_workflow_v2.py'
+)
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode pytest --label focused-workflows -- \
+  -q -ra --tb=short -o xfail_strict=true \
+  --junitxml="$OUT/focused-workflows.xml" "${WORKFLOW_PATHS[@]}" \
+  > "$OUT/focused-workflows.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/focused-workflows.log" --output "$OUT/focused-workflows-verdict.json" \
+  --central-root "$CROOT" --label focused-workflows --mode pytest \
+  --junit "$OUT/focused-workflows.xml" --expected-collected 74 --expected-passed 74 \
+  > "$OUT/focused-workflows-verdict.log" 2>&1
+
+===============================================================================
+7. S1 AND S2 — EXPECTED 265/265 AND 140/140
+===============================================================================
+
+S1_PATHS=(
+  'tests/test_f02_b3_2_s1.py'
+  'tests/test_f02_b3_2_s1_r1.py'
+  'tests/test_f02_b3_2_s1_r2.py'
+  'tests/test_f02_b3_2_s1_r3.py'
+  'tests/test_f02_b3_2_s1_r4.py'
+  'tests/test_f02_b3_2_s1_r5.py'
+)
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode pytest --label focused-s1 -- \
+  -q -ra --tb=short -o xfail_strict=true \
+  --junitxml="$OUT/focused-s1.xml" "${S1_PATHS[@]}" \
+  > "$OUT/focused-s1.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/focused-s1.log" --output "$OUT/focused-s1-verdict.json" \
+  --central-root "$CROOT" --label focused-s1 --mode pytest \
+  --junit "$OUT/focused-s1.xml" --expected-collected 265 --expected-passed 265 \
+  > "$OUT/focused-s1-verdict.log" 2>&1
+
+S2_PATHS=(
+  'tests/test_f02_b3_2_s2.py'
+  'tests/test_f02_b3_2_s2_r1.py'
+)
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode pytest --label focused-s2 -- \
+  -q -ra --tb=short -o xfail_strict=true \
+  --junitxml="$OUT/focused-s2.xml" "${S2_PATHS[@]}" \
+  > "$OUT/focused-s2.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/focused-s2.log" --output "$OUT/focused-s2-verdict.json" \
+  --central-root "$CROOT" --label focused-s2 --mode pytest \
+  --junit "$OUT/focused-s2.xml" --expected-collected 140 --expected-passed 140 \
+  > "$OUT/focused-s2-verdict.log" 2>&1
+
+===============================================================================
+8. S3 49 PROOF SUITES — EXPECTED 3795/3795; NOT A NEW STRICT MARKER
+===============================================================================
+
+PROOF_FILES=(
+  'tests/test_f02_b3_2_s3_r6.py'
+  'tests/test_f02_b3_2_s3_r7.py'
+  'tests/test_f02_b3_2_s3_r1.py'
+  'tests/test_f02_b3_2_s3_r5.py'
+  'tests/test_f02_b3_2_s3_r8.py'
+  'tests/test_f02_b3_2_s3_r9.py'
+  'tests/test_f02_b3_2_s3_r3.py'
+  'tests/test_f02_b3_2_s3_r4.py'
+  'tests/test_m3_d_water_source.py'
+  'tests/test_m3_d_pump_simulation.py'
+  'tests/test_f02_b3_2_s3_r10_policy.py'
+  'tests/test_f02_b3_2_s3_r10_water.py'
+  'tests/test_f02_b3_2_s3_r10_simulation.py'
+  'tests/test_f02_b3_2_s3_r10_audit.py'
+  'tests/test_f02_b3_2_s3_r11_scope.py'
+  'tests/test_f02_b3_2_s3_r11_simulation.py'
+  'tests/test_f02_b3_2_s3_r12_callers.py'
+  'tests/test_f02_b3_2_s3_r12_simulation.py'
+  'tests/test_f02_b3_2_s3_r13_policy.py'
+  'tests/test_f02_b3_2_s3_r13_flags.py'
+  'tests/test_f02_b3_2_s3_r13_simulation.py'
+  'tests/test_f02_b3_2_s3_r14_representation.py'
+  'tests/test_f02_b3_2_s3_r14_shared_carrier.py'
+  'tests/test_f02_b3_2_s3_r14_downstream.py'
+  'tests/test_f02_b3_2_s3_r14_audit.py'
+  'tests/test_f02_b3_2_s3_r14_rounding_discovery.py'
+  'tests/test_f02_b3_2_s3_r15_numerical.py'
+  'tests/test_f02_b3_2_s3_r15_confirmation_discovery.py'
+  'tests/test_f02_b3_2_s3_r15_audit.py'
+  'tests/test_f02_b3_2_s3_r16_numerical.py'
+  'tests/test_f02_b3_2_s3_r16_audit.py'
+  'tests/test_f02_b3_2_s3_r17_accounting.py'
+  'tests/test_f02_b3_2_s3_r17_flow_discovery.py'
+  'tests/test_f02_b3_2_s3_r17_simulation.py'
+  'tests/test_f02_b3_2_s3_r18_flow.py'
+  'tests/test_f02_b3_2_s3_r18_accounting.py'
+  'tests/test_f02_b3_2_s3_r18_a06.py'
+  'tests/test_f02_b3_2_s3_r18_numeric_domain.py'
+  'tests/test_f02_b3_2_s3_r18_numeric_audit.py'
+  'tests/test_f02_b3_2_s3_r18_package_b.py'
+  'tests/test_f02_b3_2_database_isolation.py'
+  'tests/test_f02_b3_2_s3_r19_c01.py'
+  'tests/test_f02_b3_2_s3_r20_d01.py'
+  'tests/test_f02_b3_2_s3_r21_d02.py'
+  'tests/test_f02_b3_2_s3_r22_d03.py'
+  'tests/test_f02_b3_2_s3_r23_d04.py'
+  'tests/test_f02_b3_2_s3_r24_d05.py'
+  'tests/test_f02_b3_2_s1_r4.py'
+  'tests/test_f02_b3_2_s3_r25_global_inventory.py'
+)
+test "${#PROOF_FILES[@]}" = 49
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode pytest --label s3-proof-cases-not-strict-marker -- \
+  -q -ra --tb=short -o xfail_strict=true \
+  --junitxml="$OUT/s3-proof-cases.xml" "${PROOF_FILES[@]}" \
+  > "$OUT/s3-proof-cases.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/s3-proof-cases.log" --output "$OUT/s3-proof-cases-verdict.json" \
+  --central-root "$CROOT" --label s3-proof-cases-not-strict-marker --mode pytest \
+  --junit "$OUT/s3-proof-cases.xml" --expected-collected 3795 --expected-passed 3795 \
+  > "$OUT/s3-proof-cases-verdict.log" 2>&1
+
+# Read-only canonical matrix check through the same guarded boundary.
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode script --label generator-check -- \
+  "$BACKEND/scripts/generate_f02_b3_2_partial_matrix.py" --check \
+  > "$OUT/generator-check.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/generator-check.log" --output "$OUT/generator-check-verdict.json" \
+  --central-root "$CROOT" --label generator-check --mode script \
+  > "$OUT/generator-check-verdict.log" 2>&1
+
+# Do NOT invoke strict-completion-audit.py on the central candidate and do NOT
+# print STRICT_COMPLETION=PASS.  It is pinned to A1's branch, runtime root,
+# venv/base prefixes and executable SHA and spawns its own ordinary A1 pytest.
+# Historical A1 strict evidence remains retained only.  A fresh central strict
+# marker requires separate S3-authority review/authorization, not a CP01 edit.
+
+===============================================================================
+9. ONE FINAL COMMITTED FULL REGRESSION — EXPECTED 7804/7803/0/0/1
+===============================================================================
+
+# Arithmetic: A1 historical 7658 + selected new functional disease 146 = 7804.
+# The excluded 25 A2 DB-wrapper controls are not in this tree.  A3's 121 controls
+# are separate and are not pytest collection items.
+"${RUN_ENV[@]}" "${A3_RUN[@]}" --mode pytest --label central-cp01-full -- \
+  -q tests tests_disease -ra --tb=short -o xfail_strict=true \
+  --junitxml="$OUT/central-cp01-full.xml" \
+  > "$OUT/central-cp01-full.log" 2>&1
+"$P" -E -s -S -B "$CP00/cp01_verify_wrapped_run.py" \
+  --log "$OUT/central-cp01-full.log" --output "$OUT/central-cp01-full-verdict.json" \
+  --central-root "$CROOT" --label central-cp01-full --mode pytest \
+  --junit "$OUT/central-cp01-full.xml" \
+  --expected-collected 7804 --expected-passed 7803 \
+  --expected-failed 0 --expected-errors 0 --expected-skipped 1 \
+  --allow-known-ultralytics-skip \
+  > "$OUT/central-cp01-full-verdict.log" 2>&1
+
+===============================================================================
+10. POST-EXECUTION IDENTITY / INTEGRITY / DB / RUNTIME GATES
+===============================================================================
+
+python3 "$CP00/cp01_integrity_snapshot.py" \
+  --repo "$REPO" --protected "$CP00/cp01_protected_identities.json" \
+  --output "$OUT/protected-after.json" \
+  --expected-head "$CANDIDATE" --expected-tree "$CANDIDATE_TREE" \
+  > "$OUT/protected-after.log" 2>&1
+cmp "$OUT/protected-before.json" "$OUT/protected-after.json"
+
+test "$(git -C "$REPO" branch --show-current)" = arena/d047b5b9-agrisence
+test "$(git -C "$REPO" rev-parse HEAD)" = "$CANDIDATE"
+test "$(git -C "$REPO" rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+test -z "$(git -C "$REPO" status --porcelain=v1 --untracked-files=all)"
+for suffix in '' -wal -shm -journal; do
+  test ! -e "$BACKEND/data/agrisense_state.sqlite3$suffix"
+  test ! -L "$BACKEND/data/agrisense_state.sqlite3$suffix"
+done
+test -z "${AGRISENSE_DB_PATH+x}"
+test -z "${AGRISENCE_DB_PATH+x}"
+
+"$P" -m pip check > "$OUT/pip-check-after.txt" 2>&1
+"$P" -m pip freeze --all > "$OUT/freeze-after.txt"
+cmp "$OUT/freeze-before.txt" "$OUT/freeze-after.txt"
+test "$(wc -l < "$OUT/freeze-after.txt")" = 123
+printf '%s  %s\n' \
+  '75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597' \
+  "$OUT/freeze-after.txt" | sha256sum -c -
+sha256sum -c "$OUT/runtime-binary-before.sha256" > "$OUT/runtime-binary-after.log" 2>&1
+
+env -u AGRISENSE_DB_PATH -u AGRISENCE_DB_PATH \
+  AGRISENCE_RUNTIME_ROOT="$R" AGRISENCE_BUILD_TOOLS="$TOOLS/bin" \
+  PATH="$TOOLS/bin:$PATH" \
+  bash "$BACKEND/scripts/f02_b3_2_runtime/runtime.sh" --preflight \
+  > "$OUT/runtime-preflight-after.log" 2>&1
+grep -Fx 'LOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established' \
+  "$OUT/runtime-preflight-after.log"
+
+# Confirm every recorded wrapped test/script used a distinct assignment and DB.
+"$P" -E -s -S -B - "$OUT" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+files = sorted(root.glob('*-verdict.json'))
+rows = []
+for path in files:
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if 'run_id' in data:
+        assert data['CP01_WRAPPED_RUN'] == 'PASS', path
+        rows.append((data['run_id'], data['assigned_dir'], data['db_path']))
+assert len({x[0] for x in rows}) == len(rows)
+assert len({x[1] for x in rows}) == len(rows)
+assert len({x[2] for x in rows}) == len(rows)
+out = {'CP01_UNIQUE_PROCESS_ASSIGNMENTS': 'PASS', 'wrapped_runs': len(rows),
+       'run_ids': sorted(x[0] for x in rows)}
+(root / 'unique-assignments.json').write_text(
+    json.dumps(out, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+print(json.dumps(out, sort_keys=True))
+PY
+
+# Remote refs remain frozen; no push was performed.
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/parallel/central-integration)" = $'41db190a46bd7427c0077035df8d13c0ceb34a22\trefs/heads/parallel/central-integration'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/39adb68d-agrisence)" = $'41db190a46bd7427c0077035df8d13c0ceb34a22\trefs/heads/arena/39adb68d-agrisence'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/33eb9825-agrisence)" = $'73075c2952d1fc4d42a82735e09a883f5443d150\trefs/heads/arena/33eb9825-agrisence'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/eb780cb6-agrisence)" = $'2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4\trefs/heads/arena/eb780cb6-agrisence'
+test "$(git -C "$REPO" ls-remote --heads origin refs/heads/arena/ab4efc72-agrisence)" = $'40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9\trefs/heads/arena/ab4efc72-agrisence'
+
+find "$OUT" -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum \
+  > "$OUT/SHA256SUMS"
+
+# Stop for independent/central review.  Even all proposed gates passing does not
+# authorize S4 acceptance, a fresh strict marker, merge, deployment or actuation.
+printf '%s\n' \
+  'CP01_EXECUTION=PROPOSED_GATES_COMPLETE_PENDING_INDEPENDENT_REVIEW' \
+  'S4_INTEGRATED=NOT_ACCEPTED_BY_THIS_COMMAND_PLAN' \
+  'STRICT_COMPLETION=HISTORICAL_A1_ONLY_NEW_MARKER_NOT_CLAIMED' \
+  'MERGE=NOT_AUTHORIZED' \
+  'DEPLOYMENT=NOT_AUTHORIZED' \
+  'PHYSICAL_ACTUATION=NOT_AUTHORIZED' \
+  > "$OUT/FINAL_STATUS.txt"

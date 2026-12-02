@@ -1,0 +1,170 @@
+IMMUTABLE_OBJECT_AND_TREE_VERIFICATION
+d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d commit_type=commit tree=cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6
+41db190a46bd7427c0077035df8d13c0ceb34a22 commit_type=commit tree=ebfbe9ab58df5e95b809de903259e77a1c264680
+73075c2952d1fc4d42a82735e09a883f5443d150 commit_type=commit tree=a6a09ad4ca844adec81c3743d4862e14589cf33b
+2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4 commit_type=commit tree=08fa685ca4c163d1495d739d6ab60dc30e8cdf5e
+40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9 commit_type=commit tree=ab7ad16ec4f0386fda64470b0ae893b9cf6188a4
+7eba346a09ae543e9de106ca999dc6b6fc657444 commit_type=commit tree=9c0758a702e41a86f4a6123104a60f9328b35ce7
+71a9df1fabd70e75d938c0ddedcd270b30f7605c commit_type=commit tree=6cd4969f17f02dc4ae9d0ac570b2a035021c0e88
+697f140e8cdc3cb4715f5704aedce6ba84b636c0 commit_type=commit tree=507a0e69fd0ba179fdcfffda11ed5e9a77b70d39
+884d0ad769297132d64eda3f93afd378e87b37f2 commit_type=commit tree=202c8debf2549450d263c5b20d2c4e9faad7ad61
+EXECUTED_TREE_ASSERTIONS
+A1 executable tree matches 9c0758a702e41a86f4a6123104a60f9328b35ce7
+A2 executable tree matches 6cd4969f17f02dc4ae9d0ac570b2a035021c0e88
+A3 executable tree matches 507a0e69fd0ba179fdcfffda11ed5e9a77b70d39
+A4 executable tree matches 202c8debf2549450d263c5b20d2c4e9faad7ad61
+BASELINE_ANCESTRY_LEFT_RIGHT_COUNTS
+41db190a46bd7427c0077035df8d13c0ceb34a22 0	72
+73075c2952d1fc4d42a82735e09a883f5443d150 0	10
+2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4 0	18
+40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9 0	15
+EXECUTABLE_TO_FROZEN_ANCESTRY_AND_DIFF_STAT
+
+PAIR 7eba346a09ae543e9de106ca999dc6b6fc657444 41db190a46bd7427c0077035df8d13c0ceb34a22
+0	2
+ .../rule3-resolution-7eba346/SHA256SUMS            |   94 +
+ .../rule3-resolution-7eba346/controlled/causal.txt |   45 +
+ .../rule3-resolution-7eba346/controlled/causal.xml |    1 +
+ .../rule3-resolution-7eba346/controlled/exits.txt  |    1 +
+ .../rule3-resolution-7eba346/controlled/freeze.txt |  123 +
+ .../controlled/humidity-exits.txt                  |    1 +
+ .../controlled/humidity-scientific-after.txt       |   26 +
+ .../controlled/humidity.txt                        |   45 +
+ .../controlled/humidity.xml                        |    1 +
+ .../controlled/scientific-after.txt                |   26 +
+ .../controlled/scientific-before.txt               |   26 +
+ .../controlled/test_cucumber_causal_probe.py       |   69 +
+ .../controlled/test_cucumber_humidity_probe.py     |   73 +
+ .../coordination-packet.md                         |   24 +
+ .../final/aggregate-paths.txt                      | 1695 +++++++++
+ .../final/approval-field-diff.patch                |  836 +++++
+ .../final/artifact-identities.txt                  |    4 +
+ .../final/authorized-candidate-paths.txt           |   57 +
+ .../final/candidate-controls.txt                   |   75 +
+ .../final/candidate-controls.xml                   |    1 +
+ .../final/collected-identities.json                |  198 +
+ .../final/extended-after-strict.txt                |    4 +
+ .../final/extended-before-strict.txt               |    4 +
+ .../final/extended-protected-before-regression.txt |    4 +
+ .../final/extended-protected-check-after.txt       |    4 +
+ .../final/extended-protected-check-before.txt      |    4 +
+ .../rule3-resolution-7eba346/final/freeze.txt      |  123 +
+ .../final/full-command.txt                         |    1 +
+ .../final/full-console.txt                         |  187 +
+ .../final/full-counts.json                         |   15 +
+ .../final/full-database-attestation.json           |   24 +
+ .../final/full-db-postcheck.txt                    |    1 +
+ .../final/full-enclosing-exit.txt                  |    1 +
+ .../final/full-enclosing-exits.txt                 |    2 +
+ .../final/full-enclosing.log                       |  196 +
+ .../rule3-resolution-7eba346/final/full-exits.txt  |    2 +
+ .../final/full-freeze-after.txt                    |  123 +
+ .../final/full-freeze-before.txt                   |  123 +
+ .../final/full-protected-after.json                |    9 +
+ .../final/full-regression.sh                       |   44 +
+ .../final/full-regression.xml                      |    1 +
+ .../final/generator-preflight.txt                  |   22 +
+ .../rule3-resolution-7eba346/final/pip-check.txt   |    1 +
+ .../final/preflight-attempt1-exits.txt             |    2 +
+ .../final/preflight-attempt1.log                   |    7 +
+ .../final/preflight-attempt1.sh                    |   83 +
+ .../final/preflight-exit.txt                       |    1 +
+ .../final/preflight-exits.txt                      |    2 +
+ .../rule3-resolution-7eba346/final/preflight.log   |   12 +
+ .../rule3-resolution-7eba346/final/preflight.sh    |   83 +
+ .../final/proof-collection.txt                     | 3808 ++++++++++++++++++++
+ .../final/proof-files.json                         |   51 +
+ .../final/protected-before.json                    |    9 +
+ .../final/registry-before-strict.json              |   46 +
+ .../registry-components-after-regression.json      |   46 +
+ .../registry-components-before-regression.json     |   46 +
+ .../final/runtime-preflight.txt                    |    3 +
+ .../final/scientific-after-regression.txt          |   26 +
+ .../final/scientific-before-regression.txt         |   26 +
+ .../scientific-direct-after-regression.sha256      |   26 +
+ .../final/scientific-direct-after-strict.txt       |   26 +
+ .../final/scientific-direct-before-strict.sha256   |   26 +
+ .../final/source-identities-after-regression.json  |   75 +
+ ...ct-audit-7eba346a09ae-database-attestation.json |   24 +
+ .../strict-audit-7eba346a09ae-proof.xml            |    1 +
+ .../final/strict-command.txt                       |    1 +
+ .../final/strict-console.txt                       |  254 ++
+ .../final/strict-counts.json                       |    7 +
+ .../final/strict-db-postcheck.txt                  |    1 +
+ .../final/strict-enclosing-exit.txt                |    1 +
+ .../final/strict-enclosing-exits.txt               |    2 +
+ .../final/strict-enclosing.log                     |  265 ++
+ .../final/strict-execution.sh                      |   34 +
+ .../final/strict-exits.txt                         |    2 +
+ .../final/strict-protected-after.json              |    9 +
+ .../focused-70a206a/exits.txt                      |    1 +
+ .../focused-70a206a/focused.txt                    |   13 +
+ .../focused-70a206a/focused.xml                    |    1 +
+ .../focused-70a206a/freeze.txt                     |  123 +
+ .../focused-70a206a/identity.txt                   |    2 +
+ .../focused-70a206a/postcheck.txt                  |    1 +
+ .../focused-70a206a/scientific-after.txt           |   26 +
+ .../focused-70a206a/scientific-before.txt          |   26 +
+ .../focused-70a206a/strict-inputs-after.txt        |    4 +
+ .../focused-70a206a/strict-inputs-before.txt       |    4 +
+ .../focused-7eba346/exits.txt                      |    1 +
+ .../focused-7eba346/focused.txt                    |   13 +
+ .../focused-7eba346/focused.xml                    |    1 +
+ .../focused-7eba346/freeze.txt                     |  123 +
+ .../focused-7eba346/identity.txt                   |    2 +
+ .../focused-7eba346/postcheck.txt                  |    1 +
+ .../focused-7eba346/scientific-after.txt           |   26 +
+ .../focused-7eba346/scientific-before.txt          |   26 +
+ .../focused-7eba346/strict-inputs-after.txt        |    4 +
+ .../focused-7eba346/strict-inputs-before.txt       |    4 +
+ 95 files changed, 9723 insertions(+)
+
+PAIR 71a9df1fabd70e75d938c0ddedcd270b30f7605c 73075c2952d1fc4d42a82735e09a883f5443d150
+0	1
+ .../M3/parallel/A2/A2_R2_F03_EIGHT_CONDITIONS.md   |   8 +-
+ .../docs/M3/parallel/A2/A2_R2_RUNTIME_RECOVERY.md  |  18 +++
+ .../parallel/A2/S4_INDEPENDENT_CANDIDATE_REPORT.md |  53 ++++++++
+ .../docs/M3/parallel/A2/coordination-packet.md     | 146 +++++++++++++++++++++
+ .../docs/M3/parallel/A2/evidence-manifest.sha256   |  27 ++--
+ .../A2/evidence/junit-full-regression-r3.xml       |   1 +
+ .../M3/parallel/A2/evidence/raw/r3-controls.log    |  57 ++++++++
+ .../M3/parallel/A2/evidence/raw/r3-db-proof.log    |   1 +
+ .../A2/evidence/raw/r3-execution-identity.log      |  31 +++++
+ .../A2/evidence/raw/r3-f03-sentinel-focused.log    |  14 ++
+ .../A2/evidence/raw/r3-focused-disease.log         |  19 +++
+ .../M3/parallel/A2/evidence/raw/r3-focused-s4.log  |  16 +++
+ .../parallel/A2/evidence/raw/r3-focused-shared.log |  15 +++
+ .../A2/evidence/raw/r3-full-regression.log         | 118 +++++++++++++++++
+ .../A2/evidence/raw/r3-protected-after.log         |   1 +
+ .../A2/evidence/raw/r3-protected-before.log        |   1 +
+ .../A2/evidence/raw/r3-real-inference-capture.log  |  11 ++
+ .../M3/parallel/A2/path-ownership-manifest.txt     |  30 +++++
+ .../docs/M3/parallel/A2/regression-summary.md      |  38 ++++++
+ 19 files changed, 590 insertions(+), 15 deletions(-)
+
+PAIR 697f140e8cdc3cb4715f5704aedce6ba84b636c0 2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4
+0	1
+ .../M3/parallel/A3/closeout-findings-resolution.md | 238 +++++
+ .../docs/M3/parallel/A3/coordination-packet.md     | 210 ++---
+ .../docs/M3/parallel/A3/evidence-manifest.sha256   |  17 +-
+ .../closeout/backend-restart-closeout.json         | 428 +++++++++
+ .../evidence/closeout/control-suite-closeout.json  | 954 +++++++++++++++++++++
+ .../closeout/executable-difference-closeout.txt    |  39 +
+ .../A3/evidence/closeout/execution-commands.txt    |  53 ++
+ .../evidence/closeout/integrity-closeout-after.txt | 121 +++
+ .../closeout/integrity-closeout-before.txt         | 121 +++
+ .../closeout/logs/controls-closeout-final.log      | 123 +++
+ .../closeout/logs/serve-closeout-final.log         |   4 +
+ .../540d534ba77141968bfaea310cea618b-initial.json  | 108 +++
+ .../540d534ba77141968bfaea310cea618b-restart.json  | 108 +++
+ .../M3/parallel/A3/path-ownership-manifest.txt     |  12 +
+ .../docs/M3/parallel/A3/r2-findings-resolution.md  |  25 +-
+ 15 files changed, 2437 insertions(+), 124 deletions(-)
+
+PAIR 884d0ad769297132d64eda3f93afd378e87b37f2 40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9
+0	1
+ .../attempt1-failed-closed.txt                     | 105 +++++++++++++++++++
+ .../a4-final-bounded-patch/execution-record.txt    |  75 ++++++++++++++
+ .../strict-run-candidate-884d0ad.txt               | 115 +++++++++++++++++++++
+ .../M3/parallel/A4/source-evidence-manifest.json   |  17 ++-
+ 4 files changed, 311 insertions(+), 1 deletion(-)

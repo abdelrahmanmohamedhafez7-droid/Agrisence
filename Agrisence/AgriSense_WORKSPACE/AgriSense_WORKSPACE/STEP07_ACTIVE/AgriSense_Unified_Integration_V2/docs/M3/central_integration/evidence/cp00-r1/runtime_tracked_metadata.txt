@@ -1,0 +1,151 @@
+TRACKED_PACKAGE_IDENTITY
+ 123 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+ 117 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/cp06-2/pip-freeze-before.txt
+ 240 total
+75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt
+5315e2ed07ce6bd9cc59602a8e71a624db86890e0caf3091ac0323bc09fb198d  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/cp06-2/pip-freeze-before.txt
+FREEZE_CONTENT
+absl-py==2.5.1
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+astunparse==1.6.3
+attrs==26.1.0
+catboost==1.2.8
+certifi==2026.11.20
+charset-normalizer==3.5.3
+click==8.5.1
+contourpy==1.4.0
+cuda-bindings==13.5.0
+cuda-pathfinder==1.9.1
+cuda-toolkit==13.0.2
+cycler==0.12.1
+fastapi==0.165.0
+filelock==4.3.2
+flatbuffers==25.12.19
+fonttools==4.69.1
+fsspec==2026.9.0
+gast==0.7.0
+google-pasta==0.2.0
+graphviz==0.21
+grpcio==1.85.4
+h11==0.16.0
+h5py==3.16.0
+httpcore==1.0.9
+httptools==0.9.0
+httpx==0.29.0
+idna==3.20
+iniconfig==2.3.1
+Jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+keras==3.13.2
+kiwisolver==1.5.1
+libclang==18.1.1
+lightgbm==4.6.0
+Markdown==3.11.4
+markdown-it-py==4.3.0
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+mdurl==0.1.2
+ml_dtypes==0.7.0
+mpmath==1.3.0
+namex==0.1.0
+narwhals==2.29.0
+networkx==3.7
+numpy==2.1.3
+nvidia-cublas==13.1.0.3
+nvidia-cuda-cupti==13.0.85
+nvidia-cuda-nvrtc==13.0.88
+nvidia-cuda-runtime==13.0.96
+nvidia-cudnn-cu13==9.19.0.56
+nvidia-cufft==12.0.0.61
+nvidia-cufile==1.15.1.6
+nvidia-curand==10.4.0.35
+nvidia-cusolver==12.0.4.66
+nvidia-cusparse==12.6.3.3
+nvidia-cusparselt-cu13==0.8.0
+nvidia-ml-py==13.615.71
+nvidia-nccl-cu12==2.32.6
+nvidia-nccl-cu13==2.28.9
+nvidia-nvjitlink==13.0.88
+nvidia-nvshmem-cu13==3.4.5
+nvidia-nvtx==13.0.85
+opencv-python==5.1.0.95
+opentelemetry-api==1.45.2
+opt_einsum==3.4.0
+optree==0.20.0
+packaging==26.4
+pandas==2.2.3
+pi_heif==1.4.0
+pillow==13.0.0
+pip==25.0.1
+plotly==7.2.0
+pluggy==1.7.0
+polars==2.2.0
+polars-runtime-32==2.2.0
+protobuf==7.36.2
+psutil==7.2.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.0
+pyparsing==3.3.3
+pytest==9.2.0
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pytz==2026.6
+PyYAML==6.0.4
+referencing==0.37.0
+requests==2.34.2
+rfc8785==0.1.4
+rich==15.0.0
+rpds-py==2026.9.1
+scipy==1.18.1
+setuptools==81.0.0
+six==1.17.0
+starlette==1.10.0
+sympy==1.14.0
+tensorboard==2.20.0
+tensorboard-data-server==0.7.2
+tensorflow==2.20.0
+termcolor==3.3.0
+torch==2.11.0
+torchvision==0.26.0
+triton==3.6.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+ultralytics==8.4.192
+ultralytics-platform==0.1.121
+ultralytics-thop==2.2.5
+urllib3==2.8.0
+uvicorn==0.54.0
+uvloop==0.23.0
+watchfiles==1.3.0
+websockets==17.4
+Werkzeug==3.1.9
+wheel==0.48.0
+wrapt==2.5.2
+xgboost==3.1.3
+ARCHIVE_AND_NATIVE_RECIPE_HASH_REFERENCES
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh:16:  "$P" -c 'import sys,ssl,sqlite3,zlib,torch,torchvision,tensorflow,keras,cv2,catboost,lightgbm,xgboost,pandas,numpy,ultralytics,pi_heif; from ultralytics.utils import AUTOINSTALL; assert sys.version_info[:3]==(3,12,12); assert sqlite3.sqlite_version=="3.50.4"; assert sqlite3.connect(":memory:").execute("select sqlite_source_id()").fetchone()[0]=="2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3"; assert zlib.ZLIB_VERSION==zlib.ZLIB_RUNTIME_VERSION=="1.3.1"; assert ssl.OPENSSL_VERSION.startswith("OpenSSL 3.0.20"); assert not AUTOINSTALL and not torch.cuda.is_available(); print(sys.version, ssl.OPENSSL_VERSION, sqlite3.sqlite_version, zlib.ZLIB_RUNTIME_VERSION, torch.__version__, torchvision.__version__, tensorflow.__version__, cv2.__version__)'
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh:28:    for tool in gcc make curl tar sha256sum meson ninja pkg-config; do command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 1; }; done
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh:31:    test -f "$R/cpython-3.12.12.tar.gz" || curl -fL --retry 2 -o "$R/cpython-3.12.12.tar.gz" https://codeload.github.com/python/cpython/tar.gz/refs/tags/v3.12.12
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/runtime.sh:35:    test -f glvnd.tar.gz || curl -fL --retry 2 -o glvnd.tar.gz https://codeload.github.com/NVIDIA/libglvnd/tar.gz/refs/tags/v1.6.0
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:7:fetch(){ curl -fL --retry 2 --max-time 180 "$2" -o "$1"; sha256sum "$1"; }
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:8:test -f zlib.tar.gz || fetch zlib.tar.gz https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.3.1
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:9:echo '17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c  zlib.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:10:test -f openssl.tar.gz || fetch openssl.tar.gz https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/openssl-3.0.20
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:11:echo 'ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece  openssl.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:13:echo '33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4  sqlite.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:15:echo '6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d  sqlite-header.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:17:echo 'db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df  bzip.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:19:echo '65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1  xz.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:21:echo '828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867  ffi.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-native.sh:27:echo 'abd1514e0351f79393d1be882830afdb40a8099e8257f311f0bfdf8486f11bea  '"$D/include/sqlite3.h" | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-python.sh:5:printf '%s  %s\n' 75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c "$R/cpython-3.12.12.tar.gz" | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-python.sh:14:tar -xf "$R/cpython-3.12.12.tar.gz" -C cpython --strip-components=1
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-gl.sh:6:echo 'cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01  chromium-net.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-gl.sh:7:echo '78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675  xorgproto.tar.gz' | sha256sum -c -
+Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/build-gl.sh:8:echo 'e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf  glvnd.tar.gz' | sha256sum -c -

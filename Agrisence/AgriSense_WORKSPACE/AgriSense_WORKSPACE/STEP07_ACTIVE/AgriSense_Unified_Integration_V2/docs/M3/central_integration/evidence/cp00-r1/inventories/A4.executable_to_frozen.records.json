@@ -1,0 +1,81 @@
+{
+  "current_path_count": 4,
+  "lane": "A4",
+  "new_commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+  "old_commit": "884d0ad769297132d64eda3f93afd378e87b37f2",
+  "path_count": 4,
+  "path_semantics": "involved_paths includes both source and destination for renames/copies; current_paths excludes deletion sources",
+  "record_count": 4,
+  "records": [
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/attempt1-failed-closed.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/attempt1-failed-closed.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "f1d769a",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/attempt1-failed-closed.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/execution-record.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/execution-record.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "b92853f",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/execution-record.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/strict-run-candidate-884d0ad.txt",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/strict-run-candidate-884d0ad.txt"
+      ],
+      "mode_changed": true,
+      "new_mode": "100644",
+      "new_oid": "5142204",
+      "new_path": null,
+      "old_mode": "000000",
+      "old_oid": "0000000",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-final-bounded-patch/strict-run-candidate-884d0ad.txt",
+      "status": "A",
+      "symlink_old_or_new": false
+    },
+    {
+      "current_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/source-evidence-manifest.json",
+      "gitlink_old_or_new": false,
+      "involved_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/source-evidence-manifest.json"
+      ],
+      "mode_changed": false,
+      "new_mode": "100644",
+      "new_oid": "e88bab1",
+      "new_path": null,
+      "old_mode": "100644",
+      "old_oid": "c57ebbb",
+      "old_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/source-evidence-manifest.json",
+      "status": "M",
+      "symlink_old_or_new": false
+    }
+  ],
+  "rename_detection": true,
+  "status_counts": {
+    "A": 3,
+    "M": 1
+  },
+  "transition": "executable_to_frozen"
+}

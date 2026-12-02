@@ -1,0 +1,971 @@
+{
+  "modules": [
+    {
+      "path": "tests_disease/test_parallel_s4_cucumber_hybrid.py",
+      "functions": 16,
+      "cases_if_cartesian": 16,
+      "details": [
+        {
+          "name": "test_registry_cucumber_contract_and_preload_sha",
+          "line": 82,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_frozen_policy_is_frozen_and_matches_artifacts",
+          "line": 100,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_adapter_pipeline_carries_frozen_constants",
+          "line": 144,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_real_direct_prediction_percent_to_probability",
+          "line": 163,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_real_route_prediction_envelope",
+          "line": 186,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_real_hybrid_execution_with_debug_fusion_fields",
+          "line": 208,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_unsupported_input_is_inconclusive_real_fault_path",
+          "line": 236,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_controlled_roi_candidate_filters_real_code",
+          "line": 272,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_controlled_roi_override_branch",
+          "line": 339,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_controlled_classifier_disagreement_uses_full_image",
+          "line": 362,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_controlled_detector_label_blocks_override",
+          "line": 375,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_controlled_no_eligible_roi_uses_full_image",
+          "line": 389,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_missing_ultralytics_is_model_unavailable",
+          "line": 403,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_cucumber_detector_digest_mismatch_is_503",
+          "line": 415,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_cucumber_fault_wrong_version_is_503",
+          "line": 442,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_existing_ultralytics_skip_contract_explained",
+          "line": 461,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_db_guard_controls.py",
+      "functions": 25,
+      "cases_if_cartesian": 25,
+      "details": [
+        {
+          "name": "test_negative_01_missing_correct_var",
+          "line": 181,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_02_misspelled_var_only",
+          "line": 189,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_03_both_vars_present",
+          "line": 201,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_04_forbidden_var_empty_set",
+          "line": 214,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_05_relative_path",
+          "line": 224,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_06_prefix_lookalike_dir",
+          "line": 233,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_07_repo_contained_path",
+          "line": 250,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_08_traversal_components",
+          "line": 260,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_09_parent_symlink_escape",
+          "line": 269,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_10_historical_protected_path",
+          "line": 286,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_11_existing_target_db",
+          "line": 301,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_12_existing_target_sidecar",
+          "line": 313,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_13_unexpected_default_db",
+          "line": 326,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_14_default_db_dangling_symlink",
+          "line": 344,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_15_diagnostic_control_file",
+          "line": 365,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_16_premature_app_import",
+          "line": 377,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_17_dangling_target_symlink",
+          "line": 392,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_18_existing_target_symlink",
+          "line": 406,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_19_dangling_sidecar_symlink",
+          "line": 421,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_20_assignment_unset",
+          "line": 434,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_21_other_valid_directory_not_assigned",
+          "line": 443,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_22_startup_hook_sitecustomize",
+          "line": 456,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_negative_23_wrapper_earliest_boundary",
+          "line": 473,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_positive_24_fresh_private_directory_attestation",
+          "line": 511,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_positive_25_wrapper_collect_only_boundary",
+          "line": 553,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_f03_inconclusive_partitions.py",
+      "functions": 15,
+      "cases_if_cartesian": null,
+      "details": [
+        {
+          "name": "test_f03_permitted_raw_label_partitions",
+          "line": 115,
+          "parametrize": [
+            {
+              "argnames": "'case,raw_label,expected_raw'",
+              "count_literal": 3
+            }
+          ],
+          "cases_if_cartesian": 3
+        },
+        {
+          "name": "test_f03_malformed_raw_label_fails_closed_503",
+          "line": 144,
+          "parametrize": [
+            {
+              "argnames": "'case,raw_label,expected_detail'",
+              "count_literal": null
+            }
+          ],
+          "cases_if_cartesian": null
+        },
+        {
+          "name": "test_f03_non_finite_raw_label_fails_closed_503",
+          "line": 154,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_non_serializable_raw_label_fails_closed_503",
+          "line": 164,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_raw_confidence_is_discarded_not_invented",
+          "line": 176,
+          "parametrize": [
+            {
+              "argnames": "'bad_conf'",
+              "count_literal": null
+            }
+          ],
+          "cases_if_cartesian": null
+        },
+        {
+          "name": "test_f03_wrong_model_version_is_503",
+          "line": 190,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_missing_model_version_is_503",
+          "line": 196,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_invalid_status_is_503",
+          "line": 202,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_non_mapping_raw_is_503",
+          "line": 208,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_integrated_malformed_serializable_fails_closed_503",
+          "line": 239,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_integrated_non_serializable_fails_closed_503",
+          "line": 251,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_integrated_permitted_none_stays_advisory",
+          "line": 258,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_cucumber_frozen_sentinel_semantics_unchanged",
+          "line": 305,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_tomato_rejects_cucumber_sentinel",
+          "line": 331,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f03_cucumber_rejects_unsupported_string",
+          "line": 339,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_f03_sentinel_identity.py",
+      "functions": 8,
+      "cases_if_cartesian": 8,
+      "details": [
+        {
+          "name": "test_sentinel_genuine_approved_identity_accepts",
+          "line": 59,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_explicit_selection_independent_of_active",
+          "line": 72,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_another_registry_key_rejected",
+          "line": 96,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_another_public_version_rejected",
+          "line": 109,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_another_adapter_type_rejected",
+          "line": 119,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_another_implementation_identity_rejected",
+          "line": 129,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_future_implementation_with_same_text_rejected",
+          "line": 140,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_sentinel_http_route_explicit_selection_boundary",
+          "line": 161,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py",
+      "functions": 13,
+      "cases_if_cartesian": 13,
+      "details": [
+        {
+          "name": "test_f04_cucumber_valid_ancillary_identity_reverified",
+          "line": 112,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_cucumber_wrong_detector_digest_refused_at_registration",
+          "line": 153,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_cucumber_detector_artifact_mismatch_refused",
+          "line": 181,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_original_detector_artifact_untouched_by_sandbox_probes",
+          "line": 193,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod01_cucumber_duplicate_key_and_public_version_refused",
+          "line": 202,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod01_cucumber_new_version_registers_but_incompatible_smoke_rejected",
+          "line": 232,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_warm_cache_same_identity_hits_distinct_identity_rebuilds",
+          "line": 284,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_rejected_ancillary_mismatch_never_serves_stale_adapter",
+          "line": 314,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod02_plugin_activation_routing_rollback_with_real_frozen_inference",
+          "line": 344,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_rollback_rereads_real_frozen_direct_inference",
+          "line": 438,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod09_bounded_concurrent_selection_version_consistency",
+          "line": 456,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod07_active_entry_removal_attempt_fails_closed",
+          "line": 514,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod07_original_registry_intact_after_removal_probe",
+          "line": 532,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_image_validation.py",
+      "functions": 18,
+      "cases_if_cartesian": 26,
+      "details": [
+        {
+          "name": "test_source_anchored_envelope_constants",
+          "line": 51,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_image_guidance_contract_documented",
+          "line": 71,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_valid_jpeg_decodes_to_rgb",
+          "line": 87,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_valid_png_and_rgb_png_accepted",
+          "line": 95,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_empty_file_rejected",
+          "line": 101,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_corrupt_bytes_rejected",
+          "line": 106,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_truncated_jpeg_rejected",
+          "line": 111,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_unsupported_decoded_format_rejected",
+          "line": 117,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_minimum_side_boundary_inclusive",
+          "line": 124,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_pixel_cap_boundary_with_narrow_constant_seam",
+          "line": 135,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_byte_cap_boundary_with_narrow_constant_seam",
+          "line": 151,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_exif_orientation_is_applied_and_recorded",
+          "line": 164,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_grayscale_jpeg_converted_to_rgb",
+          "line": 180,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_rgba_png_alpha_dropped_to_rgb",
+          "line": 187,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_palette_png_converted_to_rgb",
+          "line": 195,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f01_declared_vs_decoded_partitions",
+          "line": 234,
+          "parametrize": [
+            {
+              "argnames": "'ctype,img_kind,expected'",
+              "count_literal": 9
+            }
+          ],
+          "cases_if_cartesian": 9
+        },
+        {
+          "name": "test_f01_route_read_limit_matches_decoder_cap",
+          "line": 259,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f01_validation_failure_vs_internal_failure",
+          "line": 281,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_integration_seams.py",
+      "functions": 6,
+      "cases_if_cartesian": 6,
+      "details": [
+        {
+          "name": "test_f02_genuine_unavailability_degrades_explicitly",
+          "line": 82,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f02_contract_violation_is_not_degraded_success",
+          "line": 111,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f02_internal_defect_is_not_degraded_success",
+          "line": 130,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f02_invalid_image_not_masked_as_degraded",
+          "line": 146,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f02_unsupported_mime_not_masked_as_degraded",
+          "line": 159,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f02_control_missing_image_stays_explicit_partial",
+          "line": 174,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_lifecycle_cache.py",
+      "functions": 8,
+      "cases_if_cartesian": 8,
+      "details": [
+        {
+          "name": "test_f04_adapter_cache_keyed_by_crop_version_digest",
+          "line": 94,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_predict_rereads_registry_and_binds_digest_each_call",
+          "line": 118,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_f04_duplicate_registration_and_public_version_refused",
+          "line": 154,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod01_wrong_digest_candidate_preserves_active",
+          "line": 177,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_mod02_activate_route_rollback_sandbox",
+          "line": 199,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_obligation_concurrent_registry_write_precheck_deterministic",
+          "line": 249,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_obligation_select_model_fails_closed_manifest_snapshot",
+          "line": 275,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_obligation_no_removal_api_exists",
+          "line": 288,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_rule5_guidance.py",
+      "functions": 20,
+      "cases_if_cartesian": null,
+      "details": [
+        {
+          "name": "test_supported_class_high_confidence_valid_guidance",
+          "line": 87,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_healthy_class_partition",
+          "line": 108,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_unknown_model_class_partition_insufficient",
+          "line": 120,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_low_confidence_partition_inconclusive",
+          "line": 144,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_inconclusive_prediction_partition_no_classification",
+          "line": 156,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_missing_guidance_mapping_partition",
+          "line": 203,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_model_fault_yields_no_fabricated_guidance",
+          "line": 232,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_internal_guidance_failure_is_explicit_error",
+          "line": 246,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_guidance_component_checksum_failure_is_explicit_unavailable",
+          "line": 259,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_rule5_unsupported_crop_422_unit_and_route",
+          "line": 281,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_rule5_invalid_confidence_422",
+          "line": 296,
+          "parametrize": [
+            {
+              "argnames": "'bad_conf'",
+              "count_literal": null
+            }
+          ],
+          "cases_if_cartesian": null
+        },
+        {
+          "name": "test_rule5_non_string_class_422",
+          "line": 311,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_rule5_unknown_status_cannot_produce_classified_guidance",
+          "line": 326,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_rule5_non_object_prediction_422",
+          "line": 347,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_r2d_integrated_inconclusive_rule5_details_and_flags",
+          "line": 405,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_r2d_integrated_classified_rule5_details_and_flags",
+          "line": 422,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_r2d_assertion_sensitivity_missing_rule5_fails",
+          "line": 440,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_r2d_assertion_sensitivity_wrong_authority_flag_fails",
+          "line": 451,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_r2d_assertion_sensitivity_wrong_compat_flag_fails",
+          "line": 476,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_real_route_rule5_authority_and_provenance",
+          "line": 496,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    },
+    {
+      "path": "tests_disease/test_parallel_s4_tomato_model.py",
+      "functions": 16,
+      "cases_if_cartesian": 16,
+      "details": [
+        {
+          "name": "test_registry_tomato_contract_and_preload_sha",
+          "line": 80,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_real_direct_prediction_contract",
+          "line": 106,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_real_route_prediction_envelope",
+          "line": 125,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_unsupported_crop_fails_closed_422",
+          "line": 172,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_unknown_model_version_fails_closed_422",
+          "line": 182,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_invalid_setting_fails_closed_422",
+          "line": 192,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_missing_setting_defaults_to_greenhouse",
+          "line": 202,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_wrong_model_version_is_503",
+          "line": 237,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_invalid_status_is_503",
+          "line": 250,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_unknown_class_is_503",
+          "line": 263,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_nan_confidence_is_503",
+          "line": 276,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_out_of_range_probability_is_503",
+          "line": 289,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_bool_confidence_is_503",
+          "line": 302,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_non_mapping_output_is_503",
+          "line": 315,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_missing_unavailable_is_typed_503",
+          "line": 321,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        },
+        {
+          "name": "test_fault_missing_weights_digest_is_503",
+          "line": 331,
+          "parametrize": [],
+          "cases_if_cartesian": 1
+        }
+      ]
+    }
+  ],
+  "total_functions": 145,
+  "total_static_cases": 118
+}

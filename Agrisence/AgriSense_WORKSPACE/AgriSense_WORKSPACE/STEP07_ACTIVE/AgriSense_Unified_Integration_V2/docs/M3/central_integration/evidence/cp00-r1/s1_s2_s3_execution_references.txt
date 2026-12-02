@@ -1,0 +1,782 @@
+--- S1/S2 test paths ---
+test_f02_b3_2_s1.py
+test_f02_b3_2_s1_r1.py
+test_f02_b3_2_s1_r2.py
+test_f02_b3_2_s1_r3.py
+test_f02_b3_2_s1_r4.py
+test_f02_b3_2_s1_r5.py
+test_f02_b3_2_s2.py
+test_f02_b3_2_s2_r1.py
+--- R26 preflight suite references ---
+45:   if isinstance(t,ast.Name) and t.id in ('PROOF_MANIFEST','G01_PROOF_GROUPS','G02_PROOF_GROUPS'):
+47:assert {k:list(v) for k,v in vals['PROOF_MANIFEST'].items()}==p['required_collected_proof_manifest']
+48:assert json.loads(json.dumps(vals['G01_PROOF_GROUPS']))==p['mandatory_proof_groups']['G01']
+49:assert json.loads(json.dumps(vals['G02_PROOF_GROUPS']))==p['mandatory_proof_groups']['G02']
+53:recent=(O/'authorized-candidate-paths.txt').read_text().splitlines(); delta=__import__('subprocess').check_output(['git','diff','--name-only','dca761534b8637a8406799a5fc289d8b544e30d9','HEAD'],text=True).splitlines(); assert delta==[prefix+'tests/test_m3_b_rule3_end_to_end.py'],delta; assert 'tests/test_m3_b_rule3_end_to_end.py' not in d['source_files'] and 'test_m3_b_rule3_end_to_end' not in vals['PROOF_MANIFEST']
+54:print('SOURCE_IDENTITIES=PASS count=',len(d['source_files']));print('PROTECTED_IDENTITIES=PASS count=',len(p['protected_source_sha256']));print('PROOF_MANIFEST_AND_GROUPS=PASS suites=',len(vals['PROOF_MANIFEST']));print('AGGREGATE_PATH_OWNERSHIP=PASS paths=',len(paths),'authorized_changes=',len(recent))
+56:"$P" scripts/f02_b3_2_runtime/isolated_pytest.py -q tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_requires_child_and_generator_prerequisites --tb=short --junitxml="$O/candidate-controls.xml" > "$O/candidate-controls.txt" 2>&1
+61:a=runpy.run_path('docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py');Path(sys.argv[1]+'/proof-files.json').write_text(json.dumps(list(a['PROOF_TESTS']+a['EXTRA_PROOF_TESTS']),indent=2)+'\n')
+63:mapfile -t PROOF_FILES < <("$P" -c 'import json,sys;print("\n".join(json.load(open(sys.argv[1]))))' "$O/proof-files.json")
+64:"$P" scripts/f02_b3_2_runtime/isolated_pytest.py --collect-only -q -o xfail_strict=true "${PROOF_FILES[@]}" > "$O/proof-collection.txt" 2>&1
+73:for suite,(count,digest) in a['PROOF_MANIFEST'].items():
+76:for suite in set(seen)-set(a['PROOF_MANIFEST']):issues.append('unexpected suite '+suite)
+78:print('COLLECTED=',sum(len(x) for x in seen.values()),'SUITES=',len(seen));print('\n'.join(issues) if issues else 'COLLECTED_PROOF_IDENTITIES=PASS')
+--- proof inventory ---
+[
+  "tests/test_f02_b3_2_s3_r6.py",
+  "tests/test_f02_b3_2_s3_r7.py",
+  "tests/test_f02_b3_2_s3_r1.py",
+  "tests/test_f02_b3_2_s3_r5.py",
+  "tests/test_f02_b3_2_s3_r8.py",
+  "tests/test_f02_b3_2_s3_r9.py",
+  "tests/test_f02_b3_2_s3_r3.py",
+  "tests/test_f02_b3_2_s3_r4.py",
+  "tests/test_m3_d_water_source.py",
+  "tests/test_m3_d_pump_simulation.py",
+  "tests/test_f02_b3_2_s3_r10_policy.py",
+  "tests/test_f02_b3_2_s3_r10_water.py",
+  "tests/test_f02_b3_2_s3_r10_simulation.py",
+  "tests/test_f02_b3_2_s3_r10_audit.py",
+  "tests/test_f02_b3_2_s3_r11_scope.py",
+  "tests/test_f02_b3_2_s3_r11_simulation.py",
+  "tests/test_f02_b3_2_s3_r12_callers.py",
+  "tests/test_f02_b3_2_s3_r12_simulation.py",
+  "tests/test_f02_b3_2_s3_r13_policy.py",
+  "tests/test_f02_b3_2_s3_r13_flags.py",
+  "tests/test_f02_b3_2_s3_r13_simulation.py",
+  "tests/test_f02_b3_2_s3_r14_representation.py",
+  "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+  "tests/test_f02_b3_2_s3_r14_downstream.py",
+  "tests/test_f02_b3_2_s3_r14_audit.py",
+  "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+  "tests/test_f02_b3_2_s3_r15_numerical.py",
+  "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+  "tests/test_f02_b3_2_s3_r15_audit.py",
+  "tests/test_f02_b3_2_s3_r16_numerical.py",
+  "tests/test_f02_b3_2_s3_r16_audit.py",
+  "tests/test_f02_b3_2_s3_r17_accounting.py",
+  "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+  "tests/test_f02_b3_2_s3_r17_simulation.py",
+  "tests/test_f02_b3_2_s3_r18_flow.py",
+  "tests/test_f02_b3_2_s3_r18_accounting.py",
+  "tests/test_f02_b3_2_s3_r18_a06.py",
+  "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+  "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+  "tests/test_f02_b3_2_s3_r18_package_b.py",
+  "tests/test_f02_b3_2_database_isolation.py",
+  "tests/test_f02_b3_2_s3_r19_c01.py",
+  "tests/test_f02_b3_2_s3_r20_d01.py",
+  "tests/test_f02_b3_2_s3_r21_d02.py",
+  "tests/test_f02_b3_2_s3_r22_d03.py",
+  "tests/test_f02_b3_2_s3_r23_d04.py",
+  "tests/test_f02_b3_2_s3_r24_d05.py",
+  "tests/test_f02_b3_2_s1_r4.py",
+  "tests/test_f02_b3_2_s3_r25_global_inventory.py"
+]
+--- final proposal obligations ---
+{
+  "status": "PROPOSED_ONLY_NOT_AUTHORIZED",
+  "technical_candidate": "a24f6f335d1a80209e8b70bc3e70f7ceee8560e5",
+  "current_candidate_identities": {
+    "matrix_sha256": "123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24",
+    "source_inventory_sha256": "36e63a1b383dfb41b1e3c192c2f776f8565d061a2a00b662769132b2abaddc4e",
+    "condition_manifest_sha256": "9486ccc39c8a975f030e0c8cb30bccf3d09eaf5454aeee942a98d18c2ae3ee51",
+    "strict_audit_sha256": "8c2fe93df057b213d6a65afc01b7748096c2ddad3ae1275721a8118bc0001bba"
+  },
+  "after_approval_preview": {
+    "status": "HYPOTHETICAL_UNWRITTEN_NOT_APPROVED",
+    "source_inventory_sha256": "bcdec1387b2089fb75734fe819557f4f06d9c86dcdf76583398201355d164f38",
+    "condition_manifest_sha256": "98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff",
+    "serialization": "UTF-8 json.dumps(indent=2, ensure_ascii=False) + newline; starts from exact current candidate files",
+    "inventory_field_changes": [
+      "independent_review_status=APPROVED",
+      "global_closure_authorized=true",
+      "condition_coverage_status=COMPLETE",
+      "technical_condition_coverage_status=COMPLETE_WITHIN_DECLARED_FINITE_SCOPE_INDEPENDENTLY_REVIEWED",
+      "independent_review_residual=Independent review and global closure authorization granted by Central Engineering for the declared finite scope.",
+      "engineering_condition_bindings.status=INDEPENDENTLY_REVIEWED",
+      "engineering_condition_bindings.approval=APPROVED",
+      "each condition condition_status=COMPLETE and technical_approval=APPROVED",
+      "replace condition completion_flag_scope pending sentence with independent condition approval granted for declared finite scope",
+      "replace consumer completion_scope pending sentence with independent review and global closure authorization apply to finite scope only"
+    ],
+    "manifest_field_changes": [
+      "scope=REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP",
+      "review_status=INDEPENDENTLY_REVIEWED",
+      "global_closure_authorized=true",
+      "each conditions[].coverage_class=INDEPENDENTLY_COMPLETE",
+      "each global_obligations[].status=PROVEN"
+    ],
+    "warning": "Approval and global-closure fields are hypothetical; if central changes any content, recompute final hashes before authorization."
+  },
+  "requested_strict_audit_pin_changes_after_authorization": {
+    "G01_G02_CONDITION_MANIFEST_SHA256": {
+      "from": "d70f723f4c5846846e7c4dadb5c62ec823107d16e40ee3ef82a24b1c8ad08b40",
+      "to_if_exact_preview_authorized": "98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff"
+    },
+    "G01_G02_SOURCE_INVENTORY_SHA256": {
+      "from": "28c111f73ae800f10e11453def15421e43ce69d8707344fc72ce0f1155daff8e",
+      "to_if_exact_preview_authorized": "bcdec1387b2089fb75734fe819557f4f06d9c86dcdf76583398201355d164f38"
+    },
+    "EXPECTED_RUNTIME_EXECUTABLE_SHA256": {
+      "from": "a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53",
+      "to_if_central_authorizes_isolated_recovered_runtime": "22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed",
+      "limitation": "Historical pinned executable unavailable; recovery identity is not byte equivalence or independent final approval."
+    },
+    "PACKAGE_A_MAPPING_SHA256": {
+      "current": "278124884fd4d76ab58d0b585917ab0600253960970bac736bb11f6c3f4f9eb5",
+      "change_requested": false
+    },
+    "matrix_pin": "No matrix hash constant in strict audit; generated identity is bound by inventory source_files and generator check. Do not add or update final pins before authorization."
+  },
+  "required_collected_proof_manifest": {
+    "test_f02_b3_2_s3_r18_flow": [
+      36,
+      "8183a7238b1bbb41d90d52f749159be7923bf48e031bcd53d29fddcfc9f3a8ca"
+    ],
+    "test_f02_b3_2_s3_r18_accounting": [
+      69,
+      "9b521b7764fa3cdae644070f2ed635a22d3d5244693cf9777c199745f9e62546"
+    ],
+    "test_f02_b3_2_s3_r18_a06": [
+      12,
+      "e8f62fcca832970958bb3d25a86f3ab6b4f122b6aebfe79c6dc2944f04dd4766"
+    ],
+    "test_f02_b3_2_s3_r18_numeric_domain": [
+      3,
+      "265571a142b8f90460f95506cac18bdd1dad6348959b96093b5723b0ee3edcdc"
+    ],
+    "test_f02_b3_2_s3_r18_numeric_audit": [
+      8,
+      "256c1f6b83c6e79a5acdcb9aa54418098e4dc97089e3735b706102afb13a4097"
+    ],
+    "test_f02_b3_2_s3_r18_package_b": [
+      33,
+      "031b3674f208d77485a47c4cd372b611d35cc951217c9992b112068f44f54061"
+    ],
+    "test_f02_b3_2_s3_r19_c01": [
+      29,
+      "1a790a4058d0ee5585944ea2de55143033621fd54dd2b342fd1656644e9183b9"
+    ],
+    "test_f02_b3_2_s3_r20_d01": [
+      28,
+      "0c1afb707bc3171bd8646beaa400f5e9e6ff96af32d1b1dead40ddaa7410a3dd"
+    ],
+    "test_f02_b3_2_s3_r21_d02": [
+      39,
+      "80eedb7957c026f42965fece43b0da0eec6784314a454818906fdb6eb564099b"
+    ],
+    "test_f02_b3_2_s3_r22_d03": [
+      43,
+      "3ac345d69875a67c91cd2c1dcc7c354c18e7fc9e952a86a59fb3108e6d07f390"
+    ],
+    "test_f02_b3_2_s3_r23_d04": [
+      55,
+      "9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572"
+    ],
+    "test_f02_b3_2_s3_r24_d05": [
+      56,
+      "11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9"
+    ],
+    "test_f02_b3_2_s1_r4": [
+      70,
+      "8f27b759ca5aa95c1ada8a6156cf26503f7bad60a7dcd984934207917a438f6b"
+    ],
+    "test_f02_b3_2_s3_r25_global_inventory": [
+      18,
+      "b5abc04b8c3d25e0d21dea9d3b4988313655201328cae0bd6a63456ecb75146a"
+    ],
+    "test_f02_b3_2_database_isolation": [
+      8,
+      "d41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d"
+    ],
+    "test_f02_b3_2_s3_r17_accounting": [
+      7,
+      "50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7"
+    ],
+    "test_f02_b3_2_s3_r17_flow_discovery": [
+      1,
+      "e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af"
+    ],
+    "test_f02_b3_2_s3_r17_simulation": [
+      99,
+      "feeab099ff180e234b16263488f9fde49060234e66f8132924e7a7310964b40b"
+    ],
+    "test_f02_b3_2_s3_r16_numerical": [
+      15,
+      "4c2b4e0bde08917cbf9d5de63b40c8b4f7c5748f0156ae4d93aa5993b04efe88"
+    ],
+    "test_f02_b3_2_s3_r16_audit": [
+      5,
+      "7a96094a4f991637e5d5670957576e9f102c4991699f26ce2da644661b90d9cd"
+    ],
+    "test_f02_b3_2_s3_r15_audit": [
+      5,
+      "425eb12a379728e492f65e4ae069a3fe0e1011c9acfb0a81083390c83d5015c4"
+    ],
+    "test_f02_b3_2_s3_r15_numerical": [
+      57,
+      "ab8253ce70bac41cc342cbc8d50b274c8b411e73b906dd886d912bb50f46a87e"
+    ],
+    "test_f02_b3_2_s3_r15_confirmation_discovery": [
+      1,
+      "c9843c077adef80a22e8d89d0369c09f3853ec5d01af94294ae14d126d5d241b"
+    ],
+    "test_f02_b3_2_s3_r14_rounding_discovery": [
+      2,
+      "35bd9647722b92ae95c70d6818cc9b40a03c1d524a1f3e4d9227e36af89d6f32"
+    ],
+    "test_f02_b3_2_s3_r13_simulation": [
+      191,
+      "2f0c8dd90e9cd2a250ebcde8e6d1738c152d83834a6896dd5c079a86e3256f08"
+    ],
+    "test_f02_b3_2_s3_r14_representation": [
+      20,
+      "746ab17c2c1b204f69e79c84a0de7ef4662c901f7059bd1b182e32938aa246f3"
+    ],
+    "test_f02_b3_2_s3_r14_shared_carrier": [
+      33,
+      "305513b8eb63e463005ea17c2d2a10fdd90df000149c02aa766153a188a31849"
+    ],
+    "test_f02_b3_2_s3_r14_downstream": [
+      8,
+      "418408934e85a626e337035e4652166ebdd3e4965574191e69d1ea969bc954b3"
+    ],
+    "test_f02_b3_2_s3_r14_audit": [
+      7,
+      "0fcc5679b28935e8d579efdbe4066bacacb1c788aa63dcf25cb00165dcd803c5"
+    ],
+    "test_f02_b3_2_s3_r1": [
+      82,
+      "f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4"
+    ],
+    "test_f02_b3_2_s3_r5": [
+      68,
+      "d29d5e33ed52ec7814e35dda5e72198d6f35b517f716337bc73adafded6493d8"
+    ],
+    "test_f02_b3_2_s3_r6": [
+      1091,
+      "1740116af19a0b726a92030a85a8d7d278c69456c139c5ea20d60a1ba155823f"
+    ],
+    "test_f02_b3_2_s3_r7": [
+      144,
+      "5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b"
+    ],
+    "test_f02_b3_2_s3_r8": [
+      146,
+      "0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1"
+    ],
+    "test_f02_b3_2_s3_r9": [
+      380,
+      "953840dcec2664c37634d771d0541d8dd3339b1f401e84c95e37774913cee4a7"
+    ],
+    "test_f02_b3_2_s3_r3": [
+      145,
+      "67aba270e98bb7543d062e2eaa850f9905e1172e6bd60154bbbd256c92f47eb9"
+    ],
+    "test_f02_b3_2_s3_r4": [
+      30,
+      "dcf3769dcfe4d163933274a54debeda0bbbeff4366473a6eb811cabdaf094887"
+    ],
+    "test_m3_d_water_source": [
+      39,
+      "5eda58da957a329da41204bfd17bacee82512ddb18794392a95db156d04b24a1"
+    ],
+    "test_m3_d_pump_simulation": [
+      76,
+      "9cd7c202883b1c7b64670a7c667225d488d630ac1bbea7ae30865bbd0e6d086a"
+    ],
+    "test_f02_b3_2_s3_r10_policy": [
+      173,
+      "e2e07355ef9c227a4dbfd94d8814dc02c4ae5f5b14a896bc6566643cbcc68606"
+    ],
+    "test_f02_b3_2_s3_r10_water": [
+      191,
+      "6f57c740be6991961888cd674f96e02f705a90f0aa2d049e26cc367934169a6a"
+    ],
+    "test_f02_b3_2_s3_r10_simulation": [
+      20,
+      "0e903a763980e262887bc771d01370b6e3c486de9a7f27dd712ac09cd20b2797"
+    ],
+    "test_f02_b3_2_s3_r13_flags": [
+      53,
+      "51ef0b5698ceaf963b409085f44d40a21dbf6680b6bef468b2881ae00a3a35d3"
+    ],
+    "test_f02_b3_2_s3_r13_policy": [
+      25,
+      "549161d5bbdfa6ca485dd91fbb858059dfa4dd3da9a706024259de2abf8af071"
+    ],
+    "test_f02_b3_2_s3_r12_simulation": [
+      28,
+      "b105a8feeb457686d74c0f9075636a07616552eb5d693345b0febfac1192b327"
+    ],
+    "test_f02_b3_2_s3_r12_callers": [
+      67,
+      "06884b77c8d79618674912e7e989f6abe6131a6d93732e97a9101dbb2fcb9358"
+    ],
+    "test_f02_b3_2_s3_r11_simulation": [
+      16,
+      "2cf332d76909fcd129fe56d109442f296fe42c2de09b29daeb93ae20dfc48769"
+    ],
+    "test_f02_b3_2_s3_r11_scope": [
+      54,
+      "fa3ebf9ba3e5e476c6215dfe9eb7da3aa3e65d13c9da4057ea0c24c84e16fc55"
+    ],
+    "test_f02_b3_2_s3_r10_audit": [
+      9,
+      "bb9af71c5cfb5bf19a8d7391d317c0a22851a97749e6fa83dd894eb9b29168a7"
+    ]
+  },
+  "mandatory_proof_groups": {
+    "G01": {
+      "independent_nine_consumer_path_oracle": [
+        "test_f02_b3_2_s3_r1",
+        [
+          "test_independent_paths_and_real_signatures",
+          "test_oracle_detects_mutations"
+        ]
+      ],
+      "simulation_and_greenhouse_semantics": [
+        "test_f02_b3_2_s3_r5",
+        [
+          "test_simulation_contract_oracle",
+          "test_simulation_oracle_detects_mutations",
+          "test_greenhouse_contract_oracle",
+          "test_greenhouse_oracle_detects_mutations",
+          "test_greenhouse_source_metadata_semantics_at_actual_boundary"
+        ]
+      ],
+      "pump_policy_and_water_source_semantics": [
+        "test_f02_b3_2_s3_r5",
+        [
+          "test_pump_policy_contract_oracle",
+          "test_policy_oracle_detects_contract_mutations",
+          "test_water_source_contract_oracle",
+          "test_water_source_oracle_detects_mutations"
+        ]
+      ],
+      "irrigation_and_pump_operation_semantics": [
+        "test_f02_b3_2_s3_r6",
+        [
+          "test_workflow_family_oracle",
+          "test_workflow_family_oracle_rejects_mutation",
+          "test_pump_create_family_oracle",
+          "test_pump_create_family_oracle_rejects_mutation",
+          "test_pump_transition_family_oracle",
+          "test_pump_transition_family_oracle_rejects_mutation",
+          "test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
+        ]
+      ],
+      "ventilation_and_lifecycle_semantics": [
+        "test_f02_b3_2_s3_r6",
+        [
+          "test_vent_climate_family_oracle",
+          "test_vent_climate_family_oracle_rejects_mutation",
+          "test_vent_policy_family_oracle",
+          "test_vent_policy_family_oracle_rejects_mutation",
+          "test_vent_weather_family_oracle",
+          "test_vent_weather_family_oracle_rejects_mutation",
+          "test_vent_projection_family_oracle",
+          "test_vent_projection_family_oracle_rejects_mutation",
+          "test_vent_rule3_family_oracle",
+          "test_vent_rule3_family_oracle_rejects_mutation",
+          "test_vent_context_family_oracle",
+          "test_vent_context_family_oracle_rejects_mutation",
+          "test_vent_optional_light_family_oracle",
+          "test_vent_optional_light_family_oracle_rejects_mutation",
+          "test_vent_lifecycle_climate_oracle",
+          "test_vent_lifecycle_climate_oracle_rejects_mutation",
+          "test_vent_initialization_family_oracle",
+          "test_vent_initialization_family_oracle_rejects_mutation",
+          "test_vent_lifecycle_identity_oracle",
+          "test_vent_lifecycle_identity_oracle_rejects_mutation",
+          "test_vent_lifecycle_create_context_oracle",
+          "test_vent_lifecycle_create_context_oracle_rejects_mutation",
+          "test_vent_lifecycle_confirmation_oracle",
+          "test_vent_lifecycle_confirmation_oracle_rejects_mutation",
+          "test_vent_lifecycle_action_oracle",
+          "test_vent_lifecycle_action_oracle_rejects_mutation",
+          "test_simulation_profile_metadata_oracle",
+          "test_simulation_profile_metadata_oracle_rejects_mutation",
+          "test_vent_profile_settings_oracle",
+          "test_vent_profile_settings_oracle_rejects_mutation",
+          "test_vent_target_grammar_oracle",
+          "test_vent_target_grammar_oracle_rejects_mutation",
+          "test_vent_historical_bidirectional_oracle",
+          "test_vent_profile_containers_oracle"
+        ]
+      ],
+      "all_nine_actual_entry_carriers": [
+        "test_f02_b3_2_s3_r9",
+        [
+          "test_nine_actual_boundaries_forward_original_evidence_before_persistence",
+          "test_shared_guard_evidence_types_and_recursive_carriers",
+          "test_shared_guard_reading_metadata_and_value",
+          "test_ventilation_result_traversal_metadata",
+          "test_result_traversal_is_consumer_specific_not_universal",
+          "test_shared_carrier_probes_detect_real_guard_mutations"
+        ]
+      ],
+      "greenhouse_request_actual_intersections": [
+        "test_f02_b3_2_s3_r20_d01",
+        [
+          "test_d01_independent_greenhouse_water_and_state_contract_oracle",
+          "test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
+          "test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
+          "test_d01_all_typed_evidence_rejected_at_water_and_state_paths"
+        ]
+      ],
+      "pump_create_actual_intersections": [
+        "test_f02_b3_2_s3_r21_d02",
+        [
+          "test_d02_independent_actual_create_limit_oracle",
+          "test_d02_actual_first_operation_limit_bounds_reservation",
+          "test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit",
+          "test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes",
+          "test_d02_all_typed_evidence_rejected_at_actual_create_limit"
+        ]
+      ],
+      "pump_transition_actual_intersections": [
+        "test_f02_b3_2_s3_r22_d03",
+        [
+          "test_d03_independent_actual_confirm_volume_contract_oracle",
+          "test_d03_actual_valid_delivery_confirms_and_persists_original_evidence",
+          "test_d03_missing_or_invalid_delivery_rejects_without_mutation",
+          "test_d03_delivery_scope_version_metadata_and_replay_intersections",
+          "test_d03_all_typed_evidence_rejected_at_delivery_path_before_database"
+        ]
+      ],
+      "vent_controller_actual_intersections": [
+        "test_f02_b3_2_s3_r23_d04",
+        [
+          "test_d04_independent_actual_hysteresis_contract_oracle",
+          "test_d04_default_and_profile_gap_bound_control_hysteresis_policy",
+          "test_d04_release_boundary_is_inclusive_and_band_specific",
+          "test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections",
+          "test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation"
+        ]
+      ],
+      "vent_lifecycle_actual_intersections": [
+        "test_f02_b3_2_s3_r24_d05",
+        [
+          "test_d05_independent_actual_duration_contract_oracle",
+          "test_d05_method_scope_and_duration_path_intersections_are_exact",
+          "test_d05_actual_duration_domain_is_bounded_and_checked_before_database",
+          "test_d05_expiry_boundary_is_exact_and_preserves_activation_history",
+          "test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate",
+          "test_d05_all_typed_evidence_rejected_at_duration_before_database"
+        ]
+      ]
+    },
+    "G02": {
+      "static_alias_catalog_and_intersections": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_static_alias_catalog_and_s3_rows_are_exactly_pinned",
+          "test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve",
+          "test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline"
+        ]
+      ],
+      "independent_s3_expected_paths": [
+        "test_f02_b3_2_s3_r1",
+        [
+          "test_independent_paths_and_real_signatures"
+        ]
+      ],
+      "all_s3_rows_have_independent_expected_paths": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally"
+        ]
+      ],
+      "historical_alias_bijections": [
+        "test_f02_b3_2_s3_r8",
+        [
+          "test_seven_consumer_historical_alias_bidirectional_bindings",
+          "test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries"
+        ]
+      ],
+      "legacy_alias_dispositions": [
+        "test_f02_b3_2_s3_r9",
+        [
+          "test_simulation_legacy_positional_aliases_are_direct_guard_only",
+          "test_simulation_legacy_alias_accounting_mutation_detection",
+          "test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
+          "test_greenhouse_shared_alias_accounting_rejects_mutation",
+          "test_greenhouse_source_metadata_actual_boundary",
+          "test_greenhouse_unknown_descendants_and_scalar_request_preserved"
+        ]
+      ],
+      "rule2_dynamic_grammar_and_live_corpus": [
+        "test_f02_b3_2_s1_r4",
+        [
+          "test_dynamic_grammar_equals_finite_independent_rule2_schema",
+          "test_checked_in_leaf_corpus_agrees_with_structured_resolution",
+          "test_static_and_dynamic_mapping_collision_is_rejected",
+          "test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+          "test_rule2_actual_terminal_structural_container_diagnostic",
+          "test_rule2_structural_container_fail_closed_controls",
+          "test_rule2_internal_anchor_note_remains_unmapped_and_rejected"
+        ]
+      ],
+      "rule2_structured_static_intersections": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+          "test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+          "test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar",
+          "test_rule2_reference_static_languages_and_supported_identity_partitions"
+        ]
+      ],
+      "ventilation_dynamic_grammar": [
+        "test_f02_b3_2_s3_r6",
+        [
+          "test_vent_profile_settings_oracle",
+          "test_vent_target_grammar_oracle",
+          "test_vent_profile_containers_oracle",
+          "test_vent_historical_bidirectional_oracle",
+          "test_vent_profile_settings_actual_validation_and_ambiguity",
+          "test_vent_profile_target_layout_boundary",
+          "test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
+          "test_vent_target_grammar_real_boundary",
+          "test_vent_target_grammar_invalid_context_and_competing_mapping",
+          "test_vent_profile_container_actual_boundary",
+          "test_vent_profile_context_carrier_applicability_selected_and_unselected"
+        ]
+      ],
+      "simulation_dynamic_grammar": [
+        "test_f02_b3_2_s3_r8",
+        [
+          "test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
+          "test_simulation_dynamic_profile_supported_evidence_types",
+          "test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
+          "test_simulation_direct_invalid_root_container",
+          "test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
+          "test_simulation_direct_threshold_invalid_types_and_ranges",
+          "test_simulation_selector_missing_match_fields",
+          "test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
+          "test_simulation_loader_invalid_contract_classes",
+          "test_simulation_loader_media_alias_disabled_entry_and_normalization"
+        ]
+      ],
+      "dynamic_static_root_separation": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
+          "test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
+          "test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
+          "test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics"
+        ]
+      ],
+      "source_inventory_and_audit_negative_control": [
+        "test_f02_b3_2_s3_r25_global_inventory",
+        [
+          "test_guard_callsite_inventory_matches_independent_source_transcription",
+          "test_condition_source_callsite_and_proof_references_resolve",
+          "test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
+          "test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
+          "test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
+          "test_g01_g02_global_gate_requires_child_and_generator_prerequisites"
+        ]
+      ]
+    }
+  },
+  "mandatory_condition_group_bindings": {
+    "G01": [
+      [
+        "G01-01",
+        "independent_nine_consumer_path_oracle"
+      ],
+      [
+        "G01-02",
+        "simulation_and_greenhouse_semantics"
+      ],
+      [
+        "G01-03",
+        "pump_policy_and_water_source_semantics"
+      ],
+      [
+        "G01-04",
+        "irrigation_and_pump_operation_semantics"
+      ],
+      [
+        "G01-05",
+        "ventilation_and_lifecycle_semantics"
+      ],
+      [
+        "G01-06",
+        "all_nine_actual_entry_carriers"
+      ],
+      [
+        "G01-07",
+        "greenhouse_request_actual_intersections"
+      ],
+      [
+        "G01-08",
+        "pump_create_actual_intersections"
+      ],
+      [
+        "G01-09",
+        "pump_transition_actual_intersections"
+      ],
+      [
+        "G01-10",
+        "vent_controller_actual_intersections"
+      ],
+      [
+        "G01-11",
+        "vent_lifecycle_actual_intersections"
+      ]
+    ],
+    "G02": [
+      [
+        "G02-01",
+        "static_alias_catalog_and_intersections"
+      ],
+      [
+        "G02-02",
+        "independent_s3_expected_paths"
+      ],
+      [
+        "G02-03",
+        "all_s3_rows_have_independent_expected_paths"
+      ],
+      [
+        "G02-04",
+        "historical_alias_bijections"
+      ],
+      [
+        "G02-05",
+        "legacy_alias_dispositions"
+      ],
+      [
+        "G02-06",
+        "rule2_dynamic_grammar_and_live_corpus"
+      ],
+      [
+        "G02-07",
+        "rule2_structured_static_intersections"
+      ],
+      [
+        "G02-08",
+        "ventilation_dynamic_grammar"
+      ],
+      [
+        "G02-09",
+        "simulation_dynamic_grammar"
+      ],
+      [
+        "G02-10",
+        "dynamic_static_root_separation"
+      ],
+      [
+        "G02-11",
+        "source_inventory_and_audit_negative_control"
+      ]
+    ]
+  },
+  "source_identity_manifest": {
+    "agrisense/rules_bridge.py": "ad09d321a54b56211b307e5ce7bdad639a370c1227a770ba8ca58c44f32f4a07",
+    "api/app.py": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+    "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+    "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473",
+    "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
+    "config/f02_b3_2_feature_contracts.json": "123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24",
+    "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
+    "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
+    "preprocessing/feature_compatibility.py": "7604c87bec3dd8f905d8f03b3ba9ca47d5a6f4c904df0d728cea9e2074471c10",
+    "rules/backend_adapter.py": "990fa17f14a4487b5acb6da1ec3e569cdc3131b2bc0057e8dcabe2e6e1426359",
+    "rules/common.py": "e949528c5189bc217b666d481b582dab7f01bedb0c45c8984fda16f26053c225",
+    "rules/profile_validator.py": "056112ba3a4113a7fb10aef773d7395449df40e4b553bc9d4faad2c6c57a95ce",
+    "rules/rule2_comprehensive.py": "594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b",
+    "services/core_component_registry.py": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28",
+    "rules/greenhouse_observations.py": "bc3736c5ae2f7cf4b62f9fa283b0973beaf47e07068ca4aeb73b6008176a7d3b",
+    "services/greenhouse_structural_context.py": "1f6d18dc5608026c27dae4c3bc171111c6ba6b4646acf191c412311ff7dee618",
+    "services/preplanting_service.py": "c0f0d0ab089bf4570556542c17a6d6aa7d11c1aa3ea42205d08c5ff6cc3f47f4",
+    "services/pump_simulation.py": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+    "services/rule4_simulation.py": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190",
+    "services/vent_controller.py": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+    "services/vent_simulation.py": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
+    "services/water_source.py": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651",
+    "scripts/generate_f02_b3_2_partial_matrix.py": "240894ad46e9dc308a3b7989c3ceea4ba39506ca01cff3a094df1859463a07a3",
+    "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
+    "tests/test_f02_b3_2_s1_r4.py": "32b85d587fd269d255a31ae89d74b705cac60087f1cb45d47d1041dac9ca5027",
+    "tests/test_f02_b3_2_s3_r1.py": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
+    "tests/test_f02_b3_2_s3_r10_audit.py": "8083d71b4763950d0f32e77ea779a50e878fc6f3b50c78a5a75c02ae90cd82eb",
+    "tests/test_f02_b3_2_s3_r10_policy.py": "8cb6be6ebe9275b4a534104474923e112c0cf6afd978ed07e2f225b0de1a7e5a",
+    "tests/test_f02_b3_2_s3_r10_simulation.py": "529b1062900a366932adcff52d560afba8a9aabefa5d6af651fcfe221c86d341",
+    "tests/test_f02_b3_2_s3_r10_water.py": "a6f99ebfa524deed5f77053d9d65ee3af81a2066022f6752588f0545bbb627b7",
+    "tests/test_f02_b3_2_s3_r11_scope.py": "b111ea275ab41ecf2ee4936a4b799ee09c18cdaf54ae16c68f745ae96670e249",
+    "tests/test_f02_b3_2_s3_r11_simulation.py": "3a58307c1faf1098ce517f2b2113d89c32627731d780a3630a31fbcb80b1b5ca",
+    "tests/test_f02_b3_2_s3_r12_callers.py": "d06d80408e22724a5815c80eece5cf09de03c98f0d28cf38907fd7c2cec68a9a",
+    "tests/test_f02_b3_2_s3_r12_simulation.py": "4155b514ab00e13b7f095831d6677d95ca0ccc8c14c592c1ecdf11ec11199bc3",
+    "tests/test_f02_b3_2_s3_r13_flags.py": "58f9007fe69ae6438927c1784d04f83f54ba1d82aa1c12114ce3f2221ba3782d",
+    "tests/test_f02_b3_2_s3_r13_policy.py": "7eb2dda1d31df0cad1229f585e98459dd6d1236053591f2f881c7887f4d894cc",
+    "tests/test_f02_b3_2_s3_r13_simulation.py": "efa0cd79c8c9ef73a40f706577ad638386437390d5e8f263007bc15487e46609",
+    "tests/test_f02_b3_2_s3_r14_audit.py": "a2cba5da7aa766edffe132229b72c9bea394beb9a812d95e975b0e7cd013c0c2",
+    "tests/test_f02_b3_2_s3_r14_downstream.py": "eee202c98242070c6cca55b8e13cd2fe632a0cbed19040bdb192c52333be6784",
+    "tests/test_f02_b3_2_s3_r14_representation.py": "1adf66e98a5be7eca918b14bc8813b78fd8843233517024c47c5ba43f8e963e3",
+    "tests/test_f02_b3_2_s3_r14_rounding_discovery.py": "b7867178db3e797340968e08afab436ffaf6b74b229a57929bb9aa96e50009e4",
+    "tests/test_f02_b3_2_s3_r14_shared_carrier.py": "65a48b957d30f6ca00a0579266a90af9995ee383fdf22e860a4b19e9b2e01629",
+    "tests/test_f02_b3_2_s3_r15_audit.py": "1c63fb4cac7d2b79739e40583595a3dff716cfbc7b2c04e56ec35f544fd43268",
+    "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py": "e70acf1f5513bc87807a8b3a287f1332a3a09519b727e8571b709d1809e0d8fe",
+    "tests/test_f02_b3_2_s3_r15_numerical.py": "8fb4df599bcc0ac73bb85d993311edc62d8b54d32196c0d012155bcc5819743a",
+    "tests/test_f02_b3_2_s3_r16_audit.py": "a4dbcdc51eb8ce43bfc48e3253abd2558bb5e6a717d6992067a4fa2de1390177",
+    "tests/test_f02_b3_2_s3_r16_numerical.py": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6",
+    "tests/test_f02_b3_2_s3_r17_accounting.py": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3",
+    "tests/test_f02_b3_2_s3_r17_flow_discovery.py": "4527511bf89d6c9ab9687b09f00aed8b346042edee74e8efd03ccf0400920ff6",
+    "tests/test_f02_b3_2_s3_r17_simulation.py": "58de87e5523cec796a34eba28346c875ef3bf743ba5dc73e626b6fe7bccbe181",
+    "tests/test_f02_b3_2_s3_r18_a06.py": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2",
+    "tests/test_f02_b3_2_s3_r18_accounting.py": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f",
+    "tests/test_f02_b3_2_s3_r18_flow.py": "e111464f701a57f09e5e7d5e5daf00553b7d52d424598c0a013823018feb3361",
+    "tests/test_f02_b3_2_s3_r18_numeric_audit.py": "e3c78b0893b749f2b959af13cfdd2510a88939136ac163679068671af1566934",
+    "tests/test_f02_b3_2_s3_r18_numeric_domain.py": "a47809b8294b90aed5ae4257f2547b44ebfc95d241a76bc92775a38b0eaf7ea8",
+    "tests/test_f02_b3_2_s3_r18_package_b.py": "adacb7edffb43bee1a20b037e72765d7e2c5c8aba5360ae4c90a4d1dab8ce4e4",
+    "tests/test_f02_b3_2_s3_r19_c01.py": "9d219ca3b6d3a39cbf7add76f352270afaf7a4c4e969297029007d7adfd8c58c",
+    "tests/test_f02_b3_2_s3_r2.py": "1525342bbd71ba66a7deeecbf929f6302b3f1be4046acb675aee4d3936370870",
+    "tests/test_f02_b3_2_s3_r20_d01.py": "197d5277e914078375e331df752b41e94ccd23a68881bdadc158c57074e3be0f",
+    "tests/test_f02_b3_2_s3_r21_d02.py": "1e4221ace6991177268e94cbc35a18a5dd1b643d402b0ba1ea0fbc6a271fcece",
+    "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
+    "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
+    "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494",
+    "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
+    "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
+    "tests/test_f02_b3_2_s3_r5.py": "3e44f38b8bc34c7b4d7dfffd467aaf6491a6238f0e72bd793169ce359e6a4965",
+    "tests/test_f02_b3_2_s3_r6.py": "44087565f9d8a8041b86deed160894fdd8ffc4ac9766fbd1570cf62aef5eb8d0",
+    "tests/test_f02_b3_2_s3_r7.py": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09",
+    "tests/test_f02_b3_2_s3_r8.py": "9cbb166a329a7549a851629d0fe7699e7af28b89b9799176ee0558f5b7dd4416",
+    "tests/test_f02_b3_2_s3_r9.py": "f647f24afadafa958d27ae885227b33888577f73e7d67bde4a19001d4996eee4",
+    "tests/test_m3_d_pump_simulation.py": "d3f928941054a877ed480b7c8d39a126671b033aee1f141b580701b95b089613",
+    "tests/test_m3_d_water_source.py": "273049387fbe6ae1e1710482725047fda662a4abf53efb60f1c003390152a676"
+  },
+  "protected_source_sha256": {
+    "data/AGRIDATA.xlsx": "d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff",
+    "docs/M3/M3_A_EXECUTION_PLAN.md": "117dd48028f7ba2238f19d40928b35f2188a329e1d5a6ce3188b75e080f4a30f",
+    "docs/M3/M3_F_F02_B3_2_CLOSURE_EVIDENCE.md": "4b6228851b051d89185c961b2cd5718d4e5d82f3a49cb9fbbe2656023c45b85f",
+    "docs/M3/M3_F_F02_B3_2_S3_IRRIGATION_AND_VENTILATION_EVIDENCE.md": "02045d2db9e3588dbb447b66f8facb948a87e85181410ba85eb18994c1bd54f1",
+    "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
+    "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
+    "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539"
+  },
+  "runtime": {
+    "executable": "/home/user/.cache/agrisense-b32/python312/bin/python3.12",
+    "executable_sha256": "22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed",
+    "libcrypto_sha256": "c28cb0cda6020e407f2683a2a8cf637ec40575f15f39d4281ef155a516b19b2b",
+    "pip_freeze_all_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "build_tools": "/home/user/.cache/agrisense-b32/build-tools/bin"
+  },
+  "focused_execution": {
+    "candidate": "a24f6f335d1a80209e8b70bc3e70f7ceee8560e5",
+    "passed": 5,
+    "failed": 0,
+    "junit_sha256": "25a28e90f39ac085f10d323c2352308844aa2e02f313fb3b2ab1afb4795afd25",
+    "failed_prior_transition_candidate": "de1ff5a116dffea1d3ff09832679a2683e126c58",
+    "failed_prior_junit_sha256": "c4b18880af246cfb14bd4c9d0d0ba15cb0ba80dea58d4d44c5463d3b1b8dbb44"
+  },
+  "limitations": [
+    "Independent review, authorization and global closure remain pending.",
+    "Strict audit and comprehensive backend regression not executed.",
+    "Historical 151552-byte database discrepancy remains unresolved; protected historical/owner data not accessed."
+  ]
+}

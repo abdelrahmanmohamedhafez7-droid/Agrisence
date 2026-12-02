@@ -1,0 +1,249 @@
+HARD_CODED_ABSOLUTE_PATHS_OR_ENV
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:5:subprocess with a clean environment.  Every case asserts a five-line causal
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:11:trusted assignment root ``/tmp/agrisence-a2-cp02`` with private 0700
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:12:permissions — the assignment always arrives via ``AGRISENCE_LANE_PROCESS_DIR``.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:30:import subprocess
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:42:RIGHT = 'AGRISENSE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:43:WRONG = 'AGRISENCE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:44:ASSIGN = 'AGRISENCE_LANE_PROCESS_DIR'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:45:ASSIGNMENT_ROOT = Path('/tmp/agrisence-a2-cp02')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:46:PROTECTED = Path('/home/user/.agrisence-a2/protected-sentinel.txt')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:78:        'PATH': os.environ.get('PATH', '/usr/bin:/bin'),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:79:        'HOME': '/home/user/.agrisence-a2',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:80:        'TMPDIR': '/tmp/agrisence-a2/tmp',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:81:        'LD_LIBRARY_PATH': ('/home/user/.cache/agrisence-a2/runtime/deps/lib:'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:82:                            '/home/user/.cache/agrisence-a2/runtime/deps/lib64'),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:99:               pythonpath: str | None = None) -> subprocess.CompletedProcess:
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:103:    cmd = [sys.executable, '-m', 'tests_disease.parallel_s4.guard_probe_driver', *argv_extra]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:104:    return subprocess.run(cmd, env=env, cwd=str(BACKEND),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:125:def _assert_rejected(res: subprocess.CompletedProcess, *, reason: str, reached: str,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:186:    print('PROOF[01] env: assignment set, no AGRISENSE_DB_PATH, no AGRISENCE_DB_PATH')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:198:    print('PROOF[02] env: only misspelled AGRISENCE_DB_PATH set (value recorded)')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:234:    lookalike = Path('/tmp/agrisence-a2EVIL')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:243:        print('PROOF[06] env: /tmp/agrisence-a2EVIL prefix-lookalike parent')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:270:    outside = Path(f'/tmp/guardctl-outside-{uuid.uuid4().hex[:8]}')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:287:    hist = Path(f'/tmp/agrisence-a2-recovery-materials-testctl-{uuid.uuid4().hex[:8]}')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:480:        'HOME': '/home/user/.agrisence-a2',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:481:        'PATH': os.environ.get('PATH', '/usr/bin:/bin'),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:484:    cmd = [sys.executable, '-m', 'tests_disease.parallel_s4.run_lane',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:486:    res = subprocess.run(cmd, env=env, cwd=str(BACKEND),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:561:        'HOME': '/home/user/.agrisence-a2',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:562:        'PATH': os.environ.get('PATH', '/usr/bin:/bin'),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:563:        'LD_LIBRARY_PATH': ('/home/user/.cache/agrisence-a2/runtime/deps/lib:'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:564:                            '/home/user/.cache/agrisence-a2/runtime/deps/lib64'),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:566:        'TMPDIR': '/tmp/agrisence-a2/tmp',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:568:    cmd = [sys.executable, '-m', 'tests_disease.parallel_s4.run_lane',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:570:    res = subprocess.run(cmd, env=env, cwd=str(BACKEND),
+HEX_DIGEST_STRINGS
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:51:EXPECTED_WEIGHTS_SHA = "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:52:EXPECTED_DETECTOR_SHA = "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:57:    "models/cucumber/v1/inference.py": "a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:58:    "models/cucumber/v1/frozen_policy.json": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:59:    "models/cucumber/v1/portable_preprocessing.py": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:50:EXPECTED_WEIGHTS_SHA = "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:21:SYNTHETIC_JPEG_SHA256 = "a419254d963c3a56f200903030065ce2b86a91e35310540fc9cad679f1782657"
+DYNAMIC_IMPORT_AND_MODEL_REFERENCES
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:4:  REAL_*      — actual classifier and/or detector weights executed on inputs.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:6:                 (detector boxes and/or classifier logits replaced); the real
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:8:                 models/cucumber/v1/inference.py (_roi, use_roi, chosen,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:18:import importlib.util
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:20:from importlib import metadata as importlib_metadata
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:57:    "models/cucumber/v1/inference.py": "a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:58:    "models/cucumber/v1/frozen_policy.json": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:59:    "models/cucumber/v1/portable_preprocessing.py": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:64:    return registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:69:    return get_adapter("cucumber", "v1", entry["weights_sha256"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:74:        (registry.ROOT / "models/cucumber/v1/frozen_policy.json").read_text(encoding="utf-8")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:83:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:90:    assert entry["weights_sha256"] == EXPECTED_WEIGHTS_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:91:    assert entry["detector_sha256"] == EXPECTED_DETECTOR_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:94:    assert sha256_file(registry.ROOT / entry["weights"]) == EXPECTED_WEIGHTS_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:95:    assert sha256_file(registry.ROOT / entry["detector"]) == EXPECTED_DETECTOR_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:96:    registry.ensure_artifact(entry["weights"], EXPECTED_WEIGHTS_SHA)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:97:    registry.ensure_artifact(entry["detector"], EXPECTED_DETECTOR_SHA)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:114:    det = policy["detector"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:123:    policy_dir = registry.ROOT / "models/cucumber/v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:125:    assert sha256_file(policy_dir / "lesion_detector_yolo11n.pt") == policy["detector"]["sha256"] == EXPECTED_DETECTOR_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:126:    assert policy["classifier"]["sha256"] == entry["weights_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:127:    assert policy["detector"]["sha256"] == entry["detector_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:152:    assert set(predictor.detector_names.values()) == EXPECTED_DETECTOR_LABELS
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:155:    assert predictor.detector is not None
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:182:    assert result["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:211:    Both the ROI detector and the ROI classifier run inside
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:213:    (on a solid synthetic image the detector typically finds no eligible
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:225:    # Detector actually executed: roi_label is produced by real detector
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:326:        predictor.detector, "predict", lambda source=None, **kw: [det]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:340:    """CONTROLLED_ROI_OVERRIDE: detector says anthracnose AND ROI classifier
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:375:def test_controlled_detector_label_blocks_override(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:415:def test_cucumber_detector_digest_mismatch_is_503(monkeypatch, tmp_path):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:416:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:418:    sandbox_model_registry(
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:422:            "models/cucumber/v1/bestmodel.pt",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:423:            "models/cucumber/v1/lesion_detector_yolo11n.pt",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:424:            "models/cucumber/v1/inference.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:425:            "models/cucumber/v1/portable_preprocessing.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:426:            "models/cucumber/v1/frozen_policy.json",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:429:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:430:    data["models"]["cucumber"]["v1"]["detector_sha256"] = "1" * 64
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:439:    assert "lesion_detector_yolo11n.pt" in r.json()["detail"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:465:    if importlib.util.find_spec("ultralytics") is None:
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:467:    assert importlib_metadata.version("ultralytics")  # installed; version recorded by runner
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:12:    implementation define it).  Unsupported strings, empty strings, ints,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:18:      raw_status, model_version, model_registry_key, model_release_status
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:46:from agrisense.registry import read_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:52:V = read_registry()["models"]["tomato"]["v1"]["version"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:86:    assert pred["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:282:    assert pred["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:302:# Sentinel semantics: cucumber only, derived from registry/implementation
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:306:    from agrisense.registry import read_registry as _rr
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:340:    from agrisense.registry import read_registry as _rr
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:7:    ADAPTER_TYPE=cucumber_hybrid_v1  IMPLEMENTATION=models/cucumber/v1/inference.py
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:9:Textual occurrence of the sentinel in an implementation is NEVER sufficient.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:33:    sandbox_model_registry,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:51:    sandbox = sandbox_model_registry(tmp_path, monkeypatch, extra_files=list(extra_files))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:52:    data = json.loads((sandbox / 'model_registry.json').read_text(encoding='utf-8'))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:55:    (sandbox / 'model_registry.json').write_text(json.dumps(data), encoding='utf-8')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:69:    assert out['model_registry_key'] == 'v1'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:88:    assert out['model_registry_key'] == 'v1'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:129:def test_sentinel_another_implementation_identity_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:131:        data['models']['cucumber']['v1']['implementation'] = \
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:132:            'models/cucumber/v9cand/inference.py'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:140:def test_sentinel_future_implementation_with_same_text_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:141:    """An arbitrary future implementation whose file CONTAINS the exact
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:144:    future_rel = 'models/cucumber/v99_future/inference.py'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:147:        data['models']['cucumber']['v1']['implementation'] = future_rel
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:183:    assert pred['model_registry_key'] == 'v1'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:76:    (model_dir / "weights.bin").write_bytes(b"plugin-weights-never-loaded")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:85:        "weights": f"models/tomato/{key}/weights.bin",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:86:        "implementation": f"models/tomato/{key}/adapter.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:94:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:96:    return sandbox_model_registry(tmp_path, monkeypatch, extra_files=list(extra_files))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:100:# R03 §7.1 — cucumber detector / ancillary identity (real artifacts)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:104:    "models/cucumber/v1/bestmodel.pt",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:105:    "models/cucumber/v1/lesion_detector_yolo11n.pt",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:106:    "models/cucumber/v1/inference.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:107:    "models/cucumber/v1/portable_preprocessing.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:108:    "models/cucumber/v1/frozen_policy.json",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:113:    """Valid unchanged ancillary identity: real detector + classifier digests
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:115:    (cucumber v1 carries pins for weights and detector; implementation is
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:118:    entry = registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:119:    for field in ("weights", "detector"):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:122:    # implementation has no digest pin in v1 (covered by class-order checks);
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:124:    assert (registry.ROOT / entry["implementation"]).is_file()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:131:    assert sh(entry["weights"]) == entry["weights_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:132:    assert sh(entry["detector"]) == entry["detector_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:140:    src_dir = registry.ROOT / real["weights"].rsplit("/", 1)[0]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:141:    dst_dir = sandbox / f"models/{crop}/{key}"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:147:    for field in ("weights", "detector", "implementation"):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:149:            staged[field] = f"models/{crop}/{key}/" + real[field].rsplit("/", 1)[-1]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:153:def test_f04_cucumber_wrong_detector_digest_refused_at_registration(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:154:    """Supported registration refuses a spec whose pinned detector digest does
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:157:    detector pin so the digest check is the failing condition."""
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:159:    real = registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:168:        "weights": staged["weights"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:169:        "detector": staged["detector"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:170:        "implementation": staged["implementation"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:171:        "detector_sha256": "1" * 64,   # wrong pinned digest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:175:    with pytest.raises(ReleaseError, match="Checksum mismatch for detector"):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:178:    assert registry.read_registry()["active"]["cucumber"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:181:def test_f04_cucumber_detector_artifact_mismatch_refused(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:185:    entry = registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:186:    # Isolated-copy mutation probe: overwrite the SANDBOX detector copy only.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:187:    det = sandbox / entry["detector"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:190:        registry.ensure_artifact(entry["detector"], entry["detector_sha256"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:193:def test_f04_original_detector_artifact_untouched_by_sandbox_probes():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:194:    """Originals never modified: live detector still matches registry pin."""
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:195:    entry = registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:198:    p = registry.ROOT / entry["detector"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:199:    assert hashlib.sha256(p.read_bytes()).hexdigest() == entry["detector_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:206:    real = registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:229:    assert registry.read_registry()["active"]["cucumber"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:240:    real = registry.read_registry()["models"]["cucumber"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:256:    assert registered["detector_sha256"] == real["detector_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:257:    assert registered["weights_sha256"] == real["weights_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:259:    assert registry.read_registry()["active"]["cucumber"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:274:    assert registry.read_registry()["active"]["cucumber"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:296:                     registry.read_registry()["models"]["tomato"]["v2warm"]["weights_sha256"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:301:                     registry.read_registry()["models"]["tomato"]["v2warm"]["weights_sha256"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:324:    entry = registry.read_registry()["models"]["tomato"]["v2anc"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:325:    good = get_adapter("tomato", "v2anc", entry["weights_sha256"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:326:    # Tamper the SANDBOX weights copy (isolated external-mutation probe,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:328:    (sandbox / entry["weights"]).write_bytes(b"different-bytes")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:331:    again = get_adapter("tomato", "v2anc", entry["weights_sha256"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:349:    real_entry = registry.read_registry()["models"]["tomato"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:352:        extra_files=[real_entry["weights"], real_entry["class_names"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:363:    assert b0["prediction"]["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:373:    assert registry.read_registry()["active"]["tomato"] == "v2roll"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:384:    assert b1["prediction"]["model_registry_key"] == "v2roll"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:394:    cand = copy.deepcopy(registry.read_registry()["models"]["tomato"]["v1"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:396:    cand["weights_sha256"] = "0" * 64
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:397:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:400:    active_before = registry.read_registry()["active"]["tomato"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:403:    assert registry.read_registry()["active"]["tomato"] == active_before
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:408:    assert registry.read_registry()["active"]["tomato"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:419:    assert b2["prediction"]["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:446:    assert out["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:466:    real_entry = registry.read_registry()["models"]["tomato"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:469:        extra_files=[real_entry["weights"], real_entry["class_names"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:510:    assert registry.read_registry()["active"]["tomato"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:520:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:534:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:45:from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:68:    (model_dir / "weights.bin").write_bytes(b"plugin-weights-never-loaded")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:77:        "weights": f"models/tomato/{key}/weights.bin",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:78:        "implementation": f"models/tomato/{key}/adapter.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:95:    """Cache hits require identical (crop, version, weights digest); a
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:97:    sandbox = sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:101:    entry = registry.read_registry()["models"]["tomato"]["vkey"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:102:    sha = entry["weights_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:120:    CURRENT weights digest into get_adapter — a changed digest is a cache
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:122:    sandbox = sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:127:    entry_v2 = registry.read_registry()["models"]["tomato"]["v2cache"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:128:    sha_v2 = entry_v2["weights_sha256"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:132:    assert out1["model_registry_key"] == "v2cache"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:140:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:141:    data["models"]["tomato"]["v2cache"]["weights_sha256"] = "0" * 64
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:159:    sandbox = sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:170:    assert registry.read_registry()["active"]["tomato"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:178:    real_entry = registry.read_registry()["models"]["tomato"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:179:    sandbox_model_registry(tmp_path, monkeypatch, extra_files=[real_entry["weights"]])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:180:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:183:    cand["weights_sha256"] = "0" * 64
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:191:    assert registry.read_registry()["active"]["tomato"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:200:    real_entry = registry.read_registry()["models"]["tomato"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:201:    sandbox = sandbox_model_registry(
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:205:            real_entry["weights"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:212:    assert registry.read_registry()["active"]["tomato"] == "v1"  # register never activates
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:218:    assert registry.read_registry()["active"]["tomato"] == "v2"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:226:    assert out["model_registry_key"] == "v2"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:231:    assert registry.read_registry()["active"]["tomato"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:250:    sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:264:            registry.read_registry(), operation="activate", crop="tomato", key="v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:277:    assert ver == registry.read_registry()["active"]["tomato"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:285:    assert m1["active"] == registry.read_registry()["active"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:102:    assert r5["details"]["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:122:    entry = registry.read_registry()["models"]["tomato"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:131:            "model_registry_key": "v1",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:176:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:178:    sandbox = sandbox_model_registry(
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:209:    data = json.loads((sandbox / "model_registry.json").read_text(encoding="utf-8"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:213:    (sandbox / "model_registry.json").write_text(json.dumps(data), encoding="utf-8")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:508:    assert details["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:515:    assert pred["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:54:    return registry.read_registry()["models"]["tomato"]["v1"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:81:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:89:    assert entry["weights_sha256"] == EXPECTED_WEIGHTS_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:97:    assert sha256_file(registry.ROOT / entry["weights"]) == EXPECTED_WEIGHTS_SHA
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:98:    resolved = registry.ensure_artifact(entry["weights"], EXPECTED_WEIGHTS_SHA)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:119:    assert result["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:140:    assert pred["model_registry_key"] == "v1"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:331:def test_fault_missing_weights_digest_is_503(monkeypatch, tmp_path):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:334:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:337:    sandbox_model_registry(tmp_path, monkeypatch, extra_files=[entry["weights"]])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:338:    data = registry.read_registry()
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:339:    data["models"]["tomato"]["v1"]["weights_sha256"] = "0" * 64
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:348:    assert entry["weights"] in r.json()["detail"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:65:def sandbox_model_registry(tmp_path: Path, monkeypatch, extra_files=()):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:66:    """Copy model_registry.json (+ optional extra relative files) into tmp and
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:72:    shutil.copy2(REAL_ROOT / "model_registry.json", sandbox / "model_registry.json")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:79:    monkeypatch.setattr(registry, "REGISTRY_PATH", sandbox / "model_registry.json")

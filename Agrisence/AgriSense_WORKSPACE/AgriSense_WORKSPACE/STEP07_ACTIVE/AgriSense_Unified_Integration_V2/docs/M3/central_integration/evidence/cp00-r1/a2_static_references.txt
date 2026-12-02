@@ -1,0 +1,469 @@
+=== IMPORTS AND LOCAL REFERENCES ===
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:14:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:16:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:18:import importlib.util
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:19:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:20:from importlib import metadata as importlib_metadata
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:21:import math
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:23:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:24:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:25:from PIL import Image
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:27:import agrisense.adapters as adapters
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:28:import agrisense.registry as registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:29:from agrisense.adapters import ModelUnavailable, get_adapter, predict
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:30:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:31:from agrisense.images import read_upload
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:33:from tests_disease.parallel_s4.helpers import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:322:def _fusion_run(monkeypatch, det, full_row, roi_row):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:324:    monkeypatch.setattr(predictor, "classifier", _FakeClassifierModule(full_row, roi_row))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:325:    monkeypatch.setattr(
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:339:def test_controlled_roi_override_branch(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:349:        monkeypatch, det, _row(downy), _row(anthracnose)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:362:def test_controlled_classifier_disagreement_uses_full_image(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:369:    out, dbg = _fusion_run(monkeypatch, det, _row(downy), _row(downy))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:375:def test_controlled_detector_label_blocks_override(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:383:    out, dbg = _fusion_run(monkeypatch, det, _row(downy), _row(anthracnose))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:389:def test_controlled_no_eligible_roi_uses_full_image(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:393:    out, dbg = _fusion_run(monkeypatch, det, _row(downy), _row(anthracnose))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:403:def test_missing_ultralytics_is_model_unavailable(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:409:    monkeypatch.setitem(sys.modules, "ultralytics", None)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:415:def test_cucumber_detector_digest_mismatch_is_503(monkeypatch, tmp_path):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:416:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:419:        tmp_path,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:420:        monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:442:def test_cucumber_fault_wrong_version_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_cucumber_hybrid.py:444:        monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:3:Negative controls run ``tests_disease.parallel_s4.guard_probe_driver`` (or,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:5:subprocess with a clean environment.  Every case asserts a five-line causal
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:24:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:26:import hashlib
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:27:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:28:import os
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:29:import shutil
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:30:import subprocess
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:31:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:32:import tempfile
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:33:import uuid
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:34:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:36:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:38:from tests_disease.parallel_s4 import db_guard
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:42:RIGHT = 'AGRISENSE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:43:WRONG = 'AGRISENCE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:53:@pytest.fixture(scope='module')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:99:               pythonpath: str | None = None) -> subprocess.CompletedProcess:
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:103:    cmd = [sys.executable, '-m', 'tests_disease.parallel_s4.guard_probe_driver', *argv_extra]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:104:    return subprocess.run(cmd, env=env, cwd=str(BACKEND),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:125:def _assert_rejected(res: subprocess.CompletedProcess, *, reason: str, reached: str,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:186:    print('PROOF[01] env: assignment set, no AGRISENSE_DB_PATH, no AGRISENCE_DB_PATH')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:198:    print('PROOF[02] env: only misspelled AGRISENCE_DB_PATH set (value recorded)')
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:484:    cmd = [sys.executable, '-m', 'tests_disease.parallel_s4.run_lane',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:486:    res = subprocess.run(cmd, env=env, cwd=str(BACKEND),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:568:    cmd = [sys.executable, '-m', 'tests_disease.parallel_s4.run_lane',
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:569:           '--', '--collect-only', '-q', 'tests_disease/test_parallel_s4_db_guard_controls.py']
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_db_guard_controls.py:570:    res = subprocess.run(cmd, env=env, cwd=str(BACKEND),
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:22:  - safety-relevant fields are the normalized ones, which Rule5 consumes.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:31:evaluate_disease_prediction and Rule5 logic are the real consumer code.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:35:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:37:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:39:import math
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:41:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:42:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:44:import agrisense.adapters as adapters
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:45:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:46:from agrisense.registry import read_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:48:from tests_disease.parallel_s4.helpers import patch_adapters_predict, synthetic_leaf_jpeg
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:62:def _post(monkeypatch, raw):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:63:    patch_adapters_predict(monkeypatch, raw)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:88:    # Rule5: advisory-only, no classification, no actions.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:115:def test_f03_permitted_raw_label_partitions(monkeypatch, case, raw_label, expected_raw):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:117:    r = _post(monkeypatch, raw)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:144:def test_f03_malformed_raw_label_fails_closed_503(monkeypatch, case, raw_label, expected_detail):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:145:    r = _post(monkeypatch, _inconclusive(predicted_class=raw_label))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:154:def test_f03_non_finite_raw_label_fails_closed_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:158:    r = _post(monkeypatch, _inconclusive(predicted_class=float("nan")))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:164:def test_f03_non_serializable_raw_label_fails_closed_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:165:    r = _post(monkeypatch, _inconclusive(predicted_class=object()))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:176:def test_f03_raw_confidence_is_discarded_not_invented(monkeypatch, bad_conf):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:177:    r = _post(monkeypatch, _inconclusive(predicted_class=None, confidence=bad_conf))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:190:def test_f03_wrong_model_version_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:191:    r = _post(monkeypatch, _inconclusive(model_version="tomato-model-v9.9.9"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:196:def test_f03_missing_model_version_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:197:    r = _post(monkeypatch, {"status": "inconclusive", "predicted_class": None})
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:202:def test_f03_invalid_status_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:203:    r = _post(monkeypatch, _inconclusive(status="mystery"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:208:def test_f03_non_mapping_raw_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:209:    r = _post(monkeypatch, ["not", "a", "mapping"])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:218:def _workflow_post(monkeypatch, raw):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:219:    patch_adapters_predict(monkeypatch, raw)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:239:def test_f03_integrated_malformed_serializable_fails_closed_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:243:    r = _workflow_post(monkeypatch, _inconclusive(predicted_class={"x": 1}))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:251:def test_f03_integrated_non_serializable_fails_closed_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:252:    r = _workflow_post(monkeypatch, _inconclusive(predicted_class=object()))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:258:def test_f03_integrated_permitted_none_stays_advisory(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:264:    from tests_disease.test_parallel_s4_rule5_guidance import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:265:        _assert_integrated_rule5,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:268:    r = _workflow_post(monkeypatch, _inconclusive(predicted_class=None))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:284:    # Mandatory Rule5 safety properties (unconditional, all six flags).
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:285:    details = _assert_integrated_rule5(body)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:305:def test_f03_cucumber_frozen_sentinel_semantics_unchanged(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:309:    patch_adapters_predict(monkeypatch, {
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:331:def test_f03_tomato_rejects_cucumber_sentinel(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:334:    r = _post(monkeypatch, _inconclusive(predicted_class="Not Supported"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:339:def test_f03_cucumber_rejects_unsupported_string(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_inconclusive_partitions.py:343:    patch_adapters_predict(monkeypatch, {
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:14:retained in ``test_parallel_s4_f03_inconclusive_partitions.py``.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:21:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:23:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:25:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:27:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:29:import agrisense.adapters as adapters
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:30:from agrisense.adapters import PredictionContractError
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:31:from tests_disease.parallel_s4.helpers import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:50:def _sandbox(tmp_path, monkeypatch, mutate=None, extra_files=()):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:51:    sandbox = sandbox_model_registry(tmp_path, monkeypatch, extra_files=list(extra_files))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:59:def test_sentinel_genuine_approved_identity_accepts(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:61:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:72:def test_sentinel_explicit_selection_independent_of_active(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:81:    sandbox, data = _sandbox(tmp_path, monkeypatch, mutate=mutate)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:85:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:96:def test_sentinel_another_registry_key_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:102:    _sandbox(tmp_path, monkeypatch, mutate=mutate)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:103:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:109:def test_sentinel_another_public_version_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:112:    _sandbox(tmp_path, monkeypatch, mutate=mutate)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:113:    patch_adapters_predict(monkeypatch, _sentinel_raw('cucumber-model-v2.0.0'))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:119:def test_sentinel_another_adapter_type_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:122:    _sandbox(tmp_path, monkeypatch, mutate=mutate)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:123:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:129:def test_sentinel_another_implementation_identity_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:133:    _sandbox(tmp_path, monkeypatch, mutate=mutate)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:134:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:140:def test_sentinel_future_implementation_with_same_text_rejected(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:148:    sandbox, _ = _sandbox(tmp_path, monkeypatch, mutate=mutate)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:155:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:161:def test_sentinel_http_route_explicit_selection_boundary(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f03_sentinel_identity.py:168:    patch_adapters_predict(monkeypatch, _sentinel_raw(CUCUMBER_VERSION))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:18:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:20:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:22:import copy
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:23:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:24:import threading
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:26:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:27:from PIL import Image
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:29:import agrisense.adapters as adapters
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:30:import agrisense.model_lifecycle as life
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:31:import agrisense.registry as registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:32:from agrisense.adapters import get_adapter, predict
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:33:from agrisense.model_lifecycle import ReleaseError, activate, preflight, register
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:34:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:36:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:41:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:63:        from tests_disease.parallel_s4.helpers import synthetic_leaf_jpeg
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:93:def _sandbox(tmp_path, monkeypatch, extra_files=()):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:94:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:96:    return sandbox_model_registry(tmp_path, monkeypatch, extra_files=list(extra_files))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:112:def test_f04_cucumber_valid_ancillary_identity_reverified(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:117:    sandbox = _sandbox(tmp_path, monkeypatch, extra_files=CUC_REAL)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:153:def test_f04_cucumber_wrong_detector_digest_refused_at_registration(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:158:    sandbox = _sandbox(tmp_path, monkeypatch, extra_files=CUC_REAL)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:181:def test_f04_cucumber_detector_artifact_mismatch_refused(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:184:    sandbox = _sandbox(tmp_path, monkeypatch, extra_files=CUC_REAL)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:202:def test_mod01_cucumber_duplicate_key_and_public_version_refused(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:205:    sandbox = _sandbox(tmp_path, monkeypatch, extra_files=CUC_REAL)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:233:    tmp_path, monkeypatch
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:239:    sandbox = _sandbox(tmp_path, monkeypatch, extra_files=CUC_REAL)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:285:    tmp_path, monkeypatch
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:290:    sandbox = _sandbox(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:315:    tmp_path, monkeypatch
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:320:    sandbox = _sandbox(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:345:    tmp_path, monkeypatch
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:351:        tmp_path, monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:457:    tmp_path, monkeypatch
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:468:        tmp_path, monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:514:def test_mod07_active_entry_removal_attempt_fails_closed(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_f04_ancillary_lifecycle.py:519:    sandbox = _sandbox(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:9:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:11:import io
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:12:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:13:import math
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:15:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:16:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:17:from PIL import Image
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:19:import agrisense.images as images
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:20:import agrisense.api as disease_api
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:21:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:22:from agrisense.images import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:32:from tests_disease.parallel_s4.helpers import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:135:def test_pixel_cap_boundary_with_narrow_constant_seam(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:142:    monkeypatch.setattr(images, "MAX_IMAGE_PIXELS", 10_000)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:151:def test_byte_cap_boundary_with_narrow_constant_seam(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:157:    monkeypatch.setattr(images, "MAX_FILE_BYTES", 2000)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:234:def test_f01_declared_vs_decoded_partitions(ctype, img_kind, expected, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:240:    patch_adapters_predict(monkeypatch, canned_raw("tomato"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:259:def test_f01_route_read_limit_matches_decoder_cap(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:265:    patch_adapters_predict(monkeypatch, canned_raw("tomato"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:269:    monkeypatch.setattr(disease_api, "MAX_FILE_BYTES", len(img) - 1)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:270:    monkeypatch.setattr(images, "MAX_FILE_BYTES", len(img) - 1)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:275:    monkeypatch.setattr(disease_api, "MAX_FILE_BYTES", len(img) + 100)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_image_validation.py:276:    monkeypatch.setattr(images, "MAX_FILE_BYTES", len(img) + 100)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:16:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:18:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:20:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:22:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:23:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:25:import agrisense.api as disease_api
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:26:from agrisense.adapters import ModelUnavailable, PredictionContractError
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:27:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:29:import api.app as unified_module
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:30:from api.app import app as unified_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:32:from tests_disease.parallel_s4.helpers import synthetic_leaf_jpeg
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:53:def _workflow_post(monkeypatch, exc):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:54:    monkeypatch.setattr(disease_api, "predict", _raise(exc))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:62:def _standalone_post(monkeypatch, exc):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:63:    monkeypatch.setattr(disease_api, "predict", _raise(exc))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:82:def test_f02_genuine_unavailability_degrades_explicitly(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:86:    r = _standalone_post(monkeypatch, exc)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:90:    r = _workflow_post(monkeypatch, exc)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:98:    assert dm["rule5_guidance"] is None
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:102:    assert "rule5_no_prediction" in body["skipped_components"]
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:111:def test_f02_contract_violation_is_not_degraded_success(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:113:    r = _standalone_post(monkeypatch, exc)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:118:    r = _workflow_post(monkeypatch, exc)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:130:def test_f02_internal_defect_is_not_degraded_success(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:132:    r = _standalone_post(monkeypatch, exc)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:135:    r = _workflow_post(monkeypatch, exc)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_integration_seams.py:146:def test_f02_invalid_image_not_masked_as_degraded(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:20:  test_parallel_s4_f04_ancillary_lifecycle.py::test_mod09_* for the threaded
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:29:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:31:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:33:import copy
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:34:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:36:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:37:from PIL import Image
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:39:import agrisense.adapters as adapters
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:40:import agrisense.model_lifecycle as life
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:41:import agrisense.registry as registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:42:from agrisense.adapters import get_adapter, predict
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:43:from agrisense.model_lifecycle import ReleaseError, activate, register
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:45:from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:48:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:94:def test_f04_adapter_cache_keyed_by_crop_version_digest(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:97:    sandbox = sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:118:def test_f04_predict_rereads_registry_and_binds_digest_each_call(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:122:    sandbox = sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:154:def test_f04_duplicate_registration_and_public_version_refused(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:159:    sandbox = sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:177:def test_mod01_wrong_digest_candidate_preserves_active(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:179:    sandbox_model_registry(tmp_path, monkeypatch, extra_files=[real_entry["weights"]])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:199:def test_mod02_activate_route_rollback_sandbox(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:202:        tmp_path,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:203:        monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:246:# lives in test_parallel_s4_f04_ancillary_lifecycle.py)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:249:def test_obligation_concurrent_registry_write_precheck_deterministic(tmp_path, monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:250:    sandbox_model_registry(tmp_path, monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_lifecycle_cache.py:261:    monkeypatch.setattr(life, "_sha", _racing_sha)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:6:rule5_guidance and the HTTP contract are the real consumer code. One test is
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:11:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:13:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:15:import copy
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:16:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:17:import math
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:19:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:20:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:22:import agrisense.adapters as adapters
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:23:import agrisense.component_registry as cr
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:24:import agrisense.registry as registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:25:from agrisense.adapters import ModelUnavailable, normalize_rule_class
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:26:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:27:from agrisense.rules_bridge import RuleInputError, evaluate_disease_prediction, evaluate_rule
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:29:from tests_disease.parallel_s4.helpers import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:72:def _post_canned(monkeypatch, label, confidence=0.91, status="classified", **forms):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:73:    patch_adapters_predict(monkeypatch, canned_raw("tomato", label=label, confidence=confidence, status=status))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:87:def test_supported_class_high_confidence_valid_guidance(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:88:    r = _post_canned(monkeypatch, "Tomato___Late_blight", 0.91)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:108:def test_healthy_class_partition(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:109:    r = _post_canned(monkeypatch, "Tomato___healthy", 0.95)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:144:def test_low_confidence_partition_inconclusive(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:145:    r = _post_canned(monkeypatch, "Tomato___Late_blight", 0.45)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:156:def test_inconclusive_prediction_partition_no_classification(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:157:    r = _post_canned(monkeypatch, None, 0.0, status="inconclusive")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:171:def _sandbox_guidance(tmp_path, monkeypatch, *, drop_key=None, corrupt_sha=False):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:176:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:179:        tmp_path,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:180:        monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:181:        extra_files=["component_registry.json", "agrisense/rule5_guidance.py"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:183:    rel = "components/rule5_guidance/integrated_v1_6/guidance.json"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:194:    comp["components"]["rule5_guidance"]["integrated_v1_6"]["artifact_sha256"] = (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:198:    monkeypatch.setattr(cr, "ROOT", sandbox)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:199:    monkeypatch.setattr(cr, "REGISTRY_PATH", sandbox / "component_registry.json")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:203:def test_missing_guidance_mapping_partition(monkeypatch, tmp_path):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:208:    sandbox = _sandbox_guidance(tmp_path, monkeypatch, drop_key="late_blight")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:216:        monkeypatch,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:232:def test_model_fault_yields_no_fabricated_guidance(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:234:    patch_adapters_predict(monkeypatch, ModelUnavailable("simulated missing model"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:246:def test_internal_guidance_failure_is_explicit_error(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:247:    patch_adapters_predict(monkeypatch, RuntimeError("simulated internal defect"))
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:259:def test_guidance_component_checksum_failure_is_explicit_unavailable(monkeypatch, tmp_path):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:262:    _sandbox_guidance(tmp_path, monkeypatch, corrupt_sha=True)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:265:        monkeypatch, canned_raw("tomato", label="Tomato___Late_blight", confidence=0.91)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:281:def test_rule5_unsupported_crop_422_unit_and_route():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:296:def test_rule5_invalid_confidence_422(bad_conf):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:311:def test_rule5_non_string_class_422():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:326:def test_rule5_unknown_status_cannot_produce_classified_guidance():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:347:def test_rule5_non_object_prediction_422():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:357:# A2-R2-D — integrated workflow Rule5 details: UNCONDITIONAL assertions at
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:362:def _integrated_post(monkeypatch, label, confidence=0.0, status="inconclusive"):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:364:        monkeypatch, canned_raw("tomato", label=label, confidence=confidence, status=status)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:377:            "farm": "a2cp02r2-rule5",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:383:def _assert_integrated_rule5(body: dict) -> dict:
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:384:    """Unconditional integrated Rule5 verification (R2-D).
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:393:    # rule5_guidance=None degraded placeholder).
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:394:    assert dm.get("rule5_guidance") is None, dm.get("rule5_guidance")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:405:def test_r2d_integrated_inconclusive_rule5_details_and_flags(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:406:    r = _integrated_post(monkeypatch, label=None, confidence=0.0, status="inconclusive")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:410:    details = _assert_integrated_rule5(body)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:422:def test_r2d_integrated_classified_rule5_details_and_flags(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:423:    r = _integrated_post(monkeypatch, label="Tomato___Late_blight",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:428:    details = _assert_integrated_rule5(body)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:440:def test_r2d_assertion_sensitivity_missing_rule5_fails():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:448:        _assert_integrated_rule5(body)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:457:            "rule5_guidance": None,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:473:        _assert_integrated_rule5(body)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:480:            "rule5_guidance": None,
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:493:        _assert_integrated_rule5(body)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_rule5_guidance.py:496:def test_real_route_rule5_authority_and_provenance():
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:10:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:12:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:14:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:15:import math
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:17:import pytest
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:18:from fastapi.testclient import TestClient
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:20:import agrisense.registry as registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:21:from agrisense.adapters import ModelUnavailable, normalize_rule_class, predict
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:22:from agrisense.api import app as disease_app
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:23:from agrisense.images import read_upload
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:25:from tests_disease.parallel_s4.helpers import (
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:226:    def _run(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:227:        patch_adapters_predict(monkeypatch, raw)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:237:def test_fault_wrong_model_version_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:245:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:250:def test_fault_invalid_status_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:258:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:263:def test_fault_unknown_class_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:271:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:276:def test_fault_nan_confidence_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:284:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:289:def test_fault_out_of_range_probability_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:297:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:302:def test_fault_bool_confidence_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:310:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:315:def test_fault_non_mapping_output_is_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:316:    r = _fault_post(["not", "a", "mapping"])(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:321:def test_fault_missing_unavailable_is_typed_503(monkeypatch):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:324:    )(monkeypatch)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:331:def test_fault_missing_weights_digest_is_503(monkeypatch, tmp_path):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:334:    from tests_disease.parallel_s4.helpers import sandbox_model_registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/test_parallel_s4_tomato_model.py:337:    sandbox_model_registry(tmp_path, monkeypatch, extra_files=[entry["weights"]])
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/__init__.py:1:# A2 parallel S4 lane-local helpers (authorized path tests_disease/parallel_s4/**).
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:4:(``tests_disease.parallel_s4.run_lane``) runs this gate before any
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:6:``-p tests_disease.parallel_s4.db_guard`` before collection.  EVERY
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:11:Correct variable: ``AGRISENSE_DB_PATH`` (present and non-empty).
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:12:Forbidden variable: ``AGRISENCE_DB_PATH`` (entirely absent, including the
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:32:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:34:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:35:import os
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:36:import stat
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:37:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:38:import time
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:39:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:41:FORBIDDEN_ENV_NAME = 'AGRISENCE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_guard.py:42:REQUIRED_ENV_NAME = 'AGRISENSE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:3:Run with a fresh exclusive AGRISENSE_DB_PATH before test execution:
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:5:    AGRISENSE_DB_PATH=<abs path under A2 tmp> ... python db_isolation_proof.py --tag <tag> --marker <marker>
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:7:Verifies, using the actual application objects (no monkeypatching of DB routing):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:8:  - incorrect AGRISENCE_DB_PATH is unset
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:9:  - api.app._db_path == AGRISENSE_DB_PATH (absolute, outside the repository)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:10:  - api.app.store.db_path == AGRISENSE_DB_PATH
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:11:  - PRAGMA database_list main file == AGRISENSE_DB_PATH (via the real store connection)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:18:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:20:import argparse
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:21:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:22:import os
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:23:import sqlite3
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:24:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:25:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:47:    wrong = os.environ.get("AGRISENCE_DB_PATH")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:50:        return fail(f"AGRISENCE_DB_PATH is set: {wrong!r}")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:52:    expected = os.environ.get("AGRISENSE_DB_PATH")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:54:        return fail("AGRISENSE_DB_PATH not set")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/db_isolation_proof.py:123:    checks["executable"] = sys.executable
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/guard_probe_driver.py:18:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/guard_probe_driver.py:20:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/guard_probe_driver.py:21:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/guard_probe_driver.py:22:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/guard_probe_driver.py:70:        from tests_disease.parallel_s4 import db_guard
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:3:New file under the authorized path tests_disease/parallel_s4/**.
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:7:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:9:import hashlib
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:10:import io
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:11:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:12:import shutil
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:13:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:15:from PIL import Image
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:17:from agrisense.registry import ROOT as REAL_ROOT
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:65:def sandbox_model_registry(tmp_path: Path, monkeypatch, extra_files=()):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:70:    sandbox = tmp_path / "regroot"
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:78:    monkeypatch.setattr(registry, "ROOT", sandbox)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:79:    monkeypatch.setattr(registry, "REGISTRY_PATH", sandbox / "model_registry.json")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:109:def patch_adapters_predict(monkeypatch, raw):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/helpers.py:120:    monkeypatch.setattr(adapters, "get_adapter", _fake)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/posthoc_isolation_check.py:14:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/posthoc_isolation_check.py:16:import argparse
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/posthoc_isolation_check.py:17:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/posthoc_isolation_check.py:18:import sqlite3
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/posthoc_isolation_check.py:19:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/posthoc_isolation_check.py:20:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:5:    python tests_disease/parallel_s4/protected_integrity_check.py --phase before|after
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:13:  5. Frozen Rule5 + guidance (active and rollback entries)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:22:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:24:import argparse
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:25:import hashlib
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:26:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:27:import subprocess
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:28:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:29:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:111:    for cid in ("rule1", "rule2", "rule3", "rule4", "rule5_guidance", "rule5"):
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:146:    # Frozen Rule5 + guidance already covered via component entries; also pin
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:147:    # the frozen v1_5 file explicitly (rollback identity of rule5).
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:148:    check("agrisense/rule5_guidance_v1_5_frozen.py",
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:150:          "rule5_frozen")
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:157:    proc = subprocess.run(
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/protected_integrity_check.py:158:        [sys.executable, str(gen), "--check"],
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:7:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:9:import hashlib
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:10:import io
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:11:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:13:import torch  # noqa: F401  (must precede any tensorflow import)
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:14:from PIL import Image
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:16:import agrisense.registry as registry
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:17:from agrisense.adapters import get_adapter, predict
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/real_inference_capture.py:18:from agrisense.images import read_upload
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:6:    env -u AGRISENCE_DB_PATH -u AGRISENCE_LANE_PROCESS_DIR -u AGRISENSE_DB_PATH \\
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:7:      /tmp/agrisence-a2/run_a2.sh -m tests_disease.parallel_s4.run_lane -- <pytest args>
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:20:     the trusted assignment root and bind both AGRISENSE_DB_PATH and
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:33:from __future__ import annotations
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:35:import hashlib
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:36:import json
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:37:import os
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:38:import shutil
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:39:import stat
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:40:import sys
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:41:import tempfile
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:42:import time
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:43:from pathlib import Path
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:50:REQUIRED_ENV_NAME = 'AGRISENSE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:51:FORBIDDEN_ENV_NAME = 'AGRISENCE_DB_PATH'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:53:GUARD_PLUGIN = 'tests_disease.parallel_s4.db_guard'
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:108:    exe = sys.executable
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:188:    from tests_disease.parallel_s4 import db_guard
+/home/user/central-integration-cp00-r1-arena-d047b5b9/a2_source/tests_disease/parallel_s4/run_lane.py:261:        'interpreter': f'{sys.version.split()[0]}@{os.path.realpath(sys.executable)}',

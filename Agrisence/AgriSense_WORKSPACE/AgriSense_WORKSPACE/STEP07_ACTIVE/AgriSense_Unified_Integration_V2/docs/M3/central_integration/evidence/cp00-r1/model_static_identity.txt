@@ -1,0 +1,16 @@
+MODEL_ARTIFACT_STATIC_IDENTITY
+a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/inference.py
+1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/frozen_policy.json
+f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/portable_preprocessing.py
+active {'cucumber': 'v1', 'tomato': 'v1'}
+tomato v1 {"adapter_type": "tomato_efficientnet_b0", "class_names": "models/tomato/v1/class_names.json", "class_names_sha256": null, "classes": ["Tomato___Bacterial_spot", "Tomato___Early_blight", "Tomato___Late_blight", "Tomato___Leaf_Mold", "Tomato___Septoria_leaf_spot", "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot", "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus", "Tomato___healthy"], "detector": null, "detector_sha256": null, "implementation": "agrisense/adapters.py", "release_status": "validation_blocked_development_only", "version": "tomato-model-v1.0.0-integration", "weights": "models/tomato/v1/best_finetuned_model.pth", "weights_sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"}
+artifact tomato weights models/tomato/v1/best_finetuned_model.pth bytes 16384581 sha256 b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7 registry_match True
+artifact tomato class_names models/tomato/v1/class_names.json bytes 338 sha256 ff1c1c8616ed9d291abcc6f6e86cede2cf91cbf70be52c9bb99e0ab2aef243ff registry_match False
+artifact tomato implementation agrisense/adapters.py bytes 10134 sha256 5fb718710e293aaffc59c693cfc09caf1f1b259af5b8b53c329aec20e85e65ed registry_match False
+cucumber v1 {"adapter_type": "cucumber_hybrid_v1", "class_names": null, "class_names_sha256": null, "classes": ["Anthracnose", "Bacterial_Wilt", "Downy_Mildew", "Healthy", "Powdery_Mildew", "Gummy_Stem_Blight"], "detector": "models/cucumber/v1/lesion_detector_yolo11n.pt", "detector_sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2", "implementation": "models/cucumber/v1/inference.py", "release_status": "development_only_external_validation_pending", "version": "cucumber-model-v1.0.0", "weights": "models/cucumber/v1/bestmodel.pt", "weights_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"}
+artifact cucumber weights models/cucumber/v1/bestmodel.pt bytes 16367321 sha256 22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0 registry_match True
+artifact cucumber detector models/cucumber/v1/lesion_detector_yolo11n.pt bytes 5505178 sha256 15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2 registry_match True
+artifact cucumber implementation models/cucumber/v1/inference.py bytes 10715 sha256 a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73 registry_match False
+REGISTRY_BLOBS
+A1 0b002bfc617017c78a62a191ca0b6881887b97ac
+A2 0b002bfc617017c78a62a191ca0b6881887b97ac

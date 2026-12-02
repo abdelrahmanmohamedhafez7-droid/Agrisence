@@ -1,0 +1,19 @@
+{
+  "source_commit": "73075c2952d1fc4d42a82735e09a883f5443d150",
+  "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A2/evidence/junit-full-regression-r3.xml",
+  "module_counts": {
+    "test_parallel_s4_cucumber_hybrid": 16,
+    "test_parallel_s4_db_guard_controls": 25,
+    "test_parallel_s4_f03_inconclusive_partitions": 29,
+    "test_parallel_s4_f03_sentinel_identity": 8,
+    "test_parallel_s4_f04_ancillary_lifecycle": 13,
+    "test_parallel_s4_image_validation": 26,
+    "test_parallel_s4_integration_seams": 6,
+    "test_parallel_s4_lifecycle_cache": 8,
+    "test_parallel_s4_rule5_guidance": 24,
+    "test_parallel_s4_tomato_model": 16
+  },
+  "total": 171,
+  "functional_excluding_db_wrapper_controls": 146,
+  "skips": []
+}

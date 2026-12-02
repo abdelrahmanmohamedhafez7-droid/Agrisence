@@ -1,0 +1,68 @@
+FILE test_parallel_s4_cucumber_hybrid.py lines=467 tests=16
+ IMPORTS __future__:annotations | torch | importlib.util | json | importlib:metadata | math | pytest | fastapi.testclient:TestClient | PIL:Image | agrisense.adapters | agrisense.registry | agrisense.adapters:ModelUnavailable,get_adapter,predict | agrisense.api:app | agrisense.images:read_upload | tests_disease.parallel_s4.helpers:canned_raw,patch_adapters_predict,sha256_file,synthetic_leaf_jpeg | sys | tests_disease.parallel_s4.helpers:sandbox_model_registry
+ TESTS test_registry_cucumber_contract_and_preload_sha | test_frozen_policy_is_frozen_and_matches_artifacts | test_adapter_pipeline_carries_frozen_constants | test_real_direct_prediction_percent_to_probability | test_real_route_prediction_envelope | test_real_hybrid_execution_with_debug_fusion_fields | test_unsupported_input_is_inconclusive_real_fault_path | test_controlled_roi_candidate_filters_real_code | test_controlled_roi_override_branch | test_controlled_classifier_disagreement_uses_full_image | test_controlled_detector_label_blocks_override | test_controlled_no_eligible_roi_uses_full_image | test_missing_ultralytics_is_model_unavailable | test_cucumber_detector_digest_mismatch_is_503 | test_cucumber_fault_wrong_version_is_503 | test_existing_ultralytics_skip_contract_explained
+
+FILE test_parallel_s4_db_guard_controls.py lines=588 tests=25
+ IMPORTS __future__:annotations | hashlib | json | os | shutil | subprocess | sys | tempfile | uuid | pathlib:Path | pytest | tests_disease.parallel_s4:db_guard
+ FIXTURES sandbox:pytest.fixture(scope='module')
+ TESTS test_negative_01_missing_correct_var | test_negative_02_misspelled_var_only | test_negative_03_both_vars_present | test_negative_04_forbidden_var_empty_set | test_negative_05_relative_path | test_negative_06_prefix_lookalike_dir | test_negative_07_repo_contained_path | test_negative_08_traversal_components | test_negative_09_parent_symlink_escape | test_negative_10_historical_protected_path | test_negative_11_existing_target_db | test_negative_12_existing_target_sidecar | test_negative_13_unexpected_default_db | test_negative_14_default_db_dangling_symlink | test_negative_15_diagnostic_control_file | test_negative_16_premature_app_import | test_negative_17_dangling_target_symlink | test_negative_18_existing_target_symlink | test_negative_19_dangling_sidecar_symlink | test_negative_20_assignment_unset | test_negative_21_other_valid_directory_not_assigned | test_negative_22_startup_hook_sitecustomize | test_negative_23_wrapper_earliest_boundary | test_positive_24_fresh_private_directory_attestation | test_positive_25_wrapper_collect_only_boundary
+
+FILE test_parallel_s4_f03_inconclusive_partitions.py lines=355 tests=15
+ IMPORTS __future__:annotations | torch | math | pytest | fastapi.testclient:TestClient | agrisense.adapters | agrisense.api:app | agrisense.registry:read_registry | tests_disease.parallel_s4.helpers:patch_adapters_predict,synthetic_leaf_jpeg | json | api.app:app | tests_disease.test_parallel_s4_rule5_guidance:_assert_integrated_rule5 | agrisense.registry:read_registry | agrisense.registry:read_registry
+ TESTS test_f03_permitted_raw_label_partitions | test_f03_malformed_raw_label_fails_closed_503 | test_f03_non_finite_raw_label_fails_closed_503 | test_f03_non_serializable_raw_label_fails_closed_503 | test_f03_raw_confidence_is_discarded_not_invented | test_f03_wrong_model_version_is_503 | test_f03_missing_model_version_is_503 | test_f03_invalid_status_is_503 | test_f03_non_mapping_raw_is_503 | test_f03_integrated_malformed_serializable_fails_closed_503 | test_f03_integrated_non_serializable_fails_closed_503 | test_f03_integrated_permitted_none_stays_advisory | test_f03_cucumber_frozen_sentinel_semantics_unchanged | test_f03_tomato_rejects_cucumber_sentinel | test_f03_cucumber_rejects_unsupported_string
+
+FILE test_parallel_s4_f03_sentinel_identity.py lines=183 tests=8
+ IMPORTS __future__:annotations | json | torch | pytest | agrisense.adapters | agrisense.adapters:PredictionContractError | tests_disease.parallel_s4.helpers:patch_adapters_predict,sandbox_model_registry,synthetic_leaf_jpeg | fastapi.testclient:TestClient | agrisense.api:app
+ TESTS test_sentinel_genuine_approved_identity_accepts | test_sentinel_explicit_selection_independent_of_active | test_sentinel_another_registry_key_rejected | test_sentinel_another_public_version_rejected | test_sentinel_another_adapter_type_rejected | test_sentinel_another_implementation_identity_rejected | test_sentinel_future_implementation_with_same_text_rejected | test_sentinel_http_route_explicit_selection_boundary
+
+FILE test_parallel_s4_f04_ancillary_lifecycle.py lines=538 tests=13
+ IMPORTS __future__:annotations | torch | copy | json | threading | pytest | PIL:Image | agrisense.adapters | agrisense.model_lifecycle | agrisense.registry | agrisense.adapters:get_adapter,predict | agrisense.model_lifecycle:ReleaseError,activate,preflight,register | fastapi.testclient:TestClient | agrisense.api:app | tests_disease.parallel_s4.helpers:sandbox_model_registry | hashlib | hashlib | agrisense.adapters:PredictionContractError | agrisense.images:read_upload | agrisense.registry:RegistryError | tests_disease.parallel_s4.helpers:synthetic_leaf_jpeg
+ TESTS test_f04_cucumber_valid_ancillary_identity_reverified | test_f04_cucumber_wrong_detector_digest_refused_at_registration | test_f04_cucumber_detector_artifact_mismatch_refused | test_f04_original_detector_artifact_untouched_by_sandbox_probes | test_mod01_cucumber_duplicate_key_and_public_version_refused | test_mod01_cucumber_new_version_registers_but_incompatible_smoke_rejected | test_f04_warm_cache_same_identity_hits_distinct_identity_rebuilds | test_f04_rejected_ancillary_mismatch_never_serves_stale_adapter | test_mod02_plugin_activation_routing_rollback_with_real_frozen_inference | test_f04_rollback_rereads_real_frozen_direct_inference | test_mod09_bounded_concurrent_selection_version_consistency | test_mod07_active_entry_removal_attempt_fails_closed | test_mod07_original_registry_intact_after_removal_probe
+
+FILE test_parallel_s4_image_validation.py lines=306 tests=18
+ IMPORTS __future__:annotations | io | json | math | pytest | fastapi.testclient:TestClient | PIL:Image | agrisense.images | agrisense.api | agrisense.api:app | agrisense.images:ALLOWED_FORMATS,MAX_FILE_BYTES,MAX_IMAGE_PIXELS,MIN_SIDE_PIXELS,InvalidImage,image_guidance,read_upload | tests_disease.parallel_s4.helpers:canned_raw,image_bytes,patch_adapters_predict,synthetic_leaf_jpeg
+ TESTS test_source_anchored_envelope_constants | test_image_guidance_contract_documented | test_valid_jpeg_decodes_to_rgb | test_valid_png_and_rgb_png_accepted | test_empty_file_rejected | test_corrupt_bytes_rejected | test_truncated_jpeg_rejected | test_unsupported_decoded_format_rejected | test_minimum_side_boundary_inclusive | test_pixel_cap_boundary_with_narrow_constant_seam | test_byte_cap_boundary_with_narrow_constant_seam | test_exif_orientation_is_applied_and_recorded | test_grayscale_jpeg_converted_to_rgb | test_rgba_png_alpha_dropped_to_rgb | test_palette_png_converted_to_rgb | test_f01_declared_vs_decoded_partitions | test_f01_route_read_limit_matches_decoder_cap | test_f01_validation_failure_vs_internal_failure
+
+FILE test_parallel_s4_integration_seams.py lines=181 tests=6
+ IMPORTS __future__:annotations | torch | json | pytest | fastapi.testclient:TestClient | agrisense.api | agrisense.adapters:ModelUnavailable,PredictionContractError | agrisense.api:app | api.app | api.app:app | tests_disease.parallel_s4.helpers:synthetic_leaf_jpeg
+ TESTS test_f02_genuine_unavailability_degrades_explicitly | test_f02_contract_violation_is_not_degraded_success | test_f02_internal_defect_is_not_degraded_success | test_f02_invalid_image_not_masked_as_degraded | test_f02_unsupported_mime_not_masked_as_degraded | test_f02_control_missing_image_stays_explicit_partial
+
+FILE test_parallel_s4_lifecycle_cache.py lines=295 tests=8
+ IMPORTS __future__:annotations | torch | copy | json | pytest | PIL:Image | agrisense.adapters | agrisense.model_lifecycle | agrisense.registry | agrisense.adapters:get_adapter,predict | agrisense.model_lifecycle:ReleaseError,activate,register | tests_disease.parallel_s4.helpers:sandbox_model_registry
+ TESTS test_f04_adapter_cache_keyed_by_crop_version_digest | test_f04_predict_rereads_registry_and_binds_digest_each_call | test_f04_duplicate_registration_and_public_version_refused | test_mod01_wrong_digest_candidate_preserves_active | test_mod02_activate_route_rollback_sandbox | test_obligation_concurrent_registry_write_precheck_deterministic | test_obligation_select_model_fails_closed_manifest_snapshot | test_obligation_no_removal_api_exists
+
+FILE test_parallel_s4_rule5_guidance.py lines=521 tests=20
+ IMPORTS __future__:annotations | torch | copy | json | math | pytest | fastapi.testclient:TestClient | agrisense.adapters | agrisense.component_registry | agrisense.registry | agrisense.adapters:ModelUnavailable,normalize_rule_class | agrisense.api:app | agrisense.rules_bridge:RuleInputError,evaluate_disease_prediction,evaluate_rule | tests_disease.parallel_s4.helpers:canned_raw,patch_adapters_predict,synthetic_leaf_jpeg | hashlib | tests_disease.parallel_s4.helpers:sandbox_model_registry | api.app:app
+ TESTS test_supported_class_high_confidence_valid_guidance | test_healthy_class_partition | test_unknown_model_class_partition_insufficient | test_low_confidence_partition_inconclusive | test_inconclusive_prediction_partition_no_classification | test_missing_guidance_mapping_partition | test_model_fault_yields_no_fabricated_guidance | test_internal_guidance_failure_is_explicit_error | test_guidance_component_checksum_failure_is_explicit_unavailable | test_rule5_unsupported_crop_422_unit_and_route | test_rule5_invalid_confidence_422 | test_rule5_non_string_class_422 | test_rule5_unknown_status_cannot_produce_classified_guidance | test_rule5_non_object_prediction_422 | test_r2d_integrated_inconclusive_rule5_details_and_flags | test_r2d_integrated_classified_rule5_details_and_flags | test_r2d_assertion_sensitivity_missing_rule5_fails | test_r2d_assertion_sensitivity_wrong_authority_flag_fails | test_r2d_assertion_sensitivity_wrong_compat_flag_fails | test_real_route_rule5_authority_and_provenance
+
+FILE test_parallel_s4_tomato_model.py lines=348 tests=16
+ IMPORTS __future__:annotations | torch | json | math | pytest | fastapi.testclient:TestClient | agrisense.registry | agrisense.adapters:ModelUnavailable,normalize_rule_class,predict | agrisense.api:app | agrisense.images:read_upload | tests_disease.parallel_s4.helpers:SYNTHETIC_JPEG_BYTES,SYNTHETIC_JPEG_SHA256,patch_adapters_predict,sha256_bytes,sha256_file,synthetic_leaf_jpeg | tests_disease.parallel_s4.helpers:sandbox_model_registry
+ TESTS test_registry_tomato_contract_and_preload_sha | test_real_direct_prediction_contract | test_real_route_prediction_envelope | test_unsupported_crop_fails_closed_422 | test_unknown_model_version_fails_closed_422 | test_invalid_setting_fails_closed_422 | test_missing_setting_defaults_to_greenhouse | test_fault_wrong_model_version_is_503 | test_fault_invalid_status_is_503 | test_fault_unknown_class_is_503 | test_fault_nan_confidence_is_503 | test_fault_out_of_range_probability_is_503 | test_fault_bool_confidence_is_503 | test_fault_non_mapping_output_is_503 | test_fault_missing_unavailable_is_typed_503 | test_fault_missing_weights_digest_is_503
+
+FILE parallel_s4/__init__.py lines=1 tests=0
+ IMPORTS 
+
+FILE parallel_s4/db_guard.py lines=418 tests=0
+ IMPORTS __future__:annotations | json | os | stat | sys | time | pathlib:Path | api.app | pytest
+
+FILE parallel_s4/db_isolation_proof.py lines=130 tests=0
+ IMPORTS __future__:annotations | argparse | json | os | sqlite3 | sys | pathlib:Path | api.app
+
+FILE parallel_s4/guard_probe_driver.py lines=97 tests=0
+ IMPORTS __future__:annotations | json | sys | pathlib:Path | tests_disease.parallel_s4:db_guard | api.app
+
+FILE parallel_s4/helpers.py lines=120 tests=0
+ IMPORTS __future__:annotations | hashlib | io | json | shutil | pathlib:Path | PIL:Image | agrisense.registry:ROOT | agrisense:registry | agrisense.registry:select_model | agrisense:adapters
+
+FILE parallel_s4/posthoc_isolation_check.py lines=69 tests=0
+ IMPORTS __future__:annotations | argparse | json | sqlite3 | sys | pathlib:Path
+
+FILE parallel_s4/protected_integrity_check.py lines=195 tests=0
+ IMPORTS __future__:annotations | argparse | hashlib | json | subprocess | sys | pathlib:Path
+
+FILE parallel_s4/real_inference_capture.py lines=134 tests=0
+ IMPORTS __future__:annotations | hashlib | io | json | torch | PIL:Image | agrisense.registry | agrisense.adapters:get_adapter,predict | agrisense.images:read_upload | fastapi.testclient:TestClient | agrisense.api:app
+
+FILE parallel_s4/run_lane.py lines=283 tests=0
+ IMPORTS __future__:annotations | hashlib | json | os | shutil | stat | sys | tempfile | time | pathlib:Path | tests_disease.parallel_s4:db_guard | pytest
+

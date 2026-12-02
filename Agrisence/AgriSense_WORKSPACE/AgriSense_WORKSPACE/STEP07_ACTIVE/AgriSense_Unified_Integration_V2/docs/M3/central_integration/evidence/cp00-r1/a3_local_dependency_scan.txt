@@ -1,0 +1,235 @@
+
+=== a3_bootstrap.py ===
+12:from __future__ import annotations
+14:import json
+15:import os
+16:import sys
+17:import time
+50:    import a3_db_guard  # noqa: PLC0415
+51:    return a3_db_guard
+
+=== a3_controls.py ===
+18:from __future__ import annotations
+20:import json
+21:import os
+22:import shutil
+23:import stat
+24:import subprocess
+25:import sys
+26:import tempfile
+27:import time
+28:from pathlib import Path
+33:GUARD = HERE / 'a3_db_guard.py'
+34:WRAPPER = HERE / 'a3_run.py'
+35:LAUNCHER = HERE / 'a3_launch.py'
+36:PROBE = HERE / 'a3_probe.py'
+37:F04_PROBE = HERE / 'a3_f04_probe.py'
+38:PTH_BASELINE = HERE / 'a3_pth_baseline.json'
+363:    (inject / 'a3_inject.pth').write_text('import os; os.environ["A3_PTH"]="1"\n', encoding='utf-8')
+391:        'import a3_bootstrap as b\n'
+452:    'import a3_bootstrap\n'
+453:    'report = a3_bootstrap.enter_guarded_context()\n'
+454:    'guard = a3_bootstrap._guard_module()\n'
+455:    'extra = a3_bootstrap.post_state_extras(report, status=0)\n'
+525:        'import a3_bootstrap\n'
+526:        'raise SystemExit(a3_bootstrap.guarded_main(lambda report: 0))\n' % str(HERE))
+579:        'import a3_bootstrap\n'
+580:        'raise SystemExit(a3_bootstrap.guarded_main(lambda report: 0))\n' % str(HERE)))
+608:    sys.modules.setdefault('a3_controls', sys.modules[__name__])
+609:    import a3_controls_r1  # noqa: PLC0415 - R1 extension, same result sink
+610:    import a3_controls_r2  # noqa: PLC0415 - R2 serving-process attestation controls
+615:                    a3_controls_r1.controls_q1_r1,
+616:                    a3_controls_r1.controls_f03_prevention,
+617:                    a3_controls_r1.controls_f04_paths):
+628:        r2 = a3_controls_r2.run_all()
+
+=== a3_controls_r1.py ===
+3:Imported by ``a3_controls.py`` purely to keep that file readable.  Every function
+7:from __future__ import annotations
+9:import json
+10:import os
+11:import shutil
+12:import stat
+13:import subprocess
+14:import tempfile
+15:from pathlib import Path
+17:from a3_controls import (A3_ROOT, BACKEND, F04_PROBE, FIXTURE_HEAD, HERE, PROBE,
+151:    baseline = json.loads((HERE / 'a3_pth_baseline.json').read_text(encoding='utf-8'))
+187:    (sp / 'a3_injected.pth').write_text(
+193:    proc = subprocess.run([PY, *SUPPRESSED, str(HERE / 'a3_launch.py'), '--mode', 'script',
+201:            'forbidden_db_created': forbidden.exists(), 'pth': str(sp / 'a3_injected.pth')})
+291:        proc = subprocess.run([PY, *SUPPRESSED, str(HERE / 'a3_launch.py'), '--mode', 'script',
+330:    def f04_env(a3_root: str) -> dict:
+336:        env['A3_ROOT'] = a3_root
+374:    # 4./5./6. TMPDIR probe through the real code path (a3_run.ensure_tmpdir)
+413:    # and is safe; the parent here is created by the control, the leaf by a3_run.
+
+=== a3_controls_r2.py ===
+6:validator ``a3_serve.validate_server_attestation`` — the thing that decides whether
+19:from __future__ import annotations
+21:import copy
+22:import json
+23:import os
+24:import sys
+25:import tempfile
+26:from pathlib import Path
+32:import a3_serve  # noqa: E402
+105:            result = a3_serve.validate_server_attestation(
+312:    for member in a3_serve.REQUIRED_SAFETY:
+
+=== a3_db_guard.py ===
+15:  (``a3_run.py``), never inferred from the database path, never caller-supplied.
+34:from __future__ import annotations
+36:import json
+37:import os
+38:import stat
+39:import sys
+40:import time
+41:from pathlib import Path
+73:PTH_BASELINE_PATH = Path(__file__).resolve().parent / 'a3_pth_baseline.json'
+465:        a3_root = Path(environ.get('A3_ROOT', '/home/user/agrisence-a3'))
+466:        token = a3_root / 'tmp' / 'restart-tokens' / assigned.name
+620:    """CLI entry point: ``python a3_db_guard.py`` validates the current env."""
+
+=== a3_f04_probe.py ===
+1:"""Probe used by the F04 controls: exercise ``a3_run.ensure_tmpdir`` on a path.
+5:import the wrapper itself.
+7:from __future__ import annotations
+9:import json
+10:import sys
+11:from pathlib import Path
+17:import a3_run  # noqa: E402
+20:    info = a3_run.ensure_tmpdir(Path(sys.argv[1]))
+
+=== a3_infer.py ===
+14:from __future__ import annotations
+16:import argparse
+17:import hashlib
+18:import io
+19:import json
+20:import os
+21:import shutil
+22:import subprocess
+23:import sys
+24:import tempfile
+25:from datetime import datetime, timedelta, timezone
+26:from pathlib import Path
+32:import a3_bootstrap  # noqa: E402
+239:    launcher = HERE / 'a3_launch.py'
+329:    return a3_bootstrap.guarded_main(run, extra={'driver': 'a3_infer'})
+
+=== a3_launch.py ===
+36:   (``a3_pth_baseline.json``): unknown file, changed bytes, symlink or missing
+48:from __future__ import annotations
+50:import json
+51:import os
+52:import runpy
+53:import sys
+54:import time
+55:from contextlib import nullcontext
+56:from pathlib import Path
+65:BASELINE_PATH = HERE / 'a3_pth_baseline.json'
+192:    if 'site' in sys.modules and getattr(sys.modules['site'], '_a3_activated', False):
+201:    module._a3_activated = True
+272:    Drivers that already publish a richer record (``a3_infer``, ``a3_serve``, the
+280:    import a3_bootstrap  # noqa: PLC0415
+282:    guard = a3_bootstrap._guard_module()
+290:        extra=a3_bootstrap.post_state_extras(GATE_REPORT, status=status,
+352:    import a3_bootstrap  # noqa: PLC0415
+353:    extras = a3_bootstrap.post_state_extras(GATE_REPORT, status=None,
+407:        args = ['-p', 'a3_pytest_plugin', *rest]
+463:    import a3_bootstrap  # noqa: PLC0415
+464:    a3_bootstrap.install_tripwire()
+465:    report = a3_bootstrap.enter_guarded_context()
+
+=== a3_probe.py ===
+7:from this driver.
+9:from __future__ import annotations
+11:import sys
+12:from pathlib import Path
+18:import a3_bootstrap  # noqa: E402
+21:    raise SystemExit(a3_bootstrap.guarded_main(lambda report: 0, extra={'driver': 'a3_probe'}))
+
+=== a3_pytest_plugin.py ===
+3:Loaded with ``-p a3_pytest_plugin`` so that it is imported *before* collection.
+10:incomplete record makes the trusted wrapper (``a3_run.py``) return a nonzero
+13:from __future__ import annotations
+15:import os
+16:import sys
+18:import pytest
+22:import a3_bootstrap  # noqa: E402
+24:a3_bootstrap.install_tripwire()
+29:    _gate_report = a3_bootstrap.enter_guarded_context(exit_code=4)
+35:    hits = list(a3_bootstrap._state['hits'])
+42:    guard = a3_bootstrap._guard_module()
+57:            extra=a3_bootstrap.post_state_extras(
+
+=== a3_run.py ===
+12:    every application-capable child is launched through ``a3_launch.py`` under
+49:    <A3_PY> -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \\
+51:    <A3_PY> -E -s -S -B scripts/f02_b3_2_runtime/parallel_a3/a3_run.py \\
+52:        --mode script --label real-inference -- a3_infer.py
+54:from __future__ import annotations
+56:import json
+57:import os
+58:import stat
+59:import subprocess
+60:import sys
+61:import tempfile
+62:import time
+63:import uuid
+64:from pathlib import Path
+72:LAUNCHER = HERE / 'a3_launch.py'
+73:PTH_BASELINE = HERE / 'a3_pth_baseline.json'
+202:             detail='run as: python -E -s -S -B a3_run.py …')
+209:    a3_root = Path(os.environ.get(A3_ROOT_ENV, DEFAULT_A3_ROOT))
+210:    runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(a3_root / 'runtime')))
+253:    a3_root_raw = os.environ.get(A3_ROOT_ENV) or DEFAULT_A3_ROOT
+254:    raw_parts = _literal_components(a3_root_raw, 'A3_ROOT')
+255:    a3_root = Path('/' + '/'.join(raw_parts))
+256:    root_raw = os.environ.get('A3_DB_ASSIGNMENT_ROOT') or f'{a3_root}/db-assignments'
+260:    a3_info = validate_literal_dir(str(a3_root), 'A3_ROOT', create=False)
+262:    return {'assignment_root': root_raw, 'a3_root': str(a3_root),
+265:            'a3_root_mode': a3_info['mode'],
+266:            'a3_root_components_checked': a3_info['components_checked']}
+284:                      a3_root: Path, assignment_root: Path, tmpdir: Path) -> dict:
+285:    runtime = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(a3_root / 'runtime')))
+292:        'A3_ROOT': str(a3_root),
+294:        'AGRISENCE_BUILD_TOOLS': str(a3_root / 'build-tools' / 'bin'),
+295:        'HOME': str(a3_root / 'home'),
+296:        'XDG_CACHE_HOME': str(a3_root / 'cache'),
+297:        'XDG_CONFIG_HOME': str(a3_root / 'home' / '.config'),
+298:        'XDG_DATA_HOME': str(a3_root / 'home' / '.local' / 'share'),
+299:        'PIP_CACHE_DIR': str(a3_root / 'cache' / 'pip'),
+300:        'TORCH_HOME': str(a3_root / 'cache' / 'torch'),
+301:        'KERAS_HOME': str(a3_root / 'cache' / 'keras'),
+302:        'MPLCONFIGDIR': str(a3_root / 'cache' / 'matplotlib'),
+303:        'ULTRALYTICS_CONFIG_DIR': str(a3_root / 'home' / '.config' / 'Ultralytics'),
+311:        # -E (which ignores it) and a3_launch.py sets sys.path explicitly, so an
+335:        Path(a3_root, directory).mkdir(parents=True, exist_ok=True)
+598:    a3_root = Path(os.environ.get(A3_ROOT_ENV, DEFAULT_A3_ROOT))
+609:    post_state_dir = a3_root / 'evidence' / 'poststate'
+612:    tripwire = a3_root / 'tmp' / f'tripwire-{run_id}.log'
+614:                            require_attest, a3_root, assignment_root, tmpdir)
+
+=== a3_serve.py ===
+12:from __future__ import annotations
+14:import argparse
+15:import json
+16:import os
+17:import secrets
+18:import socket
+19:import sqlite3
+20:import subprocess
+21:import sys
+22:import time
+23:import urllib.error
+24:import urllib.parse
+25:import urllib.request
+26:from datetime import datetime, timedelta, timezone
+27:from pathlib import Path
+33:import a3_bootstrap  # noqa: E402
+35:LAUNCHER = HERE / 'a3_launch.py'
+471:    a3_root = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3'))
+472:    token_dir = a3_root / 'tmp' / 'restart-tokens'
+577:    return a3_bootstrap.guarded_main(run, extra={'driver': 'a3_serve'})

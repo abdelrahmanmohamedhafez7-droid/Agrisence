@@ -1,0 +1,28 @@
+STATIC_RECOVERY_HOST_PREREQUISITES
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+VERSION_ID="12"
+VERSION="12 (bookworm)"
+VERSION_CODENAME=bookworm
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+x86_64
+Filesystem       1B-blocks       Used   Available Use% Mounted on
+/dev/root      21834924032 1510850560 20038860800   8% /
+/dev/root      21834924032 1510850560 20038860800   8% /
+TOOL_PRESENT gcc /usr/bin/gcc
+TOOL_PRESENT make /usr/bin/make
+TOOL_PRESENT curl /usr/bin/curl
+TOOL_PRESENT tar /usr/bin/tar
+TOOL_PRESENT sha256sum /usr/bin/sha256sum
+TOOL_ABSENT meson
+TOOL_ABSENT ninja
+TOOL_ABSENT pkg-config
+TOOL_PRESENT perl /usr/bin/perl
+TOOL_PRESENT git /usr/bin/git
+NATIVE_PREREQ_PRESENT /usr/lib/x86_64-linux-gnu/libffi.so.8
+NATIVE_PREREQ_PRESENT /usr/lib/x86_64-linux-gnu/liblzma.so.5
+NATIVE_PREREQ_PRESENT /usr/lib/x86_64-linux-gnu/libX11.so.6
+NATIVE_PREREQ_PRESENT /usr/lib/x86_64-linux-gnu/libXext.so.6

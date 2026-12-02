@@ -1,0 +1,272 @@
+{
+  "category_counts": {
+    "49_proof_suite_files": 49,
+    "73_source_identities": 73,
+    "frozen_model_artifacts": 7,
+    "package_pins": 5,
+    "plans_and_owner_inventory": 3,
+    "registered_component_artifacts": 8,
+    "registries": 3,
+    "s3_proof_controls": 6,
+    "scientific_manifest_and_artifacts": 27,
+    "shared_runtime_recipes": 4
+  },
+  "lanes": {
+    "A1": {
+      "baseline_to_executable": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {
+          "49_proof_suite_files": 35,
+          "73_source_identities": 42,
+          "s3_proof_controls": 6
+        },
+        "protected_intersections": {
+          "49_proof_suite_files": [
+            "tests/test_f02_b3_2_database_isolation.py",
+            "tests/test_f02_b3_2_s1_r4.py",
+            "tests/test_f02_b3_2_s3_r13_flags.py",
+            "tests/test_f02_b3_2_s3_r13_policy.py",
+            "tests/test_f02_b3_2_s3_r13_simulation.py",
+            "tests/test_f02_b3_2_s3_r14_audit.py",
+            "tests/test_f02_b3_2_s3_r14_downstream.py",
+            "tests/test_f02_b3_2_s3_r14_representation.py",
+            "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+            "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+            "tests/test_f02_b3_2_s3_r15_audit.py",
+            "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+            "tests/test_f02_b3_2_s3_r15_numerical.py",
+            "tests/test_f02_b3_2_s3_r16_audit.py",
+            "tests/test_f02_b3_2_s3_r16_numerical.py",
+            "tests/test_f02_b3_2_s3_r17_accounting.py",
+            "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+            "tests/test_f02_b3_2_s3_r17_simulation.py",
+            "tests/test_f02_b3_2_s3_r18_a06.py",
+            "tests/test_f02_b3_2_s3_r18_accounting.py",
+            "tests/test_f02_b3_2_s3_r18_flow.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+            "tests/test_f02_b3_2_s3_r18_package_b.py",
+            "tests/test_f02_b3_2_s3_r19_c01.py",
+            "tests/test_f02_b3_2_s3_r20_d01.py",
+            "tests/test_f02_b3_2_s3_r21_d02.py",
+            "tests/test_f02_b3_2_s3_r22_d03.py",
+            "tests/test_f02_b3_2_s3_r23_d04.py",
+            "tests/test_f02_b3_2_s3_r24_d05.py",
+            "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+            "tests/test_f02_b3_2_s3_r5.py",
+            "tests/test_f02_b3_2_s3_r6.py",
+            "tests/test_f02_b3_2_s3_r8.py",
+            "tests/test_f02_b3_2_s3_r9.py"
+          ],
+          "73_source_identities": [
+            "api/app.py",
+            "api/unified_workflow.py",
+            "config/f02_b3_2_feature_contracts.json",
+            "preprocessing/feature_compatibility.py",
+            "scripts/generate_f02_b3_2_partial_matrix.py",
+            "services/pump_simulation.py",
+            "services/rule4_simulation.py",
+            "tests/test_f02_b3_2_database_isolation.py",
+            "tests/test_f02_b3_2_s1_r4.py",
+            "tests/test_f02_b3_2_s3_r13_flags.py",
+            "tests/test_f02_b3_2_s3_r13_policy.py",
+            "tests/test_f02_b3_2_s3_r13_simulation.py",
+            "tests/test_f02_b3_2_s3_r14_audit.py",
+            "tests/test_f02_b3_2_s3_r14_downstream.py",
+            "tests/test_f02_b3_2_s3_r14_representation.py",
+            "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+            "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+            "tests/test_f02_b3_2_s3_r15_audit.py",
+            "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+            "tests/test_f02_b3_2_s3_r15_numerical.py",
+            "tests/test_f02_b3_2_s3_r16_audit.py",
+            "tests/test_f02_b3_2_s3_r16_numerical.py",
+            "tests/test_f02_b3_2_s3_r17_accounting.py",
+            "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+            "tests/test_f02_b3_2_s3_r17_simulation.py",
+            "tests/test_f02_b3_2_s3_r18_a06.py",
+            "tests/test_f02_b3_2_s3_r18_accounting.py",
+            "tests/test_f02_b3_2_s3_r18_flow.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+            "tests/test_f02_b3_2_s3_r18_package_b.py",
+            "tests/test_f02_b3_2_s3_r19_c01.py",
+            "tests/test_f02_b3_2_s3_r20_d01.py",
+            "tests/test_f02_b3_2_s3_r21_d02.py",
+            "tests/test_f02_b3_2_s3_r22_d03.py",
+            "tests/test_f02_b3_2_s3_r23_d04.py",
+            "tests/test_f02_b3_2_s3_r24_d05.py",
+            "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+            "tests/test_f02_b3_2_s3_r5.py",
+            "tests/test_f02_b3_2_s3_r6.py",
+            "tests/test_f02_b3_2_s3_r8.py",
+            "tests/test_f02_b3_2_s3_r9.py"
+          ],
+          "s3_proof_controls": [
+            "config/f02_b3_2_feature_contracts.json",
+            "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json",
+            "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json",
+            "docs/M3/evidence/f02-b3-2-s3-r26/final-inventory-identity-proposal.json",
+            "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py",
+            "scripts/generate_f02_b3_2_partial_matrix.py"
+          ]
+        }
+      },
+      "baseline_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {
+          "49_proof_suite_files": 35,
+          "73_source_identities": 42,
+          "s3_proof_controls": 6
+        },
+        "protected_intersections": {
+          "49_proof_suite_files": [
+            "tests/test_f02_b3_2_database_isolation.py",
+            "tests/test_f02_b3_2_s1_r4.py",
+            "tests/test_f02_b3_2_s3_r13_flags.py",
+            "tests/test_f02_b3_2_s3_r13_policy.py",
+            "tests/test_f02_b3_2_s3_r13_simulation.py",
+            "tests/test_f02_b3_2_s3_r14_audit.py",
+            "tests/test_f02_b3_2_s3_r14_downstream.py",
+            "tests/test_f02_b3_2_s3_r14_representation.py",
+            "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+            "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+            "tests/test_f02_b3_2_s3_r15_audit.py",
+            "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+            "tests/test_f02_b3_2_s3_r15_numerical.py",
+            "tests/test_f02_b3_2_s3_r16_audit.py",
+            "tests/test_f02_b3_2_s3_r16_numerical.py",
+            "tests/test_f02_b3_2_s3_r17_accounting.py",
+            "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+            "tests/test_f02_b3_2_s3_r17_simulation.py",
+            "tests/test_f02_b3_2_s3_r18_a06.py",
+            "tests/test_f02_b3_2_s3_r18_accounting.py",
+            "tests/test_f02_b3_2_s3_r18_flow.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+            "tests/test_f02_b3_2_s3_r18_package_b.py",
+            "tests/test_f02_b3_2_s3_r19_c01.py",
+            "tests/test_f02_b3_2_s3_r20_d01.py",
+            "tests/test_f02_b3_2_s3_r21_d02.py",
+            "tests/test_f02_b3_2_s3_r22_d03.py",
+            "tests/test_f02_b3_2_s3_r23_d04.py",
+            "tests/test_f02_b3_2_s3_r24_d05.py",
+            "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+            "tests/test_f02_b3_2_s3_r5.py",
+            "tests/test_f02_b3_2_s3_r6.py",
+            "tests/test_f02_b3_2_s3_r8.py",
+            "tests/test_f02_b3_2_s3_r9.py"
+          ],
+          "73_source_identities": [
+            "api/app.py",
+            "api/unified_workflow.py",
+            "config/f02_b3_2_feature_contracts.json",
+            "preprocessing/feature_compatibility.py",
+            "scripts/generate_f02_b3_2_partial_matrix.py",
+            "services/pump_simulation.py",
+            "services/rule4_simulation.py",
+            "tests/test_f02_b3_2_database_isolation.py",
+            "tests/test_f02_b3_2_s1_r4.py",
+            "tests/test_f02_b3_2_s3_r13_flags.py",
+            "tests/test_f02_b3_2_s3_r13_policy.py",
+            "tests/test_f02_b3_2_s3_r13_simulation.py",
+            "tests/test_f02_b3_2_s3_r14_audit.py",
+            "tests/test_f02_b3_2_s3_r14_downstream.py",
+            "tests/test_f02_b3_2_s3_r14_representation.py",
+            "tests/test_f02_b3_2_s3_r14_rounding_discovery.py",
+            "tests/test_f02_b3_2_s3_r14_shared_carrier.py",
+            "tests/test_f02_b3_2_s3_r15_audit.py",
+            "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py",
+            "tests/test_f02_b3_2_s3_r15_numerical.py",
+            "tests/test_f02_b3_2_s3_r16_audit.py",
+            "tests/test_f02_b3_2_s3_r16_numerical.py",
+            "tests/test_f02_b3_2_s3_r17_accounting.py",
+            "tests/test_f02_b3_2_s3_r17_flow_discovery.py",
+            "tests/test_f02_b3_2_s3_r17_simulation.py",
+            "tests/test_f02_b3_2_s3_r18_a06.py",
+            "tests/test_f02_b3_2_s3_r18_accounting.py",
+            "tests/test_f02_b3_2_s3_r18_flow.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_audit.py",
+            "tests/test_f02_b3_2_s3_r18_numeric_domain.py",
+            "tests/test_f02_b3_2_s3_r18_package_b.py",
+            "tests/test_f02_b3_2_s3_r19_c01.py",
+            "tests/test_f02_b3_2_s3_r20_d01.py",
+            "tests/test_f02_b3_2_s3_r21_d02.py",
+            "tests/test_f02_b3_2_s3_r22_d03.py",
+            "tests/test_f02_b3_2_s3_r23_d04.py",
+            "tests/test_f02_b3_2_s3_r24_d05.py",
+            "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+            "tests/test_f02_b3_2_s3_r5.py",
+            "tests/test_f02_b3_2_s3_r6.py",
+            "tests/test_f02_b3_2_s3_r8.py",
+            "tests/test_f02_b3_2_s3_r9.py"
+          ],
+          "s3_proof_controls": [
+            "config/f02_b3_2_feature_contracts.json",
+            "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json",
+            "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json",
+            "docs/M3/evidence/f02-b3-2-s3-r26/final-inventory-identity-proposal.json",
+            "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py",
+            "scripts/generate_f02_b3_2_partial_matrix.py"
+          ]
+        }
+      },
+      "executable_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      }
+    },
+    "A2": {
+      "baseline_to_executable": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      },
+      "baseline_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      },
+      "executable_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      }
+    },
+    "A3": {
+      "baseline_to_executable": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      },
+      "baseline_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      },
+      "executable_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      }
+    },
+    "A4": {
+      "baseline_to_executable": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      },
+      "baseline_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      },
+      "executable_to_frozen": {
+        "outside_active_backend": [],
+        "protected_intersection_counts": {},
+        "protected_intersections": {}
+      }
+    }
+  }
+}
