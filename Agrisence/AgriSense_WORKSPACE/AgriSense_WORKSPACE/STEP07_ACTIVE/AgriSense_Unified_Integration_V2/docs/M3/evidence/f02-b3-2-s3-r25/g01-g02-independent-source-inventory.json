@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "kind": "g01-g02-independent-source-inventory",
-  "inventory_status": "INCOMPLETE",
+  "inventory_status": "COMPLETE_INDEPENDENT_SOURCE_INVENTORY",
   "engineering_condition_bindings": {
-    "status": "SOURCE_RECONCILED_EXECUTION_AND_REVIEW_PENDING",
-    "scope": "Supplementary engineering bindings only; not the complete gate condition_coverage list and not global approval.",
+    "status": "TECHNICALLY_RECONCILED_PENDING_INDEPENDENT_REVIEW",
+    "scope": "Technical dispositions and proof mappings are recorded per condition; independent approval and global closure remain pending.",
     "conditions": {
       "G01-06": {
         "reconciliation": "docs/M3/evidence/f02-b3-2-s3-r25/g01-06-source-applicability-reconciliation.md",
@@ -30,7 +30,7 @@
           "test_f02_b3_2_s3_r14_shared_carrier::test_shared_result_cannot_hide_evidence_from_profile_provenance",
           "test_f02_b3_2_s3_r6::test_vent_shared_profile_carrier_reports_first_detected_context"
         ],
-        "new_node_execution": "NOT_RUN"
+        "new_node_execution": "CENTRALLY_ACCEPTED_e65024224d_1255_CASES_WITH_STATED_SCOPE"
       },
       "G02-05": {
         "source_scope": "Public simulation positional arguments are forwarded to the guard by name; two legacy direct-guard positional aliases and 96 greenhouse S1/S2 extra aliases have finite independent accounting and mutation controls.",
@@ -51,10 +51,10 @@
       }
     },
     "approval": "PENDING",
-    "current_candidate_execution": "NOT_RUN"
+    "current_candidate_execution": "RETAINED_CENTRALLY_ACCEPTED_1255_PLUS_61_79_26_AND_3_FOCUSED"
   },
-  "basis": "Bounded independent AST reconciliation of 33 direct guard calls, 27 callable signatures, retained proof references, and current R01-R25/A01-D05 evidence paths; not a complete or independently reviewed global source inventory.",
-  "independent_derivation_complete": false,
+  "basis": "Finite source-derived AST/callsite and independent path/semantic-oracle reconciliation, current generated mappings and accepted bounded proof; independent review and global authorization remain pending.",
+  "independent_derivation_complete": true,
   "independent_review_status": "PENDING",
   "global_closure_authorized": false,
   "source_files": {
@@ -142,12 +142,12 @@
       "known_path_families": [
         "simulation roots, readings/metadata, water-source branches, profile/configuration, args[3]/args[4]"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/rule4_simulation.py::simulation_irrigation_decision@545#rule4_simulation"
       ],
@@ -158,13 +158,17 @@
         "simulation roots, readings/metadata, water-source branches, profile/configuration, args[3]/args[4]"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "simulation_irrigation_decision named crop/stage/medium/method/environment, now/profile_file: scalar selector/configuration, guard before selection; invalid or unmatched crop/stage/media/method fails closed; production approval is not implied (R5 simulation oracle; R8 selector controls).",
+        "Named moisture/water_level Reading or scalar/value+unit/time/method/quality/source and dose/state/actual_flow_ml: measurement versus metadata/config/state claims remain distinct; missing/stale/invalid paths use existing insufficient-data/stop behavior; typed evidence rejected at guard (R5 simulation oracle; R9 reading carriers).",
+        "water_source.type and selected tank.level_pct versus tank.float_switch or network/alternative: dict containers and source/time/quality metadata; conflicting or absent selected tank member and stale/invalid evidence fail closed via resolve_water_source; unselected branches grant no authority (R5/R10 water).",
+        "simulation_profiles actual dict entry uses key membership and exactly media/method/unit/start/target/stop/key/source; absent/non-dict root raises Rule4SimulationError; missing/duplicate media-method match has no selected profile; invalid finite %VWC thresholds fail closed; JSON loader string IDs are distinct (R8 grammar, selector and loader nodes).",
+        "args[3]/args[4] are legacy direct-guard aliases, not alternate public call syntax; arbitrary nested profile children remain unmapped; public result always advisory, provisional and automatic_actuation=False (R9 legacy accounting; R8 nested-carrier proof)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
@@ -187,7 +191,8 @@
         "services/rule4_simulation.py",
         "tests/test_f02_b3_2_s3_r5.py",
         "tests/test_f02_b3_2_s3_r8.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "greenhouse_request",
@@ -197,12 +202,12 @@
       "known_path_families": [
         "request readings/metadata, irrigation config/context, Rule4 overlap, separately dispositioned S1/S2 aliases"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "rules/backend_adapter.py::evaluate_request@346#greenhouse_request"
       ],
@@ -213,13 +218,17 @@
         "request readings/metadata, irrigation config/context, Rule4 overlap, separately dispositioned S1/S2 aliases"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "evaluate_request accepts a request dict; non-dict rejected before guard; context.soil_analysis optional split may precede whole-request args[0] guard and retains excluded evidence identity (S1 R2/R3; R5 greenhouse oracle).",
+        "args[0].api_version/mode/request_id and context/{farm,plot,environment,crop,stage,medium,moisture_method,local_datetime}: metadata or applicability not measurements; missing/invalid API, mode, context and non-greenhouse environment raise existing ValueError (R5 and accepted 61-case 2aa6ec9).",
+        "args[0].readings and seven reading families distinguish scalar/Reading value from unit, source, quality, method and timestamp; missing or malformed inputs follow adapter validation and consumer handling; guard rejects typed evidence (R5/R9; accepted 2aa6ec9).",
+        "args[0].config.irrigation/{water_level,dose,state,actual_flow_ml} and other config descendants: selected water/state values, persisted-state claims and optional configurations are distinct; D01 retains defaults, Rule4 overlap and missing/invalid rejection without state writes (D01; R5).",
+        "args[0].context.soil_analysis and exact context/readings/config/farm/plot roots are structural metadata; unknown descendants not made supported by container mapping. Adapter reports no actuator execution and no irrigation state persistence (R9 source metadata and S1 exclusion proofs)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
@@ -229,14 +238,18 @@
         "test_f02_b3_2_s3_r20_d01::test_d01_independent_greenhouse_water_and_state_contract_oracle",
         "test_f02_b3_2_s3_r20_d01::test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
         "test_f02_b3_2_s3_r20_d01::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
-        "test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths"
+        "test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths",
+        "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
+        "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved"
       ],
       "source_files": [
         "preprocessing/feature_compatibility.py",
         "rules/backend_adapter.py",
         "tests/test_f02_b3_2_s3_r20_d01.py",
-        "tests/test_f02_b3_2_s3_r5.py"
-      ]
+        "tests/test_f02_b3_2_s3_r5.py",
+        "tests/test_f02_b3_2_s3_r9.py"
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "irrigation",
@@ -247,12 +260,12 @@
       "known_path_families": [
         "workflow moisture/water/dose/state/flow, scope and claims"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "api/unified_workflow.py::_independent_rule4@363#irrigation"
       ],
@@ -263,13 +276,16 @@
         "workflow moisture/water/dose/state/flow, scope and claims"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "_independent_rule4 guards item.irrigation as args[0] before scope or persisted policy: exact root s3.irrigation_block is structural/non-measurement; missing item.irrigation skips workflow branch, unknown children stay unmapped (a8818ee root boundary; R6 workflow oracle).",
+        "args[0].moisture and water_level accept their declared readings/value, unit/time/method/quality/source; structured water_source is alternative to legacy water_level and workflow validation requires one branch; invalid/missing selected source fails closed (R6 workflow oracle; water source R5).",
+        "args[0].dose and state fields, actual_flow_ml, medium and moisture_method: configuration or untrusted state/scope claims are not measurements except declared reading/volume values; persisted server state/policy prevails and simulation hard limits cannot be overridden by claims (R6; C01).",
+        "args[0].farm/plot, tank/freshness and simulation flags are context/safety claims; scope is resolved separately and double opt-in applies to simulation; ordinary invalid inputs follow existing validation, typed evidence is rejected before scope, without write or actuator authority (R6 and accepted a8818ee)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r6::test_workflow_family_oracle",
@@ -277,13 +293,15 @@
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
         "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
-        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation"
+        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
       ],
       "source_files": [
         "api/unified_workflow.py",
         "preprocessing/feature_compatibility.py",
         "tests/test_f02_b3_2_s3_r6.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "water_source",
@@ -293,12 +311,12 @@
       "known_path_families": [
         "tank/float, network/alternative, source/quality/time, threshold/freshness"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/water_source.py::resolve_water_source@306#water_source"
       ],
@@ -309,13 +327,16 @@
         "tank/float, network/alternative, source/quality/time, threshold/freshness"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "resolve_water_source guard binds spec as water_source plus now/tank_max_age_s/low_tank_pct; spec must be dict, now timezone-aware and age finite nonnegative; missing or malformed values return unknown after typed-evidence guard (R5 water oracle).",
+        "water_source.type=tank selects tank dict and exactly one of level_pct or float_switch; both or neither are invalid; level value/unit/time/quality/source and float state/polarity/time/quality/source are different representations, validated for freshness and low-tank policy (R5/R10 water).",
+        "type=network or alternative selects the corresponding dict and availability/time/quality/source, with alternative.name metadata; missing selected branch, stale/invalid quality or unsupported type returns unknown, never availability by substitution (R5 water oracle).",
+        "Unselected source branches do not determine availability; unknown descendants are unmapped for typed evidence. Result is availability/provenance only, not a pump command or actuator authorization (R10 result metadata and R9 identity)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle",
@@ -327,7 +348,8 @@
         "preprocessing/feature_compatibility.py",
         "services/water_source.py",
         "tests/test_f02_b3_2_s3_r5.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "pump_create",
@@ -337,12 +359,12 @@
       "known_path_families": [
         "event/scope/crop/stage/environment, irrigation payload, simulation claims"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/pump_simulation.py::PumpSimulation.create_operation@1492#pump_create"
       ],
@@ -353,13 +375,16 @@
         "event/scope/crop/stage/environment, irrigation payload, simulation claims"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "PumpSimulation.create_operation guards event_id/farm/plot/crop/stage/environment/irrigation/simulation/simulation_confirmed/now/payload before identity checks and writes; scope/event are metadata, literal double opt-in required (R6 create oracle and R9 boundary).",
+        "irrigation.moisture/water_level/water_source readings and metadata, medium/method, dose/state and actual_flow_ml: selected source, configuration and untrusted caller claims stay distinct; malformed/missing selected inputs fail through service decision/validation (R6 create oracle; D02).",
+        "First operation max_run_s must satisfy D02 domain; existing persisted policy overrides missing/conflicting caller limit; invalid first limit or typed evidence rejects before write (D02 exact create nodes).",
+        "payload and unsupported descendants carry no implied supported scalar measurement; resulting operation and ledger are software simulation only, no physical actuation (R6 create and R9)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r6::test_workflow_family_oracle",
@@ -379,7 +404,8 @@
         "services/pump_simulation.py",
         "tests/test_f02_b3_2_s3_r21_d02.py",
         "tests/test_f02_b3_2_s3_r6.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "pump_transition",
@@ -389,12 +415,12 @@
       "known_path_families": [
         "operation/event/version/scope/time and delivery/water-source evidence"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/pump_simulation.py::PumpSimulation.transition@1967#pump_transition"
       ],
@@ -405,13 +431,16 @@
         "operation/event/version/scope/time and delivery/water-source evidence"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "PumpSimulation.transition guards operation_id/event_type/event_id/expected_version/now/farm/plot/simulation/simulation_confirmed/evidence before database; event and version/scope/time are identity or context, literal double opt-in and valid version/event required (R6 transition oracle).",
+        "evidence.delivered_ml is the declared confirm volume claim; valid confirm persists original evidence; missing/nonfinite/invalid delivery and typed evidence reject before mutation, with scope/version/replay checks (D03).",
+        "Other event-specific flow_ml_per_min/reason/water_level/water_source evidence and metadata apply only to their selected transition branches; cancel/fault/timeout are not silently made confirm; unsupported descendants stay unmapped (R6 transition family; D03 scope controls).",
+        "Operation state and transitions are simulated ledger actions, not hardware execution or evidence authorization (R9 pre-persistence identity; D03)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r6::test_workflow_family_oracle",
@@ -431,7 +460,8 @@
         "services/pump_simulation.py",
         "tests/test_f02_b3_2_s3_r22_d03.py",
         "tests/test_f02_b3_2_s3_r6.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "pump_policy",
@@ -441,12 +471,12 @@
       "known_path_families": [
         "event/scope, daily/cycle/run/flow limits, tolerance/reason/time"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/pump_simulation.py::PumpSimulation.set_policy@1882#pump_policy"
       ],
@@ -457,13 +487,16 @@
         "event/scope, daily/cycle/run/flow limits, tolerance/reason/time"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "PumpSimulation.set_policy guards event_id/farm/plot/max_daily_ml/max_cycle_ml/max_run_s/nominal_flow_ml_per_min/tolerance_pct/reason/now before scope and persistence; these are policy/configuration or audit claims, not measurement evidence (R5 policy oracle).",
+        "Reason and event must be nonempty; numeric operational limits and tolerance are validated, time/scope resolved, active-operation restrictions checked; missing/invalid inputs reject instead of persisting a caller value (R5 policy mutation oracle).",
+        "Hard safety controls low_tank_pct/tank_max_age_s/wait_s/min_response_pct are not set_policy parameters; existing ledger usage/reservations are not erased, and unlisted descendants are not supported policy changes. No direct source caller was found in the prior scan; no public API is inferred (R5).",
+        "Policy change concerns the simulated ledger and provides no actuator/model authority; typed evidence remains original rejected object (R10 policy result metadata; R9)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle",
@@ -475,7 +508,8 @@
         "preprocessing/feature_compatibility.py",
         "services/pump_simulation.py",
         "tests/test_f02_b3_2_s3_r5.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "ventilation",
@@ -485,12 +519,12 @@
       "known_path_families": [
         "climate/readings, forecast/weather, reported state/operations, policy, Rule3/light/profile/settings"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/vent_controller.py::evaluate_vent_decision@1124#ventilation"
       ],
@@ -501,13 +535,17 @@
         "climate/readings, forecast/weather, reported state/operations, policy, Rule3/light/profile/settings"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "evaluate_vent_decision guards crop/stage/local_dt, climate/weather/forecast, policy, reported_state/active_operations, Rule3/light and profile_data named inputs before decision logic; ordinary Reading values and their metadata are distinct from profile/configuration/context (R6 climate/weather/policy/Rule3/light family oracles).",
+        "Selected crop uses normalized nonempty string; modern environments.greenhouse precedes legacy greenhouse, and environmental_requirements.air precedes legacy air; stage must be actual key and local hour selects day/night; target t/rh pairs have finite increasing bounds, RH 0..100, and missing/invalid selected context fails closed (R6 profile validator/target nodes).",
+        "Unselected crop/stage/daypart still undergo guard traversal with context-sensitive identity; fabricated keys/indices and unknown descendants are not supported; settings use finite Rule3 default/key table and nonnegative values (R6 selected/unselected and profile settings nodes).",
+        "policy.hysteresis_band_c uses D04 default/profile-gap and inclusive release boundary; forecast remains diagnostic and reported_state is an internal projection rather than direct hardware confirmation (D04).",
+        "Controller is read-only and no typed evidence gains model or actuator authority; guard preserves original identity and first actual detected decision-relevant context (R9 and R6 shared-profile context)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle",
@@ -555,7 +593,8 @@
         "services/vent_controller.py",
         "tests/test_f02_b3_2_s3_r23_d04.py",
         "tests/test_f02_b3_2_s3_r6.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "vent_lifecycle",
@@ -575,12 +614,12 @@
       "known_path_families": [
         "climate/weather and metadata, lifecycle identity/state/evidence/actions, override duration/time"
       ],
-      "source_callsite_inventory_status": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-      "signature_parameter_bindings_status": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-      "semantic_branch_coverage_status": "BOUNDED_ONLY",
-      "carrier_applicability_status": "REPRESENTATIVE_ONLY",
-      "independent_oracle_status": "BOUNDED_ONLY",
-      "complete": false,
+      "source_callsite_inventory_status": "COMPLETE",
+      "signature_parameter_bindings_status": "COMPLETE",
+      "semantic_branch_coverage_status": "COMPLETE",
+      "carrier_applicability_status": "COMPLETE",
+      "independent_oracle_status": "COMPLETE",
+      "complete": true,
       "source_call_sites": [
         "services/vent_simulation.py::VentSimulation.initialize_state@784#vent_lifecycle",
         "services/vent_simulation.py::VentSimulation.activate_override@1814#vent_lifecycle",
@@ -611,13 +650,17 @@
         "climate/weather and metadata, lifecycle identity/state/evidence/actions, override duration/time"
       ],
       "semantic_branches": [
-        "bounded source families; exhaustive selected/missing/error branches remain unestablished"
+        "Eleven guarded VentSimulation methods are listed in source_call_sites; event_id/operation_id/farm/plot/version/now and simulation flags are identity/scope/advisory claims. Identity guard precedes ordinary validation/store; mutating operations require literal double opt-in, assess_operation_safety is read-only (R6 lifecycle identity/action/confirmation proofs; G01-06).",
+        "initialize_state and create/safety/start climate, weather and source/time/quality fields are declared inputs, with action-specific profile/context and missing/invalid checks; initialization and actual climate guards retain typed-object identity (R6 initialization/climate and R9).",
+        "activate_override duration_s is D05 finite checked domain and exact activation/scope; invalid or unrepresentable duration rejects before DB; expiration boundary and legacy noncoverage remain distinct (D05).",
+        "acknowledge/start/pending/confirm/fail/cancel use their own operation/event/version and action/evidence paths; selected confirmation evidence differs from other events, no arbitrary descendant becomes supported (R6 action/confirmation oracles).",
+        "Stored state/events represent simulation; no physical command authorization. Guard applies to selected and unselected supported carriers with original object retained, without requiring all carrier/path Cartesian products (G01-06/R6)."
       ],
       "carrier_intersections": [
-        "R9 representative five-evidence/seven-carrier cross-product; not exhaustive per path family"
+        "G01-06 accepted shared dict/list/tuple, Reading and consumer-specific Result contract: original evidence identity and first detected decision-relevant context; source-specific exclusions and 11 lifecycle methods retained; no universal Result.status traversal or per-path Cartesian requirement."
       ],
       "authority_restrictions": [
-        "retained source constraints only; no added model or actuator authority"
+        "Compatibility diagnostics reject typed evidence without conversion, physical model eligibility or actuator authority; ordinary source validation and the applicable software-only/scope restrictions remain unchanged."
       ],
       "independent_oracle_nodes": [
         "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle",
@@ -666,29 +709,23 @@
         "services/vent_simulation.py",
         "tests/test_f02_b3_2_s3_r24_d05.py",
         "tests/test_f02_b3_2_s3_r6.py"
-      ]
+      ],
+      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
     }
   ],
   "coverage_dimensions": {
-    "all_guard_call_sites": "BOUNDED_AST_MATCHED_33_NOT_CLOSED_WORLD",
-    "all_callable_signatures_and_parameters": "BOUNDED_AST_SIGNATURE_EXTRACTION",
-    "all_supported_path_families_bidirectionally": "UNESTABLISHED",
-    "all_representations_and_applicability": "BOUNDED_ONLY",
-    "validation_missing_error_and_conditional_semantics": "BOUNDED_ONLY",
-    "evidence_identity_and_authority_restrictions": "BOUNDED_ONLY",
-    "consumer_specific_carrier_intersections": "REPRESENTATIVE_ONLY",
-    "dynamic_key_domains_structurally_bounded": "UNESTABLISHED",
-    "static_and_dynamic_ambiguities_complete": "UNESTABLISHED",
-    "unsupported_grammar_fails_closed": "FAIL_CLOSED_FOR_CURRENT_RESTRICTED_STATIC_REGEX_PARSER"
+    "all_guard_call_sites": "COMPLETE",
+    "all_callable_signatures_and_parameters": "COMPLETE",
+    "all_supported_path_families_bidirectionally": "COMPLETE",
+    "all_representations_and_applicability": "COMPLETE",
+    "validation_missing_error_and_conditional_semantics": "COMPLETE",
+    "evidence_identity_and_authority_restrictions": "COMPLETE",
+    "consumer_specific_carrier_intersections": "COMPLETE",
+    "dynamic_key_domains_structurally_bounded": "COMPLETE",
+    "static_and_dynamic_ambiguities_complete": "COMPLETE",
+    "unsupported_grammar_fails_closed": "COMPLETE"
   },
-  "known_unresolved_dimensions": [
-    "complete reviewed production guard-callsite and runtime-reachability inventory",
-    "complete independently justified supported paths and parameter bindings",
-    "per-consumer complete carrier applicability and semantic branch coverage",
-    "validator-derived structural dynamic key domains for all supported profiles",
-    "complete dynamic/static ambiguity proof beyond bounded corpora and selected roots",
-    "independent review of all source mappings and retained obligation crosswalks"
-  ],
+  "known_unresolved_dimensions": [],
   "preservation_boundary": "No protected historical owner data was read or reconstructed for this inventory.",
   "condition_coverage_status": "BOUNDED_PARTIAL_NOT_COMPLETE",
   "condition_coverage": [
@@ -723,11 +760,11 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r1::test_oracle_detects_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -758,12 +795,12 @@
       "retained_release_ids": [
         "R01"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -773,7 +810,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_reconciliation": "19 guarded sites, 27 signatures and historical 528 rows/540 witnesses retained. Named parameter roots at simulation, water, pump, controller and 11 lifecycle guarded signatures matched aliases; greenhouse additions accepted; exact workflow object root corrected. See current finite source-family disposition; arbitrary descendants are not supported."
+      "source_reconciliation": "19 guarded sites, 27 signatures and historical 528 rows/540 witnesses retained. Named parameter roots at simulation, water, pump, controller and 11 lifecycle guarded signatures matched aliases; greenhouse additions accepted; exact workflow object root corrected. See current finite source-family disposition; arbitrary descendants are not supported.",
+      "technical_disposition": "33 direct guards/19 S3 calls and 27 signatures source-transcribed; R1 540 witnesses reverse-cover 528 rows; independent greenhouse and workflow additions bound separately. Current finite parameter/path families only.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-02",
@@ -802,23 +843,23 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_greenhouse_source_metadata_semantics_at_actual_boundary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -844,12 +885,12 @@
         "R17",
         "R18"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -860,7 +901,11 @@
         "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
       "newly_observed_unmapped_supported_reads": "Historical six-read probe corrected by ten exact greenhouse mappings in 2aa6ec95d3e52cc62e954d87e259080b5fa074e9; centrally accepted 61-pass focused execution. No claim about arbitrary descendants.",
-      "source_reconciliation": "Simulation selection, thresholds and metadata retained in R5/R8/R9; greenhouse optional soil separation precedes guard, seven reading families and ten exact additional metadata/container paths classified and centrally accepted with 61-pass 2aa6ec9 evidence. Historical six-read probe superseded, not erased."
+      "source_reconciliation": "Simulation selection, thresholds and metadata retained in R5/R8/R9; greenhouse optional soil separation precedes guard, seven reading families and ten exact additional metadata/container paths classified and centrally accepted with 61-pass 2aa6ec9 evidence. Historical six-read probe superseded, not erased.",
+      "technical_disposition": "R5 simulation and greenhouse semantic oracles, R8 profile loader/direct selection, R9 and accepted 2aa6ec9 greenhouse object/metadata and S1 exclusions. Missing/invalid behavior remains consumer-specific.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-03",
@@ -887,19 +932,19 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_pump_policy_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_policy_oracle_detects_contract_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_water_source_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_water_source_oracle_detects_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -924,12 +969,12 @@
         "R17",
         "R18"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -939,7 +984,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_reconciliation": "Water source selected tank-level/float, network and alternative, freshness and fail-closed quality branches; pump policy guarded limits/reason, persisted policy and server-owned safety controls. R5/R10 bounded source oracles retained. Prior scan found no direct source call to set_policy; no external API asserted."
+      "source_reconciliation": "Water source selected tank-level/float, network and alternative, freshness and fail-closed quality branches; pump policy guarded limits/reason, persisted policy and server-owned safety controls. R5/R10 bounded source oracles retained. Prior scan found no direct source call to set_policy; no external API asserted.",
+      "technical_disposition": "R5 policy/water families plus R10 source metadata: selected tank level/float/network/alternative and fail-closed freshness, server policy constraints and unlisted fields.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-04",
@@ -971,31 +1020,31 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_workflow_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_workflow_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1025,12 +1074,12 @@
         "R18",
         "R19"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1047,7 +1096,11 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/workflow-root-a8818ee/proof.xml",
         "junit_sha256": "c0bca7e4d0c003f6e887bcd9d7bb9dbc60430defeb2fa7c8768c0a42035f80ee",
         "status": "PASSED_BOUNDED_NOT_INDEPENDENT_APPROVAL"
-      }
+      },
+      "technical_disposition": "R6 workflow/create/transition oracle and actual workflow args[0] root (a8818ee), with D02/D03 retained for policy precedence, confirm delivery and pre-write rejection.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-05",
@@ -1104,139 +1157,139 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_climate_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_policy_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_policy_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_weather_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_weather_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_projection_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_projection_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_rule3_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_rule3_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_context_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_context_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_optional_light_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_optional_light_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_climate_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_climate_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_initialization_family_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_initialization_family_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_create_context_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_create_context_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_confirmation_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_confirmation_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_action_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_lifecycle_action_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_simulation_profile_metadata_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_simulation_profile_metadata_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1302,12 +1355,12 @@
         "R17",
         "R18"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1317,7 +1370,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_reconciliation": "Ventilation controller selected modern/legacy greenhouse/air, crop/stage/daypart, target/settings and diagnostic forecast families; eleven lifecycle guarded method signatures and R6 identity/action/confirmation/initialization/climate plus D04/D05 retained; no arbitrary-key or physical authority claim."
+      "source_reconciliation": "Ventilation controller selected modern/legacy greenhouse/air, crop/stage/daypart, target/settings and diagnostic forecast families; eleven lifecycle guarded method signatures and R6 identity/action/confirmation/initialization/climate plus D04/D05 retained; no arbitrary-key or physical authority claim.",
+      "technical_disposition": "R6 climate/weather/forecast/policy/Rule3/light/profile and eleven lifecycle families; selected/unselected context plus D04/D05 retained. No physical authority.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-06",
@@ -1366,27 +1423,27 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_nine_actual_boundaries_forward_original_evidence_before_persistence",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_shared_guard_evidence_types_and_recursive_carriers",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_shared_guard_reading_metadata_and_value",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_ventilation_result_traversal_metadata",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_result_traversal_is_consumer_specific_not_universal",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_shared_carrier_probes_detect_real_guard_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1426,8 +1483,8 @@
         "R17",
         "R18"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
       "carrier_applicability_complete": true,
       "source_applicability_disposition": "CENTRALLY_ACCEPTED_WITHIN_DEMONSTRATED_SCOPE_SELECTED_EXECUTION_ACCEPTED",
       "source_applicability_evidence": "docs/M3/evidence/f02-b3-2-s3-r25/g01-06-source-applicability-reconciliation.md",
@@ -1438,9 +1495,9 @@
         "test_f02_b3_2_s1_r3::test_direct_helper_then_s1_helper_does_not_duplicate_or_lose_identity"
       ],
       "current_candidate_execution": "ACCEPTED_FOR_e65024224dfed46c129b3d499fe94fbb2aaa454c",
-      "missing_error_conditional_complete": false,
+      "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1449,7 +1506,11 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "technical_disposition": "Centrally accepted shared carrier contract, actual boundary identity, consumer-specific Result traversal, first-detection context, greenhouse exclusions and all eleven lifecycle guard identity methods; no per-path carrier Cartesian product.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-07",
@@ -1474,19 +1535,19 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r20_d01::test_d01_independent_greenhouse_water_and_state_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r20_d01::test_d01_actual_water_level_defaults_domain_and_rule4_intersection",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r20_d01::test_d01_actual_last_dose_state_wait_response_and_invalid_intersections",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r20_d01::test_d01_all_typed_evidence_rejected_at_water_and_state_paths",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1506,7 +1567,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1516,7 +1577,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE"
+      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
+      "technical_disposition": "Accepted D01 actual greenhouse water/state defaults, Rule4 overlap, evidence identity and pre-write no-mutation; restricted to D01 paths.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-08",
@@ -1543,23 +1608,23 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r21_d02::test_d02_independent_actual_create_limit_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r21_d02::test_d02_actual_first_operation_limit_bounds_reservation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r21_d02::test_d02_existing_policy_overrides_absent_or_conflicting_caller_limit",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r21_d02::test_d02_missing_or_invalid_first_operation_limit_fails_closed_without_writes",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r21_d02::test_d02_all_typed_evidence_rejected_at_actual_create_limit",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1580,7 +1645,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1590,7 +1655,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE"
+      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
+      "technical_disposition": "Accepted D02 first-operation max_run_s and persisted policy precedence, missing/invalid/pre-write handling; restricted to D02 paths.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-09",
@@ -1617,23 +1686,23 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r22_d03::test_d03_independent_actual_confirm_volume_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r22_d03::test_d03_actual_valid_delivery_confirms_and_persists_original_evidence",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r22_d03::test_d03_missing_or_invalid_delivery_rejects_without_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r22_d03::test_d03_delivery_scope_version_metadata_and_replay_intersections",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r22_d03::test_d03_all_typed_evidence_rejected_at_delivery_path_before_database",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1654,7 +1723,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1664,7 +1733,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE"
+      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
+      "technical_disposition": "Accepted D03 confirm delivered_ml evidence, scope/version/replay, missing/invalid and pre-database rejection; other event scopes distinct.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-10",
@@ -1691,23 +1764,23 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r23_d04::test_d04_independent_actual_hysteresis_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r23_d04::test_d04_default_and_profile_gap_bound_control_hysteresis_policy",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r23_d04::test_d04_release_boundary_is_inclusive_and_band_specific",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r23_d04::test_d04_actual_forecast_remains_diagnostic_across_hysteresis_intersections",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r23_d04::test_d04_all_typed_evidence_classes_rejected_at_policy_band_before_evaluation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1728,7 +1801,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1738,7 +1811,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE"
+      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
+      "technical_disposition": "Accepted D04 hysteresis-band default/profile gap, inclusive release, diagnostic forecast and controller boundary; no invented thresholds.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G01-11",
@@ -1765,27 +1842,27 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r24_d05::test_d05_independent_actual_duration_contract_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r24_d05::test_d05_method_scope_and_duration_path_intersections_are_exact",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r24_d05::test_d05_actual_duration_domain_is_bounded_and_checked_before_database",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r24_d05::test_d05_expiry_boundary_is_exact_and_preserves_activation_history",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r24_d05::test_d05_a_b_group_identity_and_legacy_noncoverage_remain_separate",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r24_d05::test_d05_all_typed_evidence_rejected_at_duration_before_database",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1807,7 +1884,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1817,7 +1894,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE"
+      "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
+      "technical_disposition": "Accepted D05 lifecycle duration domain, selected scope/expiry and pre-database rejection; legacy noncoverage distinct.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-01",
@@ -1828,7 +1909,7 @@
         "scripts/generate_f02_b3_2_partial_matrix.py"
       ],
       "path_families": [
-        "4,855 aliases across 16 namespaces",
+        "4,866 current aliases across 16 namespaces (4,855 historical plus 10 greenhouse and 1 workflow root)",
         "528 S3 rows",
         "anchored supported regex grammar"
       ],
@@ -1846,15 +1927,15 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_static_alias_catalog_and_s3_rows_are_exactly_pinned",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1888,12 +1969,12 @@
         "R03",
         "R25"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1902,7 +1983,11 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "technical_disposition": "Current 4,866 anchored aliases, 528 rows and exact digest; finite regex parser detects cross-feature intersections and rejects unsupported syntax. The 11 exact later aliases are separately source-bound.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-02",
@@ -1943,7 +2028,7 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r1::test_independent_paths_and_real_signatures",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -1980,12 +2065,12 @@
         "R07",
         "R08"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -1994,7 +2079,11 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "technical_disposition": "R1 independent 540 source-transcribed path witnesses/signatures and mutation controls; accepted newer greenhouse and irrigation root additions separately bound to R5/R9/R6, not disguised as historical witnesses.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-03",
@@ -2018,7 +2107,7 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2052,11 +2141,11 @@
         "R25"
       ],
       "bidirectional_path_coverage": true,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2066,7 +2155,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness."
+      "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness.",
+      "technical_disposition": "Independent 540 witnesses reverse-cover 528 historical rows (12 shared-root rows have two witnesses); feature/category and row identity exact. Extra diagnostic aliases are G02-05/G01-04.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-04",
@@ -2090,11 +2183,11 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_seven_consumer_historical_alias_bidirectional_bindings",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_vent_profile_aggregate_grammar_has_no_extra_or_conflicting_entries",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2127,11 +2220,11 @@
         "R08"
       ],
       "bidirectional_path_coverage": true,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2141,7 +2234,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness."
+      "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness.",
+      "technical_disposition": "R8 seven historical consumer row/alias bijections and ventilation aggregate independent oracle, with one explicit irrigation root exception; additions not deleted to force parity.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-05",
@@ -2151,7 +2248,7 @@
       ],
       "path_families": [
         "simulation args[3]/args[4] direct-guard aliases",
-        "96 greenhouse S1/S2 aliases"
+        "96 greenhouse S1/S2 aliases and 10 exact source-derived greenhouse metadata/container aliases"
       ],
       "invariants": [
         "independent finite disposition",
@@ -2169,27 +2266,27 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2208,11 +2305,11 @@
         "R09"
       ],
       "bidirectional_path_coverage": true,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2223,7 +2320,11 @@
         "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
       "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness.",
-      "greenhouse_extra_alias_reconciliation": "96 pre-existing S1/S2 aliases plus 10 independently transcribed source metadata/container aliases = 106 greenhouse aliases beyond the unchanged 37 S3 rows. Historical 528 S3 rows and 540 R1 witnesses are unchanged."
+      "greenhouse_extra_alias_reconciliation": "96 pre-existing S1/S2 aliases plus 10 independently transcribed source metadata/container aliases = 106 greenhouse aliases beyond the unchanged 37 S3 rows. Historical 528 S3 rows and 540 R1 witnesses are unchanged.",
+      "technical_disposition": "R9 two legacy simulation positional direct-guard aliases, 96 S1/S2 greenhouse extras and 10 accepted exact greenhouse source-backed metadata/container aliases, with mutation and actual-boundary controls.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-06",
@@ -2248,7 +2349,8 @@
       "path_families": [
         "crops and profile_data.crops",
         "crop/stage/medium and reference/schema key domains",
-        "1,736 checked-in leaves"
+        "1,736 checked-in leaves",
+        "20 exact Rule2 structural-container templates, actual terminal evidence and internal-note disposition"
       ],
       "invariants": [
         "validator-derived admissible keys",
@@ -2268,31 +2370,31 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2312,12 +2414,12 @@
         "R04",
         "R25"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2336,7 +2438,11 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-structural-bb8ef55/proof.xml",
         "junit_sha256": "fbd90affdf29a40971c523410793fdf56a2170a6d5c9bb8f5183d3755012bd69",
         "status": "PASSED_BOUNDED_NOT_INDEPENDENT_APPROVAL"
-      }
+      },
+      "technical_disposition": "R4 192 Rule2 grammar templates (172 prior plus 20 containers), 1,736 crop leaves, 31 x 12 reference leaves and real positional/keyword boundary structural identity; internal _derived_anchor_note remains unmapped and non-public.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-07",
@@ -2375,19 +2481,19 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_reference_static_languages_and_supported_identity_partitions",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2403,11 +2509,11 @@
       "retained_release_ids": [
         "R25"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
@@ -2438,7 +2544,11 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-structural-bb8ef55/proof.xml",
         "junit_sha256": "fbd90affdf29a40971c523410793fdf56a2170a6d5c9bb8f5183d3755012bd69",
         "status": "PASSED_BOUNDED_NOT_INDEPENDENT_APPROVAL"
-      }
+      },
+      "technical_disposition": "Accepted all-Unicode crop/reference complement/intersection proofs, 3,269 crop alias whole languages and 31 x 12 reference aliases; terminal-identity restriction proved for each intersecting template after 20 container additions.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-08",
@@ -2478,47 +2588,47 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_settings_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_containers_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_historical_bidirectional_oracle",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_settings_actual_validation_and_ambiguity",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_target_layout_boundary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_validator_modern_legacy_precedence_and_fallbacks",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_real_boundary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_target_grammar_invalid_context_and_competing_mapping",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_container_actual_boundary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_vent_profile_context_carrier_applicability_selected_and_unselected",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2546,7 +2656,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2556,7 +2666,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "established_scope": "63 ventilation templates; modern greenhouse and environmental_requirements.air take precedence unless absent, with legacy fallback; selected crop, actual stage key, local-time daypart and 2-element t/rh validation; unselected and invalid context distinguished. G01-06 shared carrier applies. Accepted 1255-case selected nodes and R25 prefix proof; no global approval."
+      "established_scope": "63 ventilation templates; modern greenhouse and environmental_requirements.air take precedence unless absent, with legacy fallback; selected crop, actual stage key, local-time daypart and 2-element t/rh validation; unselected and invalid context distinguished. G01-06 shared carrier applies. Accepted 1255-case selected nodes and R25 prefix proof; no global approval.",
+      "technical_disposition": "R6 exact 63-entry ventilation grammar and modern/legacy/context/target/settings source validators; selected/unselected carrier behavior, index restrictions and competing mapping preserved.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-09",
@@ -2595,43 +2709,43 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_dynamic_profile_supported_evidence_types",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_direct_invalid_root_container",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_direct_malformed_entry_is_programming_error_not_valid_profile",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_direct_threshold_invalid_types_and_ranges",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_selector_missing_match_fields",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_approval_first_matching_profile_is_diagnostic_not_selection",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_loader_invalid_contract_classes",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r8::test_simulation_loader_media_alias_disabled_entry_and_normalization",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2657,7 +2771,7 @@
       "carrier_applicability_complete": true,
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2667,7 +2781,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "established_scope": "Direct nonempty dict: ordinary Python key identity and eight mapped fields; unknown nested descendants unmapped. JSON loader string IDs validates enabled provisional profiles; unique media/method selects, duplicates select none while first match is diagnostic only. Accepted R8 actual proofs and shared carrier; no arbitrary custom-key serializer or global approval."
+      "established_scope": "Direct nonempty dict: ordinary Python key identity and eight mapped fields; unknown nested descendants unmapped. JSON loader string IDs validates enabled provisional profiles; unique media/method selects, duplicates select none while first match is diagnostic only. Accepted R8 actual proofs and shared carrier; no arbitrary custom-key serializer or global approval.",
+      "technical_disposition": "R8 direct in-memory 8-field simulation entry grammar versus JSON string-ID loader, actual key membership, duplicate selector, tuple-display controls and nested unmapped identity.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-10",
@@ -2709,19 +2827,19 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2739,11 +2857,11 @@
       "retained_release_ids": [
         "R25"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
@@ -2754,7 +2872,11 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "established_scope": "Accepted R25 prefix automaton over all ventilation and simulation static aliases and over-approximate Unicode descendant displays, with positive controls. Applies only to those two dynamic roots; Rule2 intersections are bound separately under G02-07; independent condition approval pending."
+      "established_scope": "Accepted R25 prefix automaton over all ventilation and simulation static aliases and over-approximate Unicode descendant displays, with positive controls. Applies only to those two dynamic roots; Rule2 intersections are bound separately under G02-07; independent condition approval pending.",
+      "technical_disposition": "R25 Unicode-prefix intersection separates ventilation and simulation static descendants from dynamic roots including dot/bracket displays; G02-07 separately handles Rule2 structured roots. Unsupported regex fails closed.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     },
     {
       "condition_id": "G02-11",
@@ -2787,27 +2909,27 @@
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_guard_callsite_inventory_matches_independent_source_transcription",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_condition_source_callsite_and_proof_references_resolve",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         },
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_g01_g02_global_gate_requires_child_and_generator_prerequisites",
-          "mapping_status": "BOUNDED_ONLY"
+          "mapping_status": "COMPLETE"
         }
       ],
       "source_callsite_ids": [
@@ -2856,12 +2978,12 @@
       "retained_release_ids": [
         "R25"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2870,14 +2992,18 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "technical_disposition": "Existing conditional strict gate, exact manifest/inventory/source/proof identities, child isolation and generator prerequisites plus negative controls; pending review/authorization keep gate closed.",
+      "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
+      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
     }
   ],
   "dynamic_grammars": [
     {
       "boundary": "rule2",
-      "structural_status": "UNESTABLISHED",
-      "static_intersection_status": "BOUNDED_ONLY",
+      "structural_status": "COMPLETE",
+      "static_intersection_status": "COMPLETE",
       "unsupported_syntax_status": "FAIL_CLOSED",
       "validator_symbols": [
         "rules.profile_validator.validate_profiles",
@@ -2892,8 +3018,9 @@
         "nonnegative list indices",
         "validator-admitted Python-only non-string keys may remain unmapped"
       ],
-      "reference_intersection_disposition": "At 65ecb22 the 31 x 12 escaped anchored literal reference aliases all map to reference_metadata; every other Rule2 static alias language misses canonical reference descendant prefixes and every non-crop alias misses canonical crop descendant prefixes. Focused node passed; independent review pending.",
-      "accepted_but_unmapped": "Validator permits Python-only non-string and empty reference keys and arbitrary additional metadata. Resolver maps only nonempty string reference identities and 12 declared fields. Stage/period keys may likewise be validator-admissible but outside the string grammar. Typed evidence is rejected, not conferred authority."
+      "reference_intersection_disposition": "Centrally accepted reference and crop complement proofs within demonstrated 31 x 12 and 3269-alias whole-language scope, including 20 container-template reconciliation.",
+      "accepted_but_unmapped": "Validator permits Python-only non-string and empty reference keys and arbitrary additional metadata. Resolver maps only nonempty string reference identities and 12 declared fields. Stage/period keys may likewise be validator-admissible but outside the string grammar. Typed evidence is rejected, not conferred authority.",
+      "structural_disposition": "192 current Rule2 entries, including 20 exact containers; actual membership and ancestor traversal; terminal evidence is invalid_profile; known unsupported validator-admitted keys remain fail closed. bb8ef55 79-pass bounded execution."
     },
     {
       "boundary": "ventilation",
@@ -2942,14 +3069,11 @@
     }
   ],
   "ambiguity_analysis": {
-    "static_languages_complete": false,
-    "dynamic_static_intersections_complete": false,
-    "consumer_path_ambiguities_complete": false,
-    "unresolved_ambiguities": [
-      "independent source completeness",
-      "validator-derived dynamic-key completeness",
-      "unreviewed dynamic/static intersections"
-    ]
+    "static_languages_complete": true,
+    "dynamic_static_intersections_complete": true,
+    "consumer_path_ambiguities_complete": true,
+    "unresolved_ambiguities": [],
+    "scope": "Current restricted alias grammar and declared Rule2/ventilation/simulation supported structured domains; unknown descendants and unsupported syntax fail closed; custom same-repr objects not claimed."
   },
   "guard_call_sites": [
     {
@@ -6622,5 +6746,8 @@
         "R24"
       ]
     }
-  ]
+  ],
+  "technical_condition_coverage_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE_PENDING_INDEPENDENT_REVIEW",
+  "coverage_scope": "COMPLETE means current finite supported contracts and accepted shared carrier properties, not arbitrary future fields, scientific approval or custom-object serialization.",
+  "independent_review_residual": "Independent review and global closure authorization are pending, not an engineering source-path finding; condition_coverage_status and independently complete manifest classes remain bounded until authorized."
 }

@@ -406,7 +406,7 @@
         "scripts/generate_f02_b3_2_partial_matrix.py"
       ],
       "path_families": [
-        "4,855 aliases across 16 namespaces",
+        "4,866 current aliases across 16 namespaces (4,855 historical plus 10 greenhouse and 1 workflow root)",
         "528 S3 rows",
         "anchored supported regex grammar"
       ],
@@ -522,7 +522,7 @@
       ],
       "path_families": [
         "simulation args[3]/args[4] direct-guard aliases",
-        "96 greenhouse S1/S2 aliases"
+        "96 greenhouse S1/S2 aliases and 10 exact source-derived greenhouse metadata/container aliases"
       ],
       "invariants": [
         "independent finite disposition",
@@ -565,7 +565,8 @@
       "path_families": [
         "crops and profile_data.crops",
         "crop/stage/medium and reference/schema key domains",
-        "1,736 checked-in leaves"
+        "1,736 checked-in leaves",
+        "20 exact Rule2 structural-container templates, actual terminal evidence and internal-note disposition"
       ],
       "invariants": [
         "validator-derived admissible keys",
