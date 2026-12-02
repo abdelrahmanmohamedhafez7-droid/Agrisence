@@ -1,0 +1,349 @@
+{
+  "generated_utc": "2026-12-02T20:16:16.218980Z",
+  "control_count": 3,
+  "status_counts": {
+    "PASS": 3
+  },
+  "controls": [
+    {
+      "control_id": "A7-R01",
+      "family": "retention",
+      "title": "retained envelope reaches later subscriber",
+      "expected": "later subscription receives exact raw payload and retained flag",
+      "status": "PASS",
+      "causal_stage": "broker_retention",
+      "observed": {
+        "retained_delivery": true,
+        "raw_sha256": "c42afebaa3d3c4a47c320aa53209977447e4148f6d8bb9ccc4647de382e5c03b"
+      },
+      "evidence": {
+        "publisher": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 16,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "receiver": {
+          "seq": 6,
+          "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+          "observed_qos": 1,
+          "observed_retain": true,
+          "observed_dup": false,
+          "observed_mid": 1,
+          "observed_user_properties": [],
+          "observed_other_properties": {},
+          "payload_len": 1072,
+          "payload_sha256": "871c0e69920b5c95f1baead3d9edf7af045dd042aed9205ecded76185cb518d7",
+          "raw_sha256": "c42afebaa3d3c4a47c320aa53209977447e4148f6d8bb9ccc4647de382e5c03b",
+          "raw_len": 587,
+          "repeat_observation": "first_observation",
+          "admitted": true,
+          "stage": "trusted_context.accepted",
+          "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+          "f01_outcome": "accepted",
+          "f01_rejection_stage": null,
+          "f01_rejection_reason": null,
+          "trusted": {
+            "trusted_principal": "synth-principal-dev-a",
+            "trusted_node_id": "synth-node-a",
+            "trusted_tenant_id": "synth-tenant-alpha",
+            "trusted_role": "main",
+            "trusted_deployment": {
+              "mode": "simulation",
+              "environment": "a7-synth-env"
+            },
+            "trusted_binding_revision": 3,
+            "trusted_session_id": "synth-session-a1",
+            "trusted_boot_id": "synth-boot-a1",
+            "trusted_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "trusted_transport_metadata_source": "envelope"
+          },
+          "claims": {
+            "claimed_node_id": "synth-node-a",
+            "claimed_boot_id": "synth-boot-a1",
+            "claimed_session_id": "synth-session-a1",
+            "claimed_binding_revision": 3,
+            "claimed_mode": "simulation",
+            "claimed_environment": "a7-synth-env",
+            "claimed_stream": "telemetry",
+            "claimed_kind": "telemetry",
+            "claimed_direction": "up",
+            "claimed_sequence": 460,
+            "claimed_event_id": "evt-synth-node-a-telemetry-460",
+            "claimed_sent_at": "2026-01-02T10:00:00Z",
+            "claimed_sha256": "5f6eb027a1c5bbac1d1bc5bf69a319fbf616eb3d39e0d02c606e1c33193c2368",
+            "f01_protocol_version": "f01-msg/3.0",
+            "f01_digest": "5f6eb027a1c5bbac1d1bc5bf69a319fbf616eb3d39e0d02c606e1c33193c2368",
+            "claimed_channel_ids": [
+              "synth-air-t"
+            ]
+          },
+          "transport": {
+            "mode": "envelope",
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "observed_qos": 1,
+            "observed_retain": true,
+            "observed_dup": false,
+            "observed_user_properties": [],
+            "received_payload_len": 1072,
+            "received_payload_sha256": "871c0e69920b5c95f1baead3d9edf7af045dd042aed9205ecded76185cb518d7",
+            "broker_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "broker_client_id": "a7-retain-device-a",
+            "broker_qos": 1,
+            "broker_retain": true,
+            "broker_authenticated_flag": true,
+            "raw_bytes_len": 587,
+            "raw_bytes_sha256": "c42afebaa3d3c4a47c320aa53209977447e4148f6d8bb9ccc4647de382e5c03b"
+          }
+        }
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T20:16:11.121965Z",
+      "finished_utc": "2026-12-02T20:16:11.276378Z",
+      "duration_s": 0.1544
+    },
+    {
+      "control_id": "A7-R02",
+      "family": "retention",
+      "title": "broker expiry prevents late retained delivery",
+      "expected": "expired retained message absent; later live sentinel proves receiver liveness",
+      "status": "PASS",
+      "causal_stage": "broker_expiry",
+      "observed": {
+        "expiry_interval_seconds": 3,
+        "wait_seconds": 4.0,
+        "early_retained_received": true,
+        "expired_received_by_late_subscriber": false,
+        "live_sentinel_received": true
+      },
+      "evidence": {
+        "expired_publisher": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 16,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "live_publisher": {
+          "published": true,
+          "mid": 2,
+          "reason_code": 0,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "early_receiver": {
+          "seq": 6,
+          "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+          "observed_qos": 1,
+          "observed_retain": true,
+          "observed_dup": false,
+          "observed_mid": 1,
+          "observed_user_properties": [],
+          "observed_other_properties": {
+            "MessageExpiryInterval": 3
+          },
+          "payload_len": 932,
+          "payload_sha256": "11298b69411ac2116ae681dda0b696d2923801fb320e7b1ecd3297aaf0ae370e",
+          "raw_sha256": "c3f691dbc4985a61cc4a80eefd2ead260cc90d9d95e4e88892834a58605562b0",
+          "raw_len": 483,
+          "repeat_observation": "first_observation",
+          "admitted": true,
+          "stage": "trusted_context.accepted",
+          "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+          "f01_outcome": "accepted",
+          "f01_rejection_stage": null,
+          "f01_rejection_reason": null,
+          "trusted": {
+            "trusted_principal": "synth-principal-dev-b",
+            "trusted_node_id": "synth-node-b",
+            "trusted_tenant_id": "synth-tenant-alpha",
+            "trusted_role": "main",
+            "trusted_deployment": {
+              "mode": "simulation",
+              "environment": "a7-synth-env"
+            },
+            "trusted_binding_revision": 3,
+            "trusted_session_id": "synth-session-b1",
+            "trusted_boot_id": "synth-boot-b1",
+            "trusted_source_topic": "a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+            "trusted_transport_metadata_source": "envelope"
+          },
+          "claims": {
+            "claimed_node_id": "synth-node-b",
+            "claimed_boot_id": "synth-boot-b1",
+            "claimed_session_id": "synth-session-b1",
+            "claimed_binding_revision": 3,
+            "claimed_mode": "simulation",
+            "claimed_environment": "a7-synth-env",
+            "claimed_stream": "heartbeat",
+            "claimed_kind": "heartbeat",
+            "claimed_direction": "up",
+            "claimed_sequence": 461,
+            "claimed_event_id": "evt-synth-node-b-heartbeat-461",
+            "claimed_sent_at": "2026-01-02T10:00:00Z",
+            "claimed_sha256": "61bb1dc04842347e37fcf63e7510120c0c82c02a9cd134251c4617c124a9a836",
+            "f01_protocol_version": "f01-msg/3.0",
+            "f01_digest": "61bb1dc04842347e37fcf63e7510120c0c82c02a9cd134251c4617c124a9a836"
+          },
+          "transport": {
+            "mode": "envelope",
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+            "observed_qos": 1,
+            "observed_retain": true,
+            "observed_dup": false,
+            "observed_user_properties": [],
+            "received_payload_len": 932,
+            "received_payload_sha256": "11298b69411ac2116ae681dda0b696d2923801fb320e7b1ecd3297aaf0ae370e",
+            "broker_source_topic": "a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+            "broker_client_id": "a7-retain-device-b",
+            "broker_qos": 1,
+            "broker_retain": true,
+            "broker_authenticated_flag": true,
+            "raw_bytes_len": 483,
+            "raw_bytes_sha256": "c3f691dbc4985a61cc4a80eefd2ead260cc90d9d95e4e88892834a58605562b0"
+          }
+        },
+        "late_receiver": {
+          "seq": 6,
+          "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+          "observed_qos": 1,
+          "observed_retain": false,
+          "observed_dup": false,
+          "observed_mid": 1,
+          "observed_user_properties": [],
+          "observed_other_properties": {},
+          "payload_len": 933,
+          "payload_sha256": "a3f16f79092b2e78bef481c96fe82ebfa533cfba54150734471fb6787a7bcd02",
+          "raw_sha256": "b3588413a5bf474e28ba4e666d0b95ec171369079f60575b4a36e158d38a0088",
+          "raw_len": 483,
+          "repeat_observation": "first_observation",
+          "admitted": true,
+          "stage": "trusted_context.accepted",
+          "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+          "f01_outcome": "accepted",
+          "f01_rejection_stage": null,
+          "f01_rejection_reason": null,
+          "trusted": {
+            "trusted_principal": "synth-principal-dev-b",
+            "trusted_node_id": "synth-node-b",
+            "trusted_tenant_id": "synth-tenant-alpha",
+            "trusted_role": "main",
+            "trusted_deployment": {
+              "mode": "simulation",
+              "environment": "a7-synth-env"
+            },
+            "trusted_binding_revision": 3,
+            "trusted_session_id": "synth-session-b1",
+            "trusted_boot_id": "synth-boot-b1",
+            "trusted_source_topic": "a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+            "trusted_transport_metadata_source": "envelope"
+          },
+          "claims": {
+            "claimed_node_id": "synth-node-b",
+            "claimed_boot_id": "synth-boot-b1",
+            "claimed_session_id": "synth-session-b1",
+            "claimed_binding_revision": 3,
+            "claimed_mode": "simulation",
+            "claimed_environment": "a7-synth-env",
+            "claimed_stream": "heartbeat",
+            "claimed_kind": "heartbeat",
+            "claimed_direction": "up",
+            "claimed_sequence": 462,
+            "claimed_event_id": "evt-synth-node-b-heartbeat-462",
+            "claimed_sent_at": "2026-01-02T10:00:00Z",
+            "claimed_sha256": "7276368dbb493ab83b94b1305c0e56db01bf3e806d8505a6b9b5948fe86e8179",
+            "f01_protocol_version": "f01-msg/3.0",
+            "f01_digest": "7276368dbb493ab83b94b1305c0e56db01bf3e806d8505a6b9b5948fe86e8179"
+          },
+          "transport": {
+            "mode": "envelope",
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+            "observed_qos": 1,
+            "observed_retain": false,
+            "observed_dup": false,
+            "observed_user_properties": [],
+            "received_payload_len": 933,
+            "received_payload_sha256": "a3f16f79092b2e78bef481c96fe82ebfa533cfba54150734471fb6787a7bcd02",
+            "broker_source_topic": "a7/v1/synth-tenant-alpha/synth-node-b/heartbeat",
+            "broker_client_id": "a7-retain-device-b",
+            "broker_qos": 1,
+            "broker_retain": false,
+            "broker_authenticated_flag": true,
+            "raw_bytes_len": 483,
+            "raw_bytes_sha256": "b3588413a5bf474e28ba4e666d0b95ec171369079f60575b4a36e158d38a0088"
+          }
+        }
+      },
+      "notes": [
+        "Broker Message Expiry Interval is not application freshness or F03 command lifecycle authority."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T20:16:11.278677Z",
+      "finished_utc": "2026-12-02T20:16:16.118202Z",
+      "duration_s": 4.8396
+    },
+    {
+      "control_id": "A7-R03",
+      "family": "retention",
+      "title": "adverse retained command delivery without application policy",
+      "expected": "ordinary broker can deliver a retained inert command to a later device subscriber",
+      "status": "PASS",
+      "causal_stage": "broker_retention",
+      "observed": {
+        "adverse_retained_command_delivered": true,
+        "physical_actuation": false
+      },
+      "evidence": {
+        "publisher": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 16,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "subscriber": {
+          "granted": true,
+          "reason_codes": [
+            1
+          ],
+          "reason_texts": [
+            "Granted QoS 1"
+          ],
+          "mid": 1,
+          "timed_out": false
+        },
+        "delivery": {
+          "topic": "a7/v1/synth-tenant-vectors/sim-main-1/command",
+          "payload_len": 660,
+          "payload_sha256": "9100a4505e156c0d154cad40ec8e625ec4c819f03f7ad238c4a925f1e8696cc7",
+          "qos": 1,
+          "retain": true,
+          "dup": false,
+          "mid": 1,
+          "user_properties": [],
+          "other_properties": {},
+          "received_utc": "2026-12-02T20:16:16.218832Z"
+        }
+      },
+      "notes": [
+        "This is an adverse finding, not stale-command prevention. The inert payload was only observed; future application/F03 policy must prevent unsafe replay."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T20:16:16.172908Z",
+      "finished_utc": "2026-12-02T20:16:16.218969Z",
+      "duration_s": 0.0461
+    }
+  ]
+}
