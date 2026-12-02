@@ -243,6 +243,7 @@ class BoundaryProcess:
         self.control_path = self.dir / "control.sock"
         self.proc: subprocess.Popen[bytes] | None = None
         self.exit_code: int | None = None
+        self.netns: str | None = None
         self.stdout_path = self.dir / "stdout.log"
         self.stderr_path = self.dir / "stderr.log"
 
@@ -251,6 +252,7 @@ class BoundaryProcess:
         config["journal_path"] = str(self.journal_path)
         config["control_path"] = str(self.control_path)
         self.config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
+        self.config_path.chmod(0o600)
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join([str(HARNESS_ROOT), str(self.pylib)])
         env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -264,6 +266,13 @@ class BoundaryProcess:
             stdout=self._stdout,
             stderr=self._stderr,
         )
+        try:
+            self.netns = os.readlink(f"/proc/{self.proc.pid}/ns/net")
+            if self.netns != os.readlink("/proc/self/ns/net") or self.netns == env.get("A7_HOST_NETNS"):
+                raise RuntimeError("receiver process namespace mismatch")
+        except Exception:
+            self.stop()
+            raise
         ready = wait_journal(
             self.journal_path,
             lambda e: e.get("record") in ("ready", "startup_failed"),
@@ -357,6 +366,7 @@ class BoundaryProcess:
             "port": self.config.get("port"),
             "exit_code": self.exit_code,
             "pid": None if self.proc is None else self.proc.pid,
+            "network_namespace": self.netns,
         }
 
 

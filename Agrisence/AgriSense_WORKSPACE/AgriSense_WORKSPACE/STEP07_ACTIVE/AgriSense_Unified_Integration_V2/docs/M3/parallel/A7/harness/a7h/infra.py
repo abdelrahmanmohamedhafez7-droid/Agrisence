@@ -351,6 +351,8 @@ class Broker:
         self.started_utc: str | None = None
         self.stopped_utc: str | None = None
         self._log_offset = 0
+        self.netns: str | None = None
+        self.listener_snapshot: list[dict[str, Any]] = []
 
     # -- configuration ----------------------------------------------------
     def render_conf(self) -> str:
@@ -393,6 +395,10 @@ class Broker:
 
     # -- lifecycle --------------------------------------------------------
     def start(self, timeout: float = 20.0) -> None:
+        host_ns = os.environ.get("A7_HOST_NETNS")
+        current_ns = os.readlink("/proc/self/ns/net")
+        if not host_ns or current_ns == host_ns:
+            raise EnvironmentBlocked("broker startup requires the runner's distinct private net namespace")
         self.write_conf()
         self.started_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         self.proc = subprocess.Popen(
@@ -410,6 +416,20 @@ class Broker:
                 )
             if all(self._port_open(l.port) for l in self.spec.listeners):
                 if self._log_contains("Opening ipv4 listen socket") or self._log_contains("Running"):
+                    try:
+                        self.netns = os.readlink(f"/proc/{self.proc.pid}/ns/net")
+                        self.listener_snapshot = self.listener_report()
+                        expected = {listener.port for listener in self.spec.listeners}
+                        actual = {entry["port"] for entry in self.listener_snapshot
+                                  if entry["owned_by_this_broker"] and entry["address"] == "127.0.0.1"}
+                        if self.netns != current_ns or actual != expected or any(
+                            not entry["owned_by_this_broker"] or entry["address"] != "127.0.0.1"
+                            for entry in self.listener_snapshot
+                        ):
+                            raise EnvironmentBlocked("broker namespace or listener attribution mismatch")
+                    except Exception:
+                        self.stop()
+                        raise
                     return
             time.sleep(0.05)
         raise EnvironmentBlocked(f"broker {self.spec.name} did not become ready within {timeout}s")
@@ -532,6 +552,8 @@ class Broker:
             "stopped_utc": self.stopped_utc,
             "exit_code": self.exit_code,
             "pid": None if self.proc is None else self.proc.pid,
+            "network_namespace": self.netns,
+            "attributed_listeners_at_start": self.listener_snapshot,
         }
 
 

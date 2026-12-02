@@ -131,6 +131,9 @@ export A7_REPO_ROOT="$REPO_ROOT"
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONUNBUFFERED=1
 export PYTHONPATH="$HERE:$PYLIB"
+# Capture the outer network namespace before unshare; inner process startup
+# refuses to proceed if it is still in that namespace.
+export A7_HOST_NETNS="$(readlink /proc/self/ns/net)"
 
 INNER_SCRIPT="$RUN_ROOT/inner_run.sh"
 cat > "$INNER_SCRIPT" <<'INNER_EOF'
@@ -139,8 +142,12 @@ set -uo pipefail
 echo "=== inner: private network namespace ==="
 date -u +%FT%TZ
 echo "--- addresses before ---"
-ip -o addr show || true
-ip link set lo up
+ip -o addr show || exit 71
+ip link set lo up || exit 71
+[ "$(readlink /proc/self/ns/net)" != "$A7_HOST_NETNS" ] || { echo 'network namespace did not change'; exit 71; }
+[ "$(ip -o link show | awk -F': ' '{print $2}' | sort)" = 'lo' ] || { echo 'unexpected network interface'; exit 71; }
+[ -z "$(ip route show)" ] && [ -z "$(ip -6 route show)" ] || { echo 'unexpected network route'; exit 71; }
+echo "inner_netns=$(readlink /proc/self/ns/net) host_netns=$A7_HOST_NETNS uid=$(id -u)"
 echo "--- addresses after lo up ---"
 ip -o addr show || true
 echo "--- routes ---"
