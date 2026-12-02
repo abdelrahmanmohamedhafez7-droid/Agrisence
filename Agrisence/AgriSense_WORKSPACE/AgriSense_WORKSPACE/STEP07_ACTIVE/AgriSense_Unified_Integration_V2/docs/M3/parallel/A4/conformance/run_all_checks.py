@@ -79,8 +79,9 @@ rejected with ENTRY_PATH_BINDING_MISMATCH), and invokes the ONE authoritative
 ownership validator (git_ownership.validate — shared by P7/P15) with the
 approved normalized origin identity (abdelrahmanmohamedhafez7-droid/Agrisence;
 recognized GitHub URL representations equivalent, presence-only insufficient),
-the authorized execution identity (A5-CP01: `parallel/a5-offline-tooling`, with
-the fixed code-owned Arena session-branch mapping documented at BRANCH_CHOICES),
+the authorized execution identity (A5-CP01-R1: `parallel/a5-offline-tooling` is
+the SOLE accepted attached branch — the historical Arena session identity was
+removed from the executable allowlist),
 the immutable common baseline (d57dfd05…), the A5 delta anchor
 (40ed0c3f…, the A4 frozen evidence HEAD) whose separate delta policy restricts
 newly authorized changes to conformance/** and A5/** plus the single
@@ -121,18 +122,12 @@ APPROVED_ORIGIN = "abdelrahmanmohamedhafez7-droid/Agrisence"
 A4_AUTHORIZED_BRANCH = "arena/ab4efc72-agrisence"
 # A5-CP01: the sole AUTHORIZED execution branch of this assignment.
 AUTHORIZED_BRANCH = "parallel/a5-offline-tooling"
-# A5-CP01 PROPOSED ISOLATED BRANCH MAPPING (pending Central Engineering
-# approval). Arena assigned this execution session its own unpublished branch,
-# which was verified IDENTICAL to the authorized A5 tip at entry. The mapping is
-# a FIXED, CODE-OWNED constant tuple — never caller-selected — so the identity
-# surface stays closed to arbitrary branches:
-#     parallel/a5-offline-tooling  (owner-authorized A5 branch)
-#     arena/922acee5-agrisence     (Arena session branch; mapping PENDING)
-# Every other identity constraint (approved origin, exact expected HEAD pin,
-# common-baseline ancestry, A5-start ancestry, A5 delta scope, resolved
-# containment, detached-HEAD rules) applies identically to both members.
-A5_SESSION_BRANCH = "arena/922acee5-agrisence"
-BRANCH_CHOICES = (AUTHORIZED_BRANCH, A5_SESSION_BRANCH)
+# A5-CP01-R1 (R02): the obsolete Arena session branch is REMOVED from the
+# executable identity allowlist. Central Engineering authorized corrective
+# execution exclusively on the canonical branch; no ephemeral session identity
+# may ever again act as an execution prerequisite or approved branch alias.
+# The authorized execution identity below is the SOLE accepted attached branch.
+BRANCH_CHOICES = (AUTHORIZED_BRANCH,)
 # A5-CP01 delta boundary: the immutable A4 frozen evidence HEAD. Newly
 # authorized changes are restricted to this explicit delta (see A5_DELTA_*).
 A5_START = "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -299,8 +294,27 @@ def protected_blob_checks(a4: Path, repo_root: Path) -> list[str]:
 # P7/N7 helper: lane enforcement (also used by negative control N7)
 # ---------------------------------------------------------------------------
 
+# A5-CP01-R1: the A5 lane publishes its own evidence under
+# docs/M3/parallel/A5/. That location is an AUTHORIZED write surface for this
+# lane (A5_DELTA_PREFIXES) but must never be reachable through the recycled
+# throwaway path N7 uses, so the two scopes are kept strictly disjoint: the A5
+# directories are excluded from the prefix P7 accepts for throwaway artifacts.
+A5_PUBLICATION_PREFIXES = (A5_LANE_PREFIX,)
+
+
 def lane_enforcement_failures(paths: list[str]) -> list[str]:
-    return [p for p in paths if p and not p.startswith(LANE_PREFIX)]
+    """A4/A5-CP01-R1: a path is in-lane when it is inside the A4 lane prefix and
+    NOT inside the A5 evidence lane. The A5 evidence lane is a separate,
+    explicitly enumerated authorization surface (never a broadened prefix)."""
+    out = []
+    for p in paths:
+        if not p:
+            continue
+        if any(p.startswith(a5p) for a5p in A5_PUBLICATION_PREFIXES):
+            continue          # A5 evidence: authorized for this lane, checked by the delta gate + P8
+        if not p.startswith(LANE_PREFIX):
+            out.append(p)
+    return out
 
 
 CRED_RE = re.compile(r"(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN (?:RSA |EC )?PRIVATE KEY)")
@@ -411,6 +425,20 @@ TOOLING_ROOT_ABSENT = "EXPLICIT_TOOLING_ROOT_ABSENT"
 TOOLING_UNVERIFIED = "TOOLING_UNVERIFIED"
 
 
+def sanctioned_env(root: Path | None = None) -> dict:
+    """A5-CP01-R1 (R04): the environment F01 must execute under. The same
+    sanitation the identity probe uses (no PYTHONPATH/PYTHONHOME/user-site/cwd
+    substitution) is applied to the F01 run, so the installation that was
+    VERIFIED is the installation that EXECUTES. Nothing is verified here."""
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE",
+                        "VIRTUAL_ENV", "PIP_TARGET", "PIP_PREFIX", "__PYVENV_LAUNCHER__")}
+    env["PYTHONNOUSERSITE"] = "1"
+    if root is not None:
+        env["A4_TOOLING_ROOT"] = str(root)
+    return env
+
+
 def tooling_preflight(root: Path | None, a4: Path) -> list[str]:
     """Return causal failure strings ([] = verified). Never provisions, never
     opens a socket: it only imports the local artifact verifier and re-reads
@@ -494,8 +522,11 @@ def suite_p4(backend: Path, a4: Path, strict: bool = False, root: Path | None = 
                  "enforcement requires an explicit lane-private root "
                  "(--tooling-root / A4_TOOLING_ROOT, R03) | "
                  + tooling_identity_literals())
-    r = run([str(VENV_PY), str(a4 / "conformance" / "tools" / "run_f01_reference_checks.py"),
-             str(backend), str(a4), "--no-evidence"])
+    # A5-CP01-R1 (R04): F01 executes under the SAME isolation/environment the
+    # identity probe used, so no ambient path can substitute another install.
+    r = run([str(VENV_PY), "-I", str(a4 / "conformance" / "tools" / "run_f01_reference_checks.py"),
+             str(backend), str(a4), "--no-evidence"],
+            env=sanctioned_env(root), cwd=str(Path(tempfile.gettempdir())))
     ok = r.returncode == 0
     detail = f"exit={r.returncode}"
     try:
@@ -968,15 +999,18 @@ def preflight_ownership(repo_root: Path, a4: Path, backend: Path,
         return False, (f"{git_ownership.SIG_BRANCH_MISMATCH}: --expected-branch "
                        f"{expected_branch!r} != authorized execution branches "
                        f"{list(BRANCH_CHOICES)!r}")
-    if allow_detached:
-        detach_branch = AUTHORIZED_BRANCH
-    else:
-        detach_branch = expected_branch
+    # A5-CP01-R1 (R03): the canonical attached identity is enforced on EVERY
+    # invocation, independent of --allow-detached-head. `--allow-detached-head`
+    # only authorizes a genuinely DETACHED checkout; it can never exempt an
+    # attached one. `--expected-branch`, when supplied, must be the fixed
+    # canonical identity (checked above) and the same singleton allowlist is
+    # passed for both modes, so no caller-controlled mapping exists.
+    detach_branch = AUTHORIZED_BRANCH
     try:
         report = git_ownership.validate(
             repo_root, BASELINE, LANE_PREFIX,
-            branch=None if allow_detached or expected_branch is None else expected_branch,
-            branch_choices=None if (allow_detached or expected_branch is not None) else BRANCH_CHOICES,
+            branch=None,
+            branch_choices=BRANCH_CHOICES,
             expected_head=expected_head,
             approved_origin=APPROVED_ORIGIN,
             require_origin=True,

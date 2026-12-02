@@ -97,6 +97,19 @@ explicit A5 start commit):
   C39 an out-of-policy path that exists ONLY before the A5 start is still
       caught by the historical surface     -> PATH_OUTSIDE_LANE
 
+A5-CP01-R1 (R03) attached-branch enforcement controls:
+  C40 an unauthorized ATTACHED branch with allow_detached=True and otherwise
+      valid prerequisites fails         -> ATTACHED_BRANCH_UNAUTHORIZED
+      (the accepted detached flag can NEVER exempt an attached checkout)
+  C41 the same unauthorized attached branch without allow_detached fails
+                                          -> ATTACHED_BRANCH_UNAUTHORIZED
+  C42 an attached branch matching the authorized identity passes even with
+      allow_detached=True (the flag cannot break a legitimate attached run)
+  C43 a malformed symbolic HEAD state (non-refs/heads reference) fails closed
+                                          -> GIT_COMMAND_FAILED
+      (a Git/symbolic-state failure is never read as detached authorization)
+  C13b/C15 now carry the attached-specific signature for attached branches.
+
 Run: python3 check_ownership_controls.py
 Exit: 0 = all controls behave as required; 1 = any control misbehaves.
 """
@@ -118,7 +131,7 @@ from git_ownership import (OwnershipError, validate,  # noqa: E402
                            SIG_BASELINE_NOT_ANCESTOR, SIG_REPO_NOT_FOUND,
                            SIG_EXPECTED_HEAD_MISMATCH, SIG_UNSAFE_PATH_RESOLUTION,
                            SIG_DELTA_BASE_MISSING, SIG_DELTA_BASE_NOT_ANCESTOR,
-                           SIG_PATH_OUTSIDE_DELTA)
+                           SIG_PATH_OUTSIDE_DELTA, SIG_ATTACHED_BRANCH_UNAUTHORIZED)
 
 LANE = "lane/"          # fake lane prefix — disposable-repo test config only
 OUTSIDE = "other/"      # unauthorized surface
@@ -925,6 +938,57 @@ def c39():
         shutil.rmtree(root, ignore_errors=True)
 
 
+# ---------------- A5-CP01-R1 (R03) attached-branch controls ----------------
+
+def _r1_repo(branch: str = "main"):
+    """Disposable repository with a valid baseline and a controllable branch."""
+    root, base = fresh_repo()
+    return root, base
+
+
+def c40():
+    root, base = fresh_repo()
+    try:
+        git(root, "checkout", "-q", "-b", "unauthorized-attached")
+        validate(root, base, LANE, branch_choices=("main",), expected_head=None,
+                 allow_detached=True, authorized_branch="main")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c41():
+    root, base = fresh_repo()
+    try:
+        git(root, "checkout", "-q", "-b", "unauthorized-attached")
+        validate(root, base, LANE, branch_choices=("main",), allow_detached=False)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c42():
+    root, base = fresh_repo()
+    try:
+        validate(root, base, LANE, branch_choices=("main",), allow_detached=True,
+                 authorized_branch="main", expected_head=None)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c43():
+    """A symbolic HEAD pointing at a non-branch reference is malformed state:
+    it must fail closed and must NEVER be treated as detached authorization."""
+    root, base = fresh_repo()
+    try:
+        h = git(root, "rev-parse", "HEAD").strip()
+        # point HEAD at a tag ref instead of refs/heads/*
+        git(root, "tag", "-f", "notabranch", h)
+        (root / ".git" / "HEAD").write_text(f"ref: refs/tags/notabranch\n")
+        validate(root, base, LANE, branch_choices=("main",), allow_detached=True,
+                 authorized_branch="main", expected_head=h)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 OUTSIDE_PREFIX = "other-lane/"
 
 
@@ -944,10 +1008,12 @@ def main() -> int:
         ("C11 file-mode anomaly fails", c11, SIG_MODE_ANOMALY),
         ("C12 gitlink/submodule change fails", c12, SIG_GITLINK_UNAUTHORIZED),
         ("C13a corrupt index fails closed (git command failure)", c13a, SIG_GIT_COMMAND_FAILED),
-        ("C13b corrupted HEAD fails closed (branch enforcement)", c13b, SIG_BRANCH_MISMATCH),
+        ("C13b corrupted HEAD fails closed (branch enforcement)", c13b, SIG_ATTACHED_BRANCH_UNAUTHORIZED),
         ("C13c run_git invalid-ref fails closed", c13c, SIG_GIT_COMMAND_FAILED),
         ("C14 wrong repository identity fails", c14, SIG_ORIGIN_MISMATCH),
-        ("C15 wrong execution branch fails", c15, SIG_BRANCH_MISMATCH),
+        # R1 (R03): an unauthorized ATTACHED branch carries the attached-specific
+        # signature; BRANCH_MISMATCH remains the detached/comparison signature
+        ("C15 wrong execution branch fails", c15, SIG_ATTACHED_BRANCH_UNAUTHORIZED),
         ("C16a missing baseline fails", c16, SIG_BASELINE_MISSING),
         ("C16b non-ancestor baseline fails", c16b, SIG_BASELINE_NOT_ANCESTOR),
         ("C17 non-repository invocation fails", c17, SIG_REPO_NOT_FOUND),
@@ -985,6 +1051,11 @@ def main() -> int:
         ("C37 non-ancestor A5 start fails closed", c37, SIG_DELTA_BASE_NOT_ANCESTOR),
         ("C38 inherited pre-A5-start content outside the delta policy passes", c38, None),
         ("C39 out-of-lane path outside the A5 delta still caught historically", c39, SIG_PATH_OUTSIDE_LANE),
+        # A5-CP01-R1 (R03) attached-branch enforcement
+        ("C40 unauthorized attached branch + allow_detached fails", c40, SIG_ATTACHED_BRANCH_UNAUTHORIZED),
+        ("C41 unauthorized attached branch without the flag fails", c41, SIG_ATTACHED_BRANCH_UNAUTHORIZED),
+        ("C42 authorized attached branch with allow_detached passes", c42, None),
+        ("C43 malformed symbolic HEAD is never detached authorization", c43, SIG_GIT_COMMAND_FAILED),
     ]
     for name, fn, sig in controls:
         if fn is None:  # C09 is exercised inside C02 (dash/space/UTF-8 names)

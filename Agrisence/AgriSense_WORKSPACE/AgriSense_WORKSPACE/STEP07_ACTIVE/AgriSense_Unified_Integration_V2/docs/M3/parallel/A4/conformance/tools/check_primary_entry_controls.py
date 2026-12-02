@@ -11,7 +11,9 @@ and prove:
   * each mandated rejection carries its causal signature:
       E01 non-repository invocation        -> REPO_NOT_FOUND (bounded termination)
       E02 wrong origin repository          -> ORIGIN_MISMATCH
-      E03 wrong execution branch           -> BRANCH_MISMATCH
+      E03 wrong execution branch           -> ATTACHED_BRANCH_UNAUTHORIZED (R1: an
+          attached branch is always canonically enforced; BRANCH_MISMATCH remains
+          for detached and comparison mismatches)
       E04 unauthorized detached HEAD       -> BRANCH_MISMATCH (expected-head
           alone is NOT sufficient detached authorization)
       E05 authorized detached HEAD with no verifiable authorized-branch
@@ -22,6 +24,16 @@ and prove:
       E08 STRICT without an exact --expected-head candidate pin
                                             -> STRICT_EXPECTED_HEAD_PIN_REQUIRED
       E11 --expected-head mismatch         -> EXPECTED_HEAD_MISMATCH
+  * A5-CP01-R1 (R03): attached branches are ALWAYS canonically enforced —
+      R03-NC01 attached + --allow-detached-head   -> ATTACHED_BRANCH_UNAUTHORIZED
+      R03-NC02 attached, no flag                   -> ATTACHED_BRANCH_UNAUTHORIZED
+      R03-POS01 canonical attached                 -> gate PASS
+      R03-POS02 canonical attached + flag          -> gate PASS (flag never exempts)
+      R03-NC03 invalid --expected-branch value     -> BRANCH_MISMATCH
+      R03-NC04 historical session branch name      -> ATTACHED_BRANCH_UNAUTHORIZED
+  * A5-CP01-R1 (R02): the control repository is built from LOCAL objects at the
+    exact candidate commit with the canonical branch established inside it; no
+    historical arena/* session ref is ever required or consulted.
   * the gate PASSES for a legitimate identity:
       E09 clean authorized checkout (--preflight-only)   -> gate PASS, exit 0
       E10 explicitly authorized detached HEAD pinned at a verified ancestor
@@ -60,12 +72,15 @@ from git_ownership import discover_repo_root, OwnershipError  # noqa: E402
 RESULTS: list[tuple[str, str, str]] = []
 
 APPROVED_ORIGIN_URL = "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
-# A5-CP01: the sole AUTHORIZED execution branch. The disposable clone is
-# created with the observed Arena session branch (which is identical to the
-# authorized tip at entry) and then RENAMED, so the controls exercise the
-# authorized identity directly without requiring an extra remote branch.
+# A5-CP01-R1 (R02): the sole AUTHORIZED execution branch. The disposable
+# control repository is built from LOCAL Git objects and the exact executable
+# candidate commit, and the canonical branch is established INSIDE it. No
+# ephemeral arena/* session ref is ever consulted, so these controls reproduce
+# from an ordinary canonical checkout.
 AUTHORIZED_BRANCH = "parallel/a5-offline-tooling"
-SESSION_BRANCH = "arena/922acee5-agrisence"
+# the historical Arena session identity may appear ONLY as a rejection probe —
+# never as an execution prerequisite or an approved alias (R02)
+HISTORICAL_SESSION_BRANCH = "arena/922acee5-agrisence"
 BASELINE = "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
 A5_START = "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
 GIT_ENV = {**os.environ,
@@ -160,14 +175,35 @@ def main(argv: list[str]) -> int:
     tmp = Path(tempfile.mkdtemp(prefix="a5-entry-ctl-"))
     clone = tmp / "clone"
     try:
-        # ---- disposable isolated checkout on the authorized branch ----
-        # cloned at the observed session branch (identical to the authorized
-        # A5 tip) and renamed locally to the AUTHORIZED identity
-        git(repo_source, "clone", "--shared", "--quiet", "--branch", SESSION_BRANCH,
-            str(repo_source), str(clone))
-        git(clone, "branch", "-m", SESSION_BRANCH, AUTHORIZED_BRANCH)
+        # ---- disposable isolated control repository (R02, local objects only) ----
+        # 1. the exact executable candidate is resolved from the verified source
+        #    checkout, never from a moving branch tip;
+        # 2. the control repo is cloned from that checkout (local objects, no
+        #    remote fetch) and moved to the candidate commit;
+        # 3. the canonical branch is established INSIDE the control repo at the
+        #    candidate commit;
+        # 4. the historical session ref is neither required nor created — its
+        #    absence is asserted before any control runs.
+        candidate = git(repo_source, "rev-parse", "HEAD").strip()
+        source_branch = git(repo_source, "symbolic-ref", "--short", "HEAD").strip()
+        if source_branch != AUTHORIZED_BRANCH:
+            raise AssertionError(
+                f"R02: the control harness must run from the canonical checkout "
+                f"{AUTHORIZED_BRANCH!r}, found {source_branch!r}")
+        git(repo_source, "clone", "--shared", "--quiet", str(repo_source), str(clone))
+        git(clone, "checkout", "-q", "--detach", candidate)
+        git(clone, "checkout", "-q", "-B", AUTHORIZED_BRANCH, candidate)
         git(clone, "remote", "set-url", "origin", APPROVED_ORIGIN_URL)
         head = git(clone, "rev-parse", "HEAD").strip()
+        if head != candidate:
+            raise AssertionError(f"R02: control repo HEAD {head} != candidate {candidate}")
+        refs = git(clone, "for-each-ref", "--format=%(refname)",
+                   "refs/heads", "refs/remotes").split()
+        if any(r.split("/")[-1] == HISTORICAL_SESSION_BRANCH or HISTORICAL_SESSION_BRANCH in r
+               for r in refs):
+            raise AssertionError("R02: the historical session ref leaked into the control repo")
+        print(f"    [R02] control repo @ candidate {candidate[:12]} on {AUTHORIZED_BRANCH} "
+              f"(local objects, no session ref)", flush=True)
         clone_a4 = clone / lane_rel
         clone_backend = clone / backend_rel
         status = git(clone, "status", "--porcelain").strip()
@@ -175,6 +211,9 @@ def main(argv: list[str]) -> int:
             rec("FAIL", "harness clone cleanliness", f"clone not clean: {status[:200]}")
             return 1
         print(f"    [clone] {clone} @ {head[:12]} branch={AUTHORIZED_BRANCH}", flush=True)
+        rec("PASS", "R02 canonical-checkout preparation (no historical session ref)",
+            f"control repo built from local objects at candidate {head[:12]}; "
+            f"{AUTHORIZED_BRANCH} established inside it; session ref absent")
 
         base_extra = ["--expected-branch", AUTHORIZED_BRANCH, "--expected-head", head]
 
@@ -236,8 +275,11 @@ def main(argv: list[str]) -> int:
         code, out = run_entry(runner, clone_a4, clone_backend, ["--expected-head", head])
         git(clone, "checkout", "-q", AUTHORIZED_BRANCH)
         git(clone, "branch", "-D", "not-authorized")
+        # R1: an unauthorized ATTACHED branch now carries the attached-specific
+        # signature (R03); BRANCH_MISMATCH is retained for detached/comparison
+        # mismatches, so both are accepted as the causal signature for this case
         expect_gate_failure("E03 wrong execution branch rejected at entry",
-                            "BRANCH_MISMATCH", code, out)
+                            ("ATTACHED_BRANCH_UNAUTHORIZED", "BRANCH_MISMATCH"), code, out)
 
         # E04 — unauthorized detached HEAD (expected-head alone insufficient)
         git(clone, "checkout", "-q", "--detach")
@@ -278,6 +320,87 @@ def main(argv: list[str]) -> int:
         code, out = run_entry(runner, nonrepo / "a4", nonrepo, base_extra, timeout=120)
         expect_gate_failure("E01 non-repository invocation terminates bounded at entry",
                             "REPO_NOT_FOUND", code, out)
+
+        # ---- A5-CP01-R1 (R03) attached/detached identity controls ----
+        # All unrelated prerequisites are genuinely valid in every case below
+        # (approved origin, exact candidate HEAD, baseline + A5-start ancestry,
+        # clean permitted path state, verified tooling). Only the branch
+        # identity varies, so a rejection is causally attributable to it.
+        def branch_case(name: str, want_sig: str | None, extra: list[str],
+                        expect_exit_zero: bool, prep=None,
+                        forbid_suite: bool = True) -> None:
+            if prep is not None:
+                prep()
+            code, out = run_entry(runner, clone_a4, clone_backend, extra)
+            problems = []
+            if expect_exit_zero:
+                if code != 0:
+                    problems.append(f"expected a successful entry, got exit {code}")
+                if "PREFLIGHT OWNERSHIP PASS" not in out:
+                    problems.append("no PREFLIGHT OWNERSHIP PASS in output")
+            else:
+                if code == 0:
+                    problems.append("entry WRONGLY SUCCEEDED (exit 0)")
+                elif code != 2:
+                    problems.append(f"unexpected exit {code} (gate failures exit 2)")
+                if want_sig and want_sig not in out:
+                    problems.append(f"causal signature {want_sig!r} absent")
+            if forbid_suite and ("run_all[" in out or "[PASS] P1 " in out):
+                problems.append("acceptance suites executed")
+            if problems:
+                rec("FAIL", name, "; ".join(problems) + f" | out tail: {out[-240:]!r}")
+            else:
+                rec("PASS", name,
+                    ("entry PASS" if expect_exit_zero else f"rejected with {want_sig}")
+                    + ("" if forbid_suite else " (suite dispatch permitted)"))
+
+        def make_unauthorized_attached() -> None:
+            git(clone, "checkout", "-q", "-B", "unauthorized-attached", head)
+
+        def restore_canonical() -> None:
+            git(clone, "checkout", "-q", "-f", AUTHORIZED_BRANCH)
+            git(clone, "reset", "-q", "--hard", head)
+            git(clone, "branch", "-q", "-D", "unauthorized-attached")
+
+        tooling_extra = (["--tooling-root", str(Path(tooling_root))]
+                         if tooling_root and Path(tooling_root).is_dir() else [])
+
+        # R03-NC01: unauthorized ATTACHED branch + --allow-detached-head
+        branch_case("R03-NC01 unauthorized attached branch WITH --allow-detached-head rejected",
+                    "ATTACHED_BRANCH_UNAUTHORIZED",
+                    ["--allow-detached-head", "--expected-head", head] + tooling_extra,
+                    False, prep=make_unauthorized_attached)
+        restore_canonical()
+        # R03-NC02: same unauthorized attached branch WITHOUT the flag
+        branch_case("R03-NC02 unauthorized attached branch WITHOUT the flag rejected",
+                    "ATTACHED_BRANCH_UNAUTHORIZED",
+                    ["--expected-head", head] + tooling_extra,
+                    False, prep=make_unauthorized_attached)
+        restore_canonical()
+        # R03-POS01: canonical ATTACHED branch, valid conditions
+        branch_case("R03-POS01 canonical attached branch passes the entry gate",
+                    None, base_extra + ["--preflight-only"], True)
+        # R03-POS02: canonical ATTACHED branch WITH the detached-mode flag — the
+        # flag must not exempt the attached identity checks
+        branch_case("R03-POS02 canonical attached branch with --allow-detached-head stays canonical",
+                    None, base_extra + ["--allow-detached-head", "--preflight-only"], True)
+        # R03-NC03: an explicitly supplied invalid --expected-branch is rejected
+        branch_case("R03-NC03 invalid explicit --expected-branch value rejected",
+                    "BRANCH_MISMATCH",
+                    ["--expected-branch", "refs/heads/not-authorized",
+                     "--expected-head", head, "--preflight-only"], False)
+        # R03-NC04: the historical Arena session branch is not an approved alias
+        # (proves the obsolete allowlist entry is really gone)
+        def make_session_named() -> None:
+            git(clone, "checkout", "-q", "-B", HISTORICAL_SESSION_BRANCH, head)
+
+        branch_case("R03-NC04 historical Arena session branch is not an approved alias",
+                    "ATTACHED_BRANCH_UNAUTHORIZED",
+                    ["--allow-detached-head", "--expected-head", head] + tooling_extra,
+                    False, prep=make_session_named)
+        git(clone, "checkout", "-q", "-f", AUTHORIZED_BRANCH)
+        git(clone, "reset", "-q", "--hard", head)
+        git(clone, "branch", "-q", "-D", HISTORICAL_SESSION_BRANCH)
 
         # ---- A5-CP01 runner-level tooling controls (actual entry point) ----
         # Each case invokes the ACTUAL run_all_checks.py CLI as a subprocess and

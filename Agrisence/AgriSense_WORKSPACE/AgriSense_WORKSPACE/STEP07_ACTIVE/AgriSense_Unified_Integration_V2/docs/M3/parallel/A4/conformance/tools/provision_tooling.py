@@ -106,6 +106,14 @@ SIG_MISSING_CANONICALIZER = "TOOLING_MISSING_CANONICALIZER"
 SIG_CANONICALIZER_HASH_MISMATCH = "TOOLING_HASH_MISMATCH_CANONICALIZER"
 SIG_MISSING_NODE = "TOOLING_MISSING_NODE"
 SIG_MISSING_MANIFEST = "TOOLING_MANIFEST_MISSING"
+# A5-CP01-R1 (R04): bounded installed-identity signatures. Module identity and
+# distribution identity are verified SEPARATELY so a module-only defect can
+# never mask a distribution-only defect (or vice versa), and both are bound to
+# the SELECTED installation (resolved containment + metadata ownership).
+SIG_RFC8785_LOCATION_MISMATCH = "TOOLING_IDENTITY_MISMATCH_RFC8785_LOCATION"
+SIG_MISSING_DISTRIBUTION = "TOOLING_MISSING_DISTRIBUTION_RFC8785"
+SIG_DIST_VERSION_MISMATCH = "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST"
+SIG_DIST_LOCATION_MISMATCH = "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST_LOCATION"
 SIG_MANIFEST_IDENTITY_MISMATCH = "TOOLING_MANIFEST_IDENTITY_MISMATCH"
 SIG_CANONICALIZER_SMOKE_FAIL = "TOOLING_CANONICALIZER_SMOKE_FAIL"
 # A5-CP01: explicit provisioning/network separation signature
@@ -275,9 +283,16 @@ def provision(root: Path, force: bool = False, allow_network: bool = False) -> i
     if step("canonicalizer smoke", smoke):
         return 1
 
+    ident = installed_identity(root)
     record["resolved"] = {
         "python": subprocess.run([str(venv_python(root)), "--version"], capture_output=True, text=True).stdout.strip(),
         "rfc8785": TOOLING_SPEC["rfc8785"]["expected_module_version"],
+        "rfc8785_module_file": ident.get("module_file"),
+        "rfc8785_module_version": ident.get("module_version"),
+        "rfc8785_distribution_version": ident.get("dist_version"),
+        "rfc8785_distribution_root": ident.get("dist_root"),
+        "rfc8785_module_contained": ident.get("module_contained"),
+        "rfc8785_distribution_contained": ident.get("dist_contained"),
         "canonicalize_sha256": _sha256(canonicalizer_path(root)),
         "node": subprocess.run([shutil.which("node"), "--version"], capture_output=True, text=True).stdout.strip(),
     }
@@ -285,6 +300,82 @@ def provision(root: Path, force: bool = False, allow_network: bool = False) -> i
     (root / "tooling-manifest.json").write_text(json.dumps(record, indent=2) + "\n")
     print(f"PROVISIONED {root}")
     return 0
+
+
+# The selected interpreter runs this probe with a SANITIZED environment (no
+# PYTHONPATH / PYTHONHOME / user-site / cwd substitution), so what it reports is
+# what the installation itself resolves. It returns resolved paths, not values
+# supplied by the caller.
+_IDENTITY_PROBE = r"""
+import json, os, sys, importlib.metadata as md
+root = os.path.realpath(sys.argv[1])
+out = {"prefix": os.path.realpath(sys.prefix), "executable": os.path.realpath(sys.executable),
+       "path": [os.path.realpath(p) for p in sys.path], "flags": {"no_user_site": bool(sys.flags.no_user_site),
+       "isolated": bool(sys.flags.isolated), "ignore_environment": bool(sys.flags.ignore_environment)}}
+try:
+    import rfc8785
+    out["module_file"] = os.path.realpath(rfc8785.__file__)
+    out["module_version"] = getattr(rfc8785, "__version__", None)
+except Exception as exc:
+    out["module_error"] = f"{type(exc).__name__}: {exc}"
+try:
+    d = md.distribution("rfc8785")
+    out["dist_version"] = d.version
+    out["dist_root"] = os.path.realpath(str(d._path))
+    files = sorted(str(f) for f in (d.files or []))
+    out["dist_file_count"] = len(files)
+except Exception as exc:
+    out["dist_error"] = f"{type(exc).__name__}: {exc}"
+print(json.dumps(out))
+"""
+
+
+def _selected_env() -> dict:
+    """Environment sanitation: nothing ambient may redirect the import or the
+    metadata search of the SELECTED installation."""
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("PYTHONPATH", "PYTHONHOME", "PYTHONSTARTUP", "PYTHONUSERBASE",
+                        "VIRTUAL_ENV", "PIP_TARGET", "PIP_PREFIX", "__PYVENV_LAUNCHER__")}
+    env["PYTHONNOUSERSITE"] = "1"
+    return env
+
+
+def installed_identity(root: Path, timeout: int = 300) -> dict:
+    """A5-CP01-R1 (R04): measure the SELECTED installation's actual identity.
+
+    Returns a dict with the probe results and the derived containment facts.
+    Raises nothing for a broken install — callers turn the facts into bounded
+    causal signatures."""
+    root = Path(root)
+    py = venv_python(root)
+    facts: dict = {"root": str(root), "interpreter": str(py)}
+    if not py.is_file():
+        facts["fatal"] = f"interpreter absent: {py}"
+        return facts
+    p = subprocess.run([str(py), "-I", "-c", _IDENTITY_PROBE, str(root)],
+                       capture_output=True, text=True, env=_selected_env(), timeout=timeout,
+                       cwd=str(root.parent))
+    facts["probe_exit"] = p.returncode
+    if p.returncode != 0:
+        facts["fatal"] = f"identity probe exit={p.returncode}: {p.stderr.strip()[:240]}"
+        return facts
+    try:
+        import json as _json
+        facts.update(_json.loads(p.stdout.strip().splitlines()[-1]))
+    except Exception as exc:
+        facts["fatal"] = f"identity probe output unparsable: {exc}"
+        return facts
+    # derived containment (resolved, not string-compared against caller input)
+    root_real = os.path.realpath(root)
+    def contained(key: str) -> bool | None:
+        v = facts.get(key)
+        if not isinstance(v, str):
+            return None
+        return os.path.commonpath([v, root_real]) == root_real
+    facts["module_contained"] = contained("module_file")
+    facts["dist_contained"] = contained("dist_root")
+    facts["prefix_contained"] = contained("prefix")
+    return facts
 
 
 def verify_tooling(root: Path, strict: bool = False, node_bin: str | None = None) -> tuple[bool, list[str]]:
@@ -296,16 +387,46 @@ def verify_tooling(root: Path, strict: bool = False, node_bin: str | None = None
     issues: list[str] = []
     spec = TOOLING_SPEC
 
+    expected_version = spec["rfc8785"]["expected_module_version"]
     if not venv_python(root).is_file():
         issues.append(f"{SIG_MISSING_VENV}: {venv_python(root)} absent")
     else:
-        p = subprocess.run([str(venv_python(root)), "-c",
-                            "import rfc8785, sys; print(rfc8785.__version__)"],
-                           capture_output=True, text=True)
-        if p.returncode != 0:
-            issues.append(f"{SIG_MISSING_RFC8785}: import failed: {p.stderr.strip()[:160]}")
-        elif p.stdout.strip() != spec["rfc8785"]["expected_module_version"]:
-            issues.append(f"{SIG_RFC8785_IDENTITY_MISMATCH}: installed rfc8785 {p.stdout.strip()!r} != pinned {spec['rfc8785']['expected_module_version']!r}")
+        facts = installed_identity(root)
+        if facts.get("fatal"):
+            issues.append(f"{SIG_MISSING_RFC8785}: {facts['fatal']}")
+        else:
+            # (A) module identity — version
+            if facts.get("module_error"):
+                issues.append(f"{SIG_MISSING_RFC8785}: import failed: {facts['module_error']}")
+            elif facts.get("module_version") != expected_version:
+                issues.append(f"{SIG_RFC8785_IDENTITY_MISMATCH}: imported rfc8785 module "
+                              f"version {facts.get('module_version')!r} != pinned {expected_version!r}")
+            # (B) module identity — SELECTED-INSTALLATION binding
+            elif facts.get("module_contained") is not True:
+                issues.append(f"{SIG_RFC8785_LOCATION_MISMATCH}: imported module "
+                              f"{facts.get('module_file')} resolves OUTSIDE the selected tooling "
+                              f"installation {facts.get('root')}")
+            # (C) distribution identity — presence, version, ownership
+            if facts.get("dist_error"):
+                issues.append(f"{SIG_MISSING_DISTRIBUTION}: installed distribution metadata "
+                              f"unavailable: {facts['dist_error']} (module identity alone is "
+                              "never sufficient)")
+            else:
+                if facts.get("dist_version") != expected_version:
+                    issues.append(f"{SIG_DIST_VERSION_MISMATCH}: installed rfc8785 distribution "
+                                  f"version {facts.get('dist_version')!r} != pinned {expected_version!r}")
+                elif facts.get("dist_contained") is not True:
+                    issues.append(f"{SIG_DIST_LOCATION_MISMATCH}: distribution metadata "
+                                  f"{facts.get('dist_root')} does not belong to the selected "
+                                  f"tooling installation {facts.get('root')}")
+            # (D) interpreter/environment identity of the SELECTED installation
+            if facts.get("prefix_contained") is not True:
+                issues.append(f"{SIG_MISSING_VENV}: interpreter sys.prefix "
+                              f"{facts.get('prefix')!r} is not the selected installation")
+            flags = facts.get("flags") or {}
+            if not (flags.get("isolated") and flags.get("no_user_site")):
+                issues.append(f"{SIG_MISSING_VENV}: identity probe was not run isolated "
+                              f"(flags={flags!r}); ambient substitution cannot be excluded")
 
     cpath = canonicalizer_path(root)
     if not cpath.is_file():

@@ -92,6 +92,10 @@ SIG_UNSAFE_PATH_RESOLUTION = "UNSAFE_PATH_RESOLUTION"
 SIG_DELTA_BASE_MISSING = "DELTA_BASE_MISSING"
 SIG_DELTA_BASE_NOT_ANCESTOR = "DELTA_BASE_NOT_ANCESTOR"
 SIG_PATH_OUTSIDE_DELTA = "PATH_OUTSIDE_A5_DELTA"
+# A5-CP01-R1 (R03): attached-HEAD integrity signature. An attached checkout is
+# ALWAYS subject to canonical-branch enforcement; the detached-mode flag can
+# never exempt it.
+SIG_ATTACHED_BRANCH_UNAUTHORIZED = "ATTACHED_BRANCH_UNAUTHORIZED"
 
 REGULAR_MODES = {"100644", "100755"}
 SYMLINK_MODE = "120000"
@@ -344,6 +348,42 @@ def _validate_change_set(repo_root: Path, changes: dict,
     return problems
 
 
+def head_attachment(repo_root: Path) -> tuple[str, str]:
+    """A5-CP01-R1 (R03): fail-closed classification of HEAD attachment state.
+
+    Returns (state, branch) where state is "attached" (branch = symbolic ref
+    short name) or "detached". Git command failures are NEVER interpreted as
+    detached authorization: an unexpected exit code raises GIT_COMMAND_FAILED
+    and a non-empty, non-`refs/heads/` symbolic reference is a malformed state
+    (also GIT_COMMAND_FAILED). `git symbolic-ref -q HEAD` exits 1 for a genuine
+    detached HEAD and 0 when attached — that is the only accepted signal.
+    """
+    proc = subprocess.run(["git", "-C", str(repo_root), "symbolic-ref", "-q", "--short", "HEAD"],
+                          capture_output=True, timeout=120)
+    if proc.returncode == 1 and not proc.stdout.strip():
+        return "detached", ""
+    if proc.returncode != 0:
+        raise OwnershipError(
+            SIG_GIT_COMMAND_FAILED,
+            f"symbolic-ref --short HEAD exit={proc.returncode} "
+            f"({proc.stderr.decode(errors='replace').strip()[:160]}) — an unexpected Git "
+            "failure is NOT valid detached authorization")
+    name = proc.stdout.decode().strip()
+    # the full ref is needed to prove it really is a local branch
+    full = subprocess.run(["git", "-C", str(repo_root), "symbolic-ref", "-q", "HEAD"],
+                          capture_output=True, timeout=120)
+    if full.returncode != 0:
+        raise OwnershipError(SIG_GIT_COMMAND_FAILED,
+                             f"symbolic-ref HEAD exit={full.returncode} after a successful short read")
+    full_name = full.stdout.decode().strip()
+    if not full_name.startswith("refs/heads/") or not name:
+        raise OwnershipError(
+            SIG_GIT_COMMAND_FAILED,
+            f"symbolic HEAD {full_name!r} is not a local branch reference "
+            "(malformed state — never treated as detached authorization)")
+    return "attached", name
+
+
 def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
              branch: str | None = None, expected_head: str | None = None,
              origin_url: str | None = None, require_origin: bool = False,
@@ -370,6 +410,17 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
       * an absent A5 start cannot silently weaken the check: the delta
         surfaces then fall back to the inherited lane prefix.
 
+    A5-CP01-R1 (R03) attached/detached rules:
+      * HEAD attachment is classified by a FAIL-CLOSED Git probe; an unexpected
+        Git error is never read as detached authorization.
+      * ATTACHED HEAD: the canonical branch identity is ALWAYS enforced,
+        independent of `allow_detached`. An attached checkout can never be
+        validated through the detached path, and an unauthorized attached
+        branch is rejected with ATTACHED_BRANCH_UNAUTHORIZED.
+      * DETACHED HEAD: the accepted C01 semantics are preserved unchanged
+        (explicit authorization + exact expected-head pin + meaningful
+        authorized-branch association).
+
     C01 identity rules (A4-FINAL-BOUNDED-PATCH):
       * approved_origin: the origin remote must NORMALIZE to the approved
         repository identity (recognized GitHub URL representations are
@@ -389,8 +440,9 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
     toplevel = run_git(repo_root, ["rev-parse", "--show-toplevel"]).decode().strip()
     if Path(toplevel).resolve() != repo_root.resolve():
         raise OwnershipError(SIG_REPO_NOT_FOUND, f"--repo-root {repo_root} != git toplevel {toplevel}")
-    cur = run_git(repo_root, ["branch", "--show-current"]).decode().strip()
-    if cur == "":
+    # A5-CP01-R1 (R03): attachment state from a FAIL-CLOSED classification.
+    attachment, cur = head_attachment(repo_root)
+    if attachment == "detached":
         # C01: detached HEAD — explicit authorization + exact pin + verified
         # authorized-branch association are ALL required.
         if not allow_detached:
@@ -453,17 +505,29 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
                 SIG_BRANCH_MISMATCH,
                 f"detached HEAD {head[:12]} is not associated with authorized "
                 f"branch {ab!r} (no local or origin ref of that branch contains it)")
-    elif branch_choices:
-        # A5-CP01: a BOUNDED, code-owned allowlist of authorized execution
-        # branch identities (never caller-selected). Any other branch fails
-        # closed exactly like a single-branch mismatch.
-        if cur not in tuple(branch_choices):
+    else:
+        # A5-CP01-R1 (R03): an ATTACHED checkout is ALWAYS subject to canonical
+        # branch enforcement — whether or not detached mode was requested. The
+        # previous code let `branch=None` + `branch_choices=None` under
+        # --allow-detached-head escape this block entirely, so an unauthorized
+        # ATTACHED branch was accepted as if it were an authorized detached
+        # state. Allowed identities are code-owned (`branch` and/or
+        # `branch_choices`); when neither is supplied the only admissible
+        # attached identity is the authorized branch itself.
+        allowed = tuple(x for x in ((branch,) if branch else ()) + tuple(branch_choices or ()))
+        if authorized_branch and authorized_branch not in allowed:
+            allowed = allowed + (authorized_branch,)
+        if not allowed:
             raise OwnershipError(
-                SIG_BRANCH_MISMATCH,
-                f"current={cur!r} is not one of the authorized execution branches "
-                f"{list(branch_choices)!r}")
-    elif branch is not None and cur != branch:
-        raise OwnershipError(SIG_BRANCH_MISMATCH, f"current={cur!r} expected={branch!r}")
+                SIG_ATTACHED_BRANCH_UNAUTHORIZED,
+                f"HEAD is attached to {cur!r} but the caller supplied no authorized "
+                "branch identity (an attached checkout can never be validated as detached)")
+        if cur not in allowed:
+            raise OwnershipError(
+                SIG_ATTACHED_BRANCH_UNAUTHORIZED,
+                f"HEAD is attached to the unauthorized branch {cur!r} (authorized: "
+                f"{list(allowed)!r}); an attached checkout is always subject to canonical "
+                "branch enforcement and is never exempted by detached-mode authorization")
     if approved_origin is not None or origin_url is not None or require_origin:
         proc = subprocess.run(["git", "-C", str(repo_root), "remote", "get-url", "origin"],
                               capture_output=True, timeout=120)
