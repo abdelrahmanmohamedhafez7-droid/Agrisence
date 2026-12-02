@@ -285,8 +285,8 @@
         {
           "path": "docs/M3/parallel/A4/packages/flutter/auth-tenant-limitations.md",
           "role": "A4-02 recorded limitation: farm/plot are scope keys, not auth; G01 BLOCKED table",
-          "sha256": "c1f0fdf6312411d99ab05afe6612172a16c3544a33ce60fb2152c7e86adb84da",
-          "bytes": 4221
+          "sha256": "f8807beda9afdbb7f4960920a6cf9d78062e4fa6d1798d3fbc1135c1de48b151",
+          "bytes": 4288
         },
         {
           "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
@@ -491,8 +491,8 @@
         {
           "path": "docs/M3/parallel/A4/interface-inventory.json",
           "role": "A4-01 route inventory (status per route)",
-          "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827",
-          "bytes": 216641
+          "sha256": "03ec75b7f36b209c06dc2a7d212415ec50374f52d0e8c1a63d47130c40a44f69",
+          "bytes": 217518
         },
         {
           "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
@@ -525,8 +525,8 @@
         {
           "path": "docs/M3/parallel/A4/interface-inventory.json",
           "role": "A4-01 inventory (release-surface truth per route)",
-          "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827",
-          "bytes": 216641
+          "sha256": "03ec75b7f36b209c06dc2a7d212415ec50374f52d0e8c1a63d47130c40a44f69",
+          "bytes": 217518
         },
         {
           "path": "docs/M3/parallel/A4/gui-prototype/README.md",

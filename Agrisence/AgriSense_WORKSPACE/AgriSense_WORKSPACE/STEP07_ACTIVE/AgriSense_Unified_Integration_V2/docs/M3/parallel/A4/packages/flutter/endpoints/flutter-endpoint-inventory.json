@@ -584,7 +584,7 @@
       "handler": "add_reading",
       "entrypoint_file": "api/app.py",
       "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
-      "authority": "in-memory six-sample climate buffer per scope; not a durable ingress (B4 future)",
+      "authority": "in-memory six-sample climate buffer per scope; not a durable ingress (B4 future in-process ingestion service — proposed; no HTTP/network surface; F04 owns transport)",
       "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
     },
     {

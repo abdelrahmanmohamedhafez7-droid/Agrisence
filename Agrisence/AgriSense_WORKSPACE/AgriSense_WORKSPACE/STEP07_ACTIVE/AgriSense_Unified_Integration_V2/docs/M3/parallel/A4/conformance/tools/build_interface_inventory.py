@@ -316,9 +316,16 @@ REFERENCE_ASSETS = [
 ]
 
 PLANNED_INTERFACES = [
-    dict(name="B4 atomic telemetry/heartbeat ingress endpoint (f01-msg/3.0 trusted in-process v3)",
+    dict(name="B4 trusted in-process f01-msg/3.0 telemetry/heartbeat ingestion SERVICE (isolated simulation; NOT an HTTP/network ingress surface)",
          status="PLANNED", source="V4 §6.2; M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md",
-         note="No R12 HTTP endpoint. Depends on S5 acceptance + owner authorization. Reuses B1/B2 persistence/authorization primitives."),
+         note=("Proposed trusted in-process isolated-simulation v3 ingestion service/interface: exact raw bytes; "
+               "trusted server-owned simulation context; explicit f01-msg/3.0 selection; accepted registry/session/grant "
+               "primitives; authorization before replay and deduplication; durable atomic telemetry/heartbeat persistence; "
+               "immutable evidence; correct gap/cursor/receipt behavior. B4 does NOT authorize a production HTTP ingestion "
+               "endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production "
+               "credentials. F04 owns later continuous transport and gateway integration, subject to its dependency and "
+               "security review. Depends on S5 acceptance + owner authorization. Reuses B1/B2 persistence/authorization "
+               "primitives. No R12 HTTP surface exists or is claimed; no B4 endpoint name or path is invented here.")),
     dict(name="F02-C durable freshness/recovery status endpoints", status="PLANNED",
          source="V4 §6.3", note="Trusted receipt time vs source timestamps; no R12 surface."),
     dict(name="F03 command ledger / transactional outbox / ACK-result-expiry endpoints", status="PLANNED",
@@ -345,7 +352,9 @@ BLOCKED_CAPABILITIES = [
     dict(name="Production MQTT broker / trusted publisher principal propagation", status="BLOCKED",
          reason="No broker, TLS, ACL or credential provisioning exists; F04 gate open (V4 D3)."),
     dict(name="Durable IoT ingestion / replay / grants at runtime", status="BLOCKED",
-         reason="B1/B2/B3.1 primitives exist as bounded accepted offline components; production-grade B4 ingress not implemented (no R12 endpoint)."),
+         reason=("B1/B2/B3.1 primitives exist as bounded accepted offline components; the B4 in-process ingestion "
+                 "SERVICE is not implemented and A4 authorizes no HTTP/network ingress surface for it (F04 owns "
+                 "later transport, subject to dependency and security review).")),
     dict(name="Production user/tenant authentication", status="BLOCKED",
          reason="M3-G01 pending; R12 unauthenticated except optional trusted-adapter token; deployment authentication must not be inferred from local request schemas."),
     dict(name="Image capture storage + asynchronous inference pipeline", status="BLOCKED",

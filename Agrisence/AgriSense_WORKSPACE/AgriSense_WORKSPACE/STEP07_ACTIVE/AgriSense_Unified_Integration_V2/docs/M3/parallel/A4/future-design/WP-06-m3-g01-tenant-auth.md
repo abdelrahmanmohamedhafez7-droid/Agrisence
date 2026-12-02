@@ -16,7 +16,7 @@ All paths are relative to the backend root at the frozen baseline; hashes comput
 |---|---|---|---|
 | `api/app.py` | R12 posture: no user/tenant auth; trusted-adapter HMAC token is the only trusted boundary (fail-closed 403) | `aae28c6dd1b0b028f24971cb5832bde28fd6c13b9c7b722c297eb4ad72686ce2` | 120591 |
 | `iot/f02_schema.py` | tenant_id/farm_key/plot_key scope columns (scope partitioning precedent, NOT auth) | `527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3` | 28547 |
-| `docs/M3/parallel/A4/packages/flutter/auth-tenant-limitations.md` | A4-02 recorded limitation: farm/plot are scope keys, not auth; G01 BLOCKED table | `c1f0fdf6312411d99ab05afe6612172a16c3544a33ce60fb2152c7e86adb84da` | 4221 |
+| `docs/M3/parallel/A4/packages/flutter/auth-tenant-limitations.md` | A4-02 recorded limitation: farm/plot are scope keys, not auth; G01 BLOCKED table | `f8807beda9afdbb7f4960920a6cf9d78062e4fa6d1798d3fbc1135c1de48b151` | 4288 |
 | `docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md` | V4 §6.7 G01 row (scope + acceptance criteria) | `61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d` | 71112 |
 | `iot/f02_managed_database.py` | existing storage ownership/entities to expand (handoff G01 'Outputs now') | `fc2a639362a6f11c30588dbc0bb4cbdd5556aa1aaa8753252aa06ff5936f8d1f` | 10999 |
 

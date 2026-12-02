@@ -2,7 +2,7 @@
   "manifest": {
     "artifact": "interface-status-matrix.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:03:59+00:00",
+    "generated_at_utc": "2026-12-02T11:43:13+00:00",
     "generated_by": "docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
@@ -1064,7 +1064,7 @@
       "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
     },
     {
-      "route_id": "PLANNED-B4 atomic telemetry/heartbeat ingress endpoint (",
+      "route_id": "PLANNED-B4 trusted in-process f01-msg/3.0 telemetry/hear",
       "application": "future_milestone",
       "method": null,
       "path": null,
@@ -1252,7 +1252,7 @@
       "path": null,
       "status": "BLOCKED",
       "canonical_mounted": null,
-      "evidence_status": "B1/B2/B3.1 primitives exist as bounded accepted offline components; production-grade B4 ingress not implemented (no R12 endpoint).",
+      "evidence_status": "B1/B2/B3.1 primitives exist as bounded accepted offline components; the B4 in-process ingestion SERVICE is not implemented and A4 authorizes no HTTP/network ingress surface for it (F04 owns later transport, subject to dependency and security review).",
       "auth": null,
       "journeys": [],
       "test_reference_files": null,

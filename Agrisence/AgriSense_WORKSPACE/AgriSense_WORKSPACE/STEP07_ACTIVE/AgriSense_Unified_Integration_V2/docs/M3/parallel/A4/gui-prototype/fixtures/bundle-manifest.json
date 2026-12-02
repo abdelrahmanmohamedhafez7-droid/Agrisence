@@ -16,8 +16,8 @@
       "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848"
     },
     "interface-inventory.json": {
-      "bytes": 216641,
-      "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827"
+      "bytes": 217518,
+      "sha256": "03ec75b7f36b209c06dc2a7d212415ec50374f52d0e8c1a63d47130c40a44f69"
     },
     "packages/embedded/contract-coverage.json": {
       "bytes": 9296,
@@ -28,8 +28,8 @@
       "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea"
     },
     "packages/flutter/endpoints/flutter-endpoint-inventory.json": {
-      "bytes": 33975,
-      "sha256": "704b87a3d6925d199f56b9d02c347e9d213e14f44b45aa4c31045310044c62ff"
+      "bytes": 34062,
+      "sha256": "386b50c674ecb0b4757fb979dcb4173d20e75326d322a64ad7f81f3796658d3a"
     },
     "packages/flutter/fixtures/EXPECTED_OUTCOMES.json": {
       "bytes": 28076,
@@ -254,8 +254,8 @@
   },
   "outputs": {
     "fixtures/bundle.js": {
-      "bytes": 126265,
-      "sha256": "2a2bcaed69e348d216451eaa32e9687a32832ecfa9c014301927063c1a7a6a0a"
+      "bytes": 127232,
+      "sha256": "2a421049e1bd9e9ccdf6e83ebc25a3042898260ddd62227cc6544481be0f24b0"
     }
   }
 }

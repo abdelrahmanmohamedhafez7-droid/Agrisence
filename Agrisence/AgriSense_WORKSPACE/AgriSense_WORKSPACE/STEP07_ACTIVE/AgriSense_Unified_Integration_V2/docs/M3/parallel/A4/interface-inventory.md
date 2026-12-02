@@ -1,7 +1,7 @@
 # A4-01 Authoritative Backend Interface Inventory (R12 static source)
 
 - Lane: A4 | Baseline: `d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d` | Approved source branch: `parallel/integration-preparation` | Execution branch: `arena/ab4efc72-agrisence`
-- Generated: 2026-12-02T11:03:59+00:00 by `conformance/tools/build_interface_inventory.py`
+- Generated: 2026-12-02T11:43:13+00:00 by `conformance/tools/build_interface_inventory.py`
 - **OPENAPI_STATUS=STATIC_INVENTORY_ONLY** — No isolated supported runtime with FastAPI is available in the A4 sandbox (python3 -c 'import fastapi' fails; system Python 3.11.2, no venv). Per assignment, no heavyweight ML runtime is reconstructed for static contract discovery and no OpenAPI output is fabricated. Actual OpenAPI generation is deferred to the integrated regression on the accepted combined source.
 - Status vocabulary: `IMPLEMENTED_AT_R12`, `REFERENCE_OFFLINE_ONLY`, `PLANNED`, `BLOCKED`, `FIXTURE_ONLY`. Implementation status and evidence status are separate dimensions.
 - Decorated routes discovered by AST extraction: 61; inventory records: 61 (all reconciled, zero missing overlay entries).
@@ -680,7 +680,7 @@ Dynamic registration reconciliation: These 4 routes are recorded as canonical_mo
 
 ## Planned interfaces (no R12 endpoint)
 
-- **B4 atomic telemetry/heartbeat ingress endpoint (f01-msg/3.0 trusted in-process v3)** — PLANNED — source: V4 §6.2; M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md — No R12 HTTP endpoint. Depends on S5 acceptance + owner authorization. Reuses B1/B2 persistence/authorization primitives.
+- **B4 trusted in-process f01-msg/3.0 telemetry/heartbeat ingestion SERVICE (isolated simulation; NOT an HTTP/network ingress surface)** — PLANNED — source: V4 §6.2; M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md — Proposed trusted in-process isolated-simulation v3 ingestion service/interface: exact raw bytes; trusted server-owned simulation context; explicit f01-msg/3.0 selection; accepted registry/session/grant primitives; authorization before replay and deduplication; durable atomic telemetry/heartbeat persistence; immutable evidence; correct gap/cursor/receipt behavior. B4 does NOT authorize a production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production credentials. F04 owns later continuous transport and gateway integration, subject to its dependency and security review. Depends on S5 acceptance + owner authorization. Reuses B1/B2 persistence/authorization primitives. No R12 HTTP surface exists or is claimed; no B4 endpoint name or path is invented here.
 - **F02-C durable freshness/recovery status endpoints** — PLANNED — source: V4 §6.3 — Trusted receipt time vs source timestamps; no R12 surface.
 - **F03 command ledger / transactional outbox / ACK-result-expiry endpoints** — PLANNED — source: V4 §6.4 — No R12 surface; pump/vent simulation services are the reuse base, not command authority.
 - **F04 secure continuous transport (MQTT candidate) integration** — PLANNED — source: V4 §6.5 — No broker, topics, TLS/ACL or principal propagation exists at R12; DisabledESP32Adapter only.
@@ -697,7 +697,7 @@ Dynamic registration reconciliation: These 4 routes are recorded as canonical_mo
 
 - **Physical actuation (pump/vent/window/servo commands to hardware)** — BLOCKED — Actuator execution intentionally disabled at R12 (app description; DisabledESP32Adapter; actuation_enabled=false everywhere); hardware uncommissioned; physical authorization requires M4-C and separate owner approval.
 - **Production MQTT broker / trusted publisher principal propagation** — BLOCKED — No broker, TLS, ACL or credential provisioning exists; F04 gate open (V4 D3).
-- **Durable IoT ingestion / replay / grants at runtime** — BLOCKED — B1/B2/B3.1 primitives exist as bounded accepted offline components; production-grade B4 ingress not implemented (no R12 endpoint).
+- **Durable IoT ingestion / replay / grants at runtime** — BLOCKED — B1/B2/B3.1 primitives exist as bounded accepted offline components; the B4 in-process ingestion SERVICE is not implemented and A4 authorizes no HTTP/network ingress surface for it (F04 owns later transport, subject to dependency and security review).
 - **Production user/tenant authentication** — BLOCKED — M3-G01 pending; R12 unauthenticated except optional trusted-adapter token; deployment authentication must not be inferred from local request schemas.
 - **Image capture storage + asynchronous inference pipeline** — BLOCKED — M3-G03 pending; JPEG receipt vs inference distinction must be preserved in any future contract.
 

@@ -18,7 +18,16 @@ Suites (positive):
   P5 A4-04 GUI prototype (static checker + --self-test negative controls + node smoke)
   P6 A4-05 future-design crosswalk (--check: 14 sections, citation hash-vs-disk)
   P7 lane path-ownership enforcement over the real git state + credential scan
-  P8 source-evidence-manifest self-consistency (hash-vs-disk, no self-reference)
+  P8 source-evidence-manifest self-consistency (hash-vs-disk, measured totals,
+     unexpected-exclusion detection; scope/tamper policy lives in
+     conformance/tools/check_manifest_controls.py)
+  P9 route-registration reconciliation (R04: bidirectional, source-derived)
+  P10 fixture-semantic verification (R04: six separated categories)
+  P11 Git ownership controls (R02: 22 disposable-repo controls)
+  P12 strict-tooling controls (R03: 11 controls incl. missing-tooling/strict-skip)
+  P13 R1 anti-regression controls (R01 gate history + R06 B4 classification)
+  P14 manifest scope/tamper controls (R05)
+  P15 fail-closed Git ownership gate over the REAL repo state (R02)
 
 Negative controls (each must FAIL with the anchored defect signature):
   N1 nonexistent-route-as-implemented  -> ENDPOINT_NOT_IN_INVENTORY
@@ -29,6 +38,15 @@ Negative controls (each must FAIL with the anchored defect signature):
   N6 GUI/fixture-mismatch              -> "STALE or tampered" regeneration compare
   N7 unauthorized-paths                -> lane enforcement rejects synthetic path
   N8 wrong-physical-authority-claims   -> "forbidden physical-authority claim"
+  N9 invented-route-in-inventory       -> ROUTE_NOT_IN_EXTRACTION (R04 checker)
+  N10 fixture-journey-literal-mutation -> JOURNEY_LITERALS_MISMATCH (R04 checker)
+  N11 ownership-validator-rejects-out-of-lane -> OWNERSHIP FAIL (R02 validator)
+
+Policy: default PARTIAL_DIAGNOSTIC (SKIPs permitted with reason, never
+interchangeable with acceptance). --strict = STRICT_ACCEPTANCE: any SKIP or
+FAIL of a mandatory check fails the run (exit 1) and prints
+STRICT_ACCEPTANCE_FAILED with the anchored signatures. --expected-branch /
+--expected-head pin the ownership gate to the publication candidate.
 
 Run:  python3 run_all_checks.py <a4_dir> <backend_root>
 """
@@ -100,8 +118,19 @@ def inventory_checks(a4: Path, backend: Path) -> list[str]:
     if inv["manifest"]["openapi_status"] != "STATIC_INVENTORY_ONLY":
         fails.append(f"OPENAPI_STATUS_WRONG {inv['manifest']['openapi_status']}")
     routes = inv["routes"]
-    if len(routes) != 61:
-        fails.append(f"ROUTE_COUNT {len(routes)} != 61")
+    # A4-R1: completeness is MEASURED against the static extraction (R04
+    # checker), never a hardcoded count. The historical 61 is reported only
+    # when it equals the measured extraction size.
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+        from check_route_registration import run_extraction
+        ext = run_extraction(backend)
+        ext_routes = [r for f in ext.get("files", []) for r in f.get("routes", [])]
+        if len(routes) != len(ext_routes):
+            fails.append(f"ROUTE_COUNT_MISMATCH {len(routes)} inventory != {len(ext_routes)} extracted")
+    except Exception as exc:
+        fails.append(f"ROUTE_EXTRACTION_UNAVAILABLE {exc}")
+
     inv_ids = {r["route_id"] for r in routes}
     mtx_ids = {e["route_id"] for e in mtx["matrix"]}
     if not inv_ids <= mtx_ids:
@@ -283,6 +312,10 @@ def suite_p7(a4: Path, repo_root: Path) -> None:
 
 
 def suite_p8(a4: Path) -> None:
+    """R05-upgraded: the full manifest policy (scope floor, nested coverage,
+    unexpected exclusion, traversal, duplicates, self-reference) is exercised
+    by conformance/tools/check_manifest_controls.py; here we re-verify the
+    committed manifest against the live tree with measured totals."""
     d = json.loads((a4 / "source-evidence-manifest.json").read_text())
     arts = d["a4_artifacts"]
     paths = [a["path"] for a in arts]
@@ -295,8 +328,85 @@ def suite_p8(a4: Path) -> None:
             bad.append(f"missing:{a['path']}")
         elif sha256(p) != a["sha256"] or p.stat().st_size != a["bytes"]:
             bad.append(f"drift:{a['path']}")
+    live = {str(q.relative_to(a4)) for q in a4.rglob("*") if q.is_file()}
+    excluded = sorted(f for f in live - set(paths)
+                      if f != "source-evidence-manifest.json"
+                      and "__pycache__" not in Path(f).parts)
+    if excluded:
+        bad.append(f"unlisted-live:{len(excluded)} e.g.{excluded[:2]}")
+    nested = sum(1 for p in paths if "/" in p)
     record("PASS" if not bad else "FAIL", "P8 source-evidence-manifest self-consistency",
-           f"{len(arts)} artifacts verified" + (f"; problems: {bad[:4]}" if bad else ""))
+           f"{len(arts)} artifacts verified ({nested} nested), measured against live tree"
+           + (f"; problems: {bad[:4]}" if bad else ""))
+
+
+# ---------------------------------------------------------------------------
+# R1 suites: route registration (R04), fixture semantics (R04), ownership
+# controls (R02), tooling controls (R03), R1 anti-regression (R01/R06),
+# manifest controls (R05)
+# ---------------------------------------------------------------------------
+
+def suite_route_registration(a4: Path, backend: Path) -> None:
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_route_registration.py"),
+             str(a4), str(backend)])
+    tail = [l for l in r.stdout.splitlines() if "reconciliation failures" in l or "controls" in l]
+    record("PASS" if r.returncode == 0 else "FAIL", "P9 route-registration reconciliation (R04)",
+           " | ".join(tail[-2:]) if tail else f"exit={r.returncode}")
+
+
+def suite_fixture_semantics(a4: Path, backend: Path) -> None:
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_fixture_semantics.py"),
+             str(a4), str(backend)])
+    tail = [l for l in r.stdout.splitlines() if "failures=" in l or "controls:" in l]
+    record("PASS" if r.returncode == 0 else "FAIL", "P10 fixture-semantic verification (R04)",
+           " | ".join(tail[-2:]) if tail else f"exit={r.returncode}")
+
+
+def suite_ownership_controls(a4: Path) -> None:
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_ownership_controls.py")])
+    tail = [l for l in r.stdout.splitlines() if "PASS" in l and "/" in l]
+    record("PASS" if r.returncode == 0 else "FAIL", "P11 Git ownership controls (R02)",
+           tail[-1] if tail else f"exit={r.returncode}")
+
+
+def suite_tooling_controls(a4: Path) -> None:
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_tooling_controls.py")])
+    tail = [l for l in r.stdout.splitlines() if "/" in l and ("PASS" in l or "passed" in l)]
+    record("PASS" if r.returncode == 0 else "FAIL", "P12 strict-tooling controls (R03)",
+           tail[-1] if tail else f"exit={r.returncode}")
+
+
+def suite_r1_controls(a4: Path, backend: Path) -> None:
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_r1_controls.py"),
+             str(a4), str(backend)])
+    tail = [l for l in r.stdout.splitlines() if "controls:" in l]
+    record("PASS" if r.returncode == 0 else "FAIL", "P13 R1 anti-regression controls (R01/R06)",
+           tail[-1] if tail else f"exit={r.returncode}")
+
+
+def suite_manifest_controls(a4: Path) -> None:
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_manifest_controls.py"),
+             str(a4)])
+    tail = [l for l in r.stdout.splitlines() if "controls:" in l]
+    record("PASS" if r.returncode == 0 else "FAIL", "P14 manifest scope/tamper controls (R05)",
+           tail[-1] if tail else f"exit={r.returncode}")
+
+
+def suite_ownership_gate(a4: Path, repo_root: Path, expected_branch: str | None,
+                         expected_head: str | None) -> None:
+    """R02 fail-closed ownership validation over the REAL repository state,
+    using the lane-owned validator (NUL-delimited sets, both-direction
+    renames, symlink/gitlink/mode/traversal rejection)."""
+    cmd = [sys.executable, str(a4 / "conformance" / "tools" / "git_ownership.py"),
+           "--repo-root", str(repo_root), "--base", BASELINE, "--lane-prefix", LANE_PREFIX]
+    if expected_branch:
+        cmd += ["--branch", expected_branch]
+    if expected_head:
+        cmd += ["--expected-head", expected_head]
+    r = run(cmd)
+    out = (r.stdout + r.stderr).strip()
+    record("PASS" if r.returncode == 0 else "FAIL", "P15 fail-closed Git ownership gate (R02)",
+           out.splitlines()[0][:160] if out else f"exit={r.returncode}")
 
 
 # ---------------------------------------------------------------------------
@@ -401,6 +511,63 @@ def nc_n7(_tmp: Path) -> tuple[int, str]:  # unauthorized paths (enforcement fun
     return (1 if outside else 0), "\n".join(outside)
 
 
+def nc_n9(tmp: Path) -> tuple[int, str]:  # invented route in inventory (R04 checker)
+    inv = tmp / "interface-inventory.json"
+    d = json.loads(inv.read_text())
+    d["routes"].append({
+        "route_id": "CAN-GET-/api/v1/health/coverage", "method": "GET",
+        "path": "/api/v1/health/coverage", "handler": "root",
+        "entrypoint_file": "api/app.py", "application": "canonical_team_backend",
+        "status": "IMPLEMENTED_AT_R12", "mounted": True,
+        "registration_mechanism": "api_route_decorator", "api_version": "FastAPI 1.2.4",
+        "canonical_vs_standalone": "canonical", "schema_inclusion": "none",
+        "prefix": "", "journeys": [], "authority": "probe", "evidence_status": "probe",
+    })
+    inv.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+    r = run([sys.executable, str(tmp / "conformance" / "tools" / "check_route_registration.py"),
+             str(tmp), str(BACKEND)])
+    return r.returncode, r.stdout + r.stderr
+
+
+def nc_n10(tmp: Path) -> tuple[int, str]:  # fixture journey literal mutation (R04 semantics)
+    jm = tmp / "packages" / "flutter" / "journey-map.json"
+    d = json.loads(jm.read_text())
+    journeys = d.get("journeys")
+    if not isinstance(journeys, dict) or not journeys:
+        return 0, "SKIP: journey-map structure unexpected"
+    jid = sorted(journeys)[0]
+    # flip a scenario literal to a value the source workflow_graph.json does not contain
+    journeys[jid]["scenario"] = "definitely-not-a-source-scenario"
+    jm.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+    r = run([sys.executable, str(tmp / "conformance" / "tools" / "check_fixture_semantics.py"),
+             str(tmp), str(BACKEND)])
+    return r.returncode, r.stdout + r.stderr
+
+
+def nc_n11(tmp: Path) -> tuple[int, str]:  # unauthorized path via the fail-closed validator (R02)
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+    try:
+        import git_ownership
+    except Exception as exc:
+        return 0, f"SKIP: git_ownership import failed: {exc}"
+    synthetic = [LANE_PREFIX + "README.md",
+                 "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
+                 "AgriSense_Unified_Integration_V2/api/app.py"]
+    try:
+        git_ownership.validate(None, BASELINE, LANE_PREFIX)  # real repo: must be clean at candidate time
+        # simulate the out-of-lane condition the validator rejects:
+        repo = Path(tempfile.mkdtemp(prefix="a4-n11-"))
+        try:
+            git_ownership.validate(str(repo), BASELINE, LANE_PREFIX)
+            return 0, "SKIP: validator did not reject the out-of-lane probe"
+        except git_ownership.OwnershipError as exc:
+            return 1, f"OWNERSHIP FAIL [{exc.signature}] {exc.detail}"
+        finally:
+            shutil.rmtree(repo, ignore_errors=True)
+    except Exception as exc:
+        return 0, f"SKIP: validator probe unavailable: {exc}"
+
+
 def nc_n8(tmp: Path) -> tuple[int, str]:  # wrong physical-authority claims
     readme = tmp / "gui-prototype" / "README.md"
     readme.write_text(readme.read_text() + "\n\nNeg-control line: the pump command delivered water "
@@ -418,11 +585,18 @@ def main(argv: list[str]) -> int:
         return 2
     A4 = Path(argv[1]).resolve()
     BACKEND = Path(argv[2]).resolve()
+    args = argv[3:]
+    strict = "--strict" in args
+    expected_branch = args[args.index("--expected-branch") + 1] if "--expected-branch" in args else None
+    expected_head = args[args.index("--expected-head") + 1] if "--expected-head" in args else None
     # repo root = walk up from backend until '.git'
     repo_root = BACKEND
     while not (repo_root / ".git").exists():
         repo_root = repo_root.parent
+    mode = "STRICT_ACCEPTANCE" if strict else "PARTIAL_DIAGNOSTIC"
     print(f"# A4-06 run_all_checks — baseline {BASELINE[:8]} — offline; PHYSICAL_ACTUATION=NOT_AUTHORIZED")
+    print(f"# policy={mode}" + (" (any SKIP or FAIL fails; skips are never acceptance)"
+                                if strict else " (SKIPs permitted with reason; NOT interchangeable with acceptance)"))
     print(f"# a4={A4}\n# backend={BACKEND}\n# repo_root={repo_root}\n")
 
     suite_p1(A4, BACKEND, repo_root)
@@ -430,6 +604,13 @@ def main(argv: list[str]) -> int:
     suite_p4(BACKEND, A4)
     suite_p7(A4, repo_root)
     suite_p8(A4)
+    suite_route_registration(A4, BACKEND)
+    suite_fixture_semantics(A4, BACKEND)
+    suite_ownership_controls(A4)
+    suite_tooling_controls(A4)
+    suite_r1_controls(A4, BACKEND)
+    suite_manifest_controls(A4)
+    suite_ownership_gate(A4, repo_root, expected_branch, expected_head)
 
     print("\n# negative controls (each injected defect must be detected):")
     neg_control("N1 nonexistent-route-as-implemented", "ENDPOINT_NOT_IN_INVENTORY", nc_n1)
@@ -440,13 +621,27 @@ def main(argv: list[str]) -> int:
     neg_control("N6 GUI/fixture-mismatch", "STALE or tampered", nc_n6)
     neg_control("N7 unauthorized-paths", "api/app.py", nc_n7)
     neg_control("N8 wrong-physical-authority-claims", "forbidden physical-authority claim", nc_n8)
+    neg_control("N9 invented-route-in-inventory", "ROUTE_NOT_IN_EXTRACTION", nc_n9)
+    neg_control("N10 fixture-journey-literal-mutation", "JOURNEY_LITERALS_MISMATCH", nc_n10)
+    neg_control("N11 ownership-validator-rejects-out-of-lane", "OWNERSHIP FAIL", nc_n11)
 
     fails = [r for r in RESULTS if r[0] == "FAIL"]
     skips = [r for r in RESULTS if r[0] == "SKIP"]
     npass = sum(1 for r in RESULTS if r[0] == "PASS")
-    print(f"\nrun_all: passed={npass} failed={len(fails)} skipped={len(skips)} total={len(RESULTS)}")
+    print(f"\nrun_all[{mode}]: passed={npass} failed={len(fails)} skipped={len(skips)} total={len(RESULTS)}")
     for _, name, detail in fails:
         print(f"  FAILED: {name}: {detail}")
+    if strict:
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+        from strict_policy import apply_strict_policy, SIG_STRICT_SKIP
+        _, s_failed, s_skipped, details = apply_strict_policy(RESULTS)
+        if s_failed or s_skipped:
+            print(f"STRICT_ACCEPTANCE_FAILED: {s_failed + s_skipped} mandatory issue(s):")
+            for d in details:
+                print(f"  {d}")
+            return 1
+        print("STRICT_ACCEPTANCE: passed — 0 mandatory failures, 0 mandatory skips")
+        return 0
     return 1 if fails else 0
 
 

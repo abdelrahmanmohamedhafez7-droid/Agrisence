@@ -16,7 +16,7 @@ All paths are relative to the backend root at the frozen baseline; hashes comput
 |---|---|---|---|
 | `requirements.txt` | dependency lock baseline for reproducible install | `4100b8953853e2616efa4c5ef7a8f4b17a7889a204cbdaa6ef5d282135dcc32e` | 363 |
 | `docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md` | V4 §8.2 M5 table (5.01–5.05) + Gate SW/FULL definitions | `61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d` | 71112 |
-| `docs/M3/parallel/A4/interface-inventory.json` | A4-01 inventory (release-surface truth per route) | `50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827` | 216641 |
+| `docs/M3/parallel/A4/interface-inventory.json` | A4-01 inventory (release-surface truth per route) | `03ec75b7f36b209c06dc2a7d212415ec50374f52d0e8c1a63d47130c40a44f69` | 217518 |
 | `docs/M3/parallel/A4/gui-prototype/README.md` | A4-04 GUI limits (fixture-only; framework approval pending) | `33873716777011f80c02e55360ac2350b0518dc6770d18db2342630df969c6fd` | 7730 |
 | `api/app.py` | runtime entrypoint whose startup/clean-install must be proven | `aae28c6dd1b0b028f24971cb5832bde28fd6c13b9c7b722c297eb4ad72686ce2` | 120591 |
 

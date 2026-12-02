@@ -34,7 +34,7 @@ production auth/tenancy claim may be made from this package.
 |---|---|---|
 | Users/roles/memberships, login/session, tenant isolation, IDOR protection | BLOCKED (absent) | M3-G01 (`PLANNED`) |
 | Authorization scopes per user/device | BLOCKED (absent) | M3-G01 / F03-F05 |
-| Device enrollment over network, grants, revocation | BLOCKED (offline reference only) | B4 ingress + G01 |
+| Device enrollment over network, grants, revocation | BLOCKED (offline reference only) | B4 in-process ingestion service (no HTTP/network surface; F04 owns transport) + G01 |
 | Production-authenticated deployment mode | BLOCKED (no deployment authorized) | M5 |
 
 ## 3. Consequences the Flutter client must handle honestly

@@ -54,5 +54,5 @@
       "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
     }
   },
-  "x-notes": "In-memory six-sample climate buffer per scope; cadence restart returns 202; NOT a durable ingress (B4 future)."
+  "x-notes": "In-memory six-sample climate buffer per scope; cadence restart returns 202; NOT a durable ingress (B4 future in-process ingestion service — proposed; no HTTP/network surface; F04 owns transport)."
 }

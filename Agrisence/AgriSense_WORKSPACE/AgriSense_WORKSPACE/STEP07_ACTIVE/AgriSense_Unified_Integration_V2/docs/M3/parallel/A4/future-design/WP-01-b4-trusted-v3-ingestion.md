@@ -27,7 +27,7 @@ All paths are relative to the backend root at the frozen baseline; hashes comput
 
 ## 3. Current code/assets at the R12 baseline
 
-At R12 there is NO durable ingestion endpoint: A4-01 records the B4 ingress endpoint as PLANNED (no R12 HTTP surface). Accepted B1/B2/B3.1 primitives exist as bounded offline components (schema, registry, binding, boot/session, replay evidence). The F01 validator accepts structure only; it holds no cross-message ordering state (recorded A4-03 limitation).
+At R12 there is NO durable ingestion: A4-01 records B4 as a PLANNED trusted in-process ingestion SERVICE for isolated simulation (exact raw bytes, trusted server-owned simulation context, explicit f01-msg/3.0 selection, authorization before replay/dedup, durable atomic telemetry/heartbeat persistence, immutable evidence) — NOT an HTTP/network ingress surface, with no invented endpoint name or path. Accepted B1/B2/B3.1 primitives exist as bounded offline components (schema, registry, binding, boot/session, replay evidence). The F01 validator accepts structure only; it holds no cross-message ordering state (recorded A4-03 limitation).
 
 ## 4. Accepted predecessors and evidence
 
@@ -35,11 +35,11 @@ B1 bounded acceptance, B2 bounded owner acceptance (incl. B2.3 boot/session/repl
 
 ## 5. Prerequisites and execution gate
 
-Execution gate (handoff): 'S5 accepted, owner authorizes B4'. Prerequisites: S5 acceptance record; owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 evidence re-verified against the integration candidate SHA.
+Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED and dependency-gated on durable telemetry persistence and trusted device authentication. Prerequisites: S5 acceptance record; owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 evidence re-verified against the integration candidate SHA.
 
 ## 6. Boundaries and prohibitions
 
-No B4 implementation in the A4 lane (NO_DOWNSTREAM_IMPLEMENTATION). No new production endpoint now. Do not redesign accepted B1/B2/B3.1 from scratch (handoff A4-05). No contract freeze from offline acceptance alone. No MQTT/transport claims (F04 owns those). Do not consume A1/A2/A3 moving heads.
+No B4 implementation in the A4 lane (NO_DOWNSTREAM_IMPLEMENTATION). B4 does NOT authorize a production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production credentials; F04 owns later continuous transport and gateway integration, subject to its dependency and security review requirements. No new production endpoint now. Do not redesign accepted B1/B2/B3.1 from scratch (handoff A4-05). No contract freeze from offline acceptance alone. No MQTT/transport claims (F04 owns those). Do not consume A1/A2/A3 moving heads.
 
 ## 7. Open decisions (owner/coordinator)
 
@@ -67,7 +67,7 @@ Partial-commit corruption on crash (mitigation: transactional writes + restart t
 
 ## 13. Distinctions from similarly named or related work
 
-B4 (durable ingestion) is NOT F02-C (independent freshness/status worker on durable receipts — V4: 'Separate from G02 broader orchestration'), NOT B1/B2/B3.1 (accepted bounded predecessors B4 must not redesign), and NOT the R12 in-request cycle path (api/unified_workflow.py) which remains request-triggered until B4 lands.
+B4 (durable ingestion) is NOT F02-C (independent freshness/status worker on durable receipts — V4: 'Separate from G02 broader orchestration'), NOT B1/B2/B3.1 (accepted bounded predecessors B4 must not redesign), and NOT the R12 in-request cycle path (api/unified_workflow.py) which remains request-triggered until B4 lands. B4 remains a PROPOSED trusted in-process isolated-simulation v3 ingestion service/interface and does NOT authorize a production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production credentials; A4 authorizes no B4 production or simulation ingress (dependency-gated, pending S5 + owner authorization; F04 owns later transport).
 
 ## 14. Status vocabulary and non-commitment
 

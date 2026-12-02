@@ -63,19 +63,28 @@ PACKAGES = [
             ("contracts/f01/vectors/v2/vectors.json", "accepted v3 vectors incl. duplicate_keys, new_session_same_content, underflow"),
             ("docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md", "V4 §6.2 B4 scope + critical path"),
         ],
-        "s3": ("At R12 there is NO durable ingestion endpoint: A4-01 records the B4 ingress endpoint as PLANNED "
-               "(no R12 HTTP surface). Accepted B1/B2/B3.1 primitives exist as bounded offline components "
+        "s3": ("At R12 there is NO durable ingestion: A4-01 records B4 as a PLANNED trusted in-process ingestion "
+               "SERVICE for isolated simulation (exact raw bytes, trusted server-owned simulation context, explicit "
+               "f01-msg/3.0 selection, authorization before replay/dedup, durable atomic telemetry/heartbeat "
+               "persistence, immutable evidence) — NOT an HTTP/network ingress surface, with no invented endpoint "
+               "name or path. Accepted B1/B2/B3.1 primitives exist as bounded offline components "
                "(schema, registry, binding, boot/session, replay evidence). The F01 validator accepts structure "
                "only; it holds no cross-message ordering state (recorded A4-03 limitation)."),
         "s4": ("B1 bounded acceptance, B2 bounded owner acceptance (incl. B2.3 boot/session/replay closure), "
                "F01 Gate A owner acceptance of f01-msg/3.0 as reference, and S5 consolidated compatibility "
                "acceptance (S3+S4 integrated) are the predecessors named by the handoff gate column."),
-        "s5": ("Execution gate (handoff): 'S5 accepted, owner authorizes B4'. Prerequisites: S5 acceptance record; "
+        "s5": ("Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED and "
+               "dependency-gated on durable telemetry persistence and trusted device authentication. "
+               "Prerequisites: S5 acceptance record; "
                "owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 "
                "evidence re-verified against the integration candidate SHA."),
-        "s6": ("No B4 implementation in the A4 lane (NO_DOWNSTREAM_IMPLEMENTATION). No new production endpoint now. "
-               "Do not redesign accepted B1/B2/B3.1 from scratch (handoff A4-05). No contract freeze from offline "
-               "acceptance alone. No MQTT/transport claims (F04 owns those). Do not consume A1/A2/A3 moving heads."),
+        "s6": ("No B4 implementation in the A4 lane (NO_DOWNSTREAM_IMPLEMENTATION). B4 does NOT authorize a "
+               "production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, "
+               "real hardware control, or production credentials; F04 owns later continuous transport and gateway "
+               "integration, subject to its dependency and security review requirements. No new production endpoint "
+               "now. Do not redesign accepted B1/B2/B3.1 from scratch (handoff A4-05). No contract freeze from "
+               "offline acceptance alone. No MQTT/transport claims (F04 owns those). Do not consume A1/A2/A3 "
+               "moving heads."),
         "s7": ("Owner must authorize B4 start after S5. Final DB engine/hosting remains an outstanding owner "
                "decision (handoff: no engine chosen without owner; SQLite local simulation policy applies until "
                "then). Trusted publisher principal propagation is an F04/open decision that B4 must not assume."),
@@ -104,7 +113,11 @@ PACKAGES = [
         "s13": ("B4 (durable ingestion) is NOT F02-C (independent freshness/status worker on durable receipts — "
                 "V4: 'Separate from G02 broader orchestration'), NOT B1/B2/B3.1 (accepted bounded predecessors "
                 "B4 must not redesign), and NOT the R12 in-request cycle path (api/unified_workflow.py) which "
-                "remains request-triggered until B4 lands."),
+                "remains request-triggered until B4 lands. B4 remains a PROPOSED trusted in-process "
+                "isolated-simulation v3 ingestion service/interface and does NOT authorize a production HTTP "
+                "ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware "
+                "control, or production credentials; A4 authorizes no B4 production or simulation ingress "
+                "(dependency-gated, pending S5 + owner authorization; F04 owns later transport)."),
     },
     {
         "id": "WP-02", "slug": "f02-c-durable-freshness-recovery",
@@ -293,8 +306,17 @@ PACKAGES = [
                 "prior-gate artifacts); vector drift (mitigation: hash-pinned suites); environment drift "
                 "(mitigation: clean-host re-run per V4 §9 discipline)."),
         "s13": ("F05 != G06 (G06 is the six-journey application-facing acceptance; F05 is the IoT-stack gate); "
-                "F05 != M5 (release readiness); F05 != per-component acceptance (B1/B2/B3.1/F01 already "
-                "accepted in isolation)."),
+                "F05 != M5 (release readiness); F05 != per-component acceptance (B1/B2/B3.1/F01 were accepted "
+                "per their bounded components, not at an integrated surface). Gate history, corrected: S3 at R12 "
+                "is PARTIAL (A1 active, not finally accepted); the isolated A2 disease candidate is accepted and "
+                "frozen (accepted executable 71a9df1fabd70e75d938c0ddedcd270b30f7605c, frozen evidence HEAD "
+                "73075c2952d1fc4d42a82735e09a883f5443d150) but is NOT integrated into the immutable R12 baseline "
+                "— integrated S4 remains pending; the A3 lane is accepted and frozen in preparation (accepted "
+                "executable 697f140ee5373f5e6c698a5244b5509149419c2c, frozen evidence HEAD "
+                "2c3c47756845027a21730c81525746281d1e8461) — that is preparatory runtime verification only, not "
+                "baseline integration; integrated runtime verification remains pending; S5 is unaccepted and "
+                "dependency-gated on durable telemetry persistence and trusted device authentication; B4 is a "
+                "proposed in-process ingestion service and A4 authorizes no B4 production or simulation ingress."),
     },
     {
         "id": "WP-06", "slug": "m3-g01-tenant-auth",
@@ -439,7 +461,10 @@ PACKAGES = [
         "s12": ("Receipt-as-diagnosis confusion (mitigation: explicit status separation tests); storage growth "
                 "(mitigation: retention review); crop substitution bugs (mitigation: negative vectors); "
                 "invented images (mitigation: real-bytes-only rule + digest checks)."),
-        "s13": ("G03 != S4 (S4 disease contracts are accepted in isolation; G03 owns capture scheduling + "
+        "s13": ("G03 != S4 (the isolated A2 disease candidate is accepted and frozen as separate candidate "
+                "identities — accepted executable 71a9df1fabd70e75d938c0ddedcd270b30f7605c, frozen evidence HEAD "
+                "73075c2952d1fc4d42a82735e09a883f5443d150 — but it is NOT integrated into the immutable R12 "
+                "baseline and integrated S4 acceptance remains pending; G03 owns capture scheduling + "
                 "durable jobs); G03 != F01 image vectors (accepted reference, reused not redefined); G03 != "
                 "M4-C camera hardware verification (physical gate)."),
     },
@@ -649,7 +674,7 @@ def sha256_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def build(a4: Path, backend: Path) -> int:
+def build(a4: Path, backend: Path | None = None) -> int:
     out = a4 / "future-design"
     out.mkdir(parents=True, exist_ok=True)
     errors: list[str] = []
@@ -823,12 +848,13 @@ def check(a4: Path, backend: Path) -> int:
 
 
 def main(argv):
-    if len(argv) < 3:
+    args = [a for a in argv[1:] if not a.startswith("--")]
+    if len(args) < 2:
         print(__doc__, file=sys.stderr)
         return 2
-    a4 = Path(argv[1]).resolve()
-    backend = Path(argv[2]).resolve()
-    if "--check" in argv[3:]:
+    a4 = Path(args[0]).resolve()
+    backend = Path(args[1]).resolve()
+    if "--check" in argv[1:]:
         return check(a4, backend)
     return build(a4, backend)
 

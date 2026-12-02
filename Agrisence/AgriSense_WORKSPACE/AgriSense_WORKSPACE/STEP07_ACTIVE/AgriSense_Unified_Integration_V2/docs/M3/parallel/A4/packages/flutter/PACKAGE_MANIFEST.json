@@ -3,7 +3,7 @@
   "package_version": "0.1.0-a4.draft",
   "disposition": "FLUTTER_PACKAGE_DRAFT (pre-freeze; not production-ready)",
   "lane": "A4",
-  "generated_at_utc": "2026-12-02T11:03:59+00:00",
+  "generated_at_utc": "2026-12-02T11:44:36+00:00",
   "baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
   "approved_source_branch": "parallel/integration-preparation",
   "execution_branch": "arena/ab4efc72-agrisence",
@@ -43,18 +43,18 @@
   "artifacts": [
     {
       "path": "README.md",
-      "sha256": "6b8102a448b33f46671adc67848010861bfd0c8962f777ce4dcf590ee24b93ee",
-      "bytes": 8795
+      "sha256": "d079cff5e3c44d74df745e692c37cd3df0e0152fe0a386321b9a160a07e4adeb",
+      "bytes": 8944
     },
     {
       "path": "auth-tenant-limitations.md",
-      "sha256": "c1f0fdf6312411d99ab05afe6612172a16c3544a33ce60fb2152c7e86adb84da",
-      "bytes": 4221
+      "sha256": "f8807beda9afdbb7f4960920a6cf9d78062e4fa6d1798d3fbc1135c1de48b151",
+      "bytes": 4288
     },
     {
       "path": "endpoints/flutter-endpoint-inventory.json",
-      "sha256": "704b87a3d6925d199f56b9d02c347e9d213e14f44b45aa4c31045310044c62ff",
-      "bytes": 33975
+      "sha256": "386b50c674ecb0b4757fb979dcb4173d20e75326d322a64ad7f81f3796658d3a",
+      "bytes": 34062
     },
     {
       "path": "error-retry-guidance.md",
@@ -378,8 +378,8 @@
     },
     {
       "path": "schemas/reading.schema.json",
-      "sha256": "ac183cce0e6eac1773087e50e38114ea2aba2f60dbb9356d2139a00e2f3e3b13",
-      "bytes": 1499
+      "sha256": "160e5f6e693bcf7773e6034dd7657420d8d5035f4aa614a2e5a322d72f2d0323",
+      "bytes": 1586
     },
     {
       "path": "schemas/vent-initialize.schema.json",

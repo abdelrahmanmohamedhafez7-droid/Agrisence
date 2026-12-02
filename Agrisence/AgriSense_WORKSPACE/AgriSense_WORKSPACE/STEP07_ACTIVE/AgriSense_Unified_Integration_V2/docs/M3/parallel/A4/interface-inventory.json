@@ -2,7 +2,7 @@
   "manifest": {
     "artifact": "interface-inventory.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:03:59+00:00",
+    "generated_at_utc": "2026-12-02T11:43:13+00:00",
     "generated_by": "docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
@@ -4238,10 +4238,10 @@
   ],
   "planned_interfaces_no_r12_endpoint": [
     {
-      "name": "B4 atomic telemetry/heartbeat ingress endpoint (f01-msg/3.0 trusted in-process v3)",
+      "name": "B4 trusted in-process f01-msg/3.0 telemetry/heartbeat ingestion SERVICE (isolated simulation; NOT an HTTP/network ingress surface)",
       "status": "PLANNED",
       "source": "V4 \u00a76.2; M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md",
-      "note": "No R12 HTTP endpoint. Depends on S5 acceptance + owner authorization. Reuses B1/B2 persistence/authorization primitives."
+      "note": "Proposed trusted in-process isolated-simulation v3 ingestion service/interface: exact raw bytes; trusted server-owned simulation context; explicit f01-msg/3.0 selection; accepted registry/session/grant primitives; authorization before replay and deduplication; durable atomic telemetry/heartbeat persistence; immutable evidence; correct gap/cursor/receipt behavior. B4 does NOT authorize a production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production credentials. F04 owns later continuous transport and gateway integration, subject to its dependency and security review. Depends on S5 acceptance + owner authorization. Reuses B1/B2 persistence/authorization primitives. No R12 HTTP surface exists or is claimed; no B4 endpoint name or path is invented here."
     },
     {
       "name": "F02-C durable freshness/recovery status endpoints",
@@ -4320,7 +4320,7 @@
     {
       "name": "Durable IoT ingestion / replay / grants at runtime",
       "status": "BLOCKED",
-      "reason": "B1/B2/B3.1 primitives exist as bounded accepted offline components; production-grade B4 ingress not implemented (no R12 endpoint)."
+      "reason": "B1/B2/B3.1 primitives exist as bounded accepted offline components; the B4 in-process ingestion SERVICE is not implemented and A4 authorizes no HTTP/network ingress surface for it (F04 owns later transport, subject to dependency and security review)."
     },
     {
       "name": "Production user/tenant authentication",

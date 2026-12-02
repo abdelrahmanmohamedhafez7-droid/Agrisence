@@ -47,39 +47,19 @@
   },
   "a4_artifacts": [
     {
-      "path": "interface-inventory.json",
-      "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827",
-      "bytes": 216641
+      "path": "COORDINATION_PACKET.txt",
+      "sha256": "d3a88fc4e4c34b2bb60c762637cd8972c43305ec823fd356799cd5e245b98c26",
+      "bytes": 7732
     },
     {
-      "path": "interface-inventory.md",
-      "sha256": "133d88a9abda354352b201365b41a3f4c33c61c3626cd5e881588963cb4711b3",
-      "bytes": 73934
+      "path": "INTEGRATION_PREPARATION_REPORT.md",
+      "sha256": "7dda409245f04a1a6dddc45e85e68be85c418388b5805fe352459c7da04b9844",
+      "bytes": 20413
     },
     {
-      "path": "interface-status-matrix.json",
-      "sha256": "954bced5520be26664e566f8da9f6a7289c0fec88c9af381f6bbdaa22a95c1c3",
-      "bytes": 51895
-    },
-    {
-      "path": "conformance/tools/extract_route_inventory.py",
-      "sha256": "0c85ea9a043c7b646075adfab15ef263ae47005bf8112491bcccdbb490560dd7",
-      "bytes": 11171
-    },
-    {
-      "path": "conformance/tools/build_interface_inventory.py",
-      "sha256": "58439997656d930bbe011878270790297078277895c865f8d1d680f3be5a40ce",
-      "bytes": 60082
-    },
-    {
-      "path": "conformance/tools/generate_flutter_package.py",
-      "sha256": "5b9d828c93d6db48cc35711136850e061a824885495089bd8df69735fabf82b5",
-      "bytes": 67618
-    },
-    {
-      "path": "conformance/tools/finalize_flutter_manifest.py",
-      "sha256": "db89d363970be0e9e0c37f8bd7c4ee03b0ced12447b6bc5943dbc1728cee1636",
-      "bytes": 3878
+      "path": "conformance/check_embedded_package.py",
+      "sha256": "899cffe9fa589ffcf410b72b78875f536610f516122606c8efd401532f289c10",
+      "bytes": 13312
     },
     {
       "path": "conformance/check_flutter_fixtures.py",
@@ -87,9 +67,99 @@
       "bytes": 14587
     },
     {
-      "path": "evidence/a4-cp00/verification.md",
-      "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf",
-      "bytes": 5260
+      "path": "conformance/check_gui_prototype.py",
+      "sha256": "7a4400c3bf2e928090e36148510c1f537e3dc0b30963cbc28c64f91a015a66dd",
+      "bytes": 14821
+    },
+    {
+      "path": "conformance/run_all_checks.py",
+      "sha256": "941f4896d81748e220079ba085fd6c37f1f06154f28d7a0eafb6fd3efd21c226",
+      "bytes": 32928
+    },
+    {
+      "path": "conformance/tools/build_future_design.py",
+      "sha256": "a0b74cef56a1b90baa0c2ebaa6f47b79e928091c34b6c4264b44cae59c280311",
+      "bytes": 70345
+    },
+    {
+      "path": "conformance/tools/build_gui_bundle.py",
+      "sha256": "1c05dd1c33f7580dfbae8b8d88cf138697624d21d6596245ad9a8a5502b32772",
+      "bytes": 27430
+    },
+    {
+      "path": "conformance/tools/build_interface_inventory.py",
+      "sha256": "9fb50009e551f092ba7381cd595ce50bff0479f622c4663fbe10a36fcceebf5a",
+      "bytes": 61129
+    },
+    {
+      "path": "conformance/tools/check_fixture_semantics.py",
+      "sha256": "1fde3d22d2941b447f1491b5071a2e386461e7595f180b13562a89f2fe1fc38b",
+      "bytes": 25884
+    },
+    {
+      "path": "conformance/tools/check_manifest_controls.py",
+      "sha256": "b695e8ebc9ca4cfcca6a64a7ccec466e7b64bbc661c3c43e0f7bec8f7c028867",
+      "bytes": 11300
+    },
+    {
+      "path": "conformance/tools/check_ownership_controls.py",
+      "sha256": "df79fe9a8f0d7c9f78254abc83f540cec96e582555df847199fffde28f30e8df",
+      "bytes": 15561
+    },
+    {
+      "path": "conformance/tools/check_r1_controls.py",
+      "sha256": "fbcf5ea579578dce2c606becc9ddd7ff019e6e8e4278e0c0cefde9d6dbcafbb3",
+      "bytes": 16592
+    },
+    {
+      "path": "conformance/tools/check_route_registration.py",
+      "sha256": "9cb363d4b23c93956fde92485d505cd451919ae823a60e77d18f4f9ef1d8b5b0",
+      "bytes": 21006
+    },
+    {
+      "path": "conformance/tools/check_tooling_controls.py",
+      "sha256": "af05e6e952a9a9a0ff438179dec6b169d78a7a835e95b92f4f86fd0d817a9348",
+      "bytes": 9959
+    },
+    {
+      "path": "conformance/tools/extract_route_inventory.py",
+      "sha256": "0c85ea9a043c7b646075adfab15ef263ae47005bf8112491bcccdbb490560dd7",
+      "bytes": 11171
+    },
+    {
+      "path": "conformance/tools/finalize_flutter_manifest.py",
+      "sha256": "db89d363970be0e9e0c37f8bd7c4ee03b0ced12447b6bc5943dbc1728cee1636",
+      "bytes": 3878
+    },
+    {
+      "path": "conformance/tools/generate_flutter_package.py",
+      "sha256": "5b9d828c93d6db48cc35711136850e061a824885495089bd8df69735fabf82b5",
+      "bytes": 67618
+    },
+    {
+      "path": "conformance/tools/git_ownership.py",
+      "sha256": "6d35f2656be2e0a3a56f13294e0e54a1516d98ee1a6683252dc37f07c3ad3d6b",
+      "bytes": 13679
+    },
+    {
+      "path": "conformance/tools/gui_smoke_test.cjs",
+      "sha256": "7d2c168ac7ade66649eff693418c3afc2ac36e4868fb8297581280dc2a9d565d",
+      "bytes": 10342
+    },
+    {
+      "path": "conformance/tools/provision_tooling.py",
+      "sha256": "bbbc719a0ddd97046791aa50b7c00e2cf6b6d2aac6fbbb6fe416cab1a6f0f1b9",
+      "bytes": 14837
+    },
+    {
+      "path": "conformance/tools/run_f01_reference_checks.py",
+      "sha256": "24e8432746b7926f88b9435172f3d3a06a371d1f32bcd0232593885060da669d",
+      "bytes": 12683
+    },
+    {
+      "path": "conformance/tools/strict_policy.py",
+      "sha256": "2dbb95fd67a556ec27f91206f3cc9b27c8b75f4757cb87c37994ce0d300d0297",
+      "bytes": 2409
     },
     {
       "path": "evidence/a4-01/route-extraction-raw.json",
@@ -102,69 +172,14 @@
       "bytes": 8357
     },
     {
-      "path": "packages/flutter/PACKAGE_MANIFEST.json",
-      "sha256": "c0666c92abfad2dffb41a1e4a38c1f6a7e2e3f05fc3703b3f864fc531e3ac45d",
-      "bytes": 15509
-    },
-    {
       "path": "evidence/a4-02/flutter-conformance-run.txt",
       "sha256": "e35fcf3fa33f23805ab3ee96b11c03ea1d0107bfd5ea8fb80905b7620da0f6cd",
       "bytes": 239
     },
     {
-      "path": "packages/embedded/README.md",
-      "sha256": "968396b217bb1100c2c106e9bb3bb398f3a542953888cc3a31ab963ed52a2177",
-      "bytes": 9529
-    },
-    {
-      "path": "packages/embedded/PACKAGE_SOURCES.json",
-      "sha256": "024618fe7791be051f797178c0815942316b299a67ddf83f14854998fdb46916",
-      "bytes": 9151
-    },
-    {
-      "path": "packages/embedded/PACKAGE_MANIFEST.json",
-      "sha256": "49a9a601f52c3746499aa609e26f999985593f2939bc736c6b188ab8f1d0099d",
-      "bytes": 3326
-    },
-    {
-      "path": "packages/embedded/contract-coverage.json",
-      "sha256": "853261e9efcf1abfd06e05fad951ea0ea74f38b0897e3726ee66e93d2e605c2d",
-      "bytes": 9296
-    },
-    {
-      "path": "packages/embedded/f01-semantic-map.md",
-      "sha256": "747603329980b8c092fae968511bf0cdfeb5a13acc76e5b99d48c195af9a40df",
-      "bytes": 6787
-    },
-    {
-      "path": "packages/embedded/f01-reference-verification.md",
-      "sha256": "fed3bc0fde191ac3fe10149db3a3877db586705ccafc1aa247f11ea3d62ef54c",
-      "bytes": 5443
-    },
-    {
-      "path": "packages/embedded/gap-duplicate-replay-semantics.md",
-      "sha256": "b699c5a1eb8a12cfa9f0a9459f45acbf8774e11b9aabe5eecdc11f96c30d7d0f",
-      "bytes": 5758
-    },
-    {
-      "path": "packages/embedded/resource-ids.json",
-      "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea",
-      "bytes": 3701
-    },
-    {
-      "path": "conformance/check_embedded_package.py",
-      "sha256": "899cffe9fa589ffcf410b72b78875f536610f516122606c8efd401532f289c10",
-      "bytes": 13312
-    },
-    {
-      "path": "conformance/tools/run_f01_reference_checks.py",
-      "sha256": "24e8432746b7926f88b9435172f3d3a06a371d1f32bcd0232593885060da669d",
-      "bytes": 12683
-    },
-    {
-      "path": "evidence/a4-03/node-vector-verification.txt",
-      "sha256": "7045f60b7736cf9d3ba2c572b9fc78c740235b76f000c24939be07c017359347",
-      "bytes": 704
+      "path": "evidence/a4-03/embedded-package-check-run.txt",
+      "sha256": "0f8a65635b59ecbfb096176a3b7c1cfb383ccc1f253e62b7ed958754203832a1",
+      "bytes": 291
     },
     {
       "path": "evidence/a4-03/f01-reference-check-results.json",
@@ -177,79 +192,14 @@
       "bytes": 348
     },
     {
-      "path": "evidence/a4-03/embedded-package-check-run.txt",
-      "sha256": "0f8a65635b59ecbfb096176a3b7c1cfb383ccc1f253e62b7ed958754203832a1",
-      "bytes": 291
-    },
-    {
-      "path": "gui-prototype/README.md",
-      "sha256": "33873716777011f80c02e55360ac2350b0518dc6770d18db2342630df969c6fd",
-      "bytes": 7730
-    },
-    {
-      "path": "gui-prototype/app.js",
-      "sha256": "87ce5f7502001556d2532175e4471fea874a7b294347efd683dad9d6f87a42e3",
-      "bytes": 16577
-    },
-    {
-      "path": "gui-prototype/fixtures/bundle-manifest.json",
-      "sha256": "dae3067ff1bee62be65ee42619239e8a478e8fa5f6d5276beb962b86f962f30e",
-      "bytes": 11571
-    },
-    {
-      "path": "gui-prototype/fixtures/bundle.js",
-      "sha256": "2a2bcaed69e348d216451eaa32e9687a32832ecfa9c014301927063c1a7a6a0a",
-      "bytes": 126265
-    },
-    {
-      "path": "gui-prototype/index.html",
-      "sha256": "845202587775910a26a813e9459894a937a18c1a627691c0afd7f977ea98af76",
-      "bytes": 6926
-    },
-    {
-      "path": "gui-prototype/styles.css",
-      "sha256": "0f3cbc6839e1b8dafcf080a7c5022c368266a0538d3850425e3d35c14a07859d",
-      "bytes": 7646
-    },
-    {
-      "path": "conformance/check_gui_prototype.py",
-      "sha256": "7a4400c3bf2e928090e36148510c1f537e3dc0b30963cbc28c64f91a015a66dd",
-      "bytes": 14821
-    },
-    {
-      "path": "conformance/tools/build_gui_bundle.py",
-      "sha256": "1c05dd1c33f7580dfbae8b8d88cf138697624d21d6596245ad9a8a5502b32772",
-      "bytes": 27430
-    },
-    {
-      "path": "conformance/tools/gui_smoke_test.cjs",
-      "sha256": "7d2c168ac7ade66649eff693418c3afc2ac36e4868fb8297581280dc2a9d565d",
-      "bytes": 10342
+      "path": "evidence/a4-03/node-vector-verification.txt",
+      "sha256": "7045f60b7736cf9d3ba2c572b9fc78c740235b76f000c24939be07c017359347",
+      "bytes": 704
     },
     {
       "path": "evidence/a4-04/gui-check-run.txt",
       "sha256": "f88eca12ac1f797270e4a5e6bab45f890ff0d2b6578a6e4d460bc00800ff36c1",
       "bytes": 803
-    },
-    {
-      "path": "future-design/README.md",
-      "sha256": "e57ffd312abbe032460bbe53dd18fbceea3bc04a5f2cda33678f7e6c0ff8555e",
-      "bytes": 4464
-    },
-    {
-      "path": "future-design/crosswalk.json",
-      "sha256": "08d1c69ba5e14c9857794936c4924512b2caf25a5e6daaf0f90d55732a53088b",
-      "bytes": 23990
-    },
-    {
-      "path": "conformance/tools/build_future_design.py",
-      "sha256": "5d4e28497dbfa82e4543c82172cbc3f6ff46209ece8f3d72d147e0e1cd87513a",
-      "bytes": 67535
-    },
-    {
-      "path": "conformance/run_all_checks.py",
-      "sha256": "f344b17c128aeb4ea6678e8e4a1c4b282c38ff05b67064e67354fc4e4ebb6950",
-      "bytes": 22150
     },
     {
       "path": "evidence/a4-05/future-design-build-check.txt",
@@ -262,24 +212,19 @@
       "bytes": 2689
     },
     {
-      "path": "INTEGRATION_PREPARATION_REPORT.md",
-      "sha256": "9198a8908dd54bbf8d9a815c1d658c1d597b6c5b323317d150af01e065b4874f",
-      "bytes": 10443
+      "path": "evidence/a4-cp00/verification.md",
+      "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf",
+      "bytes": 5260
     },
     {
-      "path": "shared-change-requests.md",
-      "sha256": "e6db2efbb08cd7805c723356656fe70438957b6493b3a590abc590dcc4f83090",
-      "bytes": 2578
-    },
-    {
-      "path": "COORDINATION_PACKET.txt",
-      "sha256": "76c42d2063991816196c32eae6e2e2308ee5a76546cbd6d15c1f6a64f2212b26",
-      "bytes": 6849
+      "path": "future-design/README.md",
+      "sha256": "e57ffd312abbe032460bbe53dd18fbceea3bc04a5f2cda33678f7e6c0ff8555e",
+      "bytes": 4464
     },
     {
       "path": "future-design/WP-01-b4-trusted-v3-ingestion.md",
-      "sha256": "ee4cbcdb9cb934f811eb5eeb8b9d3e2bc8ef82ddc7d5e4f379eab5e6a20186e1",
-      "bytes": 8096
+      "sha256": "49fda170aa6af28d069c57b9afed5c66d74bfbfed7200a8bf0098f84f14fc665",
+      "bytes": 9182
     },
     {
       "path": "future-design/WP-02-f02-c-durable-freshness-recovery.md",
@@ -298,12 +243,12 @@
     },
     {
       "path": "future-design/WP-05-f05-iot-integration-acceptance.md",
-      "sha256": "fe9868c229fb9d0d0a5d384c34ef53b449b2a83079feb5f92d127cfa35583643",
-      "bytes": 6078
+      "sha256": "7703a77162180e256f6ea663654b4b93c7e72d0ec394af10df0ed9004ca2c41f",
+      "bytes": 6986
     },
     {
       "path": "future-design/WP-06-m3-g01-tenant-auth.md",
-      "sha256": "c62a1e6cc0c046fec786addd0156337adc422b73985a1614dd7e003b1e9aaab3",
+      "sha256": "66e93923f9eba82e2a247ececdd27543e16218c7cab1cbe5dba3b286358caa34",
       "bytes": 6557
     },
     {
@@ -313,8 +258,8 @@
     },
     {
       "path": "future-design/WP-08-m3-g03-camera-inference-jobs.md",
-      "sha256": "27bf741b69acbc171bd3192acf95d29f6beec4d4ac8857ae870f14b718c8a5c0",
-      "bytes": 6545
+      "sha256": "64391b64bd77537abc38f630deaaa743f1f5074375952664708641736fc41f47",
+      "bytes": 6822
     },
     {
       "path": "future-design/WP-09-m3-g04-faults-alerts.md",
@@ -328,19 +273,504 @@
     },
     {
       "path": "future-design/WP-11-m3-g06-six-journey-acceptance.md",
-      "sha256": "763cddfdda39bff733563b277bb25a90197f11ba32793e9ef506dd520b12c3e1",
+      "sha256": "14ecfc28a033aa6375293f0c33a059c56b5ef304465f8003c5374485675e42f1",
       "bytes": 6413
     },
     {
       "path": "future-design/WP-12-m5-release-readiness.md",
-      "sha256": "620b4580b9c032653b0aae329dcd98ac6438207072b31fb2d890c8cd6c8f4beb",
+      "sha256": "ca6921667b2ad7eebda3948f4874e861f0b6b473ff7bcac261c5671dee23720d",
       "bytes": 6266
+    },
+    {
+      "path": "future-design/crosswalk.json",
+      "sha256": "178c0641f74986b7726d4afefb2464d093bea6ea2cd33eaa4f9036956f1ec1b7",
+      "bytes": 23990
+    },
+    {
+      "path": "gui-prototype/README.md",
+      "sha256": "33873716777011f80c02e55360ac2350b0518dc6770d18db2342630df969c6fd",
+      "bytes": 7730
+    },
+    {
+      "path": "gui-prototype/app.js",
+      "sha256": "87ce5f7502001556d2532175e4471fea874a7b294347efd683dad9d6f87a42e3",
+      "bytes": 16577
+    },
+    {
+      "path": "gui-prototype/fixtures/bundle-manifest.json",
+      "sha256": "ab4d4e5064bc1637ebd231dda3536951cbe2fdab6e5e45bc1dccb7baeedaca8a",
+      "bytes": 11571
+    },
+    {
+      "path": "gui-prototype/fixtures/bundle.js",
+      "sha256": "2a421049e1bd9e9ccdf6e83ebc25a3042898260ddd62227cc6544481be0f24b0",
+      "bytes": 127232
+    },
+    {
+      "path": "gui-prototype/index.html",
+      "sha256": "845202587775910a26a813e9459894a937a18c1a627691c0afd7f977ea98af76",
+      "bytes": 6926
+    },
+    {
+      "path": "gui-prototype/styles.css",
+      "sha256": "0f3cbc6839e1b8dafcf080a7c5022c368266a0538d3850425e3d35c14a07859d",
+      "bytes": 7646
+    },
+    {
+      "path": "interface-inventory.json",
+      "sha256": "03ec75b7f36b209c06dc2a7d212415ec50374f52d0e8c1a63d47130c40a44f69",
+      "bytes": 217518
+    },
+    {
+      "path": "interface-inventory.md",
+      "sha256": "bf6735ffcf796f2d25552bdd75981188ebd235d980fff6d2aae47a73e5876702",
+      "bytes": 74811
+    },
+    {
+      "path": "interface-status-matrix.json",
+      "sha256": "821a5a92a45ff86706b160b038d5b4a9e1ef0a913d698ecf1f628f29d1383766",
+      "bytes": 52015
+    },
+    {
+      "path": "packages/embedded/PACKAGE_MANIFEST.json",
+      "sha256": "49a9a601f52c3746499aa609e26f999985593f2939bc736c6b188ab8f1d0099d",
+      "bytes": 3326
+    },
+    {
+      "path": "packages/embedded/PACKAGE_SOURCES.json",
+      "sha256": "024618fe7791be051f797178c0815942316b299a67ddf83f14854998fdb46916",
+      "bytes": 9151
+    },
+    {
+      "path": "packages/embedded/README.md",
+      "sha256": "968396b217bb1100c2c106e9bb3bb398f3a542953888cc3a31ab963ed52a2177",
+      "bytes": 9529
+    },
+    {
+      "path": "packages/embedded/contract-coverage.json",
+      "sha256": "853261e9efcf1abfd06e05fad951ea0ea74f38b0897e3726ee66e93d2e605c2d",
+      "bytes": 9296
+    },
+    {
+      "path": "packages/embedded/f01-reference-verification.md",
+      "sha256": "fed3bc0fde191ac3fe10149db3a3877db586705ccafc1aa247f11ea3d62ef54c",
+      "bytes": 5443
+    },
+    {
+      "path": "packages/embedded/f01-semantic-map.md",
+      "sha256": "747603329980b8c092fae968511bf0cdfeb5a13acc76e5b99d48c195af9a40df",
+      "bytes": 6787
+    },
+    {
+      "path": "packages/embedded/gap-duplicate-replay-semantics.md",
+      "sha256": "b699c5a1eb8a12cfa9f0a9459f45acbf8774e11b9aabe5eecdc11f96c30d7d0f",
+      "bytes": 5758
+    },
+    {
+      "path": "packages/embedded/resource-ids.json",
+      "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea",
+      "bytes": 3701
+    },
+    {
+      "path": "packages/flutter/PACKAGE_MANIFEST.json",
+      "sha256": "2519071fb12a6bda1a17f7e8542610dbba76473c89f6901eb216d7668a595d7b",
+      "bytes": 15509
+    },
+    {
+      "path": "packages/flutter/README.md",
+      "sha256": "d079cff5e3c44d74df745e692c37cd3df0e0152fe0a386321b9a160a07e4adeb",
+      "bytes": 8944
+    },
+    {
+      "path": "packages/flutter/auth-tenant-limitations.md",
+      "sha256": "f8807beda9afdbb7f4960920a6cf9d78062e4fa6d1798d3fbc1135c1de48b151",
+      "bytes": 4288
+    },
+    {
+      "path": "packages/flutter/endpoints/flutter-endpoint-inventory.json",
+      "sha256": "386b50c674ecb0b4757fb979dcb4173d20e75326d322a64ad7f81f3796658d3a",
+      "bytes": 34062
+    },
+    {
+      "path": "packages/flutter/error-retry-guidance.md",
+      "sha256": "a9e85cf73c7e783280392a7c9c5c7455b76c52d7212852b5bacdee9be0df9f15",
+      "bytes": 5943
+    },
+    {
+      "path": "packages/flutter/fixtures/EXPECTED_OUTCOMES.json",
+      "sha256": "3bd33a789004e63bd22d73215444c22206c01beebc986d226c1dc9a059a7a76f",
+      "bytes": 28076
+    },
+    {
+      "path": "packages/flutter/fixtures/documented/neg-internal-cycle-500.json",
+      "sha256": "048ab07a21b3542fb55583d907b3f3ca42d065e793fa45016cea2791ebfc4925",
+      "bytes": 828
+    },
+    {
+      "path": "packages/flutter/fixtures/documented/neg-internal-disease-sanitized-503.json",
+      "sha256": "18bcbbc001933e89629f3365411eb263e88229bccca5076e1a069d42c2f36271",
+      "bytes": 816
+    },
+    {
+      "path": "packages/flutter/fixtures/documented/neg-internal-workflow-irrigation-500.json",
+      "sha256": "11f4462765945c0829da8ed163a6e7148a39968b47e8573427af230a1e63adae",
+      "bytes": 757
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-components.json",
+      "sha256": "e3e3825ba42cf62f5a349690778cf297559ed9ed4e28f189515dc439b29b3a09",
+      "bytes": 895
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-health.json",
+      "sha256": "f637c654c87a3f49fdfa8961f0e536a4cece0c95a59d99689f1e185f321e0074",
+      "bytes": 797
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-integration-status.json",
+      "sha256": "c41a00c90fc600953573a083c7605bff8978de7d97ba0e7a1567b8fe9848eb4e",
+      "bytes": 896
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-irrigation-state-get.json",
+      "sha256": "32c39f5386bec1a6773d6b414b51531a52518f3c9f2dd98fac904656f430949d",
+      "bytes": 725
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-pump-create-created-envelope.json",
+      "sha256": "37615aaded13ef52f7208edfc78bf6dc69fac3d03d42a344fa7a6ea0c3b15f53",
+      "bytes": 817
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-readings-batch-202-restart.json",
+      "sha256": "a4c88040a37117a396d7a430a042b902389f6df47fa2782f9a5c6292538aaa5c",
+      "bytes": 816
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-workflow-evaluate-j2-rank.json",
+      "sha256": "b51c02b9ecb09aba977de1fd3e7ba648eddf70c7a0b5b2ed6afa0a66e13f9b69",
+      "bytes": 1957
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-workflow-monitor-disease-unavailable.json",
+      "sha256": "75488b677f1517765a141808cd059d96c4b67691e1f52d4192b7393d7856d059",
+      "bytes": 1064
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-workflow-monitor-no-image.json",
+      "sha256": "2ff980b58acebd0ec8c341352dbb77b6101d08c6e9dc9fd14da6cf40ccb8b21f",
+      "bytes": 851
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-workflow-monitor-with-disease.json",
+      "sha256": "497a96ecb4570a52125bfa0331a499bab50357650d3dba9b455757e631a8f623",
+      "bytes": 1285
+    },
+    {
+      "path": "packages/flutter/fixtures/mocks/mock-workflow-plan.json",
+      "sha256": "f7a0748a8ccf3b8dccd66b3a6b56e6b7e1cfa3e56abc78231d09950b99faf032",
+      "bytes": 941
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-confirmed-dose-invalid-token.json",
+      "sha256": "90be13abde5929722bf16bba34b1594a8cb0f7ff1c6272f0d3a45cfb6e49c6de",
+      "bytes": 876
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-confirmed-dose-zero-volume.json",
+      "sha256": "7977b0fe11094b39b77c62f538698ffc1ed46756a7d3fcf624964795c55bea5a",
+      "bytes": 807
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-cycle-open-field.json",
+      "sha256": "1e04323a1d85eaf462dbe2e8385b712b8f7f6fa6cd704c6b1799beb14039edb7",
+      "bytes": 846
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-cycle-stale-buffer.json",
+      "sha256": "0d4bb97b0198487a2bb522bb97455f204d5dbcfbf13e4ee28f497a8e81e8327a",
+      "bytes": 888
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-cycle-unregistered-crop.json",
+      "sha256": "71d268a7e8723d6eaee18411ae2a14ac421031ed06d9563061c87bc3b91c1785",
+      "bytes": 870
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-disease-predict-bad-mime.json",
+      "sha256": "dc73399cb96391bfb8282b9a0c145f9bbaa6709a3cb12bba88919ba49c376e87",
+      "bytes": 642
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-disease-predict-unsupported-crop.json",
+      "sha256": "2a5777662650f2fcf323b1fe1685719464d2f774c656515a26c769ee4cd612d9",
+      "bytes": 782
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-irrigation-state-missing-token.json",
+      "sha256": "40d41dfbc5609a74c02340c7ff1bc2df797c326191b7ed07c6d7728600394c4e",
+      "bytes": 888
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-monitor-unsupported-crop-bad-mime.json",
+      "sha256": "331fbcef593abe8c94d211dba9c7e954c60b92348891bd9dd4e2d471727c0e01",
+      "bytes": 749
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-monitor-wrong-scenario.json",
+      "sha256": "6a41ea8d34c676773a8b9270b79b26c3bf5229595eca99505799de8c21375f97",
+      "bytes": 668
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-pump-create-both-water-sources.json",
+      "sha256": "c7ffb8e383019f54517a56ed08bda34e9fafbd027a76f6f7fe4c399520f5bd11",
+      "bytes": 1159
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-pump-create-missing-dose.json",
+      "sha256": "736f7d73163e8b64933516d1162cfce32205134acb4c843a5efa32c18bbbf735",
+      "bytes": 979
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-pump-create-simulation-string.json",
+      "sha256": "7fdfe6d84b26ed60339ffcd31d81fe051bf9bc4b5892c752611b0178b2f7b7e8",
+      "bytes": 1128
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-pump-transition-bad-event-type.json",
+      "sha256": "40e3a98b587becd7cb5882014d4ccdfea4c6fdee06045b77eab3decd8f919b82",
+      "bytes": 856
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-pump-transition-bool-version.json",
+      "sha256": "0fa21e0394c17d3a405c5328052768670782650462200666d9781ae75318eeb8",
+      "bytes": 836
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-readings-batch-empty.json",
+      "sha256": "29e5e7c94b3ce53f795aa38cb974b1ac020027c7ee18a4b2c9a4ab17d2f19dbb",
+      "bytes": 640
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-vent-measurement-bool-value.json",
+      "sha256": "25f5fe2519b99c17da6ecbc33d12fc30bf1c1a8c34bde10b6b05377ca5b1fdf7",
+      "bytes": 874
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-vent-transition-unsupported-event.json",
+      "sha256": "4771825db98f706c43c16a5ae01b36ca4d6699aae1b47262005fd614f7ee1150",
+      "bytes": 947
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-blank-farm-scope.json",
+      "sha256": "a4103f9b87af946169817129e35f56fcbf87011c3a14bc2d4e6204cc29261345",
+      "bytes": 1046
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-invalid-planting-date.json",
+      "sha256": "53445ad4eff0a55284422b264ead50c789968b747de4561c282097f966f77b5a",
+      "bytes": 853
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-missing-environment.json",
+      "sha256": "aac130b6e6ee82c417dc93003acfcbd680baf846de50bc40d3051f870eb50971",
+      "bytes": 901
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-month-boolean.json",
+      "sha256": "2cff4419ca0ab810a2ec974a6bb8270a71506aa7e025fe5eb70687ae06a96204",
+      "bytes": 961
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-month-out-of-range.json",
+      "sha256": "ccd454855c315036223f86ef23f97e2955d62e07cf76204ba3884d2cf74028d0",
+      "bytes": 912
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-recommend-with-crop.json",
+      "sha256": "7db13da2c9dd6be3239bf72db8475cad0132691c5ceac2343b9f742b6419dd71",
+      "bytes": 1014
+    },
+    {
+      "path": "packages/flutter/fixtures/negative/neg-workflow-scope-conflict.json",
+      "sha256": "0025cc6a35fa5b49e96a1e899339259ba7559a9fa9ac8ee64708ca2064eda976",
+      "bytes": 941
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-confirmed-dose.json",
+      "sha256": "71c3c3f6a94726ed1affbe1ac06bd481b893913ce50df427935371fdb7c3fc25",
+      "bytes": 1137
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j1-open-field-plant-selected-tomato.json",
+      "sha256": "c3cd5bc62ca30f2ef8d8bbc5ff75f64b99ab30904dea38f15f9344cc3ff97e18",
+      "bytes": 1401
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j2-open-field-recommend.json",
+      "sha256": "fbf90f8c6e4c940f1767a0fdca62699ce6c7936ff3a81d1d5bf293daa92b6d25",
+      "bytes": 1187
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j3-open-field-monitor-cucumber.json",
+      "sha256": "9780a9e6d0a1b06c1f04762e9a034ac7507a28e9db4f2640e3edb3b1c17b4357",
+      "bytes": 1134
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j4-greenhouse-plant-selected-tomato.json",
+      "sha256": "f81de08135a18fae834587b292fa6091c8a3d9d5fef6793e4399d7bca687875f",
+      "bytes": 1108
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j5-greenhouse-recommend.json",
+      "sha256": "42ceaddba355ef42e1aee64aa56677e1671acaf3583caff99fac14be2694cbab",
+      "bytes": 998
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j6-greenhouse-monitor-tomato.json",
+      "sha256": "228f7beafd10259a8e63961d1e612a5c6014992353ecf506b4d9d2e944886799",
+      "bytes": 1156
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-j6-irrigation-block.json",
+      "sha256": "b37dab87ab4c65b15be488e7ae158005dea4729e69e210507ae8356b931f1d44",
+      "bytes": 1180
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-pre-planting-open-field.json",
+      "sha256": "115a068bceab8f16f9de2902cc76f45fb582cde00aba4cd29f852fe1d6ef50a7",
+      "bytes": 1021
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-pump-create.json",
+      "sha256": "44abe8224b432844e0ce885373097b7d36530e7d491ab19f14988f3a43f7d31f",
+      "bytes": 1577
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-pump-transition-acknowledge.json",
+      "sha256": "ccb74d1f5e152fa02830528386effaa2bdc45074dabe55a8a555566e6ad856ce",
+      "bytes": 991
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-readings-batch-6.json",
+      "sha256": "e0cfc48c2481193c65c2653086a7eb9133f6fbaf8bf4bd210e8743cf4199fc97",
+      "bytes": 3030
+    },
+    {
+      "path": "packages/flutter/fixtures/positive/pos-vent-initialize-window-a.json",
+      "sha256": "4e167ca65e94fba28e0f655169c87da72874e8cc07e6c6408ddf74ac99631c80",
+      "bytes": 1054
+    },
+    {
+      "path": "packages/flutter/flutter-interop-checklist.md",
+      "sha256": "ea6963c881605bc36c82145d0eb8534a36c89e6292b36a6525321f27981117ab",
+      "bytes": 3854
+    },
+    {
+      "path": "packages/flutter/journey-map.json",
+      "sha256": "73a986e2253b47f037ce6b7d341876a8a0eac5cfd603023e041606d812c843eb",
+      "bytes": 1203
+    },
+    {
+      "path": "packages/flutter/schemas/confirmed-dose.schema.json",
+      "sha256": "a2cba52715f788a440854b4aacd8657341f02acf668a77b567e40d5adaa0c89b",
+      "bytes": 2000
+    },
+    {
+      "path": "packages/flutter/schemas/cycle-context.schema.json",
+      "sha256": "66b2d2af6dbcf76e34b7324bfdcffc0559bf237b39c0e19c6743583b5bd18fdd",
+      "bytes": 2664
+    },
+    {
+      "path": "packages/flutter/schemas/error-envelope.schema.json",
+      "sha256": "3832aff6fbdbbe18980a9ab2818681ea8ff2d133876f8b250200f9e05dfcd9ed",
+      "bytes": 1164
+    },
+    {
+      "path": "packages/flutter/schemas/irrigation-state.schema.json",
+      "sha256": "2db29fe63ce89a0265ff8ab5b2762470bad7d2678be720a09dfe79cc7041ae03",
+      "bytes": 1560
+    },
+    {
+      "path": "packages/flutter/schemas/pre-planting-request.schema.json",
+      "sha256": "d8b941ffe4ce9e60afdf08d80e52c7f91af618906374a624d2f1e76f74da80e2",
+      "bytes": 2183
+    },
+    {
+      "path": "packages/flutter/schemas/pump-operation-create.schema.json",
+      "sha256": "fc1b1ac7ded79855589f02da81c2885c3f4f39b359f73fe478b8c7f3d149277f",
+      "bytes": 3302
+    },
+    {
+      "path": "packages/flutter/schemas/pump-transition.schema.json",
+      "sha256": "04bf9c861b82f88cc406ad011f558ad00efcba75dd431ef8b725f79ce9f27f6f",
+      "bytes": 1979
+    },
+    {
+      "path": "packages/flutter/schemas/reading-batch.schema.json",
+      "sha256": "e92c120361f515f956fa43cd9436f9db798ad4314604454f7bc0a451a52537a9",
+      "bytes": 355
+    },
+    {
+      "path": "packages/flutter/schemas/reading.schema.json",
+      "sha256": "160e5f6e693bcf7773e6034dd7657420d8d5035f4aa614a2e5a322d72f2d0323",
+      "bytes": 1586
+    },
+    {
+      "path": "packages/flutter/schemas/vent-initialize.schema.json",
+      "sha256": "1447eceaf743f6b3a0b0c68c4630509e9d4265da8adf2057bb3e60629fa38394",
+      "bytes": 1457
+    },
+    {
+      "path": "packages/flutter/schemas/vent-measurement.schema.json",
+      "sha256": "c07a4bbfb5231c5ee55ebb470a3872e6bc35264bf61ac10c07125747cbdabf1b",
+      "bytes": 917
+    },
+    {
+      "path": "packages/flutter/schemas/vent-operation-create.schema.json",
+      "sha256": "58c24a8019f306c4a7a072c7b4ffa9c89d41ee879ed737e2df359fbb3ce989c4",
+      "bytes": 2520
+    },
+    {
+      "path": "packages/flutter/schemas/vent-transition.schema.json",
+      "sha256": "5d2c0e7572be53b1fd269712589ee028809de9d24cb608471ab5c0a5a3dad1ba",
+      "bytes": 3002
+    },
+    {
+      "path": "packages/flutter/schemas/workflow-request.schema.json",
+      "sha256": "d9d6c01a11fd074a3675ccb92d4e6e951d69d6f33a0a8f31b6b4b71067407e06",
+      "bytes": 4762
+    },
+    {
+      "path": "packages/flutter/state-mapping.json",
+      "sha256": "c554627c2ba5697e405e752e759eabe7d001851072019f984a1e82bded91e532",
+      "bytes": 7600
+    },
+    {
+      "path": "packages/flutter/state-mapping.md",
+      "sha256": "1fbfb0452acd8bb59b9eed2ea9767b5f29bfb08b9f9686d4b0018c89589a008d",
+      "bytes": 5821
+    },
+    {
+      "path": "packages/flutter/versioning-compatibility.md",
+      "sha256": "09d507e3fa635193062daafe6e5a6fbc26ced7a09a21b26160ad2b242a1a2dfb",
+      "bytes": 4445
+    },
+    {
+      "path": "path-ownership-manifest.txt",
+      "sha256": "ca4a2e4b08516e7fc60f37d7c86d0b567234fde24416a6eee94d3e038ae1d5dd",
+      "bytes": 14260
+    },
+    {
+      "path": "shared-change-requests.md",
+      "sha256": "e6db2efbb08cd7805c723356656fe70438957b6493b3a590abc590dcc4f83090",
+      "bytes": 2578
     }
   ],
   "notes": [
     "All source blob identities are git blob SHAs at the immutable baseline; nothing outside docs/M3/parallel/A4 was modified.",
     "OPENAPI_STATUS=STATIC_INVENTORY_ONLY (no FastAPI in isolated A4 sandbox; no fabrication; see interface-inventory.json manifest).",
     "A2/A3 frozen evidence may be cited separately by A4 but their behavior is NOT implemented in R12 and their code is NOT combined with A4 artifacts.",
-    "A4-02 Flutter package: 76 artifacts under packages/flutter/ (14 schemas, 13 positive, 25 negative, 3 documented-internal, 11 mocks, endpoint inventory, journey map, state mapping, expected outcomes); conformance 817 checks / 0 failures."
+    "A4-02 Flutter package: 77 files under packages/flutter/ — PACKAGE_MANIFEST.json hash-covers the other 76 artifacts (it excludes itself by design); composition: 14 schemas, 13 positive, 25 negative, 3 documented-internal, 11 mocks, endpoint inventory, journey map, state mapping (json+md), expected outcomes, README, 3 documentation docs; conformance 817 checks / 0 failures. (A4-R1: the stale '76 artifacts' note reconciled against the measured count; the manifest's own self-exclusion is now explicit.)"
   ]
 }

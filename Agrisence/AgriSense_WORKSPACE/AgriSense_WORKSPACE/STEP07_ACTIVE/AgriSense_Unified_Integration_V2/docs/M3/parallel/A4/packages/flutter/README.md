@@ -7,7 +7,7 @@
 > **Truthfulness labels used throughout this package**
 > - `IMPLEMENTED_AT_R12` — route/model exists in R12 source (statically verified; **not** runtime-tested by A4).
 > - `REFERENCE_OFFLINE_ONLY` — accepted/draft offline reference asset (e.g. F01 REST mock v2 is a **proposed projection**, not a live endpoint).
-> - `PLANNED` — future milestone with no R12 surface (B4, F02-C, F03, F04/F05, M3-G01..G06, M5).
+> - `PLANNED` — future milestone with no R12 surface (B4, F02-C, F03, F04/F05, M3-G01..G06, M5). B4 is a proposed trusted in-process isolated-simulation ingestion service; it authorizes no HTTP/network ingress surface (F04 owns later transport).
 > - `BLOCKED` — capability that must not be claimed (physical actuation, production auth/tenancy, durable IoT ingress, broker, async camera storage).
 > - `FIXTURE_ONLY` — every fixture/mock in this package. Mock responses are **offline fixtures**, never captured live traffic, never proof of external-client interoperability.
 

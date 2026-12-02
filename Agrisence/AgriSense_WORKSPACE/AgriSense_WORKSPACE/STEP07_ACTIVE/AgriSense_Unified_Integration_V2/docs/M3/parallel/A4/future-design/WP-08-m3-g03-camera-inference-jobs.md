@@ -62,7 +62,7 @@ Receipt-as-diagnosis confusion (mitigation: explicit status separation tests); s
 
 ## 13. Distinctions from similarly named or related work
 
-G03 != S4 (S4 disease contracts are accepted in isolation; G03 owns capture scheduling + durable jobs); G03 != F01 image vectors (accepted reference, reused not redefined); G03 != M4-C camera hardware verification (physical gate).
+G03 != S4 (the isolated A2 disease candidate is accepted and frozen as separate candidate identities — accepted executable 71a9df1fabd70e75d938c0ddedcd270b30f7605c, frozen evidence HEAD 73075c2952d1fc4d42a82735e09a883f5443d150 — but it is NOT integrated into the immutable R12 baseline and integrated S4 acceptance remains pending; G03 owns capture scheduling + durable jobs); G03 != F01 image vectors (accepted reference, reused not redefined); G03 != M4-C camera hardware verification (physical gate).
 
 ## 14. Status vocabulary and non-commitment
 

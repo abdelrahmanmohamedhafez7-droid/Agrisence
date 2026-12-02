@@ -17,7 +17,7 @@ All paths are relative to the backend root at the frozen baseline; hashes comput
 | `config/workflow_graph.json` | accepted workflow graph driving J1–J6 | `1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e` | 2301 |
 | `api/unified_workflow.py` | workflow evaluate/monitor handlers (J1–J6 execution path) | `d23808a6b93e9cffe177cae64c07668d3745e82e31de7592cca7e81ffed0029b` | 85838 |
 | `docs/M3/parallel/A4/packages/flutter/journey-map.json` | A4-02 journey map (environment×scenario literals) | `73a986e2253b47f037ce6b7d341876a8a0eac5cfd603023e041606d812c843eb` | 1203 |
-| `docs/M3/parallel/A4/interface-inventory.json` | A4-01 route inventory (status per route) | `50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827` | 216641 |
+| `docs/M3/parallel/A4/interface-inventory.json` | A4-01 route inventory (status per route) | `03ec75b7f36b209c06dc2a7d212415ec50374f52d0e8c1a63d47130c40a44f69` | 217518 |
 | `docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md` | V4 §6.7 G06 row + Gate SW definition (§ Gate SW) | `61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d` | 71112 |
 
 ## 3. Current code/assets at the R12 baseline
