@@ -30,6 +30,8 @@ feasible shape, not a frozen contract:
 | `crop_session` | Stable crop-session identity and history binding | Scope + crop + start/end; historical irrigation/vent/camera records reference stable ID |
 | `device_ownership` | Binds `iot_node` to tenant/farm/plot and enrolling principal | FK to `iot_node` and authoritative plot; unique node; status active/revoked |
 | `principal_scope` (probe name `a6_g01_principal_scope`) | Membership role scoped to farm/plot | Composite FK to `iot_plot`; role/status CHECK; PK includes principal+scope |
+| `device_ownership` (probe name `a6_g01_device_ownership`) | Tenant-consistent node ownership | Composite FK `(mode,environment,node_id,tenant_id)` to the authoritative `iot_node` unique identity **and** composite FK to `iot_plot`; PK `(mode,environment,node_id)`; status CHECK |
+| `migration_marker` (probe name `a6_g01_migration_marker`) | Isolated shadow-plan marker | Exact plan/version row; `already_applied` only after complete structural validation; separate from `iot_schema_meta` |
 | `auth_audit` | Append-only human/authz audit | Actor principal, action, resource, decision, reason, UTC timestamp; no token/secret payloads |
 
 PROPOSED fields on existing entities should be additive nullable columns or
@@ -57,7 +59,12 @@ must not be rewritten.
 - A server-side `PrincipalContext` established by the approved auth strategy;
   never constructed from client user/tenant/farm/plot identifiers.
 - A repository-level authorization boundary with explicit decisions and denial
-  reasons (modeled in `feasibility/authorization/model.py`):
+  reasons (modeled in `feasibility/authorization/model.py`). R1 binds device
+  operations to a finite allowlist (`pump_resource`, `window_resource_a`,
+  `window_resource_b`), the exact source resource key
+  (`v1:[farm,plot]` / `vent_v1:[farm,plot,"a"|"b"]`) and exact required grant
+  kind. Windowless defaults, arbitrary operation strings and grant-purpose
+  substitution are rejected:
   `authorize_resource(principal, resource_claim, action)` and
   `authorize_device_operation(principal, claimed_node, claimed_scope, operation)`.
 - Every protected operation re-reads authoritative membership/role/device state
@@ -74,7 +81,10 @@ must not be rewritten.
    (not `iot_schema_meta` for F02). No historical row rewrite.
 3. **Backfill ownership only from explicitly reviewed mappings.** Unknown
    ownership must remain unassigned/blocked, not guessed.
-4. **Add authorization enforcement** behind the approved principal propagation
+4. **Add authorization enforcement** behind the approved principal propagation.
+   R1 isolates human/service management authorization from device credential
+   verification and device session authority; it does not implement or prove
+   production device authentication.
    mechanism; client scope remains a claim.
 5. **Enable new consumers (G02–G06)** only after F05 acceptance of the
    integrated storage/auth boundary.
@@ -121,5 +131,7 @@ must not be rewritten.
 | Rollback / process interruption / idempotence / partial-state rejection | `REQUIRES_PRODUCTION_INTERFACE_ADAPTATION` |
 | Online backup/restore equivalence | `REQUIRES_PRODUCTION_INTERFACE_ADAPTATION`; production policy `REQUIRES_OWNER_DECISION` |
 | Two-connection concurrency and stale-state checks | `REQUIRES_F05_ACCEPTANCE`; `REQUIRES_G01_IMPLEMENTATION_AND_TEST` |
+| Tenant-consistent composite ownership FK and exact grant binding | `DIRECTLY_REUSABLE_WITHIN_PROVEN_SCOPE` for isolated design evidence; `REQUIRES_G01_IMPLEMENTATION_AND_TEST` for production |
+| Complete shadow structural/marker validation before idempotence | `DIRECTLY_REUSABLE_WITHIN_PROVEN_SCOPE`; production migration semantics `REQUIRES_OWNER_DECISION` and F05 acceptance |
 | Authorization principal/resource model | `REQUIRES_PRODUCTION_INTERFACE_ADAPTATION`; auth strategy `REQUIRES_OWNER_DECISION` |
 | Cross-tenant/IDOR/revocation/role/device negative controls | `REQUIRES_G01_IMPLEMENTATION_AND_TEST` against real API/repository; security certification not established |

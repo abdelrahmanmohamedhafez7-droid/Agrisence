@@ -23,4 +23,6 @@ bounded to isolated feasibility. No owner-controlled decision is exercised here.
 - D03–D07 must be resolved before G01 production authentication/authorization
   implementation and before F04 transport principal propagation is accepted.
 - D08–D10 must be resolved before migrating real/nonempty owner data.
-- A6-CP01 does not recommend an irreversible option in any row.
+- A6-CP01/R1 does not recommend an irreversible option in any row. R1 adds
+  exact resource/grant-purpose and composite ownership evidence only; all ten
+  owner/Central architecture decisions remain open.

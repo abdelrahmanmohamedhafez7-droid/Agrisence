@@ -181,8 +181,8 @@ IOT_SHADOW_DDL = [
         status TEXT NOT NULL CHECK(status IN ('active','revoked')),
         enrolled_at_utc TEXT NOT NULL,
         PRIMARY KEY(mode,environment,node_id),
-        FOREIGN KEY(mode,environment,node_id)
-            REFERENCES iot_node(mode,environment,node_id)
+        FOREIGN KEY(mode,environment,node_id,tenant_id)
+            REFERENCES iot_node(mode,environment,node_id,tenant_id)
             ON UPDATE RESTRICT ON DELETE RESTRICT,
         FOREIGN KEY(mode,environment,tenant_id,farm_key,plot_key)
             REFERENCES iot_plot(mode,environment,tenant_id,farm_key,plot_key)
@@ -196,16 +196,134 @@ IOT_SHADOW_DDL = [
 ]
 
 
+EXPECTED_SHADOW_TABLES = {
+    "a6_g01_principal_scope",
+    "a6_g01_device_ownership",
+    "a6_g01_migration_marker",
+}
+
+
+def _expected_shadow_reference() -> dict:
+    """Build reference metadata by executing the declared experimental DDL.
+
+    The reference is derived from IOT_SHADOW_DDL itself in an in-memory
+    database. No production schema is consulted and no file is created.
+    """
+    import sqlite3 as _sqlite3
+    ref = _sqlite3.connect(":memory:", isolation_level=None)
+    try:
+        for sql in IOT_SHADOW_DDL:
+            ref.execute(sql)
+        tables = {}
+        for name in sorted(EXPECTED_SHADOW_TABLES):
+            info = [tuple(r) for r in ref.execute(f'PRAGMA table_info("{name}")')]
+            indexes = [tuple(r) for r in ref.execute(f'PRAGMA index_list("{name}")')]
+            fks = [tuple(r) for r in ref.execute(f'PRAGMA foreign_key_list("{name}")')]
+            sql = ref.execute(
+                "SELECT sql FROM sqlite_schema WHERE type='table' AND name=?", (name,)
+            ).fetchone()[0]
+            tables[name] = {"table_info": info, "index_list": indexes,
+                            "foreign_keys": fks, "sql": sql}
+        return tables
+    finally:
+        ref.close()
+
+
+def validate_shadow_structure(conn: sqlite3.Connection) -> dict:
+    """R04: finite structural validation of the complete proposed shadow plan.
+
+    Covers exact table set, columns, declared types, NOT NULL, primary-key
+    semantics, uniqueness, foreign-key relationships and normalized declared
+    DDL (including CHECK semantics). Derived from the declared experimental
+    DDL; the authoritative F02 validator is untouched.
+    """
+    expected = _expected_shadow_reference()
+    problems: list[str] = []
+    actual_tables = {r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_schema WHERE type='table' AND name LIKE 'a6_g01_%'")}
+    if actual_tables != EXPECTED_SHADOW_TABLES:
+        problems.append(f"shadow table set mismatch: expected {sorted(EXPECTED_SHADOW_TABLES)}, "
+                        f"actual {sorted(actual_tables)}")
+    for name, exp in expected.items():
+        if name not in actual_tables:
+            continue
+        info = [tuple(r) for r in conn.execute(f'PRAGMA table_info("{name}")')]
+        indexes = [tuple(r) for r in conn.execute(f'PRAGMA index_list("{name}")')]
+        fks = [tuple(r) for r in conn.execute(f'PRAGMA foreign_key_list("{name}")')]
+        sql_row = conn.execute(
+            "SELECT sql FROM sqlite_schema WHERE type='table' AND name=?", (name,)
+        ).fetchone()
+        sql = sql_row[0] if sql_row else None
+        # Normalize only whitespace: semantic tokens (types, nullability,
+        # PK, UNIQUE, FK, CHECK) remain exact.
+        norm = lambda value: " ".join(str(value).split())
+        if info != exp["table_info"]:
+            problems.append(f"{name}: column/type/nullability/PK metadata differs")
+        if indexes != exp["index_list"]:
+            problems.append(f"{name}: uniqueness/index metadata differs")
+        if fks != exp["foreign_keys"]:
+            problems.append(f"{name}: foreign-key relationship differs")
+        if norm(sql) != norm(exp["sql"]):
+            problems.append(f"{name}: declared DDL/CHECK semantics differ")
+    extra_objects = {r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_schema WHERE name LIKE 'a6_g01_%' "
+        "AND type IN ('index','trigger','view')")}
+    if extra_objects:
+        problems.append(f"unexpected auxiliary a6_g01 objects: {sorted(extra_objects)}")
+    return {"valid": not problems, "problems": problems}
+
+
+def validate_marker(conn: sqlite3.Connection) -> dict:
+    try:
+        row = conn.execute(
+            "SELECT plan,version,applied_at_utc FROM a6_g01_migration_marker"
+        ).fetchall()
+    except sqlite3.Error as exc:
+        return {"valid": False, "problems": [f"marker table malformed: {exc}"],
+                "version": None}
+    if (len(row) == 1 and row[0][0] == "a6-g01-scope-shadow"
+            and isinstance(row[0][1], int) and row[0][1] != 1):
+        return {"valid": False, "unsupported_version": True,
+                "problems": [f"unsupported shadow plan version {row[0][1]}"],
+                "version": row[0][1]}
+    if row != [("a6-g01-scope-shadow", 1, TS)]:
+        version = row[0][1] if row and len(row[0]) > 1 else None
+        return {"valid": False, "problems": [f"unexpected migration marker rows {row!r}"],
+                "version": version}
+    return {"valid": True, "problems": [], "version": 1}
+
+
+def validate_iot_shadow_plan(conn: sqlite3.Connection) -> dict:
+    """Complete structural + marker validation required before idempotence."""
+    structure = validate_shadow_structure(conn)
+    marker = validate_marker(conn)
+    source = expected_source_schema_objects(conn)
+    problems = list(structure["problems"]) + list(marker["problems"])
+    if not source["exact"]:
+        problems.append(f"authoritative source schema mismatch: {source['mismatches'][:5]}")
+    return {"valid": not problems, "problems": problems,
+            "marker_version": marker.get("version")}
+
+
 def apply_iot_shadow_plan(conn: sqlite3.Connection, *, fail_at: str | None = None) -> dict:
     """Additive PROPOSED G01 scope entities; never modifies existing IoT rows."""
     before_objects = {r[0] for r in conn.execute("SELECT name FROM sqlite_schema WHERE name LIKE 'a6_g01_%'")}
     if "a6_g01_migration_marker" in before_objects:
+        marker = validate_marker(conn)
+        if marker.get("unsupported_version"):
+            raise MigrationError(f"unsupported shadow plan version {marker.get('version')}")
+        if not marker["valid"]:
+            raise MigrationError("invalid migration marker: " + "; ".join(marker["problems"]))
         row = conn.execute("SELECT version FROM a6_g01_migration_marker WHERE plan='a6-g01-scope-shadow'").fetchone()
         if row is None:
             raise MigrationError("partial marker table without plan row")
         if row[0] != 1:
             raise MigrationError(f"unsupported shadow plan version {row[0]}")
-        return {"already_applied": True, "version": row[0]}
+        verdict = validate_iot_shadow_plan(conn)
+        if not verdict["valid"]:
+            raise MigrationError(
+                "marker present but complete shadow state invalid: " + "; ".join(verdict["problems"]))
+        return {"already_applied": True, "version": row[0], "validated": True}
     if before_objects:
         raise MigrationError(f"inconsistent partial shadow state: {sorted(before_objects)}")
     for index, sql in enumerate(IOT_SHADOW_DDL):
@@ -218,7 +336,10 @@ def apply_iot_shadow_plan(conn: sqlite3.Connection, *, fail_at: str | None = Non
     )
     if fail_at == "after_shadow_marker":
         raise MigrationError("injected failure after shadow marker")
-    return {"already_applied": False, "version": 1}
+    verdict = validate_iot_shadow_plan(conn)
+    if not verdict["valid"]:
+        raise MigrationError("new shadow state failed structural validation: " + "; ".join(verdict["problems"]))
+    return {"already_applied": False, "version": 1, "validated": True}
 
 
 def iot_shadow_invariants(conn: sqlite3.Connection, before: dict) -> dict:

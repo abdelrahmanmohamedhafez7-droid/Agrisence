@@ -1,8 +1,12 @@
-"""Test support: private root management and per-test synthetic databases."""
+"""Test support: private root management and per-test synthetic databases.
+
+R01-C: every synthetic SQLite open goes through the common validated and
+attested connection boundary. Test identity, connection purpose and the
+expected candidate are attached to every connection record.
+"""
 from __future__ import annotations
 
 import os
-import shutil
 import unittest
 from pathlib import Path
 
@@ -11,39 +15,60 @@ from feasibility.fixtures import builders
 
 
 class SyntheticDatabaseTest(unittest.TestCase):
-    """Each test receives its own 0700 private root and explicit DB paths."""
+    """Each test receives its own explicit DB paths under the runner-owned root."""
 
     @classmethod
     def setUpClass(cls):
-        cls.private_root = isolation.create_private_root()
+        cls.private_root = Path(os.environ["A6_PRIVATE_ROOT"])
         cls._dbs = []
 
     @classmethod
     def tearDownClass(cls):
-        root = getattr(cls, "private_root", None)
-        if root and Path(root).is_dir():
-            shutil.rmtree(root, ignore_errors=False)
+        # The runner owns the private root and its validated removal.
+        return None
 
-    def new_db(self, name: str, *, journal_mode="DELETE"):
-        # Per-test-method database identity prevents cross-test contamination
-        # while keeping an explicit, auditable synthetic path.
+    def _test_identity(self) -> str:
+        return self.id()
+
+    def new_db(self, name: str, *, journal_mode="DELETE", purpose="fixture_creation"):
         safe_id = self._testMethodName or "test"
         if name.endswith(".sqlite3"):
             name = f"{name[:-len('.sqlite3')]}-{safe_id}.sqlite3"
         else:
             name = f"{name}-{safe_id}"
         path = isolation.assign_database(self.private_root, name)
-        conn, att = isolation.connect_synthetic(path, self.private_root, journal_mode=journal_mode)
+        conn, att = isolation.connect_synthetic(
+            path, self.private_root, journal_mode=journal_mode,
+            purpose=purpose, test_identity=self._test_identity())
         self._dbs.append((conn, att))
         self.addCleanup(self._close_db, conn)
         self.attestations = getattr(self, "attestations", [])
         self.attestations.append(att)
-        log = os.environ.get("A6_DB_ATTESTATION_LOG")
-        if log:
-            import json as _json
-            with open(log, "a", encoding="utf-8") as handle:
-                handle.write(_json.dumps({"test": self._testMethodName, "attestation": att}) + "\n")
         return conn, path
+
+    def reopen_db(self, path, *, journal_mode="DELETE", purpose="reopen", timeout=5.0):
+        conn, att = isolation.connect_synthetic(
+            path, self.private_root, journal_mode=journal_mode, timeout=timeout,
+            purpose=purpose, test_identity=self._test_identity())
+        self.addCleanup(self._close_db, conn)
+        self.attestations = getattr(self, "attestations", [])
+        self.attestations.append(att)
+        return conn, att
+
+    def backup_db(self, source_conn, name: str):
+        """R01-C: backup destination opened through the common boundary."""
+        dest_path = isolation.assign_database(self.private_root, name)
+        dest, att = isolation.connect_synthetic(
+            dest_path, self.private_root, purpose="backup_destination",
+            test_identity=self._test_identity())
+        try:
+            source_conn.backup(dest)
+        except BaseException:
+            dest.close()
+            raise
+        self.attestations = getattr(self, "attestations", [])
+        self.attestations.append(att)
+        return dest, dest_path, att
 
     @staticmethod
     def _close_db(conn):
@@ -53,7 +78,7 @@ class SyntheticDatabaseTest(unittest.TestCase):
             pass
 
     def build_greenhouse(self, name="greenhouse.sqlite3"):
-        conn, path = self.new_db(name)
+        conn, path = self.new_db(name, purpose="greenhouse_fixture_creation")
         before = builders.build_greenhouse_legacy(conn)
         conn.commit()
         self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])
@@ -61,7 +86,7 @@ class SyntheticDatabaseTest(unittest.TestCase):
         return conn, path, before
 
     def build_iot(self, name="iot.sqlite3"):
-        conn, path = self.new_db(name)
+        conn, path = self.new_db(name, purpose="iot_fixture_creation")
         before = builders.build_iot_v1(conn)
         conn.commit()
         self.assertEqual(conn.execute("PRAGMA foreign_key_check").fetchall(), [])

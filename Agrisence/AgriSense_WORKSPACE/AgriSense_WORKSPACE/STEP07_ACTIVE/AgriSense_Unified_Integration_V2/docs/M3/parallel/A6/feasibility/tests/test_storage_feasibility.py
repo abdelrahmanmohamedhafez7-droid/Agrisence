@@ -32,8 +32,7 @@ class HistoricalPreservationTests(SyntheticDatabaseTest):
         self.assertTrue(verdict["preserved"], verdict)
         conn.close()
 
-        reopened, att = isolation.connect_synthetic(path, self.private_root)
-        self.addCleanup(self._close_db, reopened)
+        reopened, att = self.reopen_db(path, purpose="greenhouse_reopen")
         again = mig.greenhouse_v2_invariants(reopened, before)
         self.assertTrue(again["preserved"], again)
         self.assertEqual(reopened.execute("PRAGMA user_version").fetchone()[0], 2)
@@ -42,8 +41,9 @@ class HistoricalPreservationTests(SyntheticDatabaseTest):
 
     def test_iot_v1_history_is_preserved_by_additive_shadow_plan(self):
         conn, path, before = self.build_iot("iot-preserve.sqlite3")
-        self.assertEqual(len(before["tables"]["iot_event"]["rows"]), 2)
-        self.assertEqual(len(before["tables"]["iot_observation"]["rows"]), 1)
+        # R1 fixture adds tenant-b state; historical CP01 fixture had 2/1.
+        self.assertEqual(len(before["tables"]["iot_event"]["rows"]), 3)
+        self.assertEqual(len(before["tables"]["iot_observation"]["rows"]), 2)
         conn.execute("BEGIN IMMEDIATE")
         result = mig.apply_iot_shadow_plan(conn)
         conn.commit()
@@ -53,8 +53,7 @@ class HistoricalPreservationTests(SyntheticDatabaseTest):
         schema = mig.expected_source_schema_objects(conn)
         self.assertTrue(schema["exact"], schema)
         conn.close()
-        reopened, _ = isolation.connect_synthetic(path, self.private_root)
-        self.addCleanup(self._close_db, reopened)
+        reopened, _ = self.reopen_db(path, purpose="iot_reopen")
         self.assertTrue(mig.iot_shadow_invariants(reopened, before)["preserved"])
 
     def test_preservation_controls_detect_tampering(self):
@@ -90,7 +89,9 @@ class ConstraintTests(SyntheticDatabaseTest):
 
     def test_foreign_keys_enabled_on_every_connection(self):
         fresh, att = isolation.connect_synthetic(
-            isolation.assign_database(self.private_root, "fk-check.sqlite3"), self.private_root)
+            isolation.assign_database(self.private_root, "fk-check.sqlite3"),
+            self.private_root, purpose="constraint_fk_check",
+            test_identity=self.id())
         self.addCleanup(self._close_db, fresh)
         self.assertEqual(fresh.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         self.assertEqual(att["foreign_keys"], 1)
@@ -150,8 +151,7 @@ class TransactionRollbackTests(SyntheticDatabaseTest):
         after = builders.logical_snapshot(conn)
         self.assertEqual(builders.digest_snapshot(before), builders.digest_snapshot(after))
         conn.close()
-        reopened, _ = isolation.connect_synthetic(path, self.private_root)
-        self.addCleanup(self._close_db, reopened)
+        reopened, _ = self.reopen_db(path, purpose="rollback_reopen")
         self.assertEqual(builders.digest_snapshot(builders.logical_snapshot(reopened)),
                          builders.digest_snapshot(before))
         self.assertEqual(reopened.execute("PRAGMA user_version").fetchone()[0], 1)
@@ -175,8 +175,7 @@ class TransactionRollbackTests(SyntheticDatabaseTest):
         # Simulate a process that exits without commit/close via rollback.
         conn.rollback()
         conn.close()
-        reopened, _ = isolation.connect_synthetic(path, self.private_root)
-        self.addCleanup(self._close_db, reopened)
+        reopened, _ = self.reopen_db(path, purpose="commit_required_reopen")
         self.assertEqual(reopened.execute("PRAGMA user_version").fetchone()[0], 1)
         self.assertNotIn("vent_legacy_reconciliation",
                          {r[0] for r in reopened.execute("SELECT name FROM sqlite_schema WHERE type='table'")})
@@ -187,13 +186,18 @@ class ProcessInterruptionTests(SyntheticDatabaseTest):
         conn, path, before = self.build_greenhouse("gh-interrupt.sqlite3")
         conn.close()
         worker = Path(__file__).resolve().parents[1] / "storage" / "interrupt_worker.py"
-        env = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "PYTHONHASHSEED": "0"}
+        env = {
+            "PATH": "/usr/bin:/bin", "LC_ALL": "C", "PYTHONHASHSEED": "0",
+            "A6_PRIVATE_ROOT": str(self.private_root),
+            isolation.ACCOUNTING_ENV: os.environ[isolation.ACCOUNTING_ENV],
+            isolation.ATTESTATION_ENV: os.environ[isolation.ATTESTATION_ENV],
+            "A6_EXECUTED_CANDIDATE": os.environ.get("A6_EXECUTED_CANDIDATE", "unknown"),
+        }
         proc = subprocess.run(
             [sys.executable, "-I", "-S", "-B", str(worker), str(path), str(self.private_root), "greenhouse"],
             capture_output=True, text=True, env=env, timeout=60)
         self.assertEqual(proc.returncode, 23, proc.stderr)
-        reopened, _ = isolation.connect_synthetic(path, self.private_root)
-        self.addCleanup(self._close_db, reopened)
+        reopened, _ = self.reopen_db(path, purpose="interruption_reopen")
         after = builders.logical_snapshot(reopened)
         self.assertEqual(builders.digest_snapshot(after), builders.digest_snapshot(before))
         self.assertEqual(reopened.execute("PRAGMA user_version").fetchone()[0], 1)
@@ -262,16 +266,15 @@ class BackupRestoreTests(SyntheticDatabaseTest):
         expected = builders.logical_snapshot(source)
         expected_digest = builders.digest_snapshot(expected)
 
-        restore_path = isolation.assign_database(
-            self.private_root, f"gh-restored-{self._testMethodName}.sqlite3")
+        restore_name = f"gh-restored-{self._testMethodName}.sqlite3"
         source.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-        dest = sqlite3.connect(str(restore_path), isolation_level=None)
+        dest, restore_path, dest_att = self.backup_db(source, restore_name)
         try:
-            source.backup(dest)
+            pass
         finally:
             dest.close()
-        restored, att = isolation.connect_synthetic(restore_path, self.private_root)
-        self.addCleanup(self._close_db, restored)
+        restored, att = self.reopen_db(restore_path, purpose="restored_verification")
+        self.assertEqual(dest_att["main_path"], str(restore_path))
         actual = builders.logical_snapshot(restored)
         self.assertEqual(builders.digest_snapshot(actual), expected_digest)
         self.assertEqual(restored.execute("PRAGMA integrity_check").fetchone()[0], "ok")
@@ -298,7 +301,9 @@ class ConcurrencyTests(SyntheticDatabaseTest):
 
     def test_concurrent_shadow_plan_single_winner(self):
         conn1, path, before = self.build_iot("iot-concurrent.sqlite3")
-        conn2, att2 = isolation.connect_synthetic(path, self.private_root, timeout=2.0)
+        conn2, att2 = isolation.connect_synthetic(
+            path, self.private_root, timeout=2.0,
+            purpose="concurrency_competitor", test_identity=self.id())
         self.addCleanup(self._close_db, conn2)
         conn1.execute("BEGIN IMMEDIATE")
         mig.apply_iot_shadow_plan(conn1)
@@ -323,15 +328,27 @@ class ConcurrencyTests(SyntheticDatabaseTest):
 
     def test_unique_active_binding_enforced_across_connections(self):
         conn1, path, _ = self.build_iot("iot-unique.sqlite3")
-        conn2, _ = isolation.connect_synthetic(path, self.private_root, timeout=2.0)
+        conn2, _ = isolation.connect_synthetic(
+            path, self.private_root, timeout=2.0,
+            purpose="active_binding_competitor", test_identity=self.id())
         self.addCleanup(self._close_db, conn2)
-        with self.assertRaises(sqlite3.IntegrityError):
+        # Otherwise valid competing revision/tenant for the same authoritative
+        # node: the only applicable rejection is the one-active-binding rule.
+        with self.assertRaises(sqlite3.IntegrityError) as caught:
             conn2.execute(
                 "INSERT INTO iot_binding_revision VALUES('simulation','a6lab','node-main-1',2,"
                 "'tenant-a','active','2026-01-02T00:00:00Z',NULL)")
+        # The actual source trigger rejects a second active binding revision
+        # with this specific causal message; the node and tenant both exist,
+        # so no missing relationship explains the rejection.
+        self.assertIn("active identity exists", str(caught.exception).lower())
         conn2.rollback()
         self.assertEqual(conn1.execute(
-            "SELECT count(*) FROM iot_binding_revision WHERE status='active'").fetchone()[0], 1)
+            "SELECT count(*) FROM iot_binding_revision WHERE status='active'").fetchone()[0], 2)
+        self.assertEqual(conn1.execute(
+            "SELECT tenant_id,binding_revision,status FROM iot_binding_revision").fetchall(),
+            [("tenant-a", 1, "active"), ("tenant-b", 1, "active")])
+        self.assertEqual(conn1.execute("PRAGMA foreign_key_check").fetchall(), [])
 
     def test_stale_authorization_state_is_re_evaluated(self):
         from feasibility.authorization import model
@@ -344,7 +361,9 @@ class ConcurrencyTests(SyntheticDatabaseTest):
         principal = model.Principal("user-a", "human")
         claim = model.ResourceClaim("tenant-a", "farm-a", "plot-1")
         self.assertTrue(model.authorize_resource(conn1, principal, claim, "read").allowed)
-        conn2, _ = isolation.connect_synthetic(path, self.private_root, timeout=2.0)
+        conn2, _ = isolation.connect_synthetic(
+            path, self.private_root, timeout=2.0,
+            purpose="stale_authorization_writer", test_identity=self.id())
         self.addCleanup(self._close_db, conn2)
         conn2.execute("BEGIN IMMEDIATE")
         conn2.execute("UPDATE a6_g01_principal_scope SET status='revoked' WHERE principal_ref='user-a'")
@@ -352,6 +371,183 @@ class ConcurrencyTests(SyntheticDatabaseTest):
         decision = model.authorize_resource(conn1, principal, claim, "read")
         self.assertFalse(decision.allowed)
         self.assertEqual(decision.reason, model.DENY_MEMBERSHIP)
+
+
+class CompositeTenantOwnershipTests(SyntheticDatabaseTest):
+    """R02: composite authoritative node/tenant relationship is causal."""
+
+    def setUp(self):
+        self.conn, _, self.before = self.build_iot("iot-ownership.sqlite3")
+        self.conn.execute("BEGIN IMMEDIATE")
+        mig.apply_iot_shadow_plan(self.conn)
+        self.conn.commit()
+        from feasibility.authorization import model
+        model.seed_device_ownership(self.conn, "node-main-1", "tenant-a", "farm-a", "plot-1")
+        self.conn.commit()
+
+    def test_valid_same_tenant_ownership_succeeds(self):
+        from feasibility.authorization import model
+        model.seed_device_ownership(self.conn, "node-cam-1", "tenant-a", "farm-a", "plot-1")
+        self.conn.commit()
+        row = self.conn.execute(
+            "SELECT tenant_id,farm_key,plot_key,status FROM a6_g01_device_ownership "
+            "WHERE node_id='node-cam-1'").fetchone()
+        self.assertEqual(row, ("tenant-a", "farm-a", "plot-1", "active"))
+        self.assertEqual(self.conn.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_noncolliding_cross_tenant_node_rejected_by_composite_fk(self):
+        """node-cam-1 belongs to tenant-a in iot_node; tenant-b plot is valid.
+
+        The row is otherwise valid and does not collide with the existing
+        ownership primary key (node-main-1). Rejection must therefore be the
+        composite authoritative (mode,environment,node_id,tenant_id) FK.
+        """
+        from feasibility.authorization import model
+        before = builders.logical_snapshot(self.conn)
+        with self.assertRaises(sqlite3.IntegrityError) as caught:
+            model.seed_device_ownership(self.conn, "node-cam-1", "tenant-b", "farm-b", "plot-9")
+        self.assertIn("FOREIGN KEY", str(caught.exception).upper())
+        self.conn.rollback()
+        after = builders.logical_snapshot(self.conn)
+        self.assertEqual(builders.digest_snapshot(before), builders.digest_snapshot(after))
+        self.assertEqual(self.conn.execute(
+            "SELECT count(*) FROM a6_g01_device_ownership WHERE node_id='node-cam-1'"
+        ).fetchone()[0], 0)
+
+    def test_duplicate_ownership_rejected_separately(self):
+        from feasibility.authorization import model
+        before = builders.logical_snapshot(self.conn)
+        with self.assertRaises(sqlite3.IntegrityError) as caught:
+            model.seed_device_ownership(self.conn, "node-main-1", "tenant-a", "farm-a", "plot-1")
+        self.assertIn("UNIQUE", str(caught.exception).upper())
+        self.conn.rollback()
+        self.assertEqual(builders.digest_snapshot(builders.logical_snapshot(self.conn)),
+                         builders.digest_snapshot(before))
+
+    def test_missing_node_rejected(self):
+        from feasibility.authorization import model
+        with self.assertRaises(sqlite3.IntegrityError) as caught:
+            model.seed_device_ownership(self.conn, "no-such-node", "tenant-a", "farm-a", "plot-1")
+        self.assertIn("FOREIGN KEY", str(caught.exception).upper())
+        self.conn.rollback()
+
+    def test_missing_plot_rejected(self):
+        from feasibility.authorization import model
+        with self.assertRaises(sqlite3.IntegrityError) as caught:
+            model.seed_device_ownership(self.conn, "node-cam-1", "tenant-a", "farm-a", "no-plot")
+        self.assertIn("FOREIGN KEY", str(caught.exception).upper())
+        self.conn.rollback()
+
+
+class CompleteMigrationStateTests(SyntheticDatabaseTest):
+    """R04: marker alone is never sufficient for already_applied."""
+
+    def setUp(self):
+        self.conn, _, self.before = self.build_iot("iot-structure.sqlite3")
+        self.conn.execute("BEGIN IMMEDIATE")
+        mig.apply_iot_shadow_plan(self.conn)
+        self.conn.commit()
+
+    def test_complete_valid_plan_idempotence_unchanged(self):
+        s1 = builders.logical_snapshot(self.conn)
+        self.conn.execute("BEGIN IMMEDIATE")
+        result = mig.apply_iot_shadow_plan(self.conn)
+        self.conn.commit()
+        s2 = builders.logical_snapshot(self.conn)
+        self.assertTrue(result["already_applied"])
+        self.assertTrue(result["validated"])
+        self.assertEqual(builders.digest_snapshot(s1), builders.digest_snapshot(s2))
+
+    def test_marker_with_missing_table_rejected_unchanged(self):
+        self.conn.execute("DROP TABLE a6_g01_device_ownership")
+        self.conn.commit()
+        before = builders.logical_snapshot(self.conn)
+        self.conn.execute("BEGIN IMMEDIATE")
+        with self.assertRaises(mig.MigrationError) as caught:
+            mig.apply_iot_shadow_plan(self.conn)
+        self.assertIn("shadow table set", str(caught.exception))
+        self.conn.rollback()
+        self.assertEqual(builders.digest_snapshot(builders.logical_snapshot(self.conn)),
+                         builders.digest_snapshot(before))
+
+    def test_marker_with_materially_malformed_schema_rejected(self):
+        # Remove the tenant-consistent composite node relationship by
+        # rebuilding the table without that foreign key, preserving marker and
+        # table name. This is a real structural defect, not a missing table.
+        self.conn.execute("PRAGMA foreign_keys=OFF")
+        self.conn.execute("BEGIN IMMEDIATE")
+        self.conn.execute("ALTER TABLE a6_g01_device_ownership RENAME TO a6_g01_device_ownership_old")
+        self.conn.execute("""CREATE TABLE a6_g01_device_ownership (
+            mode TEXT NOT NULL, environment TEXT NOT NULL, node_id TEXT NOT NULL,
+            tenant_id TEXT NOT NULL, farm_key TEXT NOT NULL, plot_key TEXT NOT NULL,
+            status TEXT NOT NULL CHECK(status IN ('active','revoked')),
+            enrolled_at_utc TEXT NOT NULL,
+            PRIMARY KEY(mode,environment,node_id),
+            FOREIGN KEY(mode,environment,tenant_id,farm_key,plot_key)
+                REFERENCES iot_plot(mode,environment,tenant_id,farm_key,plot_key)
+                ON UPDATE RESTRICT ON DELETE RESTRICT
+        )""")
+        self.conn.execute("DROP TABLE a6_g01_device_ownership_old")
+        self.conn.commit()
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        before = builders.logical_snapshot(self.conn)
+        verdict = mig.validate_shadow_structure(self.conn)
+        self.assertFalse(verdict["valid"])
+        self.assertTrue(any("foreign-key relationship" in p for p in verdict["problems"]), verdict)
+        self.conn.execute("BEGIN IMMEDIATE")
+        with self.assertRaises(mig.MigrationError) as caught:
+            mig.apply_iot_shadow_plan(self.conn)
+        self.assertIn("complete shadow state invalid", str(caught.exception))
+        self.conn.rollback()
+        self.assertEqual(builders.digest_snapshot(builders.logical_snapshot(self.conn)),
+                         builders.digest_snapshot(before))
+
+    def test_missing_required_check_constraint_rejected(self):
+        self.conn.execute("PRAGMA foreign_keys=OFF")
+        self.conn.execute("BEGIN IMMEDIATE")
+        self.conn.execute("ALTER TABLE a6_g01_principal_scope RENAME TO a6_g01_principal_scope_old")
+        self.conn.execute("""CREATE TABLE a6_g01_principal_scope (
+            mode TEXT NOT NULL, environment TEXT NOT NULL, principal_ref TEXT NOT NULL,
+            tenant_id TEXT NOT NULL, farm_key TEXT NOT NULL, plot_key TEXT NOT NULL,
+            role TEXT NOT NULL, status TEXT NOT NULL,
+            created_at_utc TEXT NOT NULL,
+            PRIMARY KEY(mode,environment,principal_ref,tenant_id,farm_key,plot_key),
+            FOREIGN KEY(mode,environment,tenant_id,farm_key,plot_key)
+                REFERENCES iot_plot(mode,environment,tenant_id,farm_key,plot_key)
+                ON UPDATE RESTRICT ON DELETE RESTRICT
+        )""")
+        self.conn.execute("DROP TABLE a6_g01_principal_scope_old")
+        self.conn.commit()
+        self.conn.execute("PRAGMA foreign_keys=ON")
+        verdict = mig.validate_shadow_structure(self.conn)
+        self.assertFalse(verdict["valid"])
+        self.assertTrue(any("CHECK" in p or "declared DDL" in p for p in verdict["problems"]), verdict)
+
+    def test_partial_schema_without_marker_rejected(self):
+        self.conn.execute("BEGIN IMMEDIATE")
+        self.conn.execute("DROP TABLE a6_g01_migration_marker")
+        self.conn.execute("DROP TABLE a6_g01_device_ownership")
+        self.conn.commit()
+        before = builders.logical_snapshot(self.conn)
+        self.conn.execute("BEGIN IMMEDIATE")
+        with self.assertRaises(mig.MigrationError):
+            mig.apply_iot_shadow_plan(self.conn)
+        self.conn.rollback()
+        self.assertEqual(builders.digest_snapshot(builders.logical_snapshot(self.conn)),
+                         builders.digest_snapshot(before))
+
+    def test_unsupported_marker_version_rejected(self):
+        self.conn.execute("BEGIN IMMEDIATE")
+        self.conn.execute("UPDATE a6_g01_migration_marker SET version=2 WHERE plan='a6-g01-scope-shadow'")
+        self.conn.commit()
+        before = builders.logical_snapshot(self.conn)
+        self.conn.execute("BEGIN IMMEDIATE")
+        with self.assertRaises(mig.MigrationError) as caught:
+            mig.apply_iot_shadow_plan(self.conn)
+        self.assertIn("unsupported", str(caught.exception))
+        self.conn.rollback()
+        self.assertEqual(builders.digest_snapshot(builders.logical_snapshot(self.conn)),
+                         builders.digest_snapshot(before))
 
 
 if __name__ == "__main__":

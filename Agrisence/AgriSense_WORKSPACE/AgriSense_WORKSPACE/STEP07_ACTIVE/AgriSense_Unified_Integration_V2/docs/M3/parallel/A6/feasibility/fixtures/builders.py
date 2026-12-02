@@ -216,6 +216,57 @@ def build_iot_v1(conn: sqlite3.Connection) -> dict:
         "'raw_only',NULL,NULL,NULL,NULL)",
         (TS, TS, TS),
     )
+    # R1: tenant B also has genuine nonempty protected state so tenant and
+    # IDOR controls are non-vacuous. Tenant B has its own node, channel,
+    # binding, resource, observation and event under a distinct scope.
+    conn.execute(
+        "INSERT INTO iot_node VALUES('simulation','a6lab','node-b-1','tenant-b','main','active','inv-b-1',?)",
+        (TS,),
+    )
+    conn.execute(
+        "INSERT INTO iot_credential_ref VALUES('simulation','a6lab','node-b-1',1,'device-principal-b','active',?,NULL)",
+        (TS,),
+    )
+    conn.execute(
+        "INSERT INTO iot_binding_revision VALUES('simulation','a6lab','node-b-1',1,'tenant-b','active',?,NULL)",
+        (TS,),
+    )
+    conn.execute("INSERT INTO iot_channel VALUES('simulation','a6lab','node-b-1','ch-b-1',?)", (TS,))
+    conn.execute(
+        "INSERT INTO iot_channel_revision VALUES('simulation','a6lab','node-b-1',1,'ch-b-1','tenant-b',"
+        "'farm-b','plot-9','soil_moisture','%','sensor',NULL,'synthetic','enabled')"
+    )
+    conn.execute(
+        "INSERT INTO iot_resource_binding VALUES('simulation','a6lab','node-b-1',1,'tenant-b','farm-b','plot-9',"
+        "'pump','v1:[\"farm-b\",\"plot-9\"]','-','enabled')"
+    )
+    conn.execute(
+        "INSERT INTO iot_channel_grant VALUES('simulation','a6lab','node-b-1',1,'ch-b-1','telemetry_channel','active')"
+    )
+    conn.execute(
+        "INSERT INTO iot_node_grant VALUES('simulation','a6lab','node-b-1',1,'heartbeat_node','active')"
+    )
+    conn.execute(
+        "INSERT INTO iot_boot VALUES('simulation','a6lab','node-b-1','boot-b-1','active',?,NULL,1)", (TS,)
+    )
+    conn.execute(
+        "INSERT INTO iot_session VALUES('simulation','a6lab','node-b-1','session-b-1','boot-b-1',1,1,'active',?,NULL)",
+        (TS,),
+    )
+    conn.execute(
+        "INSERT INTO iot_stream_cursor VALUES('simulation','a6lab','node-b-1','boot-b-1','telemetry',1,?)", (TS,)
+    )
+    conn.execute(
+        "INSERT INTO iot_event VALUES('simulation','a6lab','node-b-1','boot-b-1','telemetry',1,'evt-iot-b-0001',"
+        "'f01-msg/3.0',?,'session-b-1',1,1,'tenant-b','farm-b','plot-9','telemetry',?,?, 'accepted')",
+        (digest, sqlite3.Binary(b'{"synthetic":"tenant-b"}'), TS),
+    )
+    conn.execute(
+        "INSERT INTO iot_observation VALUES('simulation','a6lab','node-b-1','boot-b-1','telemetry',1,'ch-b-1',1,"
+        "'tenant-b','farm-b','plot-9','soil_moisture',41.25,'%','sensor','ok','synthetic',NULL,'synthetic',?,?,?,"
+        "'raw_only',NULL,NULL,NULL,NULL)",
+        (TS, TS, TS),
+    )
     conn.execute(
         "INSERT INTO iot_stream_cursor VALUES('simulation','a6lab','node-main-1','boot-1','heartbeat',1,?)", (TS,)
     )

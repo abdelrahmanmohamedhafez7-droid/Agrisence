@@ -1,6 +1,6 @@
 # A6-CP01 — Isolated Storage, Authentication and Migration Engineering Preparation
 
-Checkpoint: **A6-CP01** · Lane: **A6** · Status: **CANDIDATE_PREPARED / INDEPENDENT_REVIEW_PENDING**
+Checkpoint: **A6-CP01-R1** · Lane: **A6** · Status: **R1_CORRECTED / INDEPENDENT_REVIEW_PENDING**
 
 ## Purpose and boundary
 
@@ -32,7 +32,15 @@ production change described here is **PROPOSED**. Standalone probes are
 - `G01_IMPLEMENTATION_PLAN.md` — dependency-ordered future plan + transferability.
 - `SOURCE_REFERENCE_MANIFEST.json` — exact paths, blob identities, A4 references.
 - `feasibility/` — isolated standard-library probes, tests and runner.
-- `evidence/cp01/` — sanitized candidate and execution evidence.
+- `evidence/cp01/` — preserved historical CP01 candidate and execution
+  evidence. Historical CP01 had 15 authorization tests, 24 storage tests,
+  and 6 isolation/ownership tests (45 total). The earlier narrative count of
+  14 authorization tests was inaccurate; historical raw evidence is not
+  rewritten.
+- `evidence/cp01-r1/` — R1 correction crosswalk, pre-correction
+  observations, candidate identity, complete connection attestations,
+  accounting, entry/post gate controls, test results, limitations and
+  checksum manifest.
 - `COORDINATION_PACKET.txt` — final coordination packet.
 
 ## Reproduce the isolated checks
@@ -46,15 +54,22 @@ python3 -I -S -B feasibility/run_checks.py \
   --repo-root <repository-root> \
   --evidence-dir <private-evidence-dir> \
   --expected-head <candidate-sha> \
-  --expected-tree <candidate-tree>
+  --expected-tree <candidate-tree> \
+  --expected-start-head <candidate-sha> \
+  --r1-start-head 1aefcfe501144747d8398ad5823c914509f907f8
 ```
 
-The runner verifies origin, branch, candidate identity, baseline ancestry,
+The evidence directory must be an empty, canonical, A6-owned 0700 destination
+outside the repository; it is validated before creation. The runner verifies
+origin, branch, candidate identity, baseline ancestry, the R1 start ancestry,
 immutable reference branch, frozen A1–A4 branches, protected Git objects,
-complete path ownership, forbidden environment variables, private-root
-containment, actual `PRAGMA database_list` identity, foreign-key enforcement,
-executes 45 selected tests, performs post-execution checks, and exits nonzero
-on any mandatory failure.
+complete baseline and R1 path ownership, forbidden environment variables,
+protected default database/sidecar absence before and after execution,
+private-root containment, actual `PRAGMA database_list` identity, foreign-key
+enforcement, complete connection accounting, and a clean post-state. It
+executes the complete selected suite (99 tests at R1) and exits nonzero on
+any failed, errored, skipped, or unexpected test, on missing attestations,
+on evidence-writing failure, and on any mandatory post-gate failure.
 
 ## Source-derived legacy fixtures (not invented schemas)
 
@@ -77,10 +92,17 @@ proposed isolated migration plans.
   rollback, deterministic pre-commit process interruption, idempotence,
   inconsistent-partial-state rejection, online backup/restore into a different
   private path, bounded concurrency, and re-evaluation of revoked/stale state.
-- Authorization feasibility with real positive controls and 14 negative-control
-  cases (cross-tenant, IDOR, scope substitution, wrong device ownership,
+- Authorization feasibility with real positive controls and causal negative
+  controls (cross-tenant, IDOR, scope substitution, wrong device ownership,
   membership/device/grant revocation, role change, stale permissions,
-  unauthenticated principal, invalid relationships, and client-claim denial).
+  unauthenticated principal, invalid relationships, client-claim denial,
+  Window A/B isolation, wrong-purpose grants, and unsupported operations).
+- R1 causal corrections: fail-closed protected-state entry gate, validated
+  private evidence destinations before creation, a complete attested
+  synthetic SQLite connection boundary with independent open-event
+  accounting, mandatory post-execution gate, tenant-consistent composite
+  ownership, non-vacuous two-tenant protected data and IDOR controls, and
+  complete shadow-schema/marker validation before idempotence.
 
 ## What remains unproven
 
