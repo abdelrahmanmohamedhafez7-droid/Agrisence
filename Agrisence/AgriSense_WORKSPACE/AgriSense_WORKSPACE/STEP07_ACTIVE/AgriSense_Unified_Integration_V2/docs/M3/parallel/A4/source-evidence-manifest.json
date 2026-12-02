@@ -2,7 +2,7 @@
   "manifest": {
     "artifact": "source-evidence-manifest.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T12:56:38+00:00",
+    "generated_at_utc": "2026-12-02T12:59:51+00:00",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
     "approved_source_head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
@@ -225,6 +225,21 @@
       "path": "evidence/a4-cp00/verification.md",
       "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf",
       "bytes": 5260
+    },
+    {
+      "path": "evidence/a4-final-bounded-patch/attempt1-failed-closed.txt",
+      "sha256": "c6225cabf6094df1a8435ed579b13ffaaabbd4cd06bdb450cbac3a984da5b6e5",
+      "bytes": 14347
+    },
+    {
+      "path": "evidence/a4-final-bounded-patch/execution-record.txt",
+      "sha256": "8904c6a8b32bc2a643ead0186214d910d6047196fa8e8d0e63014bf628ed99bf",
+      "bytes": 9515
+    },
+    {
+      "path": "evidence/a4-final-bounded-patch/strict-run-candidate-884d0ad.txt",
+      "sha256": "bf5b251160437cd4ab1d5b580c03e268539497878e2625ab612f25efa1bca7f7",
+      "bytes": 10171
     },
     {
       "path": "evidence/a4-r1-closeout/execution-record.txt",

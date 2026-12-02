@@ -1,0 +1,105 @@
++ R=/tmp/a4c04-clone/repo
++ T=/tmp/a4c04-tooling
++ A=/tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4
++ B=/tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
++ export A4_TOOLING_ROOT=/tmp/a4c04-tooling
++ A4_TOOLING_ROOT=/tmp/a4c04-tooling
++ python3 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/provision_tooling.py /tmp/a4c04-tooling
+usage: provision_tooling.py [-h] [--tooling-root TOOLING_ROOT] [--force]
+                            [--verify-only] [--strict] [--print-spec]
+provision_tooling.py: error: unrecognized arguments: /tmp/a4c04-tooling
++ echo PROVISION_EXIT=2
+PROVISION_EXIT=2
++ git -C /tmp/a4c04-clone/repo remote get-url origin
+https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
++ git -C /tmp/a4c04-clone/repo branch --show-current
+arena/ab4efc72-agrisence
++ git -C /tmp/a4c04-clone/repo rev-parse HEAD
+884d0ad769297132d64eda3f93afd378e87b37f2
++ git -C /tmp/a4c04-clone/repo rev-parse 'HEAD^{tree}'
+202c8debf2549450d263c5b20d2c4e9faad7ad61
++ git -C /tmp/a4c04-clone/repo status --porcelain
++ wc -l
+0
++ git -C /tmp/a4c04-clone/repo merge-base --is-ancestor d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d HEAD
++ echo BASELINE_ANCESTRY_EXIT=0
+BASELINE_ANCESTRY_EXIT=0
++ python3 --version
+Python 3.11.2
++ /tmp/a4c04-tooling/venv/bin/python -c 'import rfc8785, importlib.metadata as m; print("rfc8785", m.version("rfc8785"))'
+bash: line 17: /tmp/a4c04-tooling/venv/bin/python: No such file or directory
++ node --version
+v22.22.3
++ sha256sum /tmp/a4c04-tooling/canonicalize.js
+sha256sum: /tmp/a4c04-tooling/canonicalize.js: No such file or directory
++ python3 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/verify_tooling_manifest.py /tmp/a4c04-tooling
+python3: can't open file '/tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/verify_tooling_manifest.py': [Errno 2] No such file or directory
++ echo MANIFEST_VERIFY_EXIT=2
+MANIFEST_VERIFY_EXIT=2
++ python3 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/git_ownership.py --repo-root /tmp/a4c04-clone/repo --base d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d --lane-prefix docs/M3/parallel/A4/ --branch arena/ab4efc72-agrisence --approved-origin abdelrahmanmohamedhafez7-droid/Agrisence --expected-head 884d0ad769297132d64eda3f93afd378e87b37f2
+OWNERSHIP FAIL [PATH_OUTSIDE_LANE] PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/COORDINATION_PACKET.txt; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/INTEGRATION_PREPARATION_REPORT.md; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_embedded_package.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_flutter_fixtures.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_gui_prototype.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_future_design.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_gui_bundle.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_evidence_attribution.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_fixture_semantics.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_manifest_controls.py
++ echo BEFORE_OWNERSHIP_EXIT=1
+BEFORE_OWNERSHIP_EXIT=1
++ python3 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 --strict --expected-branch arena/ab4efc72-agrisence --expected-head 884d0ad769297132d64eda3f93afd378e87b37f2
+# PREFLIGHT OWNERSHIP PASS: head=884d0ad76929 branch=arena/ab4efc72-agrisence origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 counts={'committed': 154, 'staged': 0, 'unstaged': 0, 'untracked': 0}
+# A4-06 run_all_checks — baseline d57dfd05 — offline; PHYSICAL_ACTUATION=NOT_AUTHORIZED
+# policy=STRICT_ACCEPTANCE (any SKIP or FAIL fails; skips are never acceptance)
+# a4=/tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4
+# backend=/tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+# repo_root=/tmp/a4c04-clone/repo
+
+[PASS] P1 A4-01 inventory cross-check — 61 routes source-verified, 89 matrix rows consistent, 25 protected blobs unchanged, baseline+vocab OK
+[PASS] P2 A4-02 flutter conformance — A4 flutter conformance: checks_run=893 failures=0 · F05 manifest-coverage self-test 5/5 passed
+[PASS] P3 A4-03 embedded conformance — checks_run=165 failures=0 · F05 manifest-coverage self-test 5/5 passed
+[PASS] P5a A4-04 GUI static conformance — checks_run=563 failures=0
+[PASS] P5b A4-04 GUI self-test controls — 4/4 negative controls detected
+[PASS] P5c A4-04 GUI runtime smoke — GUI smoke test: checks=81 failures=0
+[PASS] P6 A4-05 future-design check — CHECK OK packages=12 citations=69 (14 sections each, hashes verified)
+[FAIL] P4 F01 tooling identity (strict, pre-execution) — F01 NOT run — unverified tooling: TOOLING_MISSING_VENV: /tmp/a4c04-tooling/venv/bin/python absent; TOOLING_MISSING_CANONICALIZER: /tmp/a4c04-tooling/reference/node-es6/canonicalize.js absent; TOOLING_MANIFEST_MISSING: /tmp/a4c04-tooling/tooling-manifest.json absent (run pro
+[PASS] P7a lane path ownership — 154 changed/staged/untracked paths (4 NUL-delimited surfaces), all under Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACT...
+[PASS] P7b credential scan (lane files) — 0 hits
+[PASS] P8 source-evidence-manifest self-consistency — 153 artifacts verified (146 nested), measured against live tree
+[PASS] P9 route-registration reconciliation (R04) — reconciliation failures: 0 | registration controls: 12/12 passed
+[PASS] P10 fixture-semantic verification (R04) — semantic controls: 11/11 passed | fixture semantics: failures=0 control_failures=0
+[PASS] P11 Git ownership controls (R02/C01) — ownership controls: passed=40 failed=0 total=40
+[PASS] P12 strict-tooling controls (R03/C02) — tooling controls: passed=16 failed=0 total=16
+[PASS] P13 R1 anti-regression controls (R01/R06) — R1 anti-regression controls: 19/19 passed; baseline failures: 0
+[PASS] P14 manifest scope/tamper controls (R05) — manifest controls: 11/11 passed; measured entries=153 (historical log '37 artifacts verified' preserved)
+[PASS] P15 fail-closed Git ownership gate (R02/C01) — head=884d0ad76929 branch=arena/ab4efc72-agrisence origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 counts={'committed': 154, 'staged': 0, 'unstaged': 0, 'untracked': 0}
+[PASS] P16 evidence attribution non-circularity (F05) — attribution baseline: evidence_files=15 attributions_checked=11 failures=0 · attribution controls: 4/4 passed
+[PASS] P17 primary-entry causal controls (C01) — primary-entry controls: passed=11 failed=0 total=11
+
+# negative controls (each injected defect must be detected):
+[PASS] N1 nonexistent-route-as-implemented — detected (exit=1, anchor 'ENDPOINT_NOT_IN_INVENTORY')
+[PASS] N2 unsupported-as-success — detected (exit=1, anchor 'EXPECT_MISMATCH')
+[PASS] N3 invalid-fixtures — detected (exit=1, anchor 'JSON_SYNTAX')
+[PASS] N4 version-mismatch — detected (exit=1, anchor 'VERSION_MISMATCH')
+[SKIP] N5 modified-vectors — canonicalize tooling absent (graded as SKIP, not pass)
+[PASS] N6 GUI/fixture-mismatch — detected (exit=1, anchor 'STALE or tampered')
+[PASS] N7 unauthorized-paths — detected (exit=1, anchor 'api/app.py')
+[PASS] N8 wrong-physical-authority-claims — detected (exit=1, anchor 'forbidden physical-authority claim')
+[PASS] N9 invented-route-in-inventory — detected (exit=1, anchor 'ROUTE_NOT_IN_EXTRACTION')
+[PASS] N10 fixture-journey-literal-mutation — detected (exit=1, anchor 'JOURNEY_LITERALS_MISMATCH')
+[PASS] N11 ownership-validator-rejects-out-of-lane — detected (exit=1, anchor 'OWNERSHIP FAIL [PATH_OUTSIDE_LANE]')
+[PASS] P15b post-execution ownership re-validation (C01) — head=884d0ad76929 branch=arena/ab4efc72-agrisence origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 counts={'committed': 154, 'staged': 0, 'unstaged': 0, 'untracked': 0}
+
+run_all[STRICT_ACCEPTANCE]: passed=30 failed=1 skipped=1 total=32
+  FAILED: P4 F01 tooling identity (strict, pre-execution): F01 NOT run — unverified tooling: TOOLING_MISSING_VENV: /tmp/a4c04-tooling/venv/bin/python absent; TOOLING_MISSING_CANONICALIZER: /tmp/a4c04-tooling/reference/node-es6/canonicalize.js absent; TOOLING_MANIFEST_MISSING: /tmp/a4c04-tooling/tooling-manifest.json absent (run pro
+STRICT_ACCEPTANCE_FAILED: 2 mandatory issue(s):
+  STRICT_MANDATORY_CHECKER_FAILURE: P4 F01 tooling identity (strict, pre-execution): F01 NOT run — unverified tooling: TOOLING_MISSING_VENV: /tmp/a4c04-tooling/venv/bin/python absent; TOOLING_MISSING_CANONICALIZER: /tmp/a4c04-tooling/reference/node-es6/canonicalize.js absent; TOOLING_MANIFEST_MISSING: /tmp/a4c04-tooling/tooling-manifest.json absent (run pro
+  STRICT_MANDATORY_SKIP: N5 modified-vectors: canonicalize tooling absent (graded as SKIP, not pass)
++ echo STRICT_RUN_EXIT=1
+STRICT_RUN_EXIT=1
++ git -C /tmp/a4c04-clone/repo rev-parse HEAD
+884d0ad769297132d64eda3f93afd378e87b37f2
++ git -C /tmp/a4c04-clone/repo rev-parse 'HEAD^{tree}'
+202c8debf2549450d263c5b20d2c4e9faad7ad61
++ python3 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/git_ownership.py --repo-root /tmp/a4c04-clone/repo --base d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d --lane-prefix docs/M3/parallel/A4/ --branch arena/ab4efc72-agrisence --approved-origin abdelrahmanmohamedhafez7-droid/Agrisence --expected-head 884d0ad769297132d64eda3f93afd378e87b37f2
+OWNERSHIP FAIL [PATH_OUTSIDE_LANE] PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/COORDINATION_PACKET.txt; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/INTEGRATION_PREPARATION_REPORT.md; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_embedded_package.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_flutter_fixtures.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_gui_prototype.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_future_design.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_gui_bundle.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_evidence_attribution.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_fixture_semantics.py; PATH_OUTSIDE_LANE [committed] Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_manifest_controls.py
++ echo AFTER_OWNERSHIP_EXIT=1
+AFTER_OWNERSHIP_EXIT=1
++ git -C /tmp/a4c04-clone/repo status --porcelain
++ wc -l
+0
++ echo C04_STRICT_RUN_COMPLETE
+C04_STRICT_RUN_COMPLETE

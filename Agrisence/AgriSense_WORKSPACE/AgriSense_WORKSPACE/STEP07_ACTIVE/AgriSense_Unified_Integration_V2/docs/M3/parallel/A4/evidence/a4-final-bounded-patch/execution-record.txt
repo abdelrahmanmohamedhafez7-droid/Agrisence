@@ -1,0 +1,75 @@
+A4-FINAL-BOUNDED-PATCH C04 execution record (authoritative strict acceptance run)
+Checkpoint: A4-FINAL-BOUNDED-PATCH (Central Engineering confirmed defects C01-C04 as the ONLY authorized corrections)
+Candidate: commit 884d0ad769297132d64eda3f93afd378e87b37f2, tree 202c8debf2549450d263c5b20d2c4e9faad7ad61
+Execution model: an isolated CLEAN clone of the approved repository on the exact authorized branch at the exact candidate, with the REAL GitHub origin; the protected working checkout was never a write target.
+
+Isolated execution environment (verified BEFORE the run; verbatim lines in the transcript):
+  git clone --branch arena/ab4efc72-agrisence https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git repo
+  origin: https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+  branch: arena/ab4efc72-agrisence
+  HEAD: 884d0ad769297132d64eda3f93afd378e87b37f2
+  TREE: 202c8debf2549450d263c5b20d2c4e9faad7ad61
+  git status --porcelain: 0 lines (clean)
+  baseline ancestry: merge-base --is-ancestor d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d HEAD => exit 0
+
+Tooling (lane-private, provisioned fresh for this run; network used ONLY for the documented provisioning fetch; all conformance execution offline):
+  provision: python3 conformance/tools/provision_tooling.py --tooling-root /tmp/a4c04-tooling  => PROVISION_EXIT=0
+    venv creation: Python 3.11.2
+    rfc8785 pinned install: rfc8785==0.1.4 from pinned wheel sha256=520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+    canonicalizer pinned fetch: canonicalize.js @ 32a48195b9b20fe67b1795e39e4509f14d860b45
+  measured identities (verbatim from the transcript):
+    Python 3.11.2
+    rfc8785 0.1.4
+    node v22.22.3
+    canonicalize.js sha256 f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438 bytes 2230
+  tooling manifest verification: provision_tooling.py --tooling-root /tmp/a4c04-tooling --verify-only --strict => TOOLING OK: 0 issue(s) [strict], TOOLING_VERIFY_EXIT=0
+
+Before-execution ownership (verbatim):
+  python3 conformance/tools/git_ownership.py --repo-root <clone> --base d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d --lane-prefix Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/ --branch arena/ab4efc72-agrisence --approved-origin abdelrahmanmohamedhafez7-droid/Agrisence --expected-head 884d0ad769297132d64eda3f93afd378e87b37f2
+  => OWNERSHIP PASS head=884d0ad76929 committed=154 staged=0 unstaged=0 untracked=0 all under the lane; BEFORE_OWNERSHIP_EXIT=0
+
+Authoritative strict execution command (literal, with actual expansions; transcript via `script` — captured AS EXECUTED):
+  A4_TOOLING_ROOT=/tmp/a4c04-tooling python3 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4 /tmp/a4c04-clone/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 --strict --expected-branch arena/ab4efc72-agrisence --expected-head 884d0ad769297132d64eda3f93afd378e87b37f2
+Result: run_all[STRICT_ACCEPTANCE]: passed=35 failed=0 skipped=0 total=35 — STRICT_RUN_EXIT=0. Zero mandatory failures, zero skips. The 35 total is MEASURED, not forced to any historical count (the historical 33-record predates the C01/C02 controls: +P17 primary-entry, +P15b post-execution re-validation, and the R1 suite's C03 additions).
+Policy: STRICT_ACCEPTANCE — any FAIL or SKIP of a mandatory check fails the run; skips are never acceptance; PARTIAL_DIAGNOSTIC is the default and is NOT interchangeable with this record.
+Verbatim full stdout+stderr (115 lines, transcript-captured): evidence/a4-final-bounded-patch/strict-run-candidate-884d0ad.txt
+Component coverage (verbatim from the run):
+  P1 61 routes source-verified, 89 matrix rows consistent, 25 protected blobs unchanged, baseline+vocab OK
+  P2 flutter 893 checks_run / 0 failures + F05 manifest-coverage self-test 5/5
+  P3 embedded 165 checks_run / 0 failures + F05 manifest-coverage self-test 5/5
+  P4a F01 python reference checks: vectors 108/108, digest-sha256 69/69, probes 9/9, failures 0
+  P4b F01 node vector verify: v1 47 comparisons (7 malformed raw cases not tested by JSON.parse), v2 51 comparisons (3 malformed raw cases not tested)
+  P4c F01 tooling identity strict-verified (literal measured line: Python 3.11.2 | rfc8785 0.1.4 | canonicalize.js sha256 f9f498b5…c4438 bytes 2230 | v22.22.3)
+  P5a GUI static 563 / 0 failures; P5b 4/4 negative controls detected; P5c GUI runtime smoke 81 / 0 failures
+  P6 future-design CHECK OK packages=12 citations=69 (14 sections each, hashes verified)
+  P7a lane path ownership: 154 paths (4 NUL-delimited surfaces), all under the lane; P7b credential scan 0 hits
+  P8 source-evidence-manifest self-consistency: 153 artifacts verified (146 nested), measured against live tree
+  P9 route registration: reconciliation failures 0 + 12/12 controls
+  P10 fixture semantics: 11/11 semantic controls, failures=0 control_failures=0
+  P11 Git ownership controls (R02/C01): 40/40 passed
+  P12 strict-tooling controls (R03/C02): 16/16 passed (incl. T11-T15 runner-level strict tooling rejections)
+  P13 R1 anti-regression controls (R01/R06): 19/19 passed (incl. the C03 wrong-S3/S4-subject detections + corrected-subject non-vacuity)
+  P14 manifest scope/tamper controls (R05): 11/11 passed; measured entries=153 (historical log '37 artifacts verified' preserved)
+  P15 fail-closed Git ownership gate (R02/C01): PASS head=884d0ad76929 branch=arena/ab4efc72-agrisence origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 counts={committed:154, staged:0, unstaged:0, untracked:0}
+  P16 evidence attribution non-circularity (F05): evidence_files=15 attributions_checked=11 failures=0 + controls 4/4
+  P17 primary-entry causal controls (C01): 11/11 passed (actual runner entry; suites proven not to execute after failed prerequisites)
+  N1-N11: all detected with anchored signatures (incl. N5 modified-vectors, which requires the verified canonicalizer and therefore runs only under a provisioned strict tooling root)
+  P15b post-execution ownership re-validation (C01): PASS (same identity/counts as before)
+
+After-execution verification (verbatim from the transcript):
+  clone HEAD: 884d0ad769297132d64eda3f93afd378e87b37f2 — UNCHANGED
+  clone TREE: 202c8debf2549450d263c5b20d2c4e9faad7ad61 — UNCHANGED
+  before/after equality: HEAD and TREE identical before and after the run; porcelain 0 before and after; ownership validator PASS before and after
+  post-run remote verification: git ls-remote --heads https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git arena/ab4efc72-agrisence => 884d0ad769297132d64eda3f93afd378e87b37f2 refs/heads/arena/ab4efc72-agrisence (REMOTE_LSREMOTE_EXIT=0)
+No executable tooling was modified after the successful run (the run's own post-execution gate P15b plus the standalone before/after ownership records above attest this).
+
+Prior-attempt transparency (failed closed, preserved — NOT replaced):
+  An earlier attempt at the same authoritative run failed CLOSED because the operator's provisioning invocation was wrong (provision_tooling.py was called with a positional root instead of --tooling-root, so the lane-private tooling root was never created). The runner's C02 strict gate rejected the run BEFORE any F01 execution (P4 FAIL: TOOLING_MISSING_VENV / TOOLING_MISSING_CANONICALIZER / TOOLING_MANIFEST_MISSING; N5 graded SKIP; STRICT_MANDATORY_CHECKER_FAILURE + STRICT_MANDATORY_SKIP; exit 1), and the C01 post-execution gate (P15b) re-validated the untouched candidate. The candidate was NOT modified and no replacement run was needed on a new candidate: the defect was in the operator command, not in any artifact, so the SAME candidate 884d0ad769297132d64eda3f93afd378e87b37f2 remains the final executed candidate and this record's run is its authoritative strict execution. Verbatim transcript of the failed attempt: evidence/a4-final-bounded-patch/attempt1-failed-closed.txt
+  (Note: the attempt-1 transcript also shows the standalone ownership CLI invoked with a lane prefix relative to the wrong repo root; it failed closed with PATH_OUTSIDE_LANE — the runner-internal invocation is the authoritative one and passes.)
+
+Candidate -> evidence non-circularity:
+  This evidence directory is published AFTER commit 884d0ad769297132d64eda3f93afd378e87b37f2 in a separate evidence-publication commit; the candidate does NOT contain these files, so attribution flows candidate -> evidence and is non-circular. The candidate->evidence diff contains ONLY: this new evidence/ directory + the manifest/reporting-metadata entries that record it (no changed executables, no changed tested contract artifacts). Re-verified by conformance/tools/check_evidence_attribution.py (P16) after publication.
+
+Historical evidence preservation: ALL previous evidence is preserved unchanged, including evidence/a4-r1/, evidence/a4-r1-closeout/ (the 33/33 strict records), and every earlier checkpoint directory; this publication adds ONLY evidence/a4-final-bounded-patch/.
+
+Status: A4-FINAL-BOUNDED-PATCH stops here for independent acceptance; FINAL_A4_ACCEPTANCE_RECOMMENDATION is returned in the final packet; FINAL_A4_ACCEPTANCE is NOT claimed; PHYSICAL_ACTUATION=NOT_AUTHORIZED; MERGE=NOT_AUTHORIZED.
