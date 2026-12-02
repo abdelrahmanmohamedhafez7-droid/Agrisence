@@ -77,7 +77,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r23_d04': (55, '9c4b81dd906944ff14f923492af6b1511a88ebfd1c1b063d091cc461c12cf572'),
     'test_f02_b3_2_s3_r24_d05': (56, '11420294fe525e8674fa78ce67cb2cb45c81281b6ecf2f3d5fef54c6c80100e9'),
     'test_f02_b3_2_s1_r4': (28, '0be0387bfcea60a652e8245f34d71232c2131e0ef561e7a0864ee3699973cfab'),
-    'test_f02_b3_2_s3_r25_global_inventory': (17, 'ffa25193b5fbbf07f8aa959afa0654fef63359d07082c8b045cd8cf636097b56'),
+    'test_f02_b3_2_s3_r25_global_inventory': (18, 'b5abc04b8c3d25e0d21dea9d3b4988313655201328cae0bd6a63456ecb75146a'),
     'test_f02_b3_2_database_isolation': (8, 'd41422013f8150ebbc76cd53df6b6fe6396fc60a32f655e8cd8d2eeddb997e4d'),
     'test_f02_b3_2_s3_r17_accounting': (7, '50fac5498f88e5d4828bd7e03f5e9e90b2b2204aece7971264629a9a0eb317a7'),
     'test_f02_b3_2_s3_r17_flow_discovery': (1, 'e4e4eba79fc1c920434e6a1550a82ce53d196138cf038ff7854cded4b2ffb6af'),
@@ -262,7 +262,8 @@ G02_PROOF_GROUPS = {
     'rule2_structured_static_intersections': ('test_f02_b3_2_s3_r25_global_inventory', (
         'test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict',
         'test_rule2_crop_alias_whole_language_agrees_with_structured_templates',
-        'test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar',)),
+        'test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar',
+        'test_rule2_reference_static_languages_and_supported_identity_partitions',)),
     'ventilation_dynamic_grammar': ('test_f02_b3_2_s3_r6', (
         'test_vent_profile_settings_oracle', 'test_vent_target_grammar_oracle',
         'test_vent_profile_containers_oracle', 'test_vent_historical_bidirectional_oracle',

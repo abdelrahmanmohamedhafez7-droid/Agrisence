@@ -1902,3 +1902,73 @@ def test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_gramm
     alias['pattern'] = alias['pattern'].replace('crops', '(?:crops|other)', 1)
     with pytest.raises(AssertionError):
         _rule2_crop_symbolic_alias_agreement(matrix)
+
+
+def test_rule2_reference_static_languages_and_supported_identity_partitions():
+    """Prove current reference aliases and every other Rule2 static root interaction."""
+    import copy
+    from preprocessing import feature_compatibility as compatibility
+    from iot.sensor_math_reference import Quantity
+    from rules.profile_validator import EVIDENCE_FIELDS, validate_profiles
+    from test_f02_b3_2_s1_r4 import BASE
+
+    matrix = compatibility._feature_matrix()
+    aliases = [row for row in matrix['path_aliases'] if row['consumer'] == 'rule2']
+    fields = set(EVIDENCE_FIELDS) | {'verified', 'description', 'source_type', 'review_note'}
+    assert len(fields) == 12 and len(BASE['reference_registry']) == 31
+    expected = {r'^args\[0\]\.reference_registry\.' + re.escape(ref_id) + r'\.' + field + '$'
+                for ref_id in BASE['reference_registry'] for field in fields}
+    assert len(expected) == 372
+    catalog = [row for row in aliases if row['pattern'] in expected]
+    assert len(catalog) == 372 and {row['pattern'] for row in catalog} == expected
+    for row in catalog:
+        parsed = list(_parser.parse(row['pattern'], 0))
+        assert parsed[0] == (_constants.AT, _constants.AT_BEGINNING)
+        assert parsed[-1] == (_constants.AT, _constants.AT_END)
+        assert all(op == _constants.LITERAL for op, _arg in parsed[1:-1])
+        assert row['feature'] == 'rule2.reference_metadata'
+    # Do not classify the rest of the catalog by substring: compile all of
+    # it and intersect both full reference-root prefixes, any Unicode suffix.
+    rest = [(row['pattern'], {row['feature']}) for row in aliases
+            if row['pattern'] not in expected]
+    assert _prefix_intersection_witness(rest, ('args[0].reference_registry.',
+                                               'args[0].reference_registry[',
+                                               'profile_data.reference_registry.',
+                                               'profile_data.reference_registry[')) is None
+    assert _prefix_intersection_witness(
+        [(r'^args\[0\]\.reference_registry\.new\.publisher$', {'wrong'})],
+        ('args[0].reference_registry.',)) is not None
+    assert compatibility._consumer_feature('rule2', 'args[0].schema_version',
+        profile=BASE, segments=('schema_version',)) == 'rule2.reference_metadata'
+
+    # The validator permits arbitrary dictionary keys and extra metadata. The
+    # JSON grammar deliberately maps only nonempty strings and declared fields.
+    # Copy one valid entry: it remains a registry object, not scientific proof.
+    for key, expected_feature in [('new_reference', 'rule2.reference_metadata'),
+                                  ('new.reference[1]', 'rule2.reference_metadata'),
+                                  ('', 'rule2.unmapped_input'),
+                                  (7, 'rule2.unmapped_input')]:
+        p = copy.deepcopy(BASE)
+        p['reference_registry'][key] = copy.deepcopy(next(iter(BASE['reference_registry'].values())))
+        assert validate_profiles(p)['valid']
+        parts = ('reference_registry', key, 'publisher')
+        path = 'profile_data'
+        for part in parts:
+            path = compatibility._path_child(path, part)
+        assert compatibility._consumer_feature('rule2', path, profile=p, segments=parts) == expected_feature
+        marker = Quantity('soil_ph', 6, 'pH', 'decoded', 'synthetic')
+        p['reference_registry'][key]['publisher'] = marker
+        with pytest.raises(compatibility.EvidenceNotEligible) as caught:
+            compatibility.guard_consumer_evidence('rule2', profile_data=p)
+        assert caught.value.path == path and caught.value.decision.evidence is marker
+        assert caught.value.decision.consumer_feature == expected_feature
+        assert not caught.value.decision.physical_model_eligible
+        assert not caught.value.decision.actuator_authorized
+    p = copy.deepcopy(BASE)
+    key = next(iter(p['reference_registry']))
+    assert compatibility._resolve_dynamic_profile(p, ('reference_registry', 'absent_reference', 'publisher'))['status'] == 'missing_context'
+    assert compatibility._resolve_dynamic_profile(p, ('reference_registry', key, 'unsupported'))['status'] == 'unmapped'
+    fabricated = ('reference_registry', key, 'publisher')
+    with pytest.raises(ValueError, match='ambiguous structured profile path'):
+        compatibility._consumer_feature('rule2', 'profile_data.reference_registry.fake.publisher',
+                                        profile=p, segments=fabricated)
