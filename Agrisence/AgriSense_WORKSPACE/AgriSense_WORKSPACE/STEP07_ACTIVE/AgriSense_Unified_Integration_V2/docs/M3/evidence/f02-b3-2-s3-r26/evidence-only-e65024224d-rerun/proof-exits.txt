@@ -1,0 +1,3 @@
+WRAPPER_EXIT=0
+TEE_EXIT=0
+PYTEST_EXIT=0 (wrapper propagates child exit except isolation failure)

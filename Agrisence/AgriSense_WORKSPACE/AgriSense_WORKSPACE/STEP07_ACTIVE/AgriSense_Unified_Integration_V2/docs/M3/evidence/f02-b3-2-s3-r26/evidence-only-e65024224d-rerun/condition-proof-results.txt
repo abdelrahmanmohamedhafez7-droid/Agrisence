@@ -1,0 +1,25 @@
+Candidate e65024224dfed46c129b3d499fe94fbb2aaa454c; actual isolated evidence-only proof groups, not global closure.
+G01_PROOF_GROUPS_ISSUES=0
+G02_PROOF_GROUPS_ISSUES=0
+G01-01 nodes=2 parameter_cases=5 status=PASS
+G01-02 nodes=4 parameter_cases=20 status=PASS
+G01-03 nodes=4 parameter_cases=20 status=PASS
+G01-04 nodes=6 parameter_cases=39 status=PASS
+G01-05 nodes=34 parameter_cases=218 status=PASS
+G01-06 nodes=6 parameter_cases=358 status=PASS
+G01-07 nodes=4 parameter_cases=13 status=PASS
+G01-08 nodes=5 parameter_cases=19 status=PASS
+G01-09 nodes=5 parameter_cases=18 status=PASS
+G01-10 nodes=5 parameter_cases=11 status=PASS
+G01-11 nodes=6 parameter_cases=21 status=PASS
+G02-01 nodes=3 parameter_cases=3 status=PASS
+G02-02 nodes=1 parameter_cases=1 status=PASS
+G02-03 nodes=1 parameter_cases=1 status=PASS
+G02-04 nodes=2 parameter_cases=2 status=PASS
+G02-05 nodes=4 parameter_cases=9 status=PASS
+G02-06 nodes=4 parameter_cases=4 status=PASS
+G02-07 nodes=1 parameter_cases=1 status=PASS
+G02-08 nodes=11 parameter_cases=229 status=PASS
+G02-09 nodes=10 parameter_cases=65 status=PASS
+G02-10 nodes=4 parameter_cases=4 status=PASS
+G02-11 nodes=6 parameter_cases=6 status=PASS

@@ -1,0 +1,26 @@
+RERUN_CANDIDATE=e65024224dfed46c129b3d499fe94fbb2aaa454c
+TREE=9bf5b228655dbf327ab0c70d4a513756f998dab7
+TRACKED_WORKTREE=CLEAN; untracked evidence output from first run retained
+IDENTITY_PASS /home/user/.cache/agrisense-b32/python312/bin/python3.12 22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed
+IDENTITY_PASS /home/user/.cache/agrisense-b32/deps/lib64/libcrypto.so.3 c28cb0cda6020e407f2683a2a8cf637ec40575f15f39d4281ef155a516b19b2b
+IDENTITY_PASS docs/M3/evidence/f02-b3-2-s3-r26/current-verification-node-list.txt f3f22b3e9deadba00654414bd6c2fdb61a469030082ab41c10fa78076ae26313
+PRIVATE_PASS /home/user/.cache/agrisense-b32 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/home 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/tmp 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/xdg-cache 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/torchinductor 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/triton 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/db 700
+PRIVATE_PASS /home/user/.cache/agrisense-b32/build-tools/bin 700
+DEFAULT_DATABASE_ABSENT=PASS data/agrisense_state.sqlite3
+DEFAULT_DATABASE_ABSENT=PASS data/agrisense_state.sqlite3-wal
+DEFAULT_DATABASE_ABSENT=PASS data/agrisense_state.sqlite3-shm
+DEFAULT_DATABASE_ABSENT=PASS data/agrisense_state.sqlite3-journal
+PROTECTED_SHA256=PASS data/AGRIDATA.xlsx d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff
+PROTECTED_SHA256=PASS docs/M3/M3_A_EXECUTION_PLAN.md 117dd48028f7ba2238f19d40928b35f2188a329e1d5a6ce3188b75e080f4a30f
+PROTECTED_SHA256=PASS docs/M3/M3_F_F02_B3_2_CLOSURE_EVIDENCE.md 4b6228851b051d89185c961b2cd5718d4e5d82f3a49cb9fbbe2656023c45b85f
+PROTECTED_SHA256=PASS docs/M3/M3_F_F02_B3_2_S3_IRRIGATION_AND_VENTILATION_EVIDENCE.md 02045d2db9e3588dbb447b66f8facb948a87e85181410ba85eb18994c1bd54f1
+PROTECTED_SHA256=PASS config/core_component_registry.json f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b
+PROTECTED_SHA256=PASS config/irrigation_simulation_thresholds.json f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f
+PROTECTED_SHA256=PASS config/profiles_dynamic_draft.json 6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539
+STATIC_PRECHECK=PASS
