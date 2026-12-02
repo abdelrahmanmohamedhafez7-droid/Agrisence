@@ -1,0 +1,27 @@
+# A4-04 GUI prototype check run — 2026-12-02T11:13:58Z
+# node: v22.22.3 | python: Python 3.11.2
+# offline static prototype; FIXTURE_ONLY; no network I/O; PHYSICAL_ACTUATION=NOT_AUTHORIZED
+
+## 1. deterministic bundle regeneration
+OK bundle views=12 scenarios=13 fixtures=52 endpoints=57 vectors=54 sources=60
+builder_exit=0
+
+## 2. static conformance checker
+checks_run=563 failures=0
+checker_exit=0
+
+## 3. checker negative controls (--self-test)
+SELF-TEST (negative controls):
+  PASS: pristine copy passes
+  PASS: banner-removal detected
+  PASS: bundle tamper detected
+  PASS: nav-view removal detected
+selftest_exit=0
+
+## 4. runtime smoke test (Node DOM stub, renders all 12 views offline)
+GUI smoke test: checks=81 failures=0
+smoke_exit=0
+
+## 5. JS syntax checks
+app.js syntax OK
+bundle.js syntax OK

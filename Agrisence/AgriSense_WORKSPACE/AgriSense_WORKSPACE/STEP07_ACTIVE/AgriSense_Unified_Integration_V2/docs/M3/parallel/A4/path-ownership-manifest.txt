@@ -145,3 +145,22 @@ M docs/M3/parallel/A4/source-evidence-manifest.json
 #   docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md, docs/M3/M3_F_F01_E2_R1_FINAL_CONTRACT_EVIDENCE.md
 # External pinned reference (NOT vendored): cyberphone/json-canonicalization node-es6/canonicalize.js
 #   @32a48195b9b20fe67b1795e39e4509f14d860b45 fetched to lane-isolated /tmp/a4-jcs-reference.
+
+# --- A4-CP04 (A4-04 engineering GUI prototype) additions ---
+A docs/M3/parallel/A4/gui-prototype/README.md
+A docs/M3/parallel/A4/gui-prototype/app.js
+A docs/M3/parallel/A4/gui-prototype/fixtures/bundle-manifest.json
+A docs/M3/parallel/A4/gui-prototype/fixtures/bundle.js
+A docs/M3/parallel/A4/gui-prototype/index.html
+A docs/M3/parallel/A4/gui-prototype/styles.css
+A docs/M3/parallel/A4/conformance/check_gui_prototype.py
+A docs/M3/parallel/A4/conformance/tools/build_gui_bundle.py
+A docs/M3/parallel/A4/conformance/tools/gui_smoke_test.cjs
+A docs/M3/parallel/A4/evidence/a4-04/gui-check-run.txt
+M docs/M3/parallel/A4/path-ownership-manifest.txt
+M docs/M3/parallel/A4/source-evidence-manifest.json
+# Read-only sources consumed by the deterministic bundle generator (NOT modified; hashes in
+# gui-prototype/fixtures/bundle-manifest.json): all 52 packages/flutter fixtures + EXPECTED_OUTCOMES +
+# journey-map + state-mapping + endpoint inventory, packages/embedded resource-ids + contract-coverage,
+# interface-inventory.json, contracts/f01/vectors/v2/vectors.json.
+# GUI loads fixtures via local <script> only: zero network I/O; FIXTURE_ONLY; PHYSICAL_ACTUATION=NOT_AUTHORIZED.

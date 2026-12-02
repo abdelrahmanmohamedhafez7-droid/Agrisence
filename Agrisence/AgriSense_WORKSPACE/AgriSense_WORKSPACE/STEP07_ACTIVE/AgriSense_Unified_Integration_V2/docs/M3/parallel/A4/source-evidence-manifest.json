@@ -2,14 +2,15 @@
   "manifest": {
     "artifact": "source-evidence-manifest.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:08:52+00:00",
+    "generated_at_utc": "2026-12-02T11:14:03+00:00",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
     "approved_source_head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "execution_branch": "arena/ab4efc72-agrisence",
     "branch_mapping": "owner-approved (session question a4_branch_mapping_approval, 2026-12-02); see evidence/a4-cp00/verification.md",
     "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
-    "a4_03_note": "Embedded package (A4-03): reuses accepted F01 v1/v2/v3 references read-only; no second canonicalization authority; Node vector re-run v1=47/7 v2=51/3 matches E2-R1 counts; Python reference checks 108/108 vectors, 69/69 digests, 9/9 synthetic negative probes; embedded package checker 165 checks / 0 failures; Gate C/D NOT_VERIFIED; rfc8785 lane-isolated venv only. Evidence logs use .txt extension (repo .gitignore excludes *.log); A4-02 flutter-conformance-run log renamed .log->.txt accordingly (content unchanged except extension refs)."
+    "a4_03_note": "Embedded package (A4-03): reuses accepted F01 v1/v2/v3 references read-only; no second canonicalization authority; Node vector re-run v1=47/7 v2=51/3 matches E2-R1 counts; Python reference checks 108/108 vectors, 69/69 digests, 9/9 synthetic negative probes; embedded package checker 165 checks / 0 failures; Gate C/D NOT_VERIFIED; rfc8785 lane-isolated venv only. Evidence logs use .txt extension (repo .gitignore excludes *.log); A4-02 flutter-conformance-run log renamed .log->.txt accordingly (content unchanged except extension refs).",
+    "a4_04_note": "GUI prototype (A4-04): offline static HTML/CSS/JS, 12 views, fixture bundle generated deterministically from 52 canonical lane fixtures + read-only baseline references (60 sources hashed); persistent fixture-only banner; scenario runner J1-J6 + 7 fault scenarios; zero network constructs; static checker 563/0 + 4 negative controls; Node DOM-stub smoke test 81/0 renders all views; GUI_PROTOTYPE_FIXTURE_ONLY; framework/location approval (V4 7.3/M4-B05) pending; PHYSICAL_ACTUATION=NOT_AUTHORIZED."
   },
   "frozen_plan_sha256": {
     "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
@@ -178,6 +179,56 @@
       "path": "evidence/a4-03/embedded-package-check-run.txt",
       "sha256": "0f8a65635b59ecbfb096176a3b7c1cfb383ccc1f253e62b7ed958754203832a1",
       "bytes": 291
+    },
+    {
+      "path": "gui-prototype/README.md",
+      "sha256": "33873716777011f80c02e55360ac2350b0518dc6770d18db2342630df969c6fd",
+      "bytes": 7730
+    },
+    {
+      "path": "gui-prototype/app.js",
+      "sha256": "87ce5f7502001556d2532175e4471fea874a7b294347efd683dad9d6f87a42e3",
+      "bytes": 16577
+    },
+    {
+      "path": "gui-prototype/fixtures/bundle-manifest.json",
+      "sha256": "dae3067ff1bee62be65ee42619239e8a478e8fa5f6d5276beb962b86f962f30e",
+      "bytes": 11571
+    },
+    {
+      "path": "gui-prototype/fixtures/bundle.js",
+      "sha256": "2a2bcaed69e348d216451eaa32e9687a32832ecfa9c014301927063c1a7a6a0a",
+      "bytes": 126265
+    },
+    {
+      "path": "gui-prototype/index.html",
+      "sha256": "845202587775910a26a813e9459894a937a18c1a627691c0afd7f977ea98af76",
+      "bytes": 6926
+    },
+    {
+      "path": "gui-prototype/styles.css",
+      "sha256": "0f3cbc6839e1b8dafcf080a7c5022c368266a0538d3850425e3d35c14a07859d",
+      "bytes": 7646
+    },
+    {
+      "path": "conformance/check_gui_prototype.py",
+      "sha256": "7a4400c3bf2e928090e36148510c1f537e3dc0b30963cbc28c64f91a015a66dd",
+      "bytes": 14821
+    },
+    {
+      "path": "conformance/tools/build_gui_bundle.py",
+      "sha256": "1c05dd1c33f7580dfbae8b8d88cf138697624d21d6596245ad9a8a5502b32772",
+      "bytes": 27430
+    },
+    {
+      "path": "conformance/tools/gui_smoke_test.cjs",
+      "sha256": "7d2c168ac7ade66649eff693418c3afc2ac36e4868fb8297581280dc2a9d565d",
+      "bytes": 10342
+    },
+    {
+      "path": "evidence/a4-04/gui-check-run.txt",
+      "sha256": "f88eca12ac1f797270e4a5e6bab45f890ff0d2b6578a6e4d460bc00800ff36c1",
+      "bytes": 803
     }
   ],
   "notes": [

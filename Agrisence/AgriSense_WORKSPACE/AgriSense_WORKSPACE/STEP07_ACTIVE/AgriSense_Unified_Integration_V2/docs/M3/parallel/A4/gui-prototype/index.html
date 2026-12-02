@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriSense AI — A4 Engineering GUI Prototype (FIXTURE-ONLY)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<div id="fixture-banner" role="status" aria-label="Fixture-only warning">
+  <strong>FIXTURE-ONLY PROTOTYPE</strong> — simulated lane-local fixture data —
+  <strong>NO live backend</strong> — <strong>NO physical actuation</strong> —
+  every control is an explicit simulation preview. Baseline
+  <code>d57dfd05</code> (frozen R12). Not a production interface.
+</div>
+
+<header class="app-header">
+  <h1>AgriSense AI — Engineering GUI Prototype</h1>
+  <p class="subtitle">A4 integration-preparation lane · offline static prototype ·
+  data authority: lane-local canonical fixtures (<code>fixtures/bundle.js</code>, generated)</p>
+</header>
+
+<nav class="view-nav" aria-label="Prototype views">
+  <ul id="nav-list">
+    <li><button type="button" class="nav-btn" data-view="onboarding" aria-controls="view-onboarding">1 · Onboarding</button></li>
+    <li><button type="button" class="nav-btn" data-view="quality-freshness" aria-controls="view-quality-freshness">2 · Quality / Freshness</button></li>
+    <li><button type="button" class="nav-btn" data-view="history" aria-controls="view-history">3 · History</button></li>
+    <li><button type="button" class="nav-btn" data-view="journeys" aria-controls="view-journeys">4 · Journeys J1–J6</button></li>
+    <li><button type="button" class="nav-btn" data-view="soil-climate" aria-controls="view-soil-climate">5 · Soil / Climate</button></li>
+    <li><button type="button" class="nav-btn" data-view="irrigation-advice" aria-controls="view-irrigation-advice">6 · Irrigation Advice</button></li>
+    <li><button type="button" class="nav-btn" data-view="irrigation-accounting" aria-controls="view-irrigation-accounting">7 · Irrigation Accounting</button></li>
+    <li><button type="button" class="nav-btn" data-view="windows-ab" aria-controls="view-windows-ab">8 · Windows A/B</button></li>
+    <li><button type="button" class="nav-btn" data-view="camera-disease" aria-controls="view-camera-disease">9 · Camera / Disease / Rule5</button></li>
+    <li><button type="button" class="nav-btn" data-view="alerts" aria-controls="view-alerts">10 · Alerts</button></li>
+    <li><button type="button" class="nav-btn" data-view="registry-lifecycle" aria-controls="view-registry-lifecycle">11 · Registry / Lifecycle</button></li>
+    <li><button type="button" class="nav-btn" data-view="system-health" aria-controls="view-system-health">12 · System Health</button></li>
+  </ul>
+</nav>
+
+<div class="scenario-bar">
+  <label for="scenario-select">Scenario (fixture-driven):</label>
+  <select id="scenario-select">
+    <option value="">— none (show all fixtures) —</option>
+  </select>
+  <div id="scenario-info" role="status" aria-live="polite"></div>
+</div>
+
+<main id="main" tabindex="-1">
+  <section id="view-onboarding" class="view" aria-labelledby="h-onboarding" hidden>
+    <h2 id="h-onboarding">Device / Sensor Onboarding</h2><div class="view-body"></div>
+  </section>
+  <section id="view-quality-freshness" class="view" aria-labelledby="h-quality-freshness" hidden>
+    <h2 id="h-quality-freshness">Sensor Quality / Freshness</h2><div class="view-body"></div>
+  </section>
+  <section id="view-history" class="view" aria-labelledby="h-history" hidden>
+    <h2 id="h-history">Readings History</h2><div class="view-body"></div>
+  </section>
+  <section id="view-journeys" class="view" aria-labelledby="h-journeys" hidden>
+    <h2 id="h-journeys">Six Journeys (J1–J6)</h2><div class="view-body"></div>
+  </section>
+  <section id="view-soil-climate" class="view" aria-labelledby="h-soil-climate" hidden>
+    <h2 id="h-soil-climate">Soil / Climate</h2><div class="view-body"></div>
+  </section>
+  <section id="view-irrigation-advice" class="view" aria-labelledby="h-irrigation-advice" hidden>
+    <h2 id="h-irrigation-advice">Irrigation Advice</h2><div class="view-body"></div>
+  </section>
+  <section id="view-irrigation-accounting" class="view" aria-labelledby="h-irrigation-accounting" hidden>
+    <h2 id="h-irrigation-accounting">Irrigation Accounting (Pump A/B)</h2><div class="view-body"></div>
+  </section>
+  <section id="view-windows-ab" class="view" aria-labelledby="h-windows-ab" hidden>
+    <h2 id="h-windows-ab">Ventilation Windows A/B</h2><div class="view-body"></div>
+  </section>
+  <section id="view-camera-disease" class="view" aria-labelledby="h-camera-disease" hidden>
+    <h2 id="h-camera-disease">Camera Receipt / Disease Inference / Rule5</h2><div class="view-body"></div>
+  </section>
+  <section id="view-alerts" class="view" aria-labelledby="h-alerts" hidden>
+    <h2 id="h-alerts">Alerts</h2><div class="view-body"></div>
+  </section>
+  <section id="view-registry-lifecycle" class="view" aria-labelledby="h-registry-lifecycle" hidden>
+    <h2 id="h-registry-lifecycle">Component Registry / Lifecycle</h2><div class="view-body"></div>
+  </section>
+  <section id="view-system-health" class="view" aria-labelledby="h-system-health" hidden>
+    <h2 id="h-system-health">System Health</h2><div class="view-body"></div>
+  </section>
+</main>
+
+<section class="event-log-section" aria-labelledby="h-event-log">
+  <h2 id="h-event-log">Simulation Event Log</h2>
+  <p class="hint">Every interaction is logged here as an explicit simulation preview. No request is ever sent; no physical effect exists.</p>
+  <ol id="event-log" aria-live="polite"></ol>
+</section>
+
+<footer class="app-footer">
+  <h2>Limits and provenance</h2>
+  <ul>
+    <li>GUI_PROTOTYPE_FIXTURE_ONLY — this prototype renders lane-local fixtures generated from the accepted A4-02 package and read-only baseline references. It is NOT a live client and calls no API.</li>
+    <li>PHYSICAL_ACTUATION = NOT_AUTHORIZED. No pump/window/servo control exists here; actuation is disabled at the R12 baseline.</li>
+    <li>Fixture bundle regeneration: <code>python3 conformance/tools/build_gui_bundle.py &lt;a4_dir&gt; &lt;backend_root&gt;</code> (deterministic).</li>
+    <li>Conformance check: <code>python3 conformance/check_gui_prototype.py &lt;a4_dir&gt; &lt;backend_root&gt;</code>.</li>
+    <li>Framework/location approval for the real engineering GUI (V4 §7.3 / M4-B05) is pending owner decision; this static prototype does not pre-empt it.</li>
+    <li>Baseline: frozen R12 <code>d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d</code> (<code>parallel/integration-preparation</code>).</li>
+  </ul>
+</footer>
+
+<noscript><p class="noscript-warning">This prototype requires JavaScript to render fixture views. No data is sent anywhere; the fixture bundle is loaded locally.</p></noscript>
+
+<script src="fixtures/bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

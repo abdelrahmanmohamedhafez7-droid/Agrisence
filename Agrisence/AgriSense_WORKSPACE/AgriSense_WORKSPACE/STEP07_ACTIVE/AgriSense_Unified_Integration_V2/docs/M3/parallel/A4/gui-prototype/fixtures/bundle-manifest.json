@@ -1,0 +1,261 @@
+{
+  "artifact": "bundle-manifest.json",
+  "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "counts": {
+    "endpoints": 57,
+    "f01_vectors": 54,
+    "fixtures": 52,
+    "scenarios": 13,
+    "views": 12
+  },
+  "deterministic": true,
+  "generator": "conformance/tools/build_gui_bundle.py",
+  "inputs": {
+    "contracts/f01/vectors/v2/vectors.json": {
+      "bytes": 88387,
+      "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848"
+    },
+    "interface-inventory.json": {
+      "bytes": 216641,
+      "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827"
+    },
+    "packages/embedded/contract-coverage.json": {
+      "bytes": 9296,
+      "sha256": "853261e9efcf1abfd06e05fad951ea0ea74f38b0897e3726ee66e93d2e605c2d"
+    },
+    "packages/embedded/resource-ids.json": {
+      "bytes": 3701,
+      "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea"
+    },
+    "packages/flutter/endpoints/flutter-endpoint-inventory.json": {
+      "bytes": 33975,
+      "sha256": "704b87a3d6925d199f56b9d02c347e9d213e14f44b45aa4c31045310044c62ff"
+    },
+    "packages/flutter/fixtures/EXPECTED_OUTCOMES.json": {
+      "bytes": 28076,
+      "sha256": "3bd33a789004e63bd22d73215444c22206c01beebc986d226c1dc9a059a7a76f"
+    },
+    "packages/flutter/fixtures/documented/neg-internal-cycle-500.json": {
+      "bytes": 828,
+      "sha256": "048ab07a21b3542fb55583d907b3f3ca42d065e793fa45016cea2791ebfc4925"
+    },
+    "packages/flutter/fixtures/documented/neg-internal-disease-sanitized-503.json": {
+      "bytes": 816,
+      "sha256": "18bcbbc001933e89629f3365411eb263e88229bccca5076e1a069d42c2f36271"
+    },
+    "packages/flutter/fixtures/documented/neg-internal-workflow-irrigation-500.json": {
+      "bytes": 757,
+      "sha256": "11f4462765945c0829da8ed163a6e7148a39968b47e8573427af230a1e63adae"
+    },
+    "packages/flutter/fixtures/mocks/mock-components.json": {
+      "bytes": 895,
+      "sha256": "e3e3825ba42cf62f5a349690778cf297559ed9ed4e28f189515dc439b29b3a09"
+    },
+    "packages/flutter/fixtures/mocks/mock-health.json": {
+      "bytes": 797,
+      "sha256": "f637c654c87a3f49fdfa8961f0e536a4cece0c95a59d99689f1e185f321e0074"
+    },
+    "packages/flutter/fixtures/mocks/mock-integration-status.json": {
+      "bytes": 896,
+      "sha256": "c41a00c90fc600953573a083c7605bff8978de7d97ba0e7a1567b8fe9848eb4e"
+    },
+    "packages/flutter/fixtures/mocks/mock-irrigation-state-get.json": {
+      "bytes": 725,
+      "sha256": "32c39f5386bec1a6773d6b414b51531a52518f3c9f2dd98fac904656f430949d"
+    },
+    "packages/flutter/fixtures/mocks/mock-pump-create-created-envelope.json": {
+      "bytes": 817,
+      "sha256": "37615aaded13ef52f7208edfc78bf6dc69fac3d03d42a344fa7a6ea0c3b15f53"
+    },
+    "packages/flutter/fixtures/mocks/mock-readings-batch-202-restart.json": {
+      "bytes": 816,
+      "sha256": "a4c88040a37117a396d7a430a042b902389f6df47fa2782f9a5c6292538aaa5c"
+    },
+    "packages/flutter/fixtures/mocks/mock-workflow-evaluate-j2-rank.json": {
+      "bytes": 1957,
+      "sha256": "b51c02b9ecb09aba977de1fd3e7ba648eddf70c7a0b5b2ed6afa0a66e13f9b69"
+    },
+    "packages/flutter/fixtures/mocks/mock-workflow-monitor-disease-unavailable.json": {
+      "bytes": 1064,
+      "sha256": "75488b677f1517765a141808cd059d96c4b67691e1f52d4192b7393d7856d059"
+    },
+    "packages/flutter/fixtures/mocks/mock-workflow-monitor-no-image.json": {
+      "bytes": 851,
+      "sha256": "2ff980b58acebd0ec8c341352dbb77b6101d08c6e9dc9fd14da6cf40ccb8b21f"
+    },
+    "packages/flutter/fixtures/mocks/mock-workflow-monitor-with-disease.json": {
+      "bytes": 1285,
+      "sha256": "497a96ecb4570a52125bfa0331a499bab50357650d3dba9b455757e631a8f623"
+    },
+    "packages/flutter/fixtures/mocks/mock-workflow-plan.json": {
+      "bytes": 941,
+      "sha256": "f7a0748a8ccf3b8dccd66b3a6b56e6b7e1cfa3e56abc78231d09950b99faf032"
+    },
+    "packages/flutter/fixtures/negative/neg-confirmed-dose-invalid-token.json": {
+      "bytes": 876,
+      "sha256": "90be13abde5929722bf16bba34b1594a8cb0f7ff1c6272f0d3a45cfb6e49c6de"
+    },
+    "packages/flutter/fixtures/negative/neg-confirmed-dose-zero-volume.json": {
+      "bytes": 807,
+      "sha256": "7977b0fe11094b39b77c62f538698ffc1ed46756a7d3fcf624964795c55bea5a"
+    },
+    "packages/flutter/fixtures/negative/neg-cycle-open-field.json": {
+      "bytes": 846,
+      "sha256": "1e04323a1d85eaf462dbe2e8385b712b8f7f6fa6cd704c6b1799beb14039edb7"
+    },
+    "packages/flutter/fixtures/negative/neg-cycle-stale-buffer.json": {
+      "bytes": 888,
+      "sha256": "0d4bb97b0198487a2bb522bb97455f204d5dbcfbf13e4ee28f497a8e81e8327a"
+    },
+    "packages/flutter/fixtures/negative/neg-cycle-unregistered-crop.json": {
+      "bytes": 870,
+      "sha256": "71d268a7e8723d6eaee18411ae2a14ac421031ed06d9563061c87bc3b91c1785"
+    },
+    "packages/flutter/fixtures/negative/neg-disease-predict-bad-mime.json": {
+      "bytes": 642,
+      "sha256": "dc73399cb96391bfb8282b9a0c145f9bbaa6709a3cb12bba88919ba49c376e87"
+    },
+    "packages/flutter/fixtures/negative/neg-disease-predict-unsupported-crop.json": {
+      "bytes": 782,
+      "sha256": "2a5777662650f2fcf323b1fe1685719464d2f774c656515a26c769ee4cd612d9"
+    },
+    "packages/flutter/fixtures/negative/neg-irrigation-state-missing-token.json": {
+      "bytes": 888,
+      "sha256": "40d41dfbc5609a74c02340c7ff1bc2df797c326191b7ed07c6d7728600394c4e"
+    },
+    "packages/flutter/fixtures/negative/neg-monitor-unsupported-crop-bad-mime.json": {
+      "bytes": 749,
+      "sha256": "331fbcef593abe8c94d211dba9c7e954c60b92348891bd9dd4e2d471727c0e01"
+    },
+    "packages/flutter/fixtures/negative/neg-monitor-wrong-scenario.json": {
+      "bytes": 668,
+      "sha256": "6a41ea8d34c676773a8b9270b79b26c3bf5229595eca99505799de8c21375f97"
+    },
+    "packages/flutter/fixtures/negative/neg-pump-create-both-water-sources.json": {
+      "bytes": 1159,
+      "sha256": "c7ffb8e383019f54517a56ed08bda34e9fafbd027a76f6f7fe4c399520f5bd11"
+    },
+    "packages/flutter/fixtures/negative/neg-pump-create-missing-dose.json": {
+      "bytes": 979,
+      "sha256": "736f7d73163e8b64933516d1162cfce32205134acb4c843a5efa32c18bbbf735"
+    },
+    "packages/flutter/fixtures/negative/neg-pump-create-simulation-string.json": {
+      "bytes": 1128,
+      "sha256": "7fdfe6d84b26ed60339ffcd31d81fe051bf9bc4b5892c752611b0178b2f7b7e8"
+    },
+    "packages/flutter/fixtures/negative/neg-pump-transition-bad-event-type.json": {
+      "bytes": 856,
+      "sha256": "40e3a98b587becd7cb5882014d4ccdfea4c6fdee06045b77eab3decd8f919b82"
+    },
+    "packages/flutter/fixtures/negative/neg-pump-transition-bool-version.json": {
+      "bytes": 836,
+      "sha256": "0fa21e0394c17d3a405c5328052768670782650462200666d9781ae75318eeb8"
+    },
+    "packages/flutter/fixtures/negative/neg-readings-batch-empty.json": {
+      "bytes": 640,
+      "sha256": "29e5e7c94b3ce53f795aa38cb974b1ac020027c7ee18a4b2c9a4ab17d2f19dbb"
+    },
+    "packages/flutter/fixtures/negative/neg-vent-measurement-bool-value.json": {
+      "bytes": 874,
+      "sha256": "25f5fe2519b99c17da6ecbc33d12fc30bf1c1a8c34bde10b6b05377ca5b1fdf7"
+    },
+    "packages/flutter/fixtures/negative/neg-vent-transition-unsupported-event.json": {
+      "bytes": 947,
+      "sha256": "4771825db98f706c43c16a5ae01b36ca4d6699aae1b47262005fd614f7ee1150"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-blank-farm-scope.json": {
+      "bytes": 1046,
+      "sha256": "a4103f9b87af946169817129e35f56fcbf87011c3a14bc2d4e6204cc29261345"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-invalid-planting-date.json": {
+      "bytes": 853,
+      "sha256": "53445ad4eff0a55284422b264ead50c789968b747de4561c282097f966f77b5a"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-missing-environment.json": {
+      "bytes": 901,
+      "sha256": "aac130b6e6ee82c417dc93003acfcbd680baf846de50bc40d3051f870eb50971"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-month-boolean.json": {
+      "bytes": 961,
+      "sha256": "2cff4419ca0ab810a2ec974a6bb8270a71506aa7e025fe5eb70687ae06a96204"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-month-out-of-range.json": {
+      "bytes": 912,
+      "sha256": "ccd454855c315036223f86ef23f97e2955d62e07cf76204ba3884d2cf74028d0"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-recommend-with-crop.json": {
+      "bytes": 1014,
+      "sha256": "7db13da2c9dd6be3239bf72db8475cad0132691c5ceac2343b9f742b6419dd71"
+    },
+    "packages/flutter/fixtures/negative/neg-workflow-scope-conflict.json": {
+      "bytes": 941,
+      "sha256": "0025cc6a35fa5b49e96a1e899339259ba7559a9fa9ac8ee64708ca2064eda976"
+    },
+    "packages/flutter/fixtures/positive/pos-confirmed-dose.json": {
+      "bytes": 1137,
+      "sha256": "71c3c3f6a94726ed1affbe1ac06bd481b893913ce50df427935371fdb7c3fc25"
+    },
+    "packages/flutter/fixtures/positive/pos-j1-open-field-plant-selected-tomato.json": {
+      "bytes": 1401,
+      "sha256": "c3cd5bc62ca30f2ef8d8bbc5ff75f64b99ab30904dea38f15f9344cc3ff97e18"
+    },
+    "packages/flutter/fixtures/positive/pos-j2-open-field-recommend.json": {
+      "bytes": 1187,
+      "sha256": "fbf90f8c6e4c940f1767a0fdca62699ce6c7936ff3a81d1d5bf293daa92b6d25"
+    },
+    "packages/flutter/fixtures/positive/pos-j3-open-field-monitor-cucumber.json": {
+      "bytes": 1134,
+      "sha256": "9780a9e6d0a1b06c1f04762e9a034ac7507a28e9db4f2640e3edb3b1c17b4357"
+    },
+    "packages/flutter/fixtures/positive/pos-j4-greenhouse-plant-selected-tomato.json": {
+      "bytes": 1108,
+      "sha256": "f81de08135a18fae834587b292fa6091c8a3d9d5fef6793e4399d7bca687875f"
+    },
+    "packages/flutter/fixtures/positive/pos-j5-greenhouse-recommend.json": {
+      "bytes": 998,
+      "sha256": "42ceaddba355ef42e1aee64aa56677e1671acaf3583caff99fac14be2694cbab"
+    },
+    "packages/flutter/fixtures/positive/pos-j6-greenhouse-monitor-tomato.json": {
+      "bytes": 1156,
+      "sha256": "228f7beafd10259a8e63961d1e612a5c6014992353ecf506b4d9d2e944886799"
+    },
+    "packages/flutter/fixtures/positive/pos-j6-irrigation-block.json": {
+      "bytes": 1180,
+      "sha256": "b37dab87ab4c65b15be488e7ae158005dea4729e69e210507ae8356b931f1d44"
+    },
+    "packages/flutter/fixtures/positive/pos-pre-planting-open-field.json": {
+      "bytes": 1021,
+      "sha256": "115a068bceab8f16f9de2902cc76f45fb582cde00aba4cd29f852fe1d6ef50a7"
+    },
+    "packages/flutter/fixtures/positive/pos-pump-create.json": {
+      "bytes": 1577,
+      "sha256": "44abe8224b432844e0ce885373097b7d36530e7d491ab19f14988f3a43f7d31f"
+    },
+    "packages/flutter/fixtures/positive/pos-pump-transition-acknowledge.json": {
+      "bytes": 991,
+      "sha256": "ccb74d1f5e152fa02830528386effaa2bdc45074dabe55a8a555566e6ad856ce"
+    },
+    "packages/flutter/fixtures/positive/pos-readings-batch-6.json": {
+      "bytes": 3030,
+      "sha256": "e0cfc48c2481193c65c2653086a7eb9133f6fbaf8bf4bd210e8743cf4199fc97"
+    },
+    "packages/flutter/fixtures/positive/pos-vent-initialize-window-a.json": {
+      "bytes": 1054,
+      "sha256": "4e167ca65e94fba28e0f655169c87da72874e8cc07e6c6408ddf74ac99631c80"
+    },
+    "packages/flutter/journey-map.json": {
+      "bytes": 1203,
+      "sha256": "73a986e2253b47f037ce6b7d341876a8a0eac5cfd603023e041606d812c843eb"
+    },
+    "packages/flutter/state-mapping.json": {
+      "bytes": 7600,
+      "sha256": "c554627c2ba5697e405e752e759eabe7d001851072019f984a1e82bded91e532"
+    }
+  },
+  "outputs": {
+    "fixtures/bundle.js": {
+      "bytes": 126265,
+      "sha256": "2a2bcaed69e348d216451eaa32e9687a32832ecfa9c014301927063c1a7a6a0a"
+    }
+  }
+}
