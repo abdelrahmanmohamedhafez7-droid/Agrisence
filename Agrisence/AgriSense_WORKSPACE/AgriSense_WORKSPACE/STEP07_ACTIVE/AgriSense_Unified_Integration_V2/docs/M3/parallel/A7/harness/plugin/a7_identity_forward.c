@@ -296,6 +296,7 @@ static int a7_wrap_envelope(struct mosquitto_evt_message *ed, const char *userna
 	    mosquitto_property_read_int32(ed->properties, MQTT_PROP_MESSAGE_EXPIRY_INTERVAL, &expiry, false) != NULL) {
 		int rc = mosquitto_property_add_int32(&newprops, MQTT_PROP_MESSAGE_EXPIRY_INTERVAL, expiry);
 		if (rc != MOSQ_ERR_SUCCESS) {
+			mosquitto_property_free_all(&newprops);
 			mosquitto_free(new_topic);
 			mosquitto_free(env);
 			return rc;
@@ -323,19 +324,26 @@ static int a7_add_trusted_properties(struct mosquitto_evt_message *ed, const cha
 	 * Build a replacement list. The previous list stays owned by the broker,
 	 * which releases it when it adopts this one; it must not be freed here.
 	 */
+	int rc;
 	if (have_expiry) {
-		mosquitto_property_add_int32(&newprops, MQTT_PROP_MESSAGE_EXPIRY_INTERVAL, expiry);
+		rc = mosquitto_property_add_int32(&newprops, MQTT_PROP_MESSAGE_EXPIRY_INTERVAL, expiry);
+		if (rc != MOSQ_ERR_SUCCESS) goto fail;
 	}
-	mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY,
+	rc = mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY,
 			A7_PROP_AUTHENTICATED, username != NULL ? "true" : "false");
+	if (rc != MOSQ_ERR_SUCCESS) goto fail;
 	if (username != NULL) {
-		mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_PRINCIPAL, username);
+		rc = mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_PRINCIPAL, username);
+		if (rc != MOSQ_ERR_SUCCESS) goto fail;
 	}
 	if (client_id != NULL) {
-		mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_CLIENT_ID, client_id);
+		rc = mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_CLIENT_ID, client_id);
+		if (rc != MOSQ_ERR_SUCCESS) goto fail;
 	}
-	mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_SOURCE_TOPIC, ed->topic);
-	mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_SYNTHETIC, "true");
+	rc = mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_SOURCE_TOPIC, ed->topic);
+	if (rc != MOSQ_ERR_SUCCESS) goto fail;
+	rc = mosquitto_property_add_string_pair(&newprops, MQTT_PROP_USER_PROPERTY, A7_PROP_SYNTHETIC, "true");
+	if (rc != MOSQ_ERR_SUCCESS) goto fail;
 
 	mosquitto_log_printf(MOSQ_LOG_DEBUG,
 			"A7-PLUGIN property user=%s client=%s src=%s rawlen=%u caller_props_dropped=%s",
@@ -346,6 +354,12 @@ static int a7_add_trusted_properties(struct mosquitto_evt_message *ed, const cha
 
 	ed->properties = newprops;
 	return MOSQ_ERR_SUCCESS;
+
+fail:
+	/* Do not alter the original broker-owned list on an error. Mosquitto's
+	 * plugin dispatcher adopts changed pointers even when the callback fails. */
+	mosquitto_property_free_all(&newprops);
+	return rc;
 }
 
 static int a7_cb_message(int event, void *event_data, void *userdata)
