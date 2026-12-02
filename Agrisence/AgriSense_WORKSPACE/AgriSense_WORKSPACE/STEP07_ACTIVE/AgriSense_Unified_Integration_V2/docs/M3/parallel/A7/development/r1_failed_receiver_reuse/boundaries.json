@@ -1,0 +1,80 @@
+[
+  {
+    "name": "c02",
+    "journal_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/c02/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/c02/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-c02",
+    "username": "synth-principal-boundary",
+    "port": 18840,
+    "exit_code": 0,
+    "pid": 17455,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "supported-tls",
+    "journal_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/supported-tls/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/supported-tls/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-supported-tls",
+    "username": "synth-principal-boundary",
+    "port": 18843,
+    "exit_code": 0,
+    "pid": 17471,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "supported-tls",
+    "journal_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/supported-tls/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/supported-tls/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-supported-tls",
+    "username": "synth-principal-boundary",
+    "port": 18850,
+    "exit_code": 3,
+    "pid": 17567,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "t01",
+    "journal_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/t01/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/t01/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-t01",
+    "username": "synth-principal-boundary",
+    "port": 18852,
+    "exit_code": 0,
+    "pid": 17897,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "t05",
+    "journal_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/t05/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/t05/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-t05",
+    "username": "synth-principal-boundary",
+    "port": 18852,
+    "exit_code": 0,
+    "pid": 17992,
+    "network_namespace": "net:[4026532085]"
+  },
+  {
+    "name": "p01",
+    "journal_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/p01/journal.jsonl",
+    "config_path": "/tmp/a7cp01-run.AAjkpxit/boundaries/p01/config.json",
+    "mode": "envelope",
+    "protocol": "v5",
+    "client_id": "a7-boundary-p01",
+    "username": "synth-principal-boundary",
+    "port": 18856,
+    "exit_code": 0,
+    "pid": 18150,
+    "network_namespace": "net:[4026532085]"
+  }
+]
