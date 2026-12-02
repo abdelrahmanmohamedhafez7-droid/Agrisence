@@ -73,8 +73,11 @@ PACKAGES = [
         "s4": ("B1 bounded acceptance, B2 bounded owner acceptance (incl. B2.3 boot/session/replay closure), "
                "F01 Gate A owner acceptance of f01-msg/3.0 as reference, and S5 consolidated compatibility "
                "acceptance (S3+S4 integrated) are the predecessors named by the handoff gate column."),
-        "s5": ("Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED and "
-               "dependency-gated on durable telemetry persistence and trusted device authentication. "
+        "s5": ("Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED. "
+               "Recorded prerequisite direction: durable telemetry persistence and trusted device authentication "
+               "(S3 durable telemetry persistence; S4 trusted device authentication) precede S5 acceptance; S5 "
+               "acceptance precedes owner authorization for B4 execution (order: S3 → S4 → S5 → owner "
+               "authorization → B4 execution). "
                "Prerequisites: S5 acceptance record; "
                "owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 "
                "evidence re-verified against the integration candidate SHA."),
@@ -117,7 +120,7 @@ PACKAGES = [
                 "isolated-simulation v3 ingestion service/interface and does NOT authorize a production HTTP "
                 "ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware "
                 "control, or production credentials; A4 authorizes no B4 production or simulation ingress "
-                "(dependency-gated, pending S5 + owner authorization; F04 owns later transport)."),
+                "(gated on S5 acceptance + owner authorization, both pending; F04 owns later transport)."),
     },
     {
         "id": "WP-02", "slug": "f02-c-durable-freshness-recovery",
@@ -312,10 +315,11 @@ PACKAGES = [
                 "frozen (accepted executable 71a9df1fabd70e75d938c0ddedcd270b30f7605c, frozen evidence HEAD "
                 "73075c2952d1fc4d42a82735e09a883f5443d150) but is NOT integrated into the immutable R12 baseline "
                 "— integrated S4 remains pending; the A3 lane is accepted and frozen in preparation (accepted "
-                "executable 697f140ee5373f5e6c698a5244b5509149419c2c, frozen evidence HEAD "
-                "2c3c47756845027a21730c81525746281d1e8461) — that is preparatory runtime verification only, not "
-                "baseline integration; integrated runtime verification remains pending; S5 is unaccepted and "
-                "dependency-gated on durable telemetry persistence and trusted device authentication; B4 is a "
+                "executable 697f140e8cdc3cb4715f5704aedce6ba84b636c0, frozen evidence HEAD "
+                "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4) — that is preparatory runtime verification only, not "
+                "baseline integration; integrated runtime verification remains pending; S5 is unaccepted; its "
+                "recorded prerequisites (S3 durable telemetry persistence, S4 trusted device authentication) "
+                "precede S5 acceptance, and S5 acceptance precedes owner authorization for B4; B4 is a "
                 "proposed in-process ingestion service and A4 authorizes no B4 production or simulation ingress."),
     },
     {
@@ -584,7 +588,7 @@ PACKAGES = [
                "run across the combined candidate (persistence, automation, camera jobs, alerts, GUI, "
                "external API contract) — G06 is PLANNED."),
         "s4": ("Named prerequisite (handoff): 'all corresponding prior gates' — S3/S4/S5, B4, F02-C, F03, "
-               "F04, F05, G01–G05 as applicable. A4-02's 817-check fixture conformance and A4-04's GUI "
+               "F04, F05, G01–G05 as applicable. A4-02's 893-check fixture conformance and A4-04's GUI "
                "fixture checks are preparation evidence, NOT G06 acceptance."),
         "s5": ("Execution gate (handoff): all corresponding prior gates. V4 G06 acceptance: real inference "
                "where supported; positive/negative and degraded behavior; auth/scope; offline/restart; "

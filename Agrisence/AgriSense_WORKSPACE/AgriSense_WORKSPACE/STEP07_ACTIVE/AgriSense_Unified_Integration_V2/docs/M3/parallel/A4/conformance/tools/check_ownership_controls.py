@@ -30,6 +30,29 @@ unrelated reason is NOT a valid pass):
   C17 non-repository invocation terminates with failure -> REPO_NOT_FOUND
   C18 expected-candidate-head mismatch fails         -> EXPECTED_HEAD_MISMATCH
 
+F02 entry-path controls (single authoritative ownership mechanism):
+  C19 deep non-repo tree + filesystem-root discovery terminate safely
+                                                          -> REPO_NOT_FOUND (no fs-root loop)
+  C20 missing origin remote with require_origin fails closed -> ORIGIN_MISMATCH
+  C20b present origin remote with require_origin passes      -> (pass)
+  C21a detached HEAD with an explicit branch pin fails   -> BRANCH_MISMATCH
+  C21b detached HEAD with an expected-head pin passes    -> (pass; pristine-clone
+      publication pattern: --expected-head pins identity when HEAD is detached)
+  C22a staged-only mode transition (HEAD 100644 -> index 100755) fails -> MODE_ANOMALY
+  C22b unstaged worktree mode transition (index vs lstat) fails        -> MODE_ANOMALY
+  C23a tracked lane file replaced IN PLACE by a symlink whose target is
+      outside the repo (worktree typechange) fails        -> SYMLINK_UNAUTHORIZED
+  C23b tracked directory replaced by an escaping symlink (directory
+      swap: deletion side inside lane, untracked symlink side) fails
+      closed                                        -> UNSAFE_PATH_RESOLUTION
+      (first causal signature; the untracked symlink side additionally
+       raises SYMLINK_UNAUTHORIZED — both appear in the rejection detail)
+  C23c containment resolution logic unit probe (_resolves_outside)
+                                                          -> (pass; escape vs contained)
+  C24 newline-containing filename is enumerated exactly by the
+      authoritative NUL-delimited enumeration            -> (pass; the old
+      splitlines()-based runner enumeration split it in two)
+
 Run: python3 check_ownership_controls.py
 Exit: 0 = all controls behave as required; 1 = any control misbehaves.
 """
@@ -49,7 +72,7 @@ from git_ownership import (OwnershipError, validate,  # noqa: E402
                            SIG_GIT_COMMAND_FAILED, SIG_ORIGIN_MISMATCH,
                            SIG_BRANCH_MISMATCH, SIG_BASELINE_MISSING,
                            SIG_BASELINE_NOT_ANCESTOR, SIG_REPO_NOT_FOUND,
-                           SIG_EXPECTED_HEAD_MISMATCH)
+                           SIG_EXPECTED_HEAD_MISMATCH, SIG_UNSAFE_PATH_RESOLUTION)
 
 LANE = "lane/"          # fake lane prefix — disposable-repo test config only
 OUTSIDE = "other/"      # unauthorized surface
@@ -356,6 +379,182 @@ def c18():
         shutil.rmtree(root, ignore_errors=True)
 
 
+# ---------------- F02 entry-path controls ----------------
+
+def c19():
+    # (a) deep non-repo tree: discovery walks up and terminates with
+    # REPO_NOT_FOUND; (b) filesystem-root invocation terminates immediately
+    # (it cannot loop at /). Both asserted internally; registered as a
+    # pass-style control (any misbehavior raises AssertionError).
+    from git_ownership import discover_repo_root
+    deep = Path(tempfile.mkdtemp(prefix="a4-deep-"))
+    try:
+        cur = deep
+        for i in range(40):
+            cur = cur / f"d{i}"
+        cur.mkdir(parents=True)
+        try:
+            discover_repo_root(cur)
+            raise AssertionError("discovery WRONGLY succeeded on a deep non-repo tree")
+        except OwnershipError as exc:
+            assert exc.signature == SIG_REPO_NOT_FOUND, f"wrong signature: {exc.signature}"
+        try:
+            discover_repo_root(Path("/"))
+            raise AssertionError("discovery WRONGLY succeeded at the filesystem root")
+        except OwnershipError as exc:
+            assert exc.signature == SIG_REPO_NOT_FOUND, f"wrong signature: {exc.signature}"
+    finally:
+        shutil.rmtree(deep, ignore_errors=True)
+
+
+def c20():
+    # origin remote MISSING + require_origin=True -> fail closed
+    root, base = fresh_repo()
+    try:
+        validate(root, base, LANE, branch="main", require_origin=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c20b():
+    # origin remote PRESENT + require_origin=True -> accepted
+    root, base = fresh_repo()
+    try:
+        git(root, "remote", "add", "origin", "https://example.invalid/a4-control.git")
+        validate(root, base, LANE, branch="main", require_origin=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c21a():
+    # detached HEAD + explicit branch pin -> BRANCH_MISMATCH
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "doc.md")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "lane doc")
+        git(root, "checkout", "-q", "--detach")
+        validate(root, base, LANE, branch="main")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c21b():
+    # detached HEAD + expected-head pin only -> accepted (documents the
+    # pristine-clone publication pattern used for candidate runs)
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "doc.md")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "lane doc")
+        head = git(root, "rev-parse", "HEAD").strip()
+        git(root, "checkout", "-q", "--detach")
+        validate(root, base, LANE, expected_head=head)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c22a():
+    # staged-only mode transition: committed 100644 -> index 100755 (never
+    # committed) -> MODE_ANOMALY [staged] (HEAD-vs-index comparison)
+    root, base = fresh_repo()
+    try:
+        p = write_lane(root, "tool.sh", "#!/bin/sh\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "tool 644")
+        os.chmod(p, 0o755)
+        git(root, "add", "-A")  # staged ONLY
+        validate(root, base, LANE, branch="main")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c22b():
+    # unstaged worktree mode transition: index 100644 vs lstat 100755
+    # (chmod without staging) -> MODE_ANOMALY
+    root, base = fresh_repo()
+    try:
+        p = write_lane(root, "tool.sh", "#!/bin/sh\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "tool 644")
+        base2 = git(root, "rev-parse", "HEAD").strip()
+        os.chmod(p, 0o755)  # worktree-only change, index untouched
+        validate(root, base2, LANE, branch="main")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c23a():
+    # containment: a tracked lane file REPLACED IN PLACE by a symlink whose
+    # target is outside the repo (worktree typechange 'T'). The index mode
+    # still looks regular (100644), so only the worktree lstat catches it.
+    root, base = fresh_repo()
+    outside_target = Path(tempfile.mkdtemp(prefix="a4-outside-target-")) / "secret.txt"
+    try:
+        p = write_lane(root, "f.txt", "payload\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "tracked file")
+        outside_target.write_text("outside target\n")
+        p.unlink()
+        os.symlink(str(outside_target), p)
+        validate(root, base, LANE, branch="main")
+    finally:
+        shutil.rmtree(outside_target.parent, ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c23b():
+    # containment: tracked directory replaced by an escaping symlink
+    # (directory swap). The deletion side (lane/sub/file.txt) is inside the
+    # lane, but its resolution now lands OUTSIDE the repo root through the
+    # escaping intermediate symlink -> UNSAFE_PATH_RESOLUTION (first causal
+    # signature); the untracked symlink side additionally raises
+    # SYMLINK_UNAUTHORIZED. Never a silent pass either way.
+    root, base = fresh_repo()
+    outside_dir = Path(tempfile.mkdtemp(prefix="a4-outside-dir-"))
+    try:
+        (root / LANE / "sub").mkdir(parents=True)
+        (root / LANE / "sub" / "file.txt").write_text("payload\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "nested tracked file")
+        base2 = git(root, "rev-parse", "HEAD").strip()
+        (outside_dir / "file.txt").write_text("outside\n")
+        shutil.rmtree(root / LANE / "sub")
+        os.symlink(str(outside_dir), root / LANE / "sub")
+        validate(root, base2, LANE, branch="main")
+    finally:
+        shutil.rmtree(outside_dir, ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c23c():
+    # containment logic unit probe: _resolves_outside() distinguishes escape
+    # from containment without a contrived filesystem
+    from git_ownership import _resolves_outside
+    repo = Path(tempfile.mkdtemp(prefix="a4-contain-"))
+    try:
+        assert not _resolves_outside(repo, repo / "lane" / "f.txt"), \
+            "contained path WRONGLY reported as escaping"
+        assert _resolves_outside(repo, Path(tempfile.gettempdir()) / "definitely-outside" / "f.txt"), \
+            "escaping path WRONGLY reported as contained"
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
+
+
+def c24():
+    # NUL-safety: a filename containing a real NEWLINE is enumerated exactly
+    # (once, intact) by the authoritative enumeration — the old splitlines()-
+    # based runner enumeration would have split it in two.
+    from git_ownership import enumerate_changes
+    root, base = fresh_repo()
+    try:
+        weird = LANE + "we\nird.txt"
+        (root / LANE).mkdir(parents=True, exist_ok=True)
+        (root / LANE / "we\nird.txt").write_text("newline name\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "newline filename")
+        ch = enumerate_changes(root, base)
+        assert weird in ch["committed"], \
+            f"newline filename missing from NUL enumeration: {ch['committed']!r}"
+        assert ch["committed"].count(weird) == 1, "newline filename enumerated more than once"
+        validate(root, base, LANE, branch="main")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     controls = [
         ("C01 clean authorized repository state passes", c01, None),
@@ -380,6 +579,17 @@ def main() -> int:
         ("C16b non-ancestor baseline fails", c16b, SIG_BASELINE_NOT_ANCESTOR),
         ("C17 non-repository invocation fails", c17, SIG_REPO_NOT_FOUND),
         ("C18 expected-head mismatch fails", c18, SIG_EXPECTED_HEAD_MISMATCH),
+        ("C19 deep non-repo + fs-root discovery terminates safely", c19, None),
+        ("C20 missing origin remote fails closed (require_origin)", c20, SIG_ORIGIN_MISMATCH),
+        ("C20b present origin remote + require_origin passes", c20b, None),
+        ("C21a detached HEAD + branch pin fails", c21a, SIG_BRANCH_MISMATCH),
+        ("C21b detached HEAD + expected-head pin passes (clone pattern)", c21b, None),
+        ("C22a staged mode transition fails", c22a, SIG_MODE_ANOMALY),
+        ("C22b unstaged worktree mode transition fails", c22b, SIG_MODE_ANOMALY),
+        ("C23a tracked-file-to-symlink typechange fails (containment)", c23a, SIG_SYMLINK_UNAUTHORIZED),
+        ("C23b directory-to-symlink swap fails closed (containment)", c23b, SIG_UNSAFE_PATH_RESOLUTION),
+        ("C23c containment resolution logic unit probe", c23c, None),
+        ("C24 newline filename NUL-enumeration exact", c24, None),
     ]
     for name, fn, sig in controls:
         if fn is None:  # C09 is exercised inside C02 (dash/space/UTF-8 names)

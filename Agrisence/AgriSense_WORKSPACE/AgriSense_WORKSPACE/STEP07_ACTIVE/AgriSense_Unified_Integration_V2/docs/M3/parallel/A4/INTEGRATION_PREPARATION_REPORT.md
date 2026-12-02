@@ -50,7 +50,11 @@ endpoint inventory (57 entries), 11 JSON schemas with `x-source` provenance, 52
 positive/negative fixtures 1:1 against `EXPECTED_OUTCOMES.json`, `state-mapping.json`
 (8 required states × subsystems), journey-map J1–J6, retry/idempotency + auth/tenant
 limitations docs, `auth-tenant-limitations.md`. Offline contract conformance:
-**817 checks / 0 failures** (`check_flutter_fixtures.py`), re-run green by A4-06 (P2).
+**893 checks / 0 failures** (`check_flutter_fixtures.py`; 817 at CP06 — the F05
+closeout added 76 `PACKAGE_FILE_NOT_IN_MANIFEST` reverse-coverage checks, one per
+manifest-listed artifact, so an unlisted package file can never pass silently),
+re-run green by A4-06 (P2) and by the A4-R1 closeout (P2 + manifest-coverage
+self-test 5/5).
 No Dart code, no competing backend, no live URLs (LIVE_URL scan enforced).
 
 ### A4-03 — Embedded package: CLOSED (DRAFT)
@@ -98,8 +102,9 @@ tooling):
 python3 <a4>/conformance/run_all_checks.py <a4_dir> <backend_root>
 ```
 
-Final recorded run: **passed=21 failed=0 skipped=0** — evidence
-`evidence/a4-06/run-all-checks-run.txt`. Suites: P1 inventory cross-check (incl. 25
+Recorded run at CP06: **passed=21 failed=0 skipped=0** — evidence
+`evidence/a4-06/run-all-checks-run.txt` (historical; superseded by the A4-R1
+and closeout measurements below). Suites at CP06: P1 inventory cross-check (incl. 25
 protected blobs unchanged), P2 flutter 817/0, P3 embedded 165/0, P4 F01 reference
 conformance (python 108/108+69/69+9/9; node v1 47/7, v2 51/3), P5 GUI static 563/0 +
 self-test 4/4 + smoke 81/0, P6 future-design 12×14 verified, P7 lane ownership +
@@ -129,25 +134,35 @@ identities (accepted executable `71a9df1fabd70e75d938c0ddedcd270b30f7605c`,
 frozen evidence HEAD `73075c2952d1fc4d42a82735e09a883f5443d150`) but NOT
 integrated into the immutable R12 baseline — integrated S4 acceptance PENDING;
 the A3 lane = accepted + frozen in preparation (accepted executable
-`697f140ee5373f5e6c698a5244b5509149419c2c`, frozen evidence HEAD
-`2c3c47756845027a21730c81525746281d1e8461`) — preparatory runtime verification
-only, integrated runtime verification PENDING; S5 = UNACCEPTED,
-dependency-gated on durable telemetry persistence and trusted device
-authentication; B4 = proposed in-process ingestion service, A4 authorizes no
-B4 production or simulation ingress. Fixed at the generation sources
+`697f140e8cdc3cb4715f5704aedce6ba84b636c0`, frozen evidence HEAD
+`2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4`) — preparatory runtime verification
+only, integrated runtime verification PENDING; S5 = UNACCEPTED; its recorded
+prerequisites (S3 durable telemetry persistence, S4 trusted device
+authentication) precede S5 acceptance, and S5 acceptance precedes owner
+authorization for B4 execution (order: S3 → S4 → S5 → owner authorization →
+B4 execution); B4 = proposed in-process ingestion service, A4 authorizes no
+B4 production or simulation ingress. (The A4-R1 closeout corrected two
+transcribed A3 SHA literals and the inverted S5 prerequisite phrasing; the
+corrected full identities are pinned by `check_r1_controls.py` anti-regression
+scanners.) Fixed at the generation sources
 (`COORDINATION_PACKET.txt` S3_S4_S5_GATES; `build_future_design.py` WP-01 s3/s5/s6/s13,
 WP-05 s13, WP-08 s13) and regenerated deterministically (byte-identical second
 rebuild verified). Inspected paths with the false statements:
 `COORDINATION_PACKET.txt:19` (pre-correction), `conformance/tools/build_future_design.py`
 WP-05 §13 (pre-correction), generated `future-design/WP-01/05/06/08/11/12-*.md`
 + `crosswalk.json` (regenerated). Anti-regression: `conformance/tools/check_r1_controls.py`
-(13/13 PASS; runner P13) rejects false S3/S4/S5 acceptance statements and
+(16/16 PASS after the F01 closeout added the wrong-A3-SHA scanner, the
+inverted-S5-prerequisite scanner and their non-vacuity control — 13/13 at R01;
+runner P13) rejects false S3/S4/S5 acceptance statements and
 A3-preparation-as-integration statements, verifies the corrected packet wording
 with the exact A2/A3 identities, and proves non-vacuity on a tampered temp copy.
 
 ### R02 — fail-closed Git ownership
 `conformance/tools/git_ownership.py` (lane-owned validator) +
-`check_ownership_controls.py` (22/22 PASS on disposable isolated repos; runner
+`check_ownership_controls.py` (33/33 PASS on disposable isolated repos after the
+F02 closeout extended the controls to C19–C24 — worktree lstat symlink/special-file/
+mode surfaces, staged-mode, detached-HEAD fail-closed, mandatory origin remote —
+22/22 at R02; runner
 P11). Four NUL-delimited change sets (BASE...HEAD committed, --cached staged,
 worktree unstaged, untracked others); per-command exit checks; repo identity /
 branch / baseline-ancestry / candidate identity verification; renames rejected
@@ -191,13 +206,20 @@ P10): fixture semantics verified in 6 SEPARATED evidence categories (JSON
 syntax/schema validity; static source-derived constraints; source-derived
 server validation; historical backend tests as recorded references; illustrative
 fixture mocks with provenance; runtime NOT exercised); envelope keys taken from
-actual handler returns; no universal-schema claim; the exact JSON Schema subset
+actual handler returns — ENFORCED by the F04 closeout: every mock's response
+envelope is verified key-for-key against the literal handler return shapes
+(`ENVELOPE_SPEC`, signatures `MOCK_ENVELOPE_KEYS_VIOLATION` /
+`MOCK_ENVELOPE_LITERAL_MISMATCH` / `MOCK_EXPECT_STATUS_MISMATCH`), and mock
+`expect_status` values are verified against the handler-declared status;
+no universal-schema claim; the exact JSON Schema subset
 enforced by the lane validator is documented and probe-measured
 (`$ref, additionalProperties, anyOf, const, enum, exclusiveMaximum,
 exclusiveMinimum, items, maxItems, maximum, minItems, minLength, minimum,
 oneOf, pattern, properties, required, type`), unsupported keywords are detected
 and reported, never silently ignored (`format` used 5× is an annotation
-keyword, explicitly reported as NOT enforced); 6/6 semantic controls (Y01–Y06);
+keyword, explicitly reported as NOT enforced); 11/11 semantic controls (Y01–Y06
+at R04; the F04 closeout added Y07–Y11 enforcing the handler-derived response
+envelopes and expect-status literals);
 stricter proposed contracts are never documented as actual R12 behavior.
 Boundary respected: static/offline only — no FastAPI startup, no OpenAPI
 generation, no e2e, no interop claims.
@@ -205,7 +227,9 @@ generation, no e2e, no interop claims.
 ### R05 — artifact manifest
 `source-evidence-manifest.json` reconciled: the historical
 `evidence/a4-06/run-all-checks-run.txt:21` "37 artifacts verified" log line is
-PRESERVED unchanged; the live manifest now MEASURES 144 entries (was 58; the
+PRESERVED unchanged; the live manifest MEASURED 144 entries at the R05 candidate
+(58 at CP06; 149 after the R1 evidence publication; 150 after the F05 closeout
+added `conformance/tools/check_evidence_attribution.py`; the
 stale flutter/internal counts were reconciled: `packages/flutter/` = 77 files,
 PACKAGE_MANIFEST.json hash-covers the other 76 and excludes itself by design).
 No self-referential entry; no future-evidence hashes required; an omitted
@@ -230,9 +254,15 @@ PLANNED_INTERFACES + BLOCKED_CAPABILITIES → regenerated
 `auth-tenant-limitations.md`). No B4 endpoint name or HTTP path was invented;
 proposed status preserved; B4 not implemented; F04/F05 prerequisites
 preserved. Static controls rejecting B4-as-approved-HTTP-endpoint-or-gateway
-live in `check_r1_controls.py` (7 of the 13 controls; runner P13).
+live in `check_r1_controls.py` (7 of the 13 R01-era controls; 16 total after the
+F01 closeout added the wrong-A3-SHA / inverted-S5 scanners, none of them
+B4-related; runner P13).
 
 ### A4-R1 measured results
+*(This subsection records the R01–R06 closeout as frozen in `evidence/a4-r1/`
+— its counts are historical by design. The F01–F05 closeout hardening is
+recorded in the next subsection with its own measured run.)*
+
 Primary command (offline, stdlib-only + node):
 `python3 <a4>/conformance/run_all_checks.py <a4> <backend> [--strict]`
 => 31 suites+controls PASSED / 0 FAILED / 0 SKIPPED, exit 0 in BOTH policies
@@ -246,6 +276,89 @@ controls 11/11; R1 controls 13/13; manifest controls 11/11; ownership gate
 P15 PASS; negative controls N1–N11 all detected (N9 invented route →
 ROUTE_NOT_IN_EXTRACTION; N10 journey literal → JOURNEY_LITERALS_MISMATCH;
 N11 out-of-lane → OWNERSHIP FAIL).
+
+### A4-R1 closeout (F01–F05 hardening) — measured results
+Post-R1 closeout batch: five findings (F01–F05) fixed at their sources, each
+with new anti-regression enforcement. F06 and all previously accepted
+deliverables untouched.
+
+- **F01 — gate-history truthfulness at the sources.** The two transcribed A3
+  SHA literals and the inverted S5 prerequisite phrasing were corrected in
+  `build_future_design.py` (WP-01 §13, WP-05 §13) and regenerated
+  deterministically; `check_r1_controls.py` now pins the authoritative A3
+  identities and rejects the wrong literals and the inverted phrasing with the
+  anchored signatures `R01_WRONG_A3_SHA` / `R01_INVERTED_S5_PREREQUISITE`
+  (16/16 PASS, baseline 0; runner P13).
+- **F02 — ownership validator hardening.** `git_ownership.py`: worktree
+  lstat surfaces (symlink/special-file/mode/traversal — `SYMLINK_UNAUTHORIZED`,
+  `SPECIAL_FILE`, `MODE_ANOMALY`, `UNSAFE_PATH_RESOLUTION`), staged-mode
+  checking, detached-HEAD fail-closed, and a mandatory `origin` remote
+  (`--require-origin`, always on for the real-repo gate); runner `git_state()`
+  re-based to a fail-closed 4-tuple NUL surface set. Controls extended to
+  C19–C24: **33/33 PASS**; hardened validator re-verified over the real repo
+  (`OWNERSHIP PASS`, exit 0).
+- **F03 — strict tooling identity before F01.** When an explicit lane-private
+  tooling root is declared (`--tooling-root` / `A4_TOOLING_ROOT`),
+  `verify_tooling(strict=True)` runs BEFORE any F01 execution and the literal
+  measured identities are recorded verbatim in the P4 record line (Python
+  version, rfc8785 module version, canonicalize.js sha256 + bytes, node
+  version). Verified end-to-end against a freshly provisioned root
+  (`PROVISIONED` → `TOOLING OK [strict]` → P4c `strict-verified`).
+- **F04 — handler-derived response-envelope enforcement.**
+  `check_fixture_semantics.py` gained `ENVELOPE_SPEC` (literal handler return
+  shapes for the five mock-covered endpoints, derived read-only from
+  `api/app.py:2690/2704/2723` and `api/unified_workflow.py:1422`) and
+  `envelope_check`: every mock envelope is verified key-for-key and every
+  `expect_status` against the handler-declared status
+  (`MOCK_ENVELOPE_KEYS_VIOLATION` / `MOCK_ENVELOPE_LITERAL_MISMATCH` /
+  `MOCK_EXPECT_STATUS_MISMATCH`); controls Y07–Y11 → **11/11**. The
+  enforcement immediately caught two real fixture defects, fixed at source:
+  `mock-readings-batch-202-restart.json` expected 200 where the handler
+  declares 202 (fixture + `EXPECTED_OUTCOMES.json` corrected to 202), and
+  `mock-workflow-monitor-no-image.json` carried `disease_monitoring: null`
+  where the no-image handler returns the `awaiting_leaf_image` object
+  (corrected verbatim, provenance updated). GUI bundle regenerated
+  (views=12, scenarios=13, fixtures=52, endpoints=57, vectors=54, sources=60;
+  GUI 563/0).
+- **F05 — manifest reverse coverage + non-circular attribution.**
+  `check_flutter_fixtures.py` section 11 and `check_embedded_package.py`
+  section 3 refactored into pure functions with `--self-test` modes; the
+  flutter checker now enforces REVERSE coverage — every package file except
+  `PACKAGE_MANIFEST.json` and `*.run.txt` must be listed
+  (`PACKAGE_FILE_NOT_IN_MANIFEST`), so an unlisted addition can never pass
+  silently (flutter **893/0** = 817 + 76 reverse-coverage checks; embedded
+  **165/0** preserved; both self-tests **5/5**). New
+  `conformance/tools/check_evidence_attribution.py` (runner P16) enforces the
+  non-circular candidate→evidence attribution policy over the committed
+  evidence chain: every attested commit must exist, be an ancestor of the
+  evidence file's last-touching commit, and NOT contain the evidence file in
+  its tree (a fixed-point self-attestation is therefore impossible). Baseline:
+  13 evidence files, 9 attributions, **0 failures**; synthetic controls
+  A01–A04 (back-attestation → `ATTRIBUTION_CONTAINED_CIRCULAR`, orphan
+  commit → `ATTRIBUTION_NOT_ANCESTOR`, nonexistent → `ATTRIBUTION_MISSING_COMMIT`,
+  legitimate ancestor → PASS) **4/4**.
+
+Measured closeout run (offline, stdlib-only + node, provisioned strict
+tooling root):
+`python3 <a4>/conformance/run_all_checks.py <a4> <backend> --strict --tooling-root <root>`
+=> **33 suites+controls PASSED / 0 FAILED / 0 SKIPPED, exit 0 in BOTH
+policies** (PARTIAL_DIAGNOSTIC and STRICT_ACCEPTANCE). Component counts are
+MEASURED, not forced: flutter 893/0 + manifest-coverage self-test 5/5;
+embedded 165/0 + self-test 5/5; GUI static 563/0 + self-test 4/4 + node smoke
+81/0; future-design 12×14 sections, 69 citations hash-verified; F01 python
+108/108 + 69/69 + 9/9; node v1 47/7, v2 51/3; P4c tooling identity
+`strict-verified` (Python 3.11.2 | rfc8785 0.1.4 | canonicalize.js sha256
+`f9f498b5…c4438` 2230 bytes | node v22.22.3); route registration 61 routes +
+12/12 controls; fixture semantics 11/11 controls; ownership controls 33/33;
+tooling controls 11/11; R1 controls 16/16; manifest controls 11/11 (150
+measured entries); attribution baseline 9/9 + controls 4/4; ownership gate P15
+PASS over the real repo; negative controls N1–N11 all detected with anchored
+signatures. `source-evidence-manifest.json` measures **150 entries** at the
+closeout candidate (the evidence publication adds the closeout evidence
+records). Closeout evidence is published separately under
+`evidence/a4-r1-closeout/` with the authoritative strict-run log pinned to the
+closeout candidate commit (attribution chain verified by P16: candidate →
+evidence, never evidence → future).
 
 Limitations unchanged and restated: OPENAPI_STATUS=STATIC_INVENTORY_ONLY;
 FLUTTER/EMBEDDED=DRAFT; GUI=FIXTURE_ONLY (NODE_DOM_STUB_WHERE_APPLICABLE);
@@ -295,3 +408,15 @@ section above; `source-evidence-manifest.json` reconciled to the measured
 lane file set (147 entries after the a4-r1 evidence commit); R1 publication
 evidence under `evidence/a4-r1/` (candidate identity, Step C execution record,
 verbatim strict-run log on candidate `4c6e69ef…`).
+
+A4-R1 closeout additions (F01–F05, all lane-internal):
+`conformance/tools/check_evidence_attribution.py` (P16 non-circular
+attribution policy); hardened `git_ownership.py`, `check_ownership_controls.py`
+(33 controls), `check_r1_controls.py` (16 controls), `check_fixture_semantics.py`
+(envelope enforcement, 11 controls), `check_flutter_fixtures.py` +
+`check_embedded_package.py` (manifest reverse coverage + self-tests),
+`run_all_checks.py` (P4c strict tooling identity, P16), `build_future_design.py`
+(gate-history sources); corrected flutter fixtures + regenerated GUI bundle;
+`source-evidence-manifest.json` measures 150 entries at the closeout candidate;
+closeout evidence under `evidence/a4-r1-closeout/` (execution record +
+verbatim strict-run log pinned to the closeout candidate).

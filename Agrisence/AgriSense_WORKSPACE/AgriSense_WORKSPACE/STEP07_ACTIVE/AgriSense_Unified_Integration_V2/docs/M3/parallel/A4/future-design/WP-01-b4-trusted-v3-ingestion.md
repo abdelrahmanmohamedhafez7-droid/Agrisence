@@ -35,7 +35,7 @@ B1 bounded acceptance, B2 bounded owner acceptance (incl. B2.3 boot/session/repl
 
 ## 5. Prerequisites and execution gate
 
-Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED and dependency-gated on durable telemetry persistence and trusted device authentication. Prerequisites: S5 acceptance record; owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 evidence re-verified against the integration candidate SHA.
+Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED. Recorded prerequisite direction: durable telemetry persistence and trusted device authentication (S3 durable telemetry persistence; S4 trusted device authentication) precede S5 acceptance; S5 acceptance precedes owner authorization for B4 execution (order: S3 → S4 → S5 → owner authorization → B4 execution). Prerequisites: S5 acceptance record; owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 evidence re-verified against the integration candidate SHA.
 
 ## 6. Boundaries and prohibitions
 
@@ -67,7 +67,7 @@ Partial-commit corruption on crash (mitigation: transactional writes + restart t
 
 ## 13. Distinctions from similarly named or related work
 
-B4 (durable ingestion) is NOT F02-C (independent freshness/status worker on durable receipts — V4: 'Separate from G02 broader orchestration'), NOT B1/B2/B3.1 (accepted bounded predecessors B4 must not redesign), and NOT the R12 in-request cycle path (api/unified_workflow.py) which remains request-triggered until B4 lands. B4 remains a PROPOSED trusted in-process isolated-simulation v3 ingestion service/interface and does NOT authorize a production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production credentials; A4 authorizes no B4 production or simulation ingress (dependency-gated, pending S5 + owner authorization; F04 owns later transport).
+B4 (durable ingestion) is NOT F02-C (independent freshness/status worker on durable receipts — V4: 'Separate from G02 broader orchestration'), NOT B1/B2/B3.1 (accepted bounded predecessors B4 must not redesign), and NOT the R12 in-request cycle path (api/unified_workflow.py) which remains request-triggered until B4 lands. B4 remains a PROPOSED trusted in-process isolated-simulation v3 ingestion service/interface and does NOT authorize a production HTTP ingestion endpoint, a live network gateway, MQTT deployment, HTTPS deployment, real hardware control, or production credentials; A4 authorizes no B4 production or simulation ingress (gated on S5 acceptance + owner authorization, both pending; F04 owns later transport).
 
 ## 14. Status vocabulary and non-commitment
 

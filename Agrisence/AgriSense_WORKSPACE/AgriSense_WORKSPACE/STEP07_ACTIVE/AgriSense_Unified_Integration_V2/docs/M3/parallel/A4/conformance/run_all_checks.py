@@ -3,31 +3,40 @@
 
 Runs every A4 check suite against the clean read-only R12 baseline and the
 lane artifacts, then executes the mandated negative controls. Offline,
-stdlib-only (plus node + the optional /tmp F01 tooling, which is SKIP-graded
-when absent). Exit: 0 = everything passed (skips allowed and reported);
-1 = any failure. No network, no hardware, no physical actuation;
+stdlib-only (plus node + the optional lane-private F01 tooling root —
+A4_TOOLING_ROOT/--tooling-root — which is SKIP-graded when absent).
+Exit: 0 = everything passed (skips allowed and reported); 1 = any failure. No network, no hardware, no physical actuation;
 PHYSICAL_ACTUATION=NOT_AUTHORIZED; MERGE=NOT_AUTHORIZED.
 
 Suites (positive):
   P1 A4-01 interface inventory: baseline/vocabulary/route-source cross-check,
      status-matrix consistency, protected-file git-blob fingerprints unchanged
-  P2 A4-02 flutter package conformance (check_flutter_fixtures.py)
-  P3 A4-03 embedded package conformance (check_embedded_package.py)
+  P2 A4-02 flutter package conformance (check_flutter_fixtures.py;
+     includes F05 PACKAGE_MANIFEST reverse-coverage omission controls)
+  P3 A4-03 embedded package conformance (check_embedded_package.py;
+     includes F05 PACKAGE_MANIFEST coverage omission controls)
   P4 F01 reference conformance where actual tools exist (run_f01_reference_checks.py
-     via /tmp venv + node verify-node.cjs with the pinned cyberphone canonicalizer)
+     via the verified tooling root + node verify-node.cjs with the pinned cyberphone
+     canonicalizer; F03: strict tooling identity enforced BEFORE execution and the
+     literal measured identities recorded in P4c)
   P5 A4-04 GUI prototype (static checker + --self-test negative controls + node smoke)
   P6 A4-05 future-design crosswalk (--check: 14 sections, citation hash-vs-disk)
-  P7 lane path-ownership enforcement over the real git state + credential scan
+  P7 lane path-ownership enforcement over the real git state (four
+     NUL-delimited surfaces via the lane-owned validator) + credential scan
   P8 source-evidence-manifest self-consistency (hash-vs-disk, measured totals,
      unexpected-exclusion detection; scope/tamper policy lives in
      conformance/tools/check_manifest_controls.py)
   P9 route-registration reconciliation (R04: bidirectional, source-derived)
-  P10 fixture-semantic verification (R04: six separated categories)
-  P11 Git ownership controls (R02: 22 disposable-repo controls)
+  P10 fixture-semantic verification (R04: six separated categories + F04
+     handler-derived RESPONSE_MOCK envelope verification with 11 controls)
+  P11 Git ownership controls (R02: 33 disposable-repo controls)
   P12 strict-tooling controls (R03: 11 controls incl. missing-tooling/strict-skip)
   P13 R1 anti-regression controls (R01 gate history + R06 B4 classification)
   P14 manifest scope/tamper controls (R05)
-  P15 fail-closed Git ownership gate over the REAL repo state (R02)
+  P15 fail-closed Git ownership gate over the REAL repo state (R02;
+     origin remote mandatory, detached-HEAD fail-closed)
+  P16 non-circular candidate->evidence attribution policy (F05: baseline
+     scan + 4 synthetic controls over the committed evidence chain)
 
 Negative controls (each must FAIL with the anchored defect signature):
   N1 nonexistent-route-as-implemented  -> ENDPOINT_NOT_IN_INVENTORY
@@ -225,11 +234,20 @@ def lane_enforcement_failures(paths: list[str]) -> list[str]:
 CRED_RE = re.compile(r"(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|-----BEGIN (?:RSA |EC )?PRIVATE KEY)")
 
 
-def git_state(repo_root: Path) -> tuple[list[str], list[str], list[str]]:
-    committed = run(["git", "diff", "--no-renames", "--name-only", f"{BASELINE}...HEAD"], cwd=str(repo_root)).stdout.splitlines()
-    unstaged = run(["git", "diff", "--no-renames", "--name-only"], cwd=str(repo_root)).stdout.splitlines()
-    untracked = run(["git", "ls-files", "--others", "--exclude-standard"], cwd=str(repo_root)).stdout.splitlines()
-    return committed, unstaged, untracked
+def git_state(repo_root: Path) -> tuple[list[str], list[str], list[str], list[str]]:
+    """F02 entry fix: NUL-delimited FOUR-surface enumeration (committed,
+    staged, unstaged, untracked) delegated to the lane-owned authoritative
+    validator (R02) so P7 and P15 can never drift apart. The old
+    splitlines()-based enumeration was unsafe for unusual filenames and
+    missed the staged surface entirely. Fail-closed: an OwnershipError
+    becomes a RuntimeError carrying the causal signature."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+    import git_ownership
+    try:
+        ch = git_ownership.enumerate_changes(repo_root, BASELINE)
+    except git_ownership.OwnershipError as exc:
+        raise RuntimeError(f"{exc.signature}: {exc.detail}") from exc
+    return ch["committed"], ch["staged"], ch["unstaged"], ch["untracked"]
 
 
 # ---------------------------------------------------------------------------
@@ -251,13 +269,23 @@ def suite_p2_p3_p5_p6(a4: Path, backend: Path) -> None:
     py = sys.executable
     con = a4 / "conformance"
     r = run([py, str(con / "check_flutter_fixtures.py"), str(a4), str(backend)])
+    # F05: flutter PACKAGE_MANIFEST reverse-coverage omission controls
+    r_st = run([py, str(con / "check_flutter_fixtures.py"), str(a4), str(backend), "--self-test"])
     tail = [l for l in r.stdout.splitlines() if "checks_run" in l]
-    record("PASS" if r.returncode == 0 else "FAIL", "P2 A4-02 flutter conformance",
-           tail[0] if tail else f"exit={r.returncode}")
+    st = [l for l in r_st.stdout.splitlines() if "self-test:" in l]
+    detail = tail[0] if tail else f"exit={r.returncode}"
+    detail += " · F05 manifest-coverage self-test " + (st[0].split("self-test: ")[-1] if st else "OUTPUT MISSING")
+    record("PASS" if r.returncode == 0 and r_st.returncode == 0 else "FAIL",
+           "P2 A4-02 flutter conformance", detail)
     r = run([py, str(con / "check_embedded_package.py"), str(a4), str(backend)])
+    # F05: embedded PACKAGE_MANIFEST coverage omission controls
+    r_st2 = run([py, str(con / "check_embedded_package.py"), str(a4), str(backend), "--self-test"])
     tail = [l for l in r.stdout.splitlines() if "checks" in l.lower() or "OK" in l]
-    record("PASS" if r.returncode == 0 else "FAIL", "P3 A4-03 embedded conformance",
-           tail[-1] if tail else f"exit={r.returncode}")
+    st2 = [l for l in r_st2.stdout.splitlines() if "self-test:" in l]
+    detail = tail[-1] if tail else f"exit={r.returncode}"
+    detail += " · F05 manifest-coverage self-test " + (st2[0].split("self-test: ")[-1] if st2 else "OUTPUT MISSING")
+    record("PASS" if r.returncode == 0 and r_st2.returncode == 0 else "FAIL",
+           "P3 A4-03 embedded conformance", detail)
     r = run([py, str(con / "check_gui_prototype.py"), str(a4), str(backend)])
     tail = [l for l in r.stdout.splitlines() if "checks_run" in l]
     record("PASS" if r.returncode == 0 else "FAIL", "P5a A4-04 GUI static conformance",
@@ -276,20 +304,72 @@ def suite_p2_p3_p5_p6(a4: Path, backend: Path) -> None:
            tail[0] if tail else f"exit={r.returncode}")
 
 
+def tooling_identity_literals() -> str:
+    """F03: LITERAL identity outputs measured from the ACTUAL resolved
+    tooling (recorded verbatim in the P4c line — no paraphrase, no
+    pins-only claim). Measures: venv python version, installed rfc8785
+    module version, canonicalize.js sha256 + byte size, node version."""
+    parts = []
+    try:
+        parts.append(run([str(VENV_PY), "--version"]).stdout.strip())
+    except Exception:
+        parts.append("python --version FAILED")
+    try:
+        parts.append("rfc8785 " + run([str(VENV_PY), "-c",
+                     "import rfc8785; print(rfc8785.__version__)"]).stdout.strip())
+    except Exception:
+        parts.append("rfc8785 version query FAILED")
+    try:
+        parts.append(f"canonicalize.js sha256 {sha256(CANONICALIZE)} "
+                     f"bytes {CANONICALIZE.stat().st_size}")
+    except Exception:
+        parts.append("canonicalizer measurement FAILED")
+    try:
+        parts.append(run(["node", "--version"]).stdout.strip())
+    except Exception:
+        parts.append("node --version FAILED")
+    return " | ".join(parts)
+
+
 def suite_p4(backend: Path, a4: Path) -> None:
-    """F01 reference conformance — SKIP-graded when the /tmp tooling is absent."""
+    """F01 reference conformance — SKIP-graded when the tooling is absent.
+    F03: when an explicit lane-private tooling root is declared
+    (A4_TOOLING_ROOT / --tooling-root), STRICT tooling identity is verified
+    BEFORE any F01 execution — any verification issue is a FAIL and F01 is
+    never run against unverified tooling — and the literal identity outputs
+    are recorded in the P4 detail line."""
     tools_ok = VENV_PY.is_file() and CANONICALIZE.is_file()
     if not tools_ok:
         missing = []
         if not VENV_PY.is_file():
-            missing.append("rfc8785 venv (/tmp/a4-venv)")
+            missing.append("rfc8785 venv")
         if not CANONICALIZE.is_file():
-            missing.append("pinned canonicalize.js (/tmp/a4-jcs-reference)")
+            missing.append("pinned canonicalize.js")
         record("SKIP", "P4 F01 reference conformance", f"tooling absent in this sandbox: {', '.join(missing)} (limitation recorded, not a lane failure)")
         return
-    if sha256(CANONICALIZE) != JCS_PIN_SHA256:
-        record("FAIL", "P4 F01 canonicalizer pin", f"sha256 {sha256(CANONICALIZE)[:12]} != pinned {JCS_PIN_SHA256[:12]}")
-        return
+    if _ROOT is not None:
+        # F03: strict identity enforcement BEFORE execution
+        sys.path.insert(0, str(a4 / "conformance" / "tools"))
+        try:
+            from provision_tooling import verify_tooling
+        except Exception as exc:
+            record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
+                   f"provision_tooling import failed: {exc}")
+            return
+        ok, issues = verify_tooling(_ROOT, strict=True)
+        if not ok:
+            record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
+                   "F01 NOT run — unverified tooling: " + "; ".join(issues[:4])[:200])
+            return
+        ident = "strict-verified | " + tooling_identity_literals()
+    else:
+        if sha256(CANONICALIZE) != JCS_PIN_SHA256:
+            record("FAIL", "P4 F01 canonicalizer pin", f"sha256 {sha256(CANONICALIZE)[:12]} != pinned {JCS_PIN_SHA256[:12]}")
+            return
+        ident = ("legacy-root | canonicalizer pin verified; strict identity "
+                 "enforcement requires an explicit lane-private root "
+                 "(--tooling-root / A4_TOOLING_ROOT, R03) | "
+                 + tooling_identity_literals())
     r = run([str(VENV_PY), str(a4 / "conformance" / "tools" / "run_f01_reference_checks.py"),
              str(backend), str(a4), "--no-evidence"])
     ok = r.returncode == 0
@@ -303,6 +383,8 @@ def suite_p4(backend: Path, a4: Path) -> None:
     except Exception:
         pass
     record("PASS" if ok else "FAIL", "P4a F01 python reference checks (rfc8785)", detail)
+    record("PASS" if "FAILED" not in ident else "FAIL",
+           "P4c F01 tooling identity (literal, measured)", ident)
     for v in ("v1", "v2"):
         r = run(["node", str(backend / f"contracts/f01/vectors/{v}/verify-node.cjs"), str(CANONICALIZE)])
         ok2 = r.returncode == 0
@@ -311,15 +393,25 @@ def suite_p4(backend: Path, a4: Path) -> None:
 
 
 def suite_p7(a4: Path, repo_root: Path) -> None:
-    committed, unstaged, untracked = git_state(repo_root)
-    all_paths = committed + unstaged + untracked
+    try:
+        committed, staged, unstaged, untracked = git_state(repo_root)
+    except RuntimeError as exc:
+        # F02: enumeration failure is fail-closed, never a silent clean state
+        record("FAIL", "P7a lane path ownership", f"enumeration failed closed: {str(exc)[:140]}")
+        record("FAIL", "P7b credential scan (lane files)", "not run: enumeration failed closed")
+        return
+    all_paths = committed + staged + unstaged + untracked
     outside = lane_enforcement_failures(all_paths)
     if outside:
         record("FAIL", "P7a lane path ownership", f"{len(outside)} path(s) outside lane: {outside[:4]}")
     else:
-        record("PASS", "P7a lane path ownership", f"{len(all_paths)} changed/untracked paths, all under {LANE_PREFIX[:60]}...")
+        record("PASS", "P7a lane path ownership",
+               f"{len(all_paths)} changed/staged/untracked paths (4 NUL-delimited surfaces), "
+               f"all under {LANE_PREFIX[:60]}...")
     hits = []
-    for rel in untracked + [p for p in committed if p.startswith(LANE_PREFIX)]:
+    scan_targets = untracked + [p for s in (committed, staged, unstaged)
+                                for p in s if p.startswith(LANE_PREFIX)]
+    for rel in dict.fromkeys(scan_targets):  # unique, order-preserving
         p = repo_root / rel
         if p.is_file() and p.stat().st_size < 400_000:
             try:
@@ -411,13 +503,31 @@ def suite_manifest_controls(a4: Path) -> None:
            tail[-1] if tail else f"exit={r.returncode}")
 
 
+def suite_p16_attribution(a4: Path, repo_root: Path) -> None:
+    """F05: non-circular candidate->evidence attribution policy over the
+    committed evidence chain (baseline scan of every attribution claim +
+    4 synthetic disposable-repo controls A01-A04). Read-only over the repo."""
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_evidence_attribution.py"),
+             str(a4), str(repo_root)])
+    out = (r.stdout + r.stderr).strip().splitlines()
+    baseline = [l for l in out if l.startswith("attribution baseline")]
+    controls = [l for l in out if l.startswith("attribution controls")]
+    detail = " · ".join(baseline + controls) if (baseline or controls) else f"exit={r.returncode}"
+    record("PASS" if r.returncode == 0 else "FAIL",
+           "P16 evidence attribution non-circularity (F05)", detail[:240])
+
+
 def suite_ownership_gate(a4: Path, repo_root: Path, expected_branch: str | None,
                          expected_head: str | None) -> None:
     """R02 fail-closed ownership validation over the REAL repository state,
     using the lane-owned validator (NUL-delimited sets, both-direction
-    renames, symlink/gitlink/mode/traversal rejection)."""
+    renames, symlink/gitlink/mode/traversal rejection). F02 entry fix: the
+    real-repo gate ALWAYS requires a configured 'origin' remote — the lane
+    publishes exclusively to origin, so a missing origin is an ownership
+    failure, never a silent skip."""
     cmd = [sys.executable, str(a4 / "conformance" / "tools" / "git_ownership.py"),
-           "--repo-root", str(repo_root), "--base", BASELINE, "--lane-prefix", LANE_PREFIX]
+           "--repo-root", str(repo_root), "--base", BASELINE, "--lane-prefix", LANE_PREFIX,
+           "--require-origin"]
     if expected_branch:
         cmd += ["--branch", expected_branch]
     if expected_head:
@@ -660,6 +770,7 @@ def main(argv: list[str]) -> int:
     suite_r1_controls(A4, BACKEND)
     suite_manifest_controls(A4)
     suite_ownership_gate(A4, repo_root, expected_branch, expected_head)
+    suite_p16_attribution(A4, repo_root)
 
     print("\n# negative controls (each injected defect must be detected):")
     neg_control("N1 nonexistent-route-as-implemented", "ENDPOINT_NOT_IN_INVENTORY", nc_n1)

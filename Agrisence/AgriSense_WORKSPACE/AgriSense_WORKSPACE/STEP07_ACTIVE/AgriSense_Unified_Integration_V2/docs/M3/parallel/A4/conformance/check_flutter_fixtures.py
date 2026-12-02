@@ -130,7 +130,124 @@ class MiniSchemaValidator:
         return False
 
 
+def manifest_coverage_checks(pkg: Path) -> tuple[int, list[str]]:
+    """Section 11 as a PURE function: (checks_run, failures). Shared by main()
+    and --self-test so the live check and the omission controls can never
+    drift apart.
+
+    F05 nested-manifest coverage enforcement: every file under the package
+    must be covered by PACKAGE_MANIFEST.json (nested paths included); the
+    only documented exceptions are the manifest itself and *.run.txt
+    execution logs. Listed-but-missing artifacts fail (MANIFEST_ARTIFACT_
+    MISSING), hash/byte drift fails (MANIFEST_HASH_MISMATCH), and — the new
+    reverse direction — an unlisted package file fails (PACKAGE_FILE_NOT_IN_
+    MANIFEST), so a nested artifact can never escape coverage silently."""
+    n = 0
+    fails: list[str] = []
+    man_path = pkg / "PACKAGE_MANIFEST.json"
+    if not man_path.is_file():
+        return 1, ["PACKAGE_MANIFEST.json missing"]
+    man = json.loads(man_path.read_text())
+    listed: set[str] = set()
+    for art in man.get("artifacts", []):
+        listed.add(art["path"])
+        p = pkg / art["path"]
+        n += 1
+        if not p.exists():
+            fails.append(f"MANIFEST_ARTIFACT_MISSING {art['path']}")
+            continue
+        n += 1
+        h = hashlib.sha256(p.read_bytes()).hexdigest()
+        if h != art["sha256"]:
+            fails.append(f"MANIFEST_HASH_MISMATCH {art['path']}")
+    for f in sorted(pkg.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = str(f.relative_to(pkg))
+        if rel == "PACKAGE_MANIFEST.json" or rel.endswith(".run.txt"):
+            continue
+        n += 1
+        if rel not in listed:
+            fails.append(f"PACKAGE_FILE_NOT_IN_MANIFEST {rel}")
+    return n, fails
+
+
+def self_test(a4: Path) -> int:
+    """F05 omission controls for the flutter PACKAGE_MANIFEST coverage
+    enforcement. Each control mutates a TEMP COPY of the package and asserts
+    the coverage logic flags the expected anchored signature. A control that
+    fails for an unrelated reason is NOT a valid pass."""
+    import shutil
+    import tempfile
+    pkg_src = a4 / "packages" / "flutter"
+    results: list[tuple[str, bool, str]] = []
+    with tempfile.TemporaryDirectory(prefix="a4-flutter-selftest-") as td:
+        def copy_pkg(name: str) -> Path:
+            dst = Path(td) / name
+            shutil.copytree(pkg_src, dst)
+            return dst
+
+        def man_of(pkg: Path) -> dict:
+            return json.loads((pkg / "PACKAGE_MANIFEST.json").read_text())
+
+        # F01 pristine copy must pass (non-vacuity in the passing direction)
+        p1 = copy_pkg("pristine")
+        n1, f1 = manifest_coverage_checks(p1)
+        results.append(("F01 pristine package passes coverage", not f1 and n1 > 0,
+                        f"checks={n1} failures={f1[:2]}"))
+
+        # F02 artifact omitted from the manifest -> reverse coverage must fire
+        p2 = copy_pkg("omit")
+        m = man_of(p2)
+        victim = m["artifacts"][0]["path"]
+        m["artifacts"] = [a for a in m["artifacts"] if a["path"] != victim]
+        (p2 / "PACKAGE_MANIFEST.json").write_text(json.dumps(m, indent=2) + "\n")
+        _, f2 = manifest_coverage_checks(p2)
+        results.append((f"F02 omitted artifact detected ({victim})",
+                        any(f == f"PACKAGE_FILE_NOT_IN_MANIFEST {victim}" for f in f2),
+                        f"failures sample: {f2[:2]}"))
+
+        # F03 hash tamper -> MANIFEST_HASH_MISMATCH must fire
+        p3 = copy_pkg("tamper")
+        m = man_of(p3)
+        m["artifacts"][0]["sha256"] = "0" * 64
+        (p3 / "PACKAGE_MANIFEST.json").write_text(json.dumps(m, indent=2) + "\n")
+        _, f3 = manifest_coverage_checks(p3)
+        results.append(("F03 hash tamper detected",
+                        any(f.startswith("MANIFEST_HASH_MISMATCH") for f in f3),
+                        f"failures sample: {f3[:2]}"))
+
+        # F04 unlisted NESTED file added -> reverse coverage must fire
+        p4 = copy_pkg("nested")
+        nested = p4 / "schemas" / "nested" / "unlisted-addition.json"
+        nested.parent.mkdir(parents=True, exist_ok=True)
+        nested.write_text("{}\n")
+        _, f4 = manifest_coverage_checks(p4)
+        results.append(("F04 unlisted nested file detected",
+                        any(f == "PACKAGE_FILE_NOT_IN_MANIFEST schemas/nested/unlisted-addition.json"
+                            for f in f4),
+                        f"failures sample: {f4[:2]}"))
+
+        # F05 covered artifact file deleted -> MANIFEST_ARTIFACT_MISSING fires
+        p5 = copy_pkg("deleted")
+        m = man_of(p5)
+        victim5 = m["artifacts"][0]["path"]
+        (p5 / victim5).unlink()
+        _, f5 = manifest_coverage_checks(p5)
+        results.append((f"F05 deleted covered artifact detected ({victim5})",
+                        any(f == f"MANIFEST_ARTIFACT_MISSING {victim5}" for f in f5),
+                        f"failures sample: {f5[:2]}"))
+
+    passed = sum(1 for _, ok, _ in results if ok)
+    for name, ok, detail in results:
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name} — {detail}")
+    print(f"flutter manifest coverage self-test: {passed}/{len(results)} passed")
+    return 0 if passed == len(results) else 1
+
+
 def main(argv: list[str]) -> int:
+    if len(argv) >= 4 and argv[3] == "--self-test":
+        return self_test(Path(argv[1]).resolve())
     if len(argv) != 3:
         print(__doc__, file=sys.stderr)
         return 2
@@ -274,16 +391,14 @@ def main(argv: list[str]) -> int:
     else:
         failures.append("journey-map.json missing")
 
-    # 11. manifest hashes
+    # 11. manifest hashes + F05 reverse coverage (pure function shared with --self-test)
     man_path = pkg / "PACKAGE_MANIFEST.json"
     if man_path.exists():
-        man = json.loads(man_path.read_text())
-        for art in man.get("artifacts", []):
-            p = pkg / art["path"]
-            check(p.exists(), f"MANIFEST_ARTIFACT_MISSING {art['path']}")
-            if p.exists():
-                h = hashlib.sha256(p.read_bytes()).hexdigest()
-                check(h == art["sha256"], f"MANIFEST_HASH_MISMATCH {art['path']}")
+        n11, f11 = manifest_coverage_checks(pkg)
+        checks += n11
+        failures.extend(f11)
+    else:
+        check(False, "PACKAGE_MANIFEST.json missing (coverage cannot be enforced)")
 
     print(f"A4 flutter conformance: checks_run={checks} failures={len(failures)}")
     for f in failures:

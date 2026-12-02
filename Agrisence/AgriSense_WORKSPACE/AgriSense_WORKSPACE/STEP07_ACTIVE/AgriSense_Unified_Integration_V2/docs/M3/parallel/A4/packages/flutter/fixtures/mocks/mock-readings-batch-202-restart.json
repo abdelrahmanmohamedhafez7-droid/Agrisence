@@ -12,7 +12,7 @@
     "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
   },
   "expect": {
-    "http_status": 200
+    "http_status": 202
   },
   "response": {
     "status": "buffer_restarted",

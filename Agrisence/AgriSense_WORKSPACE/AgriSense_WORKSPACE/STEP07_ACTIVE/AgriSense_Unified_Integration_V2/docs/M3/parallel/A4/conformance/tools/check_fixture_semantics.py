@@ -32,6 +32,15 @@ Checks (causal signatures):
                                     explicitly reported, never silently ignored
   F8 PLANNED_MISLABELED_AS_IMPLEMENTED  PLANNED/BLOCKED matrix rows must not claim
                                     implemented routes or execution
+  F9 (F04) MOCK_ENVELOPE_KEYS_VIOLATION / MOCK_ENVELOPE_LITERAL_MISMATCH /
+     MOCK_EXPECT_STATUS_MISMATCH — every RESPONSE_MOCK verified against its
+     HANDLER-DERIVED envelope spec (ENVELOPE_SPEC, derived by reading the
+     READ-ONLY canonical backend handlers at baseline d57dfd05). Classifications
+     are honest and separated: FULL mocks must match the handler key set
+     exactly; PARTIAL (illustrative-subset) workflow mocks must only show keys
+     the handler can produce (x-* annotations allowed) and must carry every
+     handler-derived literal verbatim for shown keys. A mock without a spec
+     entry is itself a violation (spec/fixture drift).
 
 Semantic negative controls (in-memory mutation; real files never modified):
   Y01 schema-validity non-vacuity: {} must violate every required-bearing schema
@@ -40,6 +49,13 @@ Semantic negative controls (in-memory mutation; real files never modified):
   Y04 unsupported error mapping: mutated expected status (418) must be flagged
   Y05 forbidden mock claim: injected "captured live" phrase must be flagged
   Y06 unsupported enforced keyword: injected maxLength must be flagged
+  Y07 mock expect-status regression (readings-batch restart 202->200, the
+      exact pre-correction F04 defect) must be flagged
+  Y08 handler status literal mutation (with-disease monitor) must be flagged
+  Y09 FULL envelope key omission (mock-health 'version' dropped) must be flagged
+  Y10 disease_monitoring null regression (no-image monitor, the exact
+      pre-correction F04 defect) must be flagged
+  Y11 invented key on a PARTIAL mock must be flagged
 
 Run: python3 check_fixture_semantics.py <a4_dir> <backend_root>
 Exit: 0 = all checks pass and all controls behave; 1 = any failure.
@@ -320,6 +336,316 @@ def universal_schema_check(docs: dict[str, str]) -> list[str]:
     return fails
 
 
+# ---------------------------------------------------------------------------
+# F04 — handler-derived RESPONSE_MOCK envelope verification (R04 extension).
+#
+# Every envelope fact below was derived by reading the READ-ONLY canonical
+# backend handlers (api/app.py, api/unified_workflow.py,
+# services/workflow_graph.py, config/workflow_graph.json) at baseline
+# d57dfd05. Classifications are HONEST and separated:
+#   FULL     — the mock's response top-level key set equals the handler's
+#              key set exactly; every listed equality literal is handler
+#              verbatim.
+#   PARTIAL  — the mock illustrates a scenario-relevant SUBSET of the
+#              handler envelope (the workflow mocks intentionally omit the
+#              _result() base keys; their provenance says so). For PARTIAL
+#              mocks: every shown key must be a key the handler can produce
+#              (x-* keys are annotations), and every handler-derived literal
+#              for a SHOWN key must match verbatim.
+# The check never claims a PARTIAL mock is the complete handler response,
+# and never requires a PARTIAL mock to carry base keys it does not show.
+# ---------------------------------------------------------------------------
+
+SIG_ENVELOPE_KEYS = "MOCK_ENVELOPE_KEYS_VIOLATION"
+SIG_ENVELOPE_LITERAL = "MOCK_ENVELOPE_LITERAL_MISMATCH"
+SIG_EXPECT_STATUS = "MOCK_EXPECT_STATUS_MISMATCH"
+
+# _result() base envelope (api/unified_workflow.py:962) — present in EVERY
+# workflow response; workflow mocks are PARTIAL and may omit these.
+_WF_BASE_KEYS = {"workflow_version", "scenario_id", "environment", "scenario",
+                 "input_compatibility", "declared_execution_plan", "crop",
+                 "data_sources", "safety", "executed_components",
+                 "skipped_components"}
+# keys the handler can add for the monitor_existing_crop scenario
+_WF_MONITOR_KEYS = _WF_BASE_KEYS | {
+    "status", "disease_monitoring", "supplementary_observations",
+    "soil_monitoring", "soil_texture", "nutrition_assessment",
+    "rule4_independent", "ventilation", "environment_monitoring",
+    "disease_environment_advisory", "scope"}
+# keys the handler can add for the pre-planting (recommend/plant) scenario
+_WF_PREPLANT_KEYS = _WF_BASE_KEYS | {
+    "status", "ventilation", "pre_planting", "planting_clearance",
+    "combined_advisory_ranking", "recommendation_contract",
+    "recommendation_policy", "scope", "environment_monitoring"}
+
+# readings/batch cadence-restart 202 acknowledgment: _restart_acknowledgment
+# body (api/app.py) merged with the batch handler's update() fields.
+_READINGS_RESTART_KEYS = {"status", "reason", "message", "current_reading_stored",
+                          "previous_buffer_discarded", "readings_collected",
+                          "readings_required", "scope", "index",
+                          "accepted_before_restart",
+                          "remaining_items_not_processed"}
+
+ENVELOPE_SPEC = {
+    "mock-health": {
+        "endpoint": ("GET", "/api/v1/health"), "expect_status": 200,
+        "classification": "FULL",
+        "keys": {"status", "service", "version", "models_loaded",
+                 "loaded_crop_models", "buffered_readings",
+                 "readings_required", "actuation_enabled", "esp32_connected"},
+        "eq": {"status": "ok", "actuation_enabled": False,
+               "esp32_connected": False},
+        "special": None,
+    },
+    "mock-irrigation-state-get": {
+        "endpoint": ("GET", "/api/v1/irrigation/state"), "expect_status": 200,
+        "classification": "FULL",
+        "keys": {"state", "persisted", "scope"},
+        "eq": {},
+        "special": "scope_farm_plot",
+    },
+    "mock-components": {
+        "endpoint": ("GET", "/api/v1/components"), "expect_status": 200,
+        "classification": "FULL",
+        "keys": {"authoritative_core_rules", "disease_rule5_and_guidance",
+                 "disease_models", "team_climate_models_registry",
+                 "legacy_rules_1_4", "specialist_approved",
+                 "live_hardware_actuation_enabled"},
+        "eq": {"specialist_approved": False,
+               "live_hardware_actuation_enabled": False,
+               "legacy_rules_1_4":
+                   "archived_compatibility_only_not_used_by_unified_workflow"},
+        "special": None,
+    },
+    "mock-integration-status": {
+        "endpoint": ("GET", "/api/v1/integration/status"), "expect_status": 200,
+        "classification": "FULL",
+        "keys": {"workflow_version", "canonical_core", "disease_source",
+                 "rules_1_to_4_authority", "component_registry",
+                 "disease_models", "climate_models_loaded",
+                 "hardware_actuation_enabled",
+                 "scientific_diagnosis_certified"},
+        "eq": {"workflow_version": "unified_v1", "canonical_core": "team_v1.2.4",
+               "disease_source": "v1.5", "rules_1_to_4_authority": "team_core",
+               "hardware_actuation_enabled": False,
+               "scientific_diagnosis_certified": False},
+        "special": None,
+    },
+    "mock-pump-create-created-envelope": {
+        "endpoint": ("POST", "/api/v1/pump-simulation/operations"),
+        "expect_status": 200,
+        "classification": "FULL",
+        "keys": {"status", "operation", "simulated", "physical_pump_command",
+                 "actuation_enabled"},
+        "eq": {"status": "created", "simulated": True,
+               "physical_pump_command": False, "actuation_enabled": False},
+        "special": None,
+    },
+    "mock-readings-batch-202-restart": {
+        "endpoint": ("POST", "/api/v1/readings/batch"),
+        # handler: JSONResponse(status_code=202) on the cadence-restart path
+        "expect_status": 202,
+        "classification": "PARTIAL",
+        "keys": _READINGS_RESTART_KEYS,
+        "eq": {"status": "buffer_restarted"},
+        "special": None,
+    },
+    "mock-workflow-plan": {
+        "endpoint": ("GET", "/api/v1/workflow/plan"), "expect_status": 200,
+        "classification": "FULL",
+        "keys": {"plans", "schema_version"},
+        "eq": {},
+        "special": "plan_graph_verbatim",
+    },
+    "mock-workflow-monitor-no-image": {
+        "endpoint": ("POST", "/api/v1/workflow/monitor"), "expect_status": 200,
+        "classification": "PARTIAL",
+        "keys": _WF_MONITOR_KEYS,
+        "eq": {"status": "monitoring_partial_without_image"},
+        "superset": {"skipped_components": ["disease_model_no_image",
+                                            "rule5_no_prediction"]},
+        "special": "disease_awaiting_leaf_image",
+    },
+    "mock-workflow-monitor-with-disease": {
+        "endpoint": ("POST", "/api/v1/workflow/monitor"), "expect_status": 200,
+        "classification": "PARTIAL",
+        "keys": _WF_MONITOR_KEYS | {"disease_environment_advisory"},
+        "eq": {"status": "monitoring_with_disease_result"},
+        "superset": {"executed_components": ["disease_model", "rule5_disease"]},
+        "special": "disease_monitoring_object",
+    },
+    "mock-workflow-monitor-disease-unavailable": {
+        "endpoint": ("POST", "/api/v1/workflow/monitor"), "expect_status": 200,
+        "classification": "PARTIAL",
+        "keys": _WF_MONITOR_KEYS,
+        "eq": {"status": "monitoring_partial_disease_unavailable"},
+        "superset": {"skipped_components": ["disease_model_unavailable",
+                                            "rule5_no_prediction"]},
+        "special": "disease_unavailable_shape",
+    },
+    "mock-workflow-evaluate-j2-rank": {
+        "endpoint": ("POST", "/api/v1/workflow/evaluate"), "expect_status": 200,
+        "classification": "PARTIAL",
+        "keys": _WF_PREPLANT_KEYS,
+        "eq": {},
+        "special": None,
+    },
+}
+
+
+def _special_disease_awaiting(fid: str, resp: dict) -> list[str]:
+    """Handler literal (api/unified_workflow.py monitor tail): the no-image
+    monitor response carries disease_monitoring = awaiting_leaf_image object
+    — NEVER null (image receipt is reported; only prediction is absent)."""
+    fails = []
+    dm = resp.get("disease_monitoring", "<missing>")
+    if dm is None:
+        fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring=null contradicts the "
+                     "handler — the no-image monitor response carries the awaiting_leaf_image object "
+                     "(image receipt IS reported; only the prediction is absent)")
+        return fails
+    if not isinstance(dm, dict):
+        fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring must be an object")
+        return fails
+    for k, want in (("status", "awaiting_leaf_image"),
+                    ("image_endpoint", "/api/v1/disease/predict"),
+                    ("combined_monitor_endpoint", "/api/v1/workflow/monitor")):
+        if dm.get(k) != want:
+            fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring.{k}={dm.get(k)!r} "
+                         f"!= handler literal {want!r}")
+    return fails
+
+
+def _special_disease_unavailable(fid: str, resp: dict) -> list[str]:
+    """Handler literal (disease_unavailable() degradation shape, verbatim)."""
+    fails = []
+    dm = resp.get("disease_monitoring")
+    if not isinstance(dm, dict):
+        return [f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring must be the degradation object"]
+    for k, want in (("status", "disease_inference_unavailable"),
+                    ("image_received", True),
+                    ("image_validation", "not_established"),
+                    ("prediction", None),
+                    ("rule5_guidance", None)):
+        if dm.get(k) != want:
+            fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring.{k}={dm.get(k)!r} "
+                         f"!= handler literal {want!r}")
+    reason = dm.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring.reason must be a "
+                     "non-empty string (handler passes the concrete reason)")
+    return fails
+
+
+def _special_disease_monitoring_object(fid: str, resp: dict) -> list[str]:
+    """With-disease success: disease_monitoring is the disease_predict result
+    object (content illustrative, presence + object-ness handler-derived)."""
+    dm = resp.get("disease_monitoring", "<missing>")
+    if dm == "<missing>":
+        return [f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring missing — the with-disease "
+                "success path always carries the disease_predict result"]
+    if not isinstance(dm, dict):
+        return [f"{SIG_ENVELOPE_LITERAL}: {fid}: disease_monitoring must be an object"]
+    return []
+
+
+def _special_scope_farm_plot(fid: str, resp: dict) -> list[str]:
+    scope = resp.get("scope")
+    if not isinstance(scope, dict) or set(scope.keys()) != {"farm", "plot"}:
+        return [f"{SIG_ENVELOPE_KEYS}: {fid}: scope must be an object with exactly "
+                f"(farm, plot) — handler literal — got {scope!r}"]
+    return []
+
+
+def _special_plan_graph_verbatim(fid: str, resp: dict, backend: Path) -> list[str]:
+    """GET /workflow/plan returns load_graph() verbatim (services/workflow_graph.py):
+    the mock's schema_version must equal the graph document's."""
+    graph = json.loads((backend / "config" / "workflow_graph.json").read_text())
+    if resp.get("schema_version") != graph.get("schema_version"):
+        return [f"{SIG_ENVELOPE_LITERAL}: {fid}: schema_version={resp.get('schema_version')!r} != "
+                f"workflow graph document {graph.get('schema_version')!r} (handler returns load_graph() verbatim)"]
+    return []
+
+
+SPECIALS_WITH_BACKEND = {"plan_graph_verbatim"}
+
+
+def envelope_check(fixtures: list[dict], backend: Path) -> list[str]:
+    """F04: verify every RESPONSE_MOCK against its handler-derived envelope
+    spec. Mocks without a spec entry are reported (the spec table must stay
+    complete — a new mock without handler derivation is a gap, not a pass)."""
+    fails = []
+    seen = set()
+    for f in fixtures:
+        if f.get("fixture_kind") != "RESPONSE_MOCK":
+            continue
+        fid = f.get("fixture_id")
+        seen.add(fid)
+        spec = ENVELOPE_SPEC.get(fid)
+        if spec is None:
+            fails.append(f"{SIG_ENVELOPE_KEYS}: {fid}: RESPONSE_MOCK has no handler-derived "
+                         "envelope spec — derive it from the READ-ONLY handler before adding the mock")
+            continue
+        ep = f.get("endpoint", {})
+        want_ep = (ep.get("method"), ep.get("path"))
+        if want_ep != spec["endpoint"]:
+            fails.append(f"{SIG_ENVELOPE_KEYS}: {fid}: endpoint {want_ep} != handler-derived "
+                         f"{spec['endpoint']}")
+            continue
+        got_status = (f.get("expect") or {}).get("http_status")
+        if got_status != spec["expect_status"]:
+            fails.append(f"{SIG_EXPECT_STATUS}: {fid}: expect.http_status={got_status} != "
+                         f"handler-derived {spec['expect_status']}")
+        resp = f.get("response")
+        if not isinstance(resp, dict):
+            fails.append(f"{SIG_ENVELOPE_KEYS}: {fid}: response must be an object")
+            continue
+        shown = set(resp.keys())
+        allowed = set(spec["keys"])
+        if spec["classification"] == "FULL":
+            if shown != allowed:
+                missing = sorted(allowed - shown)
+                extra = sorted(k for k in shown - allowed if not k.startswith("x-"))
+                detail = []
+                if missing:
+                    detail.append(f"missing handler-required keys {missing}")
+                if extra:
+                    detail.append(f"keys the handler never produces {extra}")
+                fails.append(f"{SIG_ENVELOPE_KEYS}: {fid}: FULL envelope violation — " + "; ".join(detail))
+        else:
+            unknown = sorted(k for k in shown - allowed if not k.startswith("x-"))
+            if unknown:
+                fails.append(f"{SIG_ENVELOPE_KEYS}: {fid}: PARTIAL mock shows key(s) the handler "
+                             f"never produces for this endpoint: {unknown}")
+        for k, want in (spec.get("eq") or {}).items():
+            if k in resp and resp[k] != want:
+                fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: {k}={resp[k]!r} != handler literal {want!r}")
+        for k, want_items in (spec.get("superset") or {}).items():
+            if k in resp:
+                val = resp[k]
+                if not isinstance(val, list) or not set(want_items) <= set(val):
+                    fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: {k}={val!r} must be a list containing "
+                                 f"handler literals {want_items}")
+        special = spec.get("special")
+        if special:
+            if special in SPECIALS_WITH_BACKEND:
+                fails += _special_plan_graph_verbatim(fid, resp, backend)
+            elif special == "disease_awaiting_leaf_image":
+                fails += _special_disease_awaiting(fid, resp)
+            elif special == "disease_unavailable_shape":
+                fails += _special_disease_unavailable(fid, resp)
+            elif special == "disease_monitoring_object":
+                fails += _special_disease_monitoring_object(fid, resp)
+            elif special == "scope_farm_plot":
+                fails += _special_scope_farm_plot(fid, resp)
+            else:
+                fails.append(f"{SIG_ENVELOPE_LITERAL}: {fid}: unknown special check {special!r}")
+    for fid in sorted(set(ENVELOPE_SPEC) - seen):
+        fails.append(f"{SIG_ENVELOPE_KEYS}: {fid}: in ENVELOPE_SPEC but no such RESPONSE_MOCK "
+                     "fixture was loaded (spec/fixture drift)")
+    return fails
+
+
 def keyword_audit(schemas_dir: Path) -> tuple[list[str], dict]:
     """Returns (failures, report). Unsupported ENFORCED keywords fail;
     annotation keywords are explicitly reported (never silently ignored)."""
@@ -404,6 +730,7 @@ def run_checks(a4: Path, backend: Path) -> tuple[list[str], dict]:
     fails += bool_anchor_check(backend)
     fails += error_mapping_check(fixtures, extraction, backend)
     fails += mock_check(fixtures)
+    fails += envelope_check(fixtures, backend)
     docs = {}
     for rel in ("packages/flutter/README.md", "packages/flutter/error-retry-guidance.md",
                 "packages/flutter/auth-tenant-limitations.md", "packages/flutter/flutter-interop-checklist.md",
@@ -490,6 +817,55 @@ def controls(a4: Path, backend: Path, info: dict) -> list[tuple[str, bool, str]]
         fails, _ = keyword_audit(sd)
         results.append(("Y06 unsupported enforced keyword detected", any(SIG_UNSUPPORTED_KW in f for f in fails),
                         f"{SIG_UNSUPPORTED_KW} {'raised' if any(SIG_UNSUPPORTED_KW in f for f in fails) else 'NOT raised'}"))
+
+    # ---- F04 envelope rejection controls (non-vacuity) ----
+    def _mutate(fid: str, fn) -> list[dict]:
+        m = copy.deepcopy(fixtures)
+        victim = next(f for f in m if f.get("fixture_id") == fid)
+        fn(victim)
+        return m
+
+    # Y07 expect-status regression: the readings-batch restart mock reverts
+    # to 200 (the exact pre-correction defect F04 found) -> must be flagged
+    m = _mutate("mock-readings-batch-202-restart",
+                lambda v: v["expect"].__setitem__("http_status", 200))
+    fails = envelope_check(m, backend)
+    results.append(("Y07 mock expect-status regression detected (202->200)",
+                    any(SIG_EXPECT_STATUS in f for f in fails),
+                    f"{SIG_EXPECT_STATUS} {'raised' if any(SIG_EXPECT_STATUS in f for f in fails) else 'NOT raised'}"))
+
+    # Y08 handler-literal status mutation on the with-disease monitor mock
+    m = _mutate("mock-workflow-monitor-with-disease",
+                lambda v: v["response"].__setitem__("status", "monitoring_completed"))
+    fails = envelope_check(m, backend)
+    results.append(("Y08 handler status literal mutation detected",
+                    any(SIG_ENVELOPE_LITERAL in f and "monitoring_completed" in f for f in fails),
+                    f"{SIG_ENVELOPE_LITERAL} {'raised' if any(SIG_ENVELOPE_LITERAL in f for f in fails) else 'NOT raised'}"))
+
+    # Y09 FULL-envelope key omission on mock-health (handler-required key dropped)
+    m = _mutate("mock-health", lambda v: v["response"].pop("version", None))
+    fails = envelope_check(m, backend)
+    results.append(("Y09 FULL envelope key omission detected",
+                    any(SIG_ENVELOPE_KEYS in f and "version" in f for f in fails),
+                    f"{SIG_ENVELOPE_KEYS} {'raised' if any(SIG_ENVELOPE_KEYS in f for f in fails) else 'NOT raised'}"))
+
+    # Y10 disease_monitoring null regression on the no-image monitor mock
+    # (the exact pre-correction defect F04 found: handler carries the
+    #  awaiting_leaf_image object, never null)
+    m = _mutate("mock-workflow-monitor-no-image",
+                lambda v: v["response"].__setitem__("disease_monitoring", None))
+    fails = envelope_check(m, backend)
+    results.append(("Y10 disease_monitoring null regression detected",
+                    any(SIG_ENVELOPE_LITERAL in f and "disease_monitoring=null" in f for f in fails),
+                    f"{SIG_ENVELOPE_LITERAL} {'raised' if any(SIG_ENVELOPE_LITERAL in f for f in fails) else 'NOT raised'}"))
+
+    # Y11 invented key on a PARTIAL mock (handler never produces it)
+    m = _mutate("mock-workflow-evaluate-j2-rank",
+                lambda v: v["response"].__setitem__("hardware_command_ack", True))
+    fails = envelope_check(m, backend)
+    results.append(("Y11 invented PARTIAL-mock key detected",
+                    any(SIG_ENVELOPE_KEYS in f and "hardware_command_ack" in f for f in fails),
+                    f"{SIG_ENVELOPE_KEYS} {'raised' if any(SIG_ENVELOPE_KEYS in f for f in fails) else 'NOT raised'}"))
     return results
 
 

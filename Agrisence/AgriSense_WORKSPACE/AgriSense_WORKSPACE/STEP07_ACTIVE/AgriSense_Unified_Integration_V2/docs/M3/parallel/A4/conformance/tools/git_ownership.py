@@ -20,14 +20,22 @@ Fail-closed contract:
   * Modes are validated from `git diff --raw` old/new modes and
     `git ls-files --stage`: symlinks (120000), gitlinks/submodules (160000)
     and special modes are rejected inside the controlled artifact scope;
-    mode changes (e.g. 100644 -> 100755) are rejected as anomalies.
+    mode changes (e.g. 100644 -> 100755) are rejected as anomalies — on the
+    committed surface (raw old/new modes), on the staged surface (HEAD vs
+    index) and on the worktree surface (index vs lstat mode).
   * Untracked entries are lstat'ed: symlinks, fifos, sockets, devices and
     other special files are rejected; path resolution must not escape the
     repository root or the lane prefix.
+  * Staged/unstaged entries are ALSO lstat'ed in the worktree: a tracked
+    path replaced by a symlink (typechange) or by a special file is
+    rejected — the worktree is never trusted just because the index mode
+    looks regular (F02 containment fix).
   * Repository identity, execution branch, origin URL, baseline availability,
     baseline ancestry and an optional expected candidate HEAD are all
     verified; repository-root discovery terminates safely (it cannot loop at
-    the filesystem root).
+    the filesystem root). Branch identity is fail-closed: with no
+    --branch/--expected-head pin a detached HEAD is rejected; with
+    require_origin a missing 'origin' remote is rejected (ORIGIN_MISMATCH).
 
 This module is used by conformance/run_all_checks.py before candidate
 publication and again before evidence publication, and by
@@ -36,7 +44,8 @@ controls). It never mutates anything.
 
 CLI:
   python3 git_ownership.py --repo-root <dir> --base <sha> --lane-prefix <p>
-        [--branch <name>] [--expected-head <sha>] [--origin-url <url>] [--json]
+        [--branch <name>] [--expected-head <sha>] [--origin-url <url>]
+        [--require-origin] [--json]
 Exit: 0 = PASS; 1 = FAIL (always with a causal signature on stderr).
 """
 from __future__ import annotations
@@ -107,6 +116,17 @@ def _nul_list(out: bytes) -> list[str]:
     return [p.decode("utf-8", "surrogateescape") for p in out.split(b"\0") if p]
 
 
+def _resolves_outside(repo_root: Path, full: Path) -> bool:
+    """True when the resolved location of `full` escapes the resolved repo
+    root (containment check; pure and unit-testable without a contrived
+    filesystem — F02)."""
+    try:
+        full.resolve().relative_to(repo_root.resolve())
+    except ValueError:
+        return True
+    return False
+
+
 def _raw_records(out: bytes) -> list[dict]:
     """Parse `git diff --raw -z` (with --no-renames): records are
     ':oldmode newmode sha sha STATUS\\0path\\0'. Rename records (should not
@@ -149,7 +169,7 @@ def enumerate_changes(repo_root: Path, base: str) -> dict:
 
 def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
              branch: str | None = None, expected_head: str | None = None,
-             origin_url: str | None = None) -> dict:
+             origin_url: str | None = None, require_origin: bool = False) -> dict:
     """Full fail-closed validation. Returns a report dict on PASS; raises
     OwnershipError with a causal signature on any failure."""
     if repo_root is None:
@@ -162,13 +182,29 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
     toplevel = run_git(repo_root, ["rev-parse", "--show-toplevel"]).decode().strip()
     if Path(toplevel).resolve() != repo_root.resolve():
         raise OwnershipError(SIG_REPO_NOT_FOUND, f"--repo-root {repo_root} != git toplevel {toplevel}")
+    cur = run_git(repo_root, ["branch", "--show-current"]).decode().strip()
     if branch is not None:
-        cur = run_git(repo_root, ["branch", "--show-current"]).decode().strip()
         if cur != branch:
             raise OwnershipError(SIG_BRANCH_MISMATCH, f"current={cur!r} expected={branch!r}")
-    if origin_url is not None:
-        url = run_git(repo_root, ["remote", "get-url", "origin"]).decode().strip()
-        if url != origin_url:
+    elif expected_head is None and cur == "":
+        # F02 entry fix: with NO pin at all, a detached HEAD must not pass
+        # silently — branch identity is unverifiable, so fail closed.
+        raise OwnershipError(
+            SIG_BRANCH_MISMATCH,
+            "HEAD is detached and no --branch/--expected-head pin was supplied; "
+            "branch identity cannot be confirmed")
+    if origin_url is not None or require_origin:
+        proc = subprocess.run(["git", "-C", str(repo_root), "remote", "get-url", "origin"],
+                              capture_output=True, timeout=120)
+        if proc.returncode != 0:
+            # F02 entry fix: a missing 'origin' remote is an ownership failure,
+            # never a silent skip (the lane publishes exclusively to origin).
+            raise OwnershipError(
+                SIG_ORIGIN_MISMATCH,
+                "no 'origin' remote configured — fail-closed: a publishable origin "
+                "is mandatory for the ownership gate")
+        url = proc.stdout.decode().strip()
+        if origin_url is not None and url != origin_url:
             raise OwnershipError(SIG_ORIGIN_MISMATCH, f"origin={url!r} expected={origin_url!r}")
     # baseline availability + ancestry
     try:
@@ -214,18 +250,53 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
         elif old_mode not in ("000000",) and old_mode != new_mode:
             problems.append(f"{SIG_MODE_ANOMALY} [committed] {rec['path']} ({old_mode}->{new_mode})")
 
-    # index/worktree mode + special-file checks for staged/unstaged/untracked
+    # index/worktree mode + special-file + typechange checks for staged/unstaged
     for surface in ("staged", "unstaged"):
         for p in changes[surface]:
             out = run_git(repo_root, ["ls-files", "--stage", "--", p])
+            index_mode = ""
             for line in out.decode("utf-8", "surrogateescape").splitlines():
-                mode = line.split()[0] if line.split() else ""
+                toks = line.split()
+                mode = toks[0] if toks else ""
+                if not mode:
+                    continue
+                index_mode = mode
                 if mode == SYMLINK_MODE:
                     problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [{surface}] {p}")
                 elif mode == GITLINK_MODE:
                     problems.append(f"{SIG_GITLINK_UNAUTHORIZED} [{surface}] {p}")
-                elif mode and mode not in REGULAR_MODES:
+                elif mode not in REGULAR_MODES:
                     problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}] {p} (index mode {mode})")
+            # F02 entry fix: staged mode transition = committed HEAD mode vs index mode
+            if surface == "staged" and index_mode in REGULAR_MODES:
+                head_out = run_git(repo_root, ["ls-tree", "HEAD", "--", p])
+                head_toks = head_out.decode("utf-8", "surrogateescape").split()
+                head_mode = head_toks[0] if head_toks else ""
+                if head_mode in REGULAR_MODES and head_mode != index_mode:
+                    problems.append(f"{SIG_MODE_ANOMALY} [staged] {p} ({head_mode}->{index_mode})")
+            # F02 entry fix: the WORKTREE is lstat'ed for every staged/unstaged
+            # entry — a tracked path replaced by a symlink (typechange) or a
+            # special file is rejected even when the index mode looks regular.
+            full = repo_root / p
+            try:
+                st = os.lstat(full)
+            except OSError:
+                st = None  # deleted in the worktree: a legitimate unstaged deletion
+            if st is not None:
+                if stat.S_ISLNK(st.st_mode):
+                    problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [{surface}-worktree] {p} "
+                                    "(tracked path replaced by a symlink in the worktree)")
+                elif not stat.S_ISREG(st.st_mode):
+                    problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}-worktree] {p} "
+                                    f"(mode {oct(stat.S_IMODE(st.st_mode))})")
+                elif index_mode in REGULAR_MODES:
+                    wt_mode = "100755" if st.st_mode & stat.S_IXUSR else "100644"
+                    if wt_mode != index_mode:
+                        problems.append(f"{SIG_MODE_ANOMALY} [{surface}-worktree] {p} "
+                                        f"({index_mode}->{wt_mode})")
+                if _resolves_outside(repo_root, full):
+                    problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [{surface}-worktree] {p} "
+                                    "resolves outside repo root")
     for p in changes["untracked"]:
         full = repo_root / p
         try:
@@ -238,10 +309,7 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
         elif not stat.S_ISREG(st.st_mode):
             problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [untracked] {p} (mode {oct(stat.S_IMODE(st.st_mode))})")
         # resolved-location escape check (symlinks already rejected above)
-        resolved = full.resolve()
-        try:
-            resolved.relative_to(repo_root.resolve())
-        except ValueError:
+        if _resolves_outside(repo_root, full):
             problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p} resolves outside repo root")
 
     if problems:
@@ -265,12 +333,14 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--branch", default=None)
     ap.add_argument("--expected-head", default=None)
     ap.add_argument("--origin-url", default=None)
+    ap.add_argument("--require-origin", action="store_true",
+                    help="fail closed (ORIGIN_MISMATCH) when no 'origin' remote is configured")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv[1:])
     try:
         report = validate(args.repo_root, args.base, args.lane_prefix,
                           branch=args.branch, expected_head=args.expected_head,
-                          origin_url=args.origin_url)
+                          origin_url=args.origin_url, require_origin=args.require_origin)
     except OwnershipError as exc:
         print(f"OWNERSHIP FAIL [{exc.signature}] {exc.detail}", file=sys.stderr)
         return 1

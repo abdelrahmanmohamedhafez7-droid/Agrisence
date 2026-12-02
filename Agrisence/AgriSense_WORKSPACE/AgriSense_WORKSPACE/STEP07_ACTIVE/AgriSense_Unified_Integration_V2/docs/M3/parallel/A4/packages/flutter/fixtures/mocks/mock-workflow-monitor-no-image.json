@@ -23,7 +23,11 @@
       "disease_model_no_image",
       "rule5_no_prediction"
     ],
-    "disease_monitoring": null
+    "disease_monitoring": {
+      "status": "awaiting_leaf_image",
+      "image_endpoint": "/api/v1/disease/predict",
+      "combined_monitor_endpoint": "/api/v1/workflow/monitor"
+    }
   },
-  "provenance": "Status + skipped_components verbatim from api/unified_workflow.py lines 1400-1405 (monitoring_partial_without_image); executed_components content illustrative."
+  "provenance": "Status + skipped_components verbatim from api/unified_workflow.py lines 1400-1405 (monitoring_partial_without_image); disease_monitoring is the handler's awaiting_leaf_image object verbatim (api/unified_workflow.py monitor tail — the no-image response reports image receipt as awaiting_leaf_image, NEVER null; F04 closeout correction); executed_components content illustrative."
 }

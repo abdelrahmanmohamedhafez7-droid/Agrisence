@@ -53,11 +53,122 @@ def sha256(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+def package_manifest_checks(pkg: Path, sources_baseline) -> tuple[int, list[str]]:
+    """Section 3 (PACKAGE_MANIFEST coverage) as a PURE function:
+    (checks_run, failures). Shared by main() and --self-test so the live
+    check and the omission controls can never drift apart.
+
+    F05: coverage is rglob-based, so NESTED files are enforced too — every
+    file under the package except the manifest itself and *.run.txt execution
+    logs must be listed with matching sha256 + bytes; a missing manifest is
+    itself a failure (fail-closed)."""
+    n = 0
+    fails: list[str] = []
+    man_path = pkg / "PACKAGE_MANIFEST.json"
+    n += 1
+    if not man_path.is_file():
+        fails.append("PACKAGE_MANIFEST.json missing")
+        return n, fails
+    man = json.loads(man_path.read_text())
+    covered = {e["path"]: e for e in man.get("artifacts", [])}
+    for f in sorted(pkg.rglob("*")):
+        if not f.is_file():
+            continue
+        rel = str(f.relative_to(pkg))
+        if rel in ("PACKAGE_MANIFEST.json",) or rel.endswith(".run.txt"):
+            continue
+        n += 1
+        if rel not in covered:
+            fails.append(f"manifest missing artifact: {rel}")
+        else:
+            n += 1
+            if covered[rel]["sha256"] != sha256(f):
+                fails.append(f"manifest sha256 mismatch: {rel}")
+            n += 1
+            if covered[rel]["bytes"] != f.stat().st_size:
+                fails.append(f"manifest byte count mismatch: {rel}")
+    n += 1
+    if man.get("baseline") != sources_baseline:
+        fails.append("manifest/source baseline mismatch")
+    return n, fails
+
+
+def embedded_self_test(pkg_src: Path, sources_baseline) -> int:
+    """F05 omission controls for the embedded PACKAGE_MANIFEST coverage.
+    Each control mutates a TEMP COPY and asserts the coverage logic flags the
+    expected anchored signature. A control that fails for an unrelated reason
+    is NOT a valid pass."""
+    import shutil
+    import tempfile
+    results: list[tuple[str, bool, str]] = []
+    with tempfile.TemporaryDirectory(prefix="a4-embedded-selftest-") as td:
+        def copy_pkg(name: str) -> Path:
+            dst = Path(td) / name
+            shutil.copytree(pkg_src, dst)
+            return dst
+
+        def man_of(pkg: Path) -> dict:
+            return json.loads((pkg / "PACKAGE_MANIFEST.json").read_text())
+
+        # E01 pristine copy passes (non-vacuity in the passing direction)
+        p1 = copy_pkg("pristine")
+        n1, f1 = package_manifest_checks(p1, sources_baseline)
+        results.append(("E01 pristine package passes coverage", not f1 and n1 > 0,
+                        f"checks={n1} failures={f1[:2]}"))
+
+        # E02 artifact omitted from the manifest -> coverage must fire
+        p2 = copy_pkg("omit")
+        m = man_of(p2)
+        victim = m["artifacts"][0]["path"]
+        m["artifacts"] = [a for a in m["artifacts"] if a["path"] != victim]
+        (p2 / "PACKAGE_MANIFEST.json").write_text(json.dumps(m, indent=2) + "\n")
+        _, f2 = package_manifest_checks(p2, sources_baseline)
+        results.append((f"E02 omitted artifact detected ({victim})",
+                        any(f == f"manifest missing artifact: {victim}" for f in f2),
+                        f"failures sample: {f2[:2]}"))
+
+        # E03 hash tamper -> sha256 mismatch must fire
+        p3 = copy_pkg("tamper")
+        m = man_of(p3)
+        m["artifacts"][0]["sha256"] = "0" * 64
+        (p3 / "PACKAGE_MANIFEST.json").write_text(json.dumps(m, indent=2) + "\n")
+        _, f3 = package_manifest_checks(p3, sources_baseline)
+        results.append(("E03 hash tamper detected",
+                        any(f.startswith("manifest sha256 mismatch") for f in f3),
+                        f"failures sample: {f3[:2]}"))
+
+        # E04 unlisted NESTED file added -> coverage must fire
+        p4 = copy_pkg("nested")
+        nested = p4 / "nested" / "dir" / "unlisted-addition.md"
+        nested.parent.mkdir(parents=True, exist_ok=True)
+        nested.write_text("# unlisted\n")
+        _, f4 = package_manifest_checks(p4, sources_baseline)
+        results.append(("E04 unlisted nested file detected",
+                        any(f == "manifest missing artifact: nested/dir/unlisted-addition.md"
+                            for f in f4),
+                        f"failures sample: {f4[:2]}"))
+
+        # E05 manifest deleted -> fail-closed
+        p5 = copy_pkg("nomanifest")
+        (p5 / "PACKAGE_MANIFEST.json").unlink()
+        _, f5 = package_manifest_checks(p5, sources_baseline)
+        results.append(("E05 missing manifest fails closed",
+                        "PACKAGE_MANIFEST.json missing" in f5,
+                        f"failures sample: {f5[:2]}"))
+
+    passed = sum(1 for _, ok, _ in results if ok)
+    for name, ok, detail in results:
+        print(f"  [{'PASS' if ok else 'FAIL'}] {name} — {detail}")
+    print(f"embedded manifest coverage self-test: {passed}/{len(results)} passed")
+    return 0 if passed == len(results) else 1
+
+
 def main(argv):
     if len(argv) < 3 or argv[1] in ("-h", "--help"):
         print(__doc__, file=sys.stderr)
         return 2
     manifest_mode = "--manifest" in argv[1:]
+    selftest_mode = "--self-test" in argv[1:]
     a4 = Path(argv[1]).resolve()
     pkg = a4 / "packages" / "embedded"
     backend = Path(argv[2]).resolve()
@@ -67,6 +178,11 @@ def main(argv):
 
     if manifest_mode:
         return build_manifest(pkg, backend)
+
+    if selftest_mode:
+        sources_path = pkg / "PACKAGE_SOURCES.json"
+        sources = json.loads(sources_path.read_text()) if sources_path.is_file() else {}
+        return embedded_self_test(pkg, sources.get("baseline"))
 
     # ---- 1. README ----
     readme = pkg / "README.md"
@@ -114,23 +230,10 @@ def main(argv):
         if p.is_file():
             check(sha256(p) == src["sha256"], f"source sha256 drift: {src['source_file']}")
 
-    # ---- 3. PACKAGE_MANIFEST ----
-    man_path = pkg / "PACKAGE_MANIFEST.json"
-    check(man_path.is_file(), "PACKAGE_MANIFEST.json missing")
-    if man_path.is_file():
-        man = json.loads(man_path.read_text())
-        covered = {e["path"]: e for e in man.get("artifacts", [])}
-        for f in sorted(pkg.rglob("*")):
-            if not f.is_file():
-                continue
-            rel = str(f.relative_to(pkg))
-            if rel in ("PACKAGE_MANIFEST.json",) or rel.endswith(".run.txt"):
-                continue
-            check(rel in covered, f"manifest missing artifact: {rel}")
-            if rel in covered:
-                check(covered[rel]["sha256"] == sha256(f), f"manifest sha256 mismatch: {rel}")
-                check(covered[rel]["bytes"] == f.stat().st_size, f"manifest byte count mismatch: {rel}")
-        check(man.get("baseline") == sources.get("baseline"), "manifest/source baseline mismatch")
+    # ---- 3. PACKAGE_MANIFEST (pure function shared with --self-test) ----
+    n3, f3 = package_manifest_checks(pkg, sources.get("baseline"))
+    checks[0] += n3
+    failures.extend(f3)
 
     # ---- 4. F01 schema references ----
     for schema in sources.get("f01_contract_references", {}).get("schemas", []):

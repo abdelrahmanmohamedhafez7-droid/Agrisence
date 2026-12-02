@@ -48,23 +48,23 @@
   "a4_artifacts": [
     {
       "path": "COORDINATION_PACKET.txt",
-      "sha256": "d3a88fc4e4c34b2bb60c762637cd8972c43305ec823fd356799cd5e245b98c26",
-      "bytes": 7732
+      "sha256": "de42e65986015c007db8b7d14f25b7cc8ab5c509658e7647c170fee84b51fec7",
+      "bytes": 7894
     },
     {
       "path": "INTEGRATION_PREPARATION_REPORT.md",
-      "sha256": "620bae3060f5d221476e09cf23852e3baf29bc7744b8bb79e4677d0004409924",
-      "bytes": 20584
+      "sha256": "13df3d94b709b601f6957c93bc16a46339116b88c252260a7a1e1dc4a11c4fed",
+      "bytes": 28896
     },
     {
       "path": "conformance/check_embedded_package.py",
-      "sha256": "899cffe9fa589ffcf410b72b78875f536610f516122606c8efd401532f289c10",
-      "bytes": 13312
+      "sha256": "0d98e58870356f164259f5a4b954fbc358be7740dede23d7d79e14c89621bbd6",
+      "bytes": 17837
     },
     {
       "path": "conformance/check_flutter_fixtures.py",
-      "sha256": "4681d2db1ae5ba48e6745b04f5f8f59ad934c12443362e11a218297a74de19a6",
-      "bytes": 14587
+      "sha256": "74127470b7dda57a34e70425d78ddbb921244970782541300788afb39e89c667",
+      "bytes": 19794
     },
     {
       "path": "conformance/check_gui_prototype.py",
@@ -73,13 +73,13 @@
     },
     {
       "path": "conformance/run_all_checks.py",
-      "sha256": "35b6d328d09d40bd2e054d4714e2ac00c76160bf78117b49cf3e1d619d7b1af2",
-      "bytes": 35146
+      "sha256": "27f137c6089e9527badc507a63e65a88f3ed6d9a0844cea1fc39ab170dbe6737",
+      "bytes": 41221
     },
     {
       "path": "conformance/tools/build_future_design.py",
-      "sha256": "a0b74cef56a1b90baa0c2ebaa6f47b79e928091c34b6c4264b44cae59c280311",
-      "bytes": 70345
+      "sha256": "8305fbb02446c9844670f742483b1c32ce8b2151e5e3b7cf43cdb8319f4b6815",
+      "bytes": 70741
     },
     {
       "path": "conformance/tools/build_gui_bundle.py",
@@ -92,9 +92,14 @@
       "bytes": 61129
     },
     {
+      "path": "conformance/tools/check_evidence_attribution.py",
+      "sha256": "c277f8ed2fcc20969dc721f4589e9bd022876ffb4e2fe8767a1fd591290c72b5",
+      "bytes": 13669
+    },
+    {
       "path": "conformance/tools/check_fixture_semantics.py",
-      "sha256": "1fde3d22d2941b447f1491b5071a2e386461e7595f180b13562a89f2fe1fc38b",
-      "bytes": 25884
+      "sha256": "35943372d1052915456d115a36b26e59cf503a983a3539ed794acce6be330628",
+      "bytes": 45748
     },
     {
       "path": "conformance/tools/check_manifest_controls.py",
@@ -103,13 +108,13 @@
     },
     {
       "path": "conformance/tools/check_ownership_controls.py",
-      "sha256": "df79fe9a8f0d7c9f78254abc83f540cec96e582555df847199fffde28f30e8df",
-      "bytes": 15561
+      "sha256": "53fc043703b57208b68ac408488eaf6a2abd0999c716fc322bda4ec2c3f2b640",
+      "bytes": 25311
     },
     {
       "path": "conformance/tools/check_r1_controls.py",
-      "sha256": "fbcf5ea579578dce2c606becc9ddd7ff019e6e8e4278e0c0cefde9d6dbcafbb3",
-      "bytes": 16592
+      "sha256": "c6e226840c4878204d2766041ad24547fa92b92971e3f4c5339ac567277b47b3",
+      "bytes": 21874
     },
     {
       "path": "conformance/tools/check_route_registration.py",
@@ -138,8 +143,8 @@
     },
     {
       "path": "conformance/tools/git_ownership.py",
-      "sha256": "6d35f2656be2e0a3a56f13294e0e54a1516d98ee1a6683252dc37f07c3ad3d6b",
-      "bytes": 13679
+      "sha256": "00b56456a632a832f046bcf36ff5eb5134b540426a2f88491df448deecd2bd3f",
+      "bytes": 17904
     },
     {
       "path": "conformance/tools/gui_smoke_test.cjs",
@@ -248,8 +253,8 @@
     },
     {
       "path": "future-design/WP-01-b4-trusted-v3-ingestion.md",
-      "sha256": "49fda170aa6af28d069c57b9afed5c66d74bfbfed7200a8bf0098f84f14fc665",
-      "bytes": 9182
+      "sha256": "18f43a9f90bdb4178a29156855cb4e01f44a0b0906d9d7fa86bf5507c5478ca6",
+      "bytes": 9419
     },
     {
       "path": "future-design/WP-02-f02-c-durable-freshness-recovery.md",
@@ -268,8 +273,8 @@
     },
     {
       "path": "future-design/WP-05-f05-iot-integration-acceptance.md",
-      "sha256": "7703a77162180e256f6ea663654b4b93c7e72d0ec394af10df0ed9004ca2c41f",
-      "bytes": 6986
+      "sha256": "467aff47af284a4d563adcba9fd29057fbfbbab9f00ee6e3f247356bc7f80992",
+      "bytes": 7072
     },
     {
       "path": "future-design/WP-06-m3-g01-tenant-auth.md",
@@ -298,7 +303,7 @@
     },
     {
       "path": "future-design/WP-11-m3-g06-six-journey-acceptance.md",
-      "sha256": "14ecfc28a033aa6375293f0c33a059c56b5ef304465f8003c5374485675e42f1",
+      "sha256": "4f52e0115e6014827a417bc07931192f3bc792d5401cbd7d4cd64cd7ba9ae3e0",
       "bytes": 6413
     },
     {
@@ -323,13 +328,13 @@
     },
     {
       "path": "gui-prototype/fixtures/bundle-manifest.json",
-      "sha256": "ab4d4e5064bc1637ebd231dda3536951cbe2fdab6e5e45bc1dccb7baeedaca8a",
-      "bytes": 11571
+      "sha256": "b86c65e1f4d3b5f3bc858a8f07e6ec4412b5c2eb5909dcdb7930536a1ba772fb",
+      "bytes": 11572
     },
     {
       "path": "gui-prototype/fixtures/bundle.js",
-      "sha256": "2a421049e1bd9e9ccdf6e83ebc25a3042898260ddd62227cc6544481be0f24b0",
-      "bytes": 127232
+      "sha256": "c93e6cf0ec4801dbfbd3be745400461c82af3efa276dd89e49624cabb7de5c7b",
+      "bytes": 127581
     },
     {
       "path": "gui-prototype/index.html",
@@ -398,8 +403,8 @@
     },
     {
       "path": "packages/flutter/PACKAGE_MANIFEST.json",
-      "sha256": "2519071fb12a6bda1a17f7e8542610dbba76473c89f6901eb216d7668a595d7b",
-      "bytes": 15509
+      "sha256": "68c082d33bf397728916e184ad91f645482a674b1679d270dab808613c362ea9",
+      "bytes": 15510
     },
     {
       "path": "packages/flutter/README.md",
@@ -423,7 +428,7 @@
     },
     {
       "path": "packages/flutter/fixtures/EXPECTED_OUTCOMES.json",
-      "sha256": "3bd33a789004e63bd22d73215444c22206c01beebc986d226c1dc9a059a7a76f",
+      "sha256": "12ffcd540a5a1934393baf1caad11134d062e3c862ab81f415711a3082b6aaa8",
       "bytes": 28076
     },
     {
@@ -468,7 +473,7 @@
     },
     {
       "path": "packages/flutter/fixtures/mocks/mock-readings-batch-202-restart.json",
-      "sha256": "a4c88040a37117a396d7a430a042b902389f6df47fa2782f9a5c6292538aaa5c",
+      "sha256": "2c7edd0b91ea1027ec56b8442ce11d13d1125dbfb0d2848d78c8553c5e3c89c1",
       "bytes": 816
     },
     {
@@ -483,8 +488,8 @@
     },
     {
       "path": "packages/flutter/fixtures/mocks/mock-workflow-monitor-no-image.json",
-      "sha256": "2ff980b58acebd0ec8c341352dbb77b6101d08c6e9dc9fd14da6cf40ccb8b21f",
-      "bytes": 851
+      "sha256": "526ac0c904346646643a8e743133126d9b954fa5cac074e2bc492a1ddc70f26c",
+      "bytes": 1226
     },
     {
       "path": "packages/flutter/fixtures/mocks/mock-workflow-monitor-with-disease.json",

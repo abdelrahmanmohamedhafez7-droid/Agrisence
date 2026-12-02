@@ -72,7 +72,7 @@ FORBIDDEN_S5 = [
     # are gate CRITERIA, not acceptance claims, and are not flagged.
     (r"S5[^\n'\"“”]{0,40}?accepted\b(?!\s*(?:record|is|remains|—|-|, owner))"
      r"(?![^\n]*\b(?:UNACCEPTED|unaccepted|NOT accepted|not accepted|PENDING|pending)\b)",
-     SIG_S5_FALSE, "S5 is unaccepted and dependency-gated"),
+     SIG_S5_FALSE, "S5 is unaccepted; its prerequisites (S3/S4) precede S5 acceptance"),
 ]
 FORBIDDEN_A3 = [
     (r"A3 (?:lane )?(?:runtime verification )?(?:was |is )?accepted (?:at |in the )?baseline",
@@ -99,10 +99,14 @@ REQUIRED_PACKET_STATEMENTS = [
      "A2 accepted executable identity must appear in the corrected gate history"),
     ("73075c2952d1fc4d42a82735e09a883f5443d150",
      "A2 frozen evidence identity must appear in the corrected gate history"),
-    ("697f140ee5373f5e6c698a5244b5509149419c2c",
-     "A3 accepted executable identity must appear in the corrected gate history"),
-    ("2c3c47756845027a21730c81525746281d1e8461",
-     "A3 frozen evidence identity must appear in the corrected gate history"),
+    ("697f140e8cdc3cb4715f5704aedce6ba84b636c0",
+     "A3 accepted executable identity (A3 closeout TESTED_EXECUTABLE) must appear "
+     "verbatim in the corrected gate history — the earlier 697f140ee5373f5e… variant "
+     "was a transcription error and must never reappear"),
+    ("2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+     "A3 frozen evidence identity must appear verbatim in the corrected gate history — "
+     "the earlier 2c3c47756845027a… variant was a transcription error and must never "
+     "reappear"),
     ("NOT integrated into the immutable R12 baseline",
      "the NOT-integrated qualification for the A2 candidate must be explicit"),
     ("integrated S4 acceptance remains PENDING",
@@ -111,11 +115,34 @@ REQUIRED_PACKET_STATEMENTS = [
      "A3 integrated runtime verification must be marked pending"),
     ("S5 consolidated compatibility is UNACCEPTED",
      "S5 must be recorded as unaccepted"),
-    ("dependency-gated on durable telemetry persistence and trusted device authentication",
-     "the S5 dependency wording must be present"),
+    ("S3 durable telemetry persistence, S4 trusted device authentication",
+     "the recorded S3/S4 prerequisite subjects must be present"),
+    ("precede S5 acceptance",
+     "the prerequisite DIRECTION must be explicit: S3 durable telemetry persistence and "
+     "S4 trusted device authentication precede S5 acceptance (S3 → S4 → S5 → owner "
+     "authorization → B4 execution) — the inverted 'S5 is dependency-gated on' phrasing "
+     "was a closeout correction and must never reappear"),
     ("A4 authorizes no B4 production or simulation ingress",
      "the B4 non-authorization must be present"),
 ]
+
+# F01 anti-regression signatures
+SIG_WRONG_SHA = "R01_WRONG_A3_SHA"
+SIG_INVERTED_S5 = "R01_INVERTED_S5_PREREQUISITE"
+
+# Exact wrong A3 SHA literals (transcription errors corrected in the A4-R1
+# closeout). They must not appear in ANY current lane artifact; preserved
+# historical evidence under evidence/ is exempt from the scan (superseded
+# statements there carry superseding attribution).
+WRONG_A3_SHA_LITERALS = (
+    "697f140ee5373f5e6c698a5244b5509149419c2c",
+    "2c3c47756845027a21730c81525746281d1e8461",
+)
+# The inverted prerequisite phrasing: S5 recorded as "dependency-gated on"
+# its prerequisites. Correct direction: prerequisites precede S5 acceptance.
+INVERTED_S5_PHRASES = (
+    "dependency-gated on durable telemetry persistence",
+)
 
 
 def _negated_around(text: str, start: int, end: int) -> bool:
@@ -171,6 +198,40 @@ def packet_positive_check(a4: Path) -> list[str]:
     for needle, why in REQUIRED_PACKET_STATEMENTS:
         if needle not in text:
             fails.append(f"{SIG_HISTORY_MISSING}: COORDINATION_PACKET.txt lacks {needle!r} — {why}")
+    return fails
+
+
+def wrong_sha_and_direction_scan_tree(a4: Path, skip_dirs: set[str]) -> list[str]:
+    """F01 anti-regression: the corrected A3 identities must be the ONLY A3 SHA
+    literals anywhere in current lane artifacts, and the prerequisite direction
+    must read 'prerequisites precede S5 acceptance' — never the inverted
+    'S5 is dependency-gated on …' phrasing. Scans the same tree surface as
+    scan_tree (evidence/ exempt; this file exempt from phrase probes since the
+    literals are probe data here)."""
+    fails = []
+    for p in sorted(a4.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(a4)
+        rel_s = str(rel).replace("\\", "/")
+        if rel.parts and rel.parts[0] in skip_dirs:
+            continue
+        if rel_s in SELF_EXEMPT:
+            continue
+        if p.suffix not in (".md", ".json", ".txt", ".py", ".js", ".cjs", ".html", ".css"):
+            continue
+        try:
+            text = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for bad in WRONG_A3_SHA_LITERALS:
+            if bad in text:
+                fails.append(f"{SIG_WRONG_SHA}: {rel_s} contains wrong A3 SHA literal {bad[:16]}… "
+                             f"— corrected identities are 697f140e8cdc3cb4… / 2c3c4775ab28e161…")
+        for phrase in INVERTED_S5_PHRASES:
+            if phrase in text:
+                fails.append(f"{SIG_INVERTED_S5}: {rel_s} contains inverted prerequisite phrasing "
+                             f"{phrase!r} — correct direction: S3/S4 prerequisites precede S5 acceptance")
     return fails
 
 
@@ -242,6 +303,7 @@ def main(argv: list[str]) -> int:
         + scan_tree(a4, FORBIDDEN_B4, skip_dirs)
         + packet_positive_check(a4)
         + b4_interface_records_check(a4)
+        + wrong_sha_and_direction_scan_tree(a4, skip_dirs)
     )
 
     controls: list[tuple[str, str, callable]] = [
@@ -297,6 +359,17 @@ def main(argv: list[str]) -> int:
         ("temp-copy mutation: tampered packet fails positive check",
          SIG_HISTORY_MISSING,
          lambda: tampered_packet_control(a4, backend)),
+        ("wrong A3 SHA literal detected on temp copy (F01)",
+         SIG_WRONG_SHA,
+         lambda: wrong_sha_control(a4, skip_dirs, WRONG_A3_SHA_LITERALS[0], SIG_WRONG_SHA)),
+        ("inverted S5 prerequisite phrasing detected on temp copy (F01)",
+         SIG_INVERTED_S5,
+         lambda: wrong_sha_control(a4, skip_dirs, INVERTED_S5_PHRASES[0], SIG_INVERTED_S5)),
+        ("corrected A3 SHA literals pass the wrong-SHA scanner (non-vacuity)",
+         "NO_FALSE_POSITIVE",
+         lambda: expect_no_wrong_sha_hit(
+             "accepted executable 697f140e8cdc3cb4715f5704aedce6ba84b636c0, frozen evidence HEAD "
+             "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4; prerequisites precede S5 acceptance")),
     ]
 
     passed = 0
@@ -347,6 +420,34 @@ def tampered_packet_control(a4: Path, backend: Path) -> None:
         fails = packet_positive_check(copy)
         if not fails:
             raise ControlFailure(f"{SIG_HISTORY_MISSING} NOT raised on tampered packet copy")
+
+
+def wrong_sha_control(a4: Path, skip_dirs: set[str], literal: str, want_sig: str) -> None:
+    """F01 non-vacuity: inject a wrong literal into a temp copy of a current
+    lane artifact; the wrong-SHA/direction scanner must raise the anchored
+    signature (the control is not vacuous)."""
+    with tempfile.TemporaryDirectory(prefix="a4-r1-f01-") as td:
+        copy = Path(td) / "A4"
+        shutil.copytree(a4, copy)
+        victim = copy / "future-design" / "WP-05-f05-iot-integration-acceptance.md"
+        if not victim.is_file():
+            victim = copy / "COORDINATION_PACKET.txt"
+        text = victim.read_text(encoding="utf-8")
+        victim.write_text(text + "\n" + literal + "\n", encoding="utf-8")
+        fails = wrong_sha_and_direction_scan_tree(copy, skip_dirs)
+        if not any(f.startswith(want_sig) for f in fails):
+            raise ControlFailure(f"{want_sig} NOT raised after injecting {literal[:16]}… into temp copy")
+
+
+def expect_no_wrong_sha_hit(text: str) -> None:
+    """The corrected literals must NOT trip the wrong-SHA/inverted scanner."""
+    with tempfile.TemporaryDirectory(prefix="a4-r1-f01-ok-") as td:
+        copy = Path(td) / "A4"
+        copy.mkdir(parents=True)
+        (copy / "COORDINATION_PACKET.txt").write_text(text, encoding="utf-8")
+        fails = wrong_sha_and_direction_scan_tree(copy, {"evidence"})
+        if fails:
+            raise ControlFailure(f"false positive on corrected wording: {fails[0]}")
 
 
 if __name__ == "__main__":

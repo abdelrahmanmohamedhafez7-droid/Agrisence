@@ -742,7 +742,7 @@
     },
     "mock-readings-batch-202-restart": {
       "endpoint": "POST /api/v1/readings/batch",
-      "expected_http_status": 200,
+      "expected_http_status": 202,
       "rejection_level": null,
       "classification": "FIXTURE_ONLY",
       "assertions": [

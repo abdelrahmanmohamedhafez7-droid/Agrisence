@@ -26,7 +26,7 @@ R12 executes all six journeys through request-triggered workflow routes (A4-01: 
 
 ## 4. Accepted predecessors and evidence
 
-Named prerequisite (handoff): 'all corresponding prior gates' — S3/S4/S5, B4, F02-C, F03, F04, F05, G01–G05 as applicable. A4-02's 817-check fixture conformance and A4-04's GUI fixture checks are preparation evidence, NOT G06 acceptance.
+Named prerequisite (handoff): 'all corresponding prior gates' — S3/S4/S5, B4, F02-C, F03, F04, F05, G01–G05 as applicable. A4-02's 893-check fixture conformance and A4-04's GUI fixture checks are preparation evidence, NOT G06 acceptance.
 
 ## 5. Prerequisites and execution gate
 

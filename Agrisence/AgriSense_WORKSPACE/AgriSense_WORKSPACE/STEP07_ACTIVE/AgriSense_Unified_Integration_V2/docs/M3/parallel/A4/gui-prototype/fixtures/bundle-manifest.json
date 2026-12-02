@@ -33,7 +33,7 @@
     },
     "packages/flutter/fixtures/EXPECTED_OUTCOMES.json": {
       "bytes": 28076,
-      "sha256": "3bd33a789004e63bd22d73215444c22206c01beebc986d226c1dc9a059a7a76f"
+      "sha256": "12ffcd540a5a1934393baf1caad11134d062e3c862ab81f415711a3082b6aaa8"
     },
     "packages/flutter/fixtures/documented/neg-internal-cycle-500.json": {
       "bytes": 828,
@@ -69,7 +69,7 @@
     },
     "packages/flutter/fixtures/mocks/mock-readings-batch-202-restart.json": {
       "bytes": 816,
-      "sha256": "a4c88040a37117a396d7a430a042b902389f6df47fa2782f9a5c6292538aaa5c"
+      "sha256": "2c7edd0b91ea1027ec56b8442ce11d13d1125dbfb0d2848d78c8553c5e3c89c1"
     },
     "packages/flutter/fixtures/mocks/mock-workflow-evaluate-j2-rank.json": {
       "bytes": 1957,
@@ -80,8 +80,8 @@
       "sha256": "75488b677f1517765a141808cd059d96c4b67691e1f52d4192b7393d7856d059"
     },
     "packages/flutter/fixtures/mocks/mock-workflow-monitor-no-image.json": {
-      "bytes": 851,
-      "sha256": "2ff980b58acebd0ec8c341352dbb77b6101d08c6e9dc9fd14da6cf40ccb8b21f"
+      "bytes": 1226,
+      "sha256": "526ac0c904346646643a8e743133126d9b954fa5cac074e2bc492a1ddc70f26c"
     },
     "packages/flutter/fixtures/mocks/mock-workflow-monitor-with-disease.json": {
       "bytes": 1285,
@@ -254,8 +254,8 @@
   },
   "outputs": {
     "fixtures/bundle.js": {
-      "bytes": 127232,
-      "sha256": "2a421049e1bd9e9ccdf6e83ebc25a3042898260ddd62227cc6544481be0f24b0"
+      "bytes": 127581,
+      "sha256": "c93e6cf0ec4801dbfbd3be745400461c82af3efa276dd89e49624cabb7de5c7b"
     }
   }
 }

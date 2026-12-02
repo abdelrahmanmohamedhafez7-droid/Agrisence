@@ -63,7 +63,7 @@
     },
     {
       "path": "fixtures/EXPECTED_OUTCOMES.json",
-      "sha256": "3bd33a789004e63bd22d73215444c22206c01beebc986d226c1dc9a059a7a76f",
+      "sha256": "12ffcd540a5a1934393baf1caad11134d062e3c862ab81f415711a3082b6aaa8",
       "bytes": 28076
     },
     {
@@ -108,7 +108,7 @@
     },
     {
       "path": "fixtures/mocks/mock-readings-batch-202-restart.json",
-      "sha256": "a4c88040a37117a396d7a430a042b902389f6df47fa2782f9a5c6292538aaa5c",
+      "sha256": "2c7edd0b91ea1027ec56b8442ce11d13d1125dbfb0d2848d78c8553c5e3c89c1",
       "bytes": 816
     },
     {
@@ -123,8 +123,8 @@
     },
     {
       "path": "fixtures/mocks/mock-workflow-monitor-no-image.json",
-      "sha256": "2ff980b58acebd0ec8c341352dbb77b6101d08c6e9dc9fd14da6cf40ccb8b21f",
-      "bytes": 851
+      "sha256": "526ac0c904346646643a8e743133126d9b954fa5cac074e2bc492a1ddc70f26c",
+      "bytes": 1226
     },
     {
       "path": "fixtures/mocks/mock-workflow-monitor-with-disease.json",
