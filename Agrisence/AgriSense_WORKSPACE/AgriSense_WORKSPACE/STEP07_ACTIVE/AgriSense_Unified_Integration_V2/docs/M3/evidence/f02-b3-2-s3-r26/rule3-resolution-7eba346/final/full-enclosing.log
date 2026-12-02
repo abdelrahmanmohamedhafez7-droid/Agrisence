@@ -1,0 +1,196 @@
+STRICT_COMPLETION=PASS
+G01_G02_GLOBAL_GATE=PASS
+FULL_COMMAND=/home/user/.cache/agrisense-b32/venv/bin/python scripts/f02_b3_2_runtime/isolated_pytest.py -q tests tests_disease -ra --tb=short --junitxml=/home/user/.cache/agrisense-b32/final-rule3-7eba346/full-regression.xml
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisense-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/pytest-tmp/basetemp -q tests tests_disease -ra --tb=short --junitxml=/home/user/.cache/agrisense-b32/final-rule3-7eba346/full-regression.xml
+........................................................................ [  0%]
+........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+........................................................................ [  4%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  7%]
+........................................................................ [  8%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 12%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 15%]
+........................................................................ [ 16%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 20%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 24%]
+........................................................................ [ 25%]
+........................................................................ [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 29%]
+........................................................................ [ 30%]
+........................................................................ [ 31%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 33%]
+........................................................................ [ 34%]
+........................................................................ [ 35%]
+........................................................................ [ 36%]
+........................................................................ [ 37%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 41%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 49%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 54%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 58%]
+........................................................................ [ 59%]
+........................................................................ [ 60%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 64%]
+........................................................................ [ 65%]
+........................................................................ [ 66%]
+........................................................................ [ 67%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 70%]
+........................................................................ [ 71%]
+........................................................................ [ 72%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 75%]
+........................................................................ [ 76%]
+........................................................................ [ 77%]
+........................................................................ [ 78%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 80%]
+........................................................................ [ 81%]
+........................................................................ [ 82%]
+........................................................................ [ 83%]
+........................................................................ [ 84%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 87%]
+........................................................................ [ 88%]
+........................................................................ [ 89%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 92%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 94%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 97%]
+........................................................................ [ 98%]
+......................................................s................. [ 99%]
+..........................                                               [100%]
+=============================== warnings summary ===============================
+../../../../../../.cache/agrisense-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/user/.cache/agrisense-b32/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:59: SyntaxWarning: invalid escape sequence '\['
+    for root in ('args\[0\]', 'payload', 'soil'):
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:93: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:112: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:151: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:201: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1661: SyntaxWarning: invalid escape sequence '\.'
+    for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_guard_callsite_inventory_matches_independent_source_transcription
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1673: SyntaxWarning: invalid escape sequence '\['
+    for root in ('active_command','active_operations\[\d+\]'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests_disease/test_integration_contracts.py:181: Ultralytics installed; test the full cucumber model separately
+7657 passed, 1 skipped, 34 warnings in 270.64s (0:04:30)
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3", "assigned_database_path": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3", "environment_database_path": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3", "executable": "/home/user/.cache/agrisense-b32/python312/bin/python3.12", "executable_sha256": "22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed", "isolation_root": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq", "misspelled_variable_present": false, "pid": 106871, "ppid": 106869, "pragma_database_list": [{"file": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-b32-audit-tmp-jfAkMUM2/agrisense-pytest-isolation-bejyvluq/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-12-02T13:04:10.998000+00:00"}
+ISOLATION_CHILD_STATUS=PASS
+ISOLATED_WRAPPER_EXIT=0
+TEE_EXIT=0
+FULL_PROTECTED_POSTCHECK=PASS
+FULL_RESULT= {"collected": 7658, "passed": 7657, "failed": 0, "errors": 0, "skipped": 1, "skip_reasons": [{"classname": "tests_disease.test_integration_contracts", "name": "test_missing_ultralytics_never_silent_classifier_fallback", "message": "Ultralytics installed; test the full cucumber model separately", "detail": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests_disease/test_integration_contracts.py:181: Ultralytics installed; test the full cucumber model separately"}]}
+ISOLATION_CHILD_STATUS=PASS
+FULL_ENCLOSING_CHECKS=PASS
