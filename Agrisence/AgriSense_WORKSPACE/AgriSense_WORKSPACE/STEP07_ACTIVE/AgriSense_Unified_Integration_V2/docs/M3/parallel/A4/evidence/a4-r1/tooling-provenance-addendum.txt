@@ -1,0 +1,45 @@
+A4-R1 Step C addendum — tooling provenance clarification + N11 hardening + authoritative strict run
+==========================================================================
+
+1) TOOLING PROVENANCE (clarifies execution-record.txt)
+   The first Step C strict run was executed from a pristine clone of candidate
+   4c6e69efb9fe144ad419ade0636b11f4a9345cc4. That candidate's runner predates the
+   --tooling-root / A4_TOOLING_ROOT wiring (added afterwards in commit
+   5c5e2e47edbf4a8ce299427294e804379bb6db03), so the candidate run consumed the
+   runner's DEFAULT tooling locations. Those defaults are hash-verified inside the
+   run itself (P4 asserts canonicalize.js sha256 == JCS_PIN_SHA256
+   f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438), and the rfc8785
+   venv was provisioned from the same pinned wheel (sha256
+   520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48). The freshly
+   restored lane-private tooling root was verified independently with
+   'provision_tooling.py --verify-only --strict' => TOOLING OK: 0 issue(s).
+   No result is retracted; this addendum corrects ONLY the provenance wording.
+
+2) N11 HARDENING (commit 91fc3fa0c325014e2ff0ea804a400e083ab81c84)
+   The original N11 negative control probed an EMPTY temp directory and therefore
+   'passed' on REPO_NOT_FOUND rather than the out-of-lane defect it names, and it
+   depended on the invocation cwd (it produced a spurious STRICT SKIP when run from
+   a clone parent). N11 is now a SELF-CONTAINED disposable-repo control: it builds
+   an isolated git repo, commits a change OUTSIDE a fake lane prefix, and asserts
+   the validator rejects it with PATH_OUTSIDE_LANE (anchored, deterministic across
+   repeated runs, cwd-independent). It never mutates the protected checkout. This
+   removes a weak/cwd-dependent control from the STRICT_ACCEPTANCE record.
+
+3) AUTHORITATIVE STRICT RUN (supersedes the candidate-run tooling provenance)
+   EXECUTED_FROM=pristine git clone of corrected HEAD 91fc3fa0 (lane-private temp;
+     protected checkout NOT a write target); run from INSIDE the clone repo.
+   EXECUTION_COMMAND=python3 <a4>/conformance/run_all_checks.py <a4> <backend> --strict --tooling-root <fresh lane-private root> --expected-head 91fc3fa0c325014e2ff0ea804a400e083ab81c84
+   TOOLING=freshly provisioned from an EMPTY root via provision_tooling.py --strict;
+     consumed through --tooling-root (configurable lane-private root, no hardcoded /tmp).
+   TOOL_IDENTITIES: python=/bin/bash: line 42: "/home/user/a4-r1-tooling2-aH4esn/venv/bin/python": No such file or directory; node=v22.22.3; canonicalize.js sha256=f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438; rfc8785=0.1.4 (pinned wheel 520d690b...448)
+   RESULT: passed=31 failed=0 skipped=0 total=31; EXIT=0
+   STRICT_ACCEPTANCE: passed — 0 mandatory failures, 0 mandatory skips
+   N11: detected (exit=1, anchor 'OWNERSHIP FAIL [PATH_OUTSIDE_LANE]')
+   CANDIDATE_IMMUTABILITY: clone HEAD unchanged (91fc3fa0) and git status --porcelain = 0 lines AFTER execution.
+   FULL LOG: evidence/a4-r1/strict-run-fresh-tooling.txt (verbatim).
+
+   Note: candidate 4c6e69ef remains the immutable tested candidate recorded in
+   candidate-identity.txt; commits 5c5e2e4 (tooling-root wiring, R03) and 91fc3fa0
+   (N11 hardening, R02) are bounded R1 corrections on the execution branch between
+   the candidate and this addendum. The candidate->evidence diff contains only
+   authorized R1 evidence + the two bounded R1 code corrections + manifest/report.

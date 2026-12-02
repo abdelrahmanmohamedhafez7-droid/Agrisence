@@ -227,9 +227,19 @@
       "bytes": 2980
     },
     {
+      "path": "evidence/a4-r1/strict-run-fresh-tooling.txt",
+      "sha256": "9ce034ab0e22812109b6e59e499552928928108d3352af90e83584af3b05fd89",
+      "bytes": 4021
+    },
+    {
       "path": "evidence/a4-r1/strict-run-on-candidate.txt",
       "sha256": "fc1e9e651c9b1c91f6a142c0243fa05bc779d701efcae2fd7ee78a31012e16db",
       "bytes": 3998
+    },
+    {
+      "path": "evidence/a4-r1/tooling-provenance-addendum.txt",
+      "sha256": "b54d7b58c38d0fdb8a18d8ce0fd27a5e7a949091a7faa8c1aa29e50f41e0168f",
+      "bytes": 3533
     },
     {
       "path": "future-design/README.md",
