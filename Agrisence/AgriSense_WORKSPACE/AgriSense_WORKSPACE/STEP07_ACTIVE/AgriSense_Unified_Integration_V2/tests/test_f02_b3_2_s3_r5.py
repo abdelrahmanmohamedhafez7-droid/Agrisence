@@ -397,3 +397,14 @@ def test_greenhouse_actual_reading_defaults_and_timestamp_validation():
     assert _reading({},'soil_moisture',now) is None
     for bad in ({'value':True,'unit':'%VWC'},{'value':30}, {'value':30,'unit':'%VWC','quality':'fault'}, {'value':30,'unit':'%VWC','timestamp':(now+timedelta(seconds=6)).isoformat()}):
         with pytest.raises(ValueError):_reading({'soil_moisture':bad},'soil_moisture',now)
+
+
+def test_greenhouse_source_metadata_semantics_at_actual_boundary():
+    # Reuse the independently transcribed parameter cases and boundary test;
+    # do not reopen the accepted shared-carrier cross-product.
+    from test_f02_b3_2_s3_r9 import (GREENHOUSE_SOURCE_METADATA,
+        test_greenhouse_source_metadata_actual_boundary,
+        test_greenhouse_unknown_descendants_and_scalar_request_preserved)
+    for path, expected in GREENHOUSE_SOURCE_METADATA.items():
+        test_greenhouse_source_metadata_actual_boundary(path, expected)
+    test_greenhouse_unknown_descendants_and_scalar_request_preserved()

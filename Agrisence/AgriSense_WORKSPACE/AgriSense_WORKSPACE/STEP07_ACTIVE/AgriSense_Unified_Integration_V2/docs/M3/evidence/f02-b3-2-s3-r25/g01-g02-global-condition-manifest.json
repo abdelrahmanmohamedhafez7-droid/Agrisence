@@ -81,7 +81,8 @@
         "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
         "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
         "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
-        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations"
+        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
+        "test_f02_b3_2_s3_r5::test_greenhouse_source_metadata_semantics_at_actual_boundary"
       ],
       "source_symbols": [
         "services.rule4_simulation.simulation_irrigation_decision",
@@ -510,7 +511,9 @@
         "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
         "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
         "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
-        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation"
+        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation",
+        "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
+        "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved"
       ],
       "source_symbols": [
         "services.rule4_simulation.simulation_irrigation_decision",

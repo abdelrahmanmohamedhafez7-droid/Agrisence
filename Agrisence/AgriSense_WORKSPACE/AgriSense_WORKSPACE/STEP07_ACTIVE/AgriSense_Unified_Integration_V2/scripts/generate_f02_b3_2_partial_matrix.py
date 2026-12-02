@@ -1564,6 +1564,26 @@ for consumer,prefix,entry in [('rule4_simulation','water_source',sim),('irrigati
    s3alias(consumer,prefix+r'\.'+re.escape(group)+r'\.'+field,key,cat,entry)
 # Direct greenhouse endpoint consumes its own context/readings/config roots.
 backend='rules.backend_adapter.evaluate_request'
+# Exact source-read request metadata and object boundaries. These aliases are
+# diagnostic only; descendants are not implied and legacy S3 row accounting
+# remains distinct from this independently transcribed source-read supplement.
+for path,feature,category,description in (
+ ('api_version','s3.backend_api_version','protocol_metadata','mandatory API protocol version'),
+ ('mode','s3.backend_mode','applicability_context','mandatory greenhouse monitoring mode'),
+ ('request_id','s3.backend_request_id','correlation_metadata','optional request correlation identifier'),
+ ('context.environment','s3.backend_environment','applicability_context','required greenhouse environment'),
+ ('context.farm','s3.backend_farm','scope_metadata','optional assessment scope declaration'),
+ ('context.plot','s3.backend_plot','scope_metadata','optional assessment scope declaration'),
+ ('context','s3.backend_context','structural_context','required context object'),
+ ('readings','s3.backend_readings','structural_context','required readings object'),
+ ('config','s3.backend_config','structural_context','required configuration object'),
+ ('context.soil_analysis','s3.backend_soil_analysis','structural_context','optional soil analysis object'),
+):
+ contract(feature,None,None,category=category,condition=description,source='caller declaration only; not authenticated')
+ contracts[feature].update({'consumer':backend,'compatibility_role':'non_measurement',
+                            'input_type':'request metadata or structural object',
+                            'execution_restriction':'typed B3.1 evidence unavailable; no physical or actuator authority'})
+ alias(['greenhouse_request'],r'^args\[0\]\.'+re.escape(path)+'$',feature)
 for name,feature in [('soil_moisture','rule4.soil_moisture'),('water_level','rule4.water_level')]:
  for suffix in ('',r'\.value'):
   s3alias('greenhouse_request',r'args\[0\]\.readings\.'+name+suffix,feature,'measurement',backend)

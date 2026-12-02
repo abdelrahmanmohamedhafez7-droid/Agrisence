@@ -34,7 +34,7 @@ S3_ROW_COUNTS = {
 }
 S3_ALIAS_COUNTS = {
     'rule4_simulation': 71,
-    'greenhouse_request': 133,
+    'greenhouse_request': 143,
     'irrigation': 65,
     'water_source': 29,
     'pump_create': 70,
@@ -44,7 +44,7 @@ S3_ALIAS_COUNTS = {
     'vent_lifecycle': 64,
 }
 ALL_ALIAS_COUNTS = {
-    'greenhouse_request': 133,
+    'greenhouse_request': 143,
     'irrigation': 65,
     'nutrition': 36,
     'preplanting': 30,
@@ -61,7 +61,7 @@ ALL_ALIAS_COUNTS = {
     'ventilation': 134,
     'water_source': 29,
 }
-ALL_ALIAS_SHA256 = '77eb0ac28942539234f5388f79fc036104f227f40ee6bdc55e774dec1be7c353'
+ALL_ALIAS_SHA256 = '24d283dd4b45672e26e4cf441c4a79feff1ddacd8fe02d3cecdab4e3dbf138d3'
 S3_ROW_SHA256 = 'e2b290abf2b8121e04ad3dab01ae15f69ec829733ef6ab65b8a537d2a8754145'
 DYNAMIC_GRAMMAR_SHA256 = 'f903490eba8873125591398e5fe30e321e22f8cc4ec254055889c6fccd3d6cbf'
 
@@ -450,7 +450,7 @@ def test_static_alias_catalog_and_s3_rows_are_exactly_pinned():
     rows = matrix['s3_contract_coverage']
     dynamic = matrix['dynamic_profile_grammar']
     assert dict(sorted(Counter(item['consumer'] for item in aliases).items())) == ALL_ALIAS_COUNTS
-    assert len(aliases) == 4855
+    assert len(aliases) == 4865  # 4855 historic aliases + 10 exact greenhouse source paths
     assert _canonical_digest(aliases, ('consumer', 'pattern', 'feature')) == ALL_ALIAS_SHA256
     assert len(rows) == 528
     assert _canonical_digest(rows, ('consumer', 'path_pattern', 'feature')) == S3_ROW_SHA256
@@ -470,7 +470,7 @@ def test_static_alias_catalog_and_s3_rows_are_exactly_pinned():
         assert not (row_counter - alias_counter), consumer
         extras = alias_counter - row_counter
         assert sum(extras.values()) == (2 if consumer == 'rule4_simulation'
-                                        else 96 if consumer == 'greenhouse_request' else 0), consumer
+                                        else 106 if consumer == 'greenhouse_request' else 0), consumer
         if consumer not in ('rule4_simulation', 'greenhouse_request'):
             assert row_counter == alias_counter, consumer
 

@@ -63,7 +63,7 @@
     "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
     "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473",
     "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
-    "config/f02_b3_2_feature_contracts.json": "d60148ab269bd3e407f82bc38bbf62c08def261c095f231f07244a3b2479c1ff",
+    "config/f02_b3_2_feature_contracts.json": "c8777478cfcedb9fbbf5ab3c54b232c4fc801a4efcd1515aab192f6cf6c80ed3",
     "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
     "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
     "preprocessing/feature_compatibility.py": "40d5ca503d7dc991eee8f2af0b31a5047bff046a99c0592c856e3f72b072a899",
@@ -80,7 +80,7 @@
     "services/vent_controller.py": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
     "services/vent_simulation.py": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
     "services/water_source.py": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651",
-    "scripts/generate_f02_b3_2_partial_matrix.py": "f70b1d1692af27d75c964600ed1905d2e765456e6c49fe8f1b69eddf7d66d0be",
+    "scripts/generate_f02_b3_2_partial_matrix.py": "dd5fa3e5be8955938906393da3748d626eabfc16e6c0092475570c1984af9f29",
     "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
     "tests/test_f02_b3_2_s1_r4.py": "d7b9199460c84ff27e9e942037c446c56a2106aa2a513466667f0198004fd214",
     "tests/test_f02_b3_2_s3_r1.py": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
@@ -121,14 +121,14 @@
     "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
     "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
     "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
-    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "221799a1bf1133c50a9f353704358d9df7a5446e5d05b032f5d59cad730a695a",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "0e78f1a93cbcef0c0001c9968ef77147bde3d32e4db8c784ca5a72535333f30b",
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
-    "tests/test_f02_b3_2_s3_r5.py": "0ccc377854cb68f1d6857df9645582ac39762b6a0bca45f5be0dc963a66c9ff4",
+    "tests/test_f02_b3_2_s3_r5.py": "3e44f38b8bc34c7b4d7dfffd467aaf6491a6238f0e72bd793169ce359e6a4965",
     "tests/test_f02_b3_2_s3_r6.py": "74a14b8ce7198ac5776ee3a65eefe96ba433019dd09cb3a38b978785f72d36ad",
     "tests/test_f02_b3_2_s3_r7.py": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09",
     "tests/test_f02_b3_2_s3_r8.py": "6290a0026fd02293427b90169e7fcb083a5a040bebbaa36a74c849426c49fedc",
-    "tests/test_f02_b3_2_s3_r9.py": "9def110130c8ae591197e7346c6cf8df6b7eeaf79cf212a0eb9b09a1d22e205e",
+    "tests/test_f02_b3_2_s3_r9.py": "f647f24afadafa958d27ae885227b33888577f73e7d67bde4a19001d4996eee4",
     "tests/test_m3_d_pump_simulation.py": "d3f928941054a877ed480b7c8d39a126671b033aee1f141b580701b95b089613",
     "tests/test_m3_d_water_source.py": "273049387fbe6ae1e1710482725047fda662a4abf53efb60f1c003390152a676"
   },
@@ -796,7 +796,8 @@
         "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
         "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
         "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
-        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations"
+        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
+        "test_f02_b3_2_s3_r5::test_greenhouse_source_metadata_semantics_at_actual_boundary"
       ],
       "proof_mappings": [
         {
@@ -814,6 +815,10 @@
         {
           "proof_node_id": "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
           "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r5::test_greenhouse_source_metadata_semantics_at_actual_boundary",
+          "mapping_status": "BOUNDED_ONLY"
         }
       ],
       "source_callsite_ids": [
@@ -824,7 +829,8 @@
         "test_f02_b3_2_s3_r5::test_simulation_contract_oracle",
         "test_f02_b3_2_s3_r5::test_simulation_oracle_detects_mutations",
         "test_f02_b3_2_s3_r5::test_greenhouse_contract_oracle",
-        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations"
+        "test_f02_b3_2_s3_r5::test_greenhouse_oracle_detects_mutations",
+        "test_f02_b3_2_s3_r5::test_greenhouse_source_metadata_semantics_at_actual_boundary"
       ],
       "retained_release_ids": [
         "R05",
@@ -851,9 +857,9 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Mandatory selected nodes only; not independent approval or global closure."
+        "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
-      "newly_observed_unmapped_supported_reads": "Adapter source reads args[0].api_version, args[0].mode, args[0].request_id, args[0].context.environment, args[0].context.farm and args[0].context.plot, for which the present static alias catalog has no match. Typed-evidence rejection remains fail-closed; exact family disposition/correction and actual-boundary verification remain pending. Real entry rejection, exact path/evidence and no authority were verified in the passing greenhouse probe node in committed-source-65ecb22, in a run with an unrelated failing source-binding node; the latter was corrected and passed at 1881f1d.",
+      "newly_observed_unmapped_supported_reads": "Historical six metadata paths and four structural roots now have exact non-measurement diagnostic aliases; historical probe preserved. Committed correction proof and central independent acceptance pending.",
       "source_reconciliation": "services/rule4_simulation.py:169-285,513-584: named signature guard precedes profile selection; exact unique media/method selection, allowed-media and stage gates, finite threshold and no-actuation branches; R5 69-row oracle, R8 eight-field profile grammar, R9 two positional direct-guard aliases. rules/backend_adapter.py:325-564: soil-only optional exclusion precedes whole-request guard; api version/mode/context/readings/config validation, seven reading families, optional irrigation and R4 branches; R5 37-row greenhouse oracle, R9 96 S1/S2 aliases and D01. Six actual supported scalar reads remain unmapped as separately listed, verified at real boundary in committed-source-65ecb22."
     },
     {
@@ -2143,7 +2149,9 @@
         "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
         "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
         "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
-        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation"
+        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation",
+        "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
+        "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved"
       ],
       "proof_mappings": [
         {
@@ -2161,6 +2169,14 @@
         {
           "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation",
           "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved",
+          "mapping_status": "BOUNDED_ONLY"
         }
       ],
       "source_callsite_ids": [
@@ -2171,7 +2187,9 @@
         "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
         "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
         "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
-        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation"
+        "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation",
+        "test_f02_b3_2_s3_r9::test_greenhouse_source_metadata_actual_boundary",
+        "test_f02_b3_2_s3_r9::test_greenhouse_unknown_descendants_and_scalar_request_preserved"
       ],
       "retained_release_ids": [
         "R09"
@@ -2189,7 +2207,7 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Mandatory selected nodes only; not independent approval or global closure."
+        "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
       "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness."
     },

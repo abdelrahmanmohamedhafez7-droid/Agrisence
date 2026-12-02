@@ -24377,6 +24377,216 @@
       ],
       "compatibility_role": "non_measurement"
     },
+    "s3.backend_api_version": {
+      "quantity": null,
+      "unit": null,
+      "category": "protocol_metadata",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "mandatory API protocol version",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_mode": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "mandatory greenhouse monitoring mode",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_request_id": {
+      "quantity": null,
+      "unit": null,
+      "category": "correlation_metadata",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional request correlation identifier",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_environment": {
+      "quantity": null,
+      "unit": null,
+      "category": "applicability_context",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required greenhouse environment",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_farm": {
+      "quantity": null,
+      "unit": null,
+      "category": "scope_metadata",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional assessment scope declaration",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_plot": {
+      "quantity": null,
+      "unit": null,
+      "category": "scope_metadata",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional assessment scope declaration",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_context": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required context object",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_readings": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required readings object",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_config": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "required configuration object",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
+    "s3.backend_soil_analysis": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "request metadata or structural object",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional soil analysis object",
+      "source": "caller declaration only; not authenticated",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "typed B3.1 evidence unavailable; no physical or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.backend_adapter.evaluate_request",
+      "compatibility_role": "non_measurement"
+    },
     "s3.backend_medium": {
       "quantity": null,
       "unit": null,
@@ -50296,6 +50506,56 @@
       "consumer": "water_source",
       "pattern": "^water_source\\.alternative\\.source$",
       "feature": "s3.water_alternative_source"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.api_version$",
+      "feature": "s3.backend_api_version"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.mode$",
+      "feature": "s3.backend_mode"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.request_id$",
+      "feature": "s3.backend_request_id"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.environment$",
+      "feature": "s3.backend_environment"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.farm$",
+      "feature": "s3.backend_farm"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.plot$",
+      "feature": "s3.backend_plot"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context$",
+      "feature": "s3.backend_context"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.readings$",
+      "feature": "s3.backend_readings"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.config$",
+      "feature": "s3.backend_config"
+    },
+    {
+      "consumer": "greenhouse_request",
+      "pattern": "^args\\[0\\]\\.context\\.soil_analysis$",
+      "feature": "s3.backend_soil_analysis"
     },
     {
       "consumer": "greenhouse_request",

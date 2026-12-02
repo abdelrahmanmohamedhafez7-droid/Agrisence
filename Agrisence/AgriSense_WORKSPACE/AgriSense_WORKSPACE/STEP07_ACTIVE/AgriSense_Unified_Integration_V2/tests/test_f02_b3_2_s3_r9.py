@@ -81,6 +81,22 @@ def test_simulation_legacy_alias_accounting_mutation_detection():
         with pytest.raises(AssertionError):check(altered)
 
 
+# Transcribed independently from backend_adapter.evaluate_request: exact
+# source-read request paths, not a vocabulary generated from the matrix.
+GREENHOUSE_SOURCE_METADATA = {
+    'api_version': ('s3.backend_api_version', 'protocol_metadata'),
+    'mode': ('s3.backend_mode', 'applicability_context'),
+    'request_id': ('s3.backend_request_id', 'correlation_metadata'),
+    'context.environment': ('s3.backend_environment', 'applicability_context'),
+    'context.farm': ('s3.backend_farm', 'scope_metadata'),
+    'context.plot': ('s3.backend_plot', 'scope_metadata'),
+    'context': ('s3.backend_context', 'structural_context'),
+    'readings': ('s3.backend_readings', 'structural_context'),
+    'config': ('s3.backend_config', 'structural_context'),
+    'context.soil_analysis': ('s3.backend_soil_analysis', 'structural_context'),
+}
+
+
 def greenhouse_shared_expected():
     """Concrete representatives from accepted S1/S2 source oracles, not aliases."""
     from test_f02_b3_2_s1_r5 import FIELDS,NPK,META
@@ -102,6 +118,7 @@ def greenhouse_shared_expected():
         if consumer=='greenhouse_request':expected[path]=(feature,category)
     for name,feature,category in [('forecast','rule3.context_forecast','derived_prediction'),('devices','rule3.context_devices','device_declaration'),('devices.vent','rule3.device_context','device_declaration'),('devices.fan','rule3.device_context','device_declaration')]:
         expected['args[0].config.'+name]=(feature,category)
+    expected.update({'args[0].'+path: value for path,value in GREENHOUSE_SOURCE_METADATA.items()})
     return expected
 
 
@@ -118,7 +135,9 @@ def check_greenhouse_extra_alias_accounting(matrix):
         key=(a['pattern'],a['feature'])
         if historical[key]:historical[key]-=1
         else:extras.append(a)
-    assert not +historical and len(extras)==96
+    # The original 96 S1/S2 aliases are retained; the ten exact metadata and
+    # structural aliases are a separately sourced addition, not old S3 rows.
+    assert not +historical and len(extras)==96+len(GREENHOUSE_SOURCE_METADATA)
     seen=set()
     for path,(feature,category) in expected.items():
         hits=[(i,a) for i,a in enumerate(aliases) if re.fullmatch(a['pattern'],path)]
@@ -333,3 +352,48 @@ def test_r9_audit_required_group_node_and_status_fail_closed(tmp_path):
     # Incomplete semantics and ambiguity proofs remain independently blocking.
     assert not audit['completion_status']([],0,('independent_all_nine_consumers_bidirectional_semantics_and_carriers',))
     assert not audit['completion_status']([],0,('independent_all_supported_paths_and_ambiguities',))
+
+
+@pytest.mark.parametrize('path,expected', list(GREENHOUSE_SOURCE_METADATA.items()), ids=list(GREENHOUSE_SOURCE_METADATA))
+def test_greenhouse_source_metadata_actual_boundary(path, expected):
+    from iot.sensor_math_reference import Quantity
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from rules.backend_adapter import evaluate_request
+    from test_f02_b3_2_s1_r2 import valid_request
+    request=valid_request()
+    marker=Quantity('soil_ph',6,'pH','decoded','synthetic')
+    node=request
+    parts=path.split('.')
+    for part in parts[:-1]: node=node[part]
+    node[parts[-1]]=marker
+    with pytest.raises(EvidenceNotEligible) as caught:
+        evaluate_request(request)
+    assert caught.value.path=='args[0].'+path
+    assert caught.value.decision.consumer_feature==expected[0]
+    assert caught.value.decision.evidence is marker
+    assert caught.value.decision.dimensional_status=='non_measurement'
+    assert caught.value.decision.scientific_compatibility=='non_measurement'
+    assert not caught.value.decision.physical_model_eligible
+    assert not caught.value.decision.actuator_authorized
+
+
+def test_greenhouse_unknown_descendants_and_scalar_request_preserved():
+    from iot.sensor_math_reference import Quantity
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from rules.backend_adapter import evaluate_request
+    from test_f02_b3_2_s1_r2 import valid_request
+    request=valid_request()
+    request['request_id']='correlation-123'
+    request['context'].update(farm='declared-farm',plot='declared-plot')
+    out=evaluate_request(request)
+    assert out['request_id']=='correlation-123'
+    assert not out['safety']['actuator_execution_performed']
+    assert not out['safety']['irrigation_state_persisted']
+    for section in ('context','readings','config'):
+        request=valid_request(); marker=Quantity('soil_ph',6,'pH','decoded','synthetic')
+        request[section]['unsupported_diagnostic_child']=marker
+        with pytest.raises(EvidenceNotEligible) as caught: evaluate_request(request)
+        assert caught.value.path=='args[0].'+section+'.unsupported_diagnostic_child'
+        assert caught.value.decision.consumer_feature=='greenhouse_request.unmapped_input'
+        assert caught.value.decision.evidence is marker
+        assert not caught.value.decision.actuator_authorized
