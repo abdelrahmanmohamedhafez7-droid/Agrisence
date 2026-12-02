@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -64,8 +65,26 @@ from pathlib import Path
 BASELINE = "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
 LANE_PREFIX = ("Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
                "AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/")
-CANONICALIZE = Path("/tmp/a4-jcs-reference/node-es6/canonicalize.js")
-VENV_PY = Path("/tmp/a4-venv/bin/python")
+def _tooling_root() -> Path | None:
+    """R03: configurable lane-private tooling root (A4_TOOLING_ROOT or
+    --tooling-root). No hardcoded /tmp paths; the legacy transient locations
+    are consulted ONLY as a last-resort fallback and are never required."""
+    root = os.environ.get("A4_TOOLING_ROOT")
+    if root:
+        return Path(root)
+    for i, a in enumerate(sys.argv):
+        if a == "--tooling-root" and i + 1 < len(sys.argv):
+            return Path(sys.argv[i + 1])
+    return None
+
+
+_ROOT = _tooling_root()
+if _ROOT is not None:
+    CANONICALIZE = _ROOT / "reference" / "node-es6" / "canonicalize.js"
+    VENV_PY = _ROOT / "venv" / "bin" / "python"
+else:
+    CANONICALIZE = Path("/tmp/a4-jcs-reference/node-es6/canonicalize.js")
+    VENV_PY = Path("/tmp/a4-venv/bin/python")
 JCS_PIN_SHA256 = "f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438"
 STATUSES = {"IMPLEMENTED_AT_R12", "REFERENCE_OFFLINE_ONLY", "PLANNED", "BLOCKED", "FIXTURE_ONLY"}
 
