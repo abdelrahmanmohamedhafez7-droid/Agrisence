@@ -1,0 +1,131 @@
+ROLE=A6_ARENA_EXECUTOR
+LANE=A6
+CHECKPOINT=A6-CP01
+
+REPOSITORY=abdelrahmanmohamedhafez7-droid/Agrisence
+A6_BRANCH_MAPPING=APPROVED
+
+IMMUTABLE_REFERENCE_BRANCH=parallel/a6-storage-auth
+IMMUTABLE_REFERENCE_HEAD=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+IMMUTABLE_REFERENCE_POSTSTATE=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d (unchanged; verified pre/post publication)
+
+AUTHORIZED_EXECUTION_BRANCH=arena/797cdd6a-agrisence
+AUTHORIZED_PUBLICATION_BRANCH=arena/797cdd6a-agrisence
+
+COMMON_IMMUTABLE_BASELINE=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+START_HEAD=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+START_TREE=cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6
+
+ENTRY_ORIGIN_VERIFICATION=PASS (fetch and push canonical https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git; no credentials printed)
+ENTRY_BRANCH_VERIFICATION=PASS (arena/797cdd6a-agrisence)
+ENTRY_CLEAN_STATE=PASS (0 status lines)
+ENTRY_REMOTE_EXECUTION_BRANCH_STATE=UNPUBLISHED_AT_ENTRY (ls-remote rc=2; approved local branch permitted)
+REENTRY_GATE_RESULT=PASS (17 checks passed; A6 scope is a new non-symlink subtree under R/docs/M3/parallel/A6; initial two shell-syntax wrapper drafts discarded; final gate script PASS)
+
+A1_FROZEN_REFERENCE=41db190a46bd7427c0077035df8d13c0ceb34a22
+A2_FROZEN_REFERENCE=73075c2952d1fc4d42a82735e09a883f5443d150
+A3_FROZEN_REFERENCE=2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4
+A4_FROZEN_REFERENCE=40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9
+
+IMMUTABLE_SOURCE_RECOVERY_COMMANDS=git ls-remote --exit-code origin refs/heads/<lane branch>; git -c fetch.recurseSubmodules=false fetch --no-tags --no-recurse-submodules origin <exact frozen SHA>; git cat-file -t/-e; git rev-parse <sha>^{commit}^{tree}; git merge-base --is-ancestor baseline <sha>
+IMMUTABLE_SOURCE_RECOVERY_RESULTS=A1 tree=ebfbe9ab58df5e95b809de903259e77a1c264680; A2 tree=a6a09ad4ca844adec81c3743d4862e14589cf33b; A3 tree=08fa685ca4c163d1495d739d6ab60dc30e8cdf5e; A4 tree=ab7ad16ec4f0386fda64470b0ae893b9cf6188a4; all rc=0
+IMMUTABLE_OBJECT_VERIFICATION=PASS (all four type=commit and exact SHA; direct SHA fetch worked; no lane checkout/merge/modification)
+IMMUTABLE_SOURCE_ANCESTRY=PASS (baseline is ancestor of all four)
+FROZEN_REMOTE_BRANCH_INTEGRITY=PASS (all four frozen branch HEADs unchanged at post-check)
+
+ACTIVE_BACKEND_ROOT=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+EXACT_REPOSITORY_RELATIVE_WRITE_SCOPE=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/
+
+EXECUTED_CANDIDATE=56e328903d7554767a29a59e6f033b375bf36f29
+EXECUTED_TREE=2b526d5c52cb163231ad8394fc0b53506f73322d
+CANDIDATE_PARENT=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+PUBLISHED_EVIDENCE_HEAD=THIS_EVIDENCE_COMMIT (resolve with `git rev-parse HEAD`; exact SHA in final submission report; a commit cannot embed its own SHA)
+ACTUAL_REMOTE_HEAD=EXPECTED_EQUAL_TO_THIS_EVIDENCE_COMMIT (independently verified after push; exact value in final submission report)
+BASELINE_ANCESTRY=VERIFIED (baseline ancestor of candidate and evidence head)
+
+COMPLETE_CHANGED_PATH_COUNT=21 candidate paths + evidence paths; all inside exact A6 prefix (see ownership-verification.txt)
+OUT_OF_SCOPE_PATHS=NONE
+OWNERSHIP_VERIFICATION=PASS (NUL-delimited aggregate/staged/unstaged/untracked/rename validation; exact prefix; no partial GitHub comparison used)
+FILE_MODE_AND_SYMLINK_VERIFICATION=PASS (all 100644; symlinks/gitlinks rejected; real temporary Git negative controls for out-of-scope and symlink commits)
+
+CANONICAL_SOURCE_IDENTITIES=SOURCE_REFERENCE_MANIFEST.json (22 baseline entries + 7 A4 entries; exact blob IDs and byte sizes)
+V3_V4_PLAN_INTEGRITY=PASS (V3 sha256=46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc; V4 sha256=61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d)
+A4_REUSED_PACKAGES=WP-06-m3-g01-tenant-auth.md; auth-tenant-limitations.md; WP-01/02/03/04/05 dependency designs (references only; no duplication)
+EXISTING_STORAGE_AUTHORITY=services/persistence.py GreenhouseStore (SQLite WAL, AGRISENSE_DB_PATH/default data/agrisense_state.sqlite3) and iot/f02_managed_database.py ManagedSimulation; no second authoritative store introduced
+EXISTING_AUTHORIZATION_MECHANISMS=api/app.py _trusted_adapter (deployment shared secret HMAC, fail-closed 403, no read grant); iot/f02_registry.py + iot/f02_sessions.py offline device principal/credential/binding/grant/session/revocation (not human auth)
+
+SOURCE_DERIVED_GAP_LEDGER=SOURCE_GAP_LEDGER.md (17 finite items A6-G01..A6-G17 with citations, statuses, deltas, dependencies, acceptance criteria, probe/decision flags)
+IMPLEMENTED_DELIVERABLES=README.md; SOURCE_GAP_LEDGER.md; SOURCE_REFERENCE_MANIFEST.json; G01_DECISION_PACKET.md; G01_PROPOSED_DELTA.md; G01_IMPLEMENTATION_PLAN.md; feasibility package; evidence/cp01; COORDINATION_PACKET.txt
+ACTUAL_REMAINING_MATERIAL_GAPS=Human users/auth/session; tenant membership/roles; farm/plot ownership and crop sessions; device ownership binding; human revocation/audit; production backup/retention/RPO/RTO; integrated cross-domain coordinator; canonical crop-session identity
+OWNER_DECISIONS_REQUIRED=D01 engine; D02 topology; D03 auth/session; D04 human/device credential model; D05 enrollment/revocation; D06 transport principal propagation (owner+Central); D07 membership/role policy; D08 retention/deletion; D09 backup/RPO/RTO; D10 migration rollback/maintenance (Central+owner)
+CENTRAL_DECISIONS_REQUIRED=Canonical scope identity; integrated transaction/coordinator architecture; B4/F02-C/F03/F04/F05 sequencing; G01 schema/interface freeze after decisions
+
+STORAGE_FEASIBILITY_PROBES=B1 HistoricalPreservationTests; B2 ConstraintTests; B3 TransactionRollbackTests + ProcessInterruptionTests; B4 MigrationIdempotenceTests; B5 BackupRestoreTests; B6 ConcurrencyTests (see evidence/cp01/test-results/results.json)
+NONEMPTY_SYNTHETIC_FIXTURES=feasibility/fixtures/legacy_schema.json + builders.py (22 IoT tables/9 indexes/75 triggers; 12 greenhouse tables; 2 irrigation states/events, 2 light samples, 2 vent operations incl. legacy non-terminal, 1 override + event, pump operation/event/policy/cycle, 2 IoT events/1 observation/1 heartbeat/1 audit)
+HISTORICAL_PRESERVATION_RESULTS=PASS (complete ordered logical equality for irrigation/vent/pump/F02 history; light values preserved with legacy empty scope; reopen + integrity/FK checks; tamper control detects rewriting)
+CONSTRAINT_RESULTS=PASS (FK enabled on every connection; scope FK, cross-tenant plot binding, invalid device owner, membership uniqueness, role CHECK, historical delete restrictions; rejected writes leave digest-identical state)
+TRANSACTION_ROLLBACK_RESULTS=PASS (application exception rollback; failure after reconciliation; uncommitted work not durable; durable state after reopen equals pre-state)
+INTERRUPTED_MIGRATION_RESULTS=PASS (subprocess abnormal pre-commit exit rc=23; legacy state/user_version=1 intact; no reconciliation table; integrity ok). Process interruption only; no power-loss claim.
+MIGRATION_IDEMPOTENCE_RESULTS=PASS (greenhouse second run no-op; F02 shadow second run already_applied; partial shadow state rejected; future user_version=99 rejected and unchanged)
+BACKUP_RESTORE_RESULTS=PASS (sqlite3 online backup into distinct private path; full ordered logical digest equal; integrity_check=ok; foreign_key_check empty; different inode; reopened plan no-op)
+CONCURRENCY_RESULTS=PASS (independent connections; bounded SQLITE_BUSY observed in 2.17s; single plan winner; active binding uniqueness enforced; revoked membership re-evaluated on another connection). Not universal race-freedom or production coordinator equivalence.
+
+AUTHORIZATION_FEASIBILITY_RESULTS=PASS (14 tests; positive same-tenant read; all 12 required negative classes; device grant positive/revocation)
+CROSS_TENANT_NEGATIVE_CONTROLS=PASS (mallory tenant-b denied tenant-a; alice denied tenant-b; no rows returned)
+IDOR_NEGATIVE_CONTROLS=PASS (direct tenant-a identifiers substituted by tenant-b principal; denied; marker state unchanged)
+FARM_PLOT_SCOPE_CONTROLS=PASS (tenant-a caller substituting farm-b/plot-9 -> DENY_SCOPE_SUBSTITUTION; no rows)
+REVOCATION_NEGATIVE_CONTROLS=PASS (membership revoked, device ownership revoked, node lifecycle revoked, resource grant revoked -> denied with stated reasons; writes not applied)
+ROLE_MEMBERSHIP_CHANGE_CONTROLS=PASS (viewer write denied DENY_ROLE; revoked/re-activated membership re-evaluated; stale permission not cached)
+WRONG_DEVICE_OWNERSHIP_CONTROLS=PASS (cross-tenant node DENY_CROSS_TENANT; node bound to different plot DENY_DEVICE_OWNERSHIP)
+AUTHENTICATION_AUTHORIZATION_SEPARATION=ISOLATED_AUTHORIZATION_FEASIBILITY only. Server-trusted Principal parameter is distinct from client ResourceClaim; unauthenticated principal denied; client identifiers never grant authority. NOT PRODUCTION_AUTHENTICATION_ACCEPTANCE; NOT PRODUCTION_G01_SECURITY_CERTIFICATION.
+
+RUNTIME_IDENTITY=CPython 3.11.2 (/usr/bin/python3), isolated flags -I -S -B; unittest stdlib; no site packages
+SQLITE_RUNTIME_VERSION=3.40.1 (sqlite3 module 2.6.0). Differs from accepted production reference CPython 3.12.12 / SQLite 3.50.4; NOT claimed equivalent; transferability bounded.
+PACKAGE_OR_DEPENDENCY_IDENTITY=STANDARD_LIBRARY_ONLY; no application/scientific dependencies installed; no production imports (import guard active)
+
+TEST_COMMANDS=python3 -I -S -B feasibility/run_checks.py --repo-root /home/user/Agrisence --evidence-dir /tmp/a6-authoritative-evidence --expected-head 56e328903d7554767a29a59e6f033b375bf36f29 --expected-tree 2b526d5c52cb163231ad8394fc0b53506f73322d
+COLLECTED=45
+PASSED=45
+FAILED=0
+ERRORS=0
+SKIPPED=0
+WARNINGS=0
+SKIP_REASONS=N/A (no skips, xfails, or deselections; runner fails on any skip)
+PRODUCER_EXIT=0
+WRAPPER_EXIT=0
+TEE_EXIT=0
+ENCLOSING_EXIT=0
+
+PRIVATE_ROOT_VALIDATION=PASS (mkdtemp 0700, canonical, owned, non-symlink; /tmp parent validated non-private but writable; traversal/symlink/outside decoys rejected)
+DATABASE_ASSIGNMENT_VERIFICATION=PASS (explicit per-test synthetic paths under private root; sidecar containment checked; no AGRISENSE_DB_PATH used)
+ACTUAL_SQLITE_MAIN_ATTESTATION=PASS (PRAGMA database_list main equals assigned path; uid/mode/device/inode recorded in database-attestations.jsonl; 39 connections; foreign_keys=1)
+FORBIDDEN_ENVIRONMENT_VARIABLE_CHECK=PASS (AGRISENCE_DB_PATH absent at entry; empty-value presence fails closed in negative control; AGRISENSE_DB_PATH unset; runner refuses inherited value)
+PRODUCTION_IMPORT_STATUS=NOT_EXECUTED (runner import guard blocks api/services/iot/models/config/controllers; authoring-time DDL extraction only)
+DEFAULT_DATABASE_PRE_POST_METADATA=UNCHANGED (data/agrisense_state.sqlite3 and -wal/-shm/-journal all absent before and after; lstat metadata only; no open/hash/copy)
+DATABASE_ISOLATION_POSTCHECK=PASS (private root removed; no database/sidecar committed; protected metadata unchanged; post checks affect exit status)
+PROTECTED_SOURCE_INTEGRITY=PASS (18 protected Git blobs unchanged vs baseline: plans, F02 design/progress, schema, B1, managed coordinator, registry, sessions, persistence, API, simulation services, registries/manifests)
+SENSITIVE_ARTIFACT_EXCLUSION=PASS (no SQLite/WAL/SHM/journal, credentials, keys, tokens, private data, runtime binaries or caches; scan and ownership suffix controls)
+
+FAILED_ATTEMPT_PRESERVATION=evidence/cp01/failed-attempts/attempt-01-wrapper-attribution.txt (first authoritative wrapper lost PIPESTATUS under set -u after producer success; not used; robust wrapper rerun with unchanged tests/candidate; no lucky-rerun of test logic)
+CANDIDATE_TO_EVIDENCE_COMPARISON=EVIDENCE_AND_ATTRIBUTION_ONLY (no executable probe/test/fixture changes in evidence commit; verified with git diff name filters)
+EVIDENCE_PATHS_AND_CHECKSUMS=evidence/cp01/SHA256SUMS (14 artifacts, sha256sum -c PASS); includes execution-record.json, results.json, summary.json, unittest-output.txt, source-identities.json, candidate-identity.txt, isolation-attestation.json, protected-integrity-before/after.txt, ownership-verification.txt, database-attestations.jsonl, execution-exit-codes.txt, default-database-metadata.json, failed-attempts/
+
+REUSABLE_MECHANISMS=BEGIN IMMEDIATE + explicit commit/rollback; future-version rejection; additive migration; structural legacy reconciliation; online SQLite backup + fingerprints; managed lease/commit-uncertainty; F02 scope/FK/trigger/audit/revocation patterns; A6 ordered logical-record oracle and negative-control method
+FEASIBILITY_TRANSFERABILITY=See G01_PROPOSED_DELTA.md §8: fixture/oracle and constraint semantics DIRECTLY_REUSABLE_WITHIN_PROVEN_SCOPE; migration/backup/authorization REQUIRES_PRODUCTION_INTERFACE_ADAPTATION; integrated concurrency/API controls REQUIRES_F05_ACCEPTANCE and REQUIRES_G01_IMPLEMENTATION_AND_TEST; engine/auth/topology/retention/backup policy REQUIRES_OWNER_DECISION
+F05_G01_DEPENDENCIES=G01 production behavior requires F05 acceptance; B4/F02-C/F03/F04 state and identity contracts; F04 transport principal propagation; G02-G06 consumers listed in G01_PROPOSED_DELTA.md
+HISTORICAL_AND_CURRENT_LIMITATIONS=Synthetic nonempty data only; Python 3.11.2/SQLite 3.40.1 runtime differs from accepted reference; no production imports; no real owner DB access; no real auth strategy; no physical power-loss claim; no production coordinator equivalence; no engine selection; no physical/simulation transport; no Flutter/MCU integration
+
+A6_CP01_EXECUTION_DISPOSITION=COMPLETE_FOR_SUBMISSION (source-derived preparation + 45/45 isolated probes + evidence; pending independent review and Central acceptance)
+NEXT_REQUIRED_CENTRAL_OR_OWNER_DECISION=Independent A6 review disposition; then Central acceptance and owner decisions D01-D10 before any G01 production implementation
+
+INDEPENDENT_REVIEW=PENDING
+CENTRAL_ACCEPTANCE=PENDING
+
+PRODUCTION_G01_IMPLEMENTATION=NOT_AUTHORIZED
+PRODUCTION_AUTHENTICATION_IMPLEMENTATION=NOT_AUTHORIZED
+PRODUCTION_DATABASE_ENGINE_CHANGE=NOT_AUTHORIZED
+PRODUCTION_SCHEMA_MIGRATION=NOT_AUTHORIZED
+SCIENTIFIC_ARTIFACT_MODIFICATION=NOT_AUTHORIZED
+MERGE=NOT_AUTHORIZED
+DEPLOYMENT=NOT_AUTHORIZED
+PHYSICAL_ACTUATION=NOT_AUTHORIZED

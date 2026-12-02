@@ -1,0 +1,12 @@
+FAILED_WRAPPER_ATTEMPT=1
+PURPOSE=Authoritative candidate execution; producer completed successfully.
+FAILURE=The first shell wrapper used PIPESTATUS under `set -u` and exited 127
+        after the producer had written execution-record.json with exit_code=0.
+        The producer result itself was successful (45/45), but exit-code
+        attribution in that wrapper was malformed and is NOT used as evidence.
+PRESERVED_RESULT=execution-record.json in that attempt recorded exit_code=0,
+        collected=45, run=45, passed=45, failed=0, errors=0, skipped=0.
+CORRECTION=A robust wrapper captured producer=0, tee=0, wrapper=0, enclosing=0
+        in the authoritative run whose evidence is published here.
+NO_TEST_RERUN_FOR_LUCK=The rerun was required solely to repair shell attribution;
+        no test selection, assertion, or implementation changed between runs.

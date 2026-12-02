@@ -1,0 +1,28 @@
+{
+  "checkpoint": "A6-CP01",
+  "candidate": "56e328903d7554767a29a59e6f033b375bf36f29",
+  "tree": "2b526d5c52cb163231ad8394fc0b53506f73322d",
+  "command": "python3 -I -S -B feasibility/run_checks.py --repo-root /home/user/Agrisence --evidence-dir /tmp/a6-authoritative-evidence --expected-head 56e328903d7554767a29a59e6f033b375bf36f29 --expected-tree 2b526d5c52cb163231ad8394fc0b53506f73322d",
+  "runtime": {
+    "python_executable": "/usr/bin/python3",
+    "python_version": "3.11.2",
+    "sqlite_runtime_version": "3.40.1",
+    "test_framework": "unittest (stdlib)"
+  },
+  "collected": 45,
+  "run": 45,
+  "passed": 45,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "warnings": 0,
+  "producer_exit": 0,
+  "tee_exit": 0,
+  "wrapper_exit": 0,
+  "enclosing_exit": 0,
+  "worktree_before_lines": 0,
+  "worktree_after_lines": 0,
+  "note": "Runtime differs from accepted production reference CPython 3.12.12 / SQLite 3.50.4; transferability bounded accordingly."
+}

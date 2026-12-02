@@ -1,0 +1,238 @@
+{
+  "collected": 45,
+  "run": 45,
+  "passed": 45,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "records": [
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_decoy_isolation_controls",
+      "outcome": "PASS",
+      "duration_s": 0.000703
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_forbidden_misspelled_variable_fails_closed",
+      "outcome": "PASS",
+      "duration_s": 0.000306
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_inherited_assignment_outside_private_root_fails_closed",
+      "outcome": "PASS",
+      "duration_s": 0.000436
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_traversal_and_symlink_database_paths_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000599
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_negative_controls_are_causal",
+      "outcome": "PASS",
+      "duration_s": 0.068664
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_repository_scope_guard_rejects_escape",
+      "outcome": "PASS",
+      "duration_s": 0.000232
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.BackupRestoreTests.test_nonempty_backup_restore_is_logically_equivalent",
+      "outcome": "PASS",
+      "duration_s": 0.051443
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.BackupRestoreTests.test_raw_copy_note_is_not_used_as_consistency_evidence",
+      "outcome": "PASS",
+      "duration_s": 0.033702
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_concurrent_shadow_plan_single_winner",
+      "outcome": "PASS",
+      "duration_s": 2.201011
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_stale_authorization_state_is_re_evaluated",
+      "outcome": "PASS",
+      "duration_s": 0.173607
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_unique_active_binding_enforced_across_connections",
+      "outcome": "PASS",
+      "duration_s": 0.170634
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_cross_tenant_plot_binding_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.169529
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_existing_historical_delete_restriction",
+      "outcome": "PASS",
+      "duration_s": 0.171714
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_foreign_keys_enabled_on_every_connection",
+      "outcome": "PASS",
+      "duration_s": 0.183402
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_invalid_device_owner_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.181072
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_membership_uniqueness",
+      "outcome": "PASS",
+      "duration_s": 0.264021
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_rejected_writes_leave_durable_state_unchanged",
+      "outcome": "PASS",
+      "duration_s": 0.192897
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_required_scope_foreign_key",
+      "outcome": "PASS",
+      "duration_s": 0.164079
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_role_check_constraint",
+      "outcome": "PASS",
+      "duration_s": 0.151053
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_greenhouse_nonempty_history_is_preserved_and_reopens",
+      "outcome": "PASS",
+      "duration_s": 0.04162
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_iot_v1_history_is_preserved_by_additive_shadow_plan",
+      "outcome": "PASS",
+      "duration_s": 0.156627
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_preservation_controls_detect_tampering",
+      "outcome": "PASS",
+      "duration_s": 0.038139
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_future_greenhouse_version_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.034336
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_greenhouse_plan_twice_is_noop",
+      "outcome": "PASS",
+      "duration_s": 0.03785
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_iot_shadow_plan_twice_is_noop",
+      "outcome": "PASS",
+      "duration_s": 0.168336
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_partial_iot_shadow_state_is_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.165521
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ProcessInterruptionTests.test_subprocess_interruption_before_commit_leaves_legacy_state",
+      "outcome": "PASS",
+      "duration_s": 0.083449
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_application_exception_rolls_back_all_migration_steps",
+      "outcome": "PASS",
+      "duration_s": 0.039818
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_commit_is_required_for_durability",
+      "outcome": "PASS",
+      "duration_s": 0.035099
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_failure_after_reconciliation_leaves_no_partial_state",
+      "outcome": "PASS",
+      "duration_s": 0.037682
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_01_authorized_same_tenant_access",
+      "outcome": "PASS",
+      "duration_s": 0.176066
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_02_unauthorized_cross_tenant_access",
+      "outcome": "PASS",
+      "duration_s": 0.16484
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_02b_cross_tenant_claim_with_own_scope_denied",
+      "outcome": "PASS",
+      "duration_s": 0.168722
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_03_idor_direct_resource_identifier_substitution",
+      "outcome": "PASS",
+      "duration_s": 0.175218
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_04_farm_plot_scope_substitution",
+      "outcome": "PASS",
+      "duration_s": 0.175181
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_05_wrong_device_ownership",
+      "outcome": "PASS",
+      "duration_s": 0.18658
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_06_revoked_membership_denied_and_state_unchanged",
+      "outcome": "PASS",
+      "duration_s": 0.181804
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_07_revoked_device_authorization",
+      "outcome": "PASS",
+      "duration_s": 0.166854
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_08_role_change_is_authoritative",
+      "outcome": "PASS",
+      "duration_s": 0.167959
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_09_stale_permission_assumptions_re_evaluated",
+      "outcome": "PASS",
+      "duration_s": 0.162323
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_10_authenticated_without_resource_permission",
+      "outcome": "PASS",
+      "duration_s": 0.16298
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_11_missing_or_unauthenticated_principal",
+      "outcome": "PASS",
+      "duration_s": 0.156533
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_12_invalid_or_conflicting_relationship",
+      "outcome": "PASS",
+      "duration_s": 0.164888
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_13_device_positive_and_grant_revocation",
+      "outcome": "PASS",
+      "duration_s": 0.161364
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_14_client_claims_do_not_create_authority",
+      "outcome": "PASS",
+      "duration_s": 0.147086
+    }
+  ],
+  "successful": true
+}

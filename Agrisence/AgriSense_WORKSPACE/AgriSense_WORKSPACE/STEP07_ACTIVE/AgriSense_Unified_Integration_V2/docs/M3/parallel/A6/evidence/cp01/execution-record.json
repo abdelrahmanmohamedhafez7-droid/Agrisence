@@ -1,0 +1,489 @@
+{
+  "stage": "A6-CP01",
+  "entry": {
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "branch": "arena/797cdd6a-agrisence",
+    "head": "56e328903d7554767a29a59e6f033b375bf36f29",
+    "tree": "2b526d5c52cb163231ad8394fc0b53506f73322d",
+    "entry_clean": true,
+    "reference_branch": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\trefs/heads/parallel/a6-storage-auth"
+  },
+  "runtime": {
+    "python_executable": "/usr/bin/python3",
+    "python_version": "3.11.2",
+    "python_implementation": "CPython",
+    "sqlite_module_version": "2.6.0",
+    "sqlite_runtime_version": "3.40.1",
+    "test_framework": "unittest (stdlib, Python 3.11.2)",
+    "isolated_flags": {
+      "I": true,
+      "no_site": true,
+      "dont_write_bytecode": true
+    },
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6"
+  },
+  "default_database_pre_metadata": {
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+      "exists": false
+    },
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+      "exists": false
+    },
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+      "exists": false
+    },
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+      "exists": false
+    }
+  },
+  "protected_identities": {
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "758b102668f8ba2816d4d53d72ea17861a4478c2",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md": "d5339edd3deb27d2785cf0de534c730b961aafdf",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_B_PROGRESS.md": "cc1892c3e755a4e2bef481e8472de0752e9b77da",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_schema.py": "6cc8bef382b91b583f295f1449488cb0dea3a45c",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_database.py": "8b72f6ee983b6c0a7baaf34632127228e80717f3",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_managed_database.py": "62365bc2422f99f0dfee09783be8cee64b91ca2c",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py": "8c8a2c9ae5300a16f4d876ce2eca1178aeae3fe7",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py": "1e46a304077a32d86c80b0bcf64bdcabb05f5538",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py": "da010af9975a13c529ce3bad1582556b3ba289ab",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_simulation.py": "5ddeb1e8bc542380459e5d7a959944744e7d4402",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/component_registry.json": "3e699c5430c53cf0dc99269db57ad28b7840c4a8",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_ensemble_manifest.json": "6587ecd4b0e16e4479f2ea76e520122dc72eb22c",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+  },
+  "frozen_branches": {
+    "A1": {
+      "branch": "arena/39adb68d-agrisence",
+      "head": "41db190a46bd7427c0077035df8d13c0ceb34a22"
+    },
+    "A2": {
+      "branch": "arena/33eb9825-agrisence",
+      "head": "73075c2952d1fc4d42a82735e09a883f5443d150"
+    },
+    "A3": {
+      "branch": "arena/eb780cb6-agrisence",
+      "head": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4"
+    },
+    "A4": {
+      "branch": "arena/ab4efc72-agrisence",
+      "head": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    }
+  },
+  "ownership_entry": {
+    "aggregate_paths": [
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_DECISION_PACKET.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_IMPLEMENTATION_PLAN.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_PROPOSED_DELTA.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/README.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/SOURCE_GAP_LEDGER.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/SOURCE_REFERENCE_MANIFEST.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/default-database-metadata.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/README.md",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/authorization/model.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/__init__.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/isolation.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/ownership.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/fixtures/builders.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/fixtures/legacy_schema.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/run_checks.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/interrupt_worker.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/migration_experiment.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/support.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_authorization_feasibility.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_isolation_controls.py",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_storage_feasibility.py"
+    ],
+    "staged_paths": [],
+    "unstaged_paths": [],
+    "worktree_status_paths": [],
+    "changed_path_count": 21,
+    "all_within_scope": true,
+    "modes_ok": true,
+    "symlinks_rejected": true,
+    "gitlinks_rejected": true
+  },
+  "ownership_negative_controls": {
+    "out_of_scope_rejected": true,
+    "traversal_rejected": true,
+    "sensitive_artifact_rejected": true,
+    "rename_destination_rejected": true,
+    "valid_path_accepted": true,
+    "git_out_of_scope_commit_rejected": true,
+    "git_symlink_commit_rejected": true
+  },
+  "private_root": "/tmp/agrisense-a6-enely_dp",
+  "private_root_stat": {
+    "path": "/tmp/agrisense-a6-enely_dp",
+    "exists": true,
+    "is_symlink": false,
+    "mode": "0o700",
+    "uid": 1001,
+    "size": 60,
+    "mtime_ns": 1796228373008531550,
+    "inode": 531278,
+    "device": 65024
+  },
+  "decoy_controls": {
+    "traversal_rejected": true,
+    "outside_containment_rejected": true,
+    "symlink_rejected": true
+  },
+  "tests": {
+    "collected": 45,
+    "run": 45,
+    "passed": 45,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "records": [
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_decoy_isolation_controls",
+        "outcome": "PASS",
+        "duration_s": 0.000703
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_forbidden_misspelled_variable_fails_closed",
+        "outcome": "PASS",
+        "duration_s": 0.000306
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_inherited_assignment_outside_private_root_fails_closed",
+        "outcome": "PASS",
+        "duration_s": 0.000436
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_traversal_and_symlink_database_paths_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.000599
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_negative_controls_are_causal",
+        "outcome": "PASS",
+        "duration_s": 0.068664
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_repository_scope_guard_rejects_escape",
+        "outcome": "PASS",
+        "duration_s": 0.000232
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.BackupRestoreTests.test_nonempty_backup_restore_is_logically_equivalent",
+        "outcome": "PASS",
+        "duration_s": 0.051443
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.BackupRestoreTests.test_raw_copy_note_is_not_used_as_consistency_evidence",
+        "outcome": "PASS",
+        "duration_s": 0.033702
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_concurrent_shadow_plan_single_winner",
+        "outcome": "PASS",
+        "duration_s": 2.201011
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_stale_authorization_state_is_re_evaluated",
+        "outcome": "PASS",
+        "duration_s": 0.173607
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_unique_active_binding_enforced_across_connections",
+        "outcome": "PASS",
+        "duration_s": 0.170634
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_cross_tenant_plot_binding_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.169529
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_existing_historical_delete_restriction",
+        "outcome": "PASS",
+        "duration_s": 0.171714
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_foreign_keys_enabled_on_every_connection",
+        "outcome": "PASS",
+        "duration_s": 0.183402
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_invalid_device_owner_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.181072
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_membership_uniqueness",
+        "outcome": "PASS",
+        "duration_s": 0.264021
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_rejected_writes_leave_durable_state_unchanged",
+        "outcome": "PASS",
+        "duration_s": 0.192897
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_required_scope_foreign_key",
+        "outcome": "PASS",
+        "duration_s": 0.164079
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_role_check_constraint",
+        "outcome": "PASS",
+        "duration_s": 0.151053
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_greenhouse_nonempty_history_is_preserved_and_reopens",
+        "outcome": "PASS",
+        "duration_s": 0.04162
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_iot_v1_history_is_preserved_by_additive_shadow_plan",
+        "outcome": "PASS",
+        "duration_s": 0.156627
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_preservation_controls_detect_tampering",
+        "outcome": "PASS",
+        "duration_s": 0.038139
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_future_greenhouse_version_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.034336
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_greenhouse_plan_twice_is_noop",
+        "outcome": "PASS",
+        "duration_s": 0.03785
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_iot_shadow_plan_twice_is_noop",
+        "outcome": "PASS",
+        "duration_s": 0.168336
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_partial_iot_shadow_state_is_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.165521
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.ProcessInterruptionTests.test_subprocess_interruption_before_commit_leaves_legacy_state",
+        "outcome": "PASS",
+        "duration_s": 0.083449
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_application_exception_rolls_back_all_migration_steps",
+        "outcome": "PASS",
+        "duration_s": 0.039818
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_commit_is_required_for_durability",
+        "outcome": "PASS",
+        "duration_s": 0.035099
+      },
+      {
+        "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_failure_after_reconciliation_leaves_no_partial_state",
+        "outcome": "PASS",
+        "duration_s": 0.037682
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_01_authorized_same_tenant_access",
+        "outcome": "PASS",
+        "duration_s": 0.176066
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_02_unauthorized_cross_tenant_access",
+        "outcome": "PASS",
+        "duration_s": 0.16484
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_02b_cross_tenant_claim_with_own_scope_denied",
+        "outcome": "PASS",
+        "duration_s": 0.168722
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_03_idor_direct_resource_identifier_substitution",
+        "outcome": "PASS",
+        "duration_s": 0.175218
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_04_farm_plot_scope_substitution",
+        "outcome": "PASS",
+        "duration_s": 0.175181
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_05_wrong_device_ownership",
+        "outcome": "PASS",
+        "duration_s": 0.18658
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_06_revoked_membership_denied_and_state_unchanged",
+        "outcome": "PASS",
+        "duration_s": 0.181804
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_07_revoked_device_authorization",
+        "outcome": "PASS",
+        "duration_s": 0.166854
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_08_role_change_is_authoritative",
+        "outcome": "PASS",
+        "duration_s": 0.167959
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_09_stale_permission_assumptions_re_evaluated",
+        "outcome": "PASS",
+        "duration_s": 0.162323
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_10_authenticated_without_resource_permission",
+        "outcome": "PASS",
+        "duration_s": 0.16298
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_11_missing_or_unauthenticated_principal",
+        "outcome": "PASS",
+        "duration_s": 0.156533
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_12_invalid_or_conflicting_relationship",
+        "outcome": "PASS",
+        "duration_s": 0.164888
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_13_device_positive_and_grant_revocation",
+        "outcome": "PASS",
+        "duration_s": 0.161364
+      },
+      {
+        "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_14_client_claims_do_not_create_authority",
+        "outcome": "PASS",
+        "duration_s": 0.147086
+      }
+    ],
+    "successful": true
+  },
+  "default_database_post_metadata": {
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+      "exists": false
+    },
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+      "exists": false
+    },
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+      "exists": false
+    },
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+      "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+      "exists": false
+    }
+  },
+  "post_execution": {
+    "private_root_leftovers": [
+      "authz-test_01_authorized_same_tenant_access.sqlite3",
+      "authz-test_02_unauthorized_cross_tenant_access.sqlite3",
+      "authz-test_02b_cross_tenant_claim_with_own_scope_denied.sqlite3",
+      "authz-test_03_idor_direct_resource_identifier_substitution.sqlite3",
+      "authz-test_04_farm_plot_scope_substitution.sqlite3",
+      "authz-test_05_wrong_device_ownership.sqlite3",
+      "authz-test_06_revoked_membership_denied_and_state_unchanged.sqlite3",
+      "authz-test_07_revoked_device_authorization.sqlite3",
+      "authz-test_08_role_change_is_authoritative.sqlite3",
+      "authz-test_09_stale_permission_assumptions_re_evaluated.sqlite3",
+      "authz-test_10_authenticated_without_resource_permission.sqlite3",
+      "authz-test_11_missing_or_unauthenticated_principal.sqlite3",
+      "authz-test_12_invalid_or_conflicting_relationship.sqlite3",
+      "authz-test_13_device_positive_and_grant_revocation.sqlite3",
+      "authz-test_14_client_claims_do_not_create_authority.sqlite3",
+      "fk-check.sqlite3",
+      "gh-backup-note-test_raw_copy_note_is_not_used_as_consistency_evidence.sqlite3",
+      "gh-backup-source-test_nonempty_backup_restore_is_logically_equivalent.sqlite3",
+      "gh-future-test_future_greenhouse_version_rejected.sqlite3",
+      "gh-idem-test_greenhouse_plan_twice_is_noop.sqlite3",
+      "gh-interrupt-test_subprocess_interruption_before_commit_leaves_legacy_state.sqlite3",
+      "gh-preserve-test_greenhouse_nonempty_history_is_preserved_and_reopens.sqlite3",
+      "gh-restored-test_nonempty_backup_restore_is_logically_equivalent.sqlite3",
+      "gh-rollback-test_application_exception_rolls_back_all_migration_steps.sqlite3",
+      "gh-rollback2-test_failure_after_reconciliation_leaves_no_partial_state.sqlite3",
+      "gh-tamper-test_preservation_controls_detect_tampering.sqlite3",
+      "gh-uncommitted-test_commit_is_required_for_durability.sqlite3",
+      "iot-concurrent-test_concurrent_shadow_plan_single_winner.sqlite3",
+      "iot-constraints-test_cross_tenant_plot_binding_rejected.sqlite3",
+      "iot-constraints-test_existing_historical_delete_restriction.sqlite3",
+      "iot-constraints-test_foreign_keys_enabled_on_every_connection.sqlite3",
+      "iot-constraints-test_invalid_device_owner_rejected.sqlite3",
+      "iot-constraints-test_membership_uniqueness.sqlite3",
+      "iot-constraints-test_rejected_writes_leave_durable_state_unchanged.sqlite3",
+      "iot-constraints-test_required_scope_foreign_key.sqlite3",
+      "iot-constraints-test_role_check_constraint.sqlite3",
+      "iot-idem-test_iot_shadow_plan_twice_is_noop.sqlite3",
+      "iot-partial-test_partial_iot_shadow_state_is_rejected.sqlite3",
+      "iot-preserve-test_iot_v1_history_is_preserved_by_additive_shadow_plan.sqlite3",
+      "iot-stale-test_stale_authorization_state_is_re_evaluated.sqlite3",
+      "iot-unique-test_unique_active_binding_enforced_across_connections.sqlite3"
+    ],
+    "sidecars": [],
+    "database_files": [
+      "authz-test_01_authorized_same_tenant_access.sqlite3",
+      "authz-test_02_unauthorized_cross_tenant_access.sqlite3",
+      "authz-test_02b_cross_tenant_claim_with_own_scope_denied.sqlite3",
+      "authz-test_03_idor_direct_resource_identifier_substitution.sqlite3",
+      "authz-test_04_farm_plot_scope_substitution.sqlite3",
+      "authz-test_05_wrong_device_ownership.sqlite3",
+      "authz-test_06_revoked_membership_denied_and_state_unchanged.sqlite3",
+      "authz-test_07_revoked_device_authorization.sqlite3",
+      "authz-test_08_role_change_is_authoritative.sqlite3",
+      "authz-test_09_stale_permission_assumptions_re_evaluated.sqlite3",
+      "authz-test_10_authenticated_without_resource_permission.sqlite3",
+      "authz-test_11_missing_or_unauthenticated_principal.sqlite3",
+      "authz-test_12_invalid_or_conflicting_relationship.sqlite3",
+      "authz-test_13_device_positive_and_grant_revocation.sqlite3",
+      "authz-test_14_client_claims_do_not_create_authority.sqlite3",
+      "fk-check.sqlite3",
+      "gh-backup-note-test_raw_copy_note_is_not_used_as_consistency_evidence.sqlite3",
+      "gh-backup-source-test_nonempty_backup_restore_is_logically_equivalent.sqlite3",
+      "gh-future-test_future_greenhouse_version_rejected.sqlite3",
+      "gh-idem-test_greenhouse_plan_twice_is_noop.sqlite3",
+      "gh-interrupt-test_subprocess_interruption_before_commit_leaves_legacy_state.sqlite3",
+      "gh-preserve-test_greenhouse_nonempty_history_is_preserved_and_reopens.sqlite3",
+      "gh-restored-test_nonempty_backup_restore_is_logically_equivalent.sqlite3",
+      "gh-rollback-test_application_exception_rolls_back_all_migration_steps.sqlite3",
+      "gh-rollback2-test_failure_after_reconciliation_leaves_no_partial_state.sqlite3",
+      "gh-tamper-test_preservation_controls_detect_tampering.sqlite3",
+      "gh-uncommitted-test_commit_is_required_for_durability.sqlite3",
+      "iot-concurrent-test_concurrent_shadow_plan_single_winner.sqlite3",
+      "iot-constraints-test_cross_tenant_plot_binding_rejected.sqlite3",
+      "iot-constraints-test_existing_historical_delete_restriction.sqlite3",
+      "iot-constraints-test_foreign_keys_enabled_on_every_connection.sqlite3",
+      "iot-constraints-test_invalid_device_owner_rejected.sqlite3",
+      "iot-constraints-test_membership_uniqueness.sqlite3",
+      "iot-constraints-test_rejected_writes_leave_durable_state_unchanged.sqlite3",
+      "iot-constraints-test_required_scope_foreign_key.sqlite3",
+      "iot-constraints-test_role_check_constraint.sqlite3",
+      "iot-idem-test_iot_shadow_plan_twice_is_noop.sqlite3",
+      "iot-partial-test_partial_iot_shadow_state_is_rejected.sqlite3",
+      "iot-preserve-test_iot_v1_history_is_preserved_by_additive_shadow_plan.sqlite3",
+      "iot-stale-test_stale_authorization_state_is_re_evaluated.sqlite3",
+      "iot-unique-test_unique_active_binding_enforced_across_connections.sqlite3"
+    ],
+    "private_root_removed": true,
+    "protected_metadata_changed": false,
+    "protected_metadata_unchanged": true
+  },
+  "exit_code": 0
+}
