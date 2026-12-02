@@ -1,0 +1,9 @@
+# F01 corpus over synthetic MQTT — not authoritative
+
+One focused test ran inside `unshare -Urn` with untracked `tests/test_11_vector_transport.py`, SHA-256 `24d2e1ff9aad290d367a6d21e1aa93635cc9a248a378fd6eaad03d23bf963750`. Pytest and the namespace wrapper exited 0. An earlier version also passed but asserted only length and digest; this strengthened run compares each decoded received payload directly with the immutable source bytes as well.
+
+All 51 source-selected v3 vector payloads were published without rebuilding over QoS 1 MQTT using the synthetic broker envelope mode. For every case the receiver's decoded raw bytes matched the source bytes and the F01 outcome matched the source's 32 accepted and 19 rejected cases. Per-vector outcomes and hashes are in `controls.json`.
+
+A fixed telemetry topic and the main vector principal deliberately allow every payload to reach the F01 validator, including command and camera vectors; they are not correct end-to-end routing for every vector. Of the 32 F01-valid cases, 3 were admitted through the subsequent synthetic policy; 20 were rejected at stream capability, 8 at identity claim and 1 at session binding. Those policy rejections are not F01 failures. The 19 F01-invalid cases were rejected at strict parsing (3) or F01 validation (16). This does not prove accepted end-to-end handling for all vector types, image transport, production F02/F03 behavior, or actuation. ESP32-CAM image upload remains an HTTPS boundary, not an MQTT authorization claim.
+
+This is dirty-source development evidence, not a committed clean-candidate run. Selected records were screened against runtime boundary passwords and common credential/private-key patterns; private configurations and runtime files are excluded. Runner gates and effective broker binding remain outstanding.
