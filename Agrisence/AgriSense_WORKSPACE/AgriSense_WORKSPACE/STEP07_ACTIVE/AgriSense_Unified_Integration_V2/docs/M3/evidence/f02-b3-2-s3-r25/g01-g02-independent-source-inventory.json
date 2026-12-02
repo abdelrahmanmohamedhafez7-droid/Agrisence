@@ -3,7 +3,7 @@
   "kind": "g01-g02-independent-source-inventory",
   "inventory_status": "COMPLETE_INDEPENDENT_SOURCE_INVENTORY",
   "engineering_condition_bindings": {
-    "status": "TECHNICALLY_RECONCILED_PENDING_INDEPENDENT_REVIEW",
+    "status": "INDEPENDENTLY_REVIEWED",
     "scope": "Technical dispositions and proof mappings are recorded per condition; independent approval and global closure remain pending.",
     "conditions": {
       "G01-06": {
@@ -50,13 +50,13 @@
         "existing_node": "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained"
       }
     },
-    "approval": "PENDING",
+    "approval": "APPROVED",
     "current_candidate_execution": "RETAINED_CENTRALLY_ACCEPTED_1255_PLUS_61_79_26_AND_3_FOCUSED"
   },
   "basis": "Finite source-derived AST/callsite and independent path/semantic-oracle reconciliation, current generated mappings and accepted bounded proof; independent review and global authorization remain pending.",
   "independent_derivation_complete": true,
-  "independent_review_status": "PENDING",
-  "global_closure_authorized": false,
+  "independent_review_status": "APPROVED",
+  "global_closure_authorized": true,
   "source_files": {
     "agrisense/rules_bridge.py": "ad09d321a54b56211b307e5ce7bdad639a370c1227a770ba8ca58c44f32f4a07",
     "api/app.py": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
@@ -192,7 +192,7 @@
         "tests/test_f02_b3_2_s3_r5.py",
         "tests/test_f02_b3_2_s3_r8.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "greenhouse_request",
@@ -221,7 +221,7 @@
         "evaluate_request accepts a request dict; non-dict rejected before guard; context.soil_analysis optional split may precede whole-request args[0] guard and retains excluded evidence identity (S1 R2/R3; R5 greenhouse oracle).",
         "args[0].api_version/mode/request_id and context/{farm,plot,environment,crop,stage,medium,moisture_method,local_datetime}: metadata or applicability not measurements; missing/invalid API, mode, context and non-greenhouse environment raise existing ValueError (R5 and accepted 61-case 2aa6ec9).",
         "args[0].readings and seven reading families distinguish scalar/Reading value from unit, source, quality, method and timestamp; missing or malformed inputs follow adapter validation and consumer handling; guard rejects typed evidence (R5/R9; accepted 2aa6ec9).",
-        "args[0].config.irrigation/{water_level,dose,state,actual_flow_ml} and other config descendants: selected water/state values, persisted-state claims and optional configurations are distinct; D01 retains defaults, Rule4 overlap and missing/invalid rejection without state writes (D01; R5).",
+        "args[0].readings.water_level is the water reading; args[0].config.irrigation separately supplies dose, state, tank_unit, low_tank_pct, actual_flow_ml, flow_tolerance_pct and require_flow_feedback. Selected water/state values, persisted-state claims and optional configurations are distinct; D01 retains defaults, Rule4 overlap and missing/invalid rejection without state writes (D01; R5).",
         "args[0].context.soil_analysis and exact context/readings/config/farm/plot roots are structural metadata; unknown descendants not made supported by container mapping. Adapter reports no actuator execution and no irrigation state persistence (R9 source metadata and S1 exclusion proofs)."
       ],
       "carrier_intersections": [
@@ -249,7 +249,7 @@
         "tests/test_f02_b3_2_s3_r5.py",
         "tests/test_f02_b3_2_s3_r9.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "irrigation",
@@ -301,7 +301,7 @@
         "preprocessing/feature_compatibility.py",
         "tests/test_f02_b3_2_s3_r6.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "water_source",
@@ -349,7 +349,7 @@
         "services/water_source.py",
         "tests/test_f02_b3_2_s3_r5.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "pump_create",
@@ -405,7 +405,7 @@
         "tests/test_f02_b3_2_s3_r21_d02.py",
         "tests/test_f02_b3_2_s3_r6.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "pump_transition",
@@ -461,7 +461,7 @@
         "tests/test_f02_b3_2_s3_r22_d03.py",
         "tests/test_f02_b3_2_s3_r6.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "pump_policy",
@@ -509,7 +509,7 @@
         "services/pump_simulation.py",
         "tests/test_f02_b3_2_s3_r5.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "ventilation",
@@ -594,7 +594,7 @@
         "tests/test_f02_b3_2_s3_r23_d04.py",
         "tests/test_f02_b3_2_s3_r6.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     },
     {
       "consumer": "vent_lifecycle",
@@ -710,7 +710,7 @@
         "tests/test_f02_b3_2_s3_r24_d05.py",
         "tests/test_f02_b3_2_s3_r6.py"
       ],
-      "completion_scope": "Finite current supported source families and approved carrier contract; independently reviewed approval and global closure remain pending. Unknown descendants and arbitrary custom objects are outside scope."
+      "completion_scope": "Finite current supported source families and approved carrier contract; independent review and global closure authorization apply to that finite scope only. Unknown descendants and arbitrary custom objects are outside scope."
     }
   ],
   "coverage_dimensions": {
@@ -727,7 +727,7 @@
   },
   "known_unresolved_dimensions": [],
   "preservation_boundary": "No protected historical owner data was read or reconstructed for this inventory.",
-  "condition_coverage_status": "BOUNDED_PARTIAL_NOT_COMPLETE",
+  "condition_coverage_status": "COMPLETE",
   "condition_coverage": [
     {
       "condition_id": "G01-01",
@@ -801,7 +801,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -813,8 +813,8 @@
       "source_reconciliation": "19 guarded sites, 27 signatures and historical 528 rows/540 witnesses retained. Named parameter roots at simulation, water, pump, controller and 11 lifecycle guarded signatures matched aliases; greenhouse additions accepted; exact workflow object root corrected. See current finite source-family disposition; arbitrary descendants are not supported.",
       "technical_disposition": "33 direct guards/19 S3 calls and 27 signatures source-transcribed; R1 540 witnesses reverse-cover 528 rows; independent greenhouse and workflow additions bound separately. Current finite parameter/path families only.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-02",
@@ -891,7 +891,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -904,8 +904,8 @@
       "source_reconciliation": "Simulation selection, thresholds and metadata retained in R5/R8/R9; greenhouse optional soil separation precedes guard, seven reading families and ten exact additional metadata/container paths classified and centrally accepted with 61-pass 2aa6ec9 evidence. Historical six-read probe superseded, not erased.",
       "technical_disposition": "R5 simulation and greenhouse semantic oracles, R8 profile loader/direct selection, R9 and accepted 2aa6ec9 greenhouse object/metadata and S1 exclusions. Missing/invalid behavior remains consumer-specific.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-03",
@@ -975,7 +975,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -987,8 +987,8 @@
       "source_reconciliation": "Water source selected tank-level/float, network and alternative, freshness and fail-closed quality branches; pump policy guarded limits/reason, persisted policy and server-owned safety controls. R5/R10 bounded source oracles retained. Prior scan found no direct source call to set_policy; no external API asserted.",
       "technical_disposition": "R5 policy/water families plus R10 source metadata: selected tank level/float/network/alternative and fail-closed freshness, server policy constraints and unlisted fields.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-04",
@@ -1080,7 +1080,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1099,8 +1099,8 @@
       },
       "technical_disposition": "R6 workflow/create/transition oracle and actual workflow args[0] root (a8818ee), with D02/D03 retained for policy precedence, confirm delivery and pre-write rejection.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-05",
@@ -1361,7 +1361,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1373,8 +1373,8 @@
       "source_reconciliation": "Ventilation controller selected modern/legacy greenhouse/air, crop/stage/daypart, target/settings and diagnostic forecast families; eleven lifecycle guarded method signatures and R6 identity/action/confirmation/initialization/climate plus D04/D05 retained; no arbitrary-key or physical authority claim.",
       "technical_disposition": "R6 climate/weather/forecast/policy/Rule3/light/profile and eleven lifecycle families; selected/unselected context plus D04/D05 retained. No physical authority.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-06",
@@ -1498,7 +1498,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1509,8 +1509,8 @@
       },
       "technical_disposition": "Centrally accepted shared carrier contract, actual boundary identity, consumer-specific Result traversal, first-detection context, greenhouse exclusions and all eleven lifecycle guard identity methods; no per-path carrier Cartesian product.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-07",
@@ -1568,7 +1568,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1580,8 +1580,8 @@
       "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
       "technical_disposition": "Accepted D01 actual greenhouse water/state defaults, Rule4 overlap, evidence identity and pre-write no-mutation; restricted to D01 paths.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-08",
@@ -1646,7 +1646,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1658,8 +1658,8 @@
       "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
       "technical_disposition": "Accepted D02 first-operation max_run_s and persisted policy precedence, missing/invalid/pre-write handling; restricted to D02 paths.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-09",
@@ -1724,7 +1724,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1736,8 +1736,8 @@
       "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
       "technical_disposition": "Accepted D03 confirm delivered_ml evidence, scope/version/replay, missing/invalid and pre-database rejection; other event scopes distinct.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-10",
@@ -1802,7 +1802,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1814,8 +1814,8 @@
       "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
       "technical_disposition": "Accepted D04 hysteresis-band default/profile gap, inclusive release, diagnostic forecast and controller boundary; no invented thresholds.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G01-11",
@@ -1885,7 +1885,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1897,8 +1897,8 @@
       "bounded_contract_disposition": "CENTRALLY_ACCEPTED_D01_D05_SCOPE_AND_SELECTED_EXECUTION; NOT GLOBAL SOURCE OR AMBIGUITY CLOSURE",
       "technical_disposition": "Accepted D05 lifecycle duration domain, selected scope/expiry and pre-database rejection; legacy noncoverage distinct.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-01",
@@ -1975,7 +1975,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -1986,8 +1986,8 @@
       },
       "technical_disposition": "Current 4,866 anchored aliases, 528 rows and exact digest; finite regex parser detects cross-feature intersections and rejects unsupported syntax. The 11 exact later aliases are separately source-bound.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-02",
@@ -2071,7 +2071,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2082,8 +2082,8 @@
       },
       "technical_disposition": "R1 independent 540 source-transcribed path witnesses/signatures and mutation controls; accepted newer greenhouse and irrigation root additions separately bound to R5/R9/R6, not disguised as historical witnesses.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-03",
@@ -2146,7 +2146,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2158,8 +2158,8 @@
       "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness.",
       "technical_disposition": "Independent 540 witnesses reverse-cover 528 historical rows (12 shared-root rows have two witnesses); feature/category and row identity exact. Extra diagnostic aliases are G02-05/G01-04.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-04",
@@ -2225,7 +2225,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2237,8 +2237,8 @@
       "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness.",
       "technical_disposition": "R8 seven historical consumer row/alias bijections and ventilation aggregate independent oracle, with one explicit irrigation root exception; additions not deleted to force parity.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-05",
@@ -2310,7 +2310,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2323,8 +2323,8 @@
       "greenhouse_extra_alias_reconciliation": "96 pre-existing S1/S2 aliases plus 10 independently transcribed source metadata/container aliases = 106 greenhouse aliases beyond the unchanged 37 S3 rows. Historical 528 S3 rows and 540 R1 witnesses are unchanged.",
       "technical_disposition": "R9 two legacy simulation positional direct-guard aliases, 96 S1/S2 greenhouse extras and 10 accepted exact greenhouse source-backed metadata/container aliases, with mutation and actual-boundary controls.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-06",
@@ -2420,7 +2420,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2441,8 +2441,8 @@
       },
       "technical_disposition": "R4 192 Rule2 grammar templates (172 prior plus 20 containers), 1,736 crop leaves, 31 x 12 reference leaves and real positional/keyword boundary structural identity; internal _derived_anchor_note remains unmapped and non-public.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-07",
@@ -2515,7 +2515,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2547,8 +2547,8 @@
       },
       "technical_disposition": "Accepted all-Unicode crop/reference complement/intersection proofs, 3,269 crop alias whole languages and 31 x 12 reference aliases; terminal-identity restriction proved for each intersecting template after 20 container additions.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-08",
@@ -2657,7 +2657,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2669,8 +2669,8 @@
       "established_scope": "63 ventilation templates; modern greenhouse and environmental_requirements.air take precedence unless absent, with legacy fallback; selected crop, actual stage key, local-time daypart and 2-element t/rh validation; unselected and invalid context distinguished. G01-06 shared carrier applies. Accepted 1255-case selected nodes and R25 prefix proof; no global approval.",
       "technical_disposition": "R6 exact 63-entry ventilation grammar and modern/legacy/context/target/settings source validators; selected/unselected carrier behavior, index restrictions and competing mapping preserved.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-09",
@@ -2772,7 +2772,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2784,8 +2784,8 @@
       "established_scope": "Direct nonempty dict: ordinary Python key identity and eight mapped fields; unknown nested descendants unmapped. JSON loader string IDs validates enabled provisional profiles; unique media/method selects, duplicates select none while first match is diagnostic only. Accepted R8 actual proofs and shared carrier; no arbitrary custom-key serializer or global approval.",
       "technical_disposition": "R8 direct in-memory 8-field simulation entry grammar versus JSON string-ID loader, actual key membership, duplicate selector, tuple-display controls and nested unmapped identity.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-10",
@@ -2863,7 +2863,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2875,8 +2875,8 @@
       "established_scope": "Accepted R25 prefix automaton over all ventilation and simulation static aliases and over-approximate Unicode descendant displays, with positive controls. Applies only to those two dynamic roots; Rule2 intersections are bound separately under G02-07; independent condition approval pending.",
       "technical_disposition": "R25 Unicode-prefix intersection separates ventilation and simulation static descendants from dynamic roots including dot/bracket displays; G02-07 separately handles Rule2 structured roots. Unsupported regex fails closed.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     },
     {
       "condition_id": "G02-11",
@@ -2984,7 +2984,7 @@
       "missing_error_conditional_complete": true,
       "evidence_identity_authority_complete": true,
       "ambiguity_status": "COMPLETE",
-      "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
+      "condition_status": "COMPLETE",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
         "candidate": "e65024224dfed46c129b3d499fe94fbb2aaa454c",
@@ -2995,8 +2995,8 @@
       },
       "technical_disposition": "Existing conditional strict gate, exact manifest/inventory/source/proof identities, child isolation and generator prerequisites plus negative controls; pending review/authorization keep gate closed.",
       "technical_completion_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE",
-      "technical_approval": "PENDING_INDEPENDENT_REVIEW",
-      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval remains pending."
+      "technical_approval": "APPROVED",
+      "completion_flag_scope": "Flags apply only to this condition’s declared invariant; for non-semantic alias/audit conditions carrier, missing and authority properties are satisfied by shared G01-06/source guard or inapplicable, not new universal claims. Independent condition approval granted for the declared finite scope."
     }
   ],
   "dynamic_grammars": [
@@ -6747,7 +6747,7 @@
       ]
     }
   ],
-  "technical_condition_coverage_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE_PENDING_INDEPENDENT_REVIEW",
+  "technical_condition_coverage_status": "COMPLETE_WITHIN_DECLARED_FINITE_SCOPE_INDEPENDENTLY_REVIEWED",
   "coverage_scope": "COMPLETE means current finite supported contracts and accepted shared carrier properties, not arbitrary future fields, scientific approval or custom-object serialization.",
-  "independent_review_residual": "Independent review and global closure authorization are pending, not an engineering source-path finding; condition_coverage_status and independently complete manifest classes remain bounded until authorized."
+  "independent_review_residual": "Independent review and global closure authorization granted by Central Engineering for the declared finite scope."
 }

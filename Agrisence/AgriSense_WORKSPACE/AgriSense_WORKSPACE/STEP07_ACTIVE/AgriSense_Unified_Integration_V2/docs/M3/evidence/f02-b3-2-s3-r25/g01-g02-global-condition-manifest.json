@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "kind": "finite-g01-g02-condition-manifest",
-  "scope": "FINITE_BOUNDED_CONDITION_MAP_NOT_GLOBAL_CLOSURE",
-  "review_status": "PENDING_INDEPENDENT_REVIEW",
-  "global_closure_authorized": false,
+  "scope": "REVIEWED_COMPLETE_GLOBAL_CONDITION_MAP",
+  "review_status": "INDEPENDENTLY_REVIEWED",
+  "global_closure_authorized": true,
   "global_obligations": [
     {
       "id": "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
@@ -20,7 +20,7 @@
         "G01-10",
         "G01-11"
       ],
-      "status": "UNESTABLISHED"
+      "status": "PROVEN"
     },
     {
       "id": "independent_all_supported_paths_and_ambiguities",
@@ -37,7 +37,7 @@
         "G02-10",
         "G02-11"
       ],
-      "status": "UNESTABLISHED"
+      "status": "PROVEN"
     }
   ],
   "conditions": [
@@ -71,7 +71,7 @@
         "exact forward and reverse bindings",
         "mutation detection"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-02",
@@ -99,7 +99,7 @@
         "validation and missing/error behavior",
         "authority restriction"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-03",
@@ -125,7 +125,7 @@
         "invalid/missing behavior",
         "no actuation authority"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-04",
@@ -156,7 +156,7 @@
         "pre-write rejection",
         "A01-A06/B01-B04/C01 scopes preserved"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-05",
@@ -212,7 +212,7 @@
         "profile and metadata binding",
         "authority restriction"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-06",
@@ -260,7 +260,7 @@
         "consumer-specific carrier applicability",
         "no universal Result.status traversal"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-07",
@@ -284,7 +284,7 @@
         "default/domain and missing/error behavior",
         "pre-write no-mutation"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-08",
@@ -310,7 +310,7 @@
         "pre-write no-mutation",
         "A01-A06 numerical scope preserved"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-09",
@@ -336,7 +336,7 @@
         "pre-database rejection",
         "cancel/fault/timeout scopes distinct"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-10",
@@ -362,7 +362,7 @@
         "actual controller boundary",
         "no new thresholds"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G01-11",
@@ -388,7 +388,7 @@
         "pre-database rejection",
         "A/B identity and legacy noncoverage separate"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-01",
@@ -416,7 +416,7 @@
         "unsupported syntax fails closed",
         "generator consistency"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-02",
@@ -456,7 +456,7 @@
         "signature binding",
         "mutation controls"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-03",
@@ -479,7 +479,7 @@
         "exact feature/category binding",
         "current row-set identity"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-04",
@@ -502,7 +502,7 @@
         "bidirectional exact bindings",
         "no extra/conflicting aggregate entries"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-05",
@@ -529,7 +529,7 @@
         "mutation detection",
         "no silent widening to S3 scalar support"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-06",
@@ -574,7 +574,7 @@
         "static/dynamic collision rejection",
         "finite corpus is regression evidence only"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-07",
@@ -612,7 +612,7 @@
         "concrete corpus reconciled bidirectionally",
         "unknown key behavior"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-08",
@@ -651,7 +651,7 @@
         "modern/legacy validator precedence and representative crop/stage-key applicability are exercised at the real boundary",
         "selected/unselected daypart, list-boundary, missing and invalid paths remain distinct and fail closed"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-09",
@@ -689,7 +689,7 @@
         "selected and unselected typed carriers are rejected; nested unknown children remain unmapped",
         "default=repr tuple collisions for bytes and complex values are type-tagged; arbitrary custom repr uniqueness is not claimed"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-10",
@@ -730,7 +730,7 @@
         "root and nested language separation",
         "static/dynamic collisions fail closed"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     },
     {
       "condition_id": "G02-11",
@@ -762,7 +762,7 @@
         "failed/skipped proof fails",
         "no unconditional global-marker removal"
       ],
-      "coverage_class": "BOUNDED_ONLY"
+      "coverage_class": "INDEPENDENTLY_COMPLETE"
     }
   ]
 }

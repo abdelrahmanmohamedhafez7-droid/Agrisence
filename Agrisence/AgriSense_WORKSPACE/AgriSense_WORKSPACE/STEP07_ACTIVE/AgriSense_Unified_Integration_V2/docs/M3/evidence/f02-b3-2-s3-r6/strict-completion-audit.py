@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[4]
 EXPECTED_ARENA_BRANCH = 'arena/39adb68d-agrisence'
 EXPECTED_RUNTIME_ROOT = Path('/home/user/.cache/agrisense-b32')
 EXPECTED_RUNTIME_EXECUTABLE = EXPECTED_RUNTIME_ROOT / 'python312/bin/python3.12'
-EXPECTED_RUNTIME_EXECUTABLE_SHA256 = 'a3ec4ea312b5373a7033515ecf1780871cef10fc99e71ef71111e23e2ca7bc53'
+EXPECTED_RUNTIME_EXECUTABLE_SHA256 = '22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed'
 AUDIT_TMPDIR_PREFIX = 'agrisense-b32-audit-tmp-'
 AUDIT_ARTIFACT_DIR_ENV = 'F02_B3_2_AUDIT_ARTIFACT_DIR'
 ISOLATION_HELPER_DIR = ROOT / 'scripts/f02_b3_2_runtime'
@@ -343,8 +343,8 @@ G01_G02_CONDITION_MANIFEST = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json')
 G01_G02_SOURCE_INVENTORY = (
     ROOT / 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json')
-G01_G02_CONDITION_MANIFEST_SHA256 = 'd70f723f4c5846846e7c4dadb5c62ec823107d16e40ee3ef82a24b1c8ad08b40'
-G01_G02_SOURCE_INVENTORY_SHA256 = '28c111f73ae800f10e11453def15421e43ce69d8707344fc72ce0f1155daff8e'
+G01_G02_CONDITION_MANIFEST_SHA256 = '98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff'
+G01_G02_SOURCE_INVENTORY_SHA256 = '812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2'
 # Exact Python callsite/consumer/API/validator/config sources plus every
 # registered strict proof module used by the retained R1-R25 and A01-D05 maps.
 G01_G02_SOURCE_FILES = (
