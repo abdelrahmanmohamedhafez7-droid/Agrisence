@@ -1,0 +1,65 @@
+E2 STATIC RAW-TRACE RECONCILIATION
+==================================
+
+RAW_TRACE_RECONCILIATION=NOT_POSSIBLE_DUE_TO_ORIGINAL_EVIDENCE_UNAVAILABILITY
+
+The three original ptrace execve traces are NOT_FOUND (never committed, never in any
+Git object, and their only location — the /tmp E1 lane — was cleared by the environment
+lifecycle). No independent recount of raw records was performed, and none is claimed.
+
+EXPLICIT PROHIBITION HONOURED
+  The historical evaluator was NOT run as a replacement acceptance test.
+  The tracer was NOT executed. The three CLI controls were NOT re-executed.
+  No raw count below is presented as an independently recounted value.
+
+WHAT THE COMMITTED RECORD CONTAINS (DERIVED, NOT RAW)
+  The only committed dispatch information is the derived evaluation record
+  e1-control-evaluation.json, produced at execution time by e1_evaluate.py from the
+  (now lost) raw traces. It is reproduced here strictly as DERIVED evidence:
+
+    E1-POS  exec_records_total=42  categories={RUNNER_ENTRY:1, IDENTITY_PROBE_OR_INLINE:1, OTHER:40}  f01=0
+    E1-NC01 exec_records_total=2   categories={RUNNER_ENTRY:1, IDENTITY_PROBE_OR_INLINE:1}            f01=0
+    E1-NC02 exec_records_total=2   categories={RUNNER_ENTRY:1, IDENTITY_PROBE_OR_INLINE:1}            f01=0
+    oracle: EXACT_TOKEN_EQUALITY (substring matching prohibited)
+
+  These agree with the previously reported derived totals, but agreement between a
+  derived record and its own earlier statement is NOT an independent reconciliation.
+  Reporting them as raw recounts would misrepresent the evidence.
+
+REQUESTED FIELDS — ACTUAL STATUS
+  POS_RAW_EXEC_RECORD_COUNT          = NOT_AVAILABLE (raw trace NOT_FOUND; derived=42)
+  NC01_RAW_EXEC_RECORD_COUNT         = NOT_AVAILABLE (raw trace NOT_FOUND; derived=2)
+  NC02_RAW_EXEC_RECORD_COUNT         = NOT_AVAILABLE (raw trace NOT_FOUND; derived=2)
+  NC01_RAW_PYTHON_F01_DISPATCH_COUNT = NOT_AVAILABLE (derived=0)*
+  NC01_RAW_NODE_F01_DISPATCH_COUNT   = NOT_AVAILABLE (derived=0)*
+  NC02_RAW_PYTHON_F01_DISPATCH_COUNT = NOT_AVAILABLE (derived=0)*
+  NC02_RAW_NODE_F01_DISPATCH_COUNT   = NOT_AVAILABLE (derived=0)*
+  DERIVED_EVALUATION_RECONCILIATION  = DERIVED_RECORD_CONSISTENT_WITH_PRIOR_REPORT_ONLY
+                                       (no raw-vs-derived comparison possible)
+
+  * The derived record reports a single f01_dispatch_observed value per control, not a
+    split between Python and Node dispatch. A Python/Node breakdown was never separately
+    derived, so even the derived value cannot be subdivided. Both are recorded as
+    NOT_AVAILABLE rather than manufactured.
+
+PREVIOUSLY PUBLISHED DERIVED CLAIMS, RESTATED AS DERIVED
+  E1_NC01_REPORTED_F01_DISPATCH_COUNT = 0 (derived)
+  E1_NC02_REPORTED_F01_DISPATCH_COUNT = 0 (derived)
+  E1_NC01_REPORTED_RUNNER_ENTRY_COUNT = 1 (derived)
+  E1_NC01_REPORTED_IDENTITY_PROBE_COUNT = 1 (derived)
+  E1_NC02_REPORTED_RUNNER_ENTRY_COUNT = 1 (derived)
+  E1_NC02_REPORTED_IDENTITY_PROBE_COUNT = 1 (derived)
+
+RAW_TRACE_OBSERVATION_LIMITATIONS (retained, plus the new one)
+  1. The original observer was a ptrace execve tracer covering only the traced ancestry;
+     descendant auto-attach at fork/clone/vfork applied, but this was never a claim of
+     universal process observation.
+  2. It recorded execve ATTEMPTS (entry stops), not guaranteed completion.
+  3. It could not observe in-process decisions that never exec.
+  4. NEW IN E2: the raw traces are themselves no longer available, so even those bounded
+     claims cannot now be independently re-audited from original bytes. They remain
+     accepted as previously reviewed derived evidence and are not strengthened by E2.
+
+DISCREPANCY RECORD
+  No raw-vs-derived discrepancy was found, because no raw record exists to compare.
+  No original evidence was edited to reconcile anything.

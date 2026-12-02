@@ -1,0 +1,48 @@
+E2 ORIGINAL TOOLING INTEGRITY QUALIFICATION
+===========================================
+
+ORIGINAL_TOOLING_COMPLETE_TEMPORAL_INTEGRITY=INDEPENDENTLY_ESTABLISHED_FOR_R1_SCOPE_ONLY
+
+This is a BOUNDED, scope-specific finding. It does not upgrade the E1 claim, and it does
+not authorize any further engineering.
+
+WHAT WAS FOUND (genuine separate historical records, committed — not constructed now)
+  R/docs/M3/parallel/A5/a5-cp01-r1/r1-integrity-before.json   (phase="before")
+  R/docs/M3/parallel/A5/a5-cp01-r1/r1-integrity-after.json    (phase="after")
+
+  These are genuine separately-captured records committed in the R1 evidence package.
+  Read-only inspection of their committed bytes shows:
+    phases                : before -> after
+    recorded head         : 9243347933db -> 9243347933db (identical)
+    tooling_root files    : 779 -> 779
+    tooling_root inventory EQUAL before/after : YES
+    identical sections    : git, historical_a5cp01, named_protected,
+                            outside_delta_tracked, packages_fixtures_hardware_rule2,
+                            tooling_root
+    differing sections    : NONE
+
+  Therefore, for the R1 authoritative run's own scope, a genuine separate before/after
+  pair exists and shows no change to the 779-file tooling inventory or to the protected
+  sections across that run.
+
+WHY THIS DOES NOT COVER E1
+  The E2-assigned question concerns complete temporal pristine-tooling integrity for the
+  E1 supplemental run. For E1, the only committed tooling artifacts are:
+    e1-pristine-tooling-inventory.json  (a single point-in-time inventory of the pristine root)
+    e1-POS/NC01/NC02-tooling-identity.json (point-in-time identity measurements)
+    e1-tooling-provenance.txt           (provenance narrative)
+  No separate E1 "before" and "after" tooling inventory pair was ever committed, and the
+  lane filesystem on which any such transient pair would have lived is gone. E1's own
+  temporal tooling integrity therefore remains not independently established.
+
+  It would be false to present the R1 before/after pair as E1's own temporal record, and
+  it would be construction (prohibited) to build a current inventory and label it
+  historical.
+
+FIELDS
+  ORIGINAL_TOOLING_COMPLETE_TEMPORAL_INTEGRITY = INDEPENDENTLY_ESTABLISHED_FOR_R1_SCOPE_ONLY
+                                                (NOT established for the E1 run)
+  HISTORICAL_TOOLING_INVENTORIES_RECOVERED     = YES_FOR_R1 (2 genuine committed records,
+                                                 identical inventory)
+                                                 NO_FOR_E1 (no before/after pair exists)
+  TOOLING_REPROVISIONING                        = NONE (none performed or attempted)

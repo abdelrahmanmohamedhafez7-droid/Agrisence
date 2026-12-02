@@ -1,0 +1,59 @@
+E2 BOUNDED ORIGINAL-EVIDENCE RECOVERY INSPECTION
+================================================
+Scope: only previously assigned A5-owned execution/evidence locations and explicitly
+identified A5 recovery locations. No broad filesystem search. No other-lane environments.
+No owner databases. No symlinks followed.
+
+METHOD: bounded existence/hash test of the four EXACT relative paths in each location;
+        plus read-only Git object/history inspection of the publication checkout.
+
+LOCATIONS INSPECTED (existence determined at inspection time):
+  /tmp/agrisence-a5-e1.wP4EVIvX            ABSENT
+  /tmp/a5-verified-tooling                 ABSENT
+  /tmp/workspace-repair-backup             ABSENT
+  /tmp/a5-e1-lane.txt                      ABSENT
+  /tmp/arena-workspace                         PRESENT but NOT an A5 evidence location (not searched; exact-path test only)
+
+ENVIRONMENT LIFECYCLE OBSERVATION: the A5 E1 lane root, pinned tooling installation and
+the procedural repair backup are all absent. /tmp retained only unrelated entries
+(arena-workspace, two systemd-private unit directories). The temporary directory was
+cleared by session/environment lifecycle between checkpoints.
+
+PER-FILE DISPOSITION:
+
+  [1] E1-NC01/E1-NC01.execs.log
+      expected sha256 : be85cbae23fa4b2d5978b4ec7abfa071fa5e4c25a8c40dd270abd71a7ef5eb46
+      candidate found : NO
+      actual sha256   : NOT_AVAILABLE
+      hash match      : NOT_APPLICABLE
+      file type/size  : NOT_AVAILABLE
+      attribution     : original ptrace execve trace for E1-NC01 (A5-owned)
+      screening       : NOT_APPLICABLE (no bytes)
+      DISPOSITION     : NOT_FOUND
+
+  [2] E1-NC02/E1-NC02.execs.log
+      expected sha256 : 445ab85f7a8e9ec41a53f9c93ff9be4cf7db1d03762191784031988c28c2ece5
+      candidate found : NO
+      actual sha256   : NOT_AVAILABLE
+      DISPOSITION     : NOT_FOUND
+
+  [3] E1-POS/E1-POS.execs.log
+      expected sha256 : 6c527fb8d0be13aebc6434592de064a28fb119c0d1de8a319e91ffbce09ce760
+      candidate found : NO
+      actual sha256   : NOT_AVAILABLE
+      DISPOSITION     : NOT_FOUND
+
+  [4] harness.log
+      expected sha256 : fdc0c293b0ab481ab92ed981c3154cd6c0df832617cdd1f3d2b3afd286e98c45
+      candidate found : NO
+      actual sha256   : NOT_AVAILABLE
+      DISPOSITION     : NOT_FOUND
+
+GIT-OBJECT DISPOSITION (authoritative, independent of the filesystem):
+  blob objects present in repository : 0 of 4
+  commits touching these exact paths in ANY ref : 0 for each of the four
+  => the originals were never committed; they existed only in the cleared /tmp lane.
+
+RECOVERY CONCLUSION: ORIGINAL_LOGS_RECOVERED_COUNT=0 ; MISSING=4 ; HASH_MISMATCH=0
+No file was regenerated, reformatted, reconstructed from derived JSON, or re-executed.
+No tooling was re-provisioned. No acceptance test or aggregate was run.

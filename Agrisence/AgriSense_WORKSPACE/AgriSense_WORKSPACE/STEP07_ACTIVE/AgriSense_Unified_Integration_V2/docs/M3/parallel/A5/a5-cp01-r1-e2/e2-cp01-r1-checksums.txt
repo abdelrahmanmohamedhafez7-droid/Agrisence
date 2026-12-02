@@ -1,0 +1,18 @@
+E2 HISTORICAL CHECKSUM VERIFICATION (CP01 and R1)
+=================================================
+Verification subject commit: 483d8a111d723794a6272aaad393137a032a62ad
+Both manifests preserved unchanged; missing-file/mismatch reporting not suppressed.
+
+CP01  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A5/SHA256SUMS
+  entries=16 ; command exit=0 ; OK=16 ; failed=0
+  tail:
+    ./a5-evidence/a5-cp01-tooling-controls.txt: OK
+    ./a5-evidence/a5-cp01-tooling-provenance.txt: OK
+    ./a5-evidence/failed-attempts/attempt1-strict-aggregate-transcript.txt: OK
+
+R1    Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A5/a5-cp01-r1/SHA256SUMS
+  entries=24 ; command exit=0 ; OK=24 ; failed=0
+  tail:
+    ./r1-repro-C-distribution-only-mismatch.json: OK
+    ./r1-strict-aggregate-transcript.txt: OK
+    ./r1-tooling-provenance.txt: OK

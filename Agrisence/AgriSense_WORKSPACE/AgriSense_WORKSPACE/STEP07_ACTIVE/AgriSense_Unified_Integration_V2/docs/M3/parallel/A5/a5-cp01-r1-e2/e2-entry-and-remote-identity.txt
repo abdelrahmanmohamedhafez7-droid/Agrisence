@@ -1,0 +1,33 @@
+E2 ENTRY AND AUTHENTICATED REMOTE IDENTITY VERIFICATION
+======================================================
+repository        : abdelrahmanmohamedhafez7-droid/Agrisence
+normalized origin : https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+execution branch  : parallel/a5-offline-tooling
+publication branch: parallel/a5-offline-tooling (target refs/heads/parallel/a5-offline-tooling)
+
+REQUIRED_START_HEAD : 483d8a111d723794a6272aaad393137a032a62ad
+ACTUAL_START_HEAD   : 483d8a111d723794a6272aaad393137a032a62ad   MATCH
+REQUIRED_START_TREE : 8e6711f787cb655ca756bdce7c052782b3f3e999
+ACTUAL_START_TREE   : 8e6711f787cb655ca756bdce7c052782b3f3e999   MATCH
+DIRECT PARENT       : a113c236874b1b687c71c0ff3ef27a3b76d7d4d1   (== R1 evidence HEAD a113c23)
+WORKTREE CLEAN      : status bytes = 0
+REMOTE ENTRY IDENTITY: 483d8a111d723794a6272aaad393137a032a62ad
+
+ancestry (merge-base --is-ancestor exit 0 each):
+  baseline d57dfd05cee0 exit=0
+  A5-start 40ed0c3f1f4e exit=0
+  executable 9243347933db exit=0
+  R1-head a113c236874b exit=0
+  CP01-head e0586bbef2e6 exit=0
+
+ACCEPTED EXECUTABLE subject 9243347933db5af7afa3ddb31b396a2ba40f55ff tree a35e33e8a850db4b0b92f917860388527ae973e9 PRESERVED (ancestor, unchanged)
+candidate->publication diff: 69 added paths, all evidence-only
+  statuses: A 
+  outside evidence dirs: 0
+0
+
+FROZEN LANES (entry, authenticated remote):
+  MATCH arena/39adb68d-agrisence = 41db190a46bd7427c0077035df8d13c0ceb34a22
+  MATCH arena/33eb9825-agrisence = 73075c2952d1fc4d42a82735e09a883f5443d150
+  MATCH arena/eb780cb6-agrisence = 2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4
+  MATCH arena/ab4efc72-agrisence = 40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9

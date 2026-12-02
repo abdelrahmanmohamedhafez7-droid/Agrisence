@@ -1,0 +1,24 @@
+E2 CHANGED-PATH INVENTORY
+========================
+Mode: ADDITIVE ONLY. No existing tracked file is modified, deleted, renamed or replaced.
+Authorized additions are confined to R/docs/M3/parallel/A5/a5-cp01-r1-e2/
+No original E1 log was added (all four are NOT_FOUND — nothing was published for them).
+
+Files added by this checkpoint:
+  A5-CP01-R1-E2-REPORT.md
+  E2-CENTRAL-PACKET.txt
+  e2-bounded-recovery-inspection.txt
+  e2-changed-path-inventory.txt
+  e2-cp01-r1-checksums.txt
+  e2-e1-manifest-verification.txt
+  e2-e1-manifest-verify-output.txt
+  e2-entry-and-remote-identity.txt
+  e2-procedural-dispositions.txt
+  e2-raw-trace-reconciliation.txt
+  e2-tooling-integrity-qualification.txt
+  SHA256SUMS
+
+Explicitly NOT modified: accepted executable sources, tests, tooling implementation,
+historical R1 wrapper and E1 harness, A4 source-evidence manifest, original E1 SHA256SUMS,
+CP01 evidence, R1 evidence, repository .gitignore, production backend, scientific artifacts,
+client contracts, protected databases, other lanes, frozen A1-A4 branches.

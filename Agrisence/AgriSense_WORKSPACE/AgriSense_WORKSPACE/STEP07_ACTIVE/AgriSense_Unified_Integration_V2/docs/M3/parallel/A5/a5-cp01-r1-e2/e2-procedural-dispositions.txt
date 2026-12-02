@@ -1,0 +1,65 @@
+E2 HISTORICAL PROCEDURAL DISPOSITIONS (centrally approved; preserved verbatim in substance)
+===========================================================================================
+
+E1-G01 — INCORRECT INITIAL PUBLICATION PARENT
+  DISPOSITION=RETAIN_CORRECTED_PUBLICATION_WITH_RECORDED_PROCEDURAL_DEVIATION
+  Record: the original attempted publication was based on the executable subject
+  (9243347933db…) rather than the required continuation evidence HEAD (a113c236874b…).
+  The non-fast-forward push was REJECTED by the remote. The final publication was
+  corrected and independently verified as a direct child of the proper continuation HEAD.
+  E2 RESTATES THIS AS FACT and does not rewrite that history: the published E1 commit
+  483d8a111d72… has direct parent a113c236874b… (verified again at E2 entry).
+  NO HISTORY REWRITE PERFORMED.
+
+E1-G02 — UNINTENDED AGGREGATE EXECUTIONS
+  DISPOSITION=HISTORICAL_NON_AUTHORITATIVE_ATTEMPTS_RECORDED
+  Correct historical statement, preserved verbatim:
+    "No additional full aggregate was required or intentionally commissioned as an
+     authoritative verification step. Unintended aggregate executions occurred during
+     failed harness attempts."
+  E2 confirmation: NO test, aggregate, control or harness was executed in E2. The failed
+  attempts were NOT rerun to recreate their records. Unintended aggregate executions were
+  NOT counted as additional accepted authoritative executions.
+  FAILED_ATTEMPT_EVIDENCE_RETENTION=PARTIAL: the committed harness.stdout.txt and
+  harness.stderr.txt retain the harness-level failure outputs of the corrected sequence,
+  but the per-attempt artifacts produced by the failed harness attempts lived only in the
+  cleared /tmp lane and were never committed. Those specific records are NOT_AVAILABLE and
+  were not regenerated.
+
+E1-G03 — ORIGINAL WORKSPACE MODIFICATION
+  DISPOSITION=PROCEDURAL_DEVIATION_RECORDED_NO_FURTHER_CLEANUP
+  Record: the previous executor reported restoring ten modified paths in the original
+  unpublished Arena workspace. That action was OUTSIDE the authorized E1 write scope.
+  The prior local dirty state and the exact repair attribution were NOT independently
+  established.
+  E2 verbatim facts:
+    - The reported procedural backup /tmp/workspace-repair-backup/ is ABSENT at E2
+      inspection time (environment lifecycle). Its bytes, including the
+      workspace-modified.diff, are therefore NOT_AVAILABLE.
+    - Authenticated GitHub verification at E2 entry confirms the frozen remote branches
+      (A1–A4) and the authorized E1 publication were unaffected by that workspace action.
+  E2 ACTIONS: none. The workspace was NOT restored, reset, cleaned, renamed, reconstructed
+  or overwritten. No backup was deleted or modified (none exists to touch).
+  ORIGINAL_WORKSPACE_ADDITIONAL_MODIFICATION=NONE
+
+ADDITIONAL E2 NOTE ON THIS EXECUTOR'S OWN CONDUCT
+  In E2, read-only verification of the Arena session workspace was intentionally NOT
+  performed and the workspace was NOT touched, because inspecting or repairing it is
+  outside the E2 write scope and E1-G03 records that touching it is itself a deviation.
+  No state was changed in the original unpublished Arena workspace.
+
+REUSABLE WRAPPER AND HARNESS QUALIFICATIONS (Section 14)
+  The accepted candidate-specific R1 and E1 execution evidence remains accepted as-is.
+  The historical R1 isolation wrapper and the E1 supplemental harness are NOT approved as
+  generally fail-closed reusable execution authorities.
+  Binding future requirement, preserved exactly:
+    A5_R1_Q02_REUSABLE_WRAPPER_FAIL_CLOSED_REQUIRED_BEFORE_REUSE
+  E1-specific limitations retained:
+    - Generic cleanliness comparison was not independently fail-closed.
+    - Separate control namespaces were not a continuously observed shared namespace.
+    - Raw execve observation was bounded to the demonstrated dispatch paths.
+    - Complete temporal pristine-tooling integrity remains not independently established
+      for E1 (see e2-tooling-integrity-qualification.txt; R1-scope before/after is genuine
+      but separate).
+  NO general-purpose harness correction or rewrite was performed in E2. Neither historical
+  harness was modified.

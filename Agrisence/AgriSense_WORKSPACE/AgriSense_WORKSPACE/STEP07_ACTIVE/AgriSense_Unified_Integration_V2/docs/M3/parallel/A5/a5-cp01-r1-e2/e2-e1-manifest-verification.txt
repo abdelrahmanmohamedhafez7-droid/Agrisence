@@ -1,0 +1,48 @@
+E2 ORIGINAL E1 MANIFEST VERIFICATION AND PACKAGE COMPLETENESS
+============================================================
+Verification subject commit: 483d8a111d723794a6272aaad393137a032a62ad
+Manifest (UNCHANGED): Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A5/a5-cp01-r1-e1/SHA256SUMS
+
+ORIGINAL_E1_MANIFEST_ENTRIES = 47
+E1 published tracked files at that commit (git ls-tree, not a filesystem listing) = 44
+  of which the manifest itself = 1 ; manifest-referenced tracked files = 43
+
+COMMAND: cd <checkout>/<E1 dir> && sha256sum -c SHA256SUMS
+ACTUAL EXIT STATUS = 1  (missing files reported, NOT suppressed)
+OK entries        = 43
+FAILED open/read  = 4
+hash mismatches   = 0
+
+The four failing manifest lines, verbatim:
+  E1-NC01/E1-NC01.execs.log: FAILED open or read
+  E1-NC02/E1-NC02.execs.log: FAILED open or read
+  E1-POS/E1-POS.execs.log: FAILED open or read
+  harness.log: FAILED open or read
+
+Harness.stdout.txt line format note: this gen of manifest hash lines use
+'<sha>  <path>' (two spaces, no ./ prefix), so the four expected digests in
+Section 6 match the manifest EXACTLY:
+  MATCH E1-NC01/E1-NC01.execs.log
+  MATCH E1-NC02/E1-NC02.execs.log
+  MATCH E1-POS/E1-POS.execs.log
+  MATCH harness.log
+
+IGNORE-RULE CAUSE (established by actual read-only inspection, not assumed):
+  git check-ignore -v -- <E1 dir>/E1-NC01/E1-NC01.execs.log
+    -> R/.gitignore:12:*.log
+  git check-ignore -v -- <E1 dir>/harness.log
+    -> R/.gitignore:12:*.log
+  CAUSE=ESTABLISHED: the four logs matched the repository ignore rule '*.log'
+  (R/.gitignore line 12). The E1 export step copied them to disk but the staged set
+  was built WITHOUT forced inclusion, so they were silently excluded. Local
+  filesystem completeness did not establish committed-tree completeness.
+  The ignore rule was NOT modified in E2.
+
+PACKAGE COMPLETENESS (actual, as published):
+  E1_PACKAGE_FILE_COUNT=44 (of 48 intended)
+  E1_ORIGINAL_MANIFEST_VERIFICATION=43_OF_47 (INCOMPLETE, NOT a PASS)
+  E1_MANIFEST_MATCHED_ENTRIES=43
+  E1_MANIFEST_MISSING_ENTRIES=4
+  E1_MANIFEST_HASH_MISMATCHES=0
+  E1_MANIFEST_VERIFICATION_EXIT=1
+  The committed E1 set equals (original manifest - 4 unrecoverable logs) + the manifest itself.

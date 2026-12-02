@@ -1,0 +1,52 @@
+A5-CP01-R1-E1-REPORT.md: OK
+E1-CENTRAL-PACKET.txt: OK
+sha256sum: E1-NC01/E1-NC01.execs.log: No such file or directory
+E1-NC01/E1-NC01.execs.log: FAILED open or read
+E1-NC01/E1-NC01.exit.txt: OK
+E1-NC01/E1-NC01.stderr.txt: OK
+E1-NC01/E1-NC01.stdout.txt: OK
+sha256sum: E1-NC02/E1-NC02.execs.log: No such file or directory
+E1-NC02/E1-NC02.execs.log: FAILED open or read
+E1-NC02/E1-NC02.exit.txt: OK
+E1-NC02/E1-NC02.stderr.txt: OK
+E1-NC02/E1-NC02.stdout.txt: OK
+sha256sum: E1-POS/E1-POS.execs.log: No such file or directory
+E1-POS/E1-POS.execs.log: FAILED open or read
+E1-POS/E1-POS.exit.txt: OK
+E1-POS/E1-POS.stderr.txt: OK
+E1-POS/E1-POS.stdout.txt: OK
+cp01-checksums-publication.txt: OK
+cp01-checksums.txt: OK
+disposable_root_tool.py: OK
+e1-NC01-tooling-identity.json: OK
+e1-NC02-tooling-identity.json: OK
+e1-POS-tooling-identity.json: OK
+e1-changed-path-inventory.txt: OK
+e1-checksum-verification.txt: OK
+e1-control-evaluation.json: OK
+e1-entry-and-remote-verification.txt: OK
+e1-execution-checkout.txt: OK
+e1-harness-self-tests.json: OK
+e1-harness-transcript.txt: OK
+e1-integrity-before-after.txt: OK
+e1-isolation-facts.txt: OK
+e1-mutation-observations.txt: OK
+e1-no-dispatch-method-and-limitations.txt: OK
+e1-post-execution-probes.json: OK
+e1-pre-isolation-probes.json: OK
+e1-pristine-tooling-inventory.json: OK
+e1-publication-checkout.txt: OK
+e1-remote-refs.txt: OK
+e1-tooling-provenance.txt: OK
+e1_config.json: OK
+e1_evaluate.py: OK
+e1_harness.sh: OK
+e1_selftest.py: OK
+exec_tracer.c: OK
+sha256sum: harness.log: No such file or directory
+harness.log: FAILED open or read
+harness.stderr.txt: OK
+harness.stdout.txt: OK
+pristine_reuse_verify.py: OK
+r1-checksums.txt: OK
+sha256sum: WARNING: 4 listed files could not be read
