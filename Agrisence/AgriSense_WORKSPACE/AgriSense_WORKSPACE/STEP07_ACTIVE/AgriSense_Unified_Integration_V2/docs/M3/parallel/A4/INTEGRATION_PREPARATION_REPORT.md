@@ -286,10 +286,12 @@ Central integration alone publishes actual final versioned packages at the accep
 gate. This lane stops here for independent review. PHYSICAL_ACTUATION=NOT_AUTHORIZED;
 MERGE=NOT_AUTHORIZED.
 
-A4-R1 additions (all lane-internal, uncommitted at report time):
+A4-R1 additions (all lane-internal):
 `conformance/tools/{git_ownership.py, check_ownership_controls.py,
 strict_policy.py, provision_tooling.py, check_tooling_controls.py,
 check_route_registration.py, check_fixture_semantics.py, check_r1_controls.py,
 check_manifest_controls.py}`; regenerated lane artifacts listed in the R1
-section above; `source-evidence-manifest.json` reconciled to 144 measured
-entries.
+section above; `source-evidence-manifest.json` reconciled to the measured
+lane file set (147 entries after the a4-r1 evidence commit); R1 publication
+evidence under `evidence/a4-r1/` (candidate identity, Step C execution record,
+verbatim strict-run log on candidate `4c6e69ef…`).

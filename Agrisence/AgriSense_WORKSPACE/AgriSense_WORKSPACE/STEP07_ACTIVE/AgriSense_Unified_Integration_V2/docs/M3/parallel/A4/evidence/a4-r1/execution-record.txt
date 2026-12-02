@@ -1,0 +1,16 @@
+A4-R1 Step C execution record (strict offline conformance on the exact candidate)
+EXECUTION_COMMAND=python3 <a4>/conformance/run_all_checks.py <a4> <backend> --strict --expected-head 4c6e69efb9fe144ad419ade0636b11f4a9345cc4
+EXECUTED_FROM=pristine git clone of the candidate (lane-private temp dir; protected checkout NOT a write target; runner must not mutate candidate or historical evidence)
+CANDIDATE_EXECUTED=4c6e69efb9fe144ad419ade0636b11f4a9345cc4 (clone HEAD verified; git status --porcelain = 0 lines AFTER execution; head unchanged)
+TOOLING_RESTORED_FRESH=yes — provision_tooling.py --tooling-root <lane-private temp> --strict; empty-root restoration; network used ONLY for the documented provisioning fetch (pinned canonicalizer tarball, hash-verified after extract); rfc8785 wheel installed offline from the hash-verified pinned file
+TOOLING_IDENTITIES: python=/bin/bash: line 32: "/home/user/a4-r1-tooling-Y3sXnW/venv/bin/python": No such file or directory; node=v22.22.3; canonicalize.js sha256=f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438; rfc8785=0.1.4 (wheel sha256 520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48)
+TOOLING_VERIFY=provision_tooling.py --verify-only --strict => TOOLING OK: 0 issue(s)
+STRICT_CONFORMANCE_PASSED=31
+STRICT_CONFORMANCE_FAILED=0
+STRICT_CONFORMANCE_SKIPPED=0
+STRICT_CONFORMANCE_EXIT=0
+POLICY=STRICT_ACCEPTANCE (any SKIP or FAIL of a mandatory check fails; skips are never acceptance; PARTIAL_DIAGNOSTIC is the default and is NOT interchangeable with this record)
+NOTE: an earlier Step C attempt with --expected-branch failed closed (BRANCH_MISMATCH: the pristine clone has detached HEAD, current=''); this is the validator working as designed. The rerun pins candidate identity via --expected-head (the commit IS the candidate identity); branch identity was verified separately on the real checkout (git branch --show-current = arena/ab4efc72-agrisence).
+COVERAGE: P1 inventory cross-check (61 routes measured against fresh extraction; 89 matrix rows; 25 protected blobs) | P2 flutter 817/0 | P3 embedded 165/0 | P4a F01 python 108/108+69/69+9/9 | P4b node v1 47/7 + v2 51/3 | P5a GUI 563/0 | P5b 4/4 | P5c smoke 81/0 | P6 future-design 12x14/69 citations | P7a/P7b ownership+credentials | P8 manifest 144 measured entries | P9 route registration 61/61/61 + 12/12 controls | P10 fixture semantics 6/6 controls | P11 ownership controls 22/22 | P12 tooling controls 11/11 | P13 R1 controls 13/13 | P14 manifest controls 11/11 | P15 ownership gate PASS (head=4c6e69ef, committed=145, staged=0, unstaged=0, untracked=0) | N1-N11 all detected
+BEFORE_AFTER_OWNERSHIP: pre-execution ownership gate PASS on the real checkout (head=d51869b, 136 committed + 23 unstaged + 9 untracked, all lane); post-execution clone porcelain=0 (candidate immutable)
+PROTECTED_INTEGRITY: P1 25 protected blobs git-hash-verified unchanged; baseline ancestry verified; frozen V3/V4 digests unchanged (46d4a1d4.../61d2ec02...)

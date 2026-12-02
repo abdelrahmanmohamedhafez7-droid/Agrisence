@@ -53,8 +53,8 @@
     },
     {
       "path": "INTEGRATION_PREPARATION_REPORT.md",
-      "sha256": "7dda409245f04a1a6dddc45e85e68be85c418388b5805fe352459c7da04b9844",
-      "bytes": 20413
+      "sha256": "620bae3060f5d221476e09cf23852e3baf29bc7744b8bb79e4677d0004409924",
+      "bytes": 20584
     },
     {
       "path": "conformance/check_embedded_package.py",
@@ -73,8 +73,8 @@
     },
     {
       "path": "conformance/run_all_checks.py",
-      "sha256": "941f4896d81748e220079ba085fd6c37f1f06154f28d7a0eafb6fd3efd21c226",
-      "bytes": 32928
+      "sha256": "80e998fc1711183dfcf2c6300b902aa451d40922e1ec316c53e0dfdbd2a63213",
+      "bytes": 33618
     },
     {
       "path": "conformance/tools/build_future_design.py",
@@ -215,6 +215,21 @@
       "path": "evidence/a4-cp00/verification.md",
       "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf",
       "bytes": 5260
+    },
+    {
+      "path": "evidence/a4-r1/candidate-identity.txt",
+      "sha256": "784290245b999cab91ce4cd82b12ae22574cd2d958b4bf801ae6a1d7f5eda644",
+      "bytes": 742
+    },
+    {
+      "path": "evidence/a4-r1/execution-record.txt",
+      "sha256": "6fa28594c6527b9521b3a1a57ff263274a0f3db7be786b9e94bcdd88953a5e90",
+      "bytes": 2980
+    },
+    {
+      "path": "evidence/a4-r1/strict-run-on-candidate.txt",
+      "sha256": "fc1e9e651c9b1c91f6a142c0243fa05bc779d701efcae2fd7ee78a31012e16db",
+      "bytes": 3998
     },
     {
       "path": "future-design/README.md",

@@ -1,0 +1,42 @@
+# A4-06 run_all_checks — baseline d57dfd05 — offline; PHYSICAL_ACTUATION=NOT_AUTHORIZED
+# policy=STRICT_ACCEPTANCE (any SKIP or FAIL fails; skips are never acceptance)
+# a4=/home/user/a4-r1-clone-AyROOS/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4
+# backend=/home/user/a4-r1-clone-AyROOS/repo/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+# repo_root=/home/user/a4-r1-clone-AyROOS/repo
+
+[PASS] P1 A4-01 inventory cross-check — 61 routes source-verified, 89 matrix rows consistent, 25 protected blobs unchanged, baseline+vocab OK
+[PASS] P2 A4-02 flutter conformance — A4 flutter conformance: checks_run=817 failures=0
+[PASS] P3 A4-03 embedded conformance — checks_run=165 failures=0
+[PASS] P5a A4-04 GUI static conformance — checks_run=563 failures=0
+[PASS] P5b A4-04 GUI self-test controls — 4/4 negative controls detected
+[PASS] P5c A4-04 GUI runtime smoke — GUI smoke test: checks=81 failures=0
+[PASS] P6 A4-05 future-design check — CHECK OK packages=12 citations=69 (14 sections each, hashes verified)
+[PASS] P4a F01 python reference checks (rfc8785) — vectors 108/108 · digest-sha256 69/69 · probes 9/9 · failures 0
+[PASS] P4b F01 node vector verify (v1) — Node v22.22.3: 47 canonical byte and SHA-256 comparisons passed; 7 malformed raw cases not tested by JSON.pars
+[PASS] P4b F01 node vector verify (v2) — Node v22.22.3: 51 canonical byte and SHA-256 comparisons passed; 3 malformed raw cases not tested by JSON.pars
+[PASS] P7a lane path ownership — 145 changed/untracked paths, all under Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACT...
+[PASS] P7b credential scan (lane files) — 0 hits
+[PASS] P8 source-evidence-manifest self-consistency — 144 artifacts verified (137 nested), measured against live tree
+[PASS] P9 route-registration reconciliation (R04) — reconciliation failures: 0 | registration controls: 12/12 passed
+[PASS] P10 fixture-semantic verification (R04) — semantic controls: 6/6 passed | fixture semantics: failures=0 control_failures=0
+[PASS] P11 Git ownership controls (R02) — [PASS] C12 gitlink/submodule change fails — rejected with GITLINK_UNAUTHORIZED
+[PASS] P12 strict-tooling controls (R03) — [PASS] T08 required evidence absent/invalid — both signatures raised
+[PASS] P13 R1 anti-regression controls (R01/R06) — R1 anti-regression controls: 13/13 passed; baseline failures: 0
+[PASS] P14 manifest scope/tamper controls (R05) — manifest controls: 11/11 passed; measured entries=144 (historical log '37 artifacts verified' preserved)
+[PASS] P15 fail-closed Git ownership gate (R02) — OWNERSHIP PASS head=4c6e69efb9fe committed=145 staged=0 unstaged=0 untracked=0 all under Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPAC...
+
+# negative controls (each injected defect must be detected):
+[PASS] N1 nonexistent-route-as-implemented — detected (exit=1, anchor 'ENDPOINT_NOT_IN_INVENTORY')
+[PASS] N2 unsupported-as-success — detected (exit=1, anchor 'EXPECT_MISMATCH')
+[PASS] N3 invalid-fixtures — detected (exit=1, anchor 'JSON_SYNTAX')
+[PASS] N4 version-mismatch — detected (exit=1, anchor 'VERSION_MISMATCH')
+[PASS] N5 modified-vectors — detected (exit=1, anchor 'differs')
+[PASS] N6 GUI/fixture-mismatch — detected (exit=1, anchor 'STALE or tampered')
+[PASS] N7 unauthorized-paths — detected (exit=1, anchor 'api/app.py')
+[PASS] N8 wrong-physical-authority-claims — detected (exit=1, anchor 'forbidden physical-authority claim')
+[PASS] N9 invented-route-in-inventory — detected (exit=1, anchor 'ROUTE_NOT_IN_EXTRACTION')
+[PASS] N10 fixture-journey-literal-mutation — detected (exit=1, anchor 'JOURNEY_LITERALS_MISMATCH')
+[PASS] N11 ownership-validator-rejects-out-of-lane — detected (exit=1, anchor 'OWNERSHIP FAIL')
+
+run_all[STRICT_ACCEPTANCE]: passed=31 failed=0 skipped=0 total=31
+STRICT_ACCEPTANCE: passed — 0 mandatory failures, 0 mandatory skips

@@ -1,0 +1,10 @@
+A4-R1 candidate identity (recorded at Step B, before any evidence write)
+CANDIDATE_COMMIT=4c6e69efb9fe144ad419ade0636b11f4a9345cc4
+CANDIDATE_TREE=e75ce1bc5b308eec5d992507397b06408467d1d5
+BASELINE=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+BASELINE_ANCESTRY=VERIFIED (git merge-base --is-ancestor: baseline is ancestor of candidate)
+EXECUTION_BRANCH=arena/ab4efc72-agrisence
+SOURCE_BRANCH=parallel/integration-preparation (immutable; not pushed to; source head d57dfd05 unchanged)
+CHANGED_PATHS_VS_PARENT=32 (all under lane prefix; verified 0 outside)
+WORKTREE_STATUS_AT_CANDIDATE=clean (0 porcelain lines)
+TOOLING_COMMIT=5c5e2e47edbf4a8ce299427294e804379bb6db03 (runner tooling-root configurability; committed after candidate, before evidence)
