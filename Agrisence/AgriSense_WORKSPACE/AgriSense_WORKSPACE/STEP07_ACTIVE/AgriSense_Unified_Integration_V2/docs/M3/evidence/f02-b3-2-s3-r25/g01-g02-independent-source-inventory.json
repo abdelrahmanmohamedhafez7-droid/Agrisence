@@ -2301,11 +2301,21 @@
         "unknown key behavior"
       ],
       "mandatory_proof_nodes": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict"
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar"
       ],
       "proof_mappings": [
         {
           "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar",
           "mapping_status": "BOUNDED_ONLY"
         }
       ],
@@ -2314,7 +2324,9 @@
         "services/preplanting_service.py::evaluate_preplanting@440#rule2"
       ],
       "independent_oracle_ids": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict"
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar"
       ],
       "retained_release_ids": [
         "R25"
@@ -2332,15 +2344,15 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Mandatory selected nodes only; not independent approval or global closure."
+        "scope": "Accepted e650 selected proof covers only mandatory_nodes_at_execution, not later additions.",
+        "mandatory_nodes_at_execution": [
+          "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict"
+        ]
       },
       "symbolic_crop_alias_scope": "3269 static crop alias languages restricted to literal tokens and decimal-index repetition; structural template feature agreement, plus unsupported-operator and wrong-feature controls; reference paths and full validator-key-domain proof remain separate.",
-      "supplementary_proof_nodes": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
-        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar"
-      ],
       "supplementary_junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-symbolic-focused-junit.xml",
-      "supplementary_execution_status": "PASS_DIRTY_SOURCE_3bfb38c974e446934582ff9243b098de7ac7058f205458e63c23485e35abe506"
+      "supplementary_execution_status": "PASS_DIRTY_SOURCE_3bfb38c974e446934582ff9243b098de7ac7058f205458e63c23485e35abe506",
+      "new_mandatory_execution": "ACCEPTED_BOUNDED_PRECOMMIT_ONLY; COMMITTED_EXECUTION_PENDING"
     },
     {
       "condition_id": "G02-08",

@@ -573,7 +573,9 @@
       "global_obligation_id": "independent_all_supported_paths_and_ambiguities",
       "proof_group": "rule2_structured_static_intersections",
       "required_proof_nodes": [
-        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict"
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict",
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates",
+        "test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar"
       ],
       "source_symbols": [
         "preprocessing.feature_compatibility._resolve_dynamic_profile",
