@@ -1823,3 +1823,82 @@ def test_condition_source_callsite_and_proof_references_resolve():
             assert f'tests/{suite}.py' in inventory['source_files']
             source = (root / f'tests/{suite}.py').read_text(encoding='utf-8')
             assert _ast_has_qualified_definition(source, test_name.split('[', 1)[0])
+
+
+def _rule2_crop_symbolic_alias_agreement(matrix):
+    """Check whole literal/digit alias languages, not one witness per alias.
+
+    Canonical nonnegative list indices are ASCII decimal. The static regexes
+    over-approximate them as Unicode decimal digit runs. Quoted/delimited keys
+    cannot match these literal-dot crop aliases. An end-anchor newline cannot
+    be a mapped final field: every Rule2 grammar ends in a literal or index.
+    Unsupported regex forms fail this proof closed.
+    """
+    templates = [row for row in matrix['dynamic_profile_grammar'] if row['boundary'] == 'rule2']
+    aliases = [row for row in matrix['path_aliases'] if row['consumer'] == 'rule2' and 'crops' in row['pattern']]
+    assert len(aliases) == 3269
+    assert all(row['segments'][-1] != '$crop' and row['segments'][-1] not in
+               ('$environment', '$stage', '$period', '$reference') for row in templates)
+    sentinel = '__AGRI_DECIMAL_INDEX__'
+    for alias in aliases:
+        parsed = list(_parser.parse(alias['pattern'], 0))
+        assert str(parsed[0][0]) == str(parsed[-1][0]) == 'AT'
+        assert parsed[0][1] == _constants.AT_BEGINNING and parsed[-1][1] == _constants.AT_END
+        symbolic = ''
+        for op, arg in parsed[1:-1]:
+            if op == _constants.LITERAL:
+                symbolic += chr(arg)
+            elif op == _constants.MAX_REPEAT:
+                minimum, maximum, body = arg
+                assert (minimum, maximum) == (1, _constants.MAXREPEAT)
+                assert list(body) == [(_constants.IN, [(_constants.CATEGORY, _constants.CATEGORY_DIGIT)])]
+                symbolic += sentinel
+            else:
+                raise AssertionError(f'unsupported crop alias operator: {op}')
+        assert symbolic.startswith('args[0].crops.') and '"' not in symbolic and '\\' not in symbolic
+        segments = ['crops']
+        for part in symbolic[len('args[0].crops.'):].split('.'):
+            match = re.fullmatch(r'([^\[\]]+)(?:\[(' + sentinel + r')\])?', part)
+            assert match, (alias, symbolic)
+            segments.append(match.group(1))
+            if match.group(2):
+                segments.append(sentinel)
+        matches = []
+        for row in templates:
+            pattern = row['segments']
+            if len(pattern) != len(segments):
+                continue
+            valid = True
+            for token, value in zip(pattern, segments):
+                if token == '$index':
+                    valid &= value == sentinel
+                elif token == '$environment':
+                    valid &= value in ('open_field', 'greenhouse')
+                elif token in ('$crop', '$stage', '$period', '$reference'):
+                    valid &= isinstance(value, str) and bool(value) and value != sentinel
+                else:
+                    valid &= token == value
+            if valid:
+                matches.append(row['feature'])
+        assert matches and set(matches) == {alias['feature']}, (alias, symbolic, matches)
+    return True
+
+
+def test_rule2_crop_alias_whole_language_agrees_with_structured_templates():
+    from preprocessing.feature_compatibility import _feature_matrix
+    assert _rule2_crop_symbolic_alias_agreement(_feature_matrix())
+
+
+def test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar():
+    import copy
+    from preprocessing.feature_compatibility import _feature_matrix
+    matrix = copy.deepcopy(_feature_matrix())
+    alias = next(row for row in matrix['path_aliases'] if row['consumer'] == 'rule2' and 'crops' in row['pattern'])
+    alias['feature'] = 'rule2.unrelated_feature'
+    with pytest.raises(AssertionError):
+        _rule2_crop_symbolic_alias_agreement(matrix)
+    matrix = copy.deepcopy(_feature_matrix())
+    alias = next(row for row in matrix['path_aliases'] if row['consumer'] == 'rule2' and 'crops' in row['pattern'])
+    alias['pattern'] = alias['pattern'].replace('crops', '(?:crops|other)', 1)
+    with pytest.raises(AssertionError):
+        _rule2_crop_symbolic_alias_agreement(matrix)

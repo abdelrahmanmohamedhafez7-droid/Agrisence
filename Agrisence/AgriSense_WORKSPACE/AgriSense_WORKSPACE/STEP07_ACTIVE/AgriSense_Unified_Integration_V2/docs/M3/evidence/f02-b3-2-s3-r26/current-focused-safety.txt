@@ -1,0 +1,12 @@
+POST_FOCUSED_SAFETY
+ABSENT=data/agrisense_state.sqlite3
+ABSENT=data/agrisense_state.sqlite3-wal
+ABSENT=data/agrisense_state.sqlite3-shm
+ABSENT=data/agrisense_state.sqlite3-journal
+d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff  data/AGRIDATA.xlsx
+f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b  config/core_component_registry.json
+f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f  config/irrigation_simulation_thresholds.json
+6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539  config/profiles_dynamic_draft.json
+22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed  /home/user/.cache/agrisense-b32/python312/bin/python3.12
+c28cb0cda6020e407f2683a2a8cf637ec40575f15f39d4281ef155a516b19b2b  /home/user/.cache/agrisense-b32/deps/lib64/libcrypto.so.3
+POST_FOCUSED_STATUS=PASS
