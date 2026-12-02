@@ -1,0 +1,36 @@
+# A4 Path Ownership Manifest — deny-by-default enforcement record
+# Lane: A4 | Execution branch: arena/ab4efc72-agrisence
+# Immutable baseline: d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d (parallel/integration-preparation)
+# Mapping approval: owner approved arena/ab4efc72-agrisence as A4 execution branch (2026-12-02, session question a4_branch_mapping_approval)
+#
+# WRITABLE PREFIX (A4-exclusive, backend-root-relative):
+#   docs/M3/parallel/A4/
+#
+# Everything else in the repository is READ-ONLY for this lane, including:
+#   api/**, agrisense/**, services/**, rules/**, config/**, contracts/**, iot/**,
+#   models/**, preprocessing/**, controllers/**, data_collection/**, components/**,
+#   scripts/**, tests/**, tests_disease/**, docs/M3/** (outside parallel/A4),
+#   docs/M3/evidence/**, frozen V3/V4 plans, progress docs, other lanes' files.
+#
+# Enforcement procedure (before every commit and push):
+#   1. git status --porcelain=v1 --untracked-files=all
+#   2. git diff --no-renames --name-only -z <baseline>...HEAD   (aggregate, NUL-delimited)
+#   3. git diff --cached --no-renames --name-only -z            (staged)
+#   4. git diff --no-renames --name-only -z                     (unstaged)
+#   5. git ls-files --others --exclude-standard -z              (untracked)
+#   6. every path must start with docs/M3/parallel/A4/ ; rename old/new sides both checked
+#   7. verify file modes/symlinks/binaries of new files; verify protected source hashes unchanged
+#   8. no credentials, live databases, or sensitive data in any staged file
+#   Any violation = HARD STOP with exact blocker report. Never `git add .`.
+#
+# Files owned by this lane (appended as created; status: A=added by A4):
+A docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py
+A docs/M3/parallel/A4/conformance/tools/extract_route_inventory.py
+A docs/M3/parallel/A4/evidence/a4-01/route-extraction-raw.json
+A docs/M3/parallel/A4/evidence/a4-01/test-reference-counts.json
+A docs/M3/parallel/A4/evidence/a4-cp00/verification.md
+A docs/M3/parallel/A4/interface-inventory.json
+A docs/M3/parallel/A4/interface-inventory.md
+A docs/M3/parallel/A4/interface-status-matrix.json
+A docs/M3/parallel/A4/path-ownership-manifest.txt
+A docs/M3/parallel/A4/source-evidence-manifest.json

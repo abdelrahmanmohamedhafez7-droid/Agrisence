@@ -1,0 +1,1288 @@
+{
+  "manifest": {
+    "artifact": "interface-status-matrix.json",
+    "lane": "A4",
+    "generated_at_utc": "2026-12-02T11:00:43+00:00",
+    "generated_by": "docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py",
+    "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "approved_source_branch": "parallel/integration-preparation",
+    "execution_branch": "arena/ab4efc72-agrisence",
+    "openapi_status": "STATIC_INVENTORY_ONLY",
+    "openapi_rationale": "No isolated supported runtime with FastAPI is available in the A4 sandbox (python3 -c 'import fastapi' fails; system Python 3.11.2, no venv). Per assignment, no heavyweight ML runtime is reconstructed for static contract discovery and no OpenAPI output is fabricated. Actual OpenAPI generation is deferred to the integrated regression on the accepted combined source.",
+    "status_vocabulary": [
+      "IMPLEMENTED_AT_R12",
+      "REFERENCE_OFFLINE_ONLY",
+      "PLANNED",
+      "BLOCKED",
+      "FIXTURE_ONLY"
+    ],
+    "evidence_status_vocabulary_note": "Implementation status and evidence status are separate dimensions: every IMPLEMENTED_AT_R12 route here carries evidence_status STATIC_SOURCE_IDENTIFIED (not runtime-tested by A4).",
+    "route_count_decorated": 61,
+    "route_count_inventory": 61,
+    "dynamic_registration_reconciled": [
+      {
+        "finding": "app.py lines 2672-2678 copy APIRoute objects whose path is in _DISEASE_ROUTES ('/api/v1/models', '/api/v1/guidance/coverage', '/api/v1/image-guidance/{crop_type}', '/api/v1/disease/predict') from agrisense.api app into the canonical app; the standalone app itself is NOT mounted and its middleware/CORS is NOT transferred.",
+        "reconciliation": "These 4 routes are recorded as canonical_mounted=true with application=canonical_team_backend and dual provenance; standalone variants of other disease routes remain canonical_mounted=false."
+      }
+    ]
+  },
+  "matrix": [
+    {
+      "route_id": "CAN-GET-/",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/health",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 5,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/health",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/health",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 6,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/iot/status",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/iot/status",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/iot/contracts",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/iot/contracts",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/config",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/config",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/providers",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/providers",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/models/registry",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/models/registry",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-PUT-/api/v1/models/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "method": "PUT",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-DELETE-/api/v1/models/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "method": "DELETE",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/models/crops",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/models/crops",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "test_reference_files": 3,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/models/reload",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/models/reload",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/sensors/registry",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/sensors/registry",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/sensors/mapping",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/sensors/mapping",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-PUT-/api/v1/sensors/registry/{sensor_id}",
+      "application": "canonical_team_backend",
+      "method": "PUT",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-DELETE-/api/v1/sensors/registry/{sensor_id}",
+      "application": "canonical_team_backend",
+      "method": "DELETE",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/sensors/reload",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/sensors/reload",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/pre-planting/evaluate",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/pre-planting/evaluate",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "test_reference_files": 5,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/profiles/crops",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/profiles/crops",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/profiles/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-PUT-/api/v1/profiles/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "method": "PUT",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-DELETE-/api/v1/profiles/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "method": "DELETE",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/profiles/reload",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/profiles/reload",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-PUT-/api/v1/irrigation/state",
+      "application": "canonical_team_backend",
+      "method": "PUT",
+      "path": "/api/v1/irrigation/state",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "trusted_adapter_token (403 fail-closed); farm/plot is a persistence partition, NOT authentication",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 5,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/irrigation/confirmed-dose",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/irrigation/confirmed-dose",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "trusted_adapter_token (403 fail-closed)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 7,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/irrigation/state",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/irrigation/state",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none (read)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 5,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/pump-simulation/operations",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 7,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/pump-simulation/operations/{operation_id}",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/pump-simulation/operations",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 7,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/pump-simulation/accounting",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/accounting",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 3,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/initialize",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/initialize",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 6,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/evaluate",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/evaluate",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 4,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/operations",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 6,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/vent-simulation/operations/{operation_id}",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/vent-simulation/state",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/state",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 4,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/overrides",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/vent-simulation/overrides/{override_id}/release",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/vent-simulation/overrides/{override_id}",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/vent-simulation/overrides",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/overrides",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J6"
+      ],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/readings",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/readings",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 14,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/readings/batch",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/readings/batch",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/cycle",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/cycle",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 13,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-DELETE-/api/v1/readings",
+      "application": "canonical_team_backend",
+      "method": "DELETE",
+      "path": "/api/v1/readings",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 14,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/rules/5/evaluate",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/rules/5/evaluate",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/integration/status",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/integration/status",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/components",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/components",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 4,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/workflow/plan",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/workflow/plan",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/workflow/dependencies",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/workflow/dependencies",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/evaluate",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/evaluate",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/monitor",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/monitor",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "STD-GET-/health",
+      "application": "standalone_disease_app",
+      "method": "GET",
+      "path": "/health",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": false,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 6,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/models",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/models",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 5,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "STD-GET-/api/v1/components",
+      "application": "standalone_disease_app",
+      "method": "GET",
+      "path": "/api/v1/components",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": false,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 4,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/guidance/coverage",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/guidance/coverage",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 1,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-GET-/api/v1/image-guidance/{crop_type}",
+      "application": "canonical_team_backend",
+      "method": "GET",
+      "path": "/api/v1/image-guidance/{crop_type}",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "CAN-POST-/api/v1/disease/predict",
+      "application": "canonical_team_backend",
+      "method": "POST",
+      "path": "/api/v1/disease/predict",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": true,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "test_reference_files": 8,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "STD-POST-/api/v1/rules/{rule_number}/evaluate",
+      "application": "standalone_disease_app",
+      "method": "POST",
+      "path": "/api/v1/rules/{rule_number}/evaluate",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": false,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 0,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "STD-POST-/api/v1/simulation/evaluate",
+      "application": "standalone_disease_app",
+      "method": "POST",
+      "path": "/api/v1/simulation/evaluate",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": false,
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "journeys": [],
+      "test_reference_files": 2,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-f01_message_schema-v1",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/v1/message.schema.json",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-f01_message_schema-v2",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/v2/message.schema.json",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-f01_message_schema-v3",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/v3/message.schema.json",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-jcs_sha256_vectors-v1",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/vectors/v1/vectors.json + verify-node.cjs",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-jcs_sha256_vectors-v2",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/vectors/v2/vectors.json + verify-node.cjs",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-rest_projection_mock-1.0.0-draft",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/rest/v1/openapi.json + fixtures.json",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-rest_projection_mock-2.0.0-draft",
+      "application": "reference_asset",
+      "method": null,
+      "path": "contracts/f01/rest/v2/openapi.json + fixtures.json",
+      "status": "REFERENCE_OFFLINE_ONLY",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-legacy_device_telemetry_envelope-1.0",
+      "application": "reference_asset",
+      "method": null,
+      "path": "iot/contracts.py (TELEMETRY_SCHEMA_VERSION='1.0')",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-workflow_graph-schema_version 1.0",
+      "application": "reference_asset",
+      "method": null,
+      "path": "config/workflow_graph.json",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-component_registry-n/a",
+      "application": "reference_asset",
+      "method": null,
+      "path": "config/core_component_registry.json + services/core_component_registry.py",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "REF-disease_component_registry-v1.5",
+      "application": "reference_asset",
+      "method": null,
+      "path": "component_registry.json + agrisense/component_registry.py + agrisense/component_lifecycle.py",
+      "status": "IMPLEMENTED_AT_R12",
+      "canonical_mounted": null,
+      "evidence_status": "ACCEPTED_OFFLINE_REFERENCE_ASSET",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-B4 atomic telemetry/heartbeat ingress endpoint (",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-F02-C durable freshness/recovery status endpoint",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-F03 command ledger / transactional outbox / ACK-",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-F04 secure continuous transport (MQTT candidate)",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-F05 IoT integration acceptance gate",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M3-G01 users/roles/membership/tenant authenticat",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M3-G02 autonomous scheduler/workers",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M3-G03 camera capture scheduling/durable storage",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M3-G04 faults/alerts/notification delivery",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M3-G05 component lifecycle hardening MOD-01..12",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M3-G06 six-journey integrated acceptance",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "PLANNED-M5 release/deployment readiness",
+      "application": "future_milestone",
+      "method": null,
+      "path": null,
+      "status": "PLANNED",
+      "canonical_mounted": null,
+      "evidence_status": "NOT_IMPLEMENTED_AT_R12",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "BLOCKED-Physical actuation (pump/vent/window/servo comma",
+      "application": "capability",
+      "method": null,
+      "path": null,
+      "status": "BLOCKED",
+      "canonical_mounted": null,
+      "evidence_status": "Actuator execution intentionally disabled at R12 (app description; DisabledESP32Adapter; actuation_enabled=false everywhere); hardware uncommissioned; physical authorization requires M4-C and separate owner approval.",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "BLOCKED-Production MQTT broker / trusted publisher princ",
+      "application": "capability",
+      "method": null,
+      "path": null,
+      "status": "BLOCKED",
+      "canonical_mounted": null,
+      "evidence_status": "No broker, TLS, ACL or credential provisioning exists; F04 gate open (V4 D3).",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "BLOCKED-Durable IoT ingestion / replay / grants at runti",
+      "application": "capability",
+      "method": null,
+      "path": null,
+      "status": "BLOCKED",
+      "canonical_mounted": null,
+      "evidence_status": "B1/B2/B3.1 primitives exist as bounded accepted offline components; production-grade B4 ingress not implemented (no R12 endpoint).",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "BLOCKED-Production user/tenant authentication",
+      "application": "capability",
+      "method": null,
+      "path": null,
+      "status": "BLOCKED",
+      "canonical_mounted": null,
+      "evidence_status": "M3-G01 pending; R12 unauthenticated except optional trusted-adapter token; deployment authentication must not be inferred from local request schemas.",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "route_id": "BLOCKED-Image capture storage + asynchronous inference p",
+      "application": "capability",
+      "method": null,
+      "path": null,
+      "status": "BLOCKED",
+      "canonical_mounted": null,
+      "evidence_status": "M3-G03 pending; JPEG receipt vs inference distinction must be preserved in any future contract.",
+      "auth": null,
+      "journeys": [],
+      "test_reference_files": null,
+      "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    }
+  ]
+}

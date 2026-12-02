@@ -1,0 +1,3566 @@
+{
+  "tool": "extract_route_inventory.py",
+  "backend_root": ".",
+  "files": [
+    {
+      "file": "api/app.py",
+      "lines": 2743,
+      "api_router_prefixes": [],
+      "routes": [
+        {
+          "handler": "root",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/",
+          "router_prefix": null,
+          "full_path_static": "/",
+          "line": 442,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "health",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/health",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/health",
+          "line": 447,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "legacy_disease_health",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/health",
+          "router_prefix": null,
+          "full_path_static": "/health",
+          "line": 466,
+          "decorator_kwargs": {
+            "include_in_schema": "False"
+          },
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": "Preserve the previous disease-client liveness URL on the unified app."
+        },
+        {
+          "handler": "iot_status",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/iot/status",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/iot/status",
+          "line": 483,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": "Read-only commissioned-hardware status; no connection attempts."
+        },
+        {
+          "handler": "iot_contracts",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/iot/contracts",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/iot/contracts",
+          "line": 489,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": "Versioned future-device message shape; illustrative, not real data."
+        },
+        {
+          "handler": "config",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/config",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/config",
+          "line": 500,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_api_providers",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/providers",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/providers",
+          "line": 520,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_model_registry",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/models/registry",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/models/registry",
+          "line": 525,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            500
+          ],
+          "docstring_first_line": "Expose configured model roles and installed adapter families."
+        },
+        {
+          "handler": "upsert_crop_model",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "PUT",
+          "path_literal": "/api/v1/models/crops/{crop_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/models/crops/{crop_id}",
+          "line": 550,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop_id",
+              "annotation": "str"
+            },
+            {
+              "name": "spec",
+              "annotation": "dict"
+            }
+          ],
+          "body_param_kinds": {
+            "Body": [
+              "Body(...)"
+            ]
+          },
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "delete_crop_model",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "DELETE",
+          "path_literal": "/api/v1/models/crops/{crop_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/models/crops/{crop_id}",
+          "line": 567,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop_id",
+              "annotation": "str"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            404,
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_crop_model_registry",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/models/crops",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/models/crops",
+          "line": 586,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            500
+          ],
+          "docstring_first_line": "List crop-specific prediction pipelines available to the runtime."
+        },
+        {
+          "handler": "reload_crop_models",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/models/reload",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/models/reload",
+          "line": 599,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            400
+          ],
+          "docstring_first_line": "Reload crop-to-pipeline configuration without restarting the API."
+        },
+        {
+          "handler": "get_sensor_registry",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/sensors/registry",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/sensors/registry",
+          "line": 612,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_feature_mapping",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/sensors/mapping",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/sensors/mapping",
+          "line": 617,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "upsert_sensor",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "PUT",
+          "path_literal": "/api/v1/sensors/registry/{sensor_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/sensors/registry/{sensor_id}",
+          "line": 622,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "sensor_id",
+              "annotation": "str"
+            },
+            {
+              "name": "spec",
+              "annotation": "dict"
+            }
+          ],
+          "body_param_kinds": {
+            "Body": [
+              "Body(...)"
+            ]
+          },
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": "Register or update a physical/logical sensor source."
+        },
+        {
+          "handler": "delete_sensor",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "DELETE",
+          "path_literal": "/api/v1/sensors/registry/{sensor_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/sensors/registry/{sensor_id}",
+          "line": 636,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "sensor_id",
+              "annotation": "str"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            404,
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "reload_sensor_configuration",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/sensors/reload",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/sensors/reload",
+          "line": 651,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            400
+          ],
+          "docstring_first_line": "Reload registry/mapping after the JSON files have been edited."
+        },
+        {
+          "handler": "evaluate_pre_planting",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/pre-planting/evaluate",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/pre-planting/evaluate",
+          "line": 668,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "item",
+              "annotation": "PrePlantingRequest"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422,
+            500
+          ],
+          "docstring_first_line": "Rule 1 + Rule 2 crop discovery/assessment; independent from ML cycle."
+        },
+        {
+          "handler": "list_crops",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/profiles/crops",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/profiles/crops",
+          "line": 680,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_crop",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/profiles/crops/{crop_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/profiles/crops/{crop_id}",
+          "line": 685,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop_id",
+              "annotation": "str"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            404
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "upsert_crop",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "PUT",
+          "path_literal": "/api/v1/profiles/crops/{crop_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/profiles/crops/{crop_id}",
+          "line": 693,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop_id",
+              "annotation": "str"
+            },
+            {
+              "name": "profile",
+              "annotation": "dict"
+            }
+          ],
+          "body_param_kinds": {
+            "Body": [
+              "Body(...)"
+            ]
+          },
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": "Add or replace a crop profile after full schema validation."
+        },
+        {
+          "handler": "delete_crop",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "DELETE",
+          "path_literal": "/api/v1/profiles/crops/{crop_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/profiles/crops/{crop_id}",
+          "line": 706,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop_id",
+              "annotation": "str"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            404,
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "reload_profiles",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/profiles/reload",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/profiles/reload",
+          "line": 720,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            400
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "put_irrigation_state",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "PUT",
+          "path_literal": "/api/v1/irrigation/state",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/irrigation/state",
+          "line": 749,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "item",
+              "annotation": "IrrigationStateIn"
+            },
+            {
+              "name": "request",
+              "annotation": "Request"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            403,
+            422
+          ],
+          "docstring_first_line": "Persist a validated state snapshot supplied by the TRUSTED internal adapter."
+        },
+        {
+          "handler": "record_confirmed_irrigation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/irrigation/confirmed-dose",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/irrigation/confirmed-dose",
+          "line": 776,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "item",
+              "annotation": "ConfirmedIrrigationIn"
+            },
+            {
+              "name": "request",
+              "annotation": "Request"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            403,
+            422,
+            500,
+            503
+          ],
+          "docstring_first_line": "Record measured delivered water; a recommendation alone is never recorded."
+        },
+        {
+          "handler": "get_irrigation_state",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/irrigation/state",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/irrigation/state",
+          "line": 821,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop",
+              "annotation": "str"
+            },
+            {
+              "name": "medium",
+              "annotation": "str | None"
+            },
+            {
+              "name": "moisture_method",
+              "annotation": "str | None"
+            },
+            {
+              "name": "local_datetime",
+              "annotation": "datetime | None"
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422,
+            500,
+            503
+          ],
+          "docstring_first_line": "Read the authoritative state for the requested farm/plot scope."
+        },
+        {
+          "handler": "create_pump_simulation_operation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/pump-simulation/operations",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/pump-simulation/operations",
+          "line": 873,
+          "decorator_kwargs": {
+            "tags": "['Pump Simulation']"
+          },
+          "params": [
+            {
+              "name": "item",
+              "annotation": "CreatePumpOperationIn"
+            },
+            {
+              "name": "request",
+              "annotation": "Request"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            500,
+            503
+          ],
+          "docstring_first_line": "Create a persistent, software-only simulated pump operation."
+        },
+        {
+          "handler": "record_pump_simulation_transition",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+          "line": 932,
+          "decorator_kwargs": {
+            "tags": "['Pump Simulation']"
+          },
+          "params": [
+            {
+              "name": "operation_id",
+              "annotation": "str"
+            },
+            {
+              "name": "item",
+              "annotation": "TransitionPumpOperationIn"
+            },
+            {
+              "name": "request",
+              "annotation": "Request"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            500,
+            503
+          ],
+          "docstring_first_line": "Record one lifecycle transition for a simulated pump operation."
+        },
+        {
+          "handler": "get_pump_simulation_operation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/pump-simulation/operations/{operation_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/pump-simulation/operations/{operation_id}",
+          "line": 977,
+          "decorator_kwargs": {
+            "tags": "['Pump Simulation']"
+          },
+          "params": [
+            {
+              "name": "operation_id",
+              "annotation": "str"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            503
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "list_pump_simulation_operations",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/pump-simulation/operations",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/pump-simulation/operations",
+          "line": 990,
+          "decorator_kwargs": {
+            "tags": "['Pump Simulation']"
+          },
+          "params": [
+            {
+              "name": "resource_key_query",
+              "annotation": "str | None"
+            },
+            {
+              "name": "status",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_pump_simulation_accounting",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/pump-simulation/accounting",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/pump-simulation/accounting",
+          "line": 997,
+          "decorator_kwargs": {
+            "tags": "['Pump Simulation']"
+          },
+          "params": [
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            },
+            {
+              "name": "resource_key_query",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422,
+            503
+          ],
+          "docstring_first_line": "Accounting for one canonical (farm, plot) simulation resource."
+        },
+        {
+          "handler": "initialize_vent_simulation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/initialize",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/initialize",
+          "line": 1904,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "item",
+              "annotation": "InitializeVentIn"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "evaluate_vent_simulation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/evaluate",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/evaluate",
+          "line": 1926,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "item",
+              "annotation": "EvaluateVentIn"
+            },
+            {
+              "name": "request",
+              "annotation": "Request"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "create_vent_simulation_operation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/operations",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/operations",
+          "line": 1966,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "item",
+              "annotation": "CreateVentOperationIn"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "transition_vent_simulation_operation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+          "line": 2001,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "operation_id",
+              "annotation": "str"
+            },
+            {
+              "name": "item",
+              "annotation": "TransitionVentIn"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "observe_vent_operation_safety",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+          "line": 2071,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "operation_id",
+              "annotation": "str"
+            },
+            {
+              "name": "item",
+              "annotation": "ObserveVentSafetyIn"
+            },
+            {
+              "name": "request",
+              "annotation": "Request"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_vent_simulation_operation",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/vent-simulation/operations/{operation_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/operations/{operation_id}",
+          "line": 2092,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "operation_id",
+              "annotation": "str"
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            },
+            {
+              "name": "window",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            404,
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_vent_simulation_state",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/vent-simulation/state",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/state",
+          "line": 2121,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "request",
+              "annotation": "Request"
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            },
+            {
+              "name": "window",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "activate_vent_override",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/overrides",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/overrides",
+          "line": 2143,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "item",
+              "annotation": "ActivateOverrideIn"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": "Activate a persistent manual override (CP04A, simulation-only)."
+        },
+        {
+          "handler": "release_vent_override",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/vent-simulation/overrides/{override_id}/release",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/overrides/{override_id}/release",
+          "line": 2167,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "override_id",
+              "annotation": "str"
+            },
+            {
+              "name": "item",
+              "annotation": "ReleaseOverrideIn"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": "Release an active override \u2014 idempotent, version-checked (CP04A)."
+        },
+        {
+          "handler": "get_vent_override",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/vent-simulation/overrides/{override_id}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/overrides/{override_id}",
+          "line": 2189,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "override_id",
+              "annotation": "str"
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            404,
+            422
+          ],
+          "docstring_first_line": "Read-only override status \u2014 never mutates storage (CP04A)."
+        },
+        {
+          "handler": "list_vent_overrides",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/vent-simulation/overrides",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/vent-simulation/overrides",
+          "line": 2216,
+          "decorator_kwargs": {
+            "tags": "['Vent Simulation']"
+          },
+          "params": [
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            },
+            {
+              "name": "scope",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": "Read-only override listing filtered by normalized scope (CP04A)."
+        },
+        {
+          "handler": "add_reading",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/readings",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/readings",
+          "line": 2279,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "item",
+              "annotation": "ReadingIn"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "add_readings_batch",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/readings/batch",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/readings/batch",
+          "line": 2290,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "items",
+              "annotation": "list[ReadingIn]"
+            }
+          ],
+          "body_param_kinds": {
+            "Body": [
+              "Body(..., min_length=1, max_length=100)"
+            ]
+          },
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": "Upload chronological samples. A cadence restart returns HTTP 202 and"
+        },
+        {
+          "handler": "run_cycle",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/cycle",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/cycle",
+          "line": 2400,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "context",
+              "annotation": "CycleContext"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            409,
+            422,
+            500,
+            503
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "clear_readings",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "DELETE",
+          "path_literal": "/api/v1/readings",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/readings",
+          "line": 2660,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "farm",
+              "annotation": "str | None"
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "evaluate_disease_rule_only",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/rules/5/evaluate",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/rules/5/evaluate",
+          "line": 2683,
+          "decorator_kwargs": {
+            "tags": "['Disease Guidance']"
+          },
+          "params": [
+            {
+              "name": "payload",
+              "annotation": "dict"
+            }
+          ],
+          "body_param_kinds": {
+            "Body": [
+              "Body(...)"
+            ]
+          },
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "unified_integration_status",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/integration/status",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/integration/status",
+          "line": 2691,
+          "decorator_kwargs": {
+            "tags": "['Unified Workflow']"
+          },
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "unified_component_status",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/components",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/components",
+          "line": 2705,
+          "decorator_kwargs": {
+            "tags": "['Component Lifecycle']"
+          },
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "read_workflow_plan",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/workflow/plan",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/workflow/plan",
+          "line": 2724,
+          "decorator_kwargs": {
+            "tags": "['Unified Workflow']"
+          },
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "workflow_active_dependencies",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/workflow/dependencies",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/workflow/dependencies",
+          "line": 2729,
+          "decorator_kwargs": {
+            "tags": "['Unified Workflow']"
+          },
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        }
+      ],
+      "include_router_calls": [
+        {
+          "line": 2669,
+          "args": [
+            "unified_workflow_router"
+          ],
+          "kwargs": {}
+        }
+      ],
+      "dynamic_registration_findings": [
+        {
+          "kind": "literal_path_set",
+          "var": "_DISEASE_ROUTES",
+          "paths": [
+            "/api/v1/models",
+            "/api/v1/guidance/coverage",
+            "/api/v1/image-guidance/{crop_type}",
+            "/api/v1/disease/predict"
+          ],
+          "line": 2672
+        },
+        {
+          "kind": "routes_append",
+          "target": "app.router.routes",
+          "arg": "app.router.routes.append(_route)",
+          "line": 2678
+        }
+      ],
+      "exception_handlers": [
+        {
+          "line": 1124,
+          "args": [
+            "RequestValidationError"
+          ]
+        }
+      ],
+      "pydantic_models": [
+        {
+          "class": "ReadingIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 87,
+          "fields": [
+            {
+              "name": "timestamp",
+              "annotation": "datetime | None",
+              "default": "None",
+              "line": 95
+            },
+            {
+              "name": "features",
+              "annotation": "dict[str, Any]",
+              "default": "Field(default_factory=dict)",
+              "line": 96
+            },
+            {
+              "name": "sensors",
+              "annotation": "dict[str, dict[str, Any]]",
+              "default": "Field(default_factory=dict)",
+              "line": 97
+            },
+            {
+              "name": "external",
+              "annotation": "dict[str, Any]",
+              "default": "Field(default_factory=dict)",
+              "line": 98
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 99
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 100
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_scope",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 104
+            }
+          ],
+          "docstring_first_line": "Flexible input with backward-compatible legacy feature fields."
+        },
+        {
+          "class": "PrePlantingRequest",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 112,
+          "fields": [
+            {
+              "name": "environment",
+              "annotation": "str",
+              "default": "Field(pattern='^(open_field|greenhouse)$')",
+              "line": 114
+            },
+            {
+              "name": "soil_type",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 115
+            },
+            {
+              "name": "growing_medium",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 116
+            },
+            {
+              "name": "target_crop",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 117
+            },
+            {
+              "name": "soil",
+              "annotation": "dict[str, Any]",
+              "default": null,
+              "line": 118
+            },
+            {
+              "name": "measurement_methods",
+              "annotation": "dict[str, str]",
+              "default": "Field(default_factory=dict)",
+              "line": 119
+            },
+            {
+              "name": "weather",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 120
+            },
+            {
+              "name": "greenhouse_observations",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 121
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 122
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 123
+            },
+            {
+              "name": "weather_source",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 124
+            },
+            {
+              "name": "weather_region",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 125
+            },
+            {
+              "name": "weather_latitude",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 126
+            },
+            {
+              "name": "weather_longitude",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 127
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_scope",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 131
+            },
+            {
+              "name": "_validate_coord",
+              "decorators": [
+                "field_validator('weather_latitude', 'weather_longitude')",
+                "classmethod"
+              ],
+              "line": 140
+            },
+            {
+              "name": "_validate_weather_source",
+              "decorators": [
+                "field_validator('weather_source')",
+                "classmethod"
+              ],
+              "line": 149
+            },
+            {
+              "name": "validate_greenhouse_observations",
+              "decorators": [
+                "field_validator('greenhouse_observations')",
+                "classmethod"
+              ],
+              "line": 156
+            }
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "class": "CycleContext",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 165,
+          "fields": [
+            {
+              "name": "crop",
+              "annotation": "str",
+              "default": null,
+              "line": 166
+            },
+            {
+              "name": "stage",
+              "annotation": "str",
+              "default": null,
+              "line": 167
+            },
+            {
+              "name": "environment",
+              "annotation": "str",
+              "default": "'greenhouse'",
+              "line": 168
+            },
+            {
+              "name": "local_datetime",
+              "annotation": "datetime | None",
+              "default": "None",
+              "line": 169
+            },
+            {
+              "name": "medium",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 170
+            },
+            {
+              "name": "moisture_method",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 171
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 172
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 173
+            },
+            {
+              "name": "irrigation",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 174
+            },
+            {
+              "name": "soil_moisture",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 175
+            },
+            {
+              "name": "soil_analysis",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 176
+            },
+            {
+              "name": "water_level",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 177
+            },
+            {
+              "name": "ppfd_series",
+              "annotation": "list[dict[str, Any]] | None",
+              "default": "None",
+              "line": 178
+            },
+            {
+              "name": "lux_series",
+              "annotation": "list[dict[str, Any]] | None",
+              "default": "None",
+              "line": 179
+            },
+            {
+              "name": "devices",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 180
+            },
+            {
+              "name": "ventilation_safety",
+              "annotation": "CycleVentSafetyIn | None",
+              "default": "None",
+              "line": 181
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_scope",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 185
+            }
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "class": "IrrigationStateIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 193,
+          "fields": [
+            {
+              "name": "crop",
+              "annotation": "str",
+              "default": null,
+              "line": 194
+            },
+            {
+              "name": "medium",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 195
+            },
+            {
+              "name": "moisture_method",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 196
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 197
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 198
+            },
+            {
+              "name": "state",
+              "annotation": "dict[str, Any]",
+              "default": null,
+              "line": 199
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_scope_field",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 203
+            }
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "class": "ConfirmedIrrigationIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 211,
+          "fields": [
+            {
+              "name": "crop",
+              "annotation": "str",
+              "default": null,
+              "line": 212
+            },
+            {
+              "name": "medium",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 213
+            },
+            {
+              "name": "moisture_method",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 214
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 215
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 216
+            },
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 217
+            },
+            {
+              "name": "timestamp",
+              "annotation": "datetime",
+              "default": null,
+              "line": 218
+            },
+            {
+              "name": "delivered_ml",
+              "annotation": "float",
+              "default": "Field(gt=0)",
+              "line": 219
+            },
+            {
+              "name": "moisture_vwc_pct",
+              "annotation": "float | None",
+              "default": "Field(default=None, ge=0, le=100)",
+              "line": 220
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_scope_field",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 224
+            }
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "class": "CreatePumpOperationIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 232,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 242
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 243
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 244
+            },
+            {
+              "name": "crop",
+              "annotation": "str",
+              "default": null,
+              "line": 245
+            },
+            {
+              "name": "stage",
+              "annotation": "str",
+              "default": null,
+              "line": 246
+            },
+            {
+              "name": "environment",
+              "annotation": "str",
+              "default": null,
+              "line": 247
+            },
+            {
+              "name": "medium",
+              "annotation": "str",
+              "default": null,
+              "line": 248
+            },
+            {
+              "name": "moisture_method",
+              "annotation": "str",
+              "default": null,
+              "line": 249
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 250
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 251
+            },
+            {
+              "name": "moisture",
+              "annotation": "dict[str, Any]",
+              "default": null,
+              "line": 252
+            },
+            {
+              "name": "dose",
+              "annotation": "dict[str, Any]",
+              "default": null,
+              "line": 253
+            },
+            {
+              "name": "water_source",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 254
+            },
+            {
+              "name": "water_level",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 255
+            },
+            {
+              "name": "low_tank_pct",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 256
+            },
+            {
+              "name": "actual_flow_ml",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 257
+            },
+            {
+              "name": "require_flow_feedback",
+              "annotation": "bool | None",
+              "default": "None",
+              "line": 258
+            },
+            {
+              "name": "payload",
+              "annotation": "dict[str, Any]",
+              "default": "Field(default_factory=dict)",
+              "line": 259
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_scope_field",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 263
+            },
+            {
+              "name": "_validate_environment",
+              "decorators": [
+                "field_validator('environment')",
+                "classmethod"
+              ],
+              "line": 272
+            },
+            {
+              "name": "_validate_required_string",
+              "decorators": [
+                "field_validator('event_id', 'crop', 'stage', 'medium', 'moisture_method')",
+                "classmethod"
+              ],
+              "line": 279
+            },
+            {
+              "name": "_validate_simulation_opt_in",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed')",
+                "classmethod"
+              ],
+              "line": 286
+            },
+            {
+              "name": "_validate_decision_input_object",
+              "decorators": [
+                "field_validator('moisture', 'dose')",
+                "classmethod"
+              ],
+              "line": 295
+            },
+            {
+              "name": "_validate_source_object",
+              "decorators": [
+                "field_validator('water_source', 'water_level')",
+                "classmethod"
+              ],
+              "line": 302
+            },
+            {
+              "name": "_validate_low_tank_pct",
+              "decorators": [
+                "field_validator('low_tank_pct')",
+                "classmethod"
+              ],
+              "line": 309
+            },
+            {
+              "name": "_validate_exactly_one_source",
+              "decorators": [
+                "model_validator(mode='after')"
+              ],
+              "line": 315
+            }
+          ],
+          "docstring_first_line": "Inbound create payload for a software-only simulated pump operation."
+        },
+        {
+          "class": "TransitionPumpOperationIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 325,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 332
+            },
+            {
+              "name": "event_type",
+              "annotation": "str",
+              "default": null,
+              "line": 333
+            },
+            {
+              "name": "expected_version",
+              "annotation": "int",
+              "default": null,
+              "line": 334
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 335
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 336
+            },
+            {
+              "name": "evidence",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 337
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 338
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 339
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_event_type",
+              "decorators": [
+                "field_validator('event_type')",
+                "classmethod"
+              ],
+              "line": 343
+            },
+            {
+              "name": "_validate_simulation_opt_in",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed')",
+                "classmethod"
+              ],
+              "line": 350
+            },
+            {
+              "name": "_validate_event_id",
+              "decorators": [
+                "field_validator('event_id')",
+                "classmethod"
+              ],
+              "line": 357
+            },
+            {
+              "name": "_validate_expected_version",
+              "decorators": [
+                "field_validator('expected_version')",
+                "classmethod"
+              ],
+              "line": 364
+            },
+            {
+              "name": "_validate_scope_field",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 371
+            }
+          ],
+          "docstring_first_line": "Inbound transition payload for a software-only simulated pump operation."
+        },
+        {
+          "class": "VentMeasurementIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1156,
+          "fields": [
+            {
+              "name": "value",
+              "annotation": "float",
+              "default": null,
+              "line": 1164
+            },
+            {
+              "name": "unit",
+              "annotation": "str",
+              "default": null,
+              "line": 1165
+            },
+            {
+              "name": "timestamp",
+              "annotation": "datetime",
+              "default": null,
+              "line": 1166
+            },
+            {
+              "name": "quality",
+              "annotation": "str",
+              "default": null,
+              "line": 1167
+            },
+            {
+              "name": "source",
+              "annotation": "str",
+              "default": null,
+              "line": 1168
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_value",
+              "decorators": [
+                "field_validator('value', mode='before')",
+                "classmethod"
+              ],
+              "line": 1172
+            },
+            {
+              "name": "_validate_unit",
+              "decorators": [
+                "field_validator('unit')",
+                "classmethod"
+              ],
+              "line": 1179
+            },
+            {
+              "name": "_raw_timestamp",
+              "decorators": [
+                "field_validator('timestamp', mode='before')",
+                "classmethod"
+              ],
+              "line": 1186
+            },
+            {
+              "name": "_validate_timestamp",
+              "decorators": [
+                "field_validator('timestamp')",
+                "classmethod"
+              ],
+              "line": 1191
+            },
+            {
+              "name": "_validate_quality",
+              "decorators": [
+                "field_validator('quality')",
+                "classmethod"
+              ],
+              "line": 1198
+            },
+            {
+              "name": "_validate_source",
+              "decorators": [
+                "field_validator('source')",
+                "classmethod"
+              ],
+              "line": 1205
+            }
+          ],
+          "docstring_first_line": "One measurement in a vent-simulation request."
+        },
+        {
+          "class": "VentWeatherSafetyIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1211,
+          "fields": [
+            {
+              "name": "provenance",
+              "annotation": "str",
+              "default": null,
+              "line": 1218
+            },
+            {
+              "name": "hazard_state",
+              "annotation": "str",
+              "default": null,
+              "line": 1219
+            },
+            {
+              "name": "quality",
+              "annotation": "str",
+              "default": null,
+              "line": 1220
+            },
+            {
+              "name": "timestamp",
+              "annotation": "datetime",
+              "default": null,
+              "line": 1221
+            },
+            {
+              "name": "scope",
+              "annotation": "dict[str, Any]",
+              "default": null,
+              "line": 1222
+            },
+            {
+              "name": "wind_speed_m_s",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 1223
+            },
+            {
+              "name": "rain_mm",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 1224
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_provenance",
+              "decorators": [
+                "field_validator('provenance')",
+                "classmethod"
+              ],
+              "line": 1228
+            },
+            {
+              "name": "_validate_hazard",
+              "decorators": [
+                "field_validator('hazard_state')",
+                "classmethod"
+              ],
+              "line": 1235
+            },
+            {
+              "name": "_validate_quality",
+              "decorators": [
+                "field_validator('quality')",
+                "classmethod"
+              ],
+              "line": 1242
+            },
+            {
+              "name": "_raw_timestamp",
+              "decorators": [
+                "field_validator('timestamp', mode='before')",
+                "classmethod"
+              ],
+              "line": 1249
+            },
+            {
+              "name": "_validate_timestamp",
+              "decorators": [
+                "field_validator('timestamp')",
+                "classmethod"
+              ],
+              "line": 1254
+            },
+            {
+              "name": "_validate_scope_dict",
+              "decorators": [
+                "field_validator('scope')",
+                "classmethod"
+              ],
+              "line": 1261
+            },
+            {
+              "name": "_validate_weather_numbers",
+              "decorators": [
+                "field_validator('wind_speed_m_s', 'rain_mm', mode='before')",
+                "classmethod"
+              ],
+              "line": 1271
+            }
+          ],
+          "docstring_first_line": "Explicit weather-safety evidence for one scope."
+        },
+        {
+          "class": "CycleVentSafetyIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1280,
+          "fields": [
+            {
+              "name": "window",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1283
+            },
+            {
+              "name": "air_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1284
+            },
+            {
+              "name": "air_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1285
+            },
+            {
+              "name": "outside_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1286
+            },
+            {
+              "name": "outside_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1287
+            },
+            {
+              "name": "weather_safety",
+              "annotation": "VentWeatherSafetyIn | None",
+              "default": "None",
+              "line": 1288
+            }
+          ],
+          "validators": [
+            {
+              "name": "_window",
+              "decorators": [
+                "field_validator('window')",
+                "classmethod"
+              ],
+              "line": 1292
+            }
+          ],
+          "docstring_first_line": "Explicit safety evidence; model features do not supply provenance."
+        },
+        {
+          "class": "ActivateOverrideIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1332,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 1341
+            },
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1342
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1343
+            },
+            {
+              "name": "window",
+              "annotation": "str",
+              "default": null,
+              "line": 1344
+            },
+            {
+              "name": "requested_position",
+              "annotation": "str",
+              "default": null,
+              "line": 1345
+            },
+            {
+              "name": "operator",
+              "annotation": "str",
+              "default": null,
+              "line": 1346
+            },
+            {
+              "name": "reason",
+              "annotation": "str",
+              "default": null,
+              "line": 1347
+            },
+            {
+              "name": "duration_s",
+              "annotation": "float",
+              "default": null,
+              "line": 1348
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 1349
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 1350
+            }
+          ],
+          "validators": [
+            {
+              "name": "_raw_bool_flags",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed', mode='before')",
+                "classmethod"
+              ],
+              "line": 1354
+            },
+            {
+              "name": "_raw_duration",
+              "decorators": [
+                "field_validator('duration_s', mode='before')",
+                "classmethod"
+              ],
+              "line": 1359
+            }
+          ],
+          "docstring_first_line": "CP04A persistent manual override activation (simulation-only)."
+        },
+        {
+          "class": "ReleaseOverrideIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1363,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 1368
+            },
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1369
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1370
+            },
+            {
+              "name": "window",
+              "annotation": "str",
+              "default": null,
+              "line": 1371
+            },
+            {
+              "name": "operator",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1372
+            },
+            {
+              "name": "expected_version",
+              "annotation": "int",
+              "default": null,
+              "line": 1373
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 1374
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 1375
+            }
+          ],
+          "validators": [
+            {
+              "name": "_raw_bool_flags",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed', mode='before')",
+                "classmethod"
+              ],
+              "line": 1379
+            },
+            {
+              "name": "_raw_expected_version",
+              "decorators": [
+                "field_validator('expected_version', mode='before')",
+                "classmethod"
+              ],
+              "line": 1384
+            }
+          ],
+          "docstring_first_line": "CP04A override release \u2014 idempotent by event_id, version-checked,"
+        },
+        {
+          "class": "InitializeVentIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1388,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 1391
+            },
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1392
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1393
+            },
+            {
+              "name": "window",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1394
+            },
+            {
+              "name": "state",
+              "annotation": "str",
+              "default": null,
+              "line": 1395
+            },
+            {
+              "name": "quality",
+              "annotation": "str",
+              "default": "'ok'",
+              "line": 1396
+            },
+            {
+              "name": "initialization_evidence",
+              "annotation": "dict[str, Any]",
+              "default": null,
+              "line": 1397
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 1398
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 1399
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_window_field",
+              "decorators": [
+                "field_validator('window')",
+                "classmethod"
+              ],
+              "line": 1403
+            },
+            {
+              "name": "_validate_event_id",
+              "decorators": [
+                "field_validator('event_id')",
+                "classmethod"
+              ],
+              "line": 1418
+            },
+            {
+              "name": "_validate_state",
+              "decorators": [
+                "field_validator('state')",
+                "classmethod"
+              ],
+              "line": 1425
+            },
+            {
+              "name": "_validate_quality",
+              "decorators": [
+                "field_validator('quality')",
+                "classmethod"
+              ],
+              "line": 1432
+            },
+            {
+              "name": "_validate_evidence",
+              "decorators": [
+                "field_validator('initialization_evidence')",
+                "classmethod"
+              ],
+              "line": 1439
+            },
+            {
+              "name": "_validate_opt_in",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed', mode='before')",
+                "classmethod"
+              ],
+              "line": 1451
+            }
+          ],
+          "docstring_first_line": "Explicit synthetic-state initialization request."
+        },
+        {
+          "class": "EvaluateVentIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1459,
+          "fields": [
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1462
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1463
+            },
+            {
+              "name": "window",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1464
+            },
+            {
+              "name": "crop",
+              "annotation": "str",
+              "default": null,
+              "line": 1465
+            },
+            {
+              "name": "stage",
+              "annotation": "str",
+              "default": null,
+              "line": 1466
+            },
+            {
+              "name": "environment",
+              "annotation": "str",
+              "default": "'greenhouse'",
+              "line": 1467
+            },
+            {
+              "name": "air_t",
+              "annotation": "VentMeasurementIn",
+              "default": null,
+              "line": 1468
+            },
+            {
+              "name": "air_rh",
+              "annotation": "VentMeasurementIn",
+              "default": null,
+              "line": 1469
+            },
+            {
+              "name": "outside_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1470
+            },
+            {
+              "name": "outside_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1471
+            },
+            {
+              "name": "weather_safety",
+              "annotation": "VentWeatherSafetyIn",
+              "default": null,
+              "line": 1472
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_window_field",
+              "decorators": [
+                "field_validator('window')",
+                "classmethod"
+              ],
+              "line": 1476
+            },
+            {
+              "name": "_validate_environment",
+              "decorators": [
+                "field_validator('environment')",
+                "classmethod"
+              ],
+              "line": 1491
+            },
+            {
+              "name": "_validate_required_string",
+              "decorators": [
+                "field_validator('crop', 'stage')",
+                "classmethod"
+              ],
+              "line": 1498
+            }
+          ],
+          "docstring_first_line": "Read-only Rule 3 evaluation request (never a mutation)."
+        },
+        {
+          "class": "ObserveVentSafetyIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1504,
+          "fields": [
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1507
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1508
+            },
+            {
+              "name": "window",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1509
+            },
+            {
+              "name": "air_t",
+              "annotation": "VentMeasurementIn",
+              "default": null,
+              "line": 1510
+            },
+            {
+              "name": "air_rh",
+              "annotation": "VentMeasurementIn",
+              "default": null,
+              "line": 1511
+            },
+            {
+              "name": "outside_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1512
+            },
+            {
+              "name": "outside_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1513
+            },
+            {
+              "name": "weather_safety",
+              "annotation": "VentWeatherSafetyIn",
+              "default": null,
+              "line": 1514
+            }
+          ],
+          "validators": [
+            {
+              "name": "_scope_required",
+              "decorators": [
+                "field_validator('farm', 'plot')",
+                "classmethod"
+              ],
+              "line": 1518
+            },
+            {
+              "name": "_window",
+              "decorators": [
+                "field_validator('window')",
+                "classmethod"
+              ],
+              "line": 1525
+            },
+            {
+              "name": "_units",
+              "decorators": [
+                "model_validator(mode='after')"
+              ],
+              "line": 1534
+            }
+          ],
+          "docstring_first_line": "Read-only observation; operation context comes from the server."
+        },
+        {
+          "class": "CreateVentOperationIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1543,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 1546
+            },
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1547
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1548
+            },
+            {
+              "name": "window",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1549
+            },
+            {
+              "name": "crop",
+              "annotation": "str",
+              "default": null,
+              "line": 1550
+            },
+            {
+              "name": "stage",
+              "annotation": "str",
+              "default": null,
+              "line": 1551
+            },
+            {
+              "name": "environment",
+              "annotation": "str",
+              "default": "'greenhouse'",
+              "line": 1552
+            },
+            {
+              "name": "air_t",
+              "annotation": "VentMeasurementIn",
+              "default": null,
+              "line": 1553
+            },
+            {
+              "name": "air_rh",
+              "annotation": "VentMeasurementIn",
+              "default": null,
+              "line": 1554
+            },
+            {
+              "name": "outside_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1555
+            },
+            {
+              "name": "outside_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1556
+            },
+            {
+              "name": "weather_safety",
+              "annotation": "VentWeatherSafetyIn",
+              "default": null,
+              "line": 1557
+            },
+            {
+              "name": "desired_state",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1558
+            },
+            {
+              "name": "manual_override_id",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1561
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 1562
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 1563
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_window_field",
+              "decorators": [
+                "field_validator('window')",
+                "classmethod"
+              ],
+              "line": 1567
+            },
+            {
+              "name": "_validate_event_id",
+              "decorators": [
+                "field_validator('event_id')",
+                "classmethod"
+              ],
+              "line": 1582
+            },
+            {
+              "name": "_validate_environment",
+              "decorators": [
+                "field_validator('environment')",
+                "classmethod"
+              ],
+              "line": 1589
+            },
+            {
+              "name": "_validate_desired_state",
+              "decorators": [
+                "field_validator('desired_state')",
+                "classmethod"
+              ],
+              "line": 1596
+            },
+            {
+              "name": "_validate_opt_in",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed', mode='before')",
+                "classmethod"
+              ],
+              "line": 1603
+            },
+            {
+              "name": "_validate_required_string",
+              "decorators": [
+                "field_validator('crop', 'stage')",
+                "classmethod"
+              ],
+              "line": 1612
+            }
+          ],
+          "docstring_first_line": "Create a movement-authority operation from server-recomputed evidence."
+        },
+        {
+          "class": "TransitionVentIn",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 1618,
+          "fields": [
+            {
+              "name": "event_id",
+              "annotation": "str",
+              "default": null,
+              "line": 1626
+            },
+            {
+              "name": "event_type",
+              "annotation": "str",
+              "default": null,
+              "line": 1627
+            },
+            {
+              "name": "expected_version",
+              "annotation": "int",
+              "default": null,
+              "line": 1628
+            },
+            {
+              "name": "farm",
+              "annotation": "str",
+              "default": null,
+              "line": 1629
+            },
+            {
+              "name": "plot",
+              "annotation": "str",
+              "default": null,
+              "line": 1630
+            },
+            {
+              "name": "window",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1631
+            },
+            {
+              "name": "simulation",
+              "annotation": "bool",
+              "default": null,
+              "line": 1632
+            },
+            {
+              "name": "simulation_confirmed",
+              "annotation": "bool",
+              "default": null,
+              "line": 1633
+            },
+            {
+              "name": "air_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1635
+            },
+            {
+              "name": "air_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1636
+            },
+            {
+              "name": "outside_t",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1637
+            },
+            {
+              "name": "outside_rh",
+              "annotation": "VentMeasurementIn | None",
+              "default": "None",
+              "line": 1638
+            },
+            {
+              "name": "weather_safety",
+              "annotation": "VentWeatherSafetyIn | None",
+              "default": "None",
+              "line": 1639
+            },
+            {
+              "name": "reported_state",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1641
+            },
+            {
+              "name": "reported_quality",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1642
+            },
+            {
+              "name": "evidence_timestamp",
+              "annotation": "datetime | None",
+              "default": "None",
+              "line": 1643
+            },
+            {
+              "name": "provenance",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1644
+            },
+            {
+              "name": "reason",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 1646
+            },
+            {
+              "name": "evidence",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 1647
+            }
+          ],
+          "validators": [
+            {
+              "name": "_validate_window_field",
+              "decorators": [
+                "field_validator('window')",
+                "classmethod"
+              ],
+              "line": 1651
+            },
+            {
+              "name": "_validate_event_id",
+              "decorators": [
+                "field_validator('event_id')",
+                "classmethod"
+              ],
+              "line": 1666
+            },
+            {
+              "name": "_validate_event_type",
+              "decorators": [
+                "field_validator('event_type')",
+                "classmethod"
+              ],
+              "line": 1673
+            },
+            {
+              "name": "_validate_expected_version",
+              "decorators": [
+                "field_validator('expected_version', mode='before')",
+                "classmethod"
+              ],
+              "line": 1680
+            },
+            {
+              "name": "_validate_reported_state",
+              "decorators": [
+                "field_validator('reported_state')",
+                "classmethod"
+              ],
+              "line": 1695
+            },
+            {
+              "name": "_validate_reported_quality",
+              "decorators": [
+                "field_validator('reported_quality')",
+                "classmethod"
+              ],
+              "line": 1702
+            },
+            {
+              "name": "_validate_evidence_timestamp",
+              "decorators": [
+                "field_validator('evidence_timestamp')",
+                "classmethod"
+              ],
+              "line": 1709
+            },
+            {
+              "name": "_validate_provenance",
+              "decorators": [
+                "field_validator('provenance')",
+                "classmethod"
+              ],
+              "line": 1716
+            },
+            {
+              "name": "_validate_reason",
+              "decorators": [
+                "field_validator('reason')",
+                "classmethod"
+              ],
+              "line": 1723
+            },
+            {
+              "name": "_validate_evidence",
+              "decorators": [
+                "field_validator('evidence', mode='before')",
+                "classmethod"
+              ],
+              "line": 1730
+            },
+            {
+              "name": "_validate_opt_in",
+              "decorators": [
+                "field_validator('simulation', 'simulation_confirmed', mode='before')",
+                "classmethod"
+              ],
+              "line": 1741
+            },
+            {
+              "name": "_validate_event_fields",
+              "decorators": [
+                "model_validator(mode='after')"
+              ],
+              "line": 1749
+            }
+          ],
+          "docstring_first_line": "One lifecycle transition for a simulated vent operation."
+        }
+      ]
+    },
+    {
+      "file": "api/unified_workflow.py",
+      "lines": 1501,
+      "api_router_prefixes": [
+        {
+          "var": "router",
+          "kwargs": {
+            "prefix": "'/api/v1/workflow'",
+            "tags": "['Unified Workflow']"
+          },
+          "line": 66
+        }
+      ],
+      "routes": [
+        {
+          "handler": "evaluate_workflow",
+          "kind": "sync",
+          "decorator_object": "router",
+          "method": "POST",
+          "path_literal": "/evaluate",
+          "router_prefix": "/api/v1/workflow",
+          "full_path_static": "/api/v1/workflow/evaluate",
+          "line": 1409,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "payload",
+              "annotation": "WorkflowRequest"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422,
+            500
+          ],
+          "docstring_first_line": "Six scenario groups; 10 concrete crop/environment acceptance cases."
+        },
+        {
+          "handler": "monitor_with_optional_image",
+          "kind": "async",
+          "decorator_object": "router",
+          "method": "POST",
+          "path_literal": "/monitor",
+          "router_prefix": "/api/v1/workflow",
+          "full_path_static": "/api/v1/workflow/monitor",
+          "line": 1422,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "request_json",
+              "annotation": "str"
+            },
+            {
+              "name": "file",
+              "annotation": "UploadFile | None"
+            }
+          ],
+          "body_param_kinds": {
+            "Form": [
+              "Form(...)"
+            ],
+            "File": [
+              "File(None)"
+            ]
+          },
+          "raises_http_status_codes": [
+            415,
+            422,
+            500
+          ],
+          "docstring_first_line": "Single monitoring response with optional real disease-model inference."
+        }
+      ],
+      "include_router_calls": [],
+      "dynamic_registration_findings": [],
+      "exception_handlers": [],
+      "pydantic_models": [
+        {
+          "class": "WorkflowRequest",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 69,
+          "fields": [
+            {
+              "name": "environment",
+              "annotation": "Literal['open_field', 'greenhouse']",
+              "default": null,
+              "line": 71
+            },
+            {
+              "name": "scenario",
+              "annotation": "Literal['recommend_crop', 'plant_selected_crop', 'monitor_existing_crop']",
+              "default": null,
+              "line": 72
+            },
+            {
+              "name": "crop",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 73
+            },
+            {
+              "name": "soil",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 74
+            },
+            {
+              "name": "soil_type",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 75
+            },
+            {
+              "name": "growing_medium",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 76
+            },
+            {
+              "name": "measurement_methods",
+              "annotation": "dict[str, str]",
+              "default": "Field(default_factory=dict)",
+              "line": 77
+            },
+            {
+              "name": "weather",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 78
+            },
+            {
+              "name": "greenhouse_observations",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 79
+            },
+            {
+              "name": "stage",
+              "annotation": "str",
+              "default": "'vegetative'",
+              "line": 80
+            },
+            {
+              "name": "run_climate_cycle",
+              "annotation": "bool",
+              "default": "False",
+              "line": 81
+            },
+            {
+              "name": "climate_context",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 82
+            },
+            {
+              "name": "disease_model_version",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 85
+            },
+            {
+              "name": "weather_source",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 89
+            },
+            {
+              "name": "weather_region",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 90
+            },
+            {
+              "name": "weather_latitude",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 93
+            },
+            {
+              "name": "weather_longitude",
+              "annotation": "float | None",
+              "default": "None",
+              "line": 94
+            },
+            {
+              "name": "farm",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 99
+            },
+            {
+              "name": "plot",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 100
+            },
+            {
+              "name": "month",
+              "annotation": "int | None",
+              "default": "None",
+              "line": 108
+            },
+            {
+              "name": "farm_region",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 109
+            },
+            {
+              "name": "planting_date",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 110
+            },
+            {
+              "name": "planting_intent",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 111
+            },
+            {
+              "name": "greenhouse_capability",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 114
+            },
+            {
+              "name": "irrigation",
+              "annotation": "dict[str, AnyT] | None",
+              "default": "None",
+              "line": 121
+            }
+          ],
+          "validators": [
+            {
+              "name": "validate_scope_fields",
+              "decorators": [
+                "model_validator(mode='after')"
+              ],
+              "line": 124
+            },
+            {
+              "name": "validate_scenario",
+              "decorators": [
+                "model_validator(mode='after')"
+              ],
+              "line": 159
+            }
+          ],
+          "docstring_first_line": null
+        }
+      ]
+    },
+    {
+      "file": "agrisense/api.py",
+      "lines": 132,
+      "api_router_prefixes": [],
+      "routes": [
+        {
+          "handler": "health",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/health",
+          "router_prefix": null,
+          "full_path_static": "/health",
+          "line": 39,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "models",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/models",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/models",
+          "line": 46,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "components",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/components",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/components",
+          "line": 50,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "coverage",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/guidance/coverage",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/guidance/coverage",
+          "line": 54,
+          "decorator_kwargs": {},
+          "params": [],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "get_image_guidance",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "GET",
+          "path_literal": "/api/v1/image-guidance/{crop_type}",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/image-guidance/{crop_type}",
+          "line": 59,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "crop_type",
+              "annotation": "str"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "disease_predict",
+          "kind": "async",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/disease/predict",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/disease/predict",
+          "line": 68,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "file",
+              "annotation": "UploadFile"
+            },
+            {
+              "name": "crop_type",
+              "annotation": "str"
+            },
+            {
+              "name": "stage",
+              "annotation": "str | None"
+            },
+            {
+              "name": "setting",
+              "annotation": "str"
+            },
+            {
+              "name": "model_version",
+              "annotation": "str | None"
+            }
+          ],
+          "body_param_kinds": {
+            "Form": [
+              "Form(...)",
+              "Form(None)",
+              "Form('greenhouse')",
+              "Form(None)"
+            ],
+            "File": [
+              "File(...)"
+            ]
+          },
+          "raises_http_status_codes": [
+            415,
+            422,
+            503
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "rule_evaluate",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/rules/{rule_number}/evaluate",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/rules/{rule_number}/evaluate",
+          "line": 105,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "rule_number",
+              "annotation": "int"
+            },
+            {
+              "name": "body",
+              "annotation": "RulePayload"
+            }
+          ],
+          "body_param_kinds": {},
+          "raises_http_status_codes": [
+            422,
+            500,
+            503
+          ],
+          "docstring_first_line": null
+        },
+        {
+          "handler": "simulation_evaluate",
+          "kind": "sync",
+          "decorator_object": "app",
+          "method": "POST",
+          "path_literal": "/api/v1/simulation/evaluate",
+          "router_prefix": null,
+          "full_path_static": "/api/v1/simulation/evaluate",
+          "line": 117,
+          "decorator_kwargs": {},
+          "params": [
+            {
+              "name": "body",
+              "annotation": "list[dict]"
+            }
+          ],
+          "body_param_kinds": {
+            "Body": [
+              "Body(...)"
+            ]
+          },
+          "raises_http_status_codes": [
+            422,
+            503
+          ],
+          "docstring_first_line": "Stateless, advisory batch interface; caller owns simulation state/time and device handling."
+        }
+      ],
+      "include_router_calls": [],
+      "dynamic_registration_findings": [],
+      "exception_handlers": [],
+      "pydantic_models": [
+        {
+          "class": "RulePayload",
+          "bases": [
+            "BaseModel"
+          ],
+          "line": 28,
+          "fields": [
+            {
+              "name": "crop_type",
+              "annotation": "str",
+              "default": null,
+              "line": 30
+            },
+            {
+              "name": "setting",
+              "annotation": "str",
+              "default": "'greenhouse'",
+              "line": 31
+            },
+            {
+              "name": "stage",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 32
+            },
+            {
+              "name": "now",
+              "annotation": "str | None",
+              "default": "None",
+              "line": 33
+            },
+            {
+              "name": "readings",
+              "annotation": "dict[str, Any]",
+              "default": "{}",
+              "line": 34
+            },
+            {
+              "name": "context",
+              "annotation": "dict[str, Any]",
+              "default": "{}",
+              "line": 35
+            },
+            {
+              "name": "prediction",
+              "annotation": "dict[str, Any] | None",
+              "default": "None",
+              "line": 36
+            }
+          ],
+          "validators": [],
+          "docstring_first_line": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "manifest": {
+    "artifact": "source-evidence-manifest.json",
+    "lane": "A4",
+    "generated_at_utc": "2026-12-02T11:00:58+00:00",
+    "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "approved_source_branch": "parallel/integration-preparation",
+    "approved_source_head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "execution_branch": "arena/ab4efc72-agrisence",
+    "branch_mapping": "owner-approved (session question a4_branch_mapping_approval, 2026-12-02); see evidence/a4-cp00/verification.md",
+    "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6"
+  },
+  "frozen_plan_sha256": {
+    "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
+    "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+    "verified_at_generation": true
+  },
+  "source_blob_identities_git_at_baseline": {
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/adapters.py": "66309a0ba1f74cbad55613edbf997a70388f494b",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py": "e9c8084498353f2f21e910a047a6fd201c714136",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/images.py": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/registry.py": "c0990f68910af5966cb5689d403d1f5eee18327a",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/rules_bridge.py": "bfd0701b96a8b975312c24cc9485b98b5c3061c0",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py": "8c8a2c9ae5300a16f4d876ce2eca1178aeae3fe7",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py": "1e46a304077a32d86c80b0bcf64bdcabb05f5538",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/component_registry.json": "3e699c5430c53cf0dc99269db57ad28b7840c4a8",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/core_component_registry.json": "b98d2878dbb8a00b727783469f5f47680b8e290f",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/f02_b3_2_feature_contracts.json": "838a8775c5e0c48f9e84e8a34651da03892aa3bb",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/workflow_graph.json": "78699d1d2da93a4d07b05ec379962a2fb3f84e06",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/rest/v1/openapi.json": "8ad35f6f0d6b85ae6ecf6b650f20cdac581c41b6",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/rest/v2/openapi.json": "8f60825523e42ef89c9c9cd728f9d5db0d722c15",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v1/message.schema.json": "adc70f2190d9004baa1cab1ea7ca4167abcaa6c8",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v2/message.schema.json": "009f6eb949fbb264643949e561eaab9aa5a2f9c7",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json": "09a0c1ffa40e466f3f9ef117c733260ae7431665",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v1/vectors.json": "1f785a7319c49e8576c54a79f4ef309f80709f77",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/vectors/v2/vectors.json": "f2e6d0be09161536911d0fa3818f35f4c4213918",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/contracts.py": "3ccec9729424953aef26cfa4aeac9f94e69d6a44",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py": "529cee5a1311ec2a2c8eec90f29fb5b5e71ab4ce",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/rules/backend_adapter.py": "6d3394e04de6b26f070283bc1312782486ab556b",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py": "da010af9975a13c529ce3bad1582556b3ba289ab",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_simulation.py": "5ddeb1e8bc542380459e5d7a959944744e7d4402",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/workflow_graph.py": "06752ec2a9a58bff44fad4feac47332d6b0bd448"
+  },
+  "a4_artifacts": [
+    {
+      "path": "interface-inventory.json",
+      "generated_by": "conformance/tools/build_interface_inventory.py",
+      "inputs": [
+        "evidence/a4-01/route-extraction-raw.json",
+        "evidence/a4-01/test-reference-counts.json",
+        "manual semantic overlay reconciled against R12 source"
+      ],
+      "sha256": "36621a26ca498801efbc558a61cbfc4f9eea53ef0b09ff7240bf1b701c6ee84e"
+    },
+    {
+      "path": "interface-inventory.md",
+      "generated_by": "conformance/tools/build_interface_inventory.py",
+      "sha256": "ce6c2a4e7911ef68004d1878b3e8910c540804a7dadb399024863c0199e4fafd"
+    },
+    {
+      "path": "interface-status-matrix.json",
+      "generated_by": "conformance/tools/build_interface_inventory.py",
+      "sha256": "81ac6312b1b5a2a32aa7f98d6c9ba6ee514649d65539870718241e49e49d3488"
+    },
+    {
+      "path": "conformance/tools/extract_route_inventory.py",
+      "kind": "lane-local tool",
+      "sha256": "0c85ea9a043c7b646075adfab15ef263ae47005bf8112491bcccdbb490560dd7"
+    },
+    {
+      "path": "conformance/tools/build_interface_inventory.py",
+      "kind": "lane-local tool",
+      "sha256": "071bffa336bf94052542f4c5e495322df5c62d3caa5fcc2edd1f2351205c2d49"
+    },
+    {
+      "path": "evidence/a4-cp00/verification.md",
+      "kind": "checkpoint evidence",
+      "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf"
+    },
+    {
+      "path": "evidence/a4-01/route-extraction-raw.json",
+      "kind": "raw extraction evidence",
+      "sha256": "3a612dc3b2fcd25b9350a17d02a4c8fbea9f89859e61ab824de27f64611900b9"
+    },
+    {
+      "path": "evidence/a4-01/test-reference-counts.json",
+      "kind": "raw evidence",
+      "sha256": "155df2f56c00530de38b3553ed003630684214da527dc3d120eb1b715022abee"
+    }
+  ],
+  "notes": [
+    "All source blob identities are git blob SHAs at the immutable baseline; nothing outside docs/M3/parallel/A4 was modified.",
+    "OPENAPI_STATUS=STATIC_INVENTORY_ONLY (no FastAPI in isolated A4 sandbox; no fabrication; see interface-inventory.json manifest).",
+    "A2/A3 frozen evidence may be cited separately by A4 but their behavior is NOT implemented in R12 and their code is NOT combined with A4 artifacts."
+  ]
+}

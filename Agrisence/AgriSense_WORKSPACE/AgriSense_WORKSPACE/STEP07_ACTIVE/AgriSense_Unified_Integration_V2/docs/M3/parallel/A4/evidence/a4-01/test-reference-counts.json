@@ -1,0 +1,320 @@
+{
+  "/api/v1/health": {
+    "count": 5,
+    "files": [
+      "tests/test_api_smoke.py",
+      "tests/test_patch_buffer_response.py",
+      "tests/test_patch_iot_base.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_m3_e_real_workflow_lifecycle.py"
+    ]
+  },
+  "/health": {
+    "count": 6,
+    "files": [
+      "tests/test_api_smoke.py",
+      "tests/test_patch_buffer_response.py",
+      "tests/test_patch_iot_base.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_m3_e_real_workflow_lifecycle.py",
+      "tests_disease/test_integration_contracts.py"
+    ]
+  },
+  "/api/v1/iot/status": {
+    "count": 2,
+    "files": [
+      "tests/test_patch_iot_base.py",
+      "tests/test_unified_api_phase2.py"
+    ]
+  },
+  "/api/v1/iot/contracts": {
+    "count": 1,
+    "files": [
+      "tests/test_patch_iot_base.py"
+    ]
+  },
+  "/api/v1/config": {
+    "count": 1,
+    "files": [
+      "tests/test_api_smoke.py"
+    ]
+  },
+  "/api/v1/providers": {
+    "count": 0,
+    "files": []
+  },
+  "/api/v1/models/registry": {
+    "count": 1,
+    "files": [
+      "tests/test_api_smoke.py"
+    ]
+  },
+  "/api/v1/models/crops": {
+    "count": 3,
+    "files": [
+      "tests/test_api_crop_routing.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_dependency_guard.py"
+    ]
+  },
+  "/api/v1/models/reload": {
+    "count": 0,
+    "files": []
+  },
+  "/api/v1/sensors/registry": {
+    "count": 1,
+    "files": [
+      "tests/test_sensor_modularity.py"
+    ]
+  },
+  "/api/v1/sensors/mapping": {
+    "count": 1,
+    "files": [
+      "tests/test_sensor_modularity.py"
+    ]
+  },
+  "/api/v1/sensors/reload": {
+    "count": 1,
+    "files": [
+      "tests/test_sensor_modularity.py"
+    ]
+  },
+  "/api/v1/pre-planting/evaluate": {
+    "count": 5,
+    "files": [
+      "tests/test_api_smoke.py",
+      "tests/test_patch_greenhouse_validation.py",
+      "tests/test_regression_v123_fixes.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_workflow_v2.py"
+    ]
+  },
+  "/api/v1/profiles/crops": {
+    "count": 2,
+    "files": [
+      "tests/test_api_smoke.py",
+      "tests/test_unified_profile_gate_phase5.py"
+    ]
+  },
+  "/api/v1/profiles/reload": {
+    "count": 0,
+    "files": []
+  },
+  "/api/v1/irrigation/state": {
+    "count": 5,
+    "files": [
+      "tests/test_api_persistence.py",
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_p0_2_trusted_adapter.py",
+      "tests/test_p0_c_scope_identity.py",
+      "tests/test_p0_cross_endpoint_integration.py"
+    ]
+  },
+  "/api/v1/irrigation/confirmed-dose": {
+    "count": 7,
+    "files": [
+      "tests/test_api_persistence.py",
+      "tests/test_confirmed_dose_trusted_adapter.py",
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_f02_b3_2_s3_r4.py",
+      "tests/test_f02_b3_2_s3_r5.py",
+      "tests/test_m1_scope_contract.py"
+    ]
+  },
+  "/api/v1/pump-simulation/operations": {
+    "count": 7,
+    "files": [
+      "tests/test_f02_b3_2_s3_r12_callers.py",
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_m3_d_api_integration.py",
+      "tests/test_m3_d_e2e.py",
+      "tests/test_m3_d_final_corrections.py",
+      "tests/test_m3_d_safety_contracts.py"
+    ]
+  },
+  "/api/v1/pump-simulation/accounting": {
+    "count": 3,
+    "files": [
+      "tests/test_f02_b3_2_s3_r12_callers.py",
+      "tests/test_m3_d_api_integration.py",
+      "tests/test_m3_d_e2e.py"
+    ]
+  },
+  "/api/v1/vent-simulation/initialize": {
+    "count": 6,
+    "files": [
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_m3_e_real_workflow_lifecycle.py",
+      "tests/test_m3_e_vent_api_integration.py",
+      "tests/test_m3_e_vent_boundary_hardening_cp03c_a.py",
+      "tests/test_m3_e_vent_dual_window.py",
+      "tests/test_m3_e_vent_override_api.py"
+    ]
+  },
+  "/api/v1/vent-simulation/evaluate": {
+    "count": 4,
+    "files": [
+      "tests/test_f02_b3_2_s3_r3.py",
+      "tests/test_m3_e_vent_api_integration.py",
+      "tests/test_m3_e_vent_boundary_hardening_cp03c_a.py",
+      "tests/test_m3_e_vent_override_api.py"
+    ]
+  },
+  "/api/v1/vent-simulation/operations": {
+    "count": 6,
+    "files": [
+      "tests/test_m3_e_real_workflow_lifecycle.py",
+      "tests/test_m3_e_vent_api_integration.py",
+      "tests/test_m3_e_vent_boundary_hardening_cp03c_a.py",
+      "tests/test_m3_e_vent_cp03cb_review.py",
+      "tests/test_m3_e_vent_dual_window.py",
+      "tests/test_m3_e_vent_override_api.py"
+    ]
+  },
+  "/api/v1/vent-simulation/state": {
+    "count": 4,
+    "files": [
+      "tests/test_m3_e_real_workflow_lifecycle.py",
+      "tests/test_m3_e_vent_api_integration.py",
+      "tests/test_m3_e_vent_boundary_hardening_cp03c_a.py",
+      "tests/test_m3_e_vent_dual_window.py"
+    ]
+  },
+  "/api/v1/vent-simulation/overrides": {
+    "count": 2,
+    "files": [
+      "tests/test_m3_e_real_workflow_lifecycle.py",
+      "tests/test_m3_e_vent_override_api.py"
+    ]
+  },
+  "/api/v1/readings": {
+    "count": 14,
+    "files": [
+      "tests/test_api_controller_routing.py",
+      "tests/test_api_crop_routing.py",
+      "tests/test_api_persistence.py",
+      "tests/test_api_smoke.py",
+      "tests/test_patch_buffer_response.py",
+      "tests/test_sensor_modularity.py"
+    ]
+  },
+  "/api/v1/readings/batch": {
+    "count": 2,
+    "files": [
+      "tests/test_patch_buffer_response.py",
+      "tests/test_sensor_modularity.py"
+    ]
+  },
+  "/api/v1/cycle": {
+    "count": 13,
+    "files": [
+      "tests/test_api_controller_routing.py",
+      "tests/test_api_crop_routing.py",
+      "tests/test_api_persistence.py",
+      "tests/test_api_smoke.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_workflow_v2.py"
+    ]
+  },
+  "/api/v1/rules/5/evaluate": {
+    "count": 2,
+    "files": [
+      "tests/test_unified_api_phase2.py",
+      "tests_disease/test_model_lifecycle_v1_3.py"
+    ]
+  },
+  "/api/v1/integration/status": {
+    "count": 0,
+    "files": []
+  },
+  "/api/v1/components": {
+    "count": 4,
+    "files": [
+      "tests/test_core_lifecycle_unified.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_workflow_v2.py",
+      "tests_disease/test_component_lifecycle_v1_5.py"
+    ]
+  },
+  "/api/v1/workflow/plan": {
+    "count": 0,
+    "files": []
+  },
+  "/api/v1/workflow/dependencies": {
+    "count": 1,
+    "files": [
+      "tests/test_unified_dependency_guard.py"
+    ]
+  },
+  "/api/v1/workflow/evaluate": {
+    "count": 33,
+    "files": [
+      "tests/test_outdoor_weather_screening_unified.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_disease_phase4.py",
+      "tests/test_unified_workflow_phase3.py",
+      "tests/test_unified_workflow_v2.py",
+      "tests/test_confirmed_dose_trusted_adapter.py"
+    ]
+  },
+  "/api/v1/workflow/monitor": {
+    "count": 12,
+    "files": [
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_disease_phase4.py",
+      "tests/test_unified_workflow_phase3.py",
+      "tests/test_unified_workflow_v2.py",
+      "tests/test_f02_b3_2_continuation.py",
+      "tests/test_f02_b3_2_feature_compatibility.py"
+    ]
+  },
+  "/api/v1/models": {
+    "count": 5,
+    "files": [
+      "tests/test_api_crop_routing.py",
+      "tests/test_api_smoke.py",
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_dependency_guard.py",
+      "tests_disease/test_model_lifecycle_v1_3.py"
+    ]
+  },
+  "/api/v1/guidance/coverage": {
+    "count": 1,
+    "files": [
+      "tests/test_unified_api_phase2.py"
+    ]
+  },
+  "/api/v1/image-guidance": {
+    "count": 1,
+    "files": [
+      "tests_disease/test_integration_contracts.py"
+    ]
+  },
+  "/api/v1/disease/predict": {
+    "count": 8,
+    "files": [
+      "tests/test_unified_api_phase2.py",
+      "tests/test_unified_disease_phase4.py",
+      "tests/test_unified_workflow_v2.py",
+      "tests/test_m3_b_real_models.py",
+      "tests/test_m3_b_startup.py",
+      "tests_disease/test_component_lifecycle_v1_5.py"
+    ]
+  },
+  "/api/v1/rules/": {
+    "count": 4,
+    "files": [
+      "tests/test_unified_api_phase2.py",
+      "tests_disease/test_component_lifecycle_v1_5.py",
+      "tests_disease/test_integration_contracts.py",
+      "tests_disease/test_model_lifecycle_v1_3.py"
+    ]
+  },
+  "/api/v1/simulation/evaluate": {
+    "count": 2,
+    "files": [
+      "tests_disease/test_integration_contracts.py",
+      "tests_disease/test_model_lifecycle_v1_3.py"
+    ]
+  }
+}
