@@ -18,7 +18,9 @@ Suites (positive):
   P4 F01 reference conformance where actual tools exist (run_f01_reference_checks.py
      via the verified tooling root + node verify-node.cjs with the pinned cyberphone
      canonicalizer; F03: strict tooling identity enforced BEFORE execution and the
-     literal measured identities recorded in P4c)
+     literal measured identities recorded in P4c; C02: STRICT mode requires the
+     explicit lane-private tooling root — the legacy-root fallback can never be a
+     strict PASS and is only a labeled PARTIAL_DIAGNOSTIC path)
   P5 A4-04 GUI prototype (static checker + --self-test negative controls + node smoke)
   P6 A4-05 future-design crosswalk (--check: 14 sections, citation hash-vs-disk)
   P7 lane path-ownership enforcement over the real git state (four
@@ -29,14 +31,23 @@ Suites (positive):
   P9 route-registration reconciliation (R04: bidirectional, source-derived)
   P10 fixture-semantic verification (R04: six separated categories + F04
      handler-derived RESPONSE_MOCK envelope verification with 11 controls)
-  P11 Git ownership controls (R02: 33 disposable-repo controls)
-  P12 strict-tooling controls (R03: 11 controls incl. missing-tooling/strict-skip)
+  P11 Git ownership controls (R02/C01: 40 disposable-repo controls incl. the
+     approved-origin normalization, explicit detached authorization, and
+     lane-root resolved-containment controls)
+  P12 strict-tooling controls (R03/C02: 16 controls incl. missing-tooling,
+     strict-skip, and runner-level suite_p4 strict-root rejections)
   P13 R1 anti-regression controls (R01 gate history + R06 B4 classification)
   P14 manifest scope/tamper controls (R05)
-  P15 fail-closed Git ownership gate over the REAL repo state (R02;
-     origin remote mandatory, detached-HEAD fail-closed)
+  P15 fail-closed Git ownership gate over the REAL repo state (R02/C01;
+     shares the ONE authoritative entry-point gate implementation; origin
+     remote mandatory, detached-HEAD fail-closed)
+  P15b post-execution ownership re-validation (C01: the authoritative gate
+     re-run AFTER all suites and negative controls)
   P16 non-circular candidate->evidence attribution policy (F05: baseline
      scan + 4 synthetic controls over the committed evidence chain)
+  P17 primary-entry causal controls (C01: invoke the ACTUAL runner entry
+     point against a disposable checkout; prove the acceptance suites do NOT
+     run after a failed entry prerequisite)
 
 Negative controls (each must FAIL with the anchored defect signature):
   N1 nonexistent-route-as-implemented  -> ENDPOINT_NOT_IN_INVENTORY
@@ -54,8 +65,22 @@ Negative controls (each must FAIL with the anchored defect signature):
 Policy: default PARTIAL_DIAGNOSTIC (SKIPs permitted with reason, never
 interchangeable with acceptance). --strict = STRICT_ACCEPTANCE: any SKIP or
 FAIL of a mandatory check fails the run (exit 1) and prints
-STRICT_ACCEPTANCE_FAILED with the anchored signatures. --expected-branch /
---expected-head pin the ownership gate to the publication candidate.
+STRICT_ACCEPTANCE_FAILED with the anchored signatures.
+
+C01 entry-point gate (A4-FINAL-BOUNDED-PATCH): BEFORE any acceptance suite,
+the runner discovers the repository with the BOUNDED discover_repo_root()
+(never an unbounded parent walk), binds the A4 dir and backend root to the
+EXACT locations inside the verified checkout (arbitrary external dirs are
+rejected with ENTRY_PATH_BINDING_MISMATCH), and invokes the ONE authoritative
+ownership validator (git_ownership.validate — shared by P7/P15) with the
+approved normalized origin identity (abdelrahmanmohamedhafez7-droid/Agrisence;
+recognized GitHub URL representations equivalent, presence-only insufficient),
+the authorized branch (arena/ab4efc72-agrisence), the immutable baseline
+(d57dfd05…), and — in STRICT mode — a REQUIRED exact --expected-head candidate
+pin. A detached HEAD requires the explicit --allow-detached-head flag AND an
+exact pin AND verified authorized-branch association (an expected HEAD alone
+is never sufficient). Any gate failure terminates the runner with exit 2 and
+NO acceptance suite executes. --preflight-only runs the gate and stops.
 
 Run:  python3 run_all_checks.py <a4_dir> <backend_root>
 """
@@ -74,6 +99,18 @@ from pathlib import Path
 BASELINE = "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
 LANE_PREFIX = ("Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
                "AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/")
+# C01 (A4-FINAL-BOUNDED-PATCH): the backend root is the lane-prefix minus the
+# lane suffix — the EXACT backend location inside the verified checkout.
+BACKEND_PREFIX = LANE_PREFIX[: -len("docs/M3/parallel/A4/")]
+assert LANE_PREFIX.startswith(BACKEND_PREFIX) and BACKEND_PREFIX.endswith("/")
+# C01: the approved project identity — enforced by NORMALIZED origin identity
+# (recognized GitHub URL representations are equivalent; presence-only checks
+# are explicitly insufficient) and by the authorized execution branch.
+APPROVED_ORIGIN = "abdelrahmanmohamedhafez7-droid/Agrisence"
+AUTHORIZED_BRANCH = "arena/ab4efc72-agrisence"
+# runner-level causal signatures (entry-point gate)
+SIG_ENTRY_BINDING = "ENTRY_PATH_BINDING_MISMATCH"
+SIG_STRICT_HEAD_PIN = "STRICT_EXPECTED_HEAD_PIN_REQUIRED"
 def _tooling_root() -> Path | None:
     """R03: configurable lane-private tooling root (A4_TOOLING_ROOT or
     --tooling-root). No hardcoded /tmp paths; the legacy transient locations
@@ -331,24 +368,37 @@ def tooling_identity_literals() -> str:
     return " | ".join(parts)
 
 
-def suite_p4(backend: Path, a4: Path) -> None:
-    """F01 reference conformance — SKIP-graded when the tooling is absent.
-    F03: when an explicit lane-private tooling root is declared
+def suite_p4(backend: Path, a4: Path, strict: bool = False) -> None:
+    """F01 reference conformance — SKIP-graded when the tooling is absent
+    (PARTIAL_DIAGNOSTIC only).
+    F03/C02: when an explicit lane-private tooling root is declared
     (A4_TOOLING_ROOT / --tooling-root), STRICT tooling identity is verified
-    BEFORE any F01 execution — any verification issue is a FAIL and F01 is
-    never run against unverified tooling — and the literal identity outputs
-    are recorded in the P4 detail line."""
-    tools_ok = VENV_PY.is_file() and CANONICALIZE.is_file()
-    if not tools_ok:
-        missing = []
-        if not VENV_PY.is_file():
-            missing.append("rfc8785 venv")
-        if not CANONICALIZE.is_file():
-            missing.append("pinned canonicalize.js")
-        record("SKIP", "P4 F01 reference conformance", f"tooling absent in this sandbox: {', '.join(missing)} (limitation recorded, not a lane failure)")
+    BEFORE any F01 execution — any verification issue (missing root/manifest,
+    rfc8785 identity mismatch, canonicalizer hash mismatch, unavailable
+    executables) is a FAIL and F01 is NEVER run against unverified tooling;
+    execution uses the SAME verified interpreter + canonicalizer; the
+    literal identity outputs are recorded in the P4 detail line.
+    C02: STRICT mode additionally REQUIRES the explicit root — the legacy
+    fallback can never produce a strict PASS; the legacy-root path exists
+    only as a labeled PARTIAL_DIAGNOSTIC."""
+    if strict and _ROOT is None:
+        record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
+               "STRICT_ACCEPTANCE requires an explicit lane-private tooling root "
+               "(A4_TOOLING_ROOT / --tooling-root); the legacy-root fallback is "
+               "never a strict PASS (C02) — F01 NOT run")
         return
+    if not strict:
+        tools_ok = VENV_PY.is_file() and CANONICALIZE.is_file()
+        if not tools_ok:
+            missing = []
+            if not VENV_PY.is_file():
+                missing.append("rfc8785 venv")
+            if not CANONICALIZE.is_file():
+                missing.append("pinned canonicalize.js")
+            record("SKIP", "P4 F01 reference conformance", f"tooling absent in this sandbox: {', '.join(missing)} (limitation recorded, not a lane failure)")
+            return
     if _ROOT is not None:
-        # F03: strict identity enforcement BEFORE execution
+        # F03/C02: strict identity enforcement BEFORE execution
         sys.path.insert(0, str(a4 / "conformance" / "tools"))
         try:
             from provision_tooling import verify_tooling
@@ -359,10 +409,12 @@ def suite_p4(backend: Path, a4: Path) -> None:
         ok, issues = verify_tooling(_ROOT, strict=True)
         if not ok:
             record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
-                   "F01 NOT run — unverified tooling: " + "; ".join(issues[:4])[:200])
+                   "F01 NOT run — unverified tooling: " + "; ".join(issues[:6])[:240])
             return
         ident = "strict-verified | " + tooling_identity_literals()
     else:
+        # legacy fallback — reachable ONLY in PARTIAL_DIAGNOSTIC (strict is
+        # rejected above before this point)
         if sha256(CANONICALIZE) != JCS_PIN_SHA256:
             record("FAIL", "P4 F01 canonicalizer pin", f"sha256 {sha256(CANONICALIZE)[:12]} != pinned {JCS_PIN_SHA256[:12]}")
             return
@@ -473,18 +525,27 @@ def suite_fixture_semantics(a4: Path, backend: Path) -> None:
            " | ".join(tail[-2:]) if tail else f"exit={r.returncode}")
 
 
+def _control_summary(r: subprocess.CompletedProcess) -> str:
+    """Prefer the control suite's own 'passed=X failed=Y total=Z' summary
+    line; fall back to the last PASS-ish line."""
+    lines = r.stdout.splitlines()
+    summary = [l for l in lines if "passed=" in l]
+    if summary:
+        return summary[-1]
+    tail = [l for l in lines if "PASS" in l and "/" in l]
+    return tail[-1] if tail else f"exit={r.returncode}"
+
+
 def suite_ownership_controls(a4: Path) -> None:
     r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_ownership_controls.py")])
-    tail = [l for l in r.stdout.splitlines() if "PASS" in l and "/" in l]
-    record("PASS" if r.returncode == 0 else "FAIL", "P11 Git ownership controls (R02)",
-           tail[-1] if tail else f"exit={r.returncode}")
+    record("PASS" if r.returncode == 0 else "FAIL", "P11 Git ownership controls (R02/C01)",
+           _control_summary(r))
 
 
 def suite_tooling_controls(a4: Path) -> None:
     r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_tooling_controls.py")])
-    tail = [l for l in r.stdout.splitlines() if "/" in l and ("PASS" in l or "passed" in l)]
-    record("PASS" if r.returncode == 0 else "FAIL", "P12 strict-tooling controls (R03)",
-           tail[-1] if tail else f"exit={r.returncode}")
+    record("PASS" if r.returncode == 0 else "FAIL", "P12 strict-tooling controls (R03/C02)",
+           _control_summary(r))
 
 
 def suite_r1_controls(a4: Path, backend: Path) -> None:
@@ -518,24 +579,37 @@ def suite_p16_attribution(a4: Path, repo_root: Path) -> None:
 
 
 def suite_ownership_gate(a4: Path, repo_root: Path, expected_branch: str | None,
-                         expected_head: str | None) -> None:
-    """R02 fail-closed ownership validation over the REAL repository state,
-    using the lane-owned validator (NUL-delimited sets, both-direction
-    renames, symlink/gitlink/mode/traversal rejection). F02 entry fix: the
-    real-repo gate ALWAYS requires a configured 'origin' remote — the lane
-    publishes exclusively to origin, so a missing origin is an ownership
-    failure, never a silent skip."""
-    cmd = [sys.executable, str(a4 / "conformance" / "tools" / "git_ownership.py"),
-           "--repo-root", str(repo_root), "--base", BASELINE, "--lane-prefix", LANE_PREFIX,
-           "--require-origin"]
-    if expected_branch:
-        cmd += ["--branch", expected_branch]
-    if expected_head:
-        cmd += ["--expected-head", expected_head]
-    r = run(cmd)
-    out = (r.stdout + r.stderr).strip()
-    record("PASS" if r.returncode == 0 else "FAIL", "P15 fail-closed Git ownership gate (R02)",
-           out.splitlines()[0][:160] if out else f"exit={r.returncode}")
+                         expected_head: str | None, strict: bool = False,
+                         allow_detached: bool = False) -> None:
+    """R02 fail-closed ownership validation over the REAL repository state.
+    C01: P15 and the entry-point preflight share ONE authoritative
+    implementation — the lane-owned git_ownership.validate() invoked
+    IN-PROCESS with identical identity parameters (approved normalized
+    origin, authorized branch, exact expected-head pin, explicit detached
+    authorization, lane-root resolved containment). No CLI-parameter drift
+    is possible between the entry gate and this gate. F02: a missing
+    'origin' remote is an ownership failure, never a silent skip."""
+    ok, detail = preflight_ownership(repo_root, a4, BACKEND, expected_branch,
+                                     expected_head, strict, allow_detached)
+    record("PASS" if ok else "FAIL", "P15 fail-closed Git ownership gate (R02/C01)",
+           detail[:240])
+
+
+def suite_p17_primary_entry(a4: Path) -> None:
+    """C01 primary-entry controls: invoke the ACTUAL run_all_checks.py entry
+    point (not helpers) against a disposable isolated checkout and prove the
+    acceptance suites do NOT execute after a failed entry-point prerequisite
+    (nonrepo bounded termination, wrong origin, wrong branch / unauthorized
+    detached HEAD, staged-only violation, lane-relative containment, strict
+    head-pin requirement) plus the positive gate pass. --quick runs the
+    precondition-failure controls only (the in-runner positive case uses
+    --preflight-only, so no nested suite execution is possible)."""
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_primary_entry_controls.py"),
+             "--quick", str(a4)])
+    tail = [l for l in r.stdout.splitlines() if "passed=" in l or l.startswith("[FAIL]")]
+    record("PASS" if r.returncode == 0 else "FAIL",
+           "P17 primary-entry causal controls (C01)",
+           (tail[-1] if tail else f"exit={r.returncode}")[:240])
 
 
 # ---------------------------------------------------------------------------
@@ -737,6 +811,72 @@ def nc_n8(tmp: Path) -> tuple[int, str]:  # wrong physical-authority claims
 
 # ---------------------------------------------------------------------------
 
+def _import_git_ownership():
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+    import git_ownership
+    return git_ownership
+
+
+def entry_binding_failures(repo_root: Path, a4: Path, backend: Path) -> list[str]:
+    """C01: the A4 lane directory and the backend root must be bound to the
+    EXACT locations inside the verified checkout. Arbitrary external
+    directories are rejected — the runner never validates a checkout it was
+    merely pointed at from outside."""
+    fails = []
+    expected_a4 = (repo_root / LANE_PREFIX).resolve()
+    expected_backend = (repo_root / BACKEND_PREFIX).resolve()
+    if a4.resolve() != expected_a4:
+        fails.append(f"{SIG_ENTRY_BINDING}: A4 dir {a4} != {expected_a4} "
+                     "(must be the exact lane location inside the verified checkout)")
+    if backend.resolve() != expected_backend:
+        fails.append(f"{SIG_ENTRY_BINDING}: backend root {backend} != {expected_backend} "
+                     "(must be the exact backend location inside the verified checkout)")
+    return fails
+
+
+def preflight_ownership(repo_root: Path, a4: Path, backend: Path,
+                        expected_branch: str | None, expected_head: str | None,
+                        strict: bool, allow_detached: bool):
+    """C01 authoritative entry-point ownership gate — the ONE ownership
+    implementation P7/P15 share, invoked at runner entry BEFORE any
+    acceptance suite. Returns (ok, detail). Fails closed on:
+      * non-repository invocation (bounded discovery, REPO_NOT_FOUND);
+      * entry-path binding mismatch (external/arbitrary dirs);
+      * origin that does not NORMALIZE to the approved repository identity;
+      * wrong execution branch; detached HEAD without explicit
+        --allow-detached-head + exact pin + authorized-branch association;
+      * baseline missing / not an ancestor;
+      * --expected-head mismatch;
+      * any out-of-lane path on the four NUL-delimited surfaces, including
+        resolved containment against the AUTHORIZED LANE ROOT.
+    STRICT additionally REQUIRES an exact --expected-head candidate pin."""
+    git_ownership = _import_git_ownership()
+    binding = entry_binding_failures(repo_root, a4, backend)
+    if binding:
+        return False, binding[0]
+    if strict and not expected_head:
+        return False, (f"{SIG_STRICT_HEAD_PIN}: STRICT_ACCEPTANCE requires an exact "
+                       "--expected-head candidate pin (the immutable baseline and the "
+                       "approved branch alone do not pin the candidate)")
+    if expected_branch is not None and expected_branch != AUTHORIZED_BRANCH:
+        return False, (f"{git_ownership.SIG_BRANCH_MISMATCH}: --expected-branch "
+                       f"{expected_branch!r} != authorized branch {AUTHORIZED_BRANCH!r}")
+    try:
+        report = git_ownership.validate(
+            repo_root, BASELINE, LANE_PREFIX,
+            branch=AUTHORIZED_BRANCH,
+            expected_head=expected_head,
+            approved_origin=APPROVED_ORIGIN,
+            require_origin=True,
+            allow_detached=allow_detached,
+            authorized_branch=AUTHORIZED_BRANCH)
+    except git_ownership.OwnershipError as exc:
+        return False, f"{exc.signature}: {exc.detail}"
+    return True, (f"head={report['head'][:12]} branch={AUTHORIZED_BRANCH} "
+                  f"origin={APPROVED_ORIGIN} baseline={BASELINE[:12]} "
+                  f"counts={report['counts']}")
+
+
 def main(argv: list[str]) -> int:
     global A4, BACKEND
     if len(argv) < 3:
@@ -746,12 +886,30 @@ def main(argv: list[str]) -> int:
     BACKEND = Path(argv[2]).resolve()
     args = argv[3:]
     strict = "--strict" in args
+    allow_detached = "--allow-detached-head" in args
+    preflight_only = "--preflight-only" in args
     expected_branch = args[args.index("--expected-branch") + 1] if "--expected-branch" in args else None
     expected_head = args[args.index("--expected-head") + 1] if "--expected-head" in args else None
-    # repo root = walk up from backend until '.git'
-    repo_root = BACKEND
-    while not (repo_root / ".git").exists():
-        repo_root = repo_root.parent
+    # C01: BOUNDED repository discovery (replaces the unsafe unbounded
+    # parent-walk; terminates at the filesystem root with REPO_NOT_FOUND).
+    git_ownership = _import_git_ownership()
+    try:
+        repo_root = git_ownership.discover_repo_root(BACKEND)
+    except git_ownership.OwnershipError as exc:
+        print(f"# PREFLIGHT OWNERSHIP FAIL: {exc.signature}: {exc.detail}")
+        print("# no acceptance suite executed — the entry-point gate failed closed (C01)")
+        return 2
+    # C01: the authoritative ownership gate runs BEFORE any acceptance suite.
+    ok, detail = preflight_ownership(repo_root, A4, BACKEND, expected_branch,
+                                     expected_head, strict, allow_detached)
+    if not ok:
+        print(f"# PREFLIGHT OWNERSHIP FAIL: {detail}")
+        print("# no acceptance suite executed — the entry-point gate failed closed (C01)")
+        return 2
+    print(f"# PREFLIGHT OWNERSHIP PASS: {detail}")
+    if preflight_only:
+        print("# --preflight-only: entry-point gate passed; no acceptance suite executed")
+        return 0
     mode = "STRICT_ACCEPTANCE" if strict else "PARTIAL_DIAGNOSTIC"
     print(f"# A4-06 run_all_checks — baseline {BASELINE[:8]} — offline; PHYSICAL_ACTUATION=NOT_AUTHORIZED")
     print(f"# policy={mode}" + (" (any SKIP or FAIL fails; skips are never acceptance)"
@@ -760,7 +918,7 @@ def main(argv: list[str]) -> int:
 
     suite_p1(A4, BACKEND, repo_root)
     suite_p2_p3_p5_p6(A4, BACKEND)
-    suite_p4(BACKEND, A4)
+    suite_p4(BACKEND, A4, strict)
     suite_p7(A4, repo_root)
     suite_p8(A4)
     suite_route_registration(A4, BACKEND)
@@ -769,8 +927,9 @@ def main(argv: list[str]) -> int:
     suite_tooling_controls(A4)
     suite_r1_controls(A4, BACKEND)
     suite_manifest_controls(A4)
-    suite_ownership_gate(A4, repo_root, expected_branch, expected_head)
+    suite_ownership_gate(A4, repo_root, expected_branch, expected_head, strict, allow_detached)
     suite_p16_attribution(A4, repo_root)
+    suite_p17_primary_entry(A4)
 
     print("\n# negative controls (each injected defect must be detected):")
     neg_control("N1 nonexistent-route-as-implemented", "ENDPOINT_NOT_IN_INVENTORY", nc_n1)
@@ -784,6 +943,14 @@ def main(argv: list[str]) -> int:
     neg_control("N9 invented-route-in-inventory", "ROUTE_NOT_IN_EXTRACTION", nc_n9)
     neg_control("N10 fixture-journey-literal-mutation", "JOURNEY_LITERALS_MISMATCH", nc_n10)
     neg_control("N11 ownership-validator-rejects-out-of-lane", "OWNERSHIP FAIL [PATH_OUTSIDE_LANE]", nc_n11)
+
+    # C01: post-execution ownership re-validation — the SAME authoritative
+    # gate is re-run AFTER all suites and negative controls, so any mutation
+    # introduced during execution is caught before the run is tallied.
+    ok2, detail2 = preflight_ownership(repo_root, A4, BACKEND, expected_branch,
+                                       expected_head, strict, allow_detached)
+    record("PASS" if ok2 else "FAIL", "P15b post-execution ownership re-validation (C01)",
+           detail2[:240])
 
     fails = [r for r in RESULTS if r[0] == "FAIL"]
     skips = [r for r in RESULTS if r[0] == "SKIP"]

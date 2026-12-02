@@ -2,7 +2,7 @@
   "manifest": {
     "artifact": "source-evidence-manifest.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:18:51+00:00",
+    "generated_at_utc": "2026-12-02T12:56:38+00:00",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
     "approved_source_head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
@@ -11,7 +11,7 @@
     "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
     "a4_03_note": "Embedded package (A4-03): reuses accepted F01 v1/v2/v3 references read-only; no second canonicalization authority; Node vector re-run v1=47/7 v2=51/3 matches E2-R1 counts; Python reference checks 108/108 vectors, 69/69 digests, 9/9 synthetic negative probes; embedded package checker 165 checks / 0 failures; Gate C/D NOT_VERIFIED; rfc8785 lane-isolated venv only. Evidence logs use .txt extension (repo .gitignore excludes *.log); A4-02 flutter-conformance-run log renamed .log->.txt accordingly (content unchanged except extension refs).",
     "a4_04_note": "GUI prototype (A4-04): offline static HTML/CSS/JS, 12 views, fixture bundle generated deterministically from 52 canonical lane fixtures + read-only baseline references (60 sources hashed); persistent fixture-only banner; scenario runner J1-J6 + 7 fault scenarios; zero network constructs; static checker 563/0 + 4 negative controls; Node DOM-stub smoke test 81/0 renders all views; GUI_PROTOTYPE_FIXTURE_ONLY; framework/location approval (V4 7.3/M4-B05) pending; PHYSICAL_ACTUATION=NOT_AUTHORIZED.",
-    "a4_06_note": "A4-06 delivery: primary conformance command run_all_checks.py (21/21 suites+controls green at recorded run), 8 mandated negative-control categories detected with anchored signatures, INTEGRATION_PREPARATION_REPORT with all mandatory markers, shared-change-requests=NONE (criteria recorded), COORDINATION_PACKET per handoff §5 template. FROZEN: FLUTTER_PACKAGE_DRAFT, EMBEDDED_PACKAGE_DRAFT, OPENAPI STATIC_INVENTORY_ONLY, GUI_PROTOTYPE_FIXTURE_ONLY, PENDING_EXTERNAL_CLIENTS, PENDING_SHARED_CONTRACT_FREEZE, NO_DOWNSTREAM_IMPLEMENTATION, PHYSICAL_ACTUATION=NOT_AUTHORIZED, MERGE=NOT_AUTHORIZED."
+    "a4_06_note": "A4-06 delivery: primary conformance command run_all_checks.py (21/21 suites+controls green at recorded run), 8 mandated negative-control categories detected with anchored signatures, INTEGRATION_PREPARATION_REPORT with all mandatory markers, shared-change-requests=NONE (criteria recorded), COORDINATION_PACKET per handoff \u00a75 template. FROZEN: FLUTTER_PACKAGE_DRAFT, EMBEDDED_PACKAGE_DRAFT, OPENAPI STATIC_INVENTORY_ONLY, GUI_PROTOTYPE_FIXTURE_ONLY, PENDING_EXTERNAL_CLIENTS, PENDING_SHARED_CONTRACT_FREEZE, NO_DOWNSTREAM_IMPLEMENTATION, PHYSICAL_ACTUATION=NOT_AUTHORIZED, MERGE=NOT_AUTHORIZED."
   },
   "frozen_plan_sha256": {
     "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
@@ -48,13 +48,13 @@
   "a4_artifacts": [
     {
       "path": "COORDINATION_PACKET.txt",
-      "sha256": "de42e65986015c007db8b7d14f25b7cc8ab5c509658e7647c170fee84b51fec7",
-      "bytes": 7894
+      "sha256": "f01dbab070aeb7e4d9de97fda1fe164f13ea75ba5049e3fef18d4e4bdd5d90e9",
+      "bytes": 8222
     },
     {
       "path": "INTEGRATION_PREPARATION_REPORT.md",
-      "sha256": "13df3d94b709b601f6957c93bc16a46339116b88c252260a7a1e1dc4a11c4fed",
-      "bytes": 28896
+      "sha256": "fb54538d5a69bdbb3d391c728161ec0966599bdf7a601c5931973aa665d3ef28",
+      "bytes": 29789
     },
     {
       "path": "conformance/check_embedded_package.py",
@@ -73,13 +73,13 @@
     },
     {
       "path": "conformance/run_all_checks.py",
-      "sha256": "27f137c6089e9527badc507a63e65a88f3ed6d9a0844cea1fc39ab170dbe6737",
-      "bytes": 41221
+      "sha256": "dfafc73dead496af07de93214183d686b9cebf2899728697efcd07bca4626cdf",
+      "bytes": 50944
     },
     {
       "path": "conformance/tools/build_future_design.py",
-      "sha256": "8305fbb02446c9844670f742483b1c32ce8b2151e5e3b7cf43cdb8319f4b6815",
-      "bytes": 70741
+      "sha256": "e4999d750f7179f45a08c1054490d5a2d05ade389da491569a30143c875d6be7",
+      "bytes": 71268
     },
     {
       "path": "conformance/tools/build_gui_bundle.py",
@@ -108,13 +108,18 @@
     },
     {
       "path": "conformance/tools/check_ownership_controls.py",
-      "sha256": "53fc043703b57208b68ac408488eaf6a2abd0999c716fc322bda4ec2c3f2b640",
-      "bytes": 25311
+      "sha256": "0e212f4fbde3b91d8c1d7a845fdd61774913d679ef69a0da3b974fb9c9359065",
+      "bytes": 34255
+    },
+    {
+      "path": "conformance/tools/check_primary_entry_controls.py",
+      "sha256": "0b09128387c72ea8c164583c9b624532a617586e20dbbeff70728144d3dced66",
+      "bytes": 15024
     },
     {
       "path": "conformance/tools/check_r1_controls.py",
-      "sha256": "c6e226840c4878204d2766041ad24547fa92b92971e3f4c5339ac567277b47b3",
-      "bytes": 21874
+      "sha256": "713267f7e1c89cb7c778dff8afa450b7a6aa40153dcb9aa7924a07e263d7b6dc",
+      "bytes": 25600
     },
     {
       "path": "conformance/tools/check_route_registration.py",
@@ -123,8 +128,8 @@
     },
     {
       "path": "conformance/tools/check_tooling_controls.py",
-      "sha256": "af05e6e952a9a9a0ff438179dec6b169d78a7a835e95b92f4f86fd0d817a9348",
-      "bytes": 9959
+      "sha256": "2a9afdff6ffa0d3daf03949eb0319c68b8bfa206ff4677099a175e684e0ea405",
+      "bytes": 17738
     },
     {
       "path": "conformance/tools/extract_route_inventory.py",
@@ -143,8 +148,8 @@
     },
     {
       "path": "conformance/tools/git_ownership.py",
-      "sha256": "00b56456a632a832f046bcf36ff5eb5134b540426a2f88491df448deecd2bd3f",
-      "bytes": 17904
+      "sha256": "365e9b5898b1e71eecfb573fc957185cd166d026f65a6ead045179e10beefcdd",
+      "bytes": 26628
     },
     {
       "path": "conformance/tools/gui_smoke_test.cjs",
@@ -263,8 +268,8 @@
     },
     {
       "path": "future-design/WP-01-b4-trusted-v3-ingestion.md",
-      "sha256": "18f43a9f90bdb4178a29156855cb4e01f44a0b0906d9d7fa86bf5507c5478ca6",
-      "bytes": 9419
+      "sha256": "c8bc9b3ac37da2ce7268995c275f0ff286490cc205c7088460f41a9727ddb3eb",
+      "bytes": 9608
     },
     {
       "path": "future-design/WP-02-f02-c-durable-freshness-recovery.md",
@@ -283,8 +288,8 @@
     },
     {
       "path": "future-design/WP-05-f05-iot-integration-acceptance.md",
-      "sha256": "467aff47af284a4d563adcba9fd29057fbfbbab9f00ee6e3f247356bc7f80992",
-      "bytes": 7072
+      "sha256": "0e6e9ed3f1524e805243cf9f792c9d886e1108e888cff890c6b60290234b26c9",
+      "bytes": 7299
     },
     {
       "path": "future-design/WP-06-m3-g01-tenant-auth.md",
@@ -811,6 +816,6 @@
     "All source blob identities are git blob SHAs at the immutable baseline; nothing outside docs/M3/parallel/A4 was modified.",
     "OPENAPI_STATUS=STATIC_INVENTORY_ONLY (no FastAPI in isolated A4 sandbox; no fabrication; see interface-inventory.json manifest).",
     "A2/A3 frozen evidence may be cited separately by A4 but their behavior is NOT implemented in R12 and their code is NOT combined with A4 artifacts.",
-    "A4-02 Flutter package: 77 files under packages/flutter/ — PACKAGE_MANIFEST.json hash-covers the other 76 artifacts (it excludes itself by design); composition: 14 schemas, 13 positive, 25 negative, 3 documented-internal, 11 mocks, endpoint inventory, journey map, state mapping (json+md), expected outcomes, README, 3 documentation docs; conformance 817 checks / 0 failures. (A4-R1: the stale '76 artifacts' note reconciled against the measured count; the manifest's own self-exclusion is now explicit.)"
+    "A4-02 Flutter package: 77 files under packages/flutter/ \u2014 PACKAGE_MANIFEST.json hash-covers the other 76 artifacts (it excludes itself by design); composition: 14 schemas, 13 positive, 25 negative, 3 documented-internal, 11 mocks, endpoint inventory, journey map, state mapping (json+md), expected outcomes, README, 3 documentation docs; conformance 817 checks / 0 failures. (A4-R1: the stale '76 artifacts' note reconciled against the measured count; the manifest's own self-exclusion is now explicit.)"
   ]
 }

@@ -12,8 +12,17 @@ Categories covered here:
           NOT-integrated qualification
         * "S5 accepted" without PENDING/dependency qualification
         * A3 preparation acceptance presented as baseline integration
+        * wrong A3 SHA literals (transcription errors corrected at R1)
+        * inverted S5 prerequisite phrasing (corrected at R1)
+        * wrong S3/S4 prerequisite SUBJECTS (C03, A4-FINAL-BOUNDED-PATCH:
+          the V4 §6.1 gate table defines S3 = irrigation moisture/method,
+          calibrated flow, Rule4, simulation, dose/state, ventilation and
+          dual-window/weather/position contracts; S4 = disease model and
+          image preprocessing contracts, active crop/version routing,
+          label/confidence scale, selective fusion, Rule5 guidance)
     and positive verification of the corrected gate-history wording in
-    COORDINATION_PACKET.txt (exact A2/A3 identities + pending marks).
+    COORDINATION_PACKET.txt (exact A2/A3 identities + pending marks +
+    corrected S3/S4 prerequisite subjects).
   R06 — rejection of B4-as-approved-HTTP-endpoint-or-gateway statements:
         * "B4 HTTP/MQTT/HTTPS endpoint" assertions outside negation
         * "B4 gateway" assertions outside negation
@@ -115,13 +124,23 @@ REQUIRED_PACKET_STATEMENTS = [
      "A3 integrated runtime verification must be marked pending"),
     ("S5 consolidated compatibility is UNACCEPTED",
      "S5 must be recorded as unaccepted"),
-    ("S3 durable telemetry persistence, S4 trusted device authentication",
-     "the recorded S3/S4 prerequisite subjects must be present"),
+    ("S3 irrigation moisture/method",
+     "the corrected S3 prerequisite SUBJECT must be present (V4 §6.1 gate table: "
+     "irrigation moisture/method, calibrated flow, Rule4, simulation, dose/state, "
+     "ventilation and dual-window/weather/position contracts) — the earlier "
+     "'durable telemetry persistence' subject was wrong and must never reappear"),
+    ("S4 disease model and image preprocessing contracts",
+     "the corrected S4 prerequisite SUBJECT must be present (V4 §6.1 gate table: "
+     "disease model and image preprocessing contracts, active crop/version routing, "
+     "label/confidence scale, selective fusion, Rule5 guidance) — the earlier "
+     "'trusted device authentication' subject was wrong and must never reappear"),
     ("precede S5 acceptance",
-     "the prerequisite DIRECTION must be explicit: S3 durable telemetry persistence and "
-     "S4 trusted device authentication precede S5 acceptance (S3 → S4 → S5 → owner "
-     "authorization → B4 execution) — the inverted 'S5 is dependency-gated on' phrasing "
-     "was a closeout correction and must never reappear"),
+     "the prerequisite DIRECTION must be explicit: the S3/S4 prerequisite subjects "
+     "(V4 §6.1 gate-table meanings: S3 irrigation/Rule4/simulation/ventilation "
+     "contracts; S4 disease model + image preprocessing contracts) precede S5 "
+     "acceptance (S3 → S4 → S5 → owner authorization → B4 execution) — the inverted "
+     "'S5 is dependency-gated on' phrasing was a closeout correction and must never "
+     "reappear"),
     ("A4 authorizes no B4 production or simulation ingress",
      "the B4 non-authorization must be present"),
 ]
@@ -129,6 +148,8 @@ REQUIRED_PACKET_STATEMENTS = [
 # F01 anti-regression signatures
 SIG_WRONG_SHA = "R01_WRONG_A3_SHA"
 SIG_INVERTED_S5 = "R01_INVERTED_S5_PREREQUISITE"
+# C03 (A4-FINAL-BOUNDED-PATCH) anti-regression signature
+SIG_WRONG_S3S4 = "R01_WRONG_S3S4_SUBJECT"
 
 # Exact wrong A3 SHA literals (transcription errors corrected in the A4-R1
 # closeout). They must not appear in ANY current lane artifact; preserved
@@ -142,6 +163,21 @@ WRONG_A3_SHA_LITERALS = (
 # its prerequisites. Correct direction: prerequisites precede S5 acceptance.
 INVERTED_S5_PHRASES = (
     "dependency-gated on durable telemetry persistence",
+)
+# Exact wrong S3/S4 prerequisite SUBJECT phrases (C03, A4-FINAL-BOUNDED-PATCH):
+# the earlier gate history misattributed the S3/S4 prerequisite subjects. The
+# V4 §6.1 gate table defines S3 = irrigation moisture/method, calibrated flow,
+# Rule4, simulation, dose/state, ventilation and dual-window/weather/position
+# contracts; S4 = disease model and image preprocessing contracts, active
+# crop/version routing, input MIME/decode/dimensions/RGB transforms,
+# label/confidence scale, selective fusion, Rule5 guidance. The wrong subjects
+# must not appear in ANY current lane artifact (this file carries them as
+# probe data and is SELF_EXEMPT); preserved historical evidence under
+# evidence/ is exempt from the scan (superseded statements there carry
+# superseding attribution).
+WRONG_S3S4_SUBJECT_PHRASES = (
+    "S3 durable telemetry persistence",
+    "S4 trusted device authentication",
 )
 
 
@@ -232,6 +268,12 @@ def wrong_sha_and_direction_scan_tree(a4: Path, skip_dirs: set[str]) -> list[str
             if phrase in text:
                 fails.append(f"{SIG_INVERTED_S5}: {rel_s} contains inverted prerequisite phrasing "
                              f"{phrase!r} — correct direction: S3/S4 prerequisites precede S5 acceptance")
+        for bad in WRONG_S3S4_SUBJECT_PHRASES:
+            if bad in text:
+                fails.append(f"{SIG_WRONG_S3S4}: {rel_s} contains wrong S3/S4 prerequisite "
+                             f"subject {bad!r} — corrected subjects are the V4 §6.1 gate-table "
+                             "meanings (S3 irrigation/Rule4/simulation/ventilation contracts; "
+                             "S4 disease model + image preprocessing contracts)")
     return fails
 
 
@@ -365,11 +407,24 @@ def main(argv: list[str]) -> int:
         ("inverted S5 prerequisite phrasing detected on temp copy (F01)",
          SIG_INVERTED_S5,
          lambda: wrong_sha_control(a4, skip_dirs, INVERTED_S5_PHRASES[0], SIG_INVERTED_S5)),
+        ("wrong S3/S4 prerequisite subject detected on temp copy (C03)",
+         SIG_WRONG_S3S4,
+         lambda: wrong_sha_control(a4, skip_dirs, WRONG_S3S4_SUBJECT_PHRASES[0], SIG_WRONG_S3S4)),
+        ("wrong S3/S4 prerequisite subject (second literal) detected on temp copy (C03)",
+         SIG_WRONG_S3S4,
+         lambda: wrong_sha_control(a4, skip_dirs, WRONG_S3S4_SUBJECT_PHRASES[1], SIG_WRONG_S3S4)),
         ("corrected A3 SHA literals pass the wrong-SHA scanner (non-vacuity)",
          "NO_FALSE_POSITIVE",
          lambda: expect_no_wrong_sha_hit(
              "accepted executable 697f140e8cdc3cb4715f5704aedce6ba84b636c0, frozen evidence HEAD "
              "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4; prerequisites precede S5 acceptance")),
+        ("corrected S3/S4 subjects pass the subject scanner (non-vacuity)",
+         "NO_FALSE_POSITIVE",
+         lambda: expect_no_wrong_sha_hit(
+             "V4 §6.1 gate table: S3 irrigation moisture/method, calibrated flow, Rule4, "
+             "simulation, dose/state, ventilation and dual-window/weather/position contracts; "
+             "S4 disease model and image preprocessing contracts, active crop/version routing, "
+             "label/confidence scale, selective fusion, Rule5 guidance precede S5 acceptance")),
     ]
 
     passed = 0

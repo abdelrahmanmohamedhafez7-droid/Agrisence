@@ -74,8 +74,11 @@ PACKAGES = [
                "F01 Gate A owner acceptance of f01-msg/3.0 as reference, and S5 consolidated compatibility "
                "acceptance (S3+S4 integrated) are the predecessors named by the handoff gate column."),
         "s5": ("Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED. "
-               "Recorded prerequisite direction: durable telemetry persistence and trusted device authentication "
-               "(S3 durable telemetry persistence; S4 trusted device authentication) precede S5 acceptance; S5 "
+               "Recorded prerequisite direction (subjects per the V4 §6.1 gate table): S3 irrigation "
+               "moisture/method, calibrated flow, Rule4, simulation, dose/state, ventilation and "
+               "dual-window/weather/position contracts; S4 disease model and image preprocessing "
+               "contracts, active crop/version routing, label/confidence scale, selective fusion, "
+               "Rule5 guidance — these precede S5 acceptance; S5 "
                "acceptance precedes owner authorization for B4 execution (order: S3 → S4 → S5 → owner "
                "authorization → B4 execution). "
                "Prerequisites: S5 acceptance record; "
@@ -318,7 +321,10 @@ PACKAGES = [
                 "executable 697f140e8cdc3cb4715f5704aedce6ba84b636c0, frozen evidence HEAD "
                 "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4) — that is preparatory runtime verification only, not "
                 "baseline integration; integrated runtime verification remains pending; S5 is unaccepted; its "
-                "recorded prerequisites (S3 durable telemetry persistence, S4 trusted device authentication) "
+                "recorded prerequisites (V4 §6.1 gate table: S3 irrigation moisture/method, calibrated flow, "
+                "Rule4, simulation, dose/state, ventilation and dual-window/weather/position contracts; "
+                "S4 disease model and image preprocessing contracts, active crop/version routing, "
+                "label/confidence scale, selective fusion, Rule5 guidance) "
                 "precede S5 acceptance, and S5 acceptance precedes owner authorization for B4; B4 is a "
                 "proposed in-process ingestion service and A4 authorizes no B4 production or simulation ingress."),
     },

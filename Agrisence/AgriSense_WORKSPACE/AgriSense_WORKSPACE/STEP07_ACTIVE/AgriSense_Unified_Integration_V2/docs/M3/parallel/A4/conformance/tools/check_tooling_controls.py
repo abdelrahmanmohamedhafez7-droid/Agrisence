@@ -22,6 +22,21 @@ Controls:
   T09 provisioner refuses non-empty root w/o --force -> exit 2 (REFUSED)
   T10 provisioner fresh-root refusal is fail-closed  -> non-zero, no silent success
 
+C02 runner-level controls — the REAL suite_p4 decision path in
+conformance/run_all_checks.py (imported as a module; its record() and run()
+are captured so F01 execution is OBSERVED, never merely assumed):
+  T11 STRICT + no explicit lane-private tooling root (legacy files present)
+      -> P4 FAIL (explicit-root requirement); F01 NEVER executed
+  T12 STRICT + tampered tooling manifest identity    -> P4 FAIL (unverified
+      tooling, causal signature in detail); F01 NEVER executed
+  T13 STRICT + canonicalizer hash mismatch           -> P4 FAIL
+      (TOOLING_HASH_MISMATCH_CANONICALIZER); F01 NEVER executed
+  T14 STRICT + genuine verified root                 -> F01 execution proceeds
+      using the SAME verified interpreter + canonicalizer (execution commands
+      captured and asserted root-derived); identity recorded strict-verified
+  T15 PARTIAL + legacy root                          -> labeled "legacy-root"
+      PARTIAL_DIAGNOSTIC path only (never a strict PASS)
+
 Provisioning uses the network ONLY for the documented lightweight restoration
 (pinned wheel + pinned canonicalizer). If provisioning is impossible, every
 provisioning-dependent control FAILS CLOSED with TOOLING_PROVISION_FAILED —
@@ -186,6 +201,133 @@ def main() -> int:
             shutil.copytree(prov_root, r7)
             (r7 / "tooling-manifest.json").unlink()
             expect_issue("T10 missing tooling manifest", "TOOLING_MANIFEST_MISSING", r7)
+
+        # ---- C02 runner-level controls (REAL suite_p4 decision path) ----
+        import importlib.util
+        a4_lane = Path(__file__).resolve().parent.parent.parent
+        rac_path = a4_lane / "conformance" / "run_all_checks.py"
+        spec = importlib.util.spec_from_file_location("run_all_checks_under_test", rac_path)
+        rac = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(rac)
+        captured: list[tuple[str, str, str]] = []
+        rac.record = lambda status, name, detail="": captured.append((status, name, detail))
+        exec_calls: list[list[str]] = []
+
+        class _FakeProc:
+            returncode = 0
+            stdout = "{}"
+            stderr = ""
+
+        def _spy_run(cmd, **kw):
+            exec_calls.append([str(c) for c in cmd])
+            return _FakeProc()
+
+        rac.run = _spy_run
+        fake_backend = tmp / "backend"
+        fake_backend.mkdir()
+
+        def runner_level(name: str, root, strict: bool, venv_py, canon,
+                         want_sig: str | None, want_f01: bool) -> None:
+            rac._ROOT = root
+            rac.VENV_PY = venv_py
+            rac.CANONICALIZE = canon
+            captured.clear()
+            exec_calls.clear()
+            rac.suite_p4(fake_backend, a4_lane, strict)
+            f01_ran = any("run_f01_reference_checks.py" in " ".join(c) for c in exec_calls)
+            problems = []
+            if want_sig is None:
+                # positive: F01 must have been executed via the root-derived
+                # interpreter, and the identity recorded strict-verified
+                if not f01_ran:
+                    problems.append("F01 NOT executed for a verified root")
+                else:
+                    f01_cmd = next(c for c in exec_calls
+                                   if "run_f01_reference_checks.py" in " ".join(c))
+                    if f01_cmd[0] != str(venv_py):
+                        problems.append(f"F01 interpreter {f01_cmd[0]!r} != verified {venv_py}")
+                    node_cmds = [c for c in exec_calls if "verify-node.cjs" in " ".join(c)]
+                    if not node_cmds or not any(str(canon) in " ".join(c) for c in node_cmds):
+                        problems.append("node verification did not use the verified canonicalizer")
+                if not any("strict-verified" in d for _, _, d in captured):
+                    problems.append("identity not recorded strict-verified")
+            else:
+                if f01_ran:
+                    problems.append("F01 EXECUTED against unverified tooling")
+                if not any(st == "FAIL" and want_sig in d for st, _, d in captured):
+                    problems.append(f"no FAIL record carrying {want_sig!r}: {captured[:3]}")
+            if problems:
+                rec("FAIL", name, "; ".join(problems)[:300])
+            else:
+                rec("PASS", name,
+                    ("F01 executed via verified root interpreter+canonicalizer"
+                     if want_sig is None else f"rejected before F01 ({want_sig})"))
+
+        # T11 STRICT + no explicit root (legacy files PRESENT — still a FAIL:
+        # the legacy fallback can never be a strict PASS)
+        legacy = tmp / "legacy-root"
+        (legacy / "venv" / "bin").mkdir(parents=True)
+        (legacy / "venv" / "bin" / "python").write_text("#!/bin/sh\nexit 0\n")
+        (legacy / "reference" / "node-es6").mkdir(parents=True)
+        if not PROVISION_ERR:
+            shutil.copy2(canonicalizer_path(prov_root),
+                         legacy / "reference" / "node-es6" / "canonicalize.js")
+        else:
+            (legacy / "reference" / "node-es6" / "canonicalize.js").write_bytes(b"// arbitrary legacy\n")
+        runner_level("T11 STRICT without explicit tooling root rejected (legacy present)",
+                     None, True,
+                     legacy / "venv" / "bin" / "python",
+                     legacy / "reference" / "node-es6" / "canonicalize.js",
+                     "explicit lane-private tooling root", want_f01=False)
+
+        if PROVISION_ERR:
+            for name, sig in (("T12 STRICT + tampered manifest identity", "TOOLING_MANIFEST"),
+                              ("T13 STRICT + canonicalizer hash mismatch", "TOOLING_HASH_MISMATCH_CANONICALIZER"),
+                              ("T14 STRICT + verified root executes via verified tooling", None),
+                              ("T15 PARTIAL + legacy root labeled", None)):
+                rec("FAIL", name, f"fail-closed: {PROVISION_ERR}")
+        else:
+            # T12 STRICT + tampered manifest identity
+            r12 = tmp / "t12"
+            shutil.copytree(prov_root, r12)
+            man = r12 / "tooling-manifest.json"
+            m = json.loads(man.read_text())
+            m["spec"]["rfc8785"]["version"] = "9.9.9"
+            man.write_text(json.dumps(m, indent=2) + "\n")
+            runner_level("T12 STRICT + tampered manifest identity", r12, True,
+                         venv_python(r12), canonicalizer_path(r12),
+                         "TOOLING_MANIFEST_IDENTITY_MISMATCH", want_f01=False)
+
+            # T13 STRICT + canonicalizer hash mismatch
+            r13 = tmp / "t13"
+            shutil.copytree(prov_root, r13)
+            c13 = canonicalizer_path(r13)
+            c13.write_bytes(c13.read_bytes() + b"//tamper\n")
+            runner_level("T13 STRICT + canonicalizer hash mismatch", r13, True,
+                         venv_python(r13), c13,
+                         "TOOLING_HASH_MISMATCH_CANONICALIZER", want_f01=False)
+
+            # T14 STRICT + genuine verified root -> F01 runs via the verified
+            # interpreter + canonicalizer (execution commands asserted)
+            runner_level("T14 STRICT + verified root executes via verified tooling",
+                         prov_root, True, venv_python(prov_root),
+                         canonicalizer_path(prov_root), None, want_f01=True)
+
+            # T15 PARTIAL + legacy root -> labeled legacy-root path only
+            captured.clear()
+            exec_calls.clear()
+            rac._ROOT = None
+            rac.VENV_PY = legacy / "venv" / "bin" / "python"
+            rac.CANONICALIZE = legacy / "reference" / "node-es6" / "canonicalize.js"
+            rac.suite_p4(fake_backend, a4_lane, strict=False)
+            legacy_pass = [d for st, _, d in captured if st == "PASS" and "legacy-root" in d]
+            strict_leak = [d for st, _, d in captured if st == "FAIL"]
+            if legacy_pass and not strict_leak:
+                rec("PASS", "T15 PARTIAL + legacy root labeled",
+                    "legacy-root labeled PARTIAL_DIAGNOSTIC path; canonicalizer pin verified")
+            else:
+                rec("FAIL", "T15 PARTIAL + legacy root labeled",
+                    f"unexpected records: {captured[:4]}")
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

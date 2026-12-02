@@ -36,8 +36,9 @@ F02 entry-path controls (single authoritative ownership mechanism):
   C20 missing origin remote with require_origin fails closed -> ORIGIN_MISMATCH
   C20b present origin remote with require_origin passes      -> (pass)
   C21a detached HEAD with an explicit branch pin fails   -> BRANCH_MISMATCH
-  C21b detached HEAD with an expected-head pin passes    -> (pass; pristine-clone
-      publication pattern: --expected-head pins identity when HEAD is detached)
+  C21b detached HEAD with an expected-head pin ALONE fails -> BRANCH_MISMATCH
+      (C01/A4-FINAL-BOUNDED-PATCH: an expected HEAD alone is NOT sufficient
+       detached authorization — the earlier pass-expectation was reversed)
   C22a staged-only mode transition (HEAD 100644 -> index 100755) fails -> MODE_ANOMALY
   C22b unstaged worktree mode transition (index vs lstat) fails        -> MODE_ANOMALY
   C23a tracked lane file replaced IN PLACE by a symlink whose target is
@@ -52,6 +53,26 @@ F02 entry-path controls (single authoritative ownership mechanism):
   C24 newline-containing filename is enumerated exactly by the
       authoritative NUL-delimited enumeration            -> (pass; the old
       splitlines()-based runner enumeration split it in two)
+
+C01 (A4-FINAL-BOUNDED-PATCH) identity controls:
+  C21c explicitly authorized detached HEAD (allow-detached + exact pin +
+      verified authorized-branch association) passes     -> (pass; the ONLY
+      sanctioned detached path)
+  C21d detached HEAD with explicit authorization but NO verifiable
+      authorized-branch association fails               -> BRANCH_MISMATCH
+  C21e explicitly authorized detached HEAD pinned AT the branch tip fails
+      -> BRANCH_MISMATCH (a branch-tip checkout is not a distinct
+      authorized detached state)
+  C25 approved-origin enforcement: a different repository fails closed
+                                                          -> ORIGIN_MISMATCH
+  C26 equivalent URL representations of the SAME approved repository
+      (ssh form vs https form) are recognized as equivalent -> (pass)
+  C27 unrecognized origin representation fails closed (no presence-only
+      acceptance)                                       -> ORIGIN_MISMATCH
+  C28 resolved containment is judged against the AUTHORIZED LANE ROOT
+      (unit probe): an in-repo-but-out-of-lane resolution is OUTSIDE the
+      lane root although it IS inside the repo root (the old rule) —
+      integration-level rejection is covered by C23a/C23b
 
 Run: python3 check_ownership_controls.py
 Exit: 0 = all controls behave as required; 1 = any control misbehaves.
@@ -439,8 +460,11 @@ def c21a():
 
 
 def c21b():
-    # detached HEAD + expected-head pin only -> accepted (documents the
-    # pristine-clone publication pattern used for candidate runs)
+    # C01/A4-FINAL-BOUNDED-PATCH (REVERSED EXPECTATION): a detached HEAD with
+    # ONLY an expected-head pin is NOT sufficient detached authorization —
+    # it must be rejected with BRANCH_MISMATCH. The earlier pass-expectation
+    # documented the old pristine-clone pattern; detached mode now requires
+    # explicit authorization + branch association (C21c/C21d cover those).
     root, base = fresh_repo()
     try:
         write_lane(root, "doc.md")
@@ -448,8 +472,146 @@ def c21b():
         head = git(root, "rev-parse", "HEAD").strip()
         git(root, "checkout", "-q", "--detach")
         validate(root, base, LANE, expected_head=head)
+        raise AssertionError("expected BRANCH_MISMATCH for expected-head-only detached mode")
     finally:
         shutil.rmtree(root, ignore_errors=True)
+
+
+def c21c():
+    # C01: the ONLY sanctioned detached path — explicit allow-detached
+    # authorization + exact expected pin + verified association with the
+    # authorized branch. Genuinely distinct detached state: HEAD is pinned
+    # at a PREDECESSOR commit of the authorized branch (the branch tip has
+    # moved on), so the branch history contains the pin.
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "x.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "pinned predecessor")
+        head = git(root, "rev-parse", "HEAD").strip()
+        write_lane(root, "y.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "branch tip ahead")
+        git(root, "checkout", "--detach", "-q", head)
+        validate(root, base, LANE, expected_head=head, allow_detached=True,
+                 authorized_branch="main")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c21d():
+    # C01: explicitly authorized detached HEAD with NO verifiable
+    # authorized-branch association — the pinned commit is an ORPHAN (not
+    # contained in any ref of the authorized branch). Association, not the
+    # pin, is what remains to be proven.
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "x.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "branch commit")
+        # orphan commit: empty tree, no parents — unreachable from main
+        empty_tree = subprocess.run(["git", "-C", str(root), "hash-object",
+                                     "-t", "tree", "/dev/null"],
+                                    capture_output=True, env=ENV).stdout.decode().strip()
+        orphan = subprocess.run(["git", "-C", str(root), "commit-tree", "-m", "orphan",
+                                 empty_tree],
+                                capture_output=True, env=ENV).stdout.decode().strip()
+        git(root, "checkout", "--detach", "-q", orphan)
+        validate(root, base, LANE, expected_head=orphan, allow_detached=True,
+                 authorized_branch="main")
+        raise AssertionError("expected BRANCH_MISMATCH for unassociated detached HEAD")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c21e():
+    # C01: explicitly authorized detached HEAD pinned AT the authorized
+    # branch tip is NOT a distinct detached state — the branch ref sitting
+    # at the same commit means HEAD could simply be on the branch. Rejected
+    # as BRANCH_MISMATCH ("branch-tip checkout is not a distinct authorized
+    # detached state").
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "x.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "tip commit")
+        head = git(root, "rev-parse", "HEAD").strip()
+        git(root, "checkout", "--detach", "-q")  # detach AT the branch tip
+        validate(root, base, LANE, expected_head=head, allow_detached=True,
+                 authorized_branch="main")
+        raise AssertionError("expected BRANCH_MISMATCH for branch-tip detached HEAD")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c25():
+    # C01: approved-origin enforcement — a DIFFERENT repository identity
+    # (the disposable repo re-pointed at another owner) fails closed even
+    # though an origin remote IS present: presence-only is explicitly
+    # insufficient.
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "x.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "origin identity")
+        git(root, "remote", "add", "origin",
+            "https://github.com/someone-else/OtherRepo.git")
+        validate(root, base, LANE, branch="main",
+                 approved_origin="abdelrahmanmohamedhafez7-droid/Agrisence")
+        raise AssertionError("expected ORIGIN_MISMATCH for a foreign repository")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c26():
+    # C01: equivalent URL representations of the SAME approved repository
+    # (ssh form actual vs https form approved) are recognized as equivalent
+    # — normalized owner/repo identity, not raw string equality.
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "x.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "equivalent forms")
+        git(root, "remote", "add", "origin",
+            "git@github.com:abdelrahmanmohamedhafez7-droid/Agrisence.git")
+        validate(root, base, LANE, branch="main",
+                 approved_origin="https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c27():
+    # C01: an unrecognized origin representation fails closed (the validator
+    # cannot prove repository identity, so it must not accept it).
+    root, base = fresh_repo()
+    try:
+        write_lane(root, "x.txt")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "weird origin")
+        git(root, "remote", "add", "origin", "/srv/local/mirror.git")
+        validate(root, base, LANE, branch="main",
+                 approved_origin="abdelrahmanmohamedhafez7-droid/Agrisence")
+        raise AssertionError("expected ORIGIN_MISMATCH for an unrecognized origin form")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c28():
+    # C01 unit probe: resolved containment is judged against the AUTHORIZED
+    # LANE ROOT, not merely the repository root. A symlink inside the lane
+    # resolving to an in-repo-but-OUTSIDE-lane location is OUTSIDE under the
+    # lane-root rule (rejected) although the OLD repo-root rule would have
+    # considered it contained — this is exactly the semantic the C01 fix
+    # introduces. The integration-level rejection of such swaps is covered
+    # by C23a/C23b against the real validator.
+    from git_ownership import _resolves_outside
+    with tempfile.TemporaryDirectory(prefix="a4-c28-") as td:
+        root = Path(td)
+        lane = root / "lane"; other = root / "other"
+        lane.mkdir(); other.mkdir()
+        target = other / "t.txt"; target.write_text("x")
+        link = lane / "l.txt"; link.symlink_to("../other/t.txt")
+        assert _resolves_outside(lane, link), \
+            "in-repo-outside-lane resolution must be OUTSIDE the lane root"
+        assert not _resolves_outside(root, link), \
+            "same path IS inside the repo root (old rule would allow it)"
+        inside = lane / "ok.txt"; inside.write_text("x")
+        assert not _resolves_outside(lane, inside), "contained path must pass"
+        outside = root / "z.txt"; outside.write_text("x")
+        assert _resolves_outside(lane, outside), "repo-root file is outside lane root"
 
 
 def c22a():
@@ -583,7 +745,14 @@ def main() -> int:
         ("C20 missing origin remote fails closed (require_origin)", c20, SIG_ORIGIN_MISMATCH),
         ("C20b present origin remote + require_origin passes", c20b, None),
         ("C21a detached HEAD + branch pin fails", c21a, SIG_BRANCH_MISMATCH),
-        ("C21b detached HEAD + expected-head pin passes (clone pattern)", c21b, None),
+        ("C21b detached HEAD + expected-head pin ALONE fails (C01 reversal)", c21b, SIG_BRANCH_MISMATCH),
+        ("C21c explicitly authorized detached HEAD + branch association passes", c21c, None),
+        ("C21d authorized detached HEAD without branch association fails", c21d, SIG_BRANCH_MISMATCH),
+        ("C21e branch-tip detached HEAD rejected (not a distinct state)", c21e, SIG_BRANCH_MISMATCH),
+        ("C25 approved-origin enforcement rejects a foreign repository", c25, SIG_ORIGIN_MISMATCH),
+        ("C26 equivalent origin URL representations recognized", c26, None),
+        ("C27 unrecognized origin representation fails closed", c27, SIG_ORIGIN_MISMATCH),
+        ("C28 lane-root resolved containment (unit probe: lane vs repo rule)", c28, None),
         ("C22a staged mode transition fails", c22a, SIG_MODE_ANOMALY),
         ("C22b unstaged worktree mode transition fails", c22b, SIG_MODE_ANOMALY),
         ("C23a tracked-file-to-symlink typechange fails (containment)", c23a, SIG_SYMLINK_UNAUTHORIZED),

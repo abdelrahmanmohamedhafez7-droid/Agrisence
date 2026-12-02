@@ -35,7 +35,7 @@ B1 bounded acceptance, B2 bounded owner acceptance (incl. B2.3 boot/session/repl
 
 ## 5. Prerequisites and execution gate
 
-Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED. Recorded prerequisite direction: durable telemetry persistence and trusted device authentication (S3 durable telemetry persistence; S4 trusted device authentication) precede S5 acceptance; S5 acceptance precedes owner authorization for B4 execution (order: S3 → S4 → S5 → owner authorization → B4 execution). Prerequisites: S5 acceptance record; owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 evidence re-verified against the integration candidate SHA.
+Execution gate (handoff): 'S5 accepted, owner authorizes B4'. S5 is currently UNACCEPTED. Recorded prerequisite direction (subjects per the V4 §6.1 gate table): S3 irrigation moisture/method, calibrated flow, Rule4, simulation, dose/state, ventilation and dual-window/weather/position contracts; S4 disease model and image preprocessing contracts, active crop/version routing, label/confidence scale, selective fusion, Rule5 guidance — these precede S5 acceptance; S5 acceptance precedes owner authorization for B4 execution (order: S3 → S4 → S5 → owner authorization → B4 execution). Prerequisites: S5 acceptance record; owner authorization for B4 execution; F02-A design reviewed as the B4 blueprint; accepted B1/B2 evidence re-verified against the integration candidate SHA.
 
 ## 6. Boundaries and prohibitions
 

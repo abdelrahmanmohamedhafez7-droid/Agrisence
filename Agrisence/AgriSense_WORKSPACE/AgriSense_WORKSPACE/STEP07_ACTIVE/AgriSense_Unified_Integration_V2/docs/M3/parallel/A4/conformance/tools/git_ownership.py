@@ -33,19 +33,31 @@ Fail-closed contract:
   * Repository identity, execution branch, origin URL, baseline availability,
     baseline ancestry and an optional expected candidate HEAD are all
     verified; repository-root discovery terminates safely (it cannot loop at
-    the filesystem root). Branch identity is fail-closed: with no
-    --branch/--expected-head pin a detached HEAD is rejected; with
-    require_origin a missing 'origin' remote is rejected (ORIGIN_MISMATCH).
+    the filesystem root).
+  * C01 (A4-FINAL-BOUNDED-PATCH) identity rules: `--approved-origin`
+    enforces the approved PROJECT identity by normalized owner/repo
+    (recognized GitHub URL representations — ssh/https/ssh:///.git-suffixed
+    or bare owner/repo — are equivalent; anything else fails closed with
+    ORIGIN_MISMATCH; presence-only checks are explicitly insufficient).
+    A detached HEAD requires EXPLICIT `--allow-detached-head` authorization
+    PLUS an exact `--expected-head` pin PLUS verified association with the
+    authorized branch (`--authorized-branch`): an expected HEAD alone is NOT
+    sufficient detached authorization (BRANCH_MISMATCH otherwise).
+  * Index-mode parsing uses NUL-delimited `ls-files --stage -z` /
+    `ls-tree -z` records (line-based parsing was unsafe for unusual
+    filenames), and resolved containment for worktree entries is enforced
+    against the AUTHORIZED LANE ROOT, not merely the repository root.
 
-This module is used by conformance/run_all_checks.py before candidate
-publication and again before evidence publication, and by
-conformance/tools/check_ownership_controls.py (real-git disposable-repository
-controls). It never mutates anything.
+This module is used by conformance/run_all_checks.py at primary-runner ENTRY
+(before any acceptance suite), again after execution (P15 post-execution
+ownership repetition), and by conformance/tools/check_ownership_controls.py
+(real-git disposable-repository controls). It never mutates anything.
 
 CLI:
   python3 git_ownership.py --repo-root <dir> --base <sha> --lane-prefix <p>
         [--branch <name>] [--expected-head <sha>] [--origin-url <url>]
-        [--require-origin] [--json]
+        [--approved-origin <owner/repo|url>] [--allow-detached-head]
+        [--authorized-branch <name>] [--require-origin] [--json]
 Exit: 0 = PASS; 1 = FAIL (always with a causal signature on stderr).
 """
 from __future__ import annotations
@@ -117,14 +129,40 @@ def _nul_list(out: bytes) -> list[str]:
 
 
 def _resolves_outside(repo_root: Path, full: Path) -> bool:
-    """True when the resolved location of `full` escapes the resolved repo
-    root (containment check; pure and unit-testable without a contrived
-    filesystem — F02)."""
+    """True when the resolved location of `full` escapes the resolved root
+    (containment check; pure and unit-testable without a contrived
+    filesystem — F02). C01: validate() calls this with the AUTHORIZED LANE
+    ROOT (not merely the repository root) for worktree entries — a path
+    resolving inside the repository but outside the lane is insufficient."""
     try:
-        full.resolve().relative_to(repo_root.resolve())
+        full.resolve().relative_to(Path(repo_root).resolve())
     except ValueError:
         return True
     return False
+
+
+# C01: recognized GitHub URL representations of a repository. The approved
+# project origin is enforced by NORMALIZED owner/repo identity — presence-only
+# origin checks are explicitly insufficient, and an unrecognized actual or
+# approved representation fails closed.
+_ORIGIN_FORMS = (
+    re.compile(r"^git@github\.com:(?P<or>[^/\s]+/[^/\s]+?)(?:\.git)?$"),
+    re.compile(r"^(?:https?|ssh)://(?:git@)?github\.com/(?P<or>[^/\s]+/[^/\s]+?)(?:\.git)?/?$"),
+)
+
+
+def normalize_origin_repo(url: str) -> str | None:
+    """Map a recognized GitHub URL representation (ssh, https, http, ssh://)
+    or a bare 'owner/repo' to its canonical 'owner/repo' identity; None when
+    the representation is unrecognized (fail-closed at the call site)."""
+    u = (url or "").strip()
+    for pat in _ORIGIN_FORMS:
+        m = pat.match(u)
+        if m:
+            return m.group("or")
+    if re.fullmatch(r"[^/\s]+/[^/\s]+", u):
+        return u
+    return None
 
 
 def _raw_records(out: bytes) -> list[dict]:
@@ -169,9 +207,21 @@ def enumerate_changes(repo_root: Path, base: str) -> dict:
 
 def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
              branch: str | None = None, expected_head: str | None = None,
-             origin_url: str | None = None, require_origin: bool = False) -> dict:
+             origin_url: str | None = None, require_origin: bool = False,
+             approved_origin: str | None = None, allow_detached: bool = False,
+             authorized_branch: str | None = None) -> dict:
     """Full fail-closed validation. Returns a report dict on PASS; raises
-    OwnershipError with a causal signature on any failure."""
+    OwnershipError with a causal signature on any failure.
+
+    C01 identity rules (A4-FINAL-BOUNDED-PATCH):
+      * approved_origin: the origin remote must NORMALIZE to the approved
+        repository identity (recognized GitHub URL representations are
+        equivalent; anything else fails closed with ORIGIN_MISMATCH).
+      * a detached HEAD requires EXPLICIT authorization (allow_detached) AND
+        an exact expected_head pin AND verified association with the
+        authorized branch — an expected HEAD alone is NOT sufficient
+        detached authorization (BRANCH_MISMATCH otherwise).
+    """
     if repo_root is None:
         repo_root = discover_repo_root(Path.cwd())
     repo_root = Path(repo_root)
@@ -183,17 +233,72 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
     if Path(toplevel).resolve() != repo_root.resolve():
         raise OwnershipError(SIG_REPO_NOT_FOUND, f"--repo-root {repo_root} != git toplevel {toplevel}")
     cur = run_git(repo_root, ["branch", "--show-current"]).decode().strip()
-    if branch is not None:
-        if cur != branch:
-            raise OwnershipError(SIG_BRANCH_MISMATCH, f"current={cur!r} expected={branch!r}")
-    elif expected_head is None and cur == "":
-        # F02 entry fix: with NO pin at all, a detached HEAD must not pass
-        # silently — branch identity is unverifiable, so fail closed.
-        raise OwnershipError(
-            SIG_BRANCH_MISMATCH,
-            "HEAD is detached and no --branch/--expected-head pin was supplied; "
-            "branch identity cannot be confirmed")
-    if origin_url is not None or require_origin:
+    if cur == "":
+        # C01: detached HEAD — explicit authorization + exact pin + verified
+        # authorized-branch association are ALL required.
+        if not allow_detached:
+            raise OwnershipError(
+                SIG_BRANCH_MISMATCH,
+                "HEAD is detached; detached mode requires explicit "
+                "--allow-detached-head authorization (an expected HEAD alone "
+                "is not sufficient detached authorization)")
+        if expected_head is None:
+            raise OwnershipError(
+                SIG_BRANCH_MISMATCH,
+                "HEAD is detached; detached authorization additionally "
+                "requires an exact --expected-head candidate pin")
+        ab = authorized_branch or branch
+        if ab is None:
+            raise OwnershipError(
+                SIG_BRANCH_MISMATCH,
+                "HEAD is detached; detached authorization additionally "
+                "requires the authorized branch for association")
+        head = run_git(repo_root, ["rev-parse", "HEAD"]).decode().strip()
+        # C01: association must be MEANINGFUL. If the authorized branch ref
+        # simply points AT the pinned HEAD, that state is identical to being
+        # checked out on the branch (e.g. `git checkout --detach` on the
+        # branch tip leaves the branch ref behind) — it is NOT a distinct
+        # detached state and proves nothing beyond the branch pin itself.
+        # Association therefore requires the detached HEAD to be contained
+        # in the branch history WITHOUT being the branch tip: a commit that
+        # genuinely diverged from (or precedes) the authorized branch tip.
+        tip_refs = sorted({f"refs/heads/{ab}", f"refs/remotes/origin/{ab}"})
+        associated = False
+        tip_eq_found = False
+        for ref in tip_refs:
+            rc = subprocess.run(["git", "-C", str(repo_root), "show-ref", "--verify", "--quiet", ref],
+                                capture_output=True, timeout=120).returncode
+            if rc not in (0, 1):
+                raise OwnershipError(SIG_GIT_COMMAND_FAILED, f"show-ref {ref} exit={rc}")
+            if rc != 0:
+                continue
+            tip = subprocess.run(["git", "-C", str(repo_root), "rev-parse", ref],
+                                 capture_output=True, timeout=120).stdout.decode().strip()
+            if tip == head:
+                tip_eq_found = True  # branch tip == HEAD: not a distinct detached state
+                continue
+            rc = subprocess.run(["git", "-C", str(repo_root), "merge-base",
+                                 "--is-ancestor", head, ref],
+                                capture_output=True, timeout=120).returncode
+            if rc not in (0, 1):
+                raise OwnershipError(SIG_GIT_COMMAND_FAILED, f"merge-base --is-ancestor {ref} exit={rc}")
+            if rc == 0:
+                associated = True
+                break
+        if not associated:
+            if tip_eq_found:
+                raise OwnershipError(
+                    SIG_BRANCH_MISMATCH,
+                    f"detached HEAD {head[:12]} equals the authorized branch {ab!r} tip; "
+                    "a branch-tip checkout is not a distinct authorized detached state "
+                    "(expected-head alone is not sufficient detached authorization)")
+            raise OwnershipError(
+                SIG_BRANCH_MISMATCH,
+                f"detached HEAD {head[:12]} is not associated with authorized "
+                f"branch {ab!r} (no local or origin ref of that branch contains it)")
+    elif branch is not None and cur != branch:
+        raise OwnershipError(SIG_BRANCH_MISMATCH, f"current={cur!r} expected={branch!r}")
+    if approved_origin is not None or origin_url is not None or require_origin:
         proc = subprocess.run(["git", "-C", str(repo_root), "remote", "get-url", "origin"],
                               capture_output=True, timeout=120)
         if proc.returncode != 0:
@@ -204,7 +309,25 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
                 "no 'origin' remote configured — fail-closed: a publishable origin "
                 "is mandatory for the ownership gate")
         url = proc.stdout.decode().strip()
-        if origin_url is not None and url != origin_url:
+        if approved_origin is not None:
+            # C01: normalized approved-repository identity — presence alone
+            # is explicitly insufficient; unrecognized forms fail closed.
+            approved = normalize_origin_repo(approved_origin)
+            if approved is None:
+                raise OwnershipError(
+                    SIG_ORIGIN_MISMATCH,
+                    f"approved origin representation not recognized: {approved_origin!r}")
+            actual = normalize_origin_repo(url)
+            if actual is None:
+                raise OwnershipError(
+                    SIG_ORIGIN_MISMATCH,
+                    f"origin={url!r} is not a recognized GitHub URL representation "
+                    f"of an owner/repo repository")
+            if actual != approved:
+                raise OwnershipError(
+                    SIG_ORIGIN_MISMATCH,
+                    f"origin repository {actual!r} != approved {approved!r} (origin={url!r})")
+        elif origin_url is not None and url != origin_url:
             raise OwnershipError(SIG_ORIGIN_MISMATCH, f"origin={url!r} expected={origin_url!r}")
     # baseline availability + ancestry
     try:
@@ -224,6 +347,9 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
 
     changes = enumerate_changes(repo_root, base)
     lane_prefix = lane_prefix if lane_prefix.endswith("/") else lane_prefix + "/"
+    # C01: resolved containment is enforced against the AUTHORIZED LANE ROOT,
+    # not merely the repository root (repo-root containment is insufficient).
+    lane_root = repo_root / lane_prefix.rstrip("/")
     problems: list[str] = []
 
     def check_prefix(path: str, surface: str) -> None:
@@ -253,10 +379,14 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
     # index/worktree mode + special-file + typechange checks for staged/unstaged
     for surface in ("staged", "unstaged"):
         for p in changes[surface]:
-            out = run_git(repo_root, ["ls-files", "--stage", "--", p])
+            # C01: NUL-delimited index parsing (`ls-files --stage -z`) — the
+            # previous line-based splitlines() parsing was unsafe for unusual
+            # filenames; every record is "<mode> <obj> <stage>\t<path>".
+            out = run_git(repo_root, ["ls-files", "--stage", "-z", "--", p])
             index_mode = ""
-            for line in out.decode("utf-8", "surrogateescape").splitlines():
-                toks = line.split()
+            for rec in _nul_list(out):
+                meta = rec.partition("\t")[0]
+                toks = meta.split()
                 mode = toks[0] if toks else ""
                 if not mode:
                     continue
@@ -269,9 +399,15 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
                     problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}] {p} (index mode {mode})")
             # F02 entry fix: staged mode transition = committed HEAD mode vs index mode
             if surface == "staged" and index_mode in REGULAR_MODES:
-                head_out = run_git(repo_root, ["ls-tree", "HEAD", "--", p])
-                head_toks = head_out.decode("utf-8", "surrogateescape").split()
-                head_mode = head_toks[0] if head_toks else ""
+                # C01: NUL-delimited tree parsing (`ls-tree -z`); record
+                # format "<mode> <type> <sha>\t<path>".
+                head_out = run_git(repo_root, ["ls-tree", "-z", "HEAD", "--", p])
+                head_mode = ""
+                for rec in _nul_list(head_out):
+                    meta = rec.partition("\t")[0]
+                    toks = meta.split()
+                    if toks:
+                        head_mode = toks[0]
                 if head_mode in REGULAR_MODES and head_mode != index_mode:
                     problems.append(f"{SIG_MODE_ANOMALY} [staged] {p} ({head_mode}->{index_mode})")
             # F02 entry fix: the WORKTREE is lstat'ed for every staged/unstaged
@@ -294,9 +430,11 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
                     if wt_mode != index_mode:
                         problems.append(f"{SIG_MODE_ANOMALY} [{surface}-worktree] {p} "
                                         f"({index_mode}->{wt_mode})")
-                if _resolves_outside(repo_root, full):
+                # C01: resolved containment against the AUTHORIZED LANE ROOT
+                # (repo-root containment is insufficient).
+                if _resolves_outside(lane_root, full):
                     problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [{surface}-worktree] {p} "
-                                    "resolves outside repo root")
+                                    "resolves outside the authorized lane root")
     for p in changes["untracked"]:
         full = repo_root / p
         try:
@@ -308,9 +446,11 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
             problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [untracked] {p}")
         elif not stat.S_ISREG(st.st_mode):
             problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [untracked] {p} (mode {oct(stat.S_IMODE(st.st_mode))})")
-        # resolved-location escape check (symlinks already rejected above)
-        if _resolves_outside(repo_root, full):
-            problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p} resolves outside repo root")
+        # C01: resolved-location escape check against the AUTHORIZED LANE ROOT
+        # (symlinks already rejected above)
+        if _resolves_outside(lane_root, full):
+            problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p} "
+                            "resolves outside the authorized lane root")
 
     if problems:
         raise OwnershipError(problems[0].split(" ")[0], "; ".join(problems[:12]))
@@ -335,12 +475,24 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--origin-url", default=None)
     ap.add_argument("--require-origin", action="store_true",
                     help="fail closed (ORIGIN_MISMATCH) when no 'origin' remote is configured")
+    ap.add_argument("--approved-origin", default=None,
+                    help="approved project origin ('owner/repo' or a recognized GitHub URL "
+                         "representation); compared by normalized identity — presence-only "
+                         "checks are insufficient and unrecognized forms fail closed")
+    ap.add_argument("--allow-detached-head", action="store_true",
+                    help="explicitly authorize detached-HEAD mode (still requires an exact "
+                         "--expected-head pin AND authorized-branch association)")
+    ap.add_argument("--authorized-branch", default=None,
+                    help="authorized branch for detached-HEAD association")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv[1:])
     try:
         report = validate(args.repo_root, args.base, args.lane_prefix,
                           branch=args.branch, expected_head=args.expected_head,
-                          origin_url=args.origin_url, require_origin=args.require_origin)
+                          origin_url=args.origin_url, require_origin=args.require_origin,
+                          approved_origin=args.approved_origin,
+                          allow_detached=args.allow_detached_head,
+                          authorized_branch=args.authorized_branch)
     except OwnershipError as exc:
         print(f"OWNERSHIP FAIL [{exc.signature}] {exc.detail}", file=sys.stderr)
         return 1

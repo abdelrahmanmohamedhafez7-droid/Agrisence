@@ -137,14 +137,25 @@ the A3 lane = accepted + frozen in preparation (accepted executable
 `697f140e8cdc3cb4715f5704aedce6ba84b636c0`, frozen evidence HEAD
 `2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4`) — preparatory runtime verification
 only, integrated runtime verification PENDING; S5 = UNACCEPTED; its recorded
-prerequisites (S3 durable telemetry persistence, S4 trusted device
-authentication) precede S5 acceptance, and S5 acceptance precedes owner
+prerequisites (V4 §6.1 gate table: S3 irrigation moisture/method, calibrated
+flow, Rule4, simulation, dose/state, ventilation and dual-window/weather/
+position contracts; S4 disease model and image preprocessing contracts,
+active crop/version routing, label/confidence scale, selective fusion, Rule5
+guidance) precede S5 acceptance, and S5 acceptance precedes owner
 authorization for B4 execution (order: S3 → S4 → S5 → owner authorization →
 B4 execution); B4 = proposed in-process ingestion service, A4 authorizes no
 B4 production or simulation ingress. (The A4-R1 closeout corrected two
 transcribed A3 SHA literals and the inverted S5 prerequisite phrasing; the
 corrected full identities are pinned by `check_r1_controls.py` anti-regression
-scanners.) Fixed at the generation sources
+scanners. A4-FINAL-BOUNDED-PATCH additionally corrected the S3/S4 prerequisite
+SUBJECTS to the V4 §6.1 gate-table meanings — S3 = irrigation moisture/method,
+calibrated flow, Rule4, simulation, dose/state, ventilation and
+dual-window/weather/position contracts; S4 = disease model and image
+preprocessing contracts, active crop/version routing, label/confidence scale,
+selective fusion, Rule5 guidance; the earlier wrong subjects are pinned as
+anti-regression literals by `check_r1_controls.py` and must never reappear —
+the R1 anti-regression suite now measures 19/19 at this candidate: +2 wrong
+subject detections + 1 corrected-subject non-false-positive; runner P13.) Fixed at the generation sources
 (`COORDINATION_PACKET.txt` S3_S4_S5_GATES; `build_future_design.py` WP-01 s3/s5/s6/s13,
 WP-05 s13, WP-08 s13) and regenerated deterministically (byte-identical second
 rebuild verified). Inspected paths with the false statements:
