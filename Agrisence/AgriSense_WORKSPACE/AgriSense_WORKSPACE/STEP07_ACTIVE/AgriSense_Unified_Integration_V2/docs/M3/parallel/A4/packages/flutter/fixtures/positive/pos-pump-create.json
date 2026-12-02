@@ -1,0 +1,57 @@
+{
+  "fixture_id": "pos-pump-create",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/pump-simulation/operations",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "872-928",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "response.status in (created, already_exists)",
+      "simulated==true",
+      "physical_pump_command==false",
+      "actuation_enabled==false",
+      "idempotent by event_id"
+    ]
+  },
+  "note": "Double opt-in literal booleans; exactly one water source object; low_tank_pct from DISCRETE float evidence only as an advisory threshold input, never a fabricated continuous percentage.",
+  "schema_ref": "schemas/pump-operation-create.schema.json",
+  "request": {
+    "event_id": "evt-pump-0001",
+    "farm": "farm-g",
+    "plot": "gh-1",
+    "crop": "tomato",
+    "stage": "fruiting",
+    "environment": "greenhouse",
+    "medium": "soil",
+    "moisture_method": "zts3002_rs485",
+    "simulation": true,
+    "simulation_confirmed": true,
+    "moisture": {
+      "vwc_pct": 18.0,
+      "method": "zts3002_rs485"
+    },
+    "dose": {
+      "basis": "rule4_recomputed_server_side"
+    },
+    "water_source": {
+      "tank_state": "between",
+      "floats": {
+        "low": false,
+        "high": true
+      }
+    },
+    "low_tank_pct": 12.5,
+    "require_flow_feedback": false,
+    "payload": {}
+  }
+}

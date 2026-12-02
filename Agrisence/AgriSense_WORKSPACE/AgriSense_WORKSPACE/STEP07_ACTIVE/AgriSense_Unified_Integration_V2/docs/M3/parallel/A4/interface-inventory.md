@@ -1,7 +1,7 @@
 # A4-01 Authoritative Backend Interface Inventory (R12 static source)
 
 - Lane: A4 | Baseline: `d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d` | Approved source branch: `parallel/integration-preparation` | Execution branch: `arena/ab4efc72-agrisence`
-- Generated: 2026-12-02T11:00:43+00:00 by `conformance/tools/build_interface_inventory.py`
+- Generated: 2026-12-02T11:03:59+00:00 by `conformance/tools/build_interface_inventory.py`
 - **OPENAPI_STATUS=STATIC_INVENTORY_ONLY** — No isolated supported runtime with FastAPI is available in the A4 sandbox (python3 -c 'import fastapi' fails; system Python 3.11.2, no venv). Per assignment, no heavyweight ML runtime is reconstructed for static contract discovery and no OpenAPI output is fabricated. Actual OpenAPI generation is deferred to the integrated regression on the accepted combined source.
 - Status vocabulary: `IMPLEMENTED_AT_R12`, `REFERENCE_OFFLINE_ONLY`, `PLANNED`, `BLOCKED`, `FIXTURE_ONLY`. Implementation status and evidence status are separate dimensions.
 - Decorated routes discovered by AST extraction: 61; inventory records: 61 (all reconciled, zero missing overlay entries).
@@ -68,8 +68,8 @@ Dynamic registration reconciliation: These 4 routes are recorded as canonical_mo
 | GET | `/api/v1/components` | `unified_component_status` | 2705 | IMPLEMENTED_AT_R12 | yes | - | - | 4 |
 | GET | `/api/v1/workflow/plan` | `read_workflow_plan` | 2724 | IMPLEMENTED_AT_R12 | yes | J1,J2,J3,J4,J5,J6 | - | 0 |
 | GET | `/api/v1/workflow/dependencies` | `workflow_active_dependencies` | 2729 | IMPLEMENTED_AT_R12 | yes | - | - | 1 |
-| POST | `/evaluate` | `evaluate_workflow` | 1409 | IMPLEMENTED_AT_R12 | yes | J1,J2,J3,J4,J5,J6 | 422,500 | 0 |
-| POST | `/monitor` | `monitor_with_optional_image` | 1422 | IMPLEMENTED_AT_R12 | yes | J3,J6 | 415,422,500 | 0 |
+| POST | `/api/v1/workflow/evaluate` | `evaluate_workflow` | 1409 | IMPLEMENTED_AT_R12 | yes | J1,J2,J3,J4,J5,J6 | 422,500 | 33 |
+| POST | `/api/v1/workflow/monitor` | `monitor_with_optional_image` | 1422 | IMPLEMENTED_AT_R12 | yes | J3,J6 | 415,422,500 | 12 |
 | GET | `/api/v1/models` | `models` | 46 | IMPLEMENTED_AT_R12 | yes | J3,J6 | - | 5 |
 | GET | `/api/v1/guidance/coverage` | `coverage` | 54 | IMPLEMENTED_AT_R12 | yes | J3,J6 | - | 1 |
 | GET | `/api/v1/image-guidance/{crop_type}` | `get_image_guidance` | 59 | IMPLEMENTED_AT_R12 | yes | J3,J6 | 422 | 0 |
@@ -576,7 +576,7 @@ Dynamic registration reconciliation: These 4 routes are recorded as canonical_mo
 - Authority: read_only; no mutation
 - Journeys: n/a | Test files referencing path: 1
 
-### POST /evaluate
+### POST /api/v1/workflow/evaluate
 - Handler: `evaluate_workflow` @ `api/unified_workflow.py:1409` (blob at baseline: `see fingerprints`)
 - Status: IMPLEMENTED_AT_R12 | Evidence: STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)
 - Summary: Unified six-journey workflow evaluation. WorkflowRequest (extra=forbid): environment Literal[open_field|greenhouse], scenario Literal[recommend_crop|plant_selected_crop|monitor_existing_crop], crop?, soil?, soil_type?, growing_medium?, measurement_methods{}, weather?, greenhouse_observations?, stage(default vegetative), run_climate_cycle(bool default false), climate_context?, disease_model_version?, weather_source?/weather_region?/weather_latitude?/weather_longitude?, farm?/plot? (canonical request-level scope; NOT authentication), month? (int 1..12, bool rejected), farm_region?, planting_date? (ISO YYYY-MM-DD), planting_intent?, greenhouse_capability?, irrigation? (independent Rule4 block; server-persisted state authoritative; client state never trusted to lower usage). Scope resolution: ONE canonical (farm,plot) per request; component scopes must agree or explicit 422 conflict. Response includes executed/skipped components, per-block status, advisory authority blocks; irrigation internal failure 500; validation/graph errors 422.
@@ -585,10 +585,10 @@ Dynamic registration reconciliation: These 4 routes are recorded as canonical_mo
 - Error notes: 422 = validation/scope conflict/graph error (incl. R11/R12 malformed-scope rejections); 500 = IrrigationInternalError (not disguised as unavailability).
 - Auth: none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)
 - Authority: advisory_not_planting_permit; never actuates; independent branches degrade explicitly (missing one optional branch does not erase another valid branch)
-- Journeys: J1, J2, J3, J4, J5, J6 | Test files referencing path: 0
+- Journeys: J1, J2, J3, J4, J5, J6 | Test files referencing path: 33
 - A4 notes: J-mapping: open_field:recommend_crop=J2, open_field:plant_selected_crop=J1, open_field:monitor_existing_crop=J3, greenhouse:recommend_crop=J5, greenhouse:plant_selected_crop=J4, greenhouse:monitor_existing_crop=J6.
 
-### POST /monitor
+### POST /api/v1/workflow/monitor
 - Handler: `monitor_with_optional_image` @ `api/unified_workflow.py:1422` (blob at baseline: `see fingerprints`)
 - Status: IMPLEMENTED_AT_R12 | Evidence: STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)
 - Summary: Multipart monitoring with optional real disease inference: Form request_json (WorkflowRequest JSON, must be scenario=monitor_existing_crop) + optional UploadFile. Without image: status monitoring_partial_without_image. Unsupported crop: no fallback model — invalid MIME still 415, requested unregistered model version 422, else disease_inference_unavailable degradation. With image: delegates to agrisense.api.disease_predict (no re-implementation); DiseaseComponentUnavailable(503) becomes monitoring_partial_disease_unavailable (receipt alone is not validity or prediction). Rule5 environmental advisory handoff is one-way, non-actuating (single RH reading is not diagnostic).
@@ -597,7 +597,7 @@ Dynamic registration reconciliation: These 4 routes are recorded as canonical_mo
 - Error notes: 415 invalid MIME (not hidden behind degradation); 422 invalid payload/scenario/model-version; 500 irrigation internal.
 - Auth: none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)
 - Authority: advisory; image receipt is not successful inference; disease_environment_advisory never injects device commands
-- Journeys: J3, J6 | Test files referencing path: 0
+- Journeys: J3, J6 | Test files referencing path: 12
 - A4 notes: Calls the existing V1.5 disease endpoint function directly.
 
 ### GET /api/v1/models

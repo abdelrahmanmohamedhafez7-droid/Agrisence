@@ -1,0 +1,30 @@
+{
+  "fixture_id": "neg-confirmed-dose-invalid-token",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/irrigation/confirmed-dose",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "727-818",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 403,
+    "rejection_level": "auth",
+    "assertions": [
+      "detail contains 'invalid trusted adapter token'"
+    ]
+  },
+  "note": "Auth denial fixture: wrong token; hmac.compare_digest rejects; no authoritative delivery event written.",
+  "schema_ref": "schemas/confirmed-dose.schema.json",
+  "request": {
+    "crop": "tomato",
+    "event_id": "evt-dose-1002",
+    "timestamp": "2026-12-02T09:30:00+00:00",
+    "delivered_ml": 100.0
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Documented R12 error envelopes",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "_controlled_validation_error_handler + HTTPException usage",
+    "lines": "1124-1143"
+  },
+  "type": "object",
+  "oneOf": [
+    {
+      "required": [
+        "detail"
+      ],
+      "properties": {
+        "detail": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    {
+      "required": [
+        "detail"
+      ],
+      "properties": {
+        "detail": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  ],
+  "x-notes": "Stock FastAPI 422 {detail:[...]} for ordinary validation failures; non-finite floats sanitized to controlled 422; HTTPException {detail: string}; readings batch 422 detail is an object with index/message/accepted_before_error/current_reading_stored/readings_collected; cycle ventilation failure_kind service_unavailable|internal_error; 202 restart acknowledgment includes index/accepted_before_restart/remaining_items_not_processed."
+}

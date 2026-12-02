@@ -1,0 +1,29 @@
+{
+  "fixture_id": "neg-cycle-open-field",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/cycle",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "2409-2413",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "server_validation",
+    "assertions": [
+      "detail == 'This API version supports greenhouse only. Open-field modes are not implemented.'"
+    ]
+  },
+  "note": "R12 cycle is greenhouse-only; open-field existing-crop journeys use /api/v1/workflow/evaluate.",
+  "schema_ref": "schemas/cycle-context.schema.json",
+  "request": {
+    "crop": "tomato",
+    "stage": "fruiting",
+    "environment": "open_field"
+  }
+}

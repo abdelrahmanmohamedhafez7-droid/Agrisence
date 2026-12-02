@@ -1,0 +1,43 @@
+{
+  "fixture_id": "neg-pump-create-simulation-string",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/pump-simulation/operations",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "284-291, 322",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "schema",
+    "assertions": [
+      "simulation const true violated by string 'true' (strict mode: no truthy coercion)"
+    ]
+  },
+  "note": "Boolean coercion boundary — literal booleans only.",
+  "schema_ref": "schemas/pump-operation-create.schema.json",
+  "request": {
+    "event_id": "evt-pump-1001",
+    "crop": "tomato",
+    "stage": "fruiting",
+    "environment": "greenhouse",
+    "medium": "soil",
+    "moisture_method": "zts3002_rs485",
+    "simulation": "true",
+    "simulation_confirmed": true,
+    "moisture": {
+      "vwc_pct": 18.0
+    },
+    "dose": {
+      "basis": "x"
+    },
+    "water_source": {
+      "tank_state": "between"
+    }
+  }
+}

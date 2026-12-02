@@ -1,0 +1,42 @@
+{
+  "manifest": {
+    "artifact": "journey-map.json",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "journeys": {
+    "J1": {
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "workflow_plan_key": "open_field:plant_selected_crop"
+    },
+    "J2": {
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "workflow_plan_key": "open_field:recommend_crop"
+    },
+    "J3": {
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "workflow_plan_key": "open_field:monitor_existing_crop"
+    },
+    "J4": {
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "workflow_plan_key": "greenhouse:plant_selected_crop"
+    },
+    "J5": {
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "workflow_plan_key": "greenhouse:recommend_crop"
+    },
+    "J6": {
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "workflow_plan_key": "greenhouse:monitor_existing_crop"
+    }
+  },
+  "source": {
+    "file": "api/unified_workflow.py",
+    "lines": "69-73 (WorkflowRequest literals), config/workflow_graph.json (six plans)"
+  }
+}

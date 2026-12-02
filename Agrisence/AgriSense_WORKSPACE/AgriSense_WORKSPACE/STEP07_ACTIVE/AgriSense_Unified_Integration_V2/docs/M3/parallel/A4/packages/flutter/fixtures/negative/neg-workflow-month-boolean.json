@@ -1,0 +1,36 @@
+{
+  "fixture_id": "neg-workflow-month-boolean",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "134-136",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "schema",
+    "assertions": [
+      "month boolean rejected (JSON integer type does not match boolean)"
+    ]
+  },
+  "note": "Boolean coercion boundary.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "greenhouse",
+    "scenario": "recommend_crop",
+    "month": true,
+    "soil": {
+      "ph": 6.8,
+      "ec_ds_m": 1.2,
+      "organic_matter_pct": 2.1,
+      "texture": "loam",
+      "x-note": "SYNTHETIC fixture values — not measured data"
+    }
+  }
+}

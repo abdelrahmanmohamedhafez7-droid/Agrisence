@@ -1,0 +1,34 @@
+{
+  "fixture_id": "pos-pump-transition-acknowledge",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "931-973",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "response.status in (transition_recorded, duplicate)",
+      "expected_version guards replay/concurrency"
+    ]
+  },
+  "note": "Pump lifecycle: acknowledge -> start -> stop -> confirm (+fail/cancel).",
+  "schema_ref": "schemas/pump-transition.schema.json",
+  "request": {
+    "event_id": "evt-pump-0002",
+    "event_type": "acknowledge",
+    "expected_version": 1,
+    "simulation": true,
+    "simulation_confirmed": true,
+    "farm": "farm-g",
+    "plot": "gh-1"
+  }
+}

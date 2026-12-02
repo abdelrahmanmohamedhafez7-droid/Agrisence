@@ -1,0 +1,25 @@
+{
+  "fixture_id": "mock-pump-create-created-envelope",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/pump-simulation/operations",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "status": "created",
+    "operation": "ILLUSTRATIVE_PLACEHOLDER_SEE_services/pump_simulation.py",
+    "simulated": true,
+    "physical_pump_command": false,
+    "actuation_enabled": false
+  },
+  "provenance": "Top-level envelope verbatim from api/app.py lines 913-919; operation object internals deliberately NOT fabricated — see services/pump_simulation.py create_operation."
+}

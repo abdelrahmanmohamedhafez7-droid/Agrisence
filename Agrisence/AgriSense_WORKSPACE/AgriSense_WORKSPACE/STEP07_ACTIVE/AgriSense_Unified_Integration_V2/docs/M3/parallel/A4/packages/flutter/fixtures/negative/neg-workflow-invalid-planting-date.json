@@ -1,0 +1,30 @@
+{
+  "fixture_id": "neg-workflow-invalid-planting-date",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "137-146",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "server_validation",
+    "assertions": [
+      "ISO-8601 date validation fails"
+    ]
+  },
+  "note": "Pattern passes shape but server date parse fails; invalid calendar date.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "greenhouse",
+    "scenario": "monitor_existing_crop",
+    "crop": "tomato",
+    "planting_date": "2026-13-45"
+  }
+}

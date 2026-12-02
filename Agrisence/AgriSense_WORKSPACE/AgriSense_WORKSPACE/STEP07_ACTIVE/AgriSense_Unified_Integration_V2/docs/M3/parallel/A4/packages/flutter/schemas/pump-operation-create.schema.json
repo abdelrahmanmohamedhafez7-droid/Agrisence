@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CreatePumpOperationIn",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "CreatePumpOperationIn",
+    "lines": "232-322",
+    "policy": "extra=forbid, strict=True"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "crop",
+    "stage",
+    "environment",
+    "medium",
+    "moisture_method",
+    "simulation",
+    "simulation_confirmed",
+    "moisture",
+    "dose"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "crop": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "open_field",
+        "greenhouse"
+      ]
+    },
+    "medium": {
+      "type": "string",
+      "minLength": 1
+    },
+    "moisture_method": {
+      "type": "string",
+      "minLength": 1
+    },
+    "simulation": {
+      "const": true,
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "const": true,
+      "type": "boolean"
+    },
+    "moisture": {
+      "type": "object",
+      "x-source-constraint": "non-empty object required"
+    },
+    "dose": {
+      "type": "object",
+      "x-source-constraint": "non-empty object required"
+    },
+    "water_source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "non-empty object when provided; EXACTLY ONE of water_source|water_level (server model_validator)"
+    },
+    "water_level": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "non-empty object when provided; EXACTLY ONE of water_source|water_level"
+    },
+    "low_tank_pct": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "exclusiveMaximum": 100,
+      "x-source-constraint": "booleans rejected; two discrete float switches can NEVER establish continuous tank percentage"
+    },
+    "actual_flow_ml": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "require_flow_feedback": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "x-source-constraint": "R12 note: handler coerces bool(item.require_flow_feedback) at line ~889; R13 pending correction — NOT part of R12 contract"
+    },
+    "payload": {
+      "type": "object",
+      "default": {}
+    }
+  },
+  "x-notes": "Server re-evaluates Rule4 atomically; caller-supplied dose/limits/runtime/flow/tolerance authority values are NOT accepted."
+}

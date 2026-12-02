@@ -2,7 +2,7 @@
   "manifest": {
     "artifact": "interface-inventory.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:00:43+00:00",
+    "generated_at_utc": "2026-12-02T11:03:59+00:00",
     "generated_by": "docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
@@ -53,6 +53,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/",
+      "path_literal_in_source": "/",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -106,6 +107,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/health",
+      "path_literal_in_source": "/api/v1/health",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -165,6 +167,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/health",
+      "path_literal_in_source": "/health",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -227,6 +230,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/iot/status",
+      "path_literal_in_source": "/api/v1/iot/status",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -283,6 +287,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/iot/contracts",
+      "path_literal_in_source": "/api/v1/iot/contracts",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -338,6 +343,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/config",
+      "path_literal_in_source": "/api/v1/config",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -396,6 +402,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/providers",
+      "path_literal_in_source": "/api/v1/providers",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -449,6 +456,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/models/registry",
+      "path_literal_in_source": "/api/v1/models/registry",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -506,6 +514,7 @@
       "entrypoint_file": "api/app.py",
       "method": "PUT",
       "path": "/api/v1/models/crops/{crop_id}",
+      "path_literal_in_source": "/api/v1/models/crops/{crop_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -574,6 +583,7 @@
       "entrypoint_file": "api/app.py",
       "method": "DELETE",
       "path": "/api/v1/models/crops/{crop_id}",
+      "path_literal_in_source": "/api/v1/models/crops/{crop_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -635,6 +645,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/models/crops",
+      "path_literal_in_source": "/api/v1/models/crops",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -699,6 +710,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/models/reload",
+      "path_literal_in_source": "/api/v1/models/reload",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -754,6 +766,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/sensors/registry",
+      "path_literal_in_source": "/api/v1/sensors/registry",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -809,6 +822,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/sensors/mapping",
+      "path_literal_in_source": "/api/v1/sensors/mapping",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -864,6 +878,7 @@
       "entrypoint_file": "api/app.py",
       "method": "PUT",
       "path": "/api/v1/sensors/registry/{sensor_id}",
+      "path_literal_in_source": "/api/v1/sensors/registry/{sensor_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -932,6 +947,7 @@
       "entrypoint_file": "api/app.py",
       "method": "DELETE",
       "path": "/api/v1/sensors/registry/{sensor_id}",
+      "path_literal_in_source": "/api/v1/sensors/registry/{sensor_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -993,6 +1009,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/sensors/reload",
+      "path_literal_in_source": "/api/v1/sensors/reload",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1050,6 +1067,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/pre-planting/evaluate",
+      "path_literal_in_source": "/api/v1/pre-planting/evaluate",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1122,6 +1140,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/profiles/crops",
+      "path_literal_in_source": "/api/v1/profiles/crops",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1178,6 +1197,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/profiles/crops/{crop_id}",
+      "path_literal_in_source": "/api/v1/profiles/crops/{crop_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1238,6 +1258,7 @@
       "entrypoint_file": "api/app.py",
       "method": "PUT",
       "path": "/api/v1/profiles/crops/{crop_id}",
+      "path_literal_in_source": "/api/v1/profiles/crops/{crop_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1306,6 +1327,7 @@
       "entrypoint_file": "api/app.py",
       "method": "DELETE",
       "path": "/api/v1/profiles/crops/{crop_id}",
+      "path_literal_in_source": "/api/v1/profiles/crops/{crop_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1367,6 +1389,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/profiles/reload",
+      "path_literal_in_source": "/api/v1/profiles/reload",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1422,6 +1445,7 @@
       "entrypoint_file": "api/app.py",
       "method": "PUT",
       "path": "/api/v1/irrigation/state",
+      "path_literal_in_source": "/api/v1/irrigation/state",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1496,6 +1520,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/irrigation/confirmed-dose",
+      "path_literal_in_source": "/api/v1/irrigation/confirmed-dose",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1573,6 +1598,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/irrigation/state",
+      "path_literal_in_source": "/api/v1/irrigation/state",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1664,6 +1690,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/pump-simulation/operations",
+      "path_literal_in_source": "/api/v1/pump-simulation/operations",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1741,6 +1768,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "path_literal_in_source": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1815,6 +1843,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/pump-simulation/operations/{operation_id}",
+      "path_literal_in_source": "/api/v1/pump-simulation/operations/{operation_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1880,6 +1909,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/pump-simulation/operations",
+      "path_literal_in_source": "/api/v1/pump-simulation/operations",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -1954,6 +1984,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/pump-simulation/accounting",
+      "path_literal_in_source": "/api/v1/pump-simulation/accounting",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2032,6 +2063,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/initialize",
+      "path_literal_in_source": "/api/v1/vent-simulation/initialize",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2101,6 +2133,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/evaluate",
+      "path_literal_in_source": "/api/v1/vent-simulation/evaluate",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2174,6 +2207,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/operations",
+      "path_literal_in_source": "/api/v1/vent-simulation/operations",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2245,6 +2279,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "path_literal_in_source": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2313,6 +2348,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "path_literal_in_source": "/api/v1/vent-simulation/operations/{operation_id}/safety",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2385,6 +2421,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/vent-simulation/operations/{operation_id}",
+      "path_literal_in_source": "/api/v1/vent-simulation/operations/{operation_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2462,6 +2499,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/vent-simulation/state",
+      "path_literal_in_source": "/api/v1/vent-simulation/state",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2543,6 +2581,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/overrides",
+      "path_literal_in_source": "/api/v1/vent-simulation/overrides",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2608,6 +2647,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
+      "path_literal_in_source": "/api/v1/vent-simulation/overrides/{override_id}/release",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2674,6 +2714,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/vent-simulation/overrides/{override_id}",
+      "path_literal_in_source": "/api/v1/vent-simulation/overrides/{override_id}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2747,6 +2788,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/vent-simulation/overrides",
+      "path_literal_in_source": "/api/v1/vent-simulation/overrides",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2822,6 +2864,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/readings",
+      "path_literal_in_source": "/api/v1/readings",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2892,6 +2935,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/readings/batch",
+      "path_literal_in_source": "/api/v1/readings/batch",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -2962,6 +3006,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/cycle",
+      "path_literal_in_source": "/api/v1/cycle",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3035,6 +3080,7 @@
       "entrypoint_file": "api/app.py",
       "method": "DELETE",
       "path": "/api/v1/readings",
+      "path_literal_in_source": "/api/v1/readings",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3104,6 +3150,7 @@
       "entrypoint_file": "api/app.py",
       "method": "POST",
       "path": "/api/v1/rules/5/evaluate",
+      "path_literal_in_source": "/api/v1/rules/5/evaluate",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3176,6 +3223,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/integration/status",
+      "path_literal_in_source": "/api/v1/integration/status",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3231,6 +3279,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/components",
+      "path_literal_in_source": "/api/v1/components",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3291,6 +3340,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/workflow/plan",
+      "path_literal_in_source": "/api/v1/workflow/plan",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3353,6 +3403,7 @@
       "entrypoint_file": "api/app.py",
       "method": "GET",
       "path": "/api/v1/workflow/dependencies",
+      "path_literal_in_source": "/api/v1/workflow/dependencies",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3405,11 +3456,12 @@
       "a4_notes": null
     },
     {
-      "route_id": "CAN-POST-/evaluate",
+      "route_id": "CAN-POST-/api/v1/workflow/evaluate",
       "application": "canonical_team_backend",
       "entrypoint_file": "api/unified_workflow.py",
       "method": "POST",
-      "path": "/evaluate",
+      "path": "/api/v1/workflow/evaluate",
+      "path_literal_in_source": "/evaluate",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "include_router(api/unified_workflow.py router, prefix=/api/v1/workflow) at api/app.py line 2669",
@@ -3466,18 +3518,26 @@
       ],
       "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
       "test_references": {
-        "count": 0,
-        "files": []
+        "count": 33,
+        "files": [
+          "tests/test_outdoor_weather_screening_unified.py",
+          "tests/test_unified_api_phase2.py",
+          "tests/test_unified_disease_phase4.py",
+          "tests/test_unified_workflow_phase3.py",
+          "tests/test_unified_workflow_v2.py",
+          "tests/test_confirmed_dose_trusted_adapter.py"
+        ]
       },
       "verification_limitations": "Static source discovery + manual reconciliation only. Runtime behavior, deployment auth, and external-client interoperability NOT verified by A4. R13 pending changes not reflected.",
       "a4_notes": "J-mapping: open_field:recommend_crop=J2, open_field:plant_selected_crop=J1, open_field:monitor_existing_crop=J3, greenhouse:recommend_crop=J5, greenhouse:plant_selected_crop=J4, greenhouse:monitor_existing_crop=J6."
     },
     {
-      "route_id": "CAN-POST-/monitor",
+      "route_id": "CAN-POST-/api/v1/workflow/monitor",
       "application": "canonical_team_backend",
       "entrypoint_file": "api/unified_workflow.py",
       "method": "POST",
-      "path": "/monitor",
+      "path": "/api/v1/workflow/monitor",
+      "path_literal_in_source": "/monitor",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "include_router(api/unified_workflow.py router, prefix=/api/v1/workflow) at api/app.py line 2669",
@@ -3542,8 +3602,15 @@
       ],
       "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
       "test_references": {
-        "count": 0,
-        "files": []
+        "count": 12,
+        "files": [
+          "tests/test_unified_api_phase2.py",
+          "tests/test_unified_disease_phase4.py",
+          "tests/test_unified_workflow_phase3.py",
+          "tests/test_unified_workflow_v2.py",
+          "tests/test_f02_b3_2_continuation.py",
+          "tests/test_f02_b3_2_feature_compatibility.py"
+        ]
       },
       "verification_limitations": "Static source discovery + manual reconciliation only. Runtime behavior, deployment auth, and external-client interoperability NOT verified by A4. R13 pending changes not reflected.",
       "a4_notes": "Calls the existing V1.5 disease endpoint function directly."
@@ -3554,6 +3621,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "GET",
       "path": "/health",
+      "path_literal_in_source": "/health",
       "api_version": "standalone disease FastAPI app version 1.0.0 (title 'AgriSense Integration API')",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3614,6 +3682,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "GET",
       "path": "/api/v1/models",
+      "path_literal_in_source": "/api/v1/models",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "dynamic copy: app.router.routes.append for APIRoute paths in _DISEASE_ROUTES at api/app.py lines 2672-2678",
@@ -3676,6 +3745,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "GET",
       "path": "/api/v1/components",
+      "path_literal_in_source": "/api/v1/components",
       "api_version": "standalone disease FastAPI app version 1.0.0 (title 'AgriSense Integration API')",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -3734,6 +3804,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "GET",
       "path": "/api/v1/guidance/coverage",
+      "path_literal_in_source": "/api/v1/guidance/coverage",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "dynamic copy: app.router.routes.append for APIRoute paths in _DISEASE_ROUTES at api/app.py lines 2672-2678",
@@ -3792,6 +3863,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "GET",
       "path": "/api/v1/image-guidance/{crop_type}",
+      "path_literal_in_source": "/api/v1/image-guidance/{crop_type}",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "dynamic copy: app.router.routes.append for APIRoute paths in _DISEASE_ROUTES at api/app.py lines 2672-2678",
@@ -3855,6 +3927,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "POST",
       "path": "/api/v1/disease/predict",
+      "path_literal_in_source": "/api/v1/disease/predict",
       "api_version": "canonical FastAPI app version 1.2.4, prefix /api/v1",
       "registration": {
         "mechanism": "dynamic copy: app.router.routes.append for APIRoute paths in _DISEASE_ROUTES at api/app.py lines 2672-2678",
@@ -3953,6 +4026,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "POST",
       "path": "/api/v1/rules/{rule_number}/evaluate",
+      "path_literal_in_source": "/api/v1/rules/{rule_number}/evaluate",
       "api_version": "standalone disease FastAPI app version 1.0.0 (title 'AgriSense Integration API')",
       "registration": {
         "mechanism": "FastAPI app/router decorator",
@@ -4019,6 +4093,7 @@
       "entrypoint_file": "agrisense/api.py",
       "method": "POST",
       "path": "/api/v1/simulation/evaluate",
+      "path_literal_in_source": "/api/v1/simulation/evaluate",
       "api_version": "standalone disease FastAPI app version 1.0.0 (title 'AgriSense Integration API')",
       "registration": {
         "mechanism": "FastAPI app/router decorator",

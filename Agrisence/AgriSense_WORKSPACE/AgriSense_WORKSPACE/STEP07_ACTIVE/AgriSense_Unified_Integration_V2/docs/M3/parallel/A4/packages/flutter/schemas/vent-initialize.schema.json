@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InitializeVentIn",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "InitializeVentIn",
+    "lines": "1388-1457",
+    "policy": "extra=forbid"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "farm",
+    "plot",
+    "state",
+    "initialization_evidence",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "farm": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "window": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "a",
+        "b",
+        "legacy",
+        null
+      ],
+      "x-source-constraint": "explicit canonical window identity; never silently defaulted (CP03C-B)"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "open",
+        "closed"
+      ]
+    },
+    "quality": {
+      "type": "string",
+      "enum": [
+        "ok",
+        "uncertain"
+      ],
+      "default": "ok"
+    },
+    "initialization_evidence": {
+      "type": "object",
+      "x-source-constraint": "non-empty object; non-finite numbers rejected at boundary"
+    },
+    "simulation": {
+      "const": true,
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "const": true,
+      "type": "boolean"
+    }
+  }
+}

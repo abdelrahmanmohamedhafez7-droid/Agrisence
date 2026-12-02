@@ -1,0 +1,37 @@
+{
+  "fixture_id": "pos-confirmed-dose",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/irrigation/confirmed-dose",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "775-818",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "requires trusted adapter token header (403 without)",
+      "response.status == recorded; actuation_enabled == false",
+      "measured delivery accounting only"
+    ]
+  },
+  "note": "Independent trusted-dose 120 mL example mirrors the accepted B3.1/S3 synthetic reference scale; a pump command is NOT delivered water.",
+  "schema_ref": "schemas/confirmed-dose.schema.json",
+  "request": {
+    "crop": "tomato",
+    "medium": "soil",
+    "moisture_method": "zts3002_rs485",
+    "farm": "farm-g",
+    "plot": "gh-1",
+    "event_id": "evt-dose-0001",
+    "timestamp": "2026-12-02T09:30:00+00:00",
+    "delivered_ml": 120.0,
+    "moisture_vwc_pct": 22.5
+  }
+}

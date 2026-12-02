@@ -1,0 +1,46 @@
+{
+  "fixture_id": "neg-pump-create-both-water-sources",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/pump-simulation/operations",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "303-310",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "server_validation",
+    "assertions": [
+      "exactly-one-of water_source|water_level violated"
+    ]
+  },
+  "note": "Server model_validator; not expressible in the plain schema subset.",
+  "schema_ref": "schemas/pump-operation-create.schema.json",
+  "request": {
+    "event_id": "evt-pump-1002",
+    "crop": "tomato",
+    "stage": "fruiting",
+    "environment": "greenhouse",
+    "medium": "soil",
+    "moisture_method": "zts3002_rs485",
+    "simulation": true,
+    "simulation_confirmed": true,
+    "moisture": {
+      "vwc_pct": 18.0
+    },
+    "dose": {
+      "basis": "x"
+    },
+    "water_source": {
+      "tank_state": "between"
+    },
+    "water_level": {
+      "pct": 50
+    }
+  }
+}

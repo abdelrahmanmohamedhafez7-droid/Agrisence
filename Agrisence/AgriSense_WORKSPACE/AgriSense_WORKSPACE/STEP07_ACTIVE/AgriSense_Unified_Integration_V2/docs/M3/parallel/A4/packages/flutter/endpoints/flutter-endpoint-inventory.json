@@ -1,0 +1,832 @@
+{
+  "manifest": {
+    "artifact": "flutter-endpoint-inventory.json",
+    "lane": "A4",
+    "generated_at_utc": "2026-12-02T11:03:59+00:00",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "derived_from": "interface-inventory.json (A4-01)",
+    "scope": "canonical-mounted routes only; standalone disease-app routes are NOT Flutter targets",
+    "openapi_status": "STATIC_INVENTORY_ONLY"
+  },
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "root",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "none",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "health",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only; actuation_enabled=false; esp32_connected=false",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "legacy_disease_health",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only liveness only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/status",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "iot_status",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only; no hardware transport exists at R12",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/contracts",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "iot_contracts",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "illustrative only; not real data; not F01 v3",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/config",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "config",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/providers",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "get_api_providers",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models/registry",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "get_model_registry",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "upsert_crop_model",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "registry mutation via existing lifecycle; digest-verified protected artifacts unchanged",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "delete_crop_model",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "protected artifacts cannot be silently deleted",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models/crops",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "handler": "get_crop_model_registry",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/models/reload",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "reload_crop_models",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "reload only; no scientific selection change without reviewed version",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sensors/registry",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "get_sensor_registry",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sensors/mapping",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "get_feature_mapping",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "upsert_sensor",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "registry mutation; calibration/profile replacement requires reviewed profile (B3.1 policy)",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "delete_sensor",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "registry mutation; required-sensor removal must not silently enable dependent branches",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sensors/reload",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "reload_sensor_configuration",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "reload only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pre-planting/evaluate",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J1",
+        "J2",
+        "J4",
+        "J5"
+      ],
+      "handler": "evaluate_pre_planting",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "advisory pre-planting assessment only; no planting clearance, no actuation",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/crops",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "list_crops",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "get_crop",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "upsert_crop",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "profile mutation; disabled/deleted crop cannot silently be used (workflow gate)",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "delete_crop",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "profile mutation; dependent model deletion still gated",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profiles/reload",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "reload_profiles",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "reload only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/irrigation/state",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "put_irrigation_state",
+      "entrypoint_file": "api/app.py",
+      "auth": "trusted_adapter_token (403 fail-closed); farm/plot is a persistence partition, NOT authentication",
+      "authority": "genuinely-trusted path: only this endpoint may lower daily/cycle counters or set last-dose history; actuation_enabled=false in response",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/irrigation/confirmed-dose",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "record_confirmed_irrigation",
+      "entrypoint_file": "api/app.py",
+      "auth": "trusted_adapter_token (403 fail-closed)",
+      "authority": "confirmed-dose accounting is an authoritative delivery record; a pump command is NOT delivered water; actuation_enabled=false",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/irrigation/state",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "get_irrigation_state",
+      "entrypoint_file": "api/app.py",
+      "auth": "none (read)",
+      "authority": "read-only by contract: a read or future-dated query can never rewrite authoritative history",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "create_pump_simulation_operation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation_only; never a physical pump command; actuator execution disabled at R12",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "record_pump_simulation_transition",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation_only state machine; stop-unknown is never converted to safe completion; no physical authority",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "get_pump_simulation_operation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only simulation state",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/operations",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "list_pump_simulation_operations",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only simulation state",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/pump-simulation/accounting",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "get_pump_simulation_accounting",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only accounting over trusted confirmed deliveries; simulation volume never presented as delivered water",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/initialize",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "initialize_vent_simulation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation_only; no window movement",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/evaluate",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "evaluate_vent_simulation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "advisory recommendation_only; evaluated, not actuated",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "create_vent_simulation_operation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation_only; servo command is not confirmed window position",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "transition_vent_simulation_operation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation_only; unknown position/stop never treated as safe",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "observe_vent_operation_safety",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "safety observation is simulation evidence; missing commissioned feedback cannot enable motion",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "get_vent_simulation_operation",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only simulation state",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/state",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "get_vent_simulation_state",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only; servo demand does not establish measured position",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "activate_vent_override",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation-only override; never physical",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "release_vent_override",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "simulation-only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "get_vent_override",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/vent-simulation/overrides",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J6"
+      ],
+      "handler": "list_vent_overrides",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/readings",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "add_reading",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "in-memory six-sample climate buffer per scope; not a durable ingress (B4 future)",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/readings/batch",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "add_readings_batch",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "in-memory buffer; not durable ingress",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/cycle",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "run_cycle",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "recommendation-only; actuator execution intentionally disabled; ventilation failure never disguised as success and never authorizes movement",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/readings",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "clear_readings",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "in-memory buffer clear only; no durable data touched",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/rules/5/evaluate",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "evaluate_disease_rule_only",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "advisory guidance only; no treatment/actuation output",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integration/status",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "unified_integration_status",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only status; explicitly non-certifying",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/components",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "unified_component_status",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only lifecycle inspection",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflow/plan",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "handler": "read_workflow_plan",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only graph inspection",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/workflow/dependencies",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [],
+      "handler": "workflow_active_dependencies",
+      "entrypoint_file": "api/app.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only; no mutation",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/evaluate",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "handler": "evaluate_workflow",
+      "entrypoint_file": "api/unified_workflow.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "advisory_not_planting_permit; never actuates; independent branches degrade explicitly (missing one optional branch does not erase another valid branch)",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/workflow/monitor",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "monitor_with_optional_image",
+      "entrypoint_file": "api/unified_workflow.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "advisory; image receipt is not successful inference; disease_environment_advisory never injects device commands",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/models",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "models",
+      "entrypoint_file": "agrisense/api.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only manifest",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/guidance/coverage",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "coverage",
+      "entrypoint_file": "agrisense/api.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "read_only coverage",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/image-guidance/{crop_type}",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "get_image_guidance",
+      "entrypoint_file": "agrisense/api.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "static guidance; reviewed=false is not specialist-approved",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/disease/predict",
+      "application": "canonical_team_backend",
+      "status": "IMPLEMENTED_AT_R12",
+      "journeys": [
+        "J3",
+        "J6"
+      ],
+      "handler": "disease_predict",
+      "entrypoint_file": "agrisense/api.py",
+      "auth": "none at R12 (no user/tenant auth; see A4-ID-06/M3-G01 planned)",
+      "authority": "experimental classification, not a confirmed diagnosis; no pesticide/fertilizer dose or device actuation generated",
+      "evidence_status": "STATIC_SOURCE_IDENTIFIED_AT_R12; NOT runtime-tested by A4 (no isolated supported runtime available)"
+    }
+  ],
+  "journey_map": {
+    "J1": {
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "workflow_plan_key": "open_field:plant_selected_crop"
+    },
+    "J2": {
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "workflow_plan_key": "open_field:recommend_crop"
+    },
+    "J3": {
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "workflow_plan_key": "open_field:monitor_existing_crop"
+    },
+    "J4": {
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "workflow_plan_key": "greenhouse:plant_selected_crop"
+    },
+    "J5": {
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "workflow_plan_key": "greenhouse:recommend_crop"
+    },
+    "J6": {
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "workflow_plan_key": "greenhouse:monitor_existing_crop"
+    }
+  },
+  "counts": {
+    "total": 57
+  }
+}

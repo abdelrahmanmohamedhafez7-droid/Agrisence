@@ -1,0 +1,29 @@
+{
+  "fixture_id": "neg-cycle-stale-buffer",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/cycle",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "2402-2429",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 409,
+    "rejection_level": "runtime_state",
+    "assertions": [
+      "detail contains 'not fresh' or 'Need 6 readings'"
+    ]
+  },
+  "note": "State-dependent rejection: buffer not ready (409) or latest reading older than MAX_INPUT_AGE_SECONDS=600 with -30s clock lead (409 freshness). Request payload itself is schema-valid.",
+  "schema_ref": "schemas/cycle-context.schema.json",
+  "request": {
+    "crop": "tomato",
+    "stage": "fruiting",
+    "environment": "greenhouse"
+  }
+}

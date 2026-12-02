@@ -1,0 +1,41 @@
+{
+  "fixture_id": "pos-j2-open-field-recommend",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "1408-1419, 985-1123",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "no crop supplied (recommend_crop must not supply a selected crop)",
+      "combined_advisory_ranking present when weather screened; recommendation_policy advisory text present"
+    ]
+  },
+  "note": "J2: open field, crop recommendation ranking.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "open_field",
+    "scenario": "recommend_crop",
+    "soil": {
+      "ph": 6.8,
+      "ec_ds_m": 1.2,
+      "organic_matter_pct": 2.1,
+      "texture": "loam",
+      "x-note": "SYNTHETIC fixture values — not measured data"
+    },
+    "measurement_methods": {
+      "ph": "zts3002_rs485"
+    },
+    "farm": "farm-a",
+    "plot": "plot-1"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "IrrigationStateIn (PUT /api/v1/irrigation/state)",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "IrrigationStateIn",
+    "lines": "193-209",
+    "policy": "pydantic default extra policy (model_config not declared in source for this model)"
+  },
+  "type": "object",
+  "required": [
+    "crop",
+    "state"
+  ],
+  "properties": {
+    "crop": {
+      "type": "string",
+      "minLength": 1
+    },
+    "medium": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "moisture_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "state": {
+      "type": "object"
+    }
+  },
+  "x-auth": "requires x-agrisence-trusted-adapter-token header == AGRISENCE_TRUSTED_ADAPTER_TOKEN env (403 fail-closed)"
+}

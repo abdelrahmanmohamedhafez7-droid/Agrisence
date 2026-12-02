@@ -1,0 +1,800 @@
+{
+  "manifest": {
+    "artifact": "EXPECTED_OUTCOMES.json",
+    "lane": "A4",
+    "generated_at_utc": "2026-12-02T11:03:59+00:00",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "independence": "Hand-authored from R12 source semantics with file/line evidence; NOT derived from fixture payload content."
+  },
+  "outcomes": {
+    "pos-j1-open-field-plant-selected-tomato": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "response.status present",
+        "executed_components includes rule1_team_soil_analysis and rule2_team_crop_suitability",
+        "planting_clearance.status == pending_full_environment_and_agronomic_validation",
+        "authority advisory_not_planting_permit (recommendation_contract block)"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419, 985-1123",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-j2-open-field-recommend": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "no crop supplied (recommend_crop must not supply a selected crop)",
+        "combined_advisory_ranking present when weather screened; recommendation_policy advisory text present"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419, 985-1123",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-j3-open-field-monitor-cucumber": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "no greenhouse climate/ventilation for open field",
+        "optional disease branch independently degradable"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-j4-greenhouse-plant-selected-tomato": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "greenhouse structural/heat context blocks only when inputs supplied",
+        "no auto commands before planting"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419, 1023-1028",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-j5-greenhouse-recommend": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "ranking advisory; no planting clearance from incomplete evidence"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419, 1092",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-j6-greenhouse-monitor-tomato": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "independent branches: environment/climate, irrigation Rule4, disease/R5 each degrade explicitly",
+        "ventilation unassessed block never implies movement authority"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419, 945-947",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-j6-irrigation-block": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "irrigation block scope must agree with request scope",
+        "server-persisted state authoritative; client state claim never trusted to lower usage"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "128-137, 903-941",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-readings-batch-6": {
+      "endpoint": "POST /api/v1/readings/batch",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "six chronological samples at 5-minute cadence make the scope buffer ready",
+        "unknown-semantics features (VentLee/Ventwind/Windsp/Rain) left null, never fabricated"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "2289-2320",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-pre-planting-open-field": {
+      "endpoint": "POST /api/v1/pre-planting/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "advisory assessment; no planting permit"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "667-678",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-pump-create": {
+      "endpoint": "POST /api/v1/pump-simulation/operations",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "response.status in (created, already_exists)",
+        "simulated==true",
+        "physical_pump_command==false",
+        "actuation_enabled==false",
+        "idempotent by event_id"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "872-928",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-pump-transition-acknowledge": {
+      "endpoint": "POST /api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "response.status in (transition_recorded, duplicate)",
+        "expected_version guards replay/concurrency"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "931-973",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-confirmed-dose": {
+      "endpoint": "POST /api/v1/irrigation/confirmed-dose",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "requires trusted adapter token header (403 without)",
+        "response.status == recorded; actuation_enabled == false",
+        "measured delivery accounting only"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "775-818",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "pos-vent-initialize-window-a": {
+      "endpoint": "POST /api/v1/vent-simulation/initialize",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "explicit window identity a|b|legacy, never defaulted",
+        "double opt-in literal true"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "1903-1923",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-missing-environment": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail list references 'environment' required"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "69-73, 1408-1419",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-blank-farm-scope": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "farm '   ' violates non-whitespace pattern (R11/R12: malformed blank scope must reject, never default)"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "124-133",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-scope-conflict": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail contains 'conflicts with the request-level scope'"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "903-941",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-recommend-with-crop": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail contains 'recommend_crop must not supply a selected crop'"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "160-162",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-month-out-of-range": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "month maximum 12 violated"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "134-136",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-month-boolean": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "month boolean rejected (JSON integer type does not match boolean)"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "134-136",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-workflow-invalid-planting-date": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "ISO-8601 date validation fails"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "137-146",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-pump-create-simulation-string": {
+      "endpoint": "POST /api/v1/pump-simulation/operations",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "simulation const true violated by string 'true' (strict mode: no truthy coercion)"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "284-291, 322",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-pump-create-both-water-sources": {
+      "endpoint": "POST /api/v1/pump-simulation/operations",
+      "expected_http_status": 422,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "exactly-one-of water_source|water_level violated"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "303-310",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-pump-create-missing-dose": {
+      "endpoint": "POST /api/v1/pump-simulation/operations",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "dose required"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "232-256",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-pump-transition-bad-event-type": {
+      "endpoint": "POST /api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "event_type enum violated"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "325-352",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-pump-transition-bool-version": {
+      "endpoint": "POST /api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "expected_version boolean rejected"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "353-360",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-confirmed-dose-zero-volume": {
+      "endpoint": "POST /api/v1/irrigation/confirmed-dose",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "delivered_ml exclusiveMinimum 0 violated"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "211-230",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-irrigation-state-missing-token": {
+      "endpoint": "PUT /api/v1/irrigation/state",
+      "expected_http_status": 403,
+      "rejection_level": "auth",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail contains 'trusted adapter token not configured' or 'missing trusted adapter token'"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "727-773",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-confirmed-dose-invalid-token": {
+      "endpoint": "POST /api/v1/irrigation/confirmed-dose",
+      "expected_http_status": 403,
+      "rejection_level": "auth",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail contains 'invalid trusted adapter token'"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "727-818",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-cycle-open-field": {
+      "endpoint": "POST /api/v1/cycle",
+      "expected_http_status": 422,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail == 'This API version supports greenhouse only. Open-field modes are not implemented.'"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "2409-2413",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-cycle-unregistered-crop": {
+      "endpoint": "POST /api/v1/cycle",
+      "expected_http_status": 422,
+      "rejection_level": "runtime_state",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail contains 'No enabled prediction model is registered for crop'"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "2434-2443",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-cycle-stale-buffer": {
+      "endpoint": "POST /api/v1/cycle",
+      "expected_http_status": 409,
+      "rejection_level": "runtime_state",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail contains 'not fresh' or 'Need 6 readings'"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "2402-2429",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-vent-measurement-bool-value": {
+      "endpoint": "POST /api/v1/vent-simulation/evaluate",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "value boolean rejected before coercion (CP03C-A)"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "1156-1180",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-vent-transition-unsupported-event": {
+      "endpoint": "POST /api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "event_type enum violated (acknowledge|movement_start|result_pending|confirm|fail|cancel only)"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "1672-1678",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-disease-predict-unsupported-crop": {
+      "endpoint": "POST /api/v1/disease/predict",
+      "expected_http_status": 422,
+      "rejection_level": "runtime_state",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "RegistryError from select_model for unregistered crop; detail carries registry message"
+      ],
+      "source_evidence": {
+        "file": "agrisense/api.py",
+        "lines": "68-103",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-disease-predict-bad-mime": {
+      "endpoint": "POST /api/v1/disease/predict",
+      "expected_http_status": 415,
+      "rejection_level": "runtime_state",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail == 'Content type must be image/jpeg or image/png'"
+      ],
+      "source_evidence": {
+        "file": "agrisense/api.py",
+        "lines": "86-88",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-monitor-wrong-scenario": {
+      "endpoint": "POST /api/v1/workflow/monitor",
+      "expected_http_status": 422,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail == 'Multipart monitor only accepts monitor_existing_crop'"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1421-1437",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-monitor-unsupported-crop-bad-mime": {
+      "endpoint": "POST /api/v1/workflow/monitor",
+      "expected_http_status": 415,
+      "rejection_level": "server_validation",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "415 raised BEFORE degradation path for unsupported crop with invalid MIME"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1455-1461",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-readings-batch-empty": {
+      "endpoint": "POST /api/v1/readings/batch",
+      "expected_http_status": 422,
+      "rejection_level": "schema",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "minItems 1 violated (Body min_length=1)"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "2289-2291",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "REQUEST_NEGATIVE"
+    },
+    "neg-internal-cycle-500": {
+      "endpoint": "POST /api/v1/cycle",
+      "expected_http_status": 500,
+      "rejection_level": "documented_internal",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail == 'Internal cycle failure'",
+        "unexpected internal failure NOT disguised as ordinary unavailability"
+      ],
+      "source_evidence": {
+        "file": "api/app.py",
+        "lines": "2653-2658",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "DOCUMENTED_INTERNAL_CONTRACT"
+    },
+    "neg-internal-workflow-irrigation-500": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 500,
+      "rejection_level": "documented_internal",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "detail == 'Internal irrigation service failure'",
+        "IrrigationInternalError mapped to 500, not 422"
+      ],
+      "source_evidence": {
+        "file": "api/unified_workflow.py",
+        "lines": "1408-1419",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "DOCUMENTED_INTERNAL_CONTRACT"
+    },
+    "neg-internal-disease-sanitized-503": {
+      "endpoint": "POST /api/v1/disease/predict",
+      "expected_http_status": 503,
+      "rejection_level": "documented_internal",
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "sanitized detail 'Model inference failed; check server logs and checkpoint compatibility'",
+        "raw exception details not exposed"
+      ],
+      "source_evidence": {
+        "file": "agrisense/api.py",
+        "lines": "94-101",
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "DOCUMENTED_INTERNAL_CONTRACT"
+    },
+    "mock-health": {
+      "endpoint": "GET /api/v1/health",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-integration-status": {
+      "endpoint": "GET /api/v1/integration/status",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-components": {
+      "endpoint": "GET /api/v1/components",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-workflow-evaluate-j2-rank": {
+      "endpoint": "POST /api/v1/workflow/evaluate",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-workflow-monitor-no-image": {
+      "endpoint": "POST /api/v1/workflow/monitor",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-workflow-monitor-disease-unavailable": {
+      "endpoint": "POST /api/v1/workflow/monitor",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-workflow-monitor-with-disease": {
+      "endpoint": "POST /api/v1/workflow/monitor",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-readings-batch-202-restart": {
+      "endpoint": "POST /api/v1/readings/batch",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-irrigation-state-get": {
+      "endpoint": "GET /api/v1/irrigation/state",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-pump-create-created-envelope": {
+      "endpoint": "POST /api/v1/pump-simulation/operations",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    },
+    "mock-workflow-plan": {
+      "endpoint": "GET /api/v1/workflow/plan",
+      "expected_http_status": 200,
+      "rejection_level": null,
+      "classification": "FIXTURE_ONLY",
+      "assertions": [
+        "mock is offline fixture-only; NOT a captured live response",
+        "provenance records exact source lines for envelope keys"
+      ],
+      "source_evidence": {
+        "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+      },
+      "kind": "RESPONSE_MOCK"
+    }
+  }
+}

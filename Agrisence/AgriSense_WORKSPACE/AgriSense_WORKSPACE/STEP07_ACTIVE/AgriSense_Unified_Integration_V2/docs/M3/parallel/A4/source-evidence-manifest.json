@@ -2,7 +2,7 @@
   "manifest": {
     "artifact": "source-evidence-manifest.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:00:58+00:00",
+    "generated_at_utc": "2026-12-02T11:04:16+00:00",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
     "approved_source_head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
@@ -45,53 +45,74 @@
   "a4_artifacts": [
     {
       "path": "interface-inventory.json",
-      "generated_by": "conformance/tools/build_interface_inventory.py",
-      "inputs": [
-        "evidence/a4-01/route-extraction-raw.json",
-        "evidence/a4-01/test-reference-counts.json",
-        "manual semantic overlay reconciled against R12 source"
-      ],
-      "sha256": "36621a26ca498801efbc558a61cbfc4f9eea53ef0b09ff7240bf1b701c6ee84e"
+      "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827",
+      "bytes": 216641
     },
     {
       "path": "interface-inventory.md",
-      "generated_by": "conformance/tools/build_interface_inventory.py",
-      "sha256": "ce6c2a4e7911ef68004d1878b3e8910c540804a7dadb399024863c0199e4fafd"
+      "sha256": "133d88a9abda354352b201365b41a3f4c33c61c3626cd5e881588963cb4711b3",
+      "bytes": 73934
     },
     {
       "path": "interface-status-matrix.json",
-      "generated_by": "conformance/tools/build_interface_inventory.py",
-      "sha256": "81ac6312b1b5a2a32aa7f98d6c9ba6ee514649d65539870718241e49e49d3488"
+      "sha256": "954bced5520be26664e566f8da9f6a7289c0fec88c9af381f6bbdaa22a95c1c3",
+      "bytes": 51895
     },
     {
       "path": "conformance/tools/extract_route_inventory.py",
-      "kind": "lane-local tool",
-      "sha256": "0c85ea9a043c7b646075adfab15ef263ae47005bf8112491bcccdbb490560dd7"
+      "sha256": "0c85ea9a043c7b646075adfab15ef263ae47005bf8112491bcccdbb490560dd7",
+      "bytes": 11171
     },
     {
       "path": "conformance/tools/build_interface_inventory.py",
-      "kind": "lane-local tool",
-      "sha256": "071bffa336bf94052542f4c5e495322df5c62d3caa5fcc2edd1f2351205c2d49"
+      "sha256": "58439997656d930bbe011878270790297078277895c865f8d1d680f3be5a40ce",
+      "bytes": 60082
+    },
+    {
+      "path": "conformance/tools/generate_flutter_package.py",
+      "sha256": "5b9d828c93d6db48cc35711136850e061a824885495089bd8df69735fabf82b5",
+      "bytes": 67618
+    },
+    {
+      "path": "conformance/tools/finalize_flutter_manifest.py",
+      "sha256": "db89d363970be0e9e0c37f8bd7c4ee03b0ced12447b6bc5943dbc1728cee1636",
+      "bytes": 3878
+    },
+    {
+      "path": "conformance/check_flutter_fixtures.py",
+      "sha256": "4681d2db1ae5ba48e6745b04f5f8f59ad934c12443362e11a218297a74de19a6",
+      "bytes": 14587
     },
     {
       "path": "evidence/a4-cp00/verification.md",
-      "kind": "checkpoint evidence",
-      "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf"
+      "sha256": "078876f3b7055bebc0e1de891977a629a348f8fe5ea58ce94f06822a0489cfaf",
+      "bytes": 5260
     },
     {
       "path": "evidence/a4-01/route-extraction-raw.json",
-      "kind": "raw extraction evidence",
-      "sha256": "3a612dc3b2fcd25b9350a17d02a4c8fbea9f89859e61ab824de27f64611900b9"
+      "sha256": "3a612dc3b2fcd25b9350a17d02a4c8fbea9f89859e61ab824de27f64611900b9",
+      "bytes": 102552
     },
     {
       "path": "evidence/a4-01/test-reference-counts.json",
-      "kind": "raw evidence",
-      "sha256": "155df2f56c00530de38b3553ed003630684214da527dc3d120eb1b715022abee"
+      "sha256": "155df2f56c00530de38b3553ed003630684214da527dc3d120eb1b715022abee",
+      "bytes": 8357
+    },
+    {
+      "path": "packages/flutter/PACKAGE_MANIFEST.json",
+      "sha256": "c0666c92abfad2dffb41a1e4a38c1f6a7e2e3f05fc3703b3f864fc531e3ac45d",
+      "bytes": 15509
+    },
+    {
+      "path": "evidence/a4-02/flutter-conformance-run.log",
+      "sha256": "e35fcf3fa33f23805ab3ee96b11c03ea1d0107bfd5ea8fb80905b7620da0f6cd",
+      "bytes": 239
     }
   ],
   "notes": [
     "All source blob identities are git blob SHAs at the immutable baseline; nothing outside docs/M3/parallel/A4 was modified.",
     "OPENAPI_STATUS=STATIC_INVENTORY_ONLY (no FastAPI in isolated A4 sandbox; no fabrication; see interface-inventory.json manifest).",
-    "A2/A3 frozen evidence may be cited separately by A4 but their behavior is NOT implemented in R12 and their code is NOT combined with A4 artifacts."
+    "A2/A3 frozen evidence may be cited separately by A4 but their behavior is NOT implemented in R12 and their code is NOT combined with A4 artifacts.",
+    "A4-02 Flutter package: 76 artifacts under packages/flutter/ (14 schemas, 13 positive, 25 negative, 3 documented-internal, 11 mocks, endpoint inventory, journey map, state mapping, expected outcomes); conformance 817 checks / 0 failures."
   ]
 }

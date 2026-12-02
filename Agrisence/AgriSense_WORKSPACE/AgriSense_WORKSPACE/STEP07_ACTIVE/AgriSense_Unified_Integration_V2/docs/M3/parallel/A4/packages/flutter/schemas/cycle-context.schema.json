@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CycleContext (POST /api/v1/cycle)",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "CycleContext",
+    "lines": "165-191",
+    "policy": "pydantic default extra policy (model_config not declared in source for this model)"
+  },
+  "type": "object",
+  "required": [
+    "crop",
+    "stage"
+  ],
+  "properties": {
+    "crop": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "string",
+      "default": "greenhouse",
+      "x-source-constraint": "R12 server rejects open_field with 422 'This API version supports greenhouse only'"
+    },
+    "local_datetime": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "medium": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "moisture_method": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "irrigation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "soil_moisture": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "soil_analysis": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "water_level": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ppfd_series": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object"
+      }
+    },
+    "lux_series": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object"
+      }
+    },
+    "devices": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "ventilation_safety": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "CycleVentSafetyIn (source lines 1280-1330, extra=forbid); explicit safety readings must match cycle Rule3 values/instant or are withheld"
+    }
+  }
+}

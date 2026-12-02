@@ -1,0 +1,35 @@
+{
+  "fixture_id": "neg-workflow-scope-conflict",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "903-941",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "server_validation",
+    "assertions": [
+      "detail contains 'conflicts with the request-level scope'"
+    ]
+  },
+  "note": "Scope mismatch between request level and component block.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "greenhouse",
+    "scenario": "monitor_existing_crop",
+    "crop": "tomato",
+    "farm": "farm-g",
+    "plot": "gh-1",
+    "climate_context": {
+      "farm": "farm-x",
+      "plot": "gh-9"
+    }
+  }
+}

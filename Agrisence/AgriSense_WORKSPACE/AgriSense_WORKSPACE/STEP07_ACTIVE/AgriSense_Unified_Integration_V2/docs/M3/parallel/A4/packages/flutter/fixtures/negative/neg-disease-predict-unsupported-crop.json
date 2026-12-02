@@ -1,0 +1,23 @@
+{
+  "fixture_id": "neg-disease-predict-unsupported-crop",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/disease/predict",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "agrisense/api.py",
+    "lines": "68-103",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "runtime_state",
+    "assertions": [
+      "RegistryError from select_model for unregistered crop; detail carries registry message"
+    ]
+  },
+  "note": "Multipart fixture (file+crop_type=lettuce) documented, not payload-serialized here; disease models registered: cucumber, tomato only (agrisense/registry.py CROPS)."
+}

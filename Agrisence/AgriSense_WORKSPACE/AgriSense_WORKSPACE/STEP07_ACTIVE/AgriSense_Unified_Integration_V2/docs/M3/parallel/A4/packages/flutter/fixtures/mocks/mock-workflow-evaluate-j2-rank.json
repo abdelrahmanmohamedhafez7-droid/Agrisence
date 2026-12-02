@@ -1,0 +1,62 @@
+{
+  "fixture_id": "mock-workflow-evaluate-j2-rank",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "status": "completed",
+    "executed_components": [
+      "rule1_team_soil_analysis",
+      "rule2_team_crop_suitability"
+    ],
+    "skipped_components": [
+      "rule3_control",
+      "rule4_irrigation",
+      "disease_model",
+      "rule5_disease"
+    ],
+    "pre_planting": {
+      "note": "Rule1/Rule2 output block — illustrative"
+    },
+    "combined_advisory_ranking": {
+      "note": "provisional combined ranking — illustrative"
+    },
+    "recommendation_policy": "Advisory ranked selection, not a planting permit; profiles are provisional and unverified.",
+    "planting_clearance": {
+      "status": "pending_full_environment_and_agronomic_validation"
+    },
+    "scope": {
+      "farm": "farm-a",
+      "plot": "plot-1"
+    },
+    "ventilation": {
+      "device": "ventilation",
+      "mode": "recommendation_only",
+      "status": "not_applicable_preplant",
+      "decision": null,
+      "state": null,
+      "fault_assessment": null,
+      "windows": {},
+      "command": null,
+      "executed": false,
+      "simulation_only": true,
+      "physical_vent_command": false,
+      "actuation_enabled": false
+    },
+    "recommendation_contract": {
+      "authority": "advisory_not_planting_permit"
+    }
+  },
+  "provenance": "Envelope keys verified from api/unified_workflow.py lines 985-1123 (status/executed/skipped/ventilation unassessed shape lines 945-947/planting_clearance line 1064-1068/recommendation_policy line 1092); nested analytical values are ILLUSTRATIVE fixture data, not captured live responses."
+}

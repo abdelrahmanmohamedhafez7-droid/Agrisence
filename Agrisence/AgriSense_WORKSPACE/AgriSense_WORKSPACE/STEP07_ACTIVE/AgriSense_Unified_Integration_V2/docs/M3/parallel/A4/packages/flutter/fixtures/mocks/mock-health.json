@@ -1,0 +1,29 @@
+{
+  "fixture_id": "mock-health",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/v1/health",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "status": "ok",
+    "service": "AgriSense AI",
+    "version": "1.2.4",
+    "models_loaded": false,
+    "loaded_crop_models": [],
+    "buffered_readings": 0,
+    "readings_required": 6,
+    "actuation_enabled": false,
+    "esp32_connected": false
+  },
+  "provenance": "Keys/shape verbatim from api/app.py health() lines 446-462; values illustrative (models_loaded/buffered_readings are runtime state)."
+}

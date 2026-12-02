@@ -1,0 +1,31 @@
+{
+  "fixture_id": "neg-vent-measurement-bool-value",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/vent-simulation/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "1156-1180",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "schema",
+    "assertions": [
+      "value boolean rejected before coercion (CP03C-A)"
+    ]
+  },
+  "note": "Component-level schema negative (VentMeasurementIn is embedded in evaluate/create requests).",
+  "schema_ref": "schemas/vent-measurement.schema.json",
+  "request": {
+    "value": true,
+    "unit": "°C",
+    "timestamp": "2026-12-02T10:00:00+00:00",
+    "quality": "ok",
+    "source": "synthetic"
+  }
+}

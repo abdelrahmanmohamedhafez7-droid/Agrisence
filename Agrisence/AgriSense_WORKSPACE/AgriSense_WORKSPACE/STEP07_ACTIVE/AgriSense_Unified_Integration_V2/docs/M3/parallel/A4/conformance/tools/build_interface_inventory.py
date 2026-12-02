@@ -429,7 +429,7 @@ def main(argv: list[str]) -> int:
             if fname == "app.py":
                 app_name = "canonical_team_backend"
             # test reference lookup (literal path, ignoring template vars for counts)
-            lookup = r["path_literal"] or ""
+            lookup = r["full_path_static"] or r["path_literal"] or ""
             ref = test_refs.get(lookup, {"count": 0, "files": []})
             route_rec = {
                 "route_id": f"{'STD' if app_name.startswith('standalone') else 'CAN'}-{r['method']}-{lookup}",
@@ -437,6 +437,7 @@ def main(argv: list[str]) -> int:
                 "entrypoint_file": {"app.py": "api/app.py", "unified_workflow.py": "api/unified_workflow.py", "api.py": "agrisense/api.py"}[fname],
                 "method": r["method"],
                 "path": lookup,
+                "path_literal_in_source": r["path_literal"],
                 "api_version": ("canonical FastAPI app version 1.2.4, prefix /api/v1" if app_name == "canonical_team_backend"
                                  else "standalone disease FastAPI app version 1.0.0 (title 'AgriSense Integration API')"),
                 "registration": {

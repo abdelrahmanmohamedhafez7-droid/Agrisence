@@ -1,0 +1,30 @@
+{
+  "fixture_id": "neg-irrigation-state-missing-token",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "PUT",
+    "path": "/api/v1/irrigation/state",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "727-773",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 403,
+    "rejection_level": "auth",
+    "assertions": [
+      "detail contains 'trusted adapter token not configured' or 'missing trusted adapter token'"
+    ]
+  },
+  "note": "Auth denial fixture: no x-agrisence-trusted-adapter-token header presented. Fail-closed when AGRISENCE_TRUSTED_ADAPTER_TOKEN unconfigured.",
+  "schema_ref": "schemas/irrigation-state.schema.json",
+  "request": {
+    "crop": "tomato",
+    "state": {
+      "daily_used_ml": 0
+    }
+  }
+}

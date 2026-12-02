@@ -1,0 +1,33 @@
+{
+  "fixture_id": "mock-workflow-monitor-disease-unavailable",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/monitor",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "status": "monitoring_partial_disease_unavailable",
+    "disease_monitoring": {
+      "status": "disease_inference_unavailable",
+      "image_received": true,
+      "image_validation": "not_established",
+      "prediction": null,
+      "rule5_guidance": null,
+      "reason": "No disease model is registered for this crop; no fallback model was selected."
+    },
+    "skipped_components": [
+      "disease_model_unavailable",
+      "rule5_no_prediction"
+    ]
+  },
+  "provenance": "Verbatim envelope from api/unified_workflow.py disease_unavailable() lines 1439-1452; image receipt explicitly NOT image validity or prediction."
+}

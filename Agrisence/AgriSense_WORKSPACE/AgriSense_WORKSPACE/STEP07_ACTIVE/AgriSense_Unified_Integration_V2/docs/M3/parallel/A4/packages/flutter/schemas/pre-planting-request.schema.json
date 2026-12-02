@@ -1,0 +1,112 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PrePlantingRequest",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "PrePlantingRequest",
+    "lines": "112-163",
+    "policy": "extra=forbid"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "environment",
+    "soil"
+  ],
+  "properties": {
+    "environment": {
+      "type": "string",
+      "pattern": "^(open_field|greenhouse)$"
+    },
+    "soil_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "growing_medium": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "target_crop": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "soil": {
+      "type": "object"
+    },
+    "measurement_methods": {
+      "type": "object",
+      "default": {}
+    },
+    "weather": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "greenhouse_observations": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "weather_source": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "fixture",
+        "http",
+        null
+      ]
+    },
+    "weather_region": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "weather_latitude": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "weather_longitude": {
+      "type": [
+        "number",
+        "null"
+      ]
+    }
+  }
+}

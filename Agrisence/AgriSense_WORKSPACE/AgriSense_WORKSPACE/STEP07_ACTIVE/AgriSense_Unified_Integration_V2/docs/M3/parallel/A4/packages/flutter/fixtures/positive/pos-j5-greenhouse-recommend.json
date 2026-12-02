@@ -1,0 +1,37 @@
+{
+  "fixture_id": "pos-j5-greenhouse-recommend",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "1408-1419, 1092",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "ranking advisory; no planting clearance from incomplete evidence"
+    ]
+  },
+  "note": "J5: greenhouse, crop recommendation.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "greenhouse",
+    "scenario": "recommend_crop",
+    "soil": {
+      "ph": 6.8,
+      "ec_ds_m": 1.2,
+      "organic_matter_pct": 2.1,
+      "texture": "loam",
+      "x-note": "SYNTHETIC fixture values — not measured data"
+    },
+    "farm": "farm-g",
+    "plot": "gh-1"
+  }
+}

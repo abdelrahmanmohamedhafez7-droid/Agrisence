@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VentMeasurementIn",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "VentMeasurementIn",
+    "lines": "1156-1209",
+    "policy": "extra=forbid"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "value",
+    "unit",
+    "timestamp",
+    "quality",
+    "source"
+  ],
+  "properties": {
+    "value": {
+      "type": "number",
+      "x-source-constraint": "raw JSON number checked BEFORE coercion: booleans, numeric strings and non-finite values rejected (CP03C-A)"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "°C",
+        "%RH"
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "x-source-constraint": "timezone-aware ISO datetime required"
+    },
+    "quality": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    }
+  }
+}

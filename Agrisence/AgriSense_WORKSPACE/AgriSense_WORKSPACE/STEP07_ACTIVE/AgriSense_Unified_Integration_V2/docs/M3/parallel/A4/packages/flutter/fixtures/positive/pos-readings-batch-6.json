@@ -1,0 +1,129 @@
+{
+  "fixture_id": "pos-readings-batch-6",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/readings/batch",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "2289-2320",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "six chronological samples at 5-minute cadence make the scope buffer ready",
+      "unknown-semantics features (VentLee/Ventwind/Windsp/Rain) left null, never fabricated"
+    ]
+  },
+  "note": "SYNTHETIC fixture values; cadence restart returns 202 and stops the batch.",
+  "schema_ref": "schemas/reading-batch.schema.json",
+  "request": [
+    {
+      "timestamp": "2026-12-02T10:00:00+00:00",
+      "features": {
+        "Tair": 20.0,
+        "Rhair": 20.0,
+        "CO2air": 20.0,
+        "VentLee": null,
+        "Ventwind": null,
+        "Tout": 20.0,
+        "Rhout": 20.0,
+        "Windsp": null,
+        "Rain": null,
+        "Iglobe": 20.0
+      },
+      "farm": "farm-g",
+      "plot": "gh-1"
+    },
+    {
+      "timestamp": "2026-12-02T10:05:00+00:00",
+      "features": {
+        "Tair": 21.0,
+        "Rhair": 21.0,
+        "CO2air": 21.0,
+        "VentLee": null,
+        "Ventwind": null,
+        "Tout": 21.0,
+        "Rhout": 21.0,
+        "Windsp": null,
+        "Rain": null,
+        "Iglobe": 21.0
+      },
+      "farm": "farm-g",
+      "plot": "gh-1"
+    },
+    {
+      "timestamp": "2026-12-02T10:10:00+00:00",
+      "features": {
+        "Tair": 22.0,
+        "Rhair": 22.0,
+        "CO2air": 22.0,
+        "VentLee": null,
+        "Ventwind": null,
+        "Tout": 22.0,
+        "Rhout": 22.0,
+        "Windsp": null,
+        "Rain": null,
+        "Iglobe": 22.0
+      },
+      "farm": "farm-g",
+      "plot": "gh-1"
+    },
+    {
+      "timestamp": "2026-12-02T10:15:00+00:00",
+      "features": {
+        "Tair": 23.0,
+        "Rhair": 23.0,
+        "CO2air": 23.0,
+        "VentLee": null,
+        "Ventwind": null,
+        "Tout": 23.0,
+        "Rhout": 23.0,
+        "Windsp": null,
+        "Rain": null,
+        "Iglobe": 23.0
+      },
+      "farm": "farm-g",
+      "plot": "gh-1"
+    },
+    {
+      "timestamp": "2026-12-02T10:20:00+00:00",
+      "features": {
+        "Tair": 24.0,
+        "Rhair": 24.0,
+        "CO2air": 24.0,
+        "VentLee": null,
+        "Ventwind": null,
+        "Tout": 24.0,
+        "Rhout": 24.0,
+        "Windsp": null,
+        "Rain": null,
+        "Iglobe": 24.0
+      },
+      "farm": "farm-g",
+      "plot": "gh-1"
+    },
+    {
+      "timestamp": "2026-12-02T10:25:00+00:00",
+      "features": {
+        "Tair": 25.0,
+        "Rhair": 25.0,
+        "CO2air": 25.0,
+        "VentLee": null,
+        "Ventwind": null,
+        "Tout": 25.0,
+        "Rhout": 25.0,
+        "Windsp": null,
+        "Rain": null,
+        "Iglobe": 25.0
+      },
+      "farm": "farm-g",
+      "plot": "gh-1"
+    }
+  ]
+}

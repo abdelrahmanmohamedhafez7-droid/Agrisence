@@ -1,0 +1,129 @@
+{
+  "manifest": {
+    "artifact": "state-mapping.json",
+    "lane": "A4",
+    "generated_at_utc": "2026-12-02T11:03:59+00:00",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "rule": "Explicit mappings to ACTUAL existing domain terminology; shared contracts are NOT changed by this package."
+  },
+  "required_states": [
+    "requested",
+    "desired",
+    "authorized",
+    "acknowledged",
+    "running_or_moving",
+    "confirmed",
+    "failed",
+    "unknown"
+  ],
+  "subsystems": {
+    "pump_simulation_lifecycle": {
+      "source": {
+        "file": "api/app.py",
+        "lines": "872-973",
+        "service": "services/pump_simulation.py"
+      },
+      "mapping": {
+        "requested": "POST /api/v1/pump-simulation/operations with decision inputs (event_id, crop/stage, moisture, dose inputs, water_source|water_level)",
+        "desired": "server-recomputed Rule4 recommendation (dose, limits, runtime, flow, tolerance) bound into the operation — never caller-proposed values",
+        "authorized": "software-only double opt-in (simulation AND simulation_confirmed literal true) + persisted authorized simulation context re-verified on every mutation + (farm,plot) resource match",
+        "acknowledged": "event_type='acknowledge' transition recorded",
+        "running_or_moving": "event_type='start' transition recorded (simulated)",
+        "confirmed": "event_type='stop' then 'confirm' transitions; delivered water confirmed ONLY via POST /api/v1/irrigation/confirmed-dose (trusted measured delivery)",
+        "failed": "event_type='fail' (reason/evidence) or 'cancel'",
+        "unknown": "operation state not established (service_unavailable / internal_error / stale expected_version conflict); unknown stop is NEVER converted to safe completion"
+      },
+      "non_equivalences": [
+        "A pump command (any simulated transition) is NOT delivered water.",
+        "Delivered volume requires the confirmed-dose accounting contract (independent trusted 120 mL example scale)."
+      ]
+    },
+    "vent_simulation_lifecycle": {
+      "source": {
+        "file": "api/app.py",
+        "lines": "1543-1710, 1965-2140",
+        "service": "services/vent_simulation.py"
+      },
+      "mapping": {
+        "requested": "decision inputs + explicit measurements (air_t/air_rh[/outside_t/outside_rh], weather_safety scope-matched) with desired_state (open|closed) advisory",
+        "desired": "Rule3/vent decision target state for window a|b (explicit identity, never defaulted)",
+        "authorized": "double opt-in literals + server-recomputed evidence; manual operations bound to authorizing override (manual_override_id; unknown AND foreign-scope ids share one controlled 404)",
+        "acknowledged": "event_type='acknowledge'",
+        "running_or_moving": "event_type='movement_start' then 'result_pending'",
+        "confirmed": "event_type='confirm' WITH reported_state (open|closed), reported_quality ('ok'), evidence_timestamp, provenance",
+        "failed": "event_type='fail' (reason, evidence) or 'cancel'",
+        "unknown": "position/state not established; fault_assessment present; missing commissioned feedback cannot enable motion"
+      },
+      "non_equivalences": [
+        "A servo command is NOT a confirmed window position.",
+        "Windows A and B are independent resource identities (vent_v1:[farm,plot,'a'|'b'] per F01 reference; canonical REST uses window=a|b|legacy)."
+      ]
+    },
+    "water_accounting": {
+      "source": {
+        "file": "api/app.py",
+        "lines": "775-869",
+        "service": "services/persistence.py GreenhouseStore"
+      },
+      "mapping": {
+        "requested": "Rule4 advisory recommended_dose_ml (never authoritative)",
+        "desired": "advisory target volume for a planned irrigation event from Rule4 simulation; never authoritative, never recorded as delivery",
+        "authorized": "trusted adapter token required for state replacement and confirmed-dose writes (403 fail-closed)",
+        "acknowledged": "confirmed-dose event durably recorded with event_id + timestamp + trusted farm timezone resolution",
+        "running_or_moving": "NOT_APPLICABLE — water accounting has no movement state; the simulated delivery lifecycle is covered by pump_simulation_lifecycle (acknowledged/running_or_moving there)",
+        "confirmed": "record_confirmed_irrigation measured delivery events (delivered_ml>0, trusted timezone)",
+        "failed": "TrustedTimezoneUnavailable→503; ConfirmedDeliveryInputError/Conflict→422; persistence/sqlite→503 (never silently zero)",
+        "unknown": "state absent or unreadable → persisted=false / 503; usage is never assumed zero and reads never rewrite history"
+      },
+      "non_equivalences": [
+        "A recommendation is never recorded as a delivery.",
+        "Flow volume and flow rate are different quantities; two float switches never yield continuous tank percentage."
+      ]
+    },
+    "disease_pipeline": {
+      "source": {
+        "file": "agrisense/api.py",
+        "lines": "68-103",
+        "unified": {
+          "file": "api/unified_workflow.py",
+          "lines": "1421-1501"
+        }
+      },
+      "mapping": {
+        "requested": "multipart image upload (crop_type, setting, optional model_version)",
+        "desired": "NOT_APPLICABLE — the disease pipeline asserts no target state; guidance is advisory only (reviewed=false is not specialist-approved)",
+        "authorized": "registry select_model gate (crop+version); content-type gate",
+        "acknowledged": "image received and validated (image_validation)",
+        "running_or_moving": "NOT_APPLICABLE — inference is synchronous at R12; asynchronous capture/job pipeline is G03 (PLANNED)",
+        "confirmed": "prediction returned + rule_5 guidance computed",
+        "failed": "ModelUnavailable/contract errors -> 503 DiseaseComponentUnavailable; invalid image/crop -> 422",
+        "unknown": "image received but inference did not complete -> monitoring_partial_disease_unavailable (image_received true, image_validation not_established, prediction null)"
+      },
+      "non_equivalences": [
+        "An uploaded JPEG is NOT successful inference.",
+        "Durable receipt (yellow LED concept, G03 future) is distinct from diagnosis; at R12 the upload is synchronous multipart."
+      ]
+    },
+    "workflow_status_vocabulary": {
+      "source": {
+        "file": "api/unified_workflow.py",
+        "lines": "985-1123, 1400-1405, 1439-1452, 1463-1479"
+      },
+      "mapping": {
+        "completed": "full evaluation path",
+        "monitoring_partial_without_image": "monitor scenario without optional image",
+        "monitoring_partial_disease_unavailable": "image present, disease branch unavailable (other branches remain valid)",
+        "monitoring_with_disease_result": "disease branch completed",
+        "insufficient_data": "per-block status when required inputs missing (irrigation/climate blocks)",
+        "service_unavailable": "known unavailable service (ventilation failure_kind)",
+        "internal_error": "unexpected failure (never disguised as ordinary unavailability)"
+      }
+    }
+  },
+  "global_rules": [
+    "Do not recompute scientific rules or unit conversions in the client.",
+    "Unsupported crops must not receive another crop's model (climate: tomato/cucumber only; disease: tomato/cucumber only).",
+    "Every simulated/fixture value must remain labeled as such in UI and clients.",
+    "Missing, invalid, unsupported, unavailable, stale, denied and internal failure are DISTINCT states — never collapsed."
+  ]
+}

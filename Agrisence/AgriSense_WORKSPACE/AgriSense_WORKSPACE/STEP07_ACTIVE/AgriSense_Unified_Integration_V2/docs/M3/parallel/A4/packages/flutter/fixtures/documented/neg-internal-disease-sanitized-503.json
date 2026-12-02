@@ -1,0 +1,24 @@
+{
+  "fixture_id": "neg-internal-disease-sanitized-503",
+  "fixture_kind": "DOCUMENTED_INTERNAL_CONTRACT",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/disease/predict",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "agrisense/api.py",
+    "lines": "94-101",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 503,
+    "rejection_level": "documented_internal",
+    "assertions": [
+      "sanitized detail 'Model inference failed; check server logs and checkpoint compatibility'",
+      "raw exception details not exposed"
+    ]
+  },
+  "note": "Unexpected inference failure sanitized; distinct from known-unavailable DiseaseComponentUnavailable(503) and from 422 invalid requests."
+}

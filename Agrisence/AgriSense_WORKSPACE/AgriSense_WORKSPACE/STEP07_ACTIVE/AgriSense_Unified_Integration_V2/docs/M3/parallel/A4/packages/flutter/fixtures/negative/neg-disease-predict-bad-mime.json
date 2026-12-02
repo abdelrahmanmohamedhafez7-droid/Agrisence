@@ -1,0 +1,23 @@
+{
+  "fixture_id": "neg-disease-predict-bad-mime",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/disease/predict",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "agrisense/api.py",
+    "lines": "86-88",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 415,
+    "rejection_level": "runtime_state",
+    "assertions": [
+      "detail == 'Content type must be image/jpeg or image/png'"
+    ]
+  },
+  "note": "Multipart fixture; invalid MIME not hidden behind degradation."
+}

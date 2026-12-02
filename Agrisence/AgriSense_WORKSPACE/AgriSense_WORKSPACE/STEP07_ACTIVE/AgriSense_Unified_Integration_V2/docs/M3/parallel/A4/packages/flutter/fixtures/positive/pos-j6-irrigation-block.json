@@ -1,0 +1,39 @@
+{
+  "fixture_id": "pos-j6-irrigation-block",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "128-137, 903-941",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "irrigation block scope must agree with request scope",
+      "server-persisted state authoritative; client state claim never trusted to lower usage"
+    ]
+  },
+  "note": "Independent Rule4 block per WorkflowRequest comment; full Rule4 evidence contract in guard_consumer_evidence (source lines ~340-500).",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "greenhouse",
+    "scenario": "monitor_existing_crop",
+    "crop": "tomato",
+    "stage": "fruiting",
+    "farm": "farm-g",
+    "plot": "gh-1",
+    "irrigation": {
+      "farm": "farm-g",
+      "plot": "gh-1",
+      "simulation": true,
+      "simulation_confirmed": true
+    }
+  }
+}

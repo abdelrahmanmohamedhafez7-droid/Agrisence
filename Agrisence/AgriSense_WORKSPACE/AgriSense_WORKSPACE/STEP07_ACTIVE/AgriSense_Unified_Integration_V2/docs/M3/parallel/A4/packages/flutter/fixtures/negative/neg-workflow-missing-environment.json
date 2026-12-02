@@ -1,0 +1,34 @@
+{
+  "fixture_id": "neg-workflow-missing-environment",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "69-73, 1408-1419",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "schema",
+    "assertions": [
+      "detail list references 'environment' required"
+    ]
+  },
+  "note": "Missing required field.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "scenario": "recommend_crop",
+    "soil": {
+      "ph": 6.8,
+      "ec_ds_m": 1.2,
+      "organic_matter_pct": 2.1,
+      "texture": "loam",
+      "x-note": "SYNTHETIC fixture values — not measured data"
+    }
+  }
+}

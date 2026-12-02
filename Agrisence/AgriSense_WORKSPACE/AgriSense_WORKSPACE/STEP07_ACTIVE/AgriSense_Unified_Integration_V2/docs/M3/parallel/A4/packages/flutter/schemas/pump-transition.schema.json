@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TransitionPumpOperationIn",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "TransitionPumpOperationIn",
+    "lines": "325-378",
+    "policy": "extra=forbid, strict=True"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "expected_version",
+    "simulation",
+    "simulation_confirmed"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "acknowledge",
+        "start",
+        "stop",
+        "confirm",
+        "fail",
+        "cancel"
+      ]
+    },
+    "expected_version": {
+      "type": "integer",
+      "minimum": 1,
+      "x-source-constraint": "booleans rejected"
+    },
+    "simulation": {
+      "const": true,
+      "type": "boolean"
+    },
+    "simulation_confirmed": {
+      "const": true,
+      "type": "boolean"
+    },
+    "evidence": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    }
+  },
+  "x-notes": "Strict state machine acknowledge -> start -> stop -> confirm plus fail/cancel; idempotent by event_id; expected_version prevents replay/concurrency."
+}

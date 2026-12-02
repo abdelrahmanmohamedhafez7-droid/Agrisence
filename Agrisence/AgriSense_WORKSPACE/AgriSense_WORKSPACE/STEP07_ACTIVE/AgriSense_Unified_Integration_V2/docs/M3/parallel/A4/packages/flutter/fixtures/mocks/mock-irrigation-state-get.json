@@ -1,0 +1,28 @@
+{
+  "fixture_id": "mock-irrigation-state-get",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/v1/irrigation/state",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "state": {
+      "note": "authoritative scoped irrigation state — illustrative"
+    },
+    "persisted": true,
+    "scope": {
+      "farm": "farm-g",
+      "plot": "gh-1"
+    }
+  },
+  "provenance": "Envelope verbatim from api/app.py get_irrigation_state return lines 858-861; state content illustrative."
+}

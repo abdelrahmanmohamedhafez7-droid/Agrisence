@@ -1,0 +1,30 @@
+{
+  "fixture_id": "mock-components",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/v1/components",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "authoritative_core_rules": {},
+    "disease_rule5_and_guidance": {
+      "active": {},
+      "versions": {}
+    },
+    "disease_models": {},
+    "team_climate_models_registry": "/api/v1/models/crops",
+    "legacy_rules_1_4": "archived_compatibility_only_not_used_by_unified_workflow",
+    "specialist_approved": false,
+    "live_hardware_actuation_enabled": false
+  },
+  "provenance": "Keys verbatim from api/app.py unified_component_status() lines 2704-2721; nested contents illustrative."
+}

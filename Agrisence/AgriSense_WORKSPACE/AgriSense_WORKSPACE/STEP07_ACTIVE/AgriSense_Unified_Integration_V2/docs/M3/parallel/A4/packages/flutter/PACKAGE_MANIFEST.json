@@ -1,0 +1,425 @@
+{
+  "package_id": "agrisense-flutter-integration-package",
+  "package_version": "0.1.0-a4.draft",
+  "disposition": "FLUTTER_PACKAGE_DRAFT (pre-freeze; not production-ready)",
+  "lane": "A4",
+  "generated_at_utc": "2026-12-02T11:03:59+00:00",
+  "baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "approved_source_branch": "parallel/integration-preparation",
+  "execution_branch": "arena/ab4efc72-agrisence",
+  "derived_from": {
+    "interface_inventory": "docs/M3/parallel/A4/interface-inventory.json (A4-01, static source discovery)",
+    "generator_tools": [
+      "conformance/tools/generate_flutter_package.py",
+      "conformance/tools/finalize_flutter_manifest.py"
+    ],
+    "checker": "conformance/check_flutter_fixtures.py"
+  },
+  "openapi_status": "STATIC_INVENTORY_ONLY",
+  "counts": {
+    "schemas": 14,
+    "positive_fixtures": 13,
+    "negative_fixtures": 25,
+    "documented_internal_fixtures": 3,
+    "response_mocks": 11,
+    "total_artifacts": 76
+  },
+  "status_vocabulary": [
+    "IMPLEMENTED_AT_R12",
+    "REFERENCE_OFFLINE_ONLY",
+    "PLANNED",
+    "BLOCKED",
+    "FIXTURE_ONLY"
+  ],
+  "limitations": [
+    "DRAFT: final contracts freeze only at Central Integration after lane acceptance.",
+    "Schemas derived from R12 Pydantic source models; no runtime OpenAPI was generated (no FastAPI in isolated A4 sandbox) and none was fabricated.",
+    "All fixtures/mocks are FIXTURE_ONLY offline scenario data; mocks are not captured live responses.",
+    "ACTUAL_FLUTTER_INTEROPERABILITY=PENDING (external client source/builds unavailable; no Dart written by A4).",
+    "R12 has no user/tenant auth; farm/plot are scope partition keys only (M3-G01 planned).",
+    "R13 pending boolean-coercion corrections are NOT part of the R12 contract.",
+    "Physical actuation NOT authorized; all simulation surfaces are simulation_only."
+  ],
+  "artifacts": [
+    {
+      "path": "README.md",
+      "sha256": "6b8102a448b33f46671adc67848010861bfd0c8962f777ce4dcf590ee24b93ee",
+      "bytes": 8795
+    },
+    {
+      "path": "auth-tenant-limitations.md",
+      "sha256": "c1f0fdf6312411d99ab05afe6612172a16c3544a33ce60fb2152c7e86adb84da",
+      "bytes": 4221
+    },
+    {
+      "path": "endpoints/flutter-endpoint-inventory.json",
+      "sha256": "704b87a3d6925d199f56b9d02c347e9d213e14f44b45aa4c31045310044c62ff",
+      "bytes": 33975
+    },
+    {
+      "path": "error-retry-guidance.md",
+      "sha256": "a9e85cf73c7e783280392a7c9c5c7455b76c52d7212852b5bacdee9be0df9f15",
+      "bytes": 5943
+    },
+    {
+      "path": "fixtures/EXPECTED_OUTCOMES.json",
+      "sha256": "3bd33a789004e63bd22d73215444c22206c01beebc986d226c1dc9a059a7a76f",
+      "bytes": 28076
+    },
+    {
+      "path": "fixtures/documented/neg-internal-cycle-500.json",
+      "sha256": "048ab07a21b3542fb55583d907b3f3ca42d065e793fa45016cea2791ebfc4925",
+      "bytes": 828
+    },
+    {
+      "path": "fixtures/documented/neg-internal-disease-sanitized-503.json",
+      "sha256": "18bcbbc001933e89629f3365411eb263e88229bccca5076e1a069d42c2f36271",
+      "bytes": 816
+    },
+    {
+      "path": "fixtures/documented/neg-internal-workflow-irrigation-500.json",
+      "sha256": "11f4462765945c0829da8ed163a6e7148a39968b47e8573427af230a1e63adae",
+      "bytes": 757
+    },
+    {
+      "path": "fixtures/mocks/mock-components.json",
+      "sha256": "e3e3825ba42cf62f5a349690778cf297559ed9ed4e28f189515dc439b29b3a09",
+      "bytes": 895
+    },
+    {
+      "path": "fixtures/mocks/mock-health.json",
+      "sha256": "f637c654c87a3f49fdfa8961f0e536a4cece0c95a59d99689f1e185f321e0074",
+      "bytes": 797
+    },
+    {
+      "path": "fixtures/mocks/mock-integration-status.json",
+      "sha256": "c41a00c90fc600953573a083c7605bff8978de7d97ba0e7a1567b8fe9848eb4e",
+      "bytes": 896
+    },
+    {
+      "path": "fixtures/mocks/mock-irrigation-state-get.json",
+      "sha256": "32c39f5386bec1a6773d6b414b51531a52518f3c9f2dd98fac904656f430949d",
+      "bytes": 725
+    },
+    {
+      "path": "fixtures/mocks/mock-pump-create-created-envelope.json",
+      "sha256": "37615aaded13ef52f7208edfc78bf6dc69fac3d03d42a344fa7a6ea0c3b15f53",
+      "bytes": 817
+    },
+    {
+      "path": "fixtures/mocks/mock-readings-batch-202-restart.json",
+      "sha256": "a4c88040a37117a396d7a430a042b902389f6df47fa2782f9a5c6292538aaa5c",
+      "bytes": 816
+    },
+    {
+      "path": "fixtures/mocks/mock-workflow-evaluate-j2-rank.json",
+      "sha256": "b51c02b9ecb09aba977de1fd3e7ba648eddf70c7a0b5b2ed6afa0a66e13f9b69",
+      "bytes": 1957
+    },
+    {
+      "path": "fixtures/mocks/mock-workflow-monitor-disease-unavailable.json",
+      "sha256": "75488b677f1517765a141808cd059d96c4b67691e1f52d4192b7393d7856d059",
+      "bytes": 1064
+    },
+    {
+      "path": "fixtures/mocks/mock-workflow-monitor-no-image.json",
+      "sha256": "2ff980b58acebd0ec8c341352dbb77b6101d08c6e9dc9fd14da6cf40ccb8b21f",
+      "bytes": 851
+    },
+    {
+      "path": "fixtures/mocks/mock-workflow-monitor-with-disease.json",
+      "sha256": "497a96ecb4570a52125bfa0331a499bab50357650d3dba9b455757e631a8f623",
+      "bytes": 1285
+    },
+    {
+      "path": "fixtures/mocks/mock-workflow-plan.json",
+      "sha256": "f7a0748a8ccf3b8dccd66b3a6b56e6b7e1cfa3e56abc78231d09950b99faf032",
+      "bytes": 941
+    },
+    {
+      "path": "fixtures/negative/neg-confirmed-dose-invalid-token.json",
+      "sha256": "90be13abde5929722bf16bba34b1594a8cb0f7ff1c6272f0d3a45cfb6e49c6de",
+      "bytes": 876
+    },
+    {
+      "path": "fixtures/negative/neg-confirmed-dose-zero-volume.json",
+      "sha256": "7977b0fe11094b39b77c62f538698ffc1ed46756a7d3fcf624964795c55bea5a",
+      "bytes": 807
+    },
+    {
+      "path": "fixtures/negative/neg-cycle-open-field.json",
+      "sha256": "1e04323a1d85eaf462dbe2e8385b712b8f7f6fa6cd704c6b1799beb14039edb7",
+      "bytes": 846
+    },
+    {
+      "path": "fixtures/negative/neg-cycle-stale-buffer.json",
+      "sha256": "0d4bb97b0198487a2bb522bb97455f204d5dbcfbf13e4ee28f497a8e81e8327a",
+      "bytes": 888
+    },
+    {
+      "path": "fixtures/negative/neg-cycle-unregistered-crop.json",
+      "sha256": "71d268a7e8723d6eaee18411ae2a14ac421031ed06d9563061c87bc3b91c1785",
+      "bytes": 870
+    },
+    {
+      "path": "fixtures/negative/neg-disease-predict-bad-mime.json",
+      "sha256": "dc73399cb96391bfb8282b9a0c145f9bbaa6709a3cb12bba88919ba49c376e87",
+      "bytes": 642
+    },
+    {
+      "path": "fixtures/negative/neg-disease-predict-unsupported-crop.json",
+      "sha256": "2a5777662650f2fcf323b1fe1685719464d2f774c656515a26c769ee4cd612d9",
+      "bytes": 782
+    },
+    {
+      "path": "fixtures/negative/neg-irrigation-state-missing-token.json",
+      "sha256": "40d41dfbc5609a74c02340c7ff1bc2df797c326191b7ed07c6d7728600394c4e",
+      "bytes": 888
+    },
+    {
+      "path": "fixtures/negative/neg-monitor-unsupported-crop-bad-mime.json",
+      "sha256": "331fbcef593abe8c94d211dba9c7e954c60b92348891bd9dd4e2d471727c0e01",
+      "bytes": 749
+    },
+    {
+      "path": "fixtures/negative/neg-monitor-wrong-scenario.json",
+      "sha256": "6a41ea8d34c676773a8b9270b79b26c3bf5229595eca99505799de8c21375f97",
+      "bytes": 668
+    },
+    {
+      "path": "fixtures/negative/neg-pump-create-both-water-sources.json",
+      "sha256": "c7ffb8e383019f54517a56ed08bda34e9fafbd027a76f6f7fe4c399520f5bd11",
+      "bytes": 1159
+    },
+    {
+      "path": "fixtures/negative/neg-pump-create-missing-dose.json",
+      "sha256": "736f7d73163e8b64933516d1162cfce32205134acb4c843a5efa32c18bbbf735",
+      "bytes": 979
+    },
+    {
+      "path": "fixtures/negative/neg-pump-create-simulation-string.json",
+      "sha256": "7fdfe6d84b26ed60339ffcd31d81fe051bf9bc4b5892c752611b0178b2f7b7e8",
+      "bytes": 1128
+    },
+    {
+      "path": "fixtures/negative/neg-pump-transition-bad-event-type.json",
+      "sha256": "40e3a98b587becd7cb5882014d4ccdfea4c6fdee06045b77eab3decd8f919b82",
+      "bytes": 856
+    },
+    {
+      "path": "fixtures/negative/neg-pump-transition-bool-version.json",
+      "sha256": "0fa21e0394c17d3a405c5328052768670782650462200666d9781ae75318eeb8",
+      "bytes": 836
+    },
+    {
+      "path": "fixtures/negative/neg-readings-batch-empty.json",
+      "sha256": "29e5e7c94b3ce53f795aa38cb974b1ac020027c7ee18a4b2c9a4ab17d2f19dbb",
+      "bytes": 640
+    },
+    {
+      "path": "fixtures/negative/neg-vent-measurement-bool-value.json",
+      "sha256": "25f5fe2519b99c17da6ecbc33d12fc30bf1c1a8c34bde10b6b05377ca5b1fdf7",
+      "bytes": 874
+    },
+    {
+      "path": "fixtures/negative/neg-vent-transition-unsupported-event.json",
+      "sha256": "4771825db98f706c43c16a5ae01b36ca4d6699aae1b47262005fd614f7ee1150",
+      "bytes": 947
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-blank-farm-scope.json",
+      "sha256": "a4103f9b87af946169817129e35f56fcbf87011c3a14bc2d4e6204cc29261345",
+      "bytes": 1046
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-invalid-planting-date.json",
+      "sha256": "53445ad4eff0a55284422b264ead50c789968b747de4561c282097f966f77b5a",
+      "bytes": 853
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-missing-environment.json",
+      "sha256": "aac130b6e6ee82c417dc93003acfcbd680baf846de50bc40d3051f870eb50971",
+      "bytes": 901
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-month-boolean.json",
+      "sha256": "2cff4419ca0ab810a2ec974a6bb8270a71506aa7e025fe5eb70687ae06a96204",
+      "bytes": 961
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-month-out-of-range.json",
+      "sha256": "ccd454855c315036223f86ef23f97e2955d62e07cf76204ba3884d2cf74028d0",
+      "bytes": 912
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-recommend-with-crop.json",
+      "sha256": "7db13da2c9dd6be3239bf72db8475cad0132691c5ceac2343b9f742b6419dd71",
+      "bytes": 1014
+    },
+    {
+      "path": "fixtures/negative/neg-workflow-scope-conflict.json",
+      "sha256": "0025cc6a35fa5b49e96a1e899339259ba7559a9fa9ac8ee64708ca2064eda976",
+      "bytes": 941
+    },
+    {
+      "path": "fixtures/positive/pos-confirmed-dose.json",
+      "sha256": "71c3c3f6a94726ed1affbe1ac06bd481b893913ce50df427935371fdb7c3fc25",
+      "bytes": 1137
+    },
+    {
+      "path": "fixtures/positive/pos-j1-open-field-plant-selected-tomato.json",
+      "sha256": "c3cd5bc62ca30f2ef8d8bbc5ff75f64b99ab30904dea38f15f9344cc3ff97e18",
+      "bytes": 1401
+    },
+    {
+      "path": "fixtures/positive/pos-j2-open-field-recommend.json",
+      "sha256": "fbf90f8c6e4c940f1767a0fdca62699ce6c7936ff3a81d1d5bf293daa92b6d25",
+      "bytes": 1187
+    },
+    {
+      "path": "fixtures/positive/pos-j3-open-field-monitor-cucumber.json",
+      "sha256": "9780a9e6d0a1b06c1f04762e9a034ac7507a28e9db4f2640e3edb3b1c17b4357",
+      "bytes": 1134
+    },
+    {
+      "path": "fixtures/positive/pos-j4-greenhouse-plant-selected-tomato.json",
+      "sha256": "f81de08135a18fae834587b292fa6091c8a3d9d5fef6793e4399d7bca687875f",
+      "bytes": 1108
+    },
+    {
+      "path": "fixtures/positive/pos-j5-greenhouse-recommend.json",
+      "sha256": "42ceaddba355ef42e1aee64aa56677e1671acaf3583caff99fac14be2694cbab",
+      "bytes": 998
+    },
+    {
+      "path": "fixtures/positive/pos-j6-greenhouse-monitor-tomato.json",
+      "sha256": "228f7beafd10259a8e63961d1e612a5c6014992353ecf506b4d9d2e944886799",
+      "bytes": 1156
+    },
+    {
+      "path": "fixtures/positive/pos-j6-irrigation-block.json",
+      "sha256": "b37dab87ab4c65b15be488e7ae158005dea4729e69e210507ae8356b931f1d44",
+      "bytes": 1180
+    },
+    {
+      "path": "fixtures/positive/pos-pre-planting-open-field.json",
+      "sha256": "115a068bceab8f16f9de2902cc76f45fb582cde00aba4cd29f852fe1d6ef50a7",
+      "bytes": 1021
+    },
+    {
+      "path": "fixtures/positive/pos-pump-create.json",
+      "sha256": "44abe8224b432844e0ce885373097b7d36530e7d491ab19f14988f3a43f7d31f",
+      "bytes": 1577
+    },
+    {
+      "path": "fixtures/positive/pos-pump-transition-acknowledge.json",
+      "sha256": "ccb74d1f5e152fa02830528386effaa2bdc45074dabe55a8a555566e6ad856ce",
+      "bytes": 991
+    },
+    {
+      "path": "fixtures/positive/pos-readings-batch-6.json",
+      "sha256": "e0cfc48c2481193c65c2653086a7eb9133f6fbaf8bf4bd210e8743cf4199fc97",
+      "bytes": 3030
+    },
+    {
+      "path": "fixtures/positive/pos-vent-initialize-window-a.json",
+      "sha256": "4e167ca65e94fba28e0f655169c87da72874e8cc07e6c6408ddf74ac99631c80",
+      "bytes": 1054
+    },
+    {
+      "path": "flutter-interop-checklist.md",
+      "sha256": "ea6963c881605bc36c82145d0eb8534a36c89e6292b36a6525321f27981117ab",
+      "bytes": 3854
+    },
+    {
+      "path": "journey-map.json",
+      "sha256": "73a986e2253b47f037ce6b7d341876a8a0eac5cfd603023e041606d812c843eb",
+      "bytes": 1203
+    },
+    {
+      "path": "schemas/confirmed-dose.schema.json",
+      "sha256": "a2cba52715f788a440854b4aacd8657341f02acf668a77b567e40d5adaa0c89b",
+      "bytes": 2000
+    },
+    {
+      "path": "schemas/cycle-context.schema.json",
+      "sha256": "66b2d2af6dbcf76e34b7324bfdcffc0559bf237b39c0e19c6743583b5bd18fdd",
+      "bytes": 2664
+    },
+    {
+      "path": "schemas/error-envelope.schema.json",
+      "sha256": "3832aff6fbdbbe18980a9ab2818681ea8ff2d133876f8b250200f9e05dfcd9ed",
+      "bytes": 1164
+    },
+    {
+      "path": "schemas/irrigation-state.schema.json",
+      "sha256": "2db29fe63ce89a0265ff8ab5b2762470bad7d2678be720a09dfe79cc7041ae03",
+      "bytes": 1560
+    },
+    {
+      "path": "schemas/pre-planting-request.schema.json",
+      "sha256": "d8b941ffe4ce9e60afdf08d80e52c7f91af618906374a624d2f1e76f74da80e2",
+      "bytes": 2183
+    },
+    {
+      "path": "schemas/pump-operation-create.schema.json",
+      "sha256": "fc1b1ac7ded79855589f02da81c2885c3f4f39b359f73fe478b8c7f3d149277f",
+      "bytes": 3302
+    },
+    {
+      "path": "schemas/pump-transition.schema.json",
+      "sha256": "04bf9c861b82f88cc406ad011f558ad00efcba75dd431ef8b725f79ce9f27f6f",
+      "bytes": 1979
+    },
+    {
+      "path": "schemas/reading-batch.schema.json",
+      "sha256": "e92c120361f515f956fa43cd9436f9db798ad4314604454f7bc0a451a52537a9",
+      "bytes": 355
+    },
+    {
+      "path": "schemas/reading.schema.json",
+      "sha256": "ac183cce0e6eac1773087e50e38114ea2aba2f60dbb9356d2139a00e2f3e3b13",
+      "bytes": 1499
+    },
+    {
+      "path": "schemas/vent-initialize.schema.json",
+      "sha256": "1447eceaf743f6b3a0b0c68c4630509e9d4265da8adf2057bb3e60629fa38394",
+      "bytes": 1457
+    },
+    {
+      "path": "schemas/vent-measurement.schema.json",
+      "sha256": "c07a4bbfb5231c5ee55ebb470a3872e6bc35264bf61ac10c07125747cbdabf1b",
+      "bytes": 917
+    },
+    {
+      "path": "schemas/vent-operation-create.schema.json",
+      "sha256": "58c24a8019f306c4a7a072c7b4ffa9c89d41ee879ed737e2df359fbb3ce989c4",
+      "bytes": 2520
+    },
+    {
+      "path": "schemas/vent-transition.schema.json",
+      "sha256": "5d2c0e7572be53b1fd269712589ee028809de9d24cb608471ab5c0a5a3dad1ba",
+      "bytes": 3002
+    },
+    {
+      "path": "schemas/workflow-request.schema.json",
+      "sha256": "d9d6c01a11fd074a3675ccb92d4e6e951d69d6f33a0a8f31b6b4b71067407e06",
+      "bytes": 4762
+    },
+    {
+      "path": "state-mapping.json",
+      "sha256": "c554627c2ba5697e405e752e759eabe7d001851072019f984a1e82bded91e532",
+      "bytes": 7600
+    },
+    {
+      "path": "state-mapping.md",
+      "sha256": "1fbfb0452acd8bb59b9eed2ea9767b5f29bfb08b9f9686d4b0018c89589a008d",
+      "bytes": 5821
+    },
+    {
+      "path": "versioning-compatibility.md",
+      "sha256": "09d507e3fa635193062daafe6e5a6fbc26ced7a09a21b26160ad2b242a1a2dfb",
+      "bytes": 4445
+    }
+  ]
+}

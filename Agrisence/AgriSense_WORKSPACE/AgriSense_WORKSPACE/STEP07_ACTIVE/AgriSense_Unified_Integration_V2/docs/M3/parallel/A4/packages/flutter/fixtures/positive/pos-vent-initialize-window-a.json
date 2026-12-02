@@ -1,0 +1,39 @@
+{
+  "fixture_id": "pos-vent-initialize-window-a",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/vent-simulation/initialize",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "1903-1923",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "explicit window identity a|b|legacy, never defaulted",
+      "double opt-in literal true"
+    ]
+  },
+  "note": "Independent A/B window identities preserved.",
+  "schema_ref": "schemas/vent-initialize.schema.json",
+  "request": {
+    "event_id": "evt-vent-0001",
+    "farm": "farm-g",
+    "plot": "gh-1",
+    "window": "a",
+    "state": "closed",
+    "quality": "ok",
+    "initialization_evidence": {
+      "provenance": "synthetic_fixture",
+      "note": "explicit synthetic initial state"
+    },
+    "simulation": true,
+    "simulation_confirmed": true
+  }
+}

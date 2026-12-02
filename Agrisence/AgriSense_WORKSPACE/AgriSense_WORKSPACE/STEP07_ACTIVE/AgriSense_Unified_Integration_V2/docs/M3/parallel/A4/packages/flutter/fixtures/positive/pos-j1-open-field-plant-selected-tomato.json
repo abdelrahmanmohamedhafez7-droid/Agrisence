@@ -1,0 +1,45 @@
+{
+  "fixture_id": "pos-j1-open-field-plant-selected-tomato",
+  "fixture_kind": "REQUEST_POSITIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/workflow/evaluate",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/unified_workflow.py",
+    "lines": "1408-1419, 985-1123",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200,
+    "rejection_level": null,
+    "assertions": [
+      "response.status present",
+      "executed_components includes rule1_team_soil_analysis and rule2_team_crop_suitability",
+      "planting_clearance.status == pending_full_environment_and_agronomic_validation",
+      "authority advisory_not_planting_permit (recommendation_contract block)"
+    ]
+  },
+  "note": "J1: open field, selected crop. Scenario/environment literals per WorkflowRequest.",
+  "schema_ref": "schemas/workflow-request.schema.json",
+  "request": {
+    "environment": "open_field",
+    "scenario": "plant_selected_crop",
+    "crop": "tomato",
+    "soil": {
+      "ph": 6.8,
+      "ec_ds_m": 1.2,
+      "organic_matter_pct": 2.1,
+      "texture": "loam",
+      "x-note": "SYNTHETIC fixture values — not measured data"
+    },
+    "measurement_methods": {
+      "ph": "zts3002_rs485"
+    },
+    "farm": "farm-a",
+    "plot": "plot-1",
+    "stage": "vegetative"
+  }
+}

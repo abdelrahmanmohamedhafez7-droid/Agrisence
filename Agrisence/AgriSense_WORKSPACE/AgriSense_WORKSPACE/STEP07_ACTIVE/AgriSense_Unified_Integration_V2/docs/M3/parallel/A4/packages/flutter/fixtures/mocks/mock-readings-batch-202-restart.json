@@ -1,0 +1,25 @@
+{
+  "fixture_id": "mock-readings-batch-202-restart",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/readings/batch",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "status": "buffer_restarted",
+    "index": 3,
+    "accepted_before_restart": 3,
+    "remaining_items_not_processed": 2,
+    "x-note": "restart acknowledgment body merged with batch fields per _restart_acknowledgment + handler"
+  },
+  "provenance": "Field names verbatim from api/app.py add_readings_batch lines 2299-2308 and _ingest_reading restart path (status buffer_restarted); HTTP 202."
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WorkflowRequest (unified workflow evaluate/monitor request_json)",
+  "x-source": {
+    "file": "api/unified_workflow.py",
+    "symbol": "WorkflowRequest",
+    "lines": "69-163",
+    "policy": "extra=forbid"
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "environment",
+    "scenario"
+  ],
+  "properties": {
+    "environment": {
+      "type": "string",
+      "enum": [
+        "open_field",
+        "greenhouse"
+      ]
+    },
+    "scenario": {
+      "type": "string",
+      "enum": [
+        "recommend_crop",
+        "plant_selected_crop",
+        "monitor_existing_crop"
+      ]
+    },
+    "crop": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "soil": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "soil_type": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "growing_medium": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "measurement_methods": {
+      "type": "object",
+      "default": {}
+    },
+    "weather": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "greenhouse_observations": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "unknown fields rejected against OBSERVATION_BOUNDS (+stage,period); bounds validated server-side"
+    },
+    "stage": {
+      "type": "string",
+      "default": "vegetative"
+    },
+    "run_climate_cycle": {
+      "type": "boolean",
+      "default": false
+    },
+    "climate_context": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "cannot override selected crop/stage/environment; scope must agree with request-level scope"
+    },
+    "disease_model_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-source-constraint": "never overrides active registry unless explicitly requested; unregistered version 422"
+    },
+    "weather_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "weather_region": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "weather_latitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-source-constraint": "booleans rejected server-side"
+    },
+    "weather_longitude": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "x-source-constraint": "booleans rejected server-side"
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "month": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 12,
+      "x-source-constraint": "booleans rejected; trusted farm geography wins over caller-declared region"
+    },
+    "farm_region": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "x-source-constraint": "non-empty when provided; labelled unverified, never elevated to trusted"
+    },
+    "planting_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "x-source-constraint": "ISO-8601 date validated server-side"
+    },
+    "planting_intent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "greenhouse_capability": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "validated capability context; never an assumed capability"
+    },
+    "irrigation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "x-source-constraint": "independent Rule4 block; may carry farm/plot/simulation opt-in and optional state claim; server-persisted state authoritative; client state never trusted to lower usage; conflicts with climate_context.irrigation rejected"
+    }
+  },
+  "x-cross-field-constraints": [
+    "recommend_crop must not supply a selected crop (server ValueError -> 422)",
+    "ONE canonical (farm,plot) scope per request; component scope conflicts rejected 422 (_resolve_effective_scope, lines 903-941)",
+    "monitor multipart only accepts scenario=monitor_existing_crop"
+  ]
+}

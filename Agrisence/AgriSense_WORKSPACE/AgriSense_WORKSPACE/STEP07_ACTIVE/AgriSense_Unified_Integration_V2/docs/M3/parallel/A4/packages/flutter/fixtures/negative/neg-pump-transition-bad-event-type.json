@@ -1,0 +1,31 @@
+{
+  "fixture_id": "neg-pump-transition-bad-event-type",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "325-352",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "schema",
+    "assertions": [
+      "event_type enum violated"
+    ]
+  },
+  "note": "Unsupported lifecycle event rejected at HTTP boundary.",
+  "schema_ref": "schemas/pump-transition.schema.json",
+  "request": {
+    "event_id": "evt-pump-1004",
+    "event_type": "restart",
+    "expected_version": 2,
+    "simulation": true,
+    "simulation_confirmed": true
+  }
+}

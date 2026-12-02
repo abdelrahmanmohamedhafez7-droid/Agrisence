@@ -1,0 +1,25 @@
+{
+  "fixture_id": "neg-readings-batch-empty",
+  "fixture_kind": "REQUEST_NEGATIVE",
+  "classification": "FIXTURE_ONLY",
+  "endpoint": {
+    "method": "POST",
+    "path": "/api/v1/readings/batch",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "file": "api/app.py",
+    "lines": "2289-2291",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 422,
+    "rejection_level": "schema",
+    "assertions": [
+      "minItems 1 violated (Body min_length=1)"
+    ]
+  },
+  "note": "Empty batch rejected.",
+  "schema_ref": "schemas/reading-batch.schema.json",
+  "request": []
+}

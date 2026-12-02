@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReadingIn (climate reading ingestion)",
+  "x-source": {
+    "file": "api/app.py",
+    "symbol": "ReadingIn",
+    "lines": "87-110",
+    "policy": "extra=allow"
+  },
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "timestamp": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "features": {
+      "type": "object",
+      "default": {}
+    },
+    "sensors": {
+      "type": "object",
+      "default": {}
+    },
+    "external": {
+      "type": "object",
+      "default": {}
+    },
+    "farm": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    },
+    "plot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      ],
+      "x-source-constraint": "farm/plot: omission or null = legacy default scope; non-empty string required when provided (server trims); malformed blank/non-string rejected 422 (R11/R12 scope contract)"
+    }
+  },
+  "x-notes": "In-memory six-sample climate buffer per scope; cadence restart returns 202; NOT a durable ingress (B4 future)."
+}

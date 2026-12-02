@@ -1,0 +1,29 @@
+{
+  "fixture_id": "mock-workflow-plan",
+  "fixture_kind": "RESPONSE_MOCK",
+  "classification": "FIXTURE_ONLY",
+  "fixture_only": true,
+  "endpoint": {
+    "method": "GET",
+    "path": "/api/v1/workflow/plan",
+    "application": "canonical_team_backend"
+  },
+  "source_evidence": {
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "expect": {
+    "http_status": 200
+  },
+  "response": {
+    "schema_version": "1.0",
+    "plans": {
+      "open_field:recommend_crop": "…",
+      "open_field:plant_selected_crop": "…",
+      "open_field:monitor_existing_crop": "…",
+      "greenhouse:recommend_crop": "…",
+      "greenhouse:plant_selected_crop": "…",
+      "greenhouse:monitor_existing_crop": "…"
+    }
+  },
+  "provenance": "Plan keys verbatim from config/workflow_graph.json (six '<environment>:<scenario>' plans, each execution_policy/note/sequence); values elided here — read the config for exact sequences."
+}
