@@ -1,0 +1,73 @@
+2026-12-02T18:41:54: mosquitto version 2.0.23 starting
+2026-12-02T18:41:54: Config loaded from /tmp/a7cp01-recovery-dev03/brokers/tls/mosquitto.conf.
+2026-12-02T18:41:54: Loading plugin: /tmp/a7cp01-recovery-dev03/plugin/a7_identity_forward.so
+2026-12-02T18:41:54: A7-PLUGIN init mode=envelope trusted_prefix=a7/trusted/ source_patterns=1
+2026-12-02T18:41:54: Warning: File /tmp/a7cp01-recovery-dev03/acls/tls.acl has world readable permissions. Future versions will refuse to load this file.
+To fix this, use `chmod 0700 /tmp/a7cp01-recovery-dev03/acls/tls.acl`.
+2026-12-02T18:41:54: Opening ipv4 listen socket on port 18850.
+2026-12-02T18:41:54: Opening ipv4 listen socket on port 18851.
+2026-12-02T18:41:54: Opening ipv4 listen socket on port 18852.
+2026-12-02T18:41:54: Opening ipv4 listen socket on port 18853.
+2026-12-02T18:41:54: mosquitto version 2.0.23 running
+2026-12-02T18:41:54: Client connection from 127.0.0.1 failed: error:0A000126:SSL routines::unexpected eof while reading.
+2026-12-02T18:41:54: Client connection from 127.0.0.1 failed: error:0A000126:SSL routines::unexpected eof while reading.
+2026-12-02T18:41:54: Client connection from 127.0.0.1 failed: error:0A000126:SSL routines::unexpected eof while reading.
+2026-12-02T18:41:54: Client connection from 127.0.0.1 failed: error:0A000126:SSL routines::unexpected eof while reading.
+2026-12-02T18:41:54: New connection from 127.0.0.1:45171 on port 18850.
+2026-12-02T18:41:54: New client connected from 127.0.0.1:45171 as a7-boundary-t01 (p5, c1, k30, u'synth-principal-boundary').
+2026-12-02T18:41:54: No will message specified.
+2026-12-02T18:41:54: Sending CONNACK to a7-boundary-t01 (0, 0)
+2026-12-02T18:41:54: Received SUBSCRIBE from a7-boundary-t01
+2026-12-02T18:41:54: 	a7/trusted/# (QoS 1)
+2026-12-02T18:41:54: a7-boundary-t01 1 a7/trusted/#
+2026-12-02T18:41:54: Sending SUBACK to a7-boundary-t01
+2026-12-02T18:41:54: New connection from 127.0.0.1:39291 on port 18850.
+2026-12-02T18:41:54: New client connected from 127.0.0.1:39291 as a7-tls-device (p5, c1, k30, u'synth-principal-dev-a').
+2026-12-02T18:41:54: No will message specified.
+2026-12-02T18:41:54: Sending CONNACK to a7-tls-device (0, 0)
+2026-12-02T18:41:54: Received PUBLISH from a7-tls-device (d0, q1, r0, m1, 'a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (587 bytes))
+2026-12-02T18:41:54: A7-PLUGIN envelope user=synth-principal-dev-a client=a7-tls-device src=a7/v1/synth-tenant-alpha/synth-node-a/telemetry dst=a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry qos=1 retain=0 rawlen=587 envlen=1068
+2026-12-02T18:41:54: Sending PUBLISH to a7-boundary-t01 (d0, q1, r0, m1, 'a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (1068 bytes))
+2026-12-02T18:41:54: Sending PUBACK to a7-tls-device (m1, rc0)
+2026-12-02T18:41:54: Received PUBACK from a7-boundary-t01 (Mid: 1, RC:0)
+2026-12-02T18:41:54: Received DISCONNECT from a7-tls-device
+2026-12-02T18:41:54: Client a7-tls-device disconnected.
+2026-12-02T18:41:54: New connection from 127.0.0.1:44479 on port 18852.
+2026-12-02T18:41:54: OpenSSL Error[0]: error:0A000418:SSL routines::tlsv1 alert unknown ca
+2026-12-02T18:41:54: Client <unknown> disconnected: Protocol error.
+2026-12-02T18:41:54: New connection from 127.0.0.1:43585 on port 18851.
+2026-12-02T18:41:54: OpenSSL Error[0]: error:0A000412:SSL routines::sslv3 alert bad certificate
+2026-12-02T18:41:54: Client <unknown> disconnected: Protocol error.
+2026-12-02T18:41:54: Client connection from 127.0.0.1 failed: error:0A00010B:SSL routines::wrong version number.
+2026-12-02T18:41:57: New connection from 127.0.0.1:52515 on port 18850.
+2026-12-02T18:41:57: New client connected from 127.0.0.1:52515 as a7-boundary-t05 (p5, c1, k30, u'synth-principal-boundary').
+2026-12-02T18:41:57: No will message specified.
+2026-12-02T18:41:57: Sending CONNACK to a7-boundary-t05 (0, 0)
+2026-12-02T18:41:57: Received SUBSCRIBE from a7-boundary-t05
+2026-12-02T18:41:57: 	a7/trusted/# (QoS 1)
+2026-12-02T18:41:57: a7-boundary-t05 1 a7/trusted/#
+2026-12-02T18:41:57: Sending SUBACK to a7-boundary-t05
+2026-12-02T18:41:57: New connection from 127.0.0.1:53741 on port 18853.
+2026-12-02T18:41:57: New client connected from 127.0.0.1:53741 as a7-mtls-device (p5, c1, k30, u'synth-principal-dev-a').
+2026-12-02T18:41:57: No will message specified.
+2026-12-02T18:41:57: Sending CONNACK to a7-mtls-device (0, 0)
+2026-12-02T18:41:57: Received PUBLISH from a7-mtls-device (d0, q1, r0, m1, 'a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (587 bytes))
+2026-12-02T18:41:57: A7-PLUGIN envelope user=synth-principal-dev-a client=a7-mtls-device src=a7/v1/synth-tenant-alpha/synth-node-a/telemetry dst=a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry qos=1 retain=0 rawlen=587 envlen=1069
+2026-12-02T18:41:57: Sending PUBLISH to a7-boundary-t01 (d0, q1, r0, m2, 'a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (1069 bytes))
+2026-12-02T18:41:57: Sending PUBLISH to a7-boundary-t05 (d0, q1, r0, m1, 'a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (1069 bytes))
+2026-12-02T18:41:57: Sending PUBACK to a7-mtls-device (m1, rc0)
+2026-12-02T18:41:57: Received PUBACK from a7-boundary-t01 (Mid: 2, RC:0)
+2026-12-02T18:41:57: Received PUBACK from a7-boundary-t05 (Mid: 1, RC:0)
+2026-12-02T18:41:57: Received DISCONNECT from a7-mtls-device
+2026-12-02T18:41:57: Client a7-mtls-device disconnected.
+2026-12-02T18:41:57: New connection from 127.0.0.1:32851 on port 18853.
+2026-12-02T18:41:57: OpenSSL Error[0]: error:0A0000C7:SSL routines::peer did not return a certificate
+2026-12-02T18:41:57: Client <unknown> disconnected: Protocol error.
+2026-12-02T18:42:00: New connection from 127.0.0.1:54585 on port 18853.
+2026-12-02T18:42:00: OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed
+2026-12-02T18:42:00: Client <unknown> disconnected: Protocol error.
+2026-12-02T18:42:04: Received DISCONNECT from a7-boundary-t01
+2026-12-02T18:42:04: Client a7-boundary-t01 disconnected.
+2026-12-02T18:42:04: Received DISCONNECT from a7-boundary-t05
+2026-12-02T18:42:04: Client a7-boundary-t05 disconnected.
+2026-12-02T18:42:05: mosquitto version 2.0.23 terminating
