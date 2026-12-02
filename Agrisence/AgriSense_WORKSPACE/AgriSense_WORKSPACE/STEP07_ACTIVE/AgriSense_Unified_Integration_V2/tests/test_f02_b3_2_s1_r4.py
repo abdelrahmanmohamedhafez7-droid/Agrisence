@@ -261,6 +261,21 @@ def test_dynamic_grammar_equals_finite_independent_rule2_schema():
         assert parts not in expected
         expected[parts]=feature
     crop=('crops','$crop'); env=crop+('environments','$environment')
+    # Transcribed from validator and delegated evaluator object reads, not the
+    # generated vocabulary. Dynamic identities remain real-key constrained.
+    containers=((('crops',),'crops'),(crop,'crop'),(crop+('metadata',),'metadata'),
+        (crop+('environments',),'environments'),(env,'environment'),
+        (env+('measurements',),'measurements'),
+        *((env+('measurements',name),'measurement_spec') for name in ('ph','ec','soil_moisture','soil_temperature')),
+        (env+('weather',),'weather'),(env+('weather','temperature_c'),'temperature_profile'),
+        (env+('environmental_requirements',),'requirements'),
+        (env+('environmental_requirements','air'),'air'),
+        (env+('environmental_requirements','air','$stage'),'air_stage'),
+        (env+('environmental_requirements','air','$stage','$period'),'air_period'),
+        *((env+('environmental_requirements',name),'environmental_spec') for name in ('co2_ppm','dli_mol')),
+        (('reference_registry',),'reference_registry'),(('reference_registry','$reference'),'reference'))
+    assert len(containers)==20
+    for parts,name in containers: add(parts,'rule2.profile_container_'+name)
     for field in ('id','display_name','scientific_name','category','lifecycle','planting_season','enabled','data_status','frost_sensitive','archived_legacy'):
         add(crop+('metadata',field),'rule2.profile_metadata')
     for field in ('aliases','preferred_months','supported_regions'):
@@ -428,3 +443,94 @@ def test_nutrient_and_texture_metadata_are_distinct_from_values():
     assert excluded[0][1].consumer_feature=='texture.provenance'
     assert excluded[0][1].dimensional_status=='non_measurement' and excluded[0][1].evidence is q
     assert compat._consumer_feature('texture','args[0].particle_size.sand_pct')=='texture.particle_size'
+
+
+# Finite source-derived container families: one real existing key per dynamic
+# identity, with delimiters so display text cannot be mistaken for identity.
+RULE2_STRUCTURAL_CASES = (
+    (('crops',),'crops'),
+    (('crops','custom.review[0]'),'crop'),
+    (('crops','custom.review[0]','metadata'),'metadata'),
+    (('crops','custom.review[0]','environments'),'environments'),
+    (('crops','custom.review[0]','environments','greenhouse'),'environment'),
+    (('crops','custom.review[0]','environments','greenhouse','measurements'),'measurements'),
+    *((('crops','custom.review[0]','environments','greenhouse','measurements',name),'measurement_spec') for name in ('ph','ec','soil_moisture','soil_temperature')),
+    (('crops','custom.review[0]','environments','open_field','weather'),'weather'),
+    (('crops','custom.review[0]','environments','open_field','weather','temperature_c'),'temperature_profile'),
+    (('crops','custom.review[0]','environments','greenhouse','environmental_requirements'),'requirements'),
+    (('crops','custom.review[0]','environments','greenhouse','environmental_requirements','air'),'air'),
+    (('crops','custom.review[0]','environments','greenhouse','environmental_requirements','air','flowering.day[2]'),'air_stage'),
+    (('crops','custom.review[0]','environments','greenhouse','environmental_requirements','air','flowering.day[2]','day'),'air_period'),
+    *((('crops','custom.review[0]','environments','greenhouse','environmental_requirements',name),'environmental_spec') for name in ('co2_ppm','dli_mol')),
+    (('reference_registry',),'reference_registry'),
+    (('reference_registry','reference.with[delimiters]'),'reference'),
+)
+
+
+def _structural_profile():
+    profile=dynamic_profile('custom.review[0]','flowering.day[2]')
+    crop=profile['crops']['custom.review[0]']
+    crop['environments']['open_field']['weather']={'temperature_c':{'optimal':[15,25],'stress_min':5,'stress_max':35}}
+    requirements=crop['environments']['greenhouse']['environmental_requirements']
+    for name in ('co2_ppm','dli_mol'): requirements[name]={'min':1,'max':2}
+    registry=profile['reference_registry']
+    registry['reference.with[delimiters]']=copy.deepcopy(registry[next(iter(registry))])
+    assert validate_profiles(profile)['valid']
+    return profile
+
+
+@pytest.mark.parametrize('keyword',[False,True],ids=['positional','keyword'])
+@pytest.mark.parametrize('parts,family',RULE2_STRUCTURAL_CASES,ids=[f'{i:02d}-{family}' for i,(_parts,family) in enumerate(RULE2_STRUCTURAL_CASES)])
+def test_rule2_actual_terminal_structural_container_diagnostic(keyword,parts,family,monkeypatch):
+    profile=_structural_profile()
+    feature='rule2.profile_container_'+family
+    assert compat._resolve_dynamic_profile(profile,parts)=={'status':'mapped','feature':feature}
+    marker=Quantity('soil_ph',6,'pH','decoded','synthetic')
+    set_path(profile,parts,marker)
+    assert compat._resolve_dynamic_profile(profile,parts)=={'status':'invalid_profile','feature':feature}
+    invoked=[]
+    monkeypatch.setattr(preplanting_service,'invoke',lambda *a,**kw:invoked.append((a,kw)))
+    with pytest.raises(compat.EvidenceNotEligible) as caught:
+        if keyword: preplanting_service.evaluate_crops(profile_data=profile,environment='greenhouse',soil_result={})
+        else: preplanting_service.evaluate_crops(profile,environment='greenhouse',soil_result={})
+    expected='profile_data' if keyword else 'args[0]'
+    for key in parts: expected=compat._path_child(expected,key)
+    assert caught.value.path==expected and caught.value.decision.evidence is marker
+    assert caught.value.decision.consumer_feature==feature
+    assert caught.value.decision.dimensional_status=='non_measurement'
+    assert 'profile_context_invalid_profile' in caught.value.decision.reasons
+    assert not caught.value.decision.physical_model_eligible and not caught.value.decision.actuator_authorized
+    assert not invoked
+
+
+def test_rule2_structural_container_fail_closed_controls(monkeypatch):
+    profile=_structural_profile()
+    parts=('crops','custom.review[0]','environments','greenhouse','measurements','ph')
+    assert resolve(profile,('crops','not-real'))['status']=='missing_context'
+    assert resolve(profile,('crops','custom.review[0]','missing'))['status']=='unmapped'
+    assert resolve(profile,('crops','custom.review[0]','environments','absent'))['status']=='invalid_context'
+    assert resolve(profile,('reference_registry','not-real'))['status']=='missing_context'
+    bad=copy.deepcopy(profile);bad['crops']['custom.review[0]']['environments']='not a dict'
+    assert resolve(bad,parts)['status']=='invalid_context'
+    missing=copy.deepcopy(profile);del missing['crops']['custom.review[0]']['metadata']
+    assert resolve(missing,('crops','custom.review[0]','metadata'))['status']=='missing_context'
+    with pytest.raises(ValueError,match='ambiguous structured profile path'):
+        compat._consumer_feature('rule2','profile_data.crops.fake',profile=profile,segments=parts)
+    original=compat._feature_matrix(); altered=copy.deepcopy(original)
+    match=next(row for row in altered['dynamic_profile_grammar'] if row['boundary']=='rule2' and row['segments']==['crops','$crop'])
+    altered['dynamic_profile_grammar'].append({**match,'feature':'rule2.profile_metadata'})
+    monkeypatch.setattr(compat,'_feature_matrix',lambda:altered)
+    with pytest.raises(ValueError,match='ambiguous compatibility mapping'):
+        compat._consumer_feature('rule2',display(('crops','custom.review[0]')),profile=profile,segments=('crops','custom.review[0]'))
+
+
+def test_rule2_internal_anchor_note_remains_unmapped_and_rejected():
+    profile=_structural_profile();parts=('crops','custom.review[0]','environments','greenhouse','measurements','ph','_derived_anchor_note')
+    marker=Quantity('soil_ph',6,'pH','decoded','synthetic');set_path(profile,parts,marker)
+    assert validate_profiles(profile)['valid']  # permissiveness is not support
+    assert resolve(profile,parts)=={'status':'unmapped','feature':None}
+    with pytest.raises(compat.EvidenceNotEligible) as caught:
+        preplanting_service.evaluate_crops(profile_data=profile,environment='greenhouse',soil_result={})
+    assert caught.value.path==display(parts) and caught.value.decision.evidence is marker
+    assert caught.value.decision.consumer_feature=='rule2.unmapped_input'
+    assert not caught.value.decision.physical_model_eligible and not caught.value.decision.actuator_authorized

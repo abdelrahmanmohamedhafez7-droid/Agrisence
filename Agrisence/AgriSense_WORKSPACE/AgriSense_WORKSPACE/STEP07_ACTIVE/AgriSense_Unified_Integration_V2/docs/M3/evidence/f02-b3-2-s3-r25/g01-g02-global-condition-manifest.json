@@ -538,7 +538,10 @@
         "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
         "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
         "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected",
-        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key"
+        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+        "test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic",
+        "test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls",
+        "test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected"
       ],
       "source_symbols": [
         "preprocessing.feature_compatibility._resolve_dynamic_profile",

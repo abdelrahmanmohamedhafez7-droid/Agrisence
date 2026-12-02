@@ -531,7 +531,9 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
             if not present:
                 # Dynamic identities must really exist; an optional concrete
                 # leaf may be absent without inventing a value.
-                if token.startswith('$'):
+                if (token.startswith('$') or
+                        boundary == 'rule2' and i == len(segments)-1 and
+                        _feature_matrix()['contracts'][feature].get('rule2_container_diagnostic') is True):
                     return {'status': 'missing_context', 'feature': None}
                 if i == len(segments)-1:
                     return {'status': 'optional_absent' if validity == 'mapped' else validity, 'feature': feature}
@@ -543,6 +545,17 @@ def _resolve_dynamic_profile(profile: Any, segments: tuple, *, boundary: str = '
             node = node[key]
         else:
             return {'status': 'invalid_context', 'feature': None}
+        # A supported Rule2 container may itself be typed evidence instead of
+        # its required dictionary. Diagnose only the actual terminal value
+        # reached by membership through real ancestors, never a caller-supplied
+        # status or a fabricated path. This is still an invalid profile; it is
+        # not scalar extraction, a validation success, or authority.
+        if (boundary == 'rule2' and i == len(segments)-1
+                and _feature_matrix()['contracts'][feature].get('rule2_container_diagnostic') is True):
+            if is_b31_evidence(node):
+                return {'status': 'invalid_profile', 'feature': feature}
+            if not isinstance(node, dict):
+                return {'status': 'invalid_context', 'feature': None}
         if token == '$crop':
             crop = node
             if not isinstance(crop, dict) and not (boundary == 'ventilation' and i == len(segments)-1):

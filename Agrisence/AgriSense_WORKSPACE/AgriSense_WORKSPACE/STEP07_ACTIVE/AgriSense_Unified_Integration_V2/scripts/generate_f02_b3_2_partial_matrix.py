@@ -328,6 +328,31 @@ def profile_family(segments, feature):
                                  'boundary':'rule2', 'execution':'typed evidence unavailable'})
 crop=['crops','$crop']
 env=crop+['environments','$environment']
+# Finite dictionaries read by the profile validator and delegated evaluator.
+# A declared container feature is diagnostic, never a wildcard descendant.
+rule2_containers = (
+ (['crops'],'crops'), (crop,'crop'), (crop+['metadata'],'metadata'),
+ (crop+['environments'],'environments'), (env,'environment'),
+ (env+['measurements'],'measurements'),
+ *((env+['measurements',name],'measurement_spec') for name in ('ph','ec','soil_moisture','soil_temperature')),
+ (env+['weather'],'weather'), (env+['weather','temperature_c'],'temperature_profile'),
+ (env+['environmental_requirements'],'requirements'),
+ (env+['environmental_requirements','air'],'air'),
+ (env+['environmental_requirements','air','$stage'],'air_stage'),
+ (env+['environmental_requirements','air','$stage','$period'],'air_period'),
+ *((env+['environmental_requirements',name],'environmental_spec') for name in ('co2_ppm','dli_mol')),
+ (['reference_registry'],'reference_registry'), (['reference_registry','$reference'],'reference'),
+)
+for parts,name in rule2_containers:
+ feature='rule2.profile_container_'+name
+ if feature not in contracts:
+  contract(feature,None,None,category='structural_context',condition='existing declared profile object',
+           source='caller-declared structural context; not authentication')
+  contracts[feature].update({'consumer':'rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops',
+                             'compatibility_role':'non_measurement', 'rule2_container_diagnostic':True,
+                             'input_type':'profile object; typed evidence rejected',
+                             'execution_restriction':'no physical model eligibility or actuator authority'})
+ profile_family(parts,feature)
 for field in profile_meta_scalar:
  profile_family(crop+['metadata',field], 'rule2.profile_metadata')
 for field in profile_meta_list:

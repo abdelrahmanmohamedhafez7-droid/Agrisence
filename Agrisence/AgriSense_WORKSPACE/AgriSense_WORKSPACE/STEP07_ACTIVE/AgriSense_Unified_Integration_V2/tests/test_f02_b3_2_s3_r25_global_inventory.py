@@ -63,7 +63,7 @@ ALL_ALIAS_COUNTS = {
 }
 ALL_ALIAS_SHA256 = '24d283dd4b45672e26e4cf441c4a79feff1ddacd8fe02d3cecdab4e3dbf138d3'
 S3_ROW_SHA256 = 'e2b290abf2b8121e04ad3dab01ae15f69ec829733ef6ab65b8a537d2a8754145'
-DYNAMIC_GRAMMAR_SHA256 = 'f903490eba8873125591398e5fe30e321e22f8cc4ec254055889c6fccd3d6cbf'
+DYNAMIC_GRAMMAR_SHA256 = 'dfbd10e31ef5ec0a7d4ebb2cba7981ce1467b4b55d0185231ee4625b3c6519ff'
 
 # Independently transcribed direct guard-call inventory. This is deliberately
 # not derived from the generated compatibility matrix or from the inventory
@@ -454,7 +454,7 @@ def test_static_alias_catalog_and_s3_rows_are_exactly_pinned():
     assert _canonical_digest(aliases, ('consumer', 'pattern', 'feature')) == ALL_ALIAS_SHA256
     assert len(rows) == 528
     assert _canonical_digest(rows, ('consumer', 'path_pattern', 'feature')) == S3_ROW_SHA256
-    assert len(dynamic) == 235
+    assert len(dynamic) == 255  # old 235 plus 20 source-derived Rule2 containers
     assert _canonical_digest(dynamic, ('boundary', 'segments', 'feature')) == DYNAMIC_GRAMMAR_SHA256
 
     assert dict((consumer, sum(row['consumer'] == consumer for row in rows))
@@ -1833,15 +1833,18 @@ def _rule2_crop_symbolic_alias_agreement(matrix):
 
     Canonical nonnegative list indices are ASCII decimal. The static regexes
     over-approximate them as Unicode decimal digit runs. Quoted/delimited keys
-    cannot match these literal-dot crop aliases. An end-anchor newline cannot
-    be a mapped final field: every Rule2 grammar ends in a literal or index.
-    Unsupported regex forms fail this proof closed.
+    cannot match these literal-dot crop aliases. For each whole alias language
+    we also require that no compatible template ends in a dynamic identity;
+    therefore an end-anchor newline cannot create a new mapped final segment.
+    The check includes every new container template. Unsupported syntax fails.
     """
     templates = [row for row in matrix['dynamic_profile_grammar'] if row['boundary'] == 'rule2']
     aliases = [row for row in matrix['path_aliases'] if row['consumer'] == 'rule2' and 'crops' in row['pattern']]
     assert len(aliases) == 3269
-    assert all(row['segments'][-1] != '$crop' and row['segments'][-1] not in
-               ('$environment', '$stage', '$period', '$reference') for row in templates)
+    # Dynamic-identity terminal container templates are legal, so prove the
+    # old terminal restriction for the templates intersecting each entire
+    # alias language rather than asserting it globally for all grammar rows.
+    dynamic_identity = {'$crop', '$environment', '$stage', '$period', '$reference'}
     sentinel = '__AGRI_DECIMAL_INDEX__'
     for alias in aliases:
         parsed = list(_parser.parse(alias['pattern'], 0))
@@ -1882,6 +1885,7 @@ def _rule2_crop_symbolic_alias_agreement(matrix):
                 else:
                     valid &= token == value
             if valid:
+                assert pattern[-1] not in dynamic_identity, (alias, symbolic, row)
                 matches.append(row['feature'])
         assert matches and set(matches) == {alias['feature']}, (alias, symbolic, matches)
     return True

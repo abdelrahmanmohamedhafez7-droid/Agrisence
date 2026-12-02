@@ -63,10 +63,10 @@
     "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
     "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473",
     "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
-    "config/f02_b3_2_feature_contracts.json": "c8777478cfcedb9fbbf5ab3c54b232c4fc801a4efcd1515aab192f6cf6c80ed3",
+    "config/f02_b3_2_feature_contracts.json": "85456e77a3f3be45b744b3a607ea843f51e0222b31bc0a6d06101fe49b3d6519",
     "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
     "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
-    "preprocessing/feature_compatibility.py": "40d5ca503d7dc991eee8f2af0b31a5047bff046a99c0592c856e3f72b072a899",
+    "preprocessing/feature_compatibility.py": "7604c87bec3dd8f905d8f03b3ba9ca47d5a6f4c904df0d728cea9e2074471c10",
     "rules/backend_adapter.py": "990fa17f14a4487b5acb6da1ec3e569cdc3131b2bc0057e8dcabe2e6e1426359",
     "rules/common.py": "e949528c5189bc217b666d481b582dab7f01bedb0c45c8984fda16f26053c225",
     "rules/profile_validator.py": "056112ba3a4113a7fb10aef773d7395449df40e4b553bc9d4faad2c6c57a95ce",
@@ -80,9 +80,9 @@
     "services/vent_controller.py": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
     "services/vent_simulation.py": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
     "services/water_source.py": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651",
-    "scripts/generate_f02_b3_2_partial_matrix.py": "dd5fa3e5be8955938906393da3748d626eabfc16e6c0092475570c1984af9f29",
+    "scripts/generate_f02_b3_2_partial_matrix.py": "ce4ebce42c21d39d006c7026ccf0999cfeb842b2604c16649ddc52fb89959451",
     "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
-    "tests/test_f02_b3_2_s1_r4.py": "d7b9199460c84ff27e9e942037c446c56a2106aa2a513466667f0198004fd214",
+    "tests/test_f02_b3_2_s1_r4.py": "32b85d587fd269d255a31ae89d74b705cac60087f1cb45d47d1041dac9ca5027",
     "tests/test_f02_b3_2_s3_r1.py": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
     "tests/test_f02_b3_2_s3_r10_audit.py": "8083d71b4763950d0f32e77ea779a50e878fc6f3b50c78a5a75c02ae90cd82eb",
     "tests/test_f02_b3_2_s3_r10_policy.py": "8cb6be6ebe9275b4a534104474923e112c0cf6afd978ed07e2f225b0de1a7e5a",
@@ -121,7 +121,7 @@
     "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
     "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
     "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
-    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "0e78f1a93cbcef0c0001c9968ef77147bde3d32e4db8c784ca5a72535333f30b",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "c51a45cad525ac40b696d6720eff820ccfcabc35dae6981e4ec615680d0327d0",
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
     "tests/test_f02_b3_2_s3_r5.py": "3e44f38b8bc34c7b4d7dfffd467aaf6491a6238f0e72bd793169ce359e6a4965",
@@ -2247,7 +2247,10 @@
         "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
         "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
         "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected",
-        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key"
+        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+        "test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic",
+        "test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls",
+        "test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected"
       ],
       "proof_mappings": [
         {
@@ -2265,6 +2268,18 @@
         {
           "proof_node_id": "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
           "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls",
+          "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected",
+          "mapping_status": "BOUNDED_ONLY"
         }
       ],
       "source_callsite_ids": [
@@ -2275,7 +2290,10 @@
         "test_f02_b3_2_s1_r4::test_dynamic_grammar_equals_finite_independent_rule2_schema",
         "test_f02_b3_2_s1_r4::test_checked_in_leaf_corpus_agrees_with_structured_resolution",
         "test_f02_b3_2_s1_r4::test_static_and_dynamic_mapping_collision_is_rejected",
-        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key"
+        "test_f02_b3_2_s1_r4::test_dynamic_reference_id_with_delimiter_is_a_single_structured_key",
+        "test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic",
+        "test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls",
+        "test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected"
       ],
       "retained_release_ids": [
         "R04",
@@ -2294,10 +2312,12 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Mandatory selected nodes only; not independent approval or global closure."
+        "scope": "Accepted e650 selected proof applies only to prior required nodes; new structural nodes need committed focused execution."
       },
       "source_key_domain_disposition": "validate_profiles: crop keys must be nonblank strings; environments open_field/greenhouse and declared membership; arbitrary air stage and extra daypart keys may exist, with day/night checked. Resolver uses nonempty string crop/stage/period/reference, nonnegative nonbool indices, real keys and declared environments; additional validator-admissible Python keys and unrecognized fields fail closed as unmapped. Delegated Rule2 evaluate_crops/assess_crop reads metadata/applicability, four soil criteria, weather and environmental requirements; exact branch-to-template reconciliation remains pending.",
-      "delegated_read_crosswalk": "Source-transcribed crosswalk added to g01-g02-source-callsite-analysis.md: evaluator metadata, applicability, four criterion families, weather, air/CO2/DLI, reference validator and allowed/unmapped key domains. Structural Rule2 container paths presently unmapped and internal _derived_anchor_note is validator-admissible/conditionally read but not established public support; source completeness remains incomplete."
+      "delegated_read_crosswalk": "Source-transcribed crosswalk added to g01-g02-source-callsite-analysis.md: evaluator metadata, applicability, four criterion families, weather, air/CO2/DLI, reference validator and allowed/unmapped key domains. Structural Rule2 container paths presently unmapped and internal _derived_anchor_note is validator-admissible/conditionally read but not established public support; source completeness remains incomplete.",
+      "structural_container_disposition": "20 source-derived Rule2 object templates added; terminal evidence diagnostic requires actual membership, real ancestor traversal, declared environment and canonical path; invalid profile retained. Committed execution and independent review pending.",
+      "internal_anchor_note_disposition": "INTERNAL_DIAGNOSTIC_METADATA_NOT_PUBLIC_SUPPORTED_INPUT; caller typed evidence rejected as unmapped; permissive scalar legacy behavior unchanged."
     },
     {
       "condition_id": "G02-07",

@@ -11929,6 +11929,240 @@
   "dynamic_profile_grammar": [
     {
       "segments": [
+        "crops"
+      ],
+      "feature": "rule2.profile_container_crops",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop"
+      ],
+      "feature": "rule2.profile_container_crop",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "metadata"
+      ],
+      "feature": "rule2.profile_container_metadata",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments"
+      ],
+      "feature": "rule2.profile_container_environments",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment"
+      ],
+      "feature": "rule2.profile_container_environment",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements"
+      ],
+      "feature": "rule2.profile_container_measurements",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ph"
+      ],
+      "feature": "rule2.profile_container_measurement_spec",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "ec"
+      ],
+      "feature": "rule2.profile_container_measurement_spec",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_moisture"
+      ],
+      "feature": "rule2.profile_container_measurement_spec",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "measurements",
+        "soil_temperature"
+      ],
+      "feature": "rule2.profile_container_measurement_spec",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather"
+      ],
+      "feature": "rule2.profile_container_weather",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "weather",
+        "temperature_c"
+      ],
+      "feature": "rule2.profile_container_temperature_profile",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements"
+      ],
+      "feature": "rule2.profile_container_requirements",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air"
+      ],
+      "feature": "rule2.profile_container_air",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air",
+        "$stage"
+      ],
+      "feature": "rule2.profile_container_air_stage",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "air",
+        "$stage",
+        "$period"
+      ],
+      "feature": "rule2.profile_container_air_period",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "co2_ppm"
+      ],
+      "feature": "rule2.profile_container_environmental_spec",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "crops",
+        "$crop",
+        "environments",
+        "$environment",
+        "environmental_requirements",
+        "dli_mol"
+      ],
+      "feature": "rule2.profile_container_environmental_spec",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry"
+      ],
+      "feature": "rule2.profile_container_reference_registry",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
+        "reference_registry",
+        "$reference"
+      ],
+      "feature": "rule2.profile_container_reference",
+      "boundary": "rule2",
+      "execution": "typed evidence unavailable"
+    },
+    {
+      "segments": [
         "crops",
         "$crop",
         "metadata",
@@ -20192,6 +20426,374 @@
       "compatibility_role": "non_measurement",
       "contract_group": "D_scientific_configuration",
       "validation": "profile validator checks min/max; criterion missing is insufficient"
+    },
+    "rule2.profile_container_crops": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_crop": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_metadata": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_environments": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_environment": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_measurements": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_measurement_spec": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_weather": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_temperature_profile": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_requirements": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_air": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_air_stage": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_air_period": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_environmental_spec": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_reference_registry": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
+    },
+    "rule2.profile_container_reference": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "profile object; typed evidence rejected",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "existing declared profile object",
+      "source": "caller-declared structural context; not authentication",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "rules.profile_validator.validate_profiles; rules.rule2_comprehensive.evaluate_crops",
+      "compatibility_role": "non_measurement",
+      "rule2_container_diagnostic": true,
+      "contract_group": "E_applicability_context"
     },
     "rule2.weather_current_metadata": {
       "quantity": null,
