@@ -63,7 +63,7 @@
     "api/unified_workflow.py": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
     "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473",
     "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
-    "config/f02_b3_2_feature_contracts.json": "85456e77a3f3be45b744b3a607ea843f51e0222b31bc0a6d06101fe49b3d6519",
+    "config/f02_b3_2_feature_contracts.json": "123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24",
     "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
     "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539",
     "preprocessing/feature_compatibility.py": "7604c87bec3dd8f905d8f03b3ba9ca47d5a6f4c904df0d728cea9e2074471c10",
@@ -80,7 +80,7 @@
     "services/vent_controller.py": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
     "services/vent_simulation.py": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa",
     "services/water_source.py": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651",
-    "scripts/generate_f02_b3_2_partial_matrix.py": "ce4ebce42c21d39d006c7026ccf0999cfeb842b2604c16649ddc52fb89959451",
+    "scripts/generate_f02_b3_2_partial_matrix.py": "240894ad46e9dc308a3b7989c3ceea4ba39506ca01cff3a094df1859463a07a3",
     "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
     "tests/test_f02_b3_2_s1_r4.py": "32b85d587fd269d255a31ae89d74b705cac60087f1cb45d47d1041dac9ca5027",
     "tests/test_f02_b3_2_s3_r1.py": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464",
@@ -121,13 +121,13 @@
     "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
     "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
     "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
-    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "c51a45cad525ac40b696d6720eff820ccfcabc35dae6981e4ec615680d0327d0",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "f231a9f031bb5f5027fa261af9735513bd5444c48624f601ae0598dc68174f1c",
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
     "tests/test_f02_b3_2_s3_r5.py": "3e44f38b8bc34c7b4d7dfffd467aaf6491a6238f0e72bd793169ce359e6a4965",
-    "tests/test_f02_b3_2_s3_r6.py": "74a14b8ce7198ac5776ee3a65eefe96ba433019dd09cb3a38b978785f72d36ad",
+    "tests/test_f02_b3_2_s3_r6.py": "44087565f9d8a8041b86deed160894fdd8ffc4ac9766fbd1570cf62aef5eb8d0",
     "tests/test_f02_b3_2_s3_r7.py": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09",
-    "tests/test_f02_b3_2_s3_r8.py": "6290a0026fd02293427b90169e7fcb083a5a040bebbaa36a74c849426c49fedc",
+    "tests/test_f02_b3_2_s3_r8.py": "9cbb166a329a7549a851629d0fe7699e7af28b89b9799176ee0558f5b7dd4416",
     "tests/test_f02_b3_2_s3_r9.py": "f647f24afadafa958d27ae885227b33888577f73e7d67bde4a19001d4996eee4",
     "tests/test_m3_d_pump_simulation.py": "d3f928941054a877ed480b7c8d39a126671b033aee1f141b580701b95b089613",
     "tests/test_m3_d_water_source.py": "273049387fbe6ae1e1710482725047fda662a4abf53efb60f1c003390152a676"
@@ -965,7 +965,8 @@
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
         "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
-        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation"
+        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
       ],
       "proof_mappings": [
         {
@@ -991,6 +992,10 @@
         {
           "proof_node_id": "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
           "mapping_status": "BOUNDED_ONLY"
+        },
+        {
+          "proof_node_id": "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary",
+          "mapping_status": "BOUNDED_ONLY"
         }
       ],
       "source_callsite_ids": [
@@ -1004,7 +1009,8 @@
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
         "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
-        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation"
+        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
       ],
       "retained_release_ids": [
         "R06",
@@ -1032,9 +1038,10 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Mandatory selected nodes only; not independent approval or global closure."
+        "scope": "Prior e650 selected nodes only; later workflow root proof requires committed execution."
       },
-      "source_reconciliation": "api/unified_workflow.py:343-882 guards irrigation block before reading moisture/water level, dose, state, medium/method, simulation and water source; scope and persisted policy are resolved separately. services/pump_simulation.py:1468-1857 and 1963-2283 guard before create/transition validation and persistence; create reads irrigation selector/water source and persisted effective policy; transition reads delivered_ml, flow_ml_per_min, reason, water_level and water_source by event. R6 family oracles and accepted D02/D03 retain precedence/pre-write proofs; not yet a complete delegated-source crosswalk."
+      "source_reconciliation": "api/unified_workflow.py:343-882 guards irrigation block before reading moisture/water level, dose, state, medium/method, simulation and water source; scope and persisted policy are resolved separately. services/pump_simulation.py:1468-1857 and 1963-2283 guard before create/transition validation and persistence; create reads irrigation selector/water source and persisted effective policy; transition reads delivered_ml, flow_ml_per_min, reason, water_level and water_source by event. R6 family oracles and accepted D02/D03 retain precedence/pre-write proofs; not yet a complete delegated-source crosswalk.",
+      "irrigation_root_disposition": "Actual workflow item.irrigation passed to guard as args[0]; exact structural non-measurement diagnostic added. Committed proof pending."
     },
     {
       "condition_id": "G01-05",

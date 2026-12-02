@@ -1450,6 +1450,14 @@ def s3alias(consumer,path,feature,category,entry,unit=None,representation='scala
 # Rule4 simulation argument roots and workflow block are separate actual paths.
 sim='services.rule4_simulation.simulation_irrigation_decision'
 workflow='api.unified_workflow._independent_rule4'
+# The workflow's guard receives the entire irrigation object positionally.
+# This exact source root is distinct from its existing nested S3 row families.
+contract('s3.irrigation_block',None,None,category='structural_context',
+         condition='optional workflow irrigation object',source='caller declaration; not authority')
+contracts['s3.irrigation_block'].update({'consumer':workflow,'compatibility_role':'non_measurement',
+ 'input_type':'irrigation object; typed evidence unavailable',
+ 'execution_restriction':'no physical model eligibility or actuator authority'})
+alias(['irrigation'],r'^args\[0\]$','s3.irrigation_block')
 for consumer,prefix,entry in [('rule4_simulation','',sim),('irrigation',r'args\[0\]\.',workflow),('pump_create',r'irrigation\.','services.pump_simulation.PumpSimulation.create_operation')]:
  for name,feature in [('moisture','rule4.soil_moisture'),('water_level','rule4.water_level'),('actual_flow_ml','rule4.actual_flow_ml')]:
   s3alias(consumer,prefix+name+(r'(?:\.value)?' if name != 'actual_flow_ml' else ''),feature,'measurement',entry)

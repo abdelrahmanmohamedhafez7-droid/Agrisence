@@ -137,7 +137,8 @@
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle",
         "test_f02_b3_2_s3_r6::test_pump_create_family_oracle_rejects_mutation",
         "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle",
-        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation"
+        "test_f02_b3_2_s3_r6::test_pump_transition_family_oracle_rejects_mutation",
+        "test_f02_b3_2_s3_r6::test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary"
       ],
       "source_symbols": [
         "api.unified_workflow._independent_rule4",

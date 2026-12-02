@@ -23199,6 +23199,27 @@
       ],
       "compatibility_role": "non_measurement"
     },
+    "s3.irrigation_block": {
+      "quantity": null,
+      "unit": null,
+      "category": "structural_context",
+      "input_type": "irrigation object; typed evidence unavailable",
+      "shape": "scalar unless specified by consuming path",
+      "method": "not established",
+      "required_or_optional": "optional workflow irrigation object",
+      "source": "caller declaration; not authority",
+      "profile_transformation": "not established unless explicit in source evidence",
+      "time_scope_quality": "consumer-specific checks; physical freshness and commissioning not established",
+      "scientific_evidence": "legacy code contract only; physical compatibility not established",
+      "fixed_inventory": "see inventory V2; no additional source assumed",
+      "missing_incompatible": "consumer-specific missing/insufficient or rejected; no imputation",
+      "execution_restriction": "no physical model eligibility or actuator authority",
+      "tests": [
+        "tests/test_f02_b3_2_matrix.py"
+      ],
+      "consumer": "api.unified_workflow._independent_rule4",
+      "compatibility_role": "non_measurement"
+    },
     "rule4.state_cycle_active": {
       "quantity": null,
       "unit": null,
@@ -49883,6 +49904,11 @@
       "consumer": "rule4",
       "pattern": "^state\\.prev_moisture_vwc_pct$",
       "feature": "rule4.state_prev_moisture_vwc_pct"
+    },
+    {
+      "consumer": "irrigation",
+      "pattern": "^args\\[0\\]$",
+      "feature": "s3.irrigation_block"
     },
     {
       "consumer": "rule4_simulation",

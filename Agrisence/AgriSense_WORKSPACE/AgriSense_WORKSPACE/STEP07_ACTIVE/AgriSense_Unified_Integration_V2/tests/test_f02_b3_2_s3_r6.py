@@ -2130,3 +2130,19 @@ def test_vent_shared_profile_carrier_reports_first_detected_context(last_period)
               else 'profile_context_not_selected')
     assert reason in exc.value.decision.reasons
     assert not exc.value.decision.actuator_authorized
+
+
+def test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary(monkeypatch):
+    from api import unified_workflow as workflow
+    from iot.sensor_math_reference import Quantity
+    from preprocessing.feature_compatibility import EvidenceNotEligible, _consumer_feature
+    marker=Quantity('soil_ph',6,'pH','decoded','synthetic')
+    request=workflow.WorkflowRequest(environment='open_field',scenario='monitor_existing_crop',crop='tomato')
+    request.irrigation=marker
+    monkeypatch.setattr(workflow,'_resolve_effective_scope',lambda *_: (_ for _ in ()).throw(AssertionError('guard must precede scope')))
+    with pytest.raises(EvidenceNotEligible) as caught: workflow._independent_rule4(request)
+    assert caught.value.path=='args[0]' and caught.value.decision.evidence is marker
+    assert caught.value.decision.consumer_feature=='s3.irrigation_block'
+    assert caught.value.decision.dimensional_status=='non_measurement'
+    assert not caught.value.decision.physical_model_eligible and not caught.value.decision.actuator_authorized
+    assert _consumer_feature('irrigation','args[0].unknown')=='irrigation.unmapped_input'

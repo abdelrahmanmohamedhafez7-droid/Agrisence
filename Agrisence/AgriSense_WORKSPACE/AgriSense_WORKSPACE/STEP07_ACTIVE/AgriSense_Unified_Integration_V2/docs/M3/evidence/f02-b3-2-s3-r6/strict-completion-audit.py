@@ -97,7 +97,7 @@ PROOF_MANIFEST = {
     'test_f02_b3_2_s3_r14_audit': (7, '0fcc5679b28935e8d579efdbe4066bacacb1c788aa63dcf25cb00165dcd803c5'),
     'test_f02_b3_2_s3_r1': (82, 'f00829c51a175bd850a863eab7ce68f2c22f9bdb30324fc251b6a06b1f1d4bd4'),
     'test_f02_b3_2_s3_r5': (68, 'd29d5e33ed52ec7814e35dda5e72198d6f35b517f716337bc73adafded6493d8'),
-    'test_f02_b3_2_s3_r6': (958, 'a470748ebac3cbbb0182b41c42071136a5c15c758575d7dbdec722cfffbb182a'),
+    'test_f02_b3_2_s3_r6': (1091, '1740116af19a0b726a92030a85a8d7d278c69456c139c5ea20d60a1ba155823f'),
     'test_f02_b3_2_s3_r7': (144, '5e64057040f7eff19ad5f64acd4ed77537595b49b477cef1c11f45178f6eec1b'),
     'test_f02_b3_2_s3_r8': (146, '0555a42c96f462d73c8a15426213acb1bca142d4c2069b3393d578d634d1e7d1'),
     'test_f02_b3_2_s3_r9': (380, '953840dcec2664c37634d771d0541d8dd3339b1f401e84c95e37774913cee4a7'),
@@ -179,7 +179,8 @@ G01_PROOF_GROUPS = {
     'irrigation_and_pump_operation_semantics': ('test_f02_b3_2_s3_r6', (
         'test_workflow_family_oracle', 'test_workflow_family_oracle_rejects_mutation',
         'test_pump_create_family_oracle', 'test_pump_create_family_oracle_rejects_mutation',
-        'test_pump_transition_family_oracle', 'test_pump_transition_family_oracle_rejects_mutation')),
+        'test_pump_transition_family_oracle', 'test_pump_transition_family_oracle_rejects_mutation',
+        'test_workflow_irrigation_object_root_is_non_measurement_at_actual_boundary')),
     'ventilation_and_lifecycle_semantics': ('test_f02_b3_2_s3_r6', (
         'test_vent_climate_family_oracle', 'test_vent_climate_family_oracle_rejects_mutation',
         'test_vent_policy_family_oracle', 'test_vent_policy_family_oracle_rejects_mutation',

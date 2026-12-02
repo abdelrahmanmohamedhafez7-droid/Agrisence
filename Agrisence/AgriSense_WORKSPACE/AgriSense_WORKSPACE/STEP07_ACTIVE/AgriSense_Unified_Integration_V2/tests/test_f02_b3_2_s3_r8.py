@@ -347,6 +347,14 @@ def check_seven_historical_alias_bijections(matrix):
         aliases=[a for a in matrix['path_aliases'] if a['consumer']==consumer]
         expected=Counter((r['path_pattern'],r['feature']) for r in rows)
         actual=Counter((a['pattern'],a['feature']) for a in aliases)
+        if consumer=='irrigation':
+            # Exact independently sourced workflow object root; historical
+            # 65 row bindings remain intact, not silently widened to children.
+            extra=(r'^args\[0\]$', 's3.irrigation_block')
+            assert actual[extra]==1
+            del actual[extra]
+            contract=matrix['contracts'][extra[1]]
+            assert contract['category']=='structural_context' and contract['compatibility_role']=='non_measurement'
         assert expected==actual,(consumer,expected-actual,actual-expected)
     return True
 
