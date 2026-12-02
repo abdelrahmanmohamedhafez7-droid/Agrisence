@@ -1,0 +1,37 @@
+COMMAND=env LD_LIBRARY_PATH=/home/user/.cache/agrisense-b32/deps/lib:/home/user/.cache/agrisense-b32/deps/lib64 ldd /home/user/.cache/agrisense-b32/deps/lib/libGL.so.1
+	linux-vdso.so.1 (0x00007ffed2dac000)
+	libGLdispatch.so.0 => /home/user/.cache/agrisense-b32/deps/lib/libGLdispatch.so.0 (0x00007ff595eb0000)
+	libGLX.so.0 => /home/user/.cache/agrisense-b32/deps/lib/libGLX.so.0 (0x00007ff595e73000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007ff595c8d000)
+	libX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007ff595b4b000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007ff595ff2000)
+	libxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007ff595b1f000)
+	libXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007ff595b1a000)
+	libXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007ff595800000)
+	libbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007ff595b04000)
+	libmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007ff595af7000)
+PRIVATE_DIRECTORY_OWNERSHIP_AND_MODES
+700 1001 /home/user/.cache/agrisense-b32
+700 1001 /home/user/.cache/agrisense-b32/home
+700 1001 /home/user/.cache/agrisense-b32/tmp
+700 1001 /home/user/.cache/agrisense-b32/xdg-cache
+700 1001 /home/user/.cache/agrisense-b32/torchinductor
+700 1001 /home/user/.cache/agrisense-b32/triton
+700 1001 /home/user/.cache/agrisense-b32/db
+DEFAULT_DATABASE_METADATA_ONLY
+ABSENT=
+ABSENT=-wal
+ABSENT=-shm
+ABSENT=-journal
+SOURCE_ARCHIVE_CHECK_LINES
+zlib.tar.gz: OK
+openssl.tar.gz: OK
+sqlite.tar.gz: OK
+sqlite-header.tar.gz: OK
+bzip.tar.gz: OK
+xz.tar.gz: OK
+ffi.tar.gz: OK
+/home/user/.cache/agrisense-b32/cpython-3.12.12.tar.gz: OK
+chromium-net.tar.gz: OK
+xorgproto.tar.gz: OK
+glvnd.tar.gz: OK
