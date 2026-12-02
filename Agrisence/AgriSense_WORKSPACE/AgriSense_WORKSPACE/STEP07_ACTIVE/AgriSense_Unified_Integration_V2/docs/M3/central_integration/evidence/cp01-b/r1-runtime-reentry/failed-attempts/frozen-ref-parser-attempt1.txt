@@ -1,0 +1,3 @@
+EXIT=1
+CAUSE=diagnostic parser included the literal FROZEN_REMOTE_REFS heading and raised IndexError; no ref verification or repository mutation occurred in that parser attempt.
+CORRECTION=parse only nonempty tab-separated ref rows

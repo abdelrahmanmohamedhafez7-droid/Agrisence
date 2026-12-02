@@ -1,0 +1,30 @@
+{
+  "ROLE": "CENTRAL_INTEGRATION_EXECUTOR",
+  "CHECKPOINT": "CENTRAL-INTEGRATION-CP01-B-R1",
+  "CENTRAL_CP01_B_R1": "BLOCKED",
+  "material_blockers": [
+    "LOCAL_HEAD_AND_INDEX_AT_A1_FOUNDATION_WHILE_REMOTE_REQUIRED_CONTINUATION_HEAD_IS_32DA624",
+    "APPROVED_REBUILT_RUNTIME_ROOT_ABSENT_AGAIN"
+  ],
+  "local_head": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+  "required_execution_head": "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+  "required_execution_tree": "bc2e78ca89cad1621f3860328d30427b14f0cdb7",
+  "remote_execution_head_before_blocked_publication": "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+  "surviving_tree_content_comparison": "PASS_3180_BLOBS",
+  "surviving_static_identities": "PASS",
+  "frozen_and_canonical_remote_references": "PASS",
+  "local_reset_clean_or_overwrite_performed": false,
+  "runtime_rebuild_attempted": false,
+  "runtime_reentry": "NOT_RUN_APPROVED_RUNTIME_ROOT_ABSENT",
+  "orchestration_functional_preflight": "NOT_REACHED",
+  "a3_controls_executed": 0,
+  "application_pytest_invocations": 0,
+  "focused_cases_executed": 0,
+  "s3_proof_cases_executed": 0,
+  "full_regression_executed": false,
+  "real_model_inference_executed": false,
+  "application_database_operations": false,
+  "default_database_and_sidecars": "NOT_OPENED; METADATA-ONLY STATE PRESERVED",
+  "integrated_s4_acceptance": "NOT_SELF_AUTHORIZED",
+  "s5": "NOT_STARTED"
+}

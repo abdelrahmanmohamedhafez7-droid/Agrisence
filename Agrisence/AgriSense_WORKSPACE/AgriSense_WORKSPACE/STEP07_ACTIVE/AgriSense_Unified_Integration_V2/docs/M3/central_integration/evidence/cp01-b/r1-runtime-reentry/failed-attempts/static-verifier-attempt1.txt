@@ -1,0 +1,16 @@
+fatal: ambiguous argument 'd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d^{tree}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+Traceback (most recent call last):
+  File "/home/user/central-integration-cp01-b-r1-arena-d047b5b9-attempt-001/r1_static_surviving_verifier.py", line 18, in <module>
+    assert git('rev-parse','d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d^{tree}').decode().strip()=='cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/central-integration-cp01-b-r1-arena-d047b5b9-attempt-001/r1_static_surviving_verifier.py", line 9, in git
+    def git(*a): return subprocess.check_output(['git','-C',str(repo),*a])
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', '-C', '/home/user/Agrisence', 'rev-parse', 'd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d^{tree}']' returned non-zero exit status 128.

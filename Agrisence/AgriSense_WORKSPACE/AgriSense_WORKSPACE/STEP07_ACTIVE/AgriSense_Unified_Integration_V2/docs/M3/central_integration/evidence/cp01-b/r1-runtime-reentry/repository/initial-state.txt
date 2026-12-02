@@ -1,0 +1,18 @@
+INITIAL_HEAD
+41db190a46bd7427c0077035df8d13c0ceb34a22
+ebfbe9ab58df5e95b809de903259e77a1c264680
+INITIAL_BRANCH
+arena/d047b5b9-agrisence
+INITIAL_ORIGIN
+https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+INITIAL_REMOTE
+32da624fc93fd4a7b45c517b94c57783e38ecaf1	refs/heads/arena/d047b5b9-agrisence
+INITIAL_COUNTS
+STAGED=0
+UNSTAGED=1
+UNTRACKED_EXCLUDING_IGNORED=261
+IGNORED_UNTRACKED=13
+INITIAL_RUNTIME
+ABSENT|/home/user/central-integration-cp01-a-runtime-d047b5b9
+ABSENT|/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime
+ABSENT|/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/venv/bin/python

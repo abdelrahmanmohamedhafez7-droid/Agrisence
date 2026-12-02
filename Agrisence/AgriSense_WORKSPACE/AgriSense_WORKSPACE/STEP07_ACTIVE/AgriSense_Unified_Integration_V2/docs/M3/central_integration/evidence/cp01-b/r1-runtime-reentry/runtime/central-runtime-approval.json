@@ -1,0 +1,21 @@
+{
+  "approval_identity": "CENTRAL-INTEGRATION-CP01-B-R1/EXPLICIT_REBUILT_NATIVE_APPROVAL",
+  "authority": "Central Engineering decision supplied in the R1 continuation assignment",
+  "scope": "Finite CP01-B-R1 continuation only; subject to complete actual local reentry",
+  "execution_head": "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+  "execution_tree": "bc2e78ca89cad1621f3860328d30427b14f0cdb7",
+  "a3_root": "/home/user/central-integration-cp01-a-runtime-d047b5b9",
+  "runtime_root": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime",
+  "approved_interpreter": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/venv/bin/python",
+  "approved_resolved_interpreter": "/home/user/central-integration-cp01-a-runtime-d047b5b9/runtime/python312/bin/python3.12",
+  "approved_rebuilt_interpreter_sha256": "6ff6ba36ba29535e67d083e50302b97a986470c5bc12a9563494306caba55eb7",
+  "approved_rebuilt_libcrypto_sha256": "6d4d8f97c6d2785d356106599c978b88aa1770ac65e978f9f158ada261568595",
+  "historical_binary_equivalence_claimed": false,
+  "universal_or_portable_runtime_certification_claimed": false,
+  "another_rebuild_authorized_to_reproduce_old_hashes": false,
+  "runtime_reentry_result": "BLOCKED_APPROVED_RUNTIME_ROOT_ABSENT",
+  "actual_interpreter_sha256": "UNAVAILABLE_RUNTIME_ROOT_ABSENT",
+  "actual_libcrypto_sha256": "UNAVAILABLE_RUNTIME_ROOT_ABSENT",
+  "application_execution_authorized_by_this_record": false,
+  "application_execution_blocker": "Fresh local runtime reentry could not start because the approved runtime root is absent; local HEAD/index anomaly independently prohibits execution."
+}

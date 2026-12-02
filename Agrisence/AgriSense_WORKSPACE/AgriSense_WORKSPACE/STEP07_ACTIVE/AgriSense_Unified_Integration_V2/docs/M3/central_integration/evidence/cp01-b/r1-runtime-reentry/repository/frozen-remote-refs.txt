@@ -1,0 +1,6 @@
+FROZEN_REMOTE_REFS
+73075c2952d1fc4d42a82735e09a883f5443d150	refs/heads/arena/33eb9825-agrisence
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/arena/39adb68d-agrisence
+40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9	refs/heads/arena/ab4efc72-agrisence
+2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4	refs/heads/arena/eb780cb6-agrisence
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration

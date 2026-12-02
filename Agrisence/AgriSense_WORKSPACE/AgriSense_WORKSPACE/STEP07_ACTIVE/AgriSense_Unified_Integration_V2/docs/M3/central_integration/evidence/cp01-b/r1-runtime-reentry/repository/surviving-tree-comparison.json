@@ -1,0 +1,28 @@
+{
+  "SURVIVING_CONTENT_COMPARISON": "PASS",
+  "content_mismatches": [],
+  "expected_blobs": 3180,
+  "ignored_untracked": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/archive-fetch.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/base-interpreter-after.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/build-tools-install.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/runtime-build.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/runtime-dependency-preflight-attempt1-fail.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/runtime-dependency-preflight.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-a/runtime/runtime-preflight-after.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/reentry/reentry-corrected.attempt1.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/reentry/reentry-corrected.attempt2.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/reentry/reentry-corrected.attempt3.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/static/payload.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/static/protected.log",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/static/static.log"
+  ],
+  "local_head": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+  "local_reset_performed": false,
+  "missing": [],
+  "mode_mismatches": [],
+  "required_head": "32da624fc93fd4a7b45c517b94c57783e38ecaf1",
+  "unexpected_untracked": [],
+  "untracked_excluding_ignored": 261,
+  "working_tree_files_modified_by_comparison": false
+}

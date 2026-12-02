@@ -1,0 +1,3 @@
+EXIT=1
+CAUSE=diagnostic parser retained newline characters in ref names; actual values visually matched but exact dictionary comparison rejected them.
+CORRECTION=strip each tab-separated row before splitting
