@@ -773,7 +773,7 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_reconciliation": "The 19 guard calls and 27 callable signatures are independently AST-bound by R25 and the R1 540 path witnesses reverse-cover the existing 528 S3 rows. This covers actual entry sites and represented rows, not completeness of every source read. The actual greenhouse supported reads listed under G01-02 are absent from the alias catalog, so source-to-family completeness is not established."
+      "source_reconciliation": "19 guarded sites, 27 signatures and historical 528 rows/540 witnesses retained. Named parameter roots at simulation, water, pump, controller and 11 lifecycle guarded signatures matched aliases; greenhouse additions accepted; exact workflow object root corrected. See current finite source-family disposition; arbitrary descendants are not supported."
     },
     {
       "condition_id": "G01-02",
@@ -859,8 +859,8 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
-      "newly_observed_unmapped_supported_reads": "Historical six metadata fields and four source-supported structural roots corrected with ten exact non-measurement aliases. Actual boundary, scalar behavior, unknown descendants and optional S1 exclusions passed at executable 2aa6ec95d3e52cc62e954d87e259080b5fa074e9; independent approval pending.",
-      "source_reconciliation": "services/rule4_simulation.py:169-285,513-584: named signature guard precedes profile selection; exact unique media/method selection, allowed-media and stage gates, finite threshold and no-actuation branches; R5 69-row oracle, R8 eight-field profile grammar, R9 two positional direct-guard aliases. rules/backend_adapter.py:325-564: soil-only optional exclusion precedes whole-request guard; api version/mode/context/readings/config validation, seven reading families, optional irrigation and R4 branches; R5 37-row greenhouse oracle, R9 96 S1/S2 aliases and D01. Six actual supported scalar reads remain unmapped as separately listed, verified at real boundary in committed-source-65ecb22."
+      "newly_observed_unmapped_supported_reads": "Historical six-read probe corrected by ten exact greenhouse mappings in 2aa6ec95d3e52cc62e954d87e259080b5fa074e9; centrally accepted 61-pass focused execution. No claim about arbitrary descendants.",
+      "source_reconciliation": "Simulation selection, thresholds and metadata retained in R5/R8/R9; greenhouse optional soil separation precedes guard, seven reading families and ten exact additional metadata/container paths classified and centrally accepted with 61-pass 2aa6ec9 evidence. Historical six-read probe superseded, not erased."
     },
     {
       "condition_id": "G01-03",
@@ -939,7 +939,7 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_reconciliation": "services/water_source.py:118-292,295-355: selected tank level vs float mutually exclusive; network and alternative require selected object, quality, timestamps and freshness; invalid/missing selected types fail closed. services/pump_simulation.py:1867-1960: set_policy guards signature before scope, finite limits, time and persistence checks. R5 water/policy source oracles and R10 metadata preserve typed evidence/authority scope. This is a finite family reconciliation, not proof that every delegated read has been exhausted."
+      "source_reconciliation": "Water source selected tank-level/float, network and alternative, freshness and fail-closed quality branches; pump policy guarded limits/reason, persisted policy and server-owned safety controls. R5/R10 bounded source oracles retained. Prior scan found no direct source call to set_policy; no external API asserted."
     },
     {
       "condition_id": "G01-04",
@@ -1038,10 +1038,16 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Prior e650 selected nodes only; later workflow root proof requires committed execution."
+        "scope": "Prior e650 selected nodes only; later workflow root proof separately executed in committed focused evidence."
       },
-      "source_reconciliation": "api/unified_workflow.py:343-882 guards irrigation block before reading moisture/water level, dose, state, medium/method, simulation and water source; scope and persisted policy are resolved separately. services/pump_simulation.py:1468-1857 and 1963-2283 guard before create/transition validation and persistence; create reads irrigation selector/water source and persisted effective policy; transition reads delivered_ml, flow_ml_per_min, reason, water_level and water_source by event. R6 family oracles and accepted D02/D03 retain precedence/pre-write proofs; not yet a complete delegated-source crosswalk.",
-      "irrigation_root_disposition": "Actual workflow item.irrigation passed to guard as args[0]; exact structural non-measurement diagnostic added. Committed proof pending."
+      "source_reconciliation": "Workflow guarded irrigation object and nested reading, state, dose, water-source, scope, method and simulation families; exact positional root added as non-measurement. Pump create/transition guard precedes simulation/version/scope and persisted-state lifecycle handling; R6 and D02/D03 retained; see current finite crosswalk.",
+      "irrigation_root_disposition": "Exact args[0] non-measurement root; actual-boundary proof passed on committed a8818ee; unknown descendants unmapped.",
+      "current_focused_evidence": {
+        "candidate": "a8818eec6a7a79e91ef1887a3b0ee454912d429c",
+        "junit": "docs/M3/evidence/f02-b3-2-s3-r26/workflow-root-a8818ee/proof.xml",
+        "junit_sha256": "c0bca7e4d0c003f6e887bcd9d7bb9dbc60430defeb2fa7c8768c0a42035f80ee",
+        "status": "PASSED_BOUNDED_NOT_INDEPENDENT_APPROVAL"
+      }
     },
     {
       "condition_id": "G01-05",
@@ -1311,7 +1317,7 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_reconciliation": "services/vent_controller.py:593-650,661-680,1072-1800: guards inputs before climate/weather, policy/projection, Rule3/light and selected profile resolution. services/vent_simulation.py guard locations 784,1814,2033,2237,2627,2913,3007,3190,3283,3452,3559 cover initialization, override, create, safety, acknowledge/start/pending/confirm/fail/cancel; R6 lifecycle identity/action/confirmation and initialization/climate tests, plus D04/D05, supply accepted bounded branches. G02-08 records modern/legacy selected context. Exhaustive source-family reconciliation remains pending."
+      "source_reconciliation": "Ventilation controller selected modern/legacy greenhouse/air, crop/stage/daypart, target/settings and diagnostic forecast families; eleven lifecycle guarded method signatures and R6 identity/action/confirmation/initialization/climate plus D04/D05 retained; no arbitrary-key or physical authority claim."
     },
     {
       "condition_id": "G01-06",
@@ -2319,12 +2325,18 @@
         "tree": "9bf5b228655dbf327ab0c70d4a513756f998dab7",
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
-        "scope": "Accepted e650 selected proof applies only to prior required nodes; new structural nodes need committed focused execution."
+        "scope": "Accepted e650 selected proof applies only to prior required nodes; new structural nodes separately executed in committed focused evidence."
       },
       "source_key_domain_disposition": "validate_profiles: crop keys must be nonblank strings; environments open_field/greenhouse and declared membership; arbitrary air stage and extra daypart keys may exist, with day/night checked. Resolver uses nonempty string crop/stage/period/reference, nonnegative nonbool indices, real keys and declared environments; additional validator-admissible Python keys and unrecognized fields fail closed as unmapped. Delegated Rule2 evaluate_crops/assess_crop reads metadata/applicability, four soil criteria, weather and environmental requirements; exact branch-to-template reconciliation remains pending.",
       "delegated_read_crosswalk": "Source-transcribed crosswalk added to g01-g02-source-callsite-analysis.md: evaluator metadata, applicability, four criterion families, weather, air/CO2/DLI, reference validator and allowed/unmapped key domains. Structural Rule2 container paths presently unmapped and internal _derived_anchor_note is validator-admissible/conditionally read but not established public support; source completeness remains incomplete.",
-      "structural_container_disposition": "20 source-derived Rule2 object templates added; terminal evidence diagnostic requires actual membership, real ancestor traversal, declared environment and canonical path; invalid profile retained. Committed execution and independent review pending.",
-      "internal_anchor_note_disposition": "INTERNAL_DIAGNOSTIC_METADATA_NOT_PUBLIC_SUPPORTED_INPUT; caller typed evidence rejected as unmapped; permissive scalar legacy behavior unchanged."
+      "structural_container_disposition": "20 exact source-derived object templates; actual membership, ancestor traversal, declared environment and canonical display retained. Terminal typed evidence is invalid_profile, never structural validation. 79 committed focused tests passed on bb8ef55.",
+      "internal_anchor_note_disposition": "INTERNAL_DIAGNOSTIC_METADATA_NOT_PUBLIC_SUPPORTED_INPUT; caller typed evidence rejected as unmapped; permissive scalar legacy behavior unchanged.",
+      "current_focused_evidence": {
+        "candidate": "bb8ef555fccf34a1e9a94ba6814195bcaa84394e",
+        "junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-structural-bb8ef55/proof.xml",
+        "junit_sha256": "fbd90affdf29a40971c523410793fdf56a2170a6d5c9bb8f5183d3755012bd69",
+        "status": "PASSED_BOUNDED_NOT_INDEPENDENT_APPROVAL"
+      }
     },
     {
       "condition_id": "G02-07",
@@ -2420,6 +2432,12 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/committed-source-65ecb22/proof.xml",
         "junit_sha256": "2ab8599b2e54e8f6461e2e916818bab56d6cefe1171c839d83c3bc8f5329616e",
         "status": "THIS_NODE_PASSED_OTHER_NODE_FAILED"
+      },
+      "current_focused_evidence": {
+        "candidate": "bb8ef555fccf34a1e9a94ba6814195bcaa84394e",
+        "junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-structural-bb8ef55/proof.xml",
+        "junit_sha256": "fbd90affdf29a40971c523410793fdf56a2170a6d5c9bb8f5183d3755012bd69",
+        "status": "PASSED_BOUNDED_NOT_INDEPENDENT_APPROVAL"
       }
     },
     {
