@@ -313,6 +313,9 @@ def test_rule3_cucumber_end_to_end_strict(tmp_path, monkeypatch):
     # both forecasts; a valid near-zero delta is not evidence of fallback.
     _assert_real_cucumber_reconstruction(pred, traces)
     assert api_module.crop_router.get_pipeline("cucumber") is traces[0]["pipeline"]
+    # The bounded investigation did not demonstrate a near-zero humidity
+    # delta for this fixture, so retain its existing threshold assertion.
+    assert pred["Predicted_Rhair"] != pytest.approx(pred["Current_Rhair"], abs=0.01)
     assert 0.0 <= pred["Predicted_Rhair"] <= 100.0
 
     # 8. Real model predictions reach the intended Rule 3 forecast inputs.
