@@ -95,6 +95,18 @@ def validate_profile(broker, registry, pid: int | None) -> dict[str, str]:
         expected_args = [os.fsencode(broker.toolchain.mosquitto), b"-c", os.fsencode(broker.conf_path), b""]
         if args != expected_args:
             raise UnsupportedProfile("broker arguments mismatch")
+        plugin_stat = broker.toolchain.plugin_so.stat()
+        mapped = False
+        for line in (proc / "maps").read_text().splitlines():
+            parts = line.split(maxsplit=5)
+            if len(parts) == 6 and parts[5] == str(broker.toolchain.plugin_so):
+                major, minor = (int(x, 16) for x in parts[3].split(":"))
+                if (int(parts[4]) == plugin_stat.st_ino
+                    and major == os.major(plugin_stat.st_dev)
+                    and minor == os.minor(plugin_stat.st_dev)):
+                    mapped = True
+        if not mapped:
+            raise UnsupportedProfile("validated plugin file not mapped by broker")
     return {"config_sha256": _digest(config), "acl_sha256": acl_digest,
             "password_file_sha256": _digest(password_file), "registry_sha256": _digest(registry_bytes),
             "broker_sha256": _digest(executable), "adapter_sha256": _digest(adapter),

@@ -1,7 +1,9 @@
 """Focused finite envelope profile development controls, not authority."""
 from __future__ import annotations
 
+import json
 import os
+import stat
 import pytest
 from a7h import harness_support as hs
 from a7h.infra import Broker
@@ -25,6 +27,19 @@ def test_supported_profile_actual_broker_and_namespace_deny(
         topic = topic_of(hs.NODE_A, "telemetry")
         boundary = start_boundary(boundaries, "c02", port=port, mode="envelope", passwords=passwords,
                                   subscriptions=[{"topic": registry.trusted_prefix + topic, "qos": 1}])
+        receiver_config = json.loads(boundary.config_path.read_text())
+        assert stat.S_IMODE(boundary.config_path.stat().st_mode) == 0o600
+        assert receiver_config["username"] == hs.BOUNDARY_PRINCIPAL
+        assert receiver_config["mode"] == "envelope" and receiver_config["port"] == port
+        assert receiver_config["subscriptions"] == [{"topic": registry.trusted_prefix + topic, "qos": 1}]
+        assert boundary.proc and boundary.proc.poll() is None and boundary.netns == broker.netns
+        with open(f"/proc/{boundary.proc.pid}/cmdline", "rb") as cmdline:
+            actual_argv = cmdline.read().split(b"\0")
+        assert actual_argv[-3:] == [b"--config", os.fsencode(boundary.config_path), b""]
+        journal = boundary.journal()
+        connect_events = [e for e in journal if e.get("record") == "connect"]
+        assert connect_events and connect_events[-1]["observation"]["username"] == hs.BOUNDARY_PRINCIPAL
+        assert connect_events[-1]["observation"]["connected"]
         client, connected = connect_device(devices, client_id="a7-c02-device", port=port,
                                            principal=hs.DEV_A, passwords=passwords)
         assert connected.connected
@@ -41,7 +56,10 @@ def test_supported_profile_actual_broker_and_namespace_deny(
         ctl.observe(attestation=attestation, broker_pid=broker.proc.pid, namespace=broker.netns,
                     listener=broker.listener_snapshot, unauthorized_puback=denied.reason_code,
                     legitimate_principal=hs.DEV_A, legitimate_raw_sha256=sha256_hex(raw),
-                    receiver_count=len(messages))
+                    receiver_count=len(messages), receiver_pid=boundary.proc.pid,
+                    receiver_username=receiver_config["username"],
+                    receiver_subscription=receiver_config["subscriptions"][0],
+                    broker_plugin_mapped=True)
         broker.stop()
         assert broker.exit_code == 0
         ctl.observe(broker_teardown_exit=broker.exit_code)
