@@ -1,0 +1,7 @@
+# F01 source-only development controls — not authoritative transport evidence
+
+The focused `tests/test_08_f01_vectors.py` development run used the pinned accepted validator and the accepted v2 vector corpus's v3-selected entries, with the synthetic corpus deployment. It ran in `unshare -Urn` with loopback up, no broker, and Python dependencies from the reconstructed private toolchain. Pytest exited 0: two controls passed. The test source was untracked during the run (SHA-256 `ab6b2418d8aa305f354383f83e39b31b687359b17221c3ce1b43c89f0208f5b6`); this is not a clean committed-candidate run.
+
+A7-V01 derived 51 selected vectors from the corpus: 32 expected accepts and 19 expected rejects, all matching the canonical validator. Accepted entries were additionally checked against original canonical UTF-8, RFC8785 canonicalisation and digest. Individual IDs, expected and observed outcomes, rejection reasons and wire hashes are in `controls.json` (SHA-256 `cf14bf0ffd2dbc01d5f7f5598e41ce442ea6499d3619aaf10d2437a62d8f719c`). A7-V02 verified the valid v3 positive and missing, unsupported and downgrade version negatives against server-selected v3.
+
+No application bytes were sent through MQTT by these controls. Transport of every applicable raw vector, broker behavior, complete source-derived scope and authoritative candidate execution remain outstanding. The original accepted F01 files were read-only and unchanged.
