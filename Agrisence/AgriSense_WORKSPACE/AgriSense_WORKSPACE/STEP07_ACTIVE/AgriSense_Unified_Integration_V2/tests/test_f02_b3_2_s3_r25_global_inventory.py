@@ -1771,7 +1771,8 @@ def test_condition_source_callsite_and_proof_references_resolve():
     dynamic_by_boundary = {item['boundary']: item for item in inventory['dynamic_grammars']}
     ventilation = dynamic_by_boundary['ventilation']
     assert ventilation['structural_status'] == 'COMPLETE'
-    assert ventilation['static_intersection_status'] == 'BOUNDED_ONLY'
+    assert ventilation['static_intersection_status'] == 'COMPLETE'
+    assert 'test_f02_b3_2_s3_r25_global_inventory::test_ventilation_dynamic_grammar_supported_keys_and_static_intersections' in coverage['G02-10']['mandatory_proof_nodes']
     assert ventilation['unsupported_syntax_status'] == 'FAIL_CLOSED'
     assert set(ventilation['validator_symbols']) == {
         'services.vent_controller._validate_crop_stage',
@@ -1783,8 +1784,10 @@ def test_condition_source_callsite_and_proof_references_resolve():
     }
     assert any('any hashable key present' in domain for domain in ventilation['key_domains'])
     simulation = dynamic_by_boundary['simulation']
-    assert simulation['structural_status'] == 'BOUNDED_ONLY'
-    assert simulation['static_intersection_status'] == 'BOUNDED_ONLY'
+    assert simulation['structural_status'] == 'COMPLETE'
+    assert simulation['static_intersection_status'] == 'COMPLETE'
+    assert 'test_f02_b3_2_s3_r8::test_simulation_grammar_bidirectional_independent_of_generated_vocabulary' in coverage['G02-09']['mandatory_proof_nodes']
+    assert 'test_f02_b3_2_s3_r25_global_inventory::test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics' in coverage['G02-10']['mandatory_proof_nodes']
     assert simulation['unsupported_syntax_status'] == 'FAIL_CLOSED'
     assert any('Python-hashable keys' in domain for domain in simulation['key_domains'])
     assert any('bytes/complex repr collisions' in domain for domain in simulation['key_domains'])
