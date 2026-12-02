@@ -1,0 +1,899 @@
+{
+  "generated_utc": "2026-12-02T23:15:58.138592Z",
+  "control_count": 19,
+  "status_counts": {
+    "PASS": 19
+  },
+  "controls": [
+    {
+      "control_id": "A7-C02",
+      "family": "configuration_preflight",
+      "title": "finite envelope preflight around actual broker startup",
+      "expected": "actual validated profile denies direct trusted publication while broker forwarding succeeds",
+      "status": "PASS",
+      "causal_stage": "finite_profile_and_broker_acl",
+      "observed": {
+        "attestation": {
+          "config_sha256": "4de52c6f231e7224672c8a9362ee4107c334eea026a9db613a44ead2b3f5e2ff",
+          "acl_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+          "password_file_sha256": "fce55c905e4650d2cdb373655e3407529030931928923b28af80eee11baf7155",
+          "registry_sha256": "f9b5863033f4677c17cc1f522661d78702b706332804dec6d2d77cf03a8d48ac",
+          "broker_sha256": "80dfc3f397fabbe1372956dc56a34076ef08a2688eacc7ecac7dc07a2b8e34c3",
+          "adapter_sha256": "3fbff0c1c7d0ebc50201a0a6a0624a06f6cc1dd5852193b68d24557107cc6d6e",
+          "adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502"
+        },
+        "broker_pid": 19362,
+        "namespace": "net:[4026532085]",
+        "listener": [
+          {
+            "port": 18840,
+            "address": "127.0.0.1",
+            "inode": "43917",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "unauthorized_puback": 135,
+        "legitimate_principal": "synth-principal-dev-a",
+        "legitimate_raw_sha256": "83883fa244998f4b327d4dfaa7070d72e704c3ee8deffeb42dfa0d2e9c8477dd",
+        "receiver_count": 1,
+        "receiver_pid": 19363,
+        "receiver_username": "synth-principal-boundary",
+        "receiver_subscription": {
+          "topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+          "qos": 1
+        },
+        "broker_plugin_mapped": true,
+        "broker_teardown_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "Finite plaintext synthetic profile only. Pre/post file checks and PID/argv attribution do not prove resistance to same-UID substitution or complete authoritative enforcement."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:42.616065Z",
+      "finished_utc": "2026-12-02T23:15:42.960129Z",
+      "duration_s": 0.3441
+    },
+    {
+      "control_id": "A7-C03",
+      "family": "configuration_preflight",
+      "title": "unsupported configuration refused before broker startup",
+      "expected": "finite profile rejects property mode, includes, anonymous auth and trusted write ACL",
+      "status": "PASS",
+      "causal_stage": "finite_profile_preflight",
+      "observed": {
+        "refused_before_start": [
+          "include",
+          "anonymous",
+          "trusted_namespace_write_acl",
+          "property_mode"
+        ],
+        "broker_started": false
+      },
+      "evidence": {},
+      "notes": [
+        "Property-mode refusal here applies to this optional finite development preflight only; authoritative runner remains disabled and is not yet bound to this profile."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:42.963751Z",
+      "finished_utc": "2026-12-02T23:15:42.977846Z",
+      "duration_s": 0.0142
+    },
+    {
+      "control_id": "A7-C04",
+      "family": "configuration_preflight",
+      "title": "post-start configuration substitution stops the broker",
+      "expected": "startup preflight passes, changed configuration is refused after start and process is stopped",
+      "status": "PASS",
+      "causal_stage": "finite_profile_post_start",
+      "observed": {
+        "post_start_mutation_seen": true,
+        "broker_exited": true,
+        "broker_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "This is a focused broker-profile failure injection, not the mandatory enclosing authoritative producer/postcondition control."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:42.979650Z",
+      "finished_utc": "2026-12-02T23:15:43.151246Z",
+      "duration_s": 0.1716
+    },
+    {
+      "control_id": "A7-R1-01",
+      "family": "supported_configuration",
+      "title": "mandatory supported TLS envelope delivery",
+      "expected": "validated TLS profile delivers original bytes and denies trusted-namespace forgery",
+      "status": "PASS",
+      "causal_stage": "supported_tls_envelope",
+      "observed": {
+        "broker": {
+          "ca_sha256": "3877d7fa84aa87245732b0fc61015b6951db4f9ed723ade2b70fc909052f0ad3",
+          "server_cert_sha256": "05eb5acd0f4aff1ab51e87ea9a7db2695ff1e72d82ed2a9af497503a1156b6c4",
+          "config_sha256": "305ddb350fcef213ea3dd27041da51752f52690eb428e62447f869dc33b33da9",
+          "acl_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+          "password_file_sha256": "fce55c905e4650d2cdb373655e3407529030931928923b28af80eee11baf7155",
+          "registry_sha256": "f9b5863033f4677c17cc1f522661d78702b706332804dec6d2d77cf03a8d48ac",
+          "broker_sha256": "80dfc3f397fabbe1372956dc56a34076ef08a2688eacc7ecac7dc07a2b8e34c3",
+          "adapter_sha256": "3fbff0c1c7d0ebc50201a0a6a0624a06f6cc1dd5852193b68d24557107cc6d6e",
+          "adapter_source_sha256": "3c3801359ee97121c33c3bfd524cb1b97b9d08c682c0803d2f9a2a5a793c3502"
+        },
+        "broker_pid": 19369,
+        "broker_netns": "net:[4026532085]",
+        "listeners": [
+          {
+            "port": 18843,
+            "address": "127.0.0.1",
+            "inode": "43935",
+            "owned_by_this_broker": true,
+            "family": "ipv4"
+          }
+        ],
+        "receiver": {
+          "receiver_pid": 19379,
+          "receiver_netns": "net:[4026532085]",
+          "receiver_username": "synth-principal-boundary",
+          "receiver_subscription": "a7/trusted/#",
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          }
+        },
+        "publisher_tls": {
+          "tls_version": "TLSv1.3",
+          "cipher": "TLS_AES_256_GCM_SHA384",
+          "cipher_protocol": "TLSv1.3",
+          "verify_mode": "CERT_REQUIRED",
+          "check_hostname": true
+        },
+        "trusted_publish_reason": 135,
+        "raw_sha256": "5bb936b72ff15bddd728e98e30fe41a3c03d59a9053d7c2322c1e327a16b1e31",
+        "plaintext_connected": false,
+        "wrong_ca_exception": "SSLCertVerificationError",
+        "broker_exit": 0,
+        "receiver_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "Synthetic TLS server authentication plus password-authenticated principal; not an independent envelope MAC or production mTLS result."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:43.153242Z",
+      "finished_utc": "2026-12-02T23:15:46.697558Z",
+      "duration_s": 3.5443
+    },
+    {
+      "control_id": "A7-R1-02",
+      "family": "supported_configuration",
+      "title": "mandatory validation rejects unsupported profiles before dispatch",
+      "expected": "missing validator, bypass callback, property, TLS substitution and include each refuse broker launch",
+      "status": "PASS",
+      "causal_stage": "supported_prelaunch",
+      "observed": {
+        "rejected_before_dispatch": [
+          "missing_registry",
+          "bypass_callback",
+          "property_mode",
+          "substituted_tls_ca",
+          "include_directive"
+        ],
+        "selected_broker_dispatches": 0
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:46.699557Z",
+      "finished_utc": "2026-12-02T23:15:46.701015Z",
+      "duration_s": 0.0015
+    },
+    {
+      "control_id": "A7-R1-03",
+      "family": "supported_configuration",
+      "title": "post-start ACL mutation fails selected lifecycle",
+      "expected": "valid start then changed ACL is rejected and broker is stopped",
+      "status": "PASS",
+      "causal_stage": "supported_post_start",
+      "observed": {
+        "changed_acl_refused": true,
+        "broker_stopped": true,
+        "broker_exit": 0
+      },
+      "evidence": {},
+      "notes": [
+        "An explicit lifecycle checkpoint, not a continuous monitor or the R3 enclosing producer/postcondition gate."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:46.702278Z",
+      "finished_utc": "2026-12-02T23:15:46.881148Z",
+      "duration_s": 0.1789
+    },
+    {
+      "control_id": "A7-R1-04",
+      "family": "supported_configuration",
+      "title": "receiver trust substitution fails selected lifecycle",
+      "expected": "valid selected receiver then changed trust configuration stops receiver and broker",
+      "status": "PASS",
+      "causal_stage": "supported_receiver_post_start",
+      "observed": {
+        "receiver_trust_substitution_refused": true,
+        "broker_stopped": true,
+        "receiver_stopped": true
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:46.882911Z",
+      "finished_utc": "2026-12-02T23:15:47.302300Z",
+      "duration_s": 0.4194
+    },
+    {
+      "control_id": "A7-R1-05",
+      "family": "supported_configuration",
+      "title": "receiver unlisted configuration change fails closed",
+      "expected": "mutation of an assigned non-TLS field stops both processes",
+      "status": "PASS",
+      "causal_stage": "supported_receiver_post_start",
+      "observed": {
+        "assigned_clean_start_mutation_refused": true,
+        "broker_stopped": true,
+        "receiver_stopped": true
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:47.304358Z",
+      "finished_utc": "2026-12-02T23:15:47.755662Z",
+      "duration_s": 0.4513
+    },
+    {
+      "control_id": "A7-R1-06",
+      "family": "supported_configuration",
+      "title": "receiver assignment reuse is refused",
+      "expected": "a prior receiver directory cannot be reused or mistaken for a new ready process",
+      "status": "PASS",
+      "causal_stage": "supported_receiver_assignment",
+      "observed": {
+        "reused_assignment_refused": true,
+        "additional_receivers_dispatched": 0,
+        "broker_stopped": true
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:47.757811Z",
+      "finished_utc": "2026-12-02T23:15:48.153937Z",
+      "duration_s": 0.3961
+    },
+    {
+      "control_id": "A7-R1-07",
+      "family": "supported_configuration",
+      "title": "unexpected owned listener observation fails selected lifecycle",
+      "expected": "an additional reported owned listener triggers broker shutdown",
+      "status": "PASS",
+      "causal_stage": "supported_listener_post_start",
+      "observed": {
+        "additional_listener_observation_injected": true,
+        "broker_stopped": true
+      },
+      "evidence": {},
+      "notes": [
+        "The unexpected listener entry is injected; the live broker was not made to open an extra listener."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:48.155843Z",
+      "finished_utc": "2026-12-02T23:15:48.356912Z",
+      "duration_s": 0.2011
+    },
+    {
+      "control_id": "A7-T01",
+      "family": "tls",
+      "title": "verified TLS publisher and receiver",
+      "expected": "both clients verify server, publish and receive the same raw bytes",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "client": {
+          "connected": true,
+          "reason_code": 0,
+          "reason_text": "Success",
+          "exception_type": null,
+          "exception_text": null,
+          "timed_out": false,
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          },
+          "protocol": "v5",
+          "client_id": "a7-tls-device",
+          "username": "synth-principal-dev-a"
+        },
+        "publisher": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 0,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "raw_sha256": "138a3b7cbd08d5c5d268b3feca5de49b8d1ee8f20492b198f3bf54e888f7be57"
+      },
+      "evidence": {
+        "receiver": {
+          "seq": 6,
+          "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+          "observed_qos": 1,
+          "observed_retain": false,
+          "observed_dup": false,
+          "observed_mid": 1,
+          "observed_user_properties": [],
+          "observed_other_properties": {},
+          "payload_len": 1068,
+          "payload_sha256": "a550dc377362192d07646a469c4730b41eb71223f0dc853cef119155d402b25e",
+          "raw_sha256": "138a3b7cbd08d5c5d268b3feca5de49b8d1ee8f20492b198f3bf54e888f7be57",
+          "raw_len": 587,
+          "repeat_observation": "first_observation",
+          "admitted": true,
+          "stage": "trusted_context.accepted",
+          "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+          "f01_outcome": "accepted",
+          "f01_rejection_stage": null,
+          "f01_rejection_reason": null,
+          "trusted": {
+            "trusted_principal": "synth-principal-dev-a",
+            "trusted_node_id": "synth-node-a",
+            "trusted_tenant_id": "synth-tenant-alpha",
+            "trusted_role": "main",
+            "trusted_deployment": {
+              "mode": "simulation",
+              "environment": "a7-synth-env"
+            },
+            "trusted_binding_revision": 3,
+            "trusted_session_id": "synth-session-a1",
+            "trusted_boot_id": "synth-boot-a1",
+            "trusted_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "trusted_transport_metadata_source": "envelope"
+          },
+          "claims": {
+            "claimed_node_id": "synth-node-a",
+            "claimed_boot_id": "synth-boot-a1",
+            "claimed_session_id": "synth-session-a1",
+            "claimed_binding_revision": 3,
+            "claimed_mode": "simulation",
+            "claimed_environment": "a7-synth-env",
+            "claimed_stream": "telemetry",
+            "claimed_kind": "telemetry",
+            "claimed_direction": "up",
+            "claimed_sequence": 400,
+            "claimed_event_id": "evt-synth-node-a-telemetry-400",
+            "claimed_sent_at": "2026-01-02T10:00:00Z",
+            "claimed_sha256": "49dd87486b53de35484ad84e72e24b5e86d72de295cf75614af482b13061321f",
+            "f01_protocol_version": "f01-msg/3.0",
+            "f01_digest": "49dd87486b53de35484ad84e72e24b5e86d72de295cf75614af482b13061321f",
+            "claimed_channel_ids": [
+              "synth-air-t"
+            ]
+          },
+          "transport": {
+            "mode": "envelope",
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "observed_qos": 1,
+            "observed_retain": false,
+            "observed_dup": false,
+            "observed_user_properties": [],
+            "received_payload_len": 1068,
+            "received_payload_sha256": "a550dc377362192d07646a469c4730b41eb71223f0dc853cef119155d402b25e",
+            "broker_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "broker_client_id": "a7-tls-device",
+            "broker_qos": 1,
+            "broker_retain": false,
+            "broker_authenticated_flag": true,
+            "raw_bytes_len": 587,
+            "raw_bytes_sha256": "138a3b7cbd08d5c5d268b3feca5de49b8d1ee8f20492b198f3bf54e888f7be57"
+          }
+        },
+        "boundary": {
+          "name": "t01",
+          "journal_path": "/tmp/a7cp01-run.4TZCERBJ/boundaries/t01/journal.jsonl",
+          "config_path": "/tmp/a7cp01-run.4TZCERBJ/boundaries/t01/config.json",
+          "mode": "envelope",
+          "protocol": "v5",
+          "client_id": "a7-boundary-t01",
+          "username": "synth-principal-boundary",
+          "port": 18854,
+          "exit_code": null,
+          "pid": 19613,
+          "network_namespace": "net:[4026532085]"
+        }
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:48.410794Z",
+      "finished_utc": "2026-12-02T23:15:48.640212Z",
+      "duration_s": 0.2294
+    },
+    {
+      "control_id": "A7-T02",
+      "family": "tls",
+      "title": "untrusted server CA refused",
+      "expected": "certificate verification rejects an untrusted CA",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "connection": {
+          "connected": false,
+          "reason_code": null,
+          "reason_text": null,
+          "exception_type": "SSLCertVerificationError",
+          "exception_text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:992)",
+          "timed_out": false,
+          "tls": null,
+          "protocol": "v5",
+          "client_id": "a7-tls-untrusted",
+          "username": "synth-principal-dev-a"
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:48.642537Z",
+      "finished_utc": "2026-12-02T23:15:48.645715Z",
+      "duration_s": 0.0032
+    },
+    {
+      "control_id": "A7-T03",
+      "family": "tls",
+      "title": "wrong server identity refused",
+      "expected": "certificate verification rejects a hostname mismatch",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "connection": {
+          "connected": false,
+          "reason_code": null,
+          "reason_text": null,
+          "exception_type": "SSLCertVerificationError",
+          "exception_text": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: IP address mismatch, certificate is not valid for '127.0.0.1'. (_ssl.c:992)",
+          "timed_out": false,
+          "tls": null,
+          "protocol": "v5",
+          "client_id": "a7-tls-wronghost",
+          "username": "synth-principal-dev-a"
+        }
+      },
+      "evidence": {},
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:48.647187Z",
+      "finished_utc": "2026-12-02T23:15:48.650658Z",
+      "duration_s": 0.0035
+    },
+    {
+      "control_id": "A7-T04",
+      "family": "tls",
+      "title": "plaintext is refused on a TLS listener",
+      "expected": "plaintext MQTT cannot establish a session and broker reports TLS failure",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "connection": {
+          "connected": false,
+          "reason_code": null,
+          "reason_text": null,
+          "exception_type": null,
+          "exception_text": null,
+          "timed_out": true,
+          "tls": null,
+          "protocol": "v5",
+          "client_id": "a7-tls-plaintext",
+          "username": "synth-principal-dev-a"
+        }
+      },
+      "evidence": {
+        "broker_lines": [
+          "2026-12-02T23:15:48: Client connection from 127.0.0.1 failed: error:0A00010B:SSL routines::wrong version number."
+        ]
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:48.653060Z",
+      "finished_utc": "2026-12-02T23:15:51.653735Z",
+      "duration_s": 3.0007
+    },
+    {
+      "control_id": "A7-T05",
+      "family": "tls",
+      "title": "mTLS certificate identity reaches the boundary",
+      "expected": "valid client certificate maps its CN to the broker principal",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "connection": {
+          "connected": true,
+          "reason_code": 0,
+          "reason_text": "Success",
+          "exception_type": null,
+          "exception_text": null,
+          "timed_out": false,
+          "tls": {
+            "tls_version": "TLSv1.3",
+            "cipher": "TLS_AES_256_GCM_SHA384",
+            "cipher_protocol": "TLSv1.3",
+            "verify_mode": "CERT_REQUIRED",
+            "check_hostname": true
+          },
+          "protocol": "v5",
+          "client_id": "a7-mtls-device",
+          "username": "synth-principal-dev-b"
+        },
+        "certificate_principal": "synth-principal-dev-a",
+        "connect_username": "synth-principal-dev-b",
+        "publisher": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 0,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        }
+      },
+      "evidence": {
+        "receiver": {
+          "seq": 6,
+          "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+          "observed_qos": 1,
+          "observed_retain": false,
+          "observed_dup": false,
+          "observed_mid": 1,
+          "observed_user_properties": [],
+          "observed_other_properties": {},
+          "payload_len": 1069,
+          "payload_sha256": "45ba98a64e8a887ec9636cef4fbe5a6cbfab3e18b6c2946274ff998f507e4705",
+          "raw_sha256": "e59eaa5d0463b27ca4752fc0e4ed98863a39c2e8018e79283e5a8605aeab4579",
+          "raw_len": 587,
+          "repeat_observation": "first_observation",
+          "admitted": true,
+          "stage": "trusted_context.accepted",
+          "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+          "f01_outcome": "accepted",
+          "f01_rejection_stage": null,
+          "f01_rejection_reason": null,
+          "trusted": {
+            "trusted_principal": "synth-principal-dev-a",
+            "trusted_node_id": "synth-node-a",
+            "trusted_tenant_id": "synth-tenant-alpha",
+            "trusted_role": "main",
+            "trusted_deployment": {
+              "mode": "simulation",
+              "environment": "a7-synth-env"
+            },
+            "trusted_binding_revision": 3,
+            "trusted_session_id": "synth-session-a1",
+            "trusted_boot_id": "synth-boot-a1",
+            "trusted_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "trusted_transport_metadata_source": "envelope"
+          },
+          "claims": {
+            "claimed_node_id": "synth-node-a",
+            "claimed_boot_id": "synth-boot-a1",
+            "claimed_session_id": "synth-session-a1",
+            "claimed_binding_revision": 3,
+            "claimed_mode": "simulation",
+            "claimed_environment": "a7-synth-env",
+            "claimed_stream": "telemetry",
+            "claimed_kind": "telemetry",
+            "claimed_direction": "up",
+            "claimed_sequence": 401,
+            "claimed_event_id": "evt-synth-node-a-telemetry-401",
+            "claimed_sent_at": "2026-01-02T10:00:00Z",
+            "claimed_sha256": "03f471a58838d221d3d7965e7e7703bd9898c81a0251b35f758126eebf284334",
+            "f01_protocol_version": "f01-msg/3.0",
+            "f01_digest": "03f471a58838d221d3d7965e7e7703bd9898c81a0251b35f758126eebf284334",
+            "claimed_channel_ids": [
+              "synth-air-t"
+            ]
+          },
+          "transport": {
+            "mode": "envelope",
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "observed_qos": 1,
+            "observed_retain": false,
+            "observed_dup": false,
+            "observed_user_properties": [],
+            "received_payload_len": 1069,
+            "received_payload_sha256": "45ba98a64e8a887ec9636cef4fbe5a6cbfab3e18b6c2946274ff998f507e4705",
+            "broker_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "broker_client_id": "a7-mtls-device",
+            "broker_qos": 1,
+            "broker_retain": false,
+            "broker_authenticated_flag": true,
+            "raw_bytes_len": 587,
+            "raw_bytes_sha256": "e59eaa5d0463b27ca4752fc0e4ed98863a39c2e8018e79283e5a8605aeab4579"
+          }
+        },
+        "boundary": {
+          "name": "t05",
+          "journal_path": "/tmp/a7cp01-run.4TZCERBJ/boundaries/t05/journal.jsonl",
+          "config_path": "/tmp/a7cp01-run.4TZCERBJ/boundaries/t05/config.json",
+          "mode": "envelope",
+          "protocol": "v5",
+          "client_id": "a7-boundary-t05",
+          "username": "synth-principal-boundary",
+          "port": 18854,
+          "exit_code": null,
+          "pid": 19726,
+          "network_namespace": "net:[4026532085]"
+        }
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:51.655916Z",
+      "finished_utc": "2026-12-02T23:15:51.916556Z",
+      "duration_s": 0.2607
+    },
+    {
+      "control_id": "A7-T06",
+      "family": "tls",
+      "title": "mTLS listener requires a client certificate",
+      "expected": "missing client certificate is rejected at TLS handshake",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "connection": {
+          "connected": false,
+          "reason_code": null,
+          "reason_text": null,
+          "exception_type": null,
+          "exception_text": null,
+          "timed_out": true,
+          "tls": null,
+          "protocol": "v5",
+          "client_id": "a7-mtls-no-cert",
+          "username": "synth-principal-dev-a"
+        }
+      },
+      "evidence": {
+        "broker_lines": [
+          "2026-12-02T23:15:51: OpenSSL Error[0]: error:0A0000C7:SSL routines::peer did not return a certificate"
+        ]
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:51.918816Z",
+      "finished_utc": "2026-12-02T23:15:54.922713Z",
+      "duration_s": 3.0039
+    },
+    {
+      "control_id": "A7-T07",
+      "family": "tls",
+      "title": "mTLS listener rejects an untrusted client CA",
+      "expected": "untrusted client certificate fails verification at the broker",
+      "status": "PASS",
+      "causal_stage": "tls",
+      "observed": {
+        "connection": {
+          "connected": false,
+          "reason_code": null,
+          "reason_text": null,
+          "exception_type": null,
+          "exception_text": null,
+          "timed_out": true,
+          "tls": null,
+          "protocol": "v5",
+          "client_id": "a7-mtls-untrusted",
+          "username": "synth-principal-dev-a"
+        }
+      },
+      "evidence": {
+        "broker_lines": [
+          "2026-12-02T23:15:54: OpenSSL Error[0]: error:0A000086:SSL routines::certificate verify failed"
+        ]
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:54.925021Z",
+      "finished_utc": "2026-12-02T23:15:57.929895Z",
+      "duration_s": 3.0049
+    },
+    {
+      "control_id": "A7-C01",
+      "family": "configuration_preflight",
+      "title": "synthetic ACL rejects trusted namespace write deviations",
+      "expected": "baseline accepted; added trusted write, anonymous grant and pattern rule rejected",
+      "status": "PASS",
+      "causal_stage": "acl_preflight",
+      "observed": {
+        "baseline_sha256": "c5fece5e31d88371de2cc522c85f1a89cf2a85097945c29c84564f07f91a6294",
+        "rejected_mutations": 3
+      },
+      "evidence": {},
+      "notes": [
+        "ACL-only preflight; not yet bound to actual broker configuration or process."
+      ],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:57.932081Z",
+      "finished_utc": "2026-12-02T23:15:57.932223Z",
+      "duration_s": 0.0002
+    },
+    {
+      "control_id": "A7-P01",
+      "family": "principal_propagation",
+      "title": "envelope mode: authenticated principal of device A (tenant alpha) reaches the boundary",
+      "expected": "the broker-derived principal is synth-principal-dev-a, mapped to synth-node-a in synth-tenant-alpha; raw application bytes are preserved exactly; the trusted context is admitted",
+      "status": "PASS",
+      "causal_stage": "trusted_context.accepted",
+      "observed": {
+        "trusted_principal": "synth-principal-dev-a",
+        "trusted_node_id": "synth-node-a",
+        "trusted_tenant_id": "synth-tenant-alpha",
+        "raw_bytes_sha256": "f42da2be0087007d139847ec8e0d50a49e590bc3f1f7e9e714f022e1e5c52015",
+        "raw_bytes_match_publisher": true,
+        "envelope_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+        "admitted": true
+      },
+      "evidence": {
+        "broker_lines": [
+          "2026-12-02T23:15:58: Received PUBLISH from a7-dev-a-1 (d0, q1, r0, m1, 'a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (587 bytes))",
+          "2026-12-02T23:15:58: A7-PLUGIN envelope user=synth-principal-dev-a client=a7-dev-a-1 src=a7/v1/synth-tenant-alpha/synth-node-a/telemetry dst=a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry qos=1 retain=0 rawlen=587 envlen=1065",
+          "2026-12-02T23:15:58: Sending PUBLISH to a7-boundary-p01 (d0, q1, r0, m1, 'a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry', ... (1065 bytes))"
+        ],
+        "receiver": {
+          "seq": 6,
+          "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+          "observed_qos": 1,
+          "observed_retain": false,
+          "observed_dup": false,
+          "observed_mid": 1,
+          "observed_user_properties": [],
+          "observed_other_properties": {},
+          "payload_len": 1065,
+          "payload_sha256": "e3d729f2ccc52c62972a2faa7507982acd5083b7771b6a6a591442fbf1ee2077",
+          "raw_sha256": "f42da2be0087007d139847ec8e0d50a49e590bc3f1f7e9e714f022e1e5c52015",
+          "raw_len": 587,
+          "repeat_observation": "first_observation",
+          "admitted": true,
+          "stage": "trusted_context.accepted",
+          "reason": "broker-authenticated principal mapped to server-owned node; all server-owned bindings and capabilities satisfied",
+          "f01_outcome": "accepted",
+          "f01_rejection_stage": null,
+          "f01_rejection_reason": null,
+          "trusted": {
+            "trusted_principal": "synth-principal-dev-a",
+            "trusted_node_id": "synth-node-a",
+            "trusted_tenant_id": "synth-tenant-alpha",
+            "trusted_role": "main",
+            "trusted_deployment": {
+              "mode": "simulation",
+              "environment": "a7-synth-env"
+            },
+            "trusted_binding_revision": 3,
+            "trusted_session_id": "synth-session-a1",
+            "trusted_boot_id": "synth-boot-a1",
+            "trusted_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "trusted_transport_metadata_source": "envelope"
+          },
+          "claims": {
+            "claimed_node_id": "synth-node-a",
+            "claimed_boot_id": "synth-boot-a1",
+            "claimed_session_id": "synth-session-a1",
+            "claimed_binding_revision": 3,
+            "claimed_mode": "simulation",
+            "claimed_environment": "a7-synth-env",
+            "claimed_stream": "telemetry",
+            "claimed_kind": "telemetry",
+            "claimed_direction": "up",
+            "claimed_sequence": 201,
+            "claimed_event_id": "evt-synth-node-a-telemetry-201",
+            "claimed_sent_at": "2026-01-02T10:00:00Z",
+            "claimed_sha256": "d466be45f19802d2c496b5f6aa965069605dd740c875c440c44c5718447dfdb0",
+            "f01_protocol_version": "f01-msg/3.0",
+            "f01_digest": "d466be45f19802d2c496b5f6aa965069605dd740c875c440c44c5718447dfdb0",
+            "claimed_channel_ids": [
+              "synth-air-t"
+            ]
+          },
+          "transport": {
+            "mode": "envelope",
+            "observed_topic": "a7/trusted/a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "observed_qos": 1,
+            "observed_retain": false,
+            "observed_dup": false,
+            "observed_user_properties": [],
+            "received_payload_len": 1065,
+            "received_payload_sha256": "e3d729f2ccc52c62972a2faa7507982acd5083b7771b6a6a591442fbf1ee2077",
+            "broker_source_topic": "a7/v1/synth-tenant-alpha/synth-node-a/telemetry",
+            "broker_client_id": "a7-dev-a-1",
+            "broker_qos": 1,
+            "broker_retain": false,
+            "broker_authenticated_flag": true,
+            "raw_bytes_len": 587,
+            "raw_bytes_sha256": "f42da2be0087007d139847ec8e0d50a49e590bc3f1f7e9e714f022e1e5c52015"
+          }
+        },
+        "publisher": {
+          "published": true,
+          "mid": 1,
+          "reason_code": 0,
+          "timed_out": false,
+          "exception_type": null,
+          "exception_text": null
+        },
+        "connect": {
+          "connected": true,
+          "reason_code": 0,
+          "reason_text": "Success",
+          "exception_type": null,
+          "exception_text": null,
+          "timed_out": false,
+          "tls": null,
+          "protocol": "v5",
+          "client_id": "a7-dev-a-1",
+          "username": "synth-principal-dev-a"
+        },
+        "boundary": {
+          "name": "p01",
+          "journal_path": "/tmp/a7cp01-run.4TZCERBJ/boundaries/p01/journal.jsonl",
+          "config_path": "/tmp/a7cp01-run.4TZCERBJ/boundaries/p01/config.json",
+          "mode": "envelope",
+          "protocol": "v5",
+          "client_id": "a7-boundary-p01",
+          "username": "synth-principal-boundary",
+          "port": 18858,
+          "exit_code": null,
+          "pid": 19951,
+          "network_namespace": "net:[4026532085]"
+        }
+      },
+      "notes": [],
+      "error_type": null,
+      "error": null,
+      "traceback": null,
+      "started_utc": "2026-12-02T23:15:57.934065Z",
+      "finished_utc": "2026-12-02T23:15:58.138581Z",
+      "duration_s": 0.2045
+    }
+  ]
+}
