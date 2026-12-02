@@ -1749,9 +1749,9 @@ def test_condition_source_callsite_and_proof_references_resolve():
                        for alias in node.names) for node in plugin_tree.body)
     assert '_evaluate_crops' in _ast_call_targets(plugin_bytes.decode('utf-8'), 'evaluate')
 
-    # Pin the grammar data reached by the guard resolver and retain its
-    # bounded/fail-closed status; matrix presence is not validator-domain
-    # completeness or a proof of every accepted key.
+    # Pin the grammar data reached by the guard resolver and its reviewed
+    # finite-domain disposition; validator permissiveness is not support for
+    # every Python key or approval of the scientific profile.
     matrix_relative = 'config/f02_b3_2_feature_contracts.json'
     matrix_bytes = (root / matrix_relative).read_bytes()
     assert inventory['source_files'][matrix_relative] == hashlib.sha256(matrix_bytes).hexdigest()
@@ -1765,9 +1765,21 @@ def test_condition_source_callsite_and_proof_references_resolve():
         'rules.profile_validator.validate_profiles',
         'preprocessing.feature_compatibility._resolve_dynamic_profile',
     }
-    assert dynamic_rule2['structural_status'] == 'UNESTABLISHED'
-    assert dynamic_rule2['static_intersection_status'] == 'BOUNDED_ONLY'
+    assert dynamic_rule2['structural_status'] == 'COMPLETE'
+    assert dynamic_rule2['static_intersection_status'] == 'COMPLETE'
     assert dynamic_rule2['unsupported_syntax_status'] == 'FAIL_CLOSED'
+    rule2_templates = [row for row in matrix['dynamic_profile_grammar'] if row['boundary'] == 'rule2']
+    containers = [row for row in rule2_templates if row['feature'].startswith('rule2.profile_container_')]
+    assert len(rule2_templates) == 192 and len(containers) == 20
+    assert all(matrix['contracts'][row['feature']]['rule2_container_diagnostic'] is True
+               and matrix['contracts'][row['feature']]['compatibility_role'] == 'non_measurement'
+               for row in containers)
+    assert 'test_f02_b3_2_s1_r4::test_rule2_actual_terminal_structural_container_diagnostic' in coverage['G02-06']['mandatory_proof_nodes']
+    assert 'test_f02_b3_2_s1_r4::test_rule2_structural_container_fail_closed_controls' in coverage['G02-06']['mandatory_proof_nodes']
+    assert 'test_f02_b3_2_s1_r4::test_rule2_internal_anchor_note_remains_unmapped_and_rejected' in coverage['G02-06']['mandatory_proof_nodes']
+    assert 'test_f02_b3_2_s3_r25_global_inventory::test_rule2_crop_alias_whole_language_agrees_with_structured_templates' in coverage['G02-07']['mandatory_proof_nodes']
+    assert 'test_f02_b3_2_s3_r25_global_inventory::test_rule2_reference_static_languages_and_supported_identity_partitions' in coverage['G02-07']['mandatory_proof_nodes']
+    assert 'outside the string grammar' in dynamic_rule2['accepted_but_unmapped']
 
     dynamic_by_boundary = {item['boundary']: item for item in inventory['dynamic_grammars']}
     ventilation = dynamic_by_boundary['ventilation']

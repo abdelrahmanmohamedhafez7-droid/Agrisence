@@ -1,0 +1,3 @@
+123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24  config/f02_b3_2_feature_contracts.json
+c4dbbca61bff8113c50cd64015d5321d5f113c6285d16199ef8fc2ad363c7ab7  docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json
+9486ccc39c8a975f030e0c8cb30bccf3d09eaf5454aeee942a98d18c2ae3ee51  docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json
