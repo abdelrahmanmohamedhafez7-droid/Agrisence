@@ -1,0 +1,74 @@
+ISOLATION_ASSIGNED_DATABASE=/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3
+ISOLATION_ROOT=/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp
+ISOLATION_PYTEST_COMMAND=/home/user/.cache/agrisense-b32/venv/bin/python -m pytest -p pytest_db_isolation --basetemp /tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/pytest-tmp/basetemp -q tests/test_f02_b3_2_s3_r25_global_inventory.py::test_rule2_reference_static_languages_and_supported_identity_partitions docs/M3/evidence/f02-b3-2-s3-r26/greenhouse-source-probe/test_unmapped_supported_reads.py tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs tests/test_f02_b3_2_s3_r25_global_inventory.py::test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations --tb=short --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r26/committed-source-65ecb22/proof.xml
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_condition_source_callsite_and_proof_references_resolve __________
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1774: in test_condition_source_callsite_and_proof_references_resolve
+    assert ventilation['static_intersection_status'] == 'BOUNDED_ONLY'
+E   AssertionError: assert 'COMPLETE' == 'BOUNDED_ONLY'
+E     
+E     - BOUNDED_ONLY
+E     + COMPLETE
+=============================== warnings summary ===============================
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:59: SyntaxWarning: invalid escape sequence '\['
+    for root in ('args\[0\]', 'payload', 'soil'):
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:92: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('soil','rule1'), ('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:93: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:111: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]', 'rule1'), ('payload','rule1'), ('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:112: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:150: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('soil','rule1'),('payload','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:151: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:200: SyntaxWarning: invalid escape sequence '\['
+    for root,consumer in [('args\[0\]','rule1'),('payload','rule1'),('soil','rule1'),
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:201: SyntaxWarning: invalid escape sequence '\['
+    ('args\[0\]\.context\.soil_analysis','greenhouse_request')]:
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1608: SyntaxWarning: invalid escape sequence '\.'
+    for field in ('temp_10m','rh_10m'):s3alias('ventilation','forecast\.'+field,'rule3.forecast_'+field,'derived_prediction',vent)
+
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+  scripts/generate_f02_b3_2_partial_matrix.py:1620: SyntaxWarning: invalid escape sequence '\['
+    for root in ('active_command','active_operations\[\d+\]'):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_f02_b3_2_s3_r25_global_inventory.py::test_condition_source_callsite_and_proof_references_resolve
+1 failed, 4 passed, 22 warnings in 15.23s
+ISOLATION_CHILD_REPORT={"application_db_path": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3", "assigned_database_path": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3", "environment_database_path": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3", "executable": "/home/user/.cache/agrisense-b32/python312/bin/python3.12", "executable_sha256": "22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed", "isolation_root": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp", "misspelled_variable_present": false, "pid": 45186, "ppid": 45184, "pragma_database_list": [{"file": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3", "name": "main", "seq": 0}], "pragma_main_path": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3", "pytest_tmpdir": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/pytest-tmp", "status": "PASS", "store_db_path": "/tmp/agrisense-b32-audit-tmp-bDaeYD2l/agrisense-pytest-isolation-7m_z0ttp/app.sqlite3", "uid": 1001, "verified_at_utc": "2026-12-02T11:24:23.866481+00:00"}
+ISOLATION_CHILD_STATUS=PASS

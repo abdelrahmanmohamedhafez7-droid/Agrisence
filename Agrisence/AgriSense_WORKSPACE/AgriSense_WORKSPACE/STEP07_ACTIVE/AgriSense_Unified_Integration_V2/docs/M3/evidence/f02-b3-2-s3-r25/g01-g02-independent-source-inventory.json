@@ -772,7 +772,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "source_reconciliation": "The 19 guard calls and 27 callable signatures are independently AST-bound by R25 and the R1 540 path witnesses reverse-cover the existing 528 S3 rows. This covers actual entry sites and represented rows, not completeness of every source read. The actual greenhouse supported reads listed under G01-02 are absent from the alias catalog, so source-to-family completeness is not established."
     },
     {
       "condition_id": "G01-02",
@@ -852,7 +853,8 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "newly_observed_unmapped_supported_reads": "Adapter source reads args[0].api_version, args[0].mode, args[0].request_id, args[0].context.environment, args[0].context.farm and args[0].context.plot, for which the present static alias catalog has no match. Typed-evidence rejection remains fail-closed; exact family disposition/correction and actual-boundary verification remain pending."
+      "newly_observed_unmapped_supported_reads": "Adapter source reads args[0].api_version, args[0].mode, args[0].request_id, args[0].context.environment, args[0].context.farm and args[0].context.plot, for which the present static alias catalog has no match. Typed-evidence rejection remains fail-closed; exact family disposition/correction and actual-boundary verification remain pending. Real entry rejection, exact path/evidence and no authority were verified in the passing greenhouse probe node in committed-source-65ecb22, in a run with an unrelated failing source-binding node; the latter was corrected and passed at 1881f1d.",
+      "source_reconciliation": "services/rule4_simulation.py:169-285,513-584: named signature guard precedes profile selection; exact unique media/method selection, allowed-media and stage gates, finite threshold and no-actuation branches; R5 69-row oracle, R8 eight-field profile grammar, R9 two positional direct-guard aliases. rules/backend_adapter.py:325-564: soil-only optional exclusion precedes whole-request guard; api version/mode/context/readings/config validation, seven reading families, optional irrigation and R4 branches; R5 37-row greenhouse oracle, R9 96 S1/S2 aliases and D01. Six actual supported scalar reads remain unmapped as separately listed, verified at real boundary in committed-source-65ecb22."
     },
     {
       "condition_id": "G01-03",
@@ -930,7 +932,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "source_reconciliation": "services/water_source.py:118-292,295-355: selected tank level vs float mutually exclusive; network and alternative require selected object, quality, timestamps and freshness; invalid/missing selected types fail closed. services/pump_simulation.py:1867-1960: set_policy guards signature before scope, finite limits, time and persistence checks. R5 water/policy source oracles and R10 metadata preserve typed evidence/authority scope. This is a finite family reconciliation, not proof that every delegated read has been exhausted."
     },
     {
       "condition_id": "G01-04",
@@ -1024,7 +1027,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "source_reconciliation": "api/unified_workflow.py:343-882 guards irrigation block before reading moisture/water level, dose, state, medium/method, simulation and water source; scope and persisted policy are resolved separately. services/pump_simulation.py:1468-1857 and 1963-2283 guard before create/transition validation and persistence; create reads irrigation selector/water source and persisted effective policy; transition reads delivered_ml, flow_ml_per_min, reason, water_level and water_source by event. R6 family oracles and accepted D02/D03 retain precedence/pre-write proofs; not yet a complete delegated-source crosswalk."
     },
     {
       "condition_id": "G01-05",
@@ -1293,7 +1297,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "source_reconciliation": "services/vent_controller.py:593-650,661-680,1072-1800: guards inputs before climate/weather, policy/projection, Rule3/light and selected profile resolution. services/vent_simulation.py guard locations 784,1814,2033,2237,2627,2913,3007,3190,3283,3452,3559 cover initialization, override, create, safety, acknowledge/start/pending/confirm/fail/cancel; R6 lifecycle identity/action/confirmation and initialization/climate tests, plus D04/D05, supply accepted bounded branches. G02-08 records modern/legacy selected context. Exhaustive source-family reconciliation remains pending."
     },
     {
       "condition_id": "G01-06",
@@ -2344,7 +2349,7 @@
       "carrier_applicability_complete": false,
       "missing_error_conditional_complete": false,
       "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2360,8 +2365,15 @@
       "symbolic_crop_alias_scope": "3269 static crop alias languages restricted to literal tokens and decimal-index repetition; structural template feature agreement, plus unsupported-operator and wrong-feature controls; reference paths and full validator-key-domain proof remain separate.",
       "supplementary_junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-symbolic-focused-junit.xml",
       "supplementary_execution_status": "PASS_DIRTY_SOURCE_3bfb38c974e446934582ff9243b098de7ac7058f205458e63c23485e35abe506",
-      "new_mandatory_execution": "ACCEPTED_BOUNDED_PRECOMMIT_ONLY; COMMITTED_EXECUTION_PENDING",
-      "reference_intersection_proof": "Committed 95fce97: 372 anchored escaped literal reference aliases uniformly reference_metadata; all remaining Rule2 static languages miss the reference descendant prefixes for both roots; ordinary/delimited/empty/non-string/missing/unknown/fabricated identities tested with evidence identity and no authority. A new complement check for non-crop aliases against crop roots is pending committed execution and independent review."
+      "new_mandatory_execution": "TWO_CROP_NODES_PASS_COMMITTED_8b09dd5; REFERENCE_NODE_PASS_COMMITTED_65ecb22; INDEPENDENT_REVIEW_PENDING",
+      "reference_intersection_proof": "Committed focused 65ecb22: 372 anchored escaped literal reference aliases uniformly reference_metadata; every other Rule2 static alias language misses the canonical reference descendant prefixes, and every non-crop alias language misses both canonical crop descendant roots. Positive intersection control and ordinary/delimited/empty/non-string/missing/unknown/fabricated identity partitions pass with identity and no-authority checks. G02-07 selected-node evidence for 65ecb22 is a passing case in a five-case run with one unrelated inventory source-binding failure, fixed in 1881f1d; independent review pending.",
+      "focused_execution": {
+        "candidate": "65ecb22f6167811ae2815a1b17c0acdb24afcc02",
+        "tree": "694492ade318d6e40a58e49a9fe3b8266568e3d1",
+        "junit": "docs/M3/evidence/f02-b3-2-s3-r26/committed-source-65ecb22/proof.xml",
+        "junit_sha256": "2ab8599b2e54e8f6461e2e916818bab56d6cefe1171c839d83c3bc8f5329616e",
+        "status": "THIS_NODE_PASSED_OTHER_NODE_FAILED"
+      }
     },
     {
       "condition_id": "G02-08",
@@ -2815,7 +2827,7 @@
         "nonnegative list indices",
         "validator-admitted Python-only non-string keys may remain unmapped"
       ],
-      "reference_intersection_disposition": "Current 31 x 12 escaped anchored literal aliases use rule2.reference_metadata; all other Rule2 alias languages are checked against canonical reference descendant prefixes by committed focused proof at 95fce97; revised crop-complement check pending execution.",
+      "reference_intersection_disposition": "At 65ecb22 the 31 x 12 escaped anchored literal reference aliases all map to reference_metadata; every other Rule2 static alias language misses canonical reference descendant prefixes and every non-crop alias misses canonical crop descendant prefixes. Focused node passed; independent review pending.",
       "accepted_but_unmapped": "Validator permits Python-only non-string and empty reference keys and arbitrary additional metadata. Resolver maps only nonempty string reference identities and 12 declared fields. Stage/period keys may likewise be validator-admissible but outside the string grammar. Typed evidence is rejected, not conferred authority."
     },
     {

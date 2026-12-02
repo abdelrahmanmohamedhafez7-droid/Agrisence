@@ -1,0 +1,1 @@
+Initial focused launch stopped before pytest because `pip freeze` omitted pip itself, so its digest differed from the approved `pip freeze --all` capture. No tests or application were run. The captured partial freeze is retained. The corrected precheck uses `pip freeze --all`; the runtime was not changed.
