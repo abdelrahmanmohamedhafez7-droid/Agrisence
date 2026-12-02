@@ -43,12 +43,12 @@ BACKEND_ROOT="$(cd "$A7_ROOT/../../../.." && pwd)"
 REPO_ROOT="$(git -C "$BACKEND_ROOT" rev-parse --show-toplevel)"
 TOOLCHAIN_ROOT="${A7_TOOLCHAIN_ROOT:-$(cat /tmp/a7cp01_root_path 2>/dev/null || true)}"
 [ -n "$TOOLCHAIN_ROOT" ] || { echo "A7_TOOLCHAIN_ROOT is not set and /tmp/a7cp01_root_path is absent" >&2; exit 65; }
-TOOLCHAIN_ROOT="$(cd "$TOOLCHAIN_ROOT" && pwd)"
-
+# Never canonicalise an untrusted alias or chmod/mkdir a supplied root.
+# Validation occurs before creating any run artifacts; only a fresh empty,
+# executor-owned, mode-0700 direct child of /tmp is accepted.
+python3 "$HERE/a7h/private_root.py" toolchain "$TOOLCHAIN_ROOT" || exit 65
 RUN_ROOT="${A7_RUN_ROOT:-$(mktemp -d /tmp/a7cp01-run.XXXXXXXX)}"
-mkdir -p "$RUN_ROOT"
-chmod 700 "$RUN_ROOT"
-RUN_ROOT="$(cd "$RUN_ROOT" && pwd)"
+python3 "$HERE/a7h/private_root.py" run "$RUN_ROOT" || exit 65
 PORT_BASE="${A7_PORT_BASE:-18840}"
 EVIDENCE_DIR="$A7_ROOT/evidence"
 
@@ -361,7 +361,7 @@ log "run_root=$RUN_ROOT"
 log "suite_exit=$SUITE_EXIT pytest_exit=$PYTEST_EXIT"
 log "RUNNER_DONE"
 
-if [ "$PYTEST_EXIT" -ne 0 ]; then
+if [ "$SUITE_EXIT" -ne 0 ] || [ "$PYTEST_EXIT" -ne 0 ]; then
 	exit 70
 fi
 exit 0

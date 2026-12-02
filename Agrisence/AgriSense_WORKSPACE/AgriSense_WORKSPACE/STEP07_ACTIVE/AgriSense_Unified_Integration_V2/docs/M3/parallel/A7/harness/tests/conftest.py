@@ -68,6 +68,7 @@ class BrokerManager:
         )
         path = self.run_root.path("acls", f"{name}.acl")
         path.write_text(text, encoding="utf-8")
+        path.chmod(0o600)
         self.acl_paths[name] = path
         return path
 
