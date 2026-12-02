@@ -1363,7 +1363,16 @@
       ],
       "bidirectional_path_coverage": false,
       "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
+      "carrier_applicability_complete": true,
+      "source_applicability_disposition": "CENTRALLY_ACCEPTED_WITHIN_DEMONSTRATED_SCOPE_CURRENT_EXECUTION_PENDING",
+      "source_applicability_evidence": "docs/M3/evidence/f02-b3-2-s3-r25/g01-06-source-applicability-reconciliation.md",
+      "supplementary_verification_nodes": [
+        "test_f02_b3_2_s3_r6::test_vent_shared_profile_carrier_reports_first_detected_context",
+        "test_f02_b3_2_s1_r2::test_valid_backend_optional_evidence_preserves_other_rule_execution",
+        "test_f02_b3_2_s1_r2::test_backend_no_fallback_for_all_three_and_texture",
+        "test_f02_b3_2_s1_r3::test_direct_helper_then_s1_helper_does_not_duplicate_or_lose_identity"
+      ],
+      "current_candidate_execution": "NOT_RUN",
       "missing_error_conditional_complete": false,
       "evidence_identity_authority_complete": false,
       "ambiguity_status": "BOUNDED_ONLY",
