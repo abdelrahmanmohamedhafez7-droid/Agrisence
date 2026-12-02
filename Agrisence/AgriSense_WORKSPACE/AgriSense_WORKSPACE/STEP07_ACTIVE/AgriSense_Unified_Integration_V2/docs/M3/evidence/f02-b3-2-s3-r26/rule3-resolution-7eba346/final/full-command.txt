@@ -1,0 +1,1 @@
+FULL_COMMAND=/home/user/.cache/agrisense-b32/venv/bin/python scripts/f02_b3_2_runtime/isolated_pytest.py -q tests tests_disease -ra --tb=short --junitxml=/home/user/.cache/agrisense-b32/final-rule3-7eba346/full-regression.xml

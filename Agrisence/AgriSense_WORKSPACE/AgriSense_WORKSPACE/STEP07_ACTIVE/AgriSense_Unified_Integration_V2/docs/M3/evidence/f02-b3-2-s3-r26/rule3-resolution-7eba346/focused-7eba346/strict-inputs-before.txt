@@ -1,0 +1,4 @@
+123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24  config/f02_b3_2_feature_contracts.json
+812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2  docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json
+98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff  docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json
+22cffbbb9656731504b047cef5447aba4d7272bd536864e65c063fb5dd240261  docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py

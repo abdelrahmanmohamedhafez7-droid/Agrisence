@@ -1,0 +1,15 @@
+{
+  "collected": 7658,
+  "passed": 7657,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 1,
+  "skip_reasons": [
+    {
+      "classname": "tests_disease.test_integration_contracts",
+      "name": "test_missing_ultralytics_never_silent_classifier_fallback",
+      "message": "Ultralytics installed; test the full cucumber model separately",
+      "detail": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests_disease/test_integration_contracts.py:181: Ultralytics installed; test the full cucumber model separately"
+    }
+  ]
+}
