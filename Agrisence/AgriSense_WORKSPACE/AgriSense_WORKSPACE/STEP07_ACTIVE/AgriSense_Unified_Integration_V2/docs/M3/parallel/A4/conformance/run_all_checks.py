@@ -564,27 +564,57 @@ def nc_n10(tmp: Path) -> tuple[int, str]:  # fixture journey literal mutation (R
 
 
 def nc_n11(tmp: Path) -> tuple[int, str]:  # unauthorized path via the fail-closed validator (R02)
+    """REAL negative control: build a disposable isolated repo, introduce a
+    committed out-of-lane change, and assert the validator rejects it with
+    PATH_OUTSIDE_LANE. Self-contained (uses the repo's own base commit and a
+    fake lane prefix) so it never depends on the invocation cwd and never
+    mutates the protected checkout. A control that fails for an unrelated
+    reason (e.g. REPO_NOT_FOUND) is NOT a valid pass."""
     sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
     try:
         import git_ownership
+        from git_ownership import OwnershipError, SIG_PATH_OUTSIDE_LANE
     except Exception as exc:
         return 0, f"SKIP: git_ownership import failed: {exc}"
-    synthetic = [LANE_PREFIX + "README.md",
-                 "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/"
-                 "AgriSense_Unified_Integration_V2/api/app.py"]
+    import os
+    repo = Path(tempfile.mkdtemp(prefix="a4-n11-"))
+    env = {**os.environ,
+           "GIT_AUTHOR_NAME": "A4-N11", "GIT_AUTHOR_EMAIL": "n11@a4.invalid",
+           "GIT_COMMITTER_NAME": "A4-N11", "GIT_COMMITTER_EMAIL": "n11@a4.invalid",
+           "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
+
+    def g(*args: str) -> str:
+        p = subprocess.run(["git", "-C", str(repo)] + list(args),
+                           capture_output=True, env=env)
+        if p.returncode != 0:
+            raise RuntimeError(f"git {args} exit {p.returncode}: {p.stderr.decode()[:200]}")
+        return p.stdout.decode()
+
     try:
-        git_ownership.validate(None, BASELINE, LANE_PREFIX)  # real repo: must be clean at candidate time
-        # simulate the out-of-lane condition the validator rejects:
-        repo = Path(tempfile.mkdtemp(prefix="a4-n11-"))
+        g("init", "-q", "-b", "main")
+        (repo / "seed.txt").write_text("seed\n")
+        g("add", "-A")
+        g("commit", "-qm", "base")
+        base = g("rev-parse", "HEAD").strip()
+        # a committed change OUTSIDE the (fake) lane prefix
+        (repo / "other").mkdir(parents=True, exist_ok=True)
+        (repo / "other" / "outside.txt").write_text("unauthorized\n")
+        (repo / "lane").mkdir(parents=True, exist_ok=True)
+        (repo / "lane" / "inside.txt").write_text("authorized\n")
+        g("add", "-A")
+        g("commit", "-qm", "one outside one inside")
         try:
-            git_ownership.validate(str(repo), BASELINE, LANE_PREFIX)
-            return 0, "SKIP: validator did not reject the out-of-lane probe"
-        except git_ownership.OwnershipError as exc:
-            return 1, f"OWNERSHIP FAIL [{exc.signature}] {exc.detail}"
-        finally:
-            shutil.rmtree(repo, ignore_errors=True)
+            git_ownership.validate(repo, base, "lane/", branch="main")
+            return 0, "SKIP: validator WRONGLY PASSED the out-of-lane committed change"
+        except OwnershipError as exc:
+            if exc.signature == SIG_PATH_OUTSIDE_LANE:
+                return 1, f"OWNERSHIP FAIL [{exc.signature}] {exc.detail}"
+            return 1, (f"OWNERSHIP FAIL WRONG_SIGNATURE [{exc.signature}] "
+                       f"expected {SIG_PATH_OUTSIDE_LANE}: {exc.detail}")
     except Exception as exc:
         return 0, f"SKIP: validator probe unavailable: {exc}"
+    finally:
+        shutil.rmtree(repo, ignore_errors=True)
 
 
 def nc_n8(tmp: Path) -> tuple[int, str]:  # wrong physical-authority claims
@@ -642,7 +672,7 @@ def main(argv: list[str]) -> int:
     neg_control("N8 wrong-physical-authority-claims", "forbidden physical-authority claim", nc_n8)
     neg_control("N9 invented-route-in-inventory", "ROUTE_NOT_IN_EXTRACTION", nc_n9)
     neg_control("N10 fixture-journey-literal-mutation", "JOURNEY_LITERALS_MISMATCH", nc_n10)
-    neg_control("N11 ownership-validator-rejects-out-of-lane", "OWNERSHIP FAIL", nc_n11)
+    neg_control("N11 ownership-validator-rejects-out-of-lane", "OWNERSHIP FAIL [PATH_OUTSIDE_LANE]", nc_n11)
 
     fails = [r for r in RESULTS if r[0] == "FAIL"]
     skips = [r for r in RESULTS if r[0] == "SKIP"]

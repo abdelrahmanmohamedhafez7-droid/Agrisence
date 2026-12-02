@@ -73,8 +73,8 @@
     },
     {
       "path": "conformance/run_all_checks.py",
-      "sha256": "80e998fc1711183dfcf2c6300b902aa451d40922e1ec316c53e0dfdbd2a63213",
-      "bytes": 33618
+      "sha256": "35b6d328d09d40bd2e054d4714e2ac00c76160bf78117b49cf3e1d619d7b1af2",
+      "bytes": 35146
     },
     {
       "path": "conformance/tools/build_future_design.py",
