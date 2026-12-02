@@ -1,0 +1,13 @@
+# A4-03 F01 JCS/SHA-256 vector verification — 2026-12-02T11:04:53Z
+# node: v22.22.3
+# canonicalize.js provenance: cyberphone/json-canonicalization @ 32a48195b9b20fe67b1795e39e4509f14d860b45 (fetched via codeload to lane-isolated /tmp/a4-jcs-reference)
+# canonicalize.js sha256: f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438
+# repository vector files unchanged (read-only reuse); verify-node.cjs run as-is
+
+## v1 directory
+Node v22.22.3: 47 canonical byte and SHA-256 comparisons passed; 7 malformed raw cases not tested by JSON.parse
+v1_exit=0
+
+## v2 directory
+Node v22.22.3: 51 canonical byte and SHA-256 comparisons passed; 3 malformed raw cases not tested by JSON.parse
+v2_exit=0

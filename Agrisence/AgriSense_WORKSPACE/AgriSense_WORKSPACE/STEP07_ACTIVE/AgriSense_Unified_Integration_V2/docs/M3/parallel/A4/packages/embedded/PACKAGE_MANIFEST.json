@@ -1,0 +1,63 @@
+{
+  "artifact": "PACKAGE_MANIFEST.json",
+  "package": "packages/embedded",
+  "lane": "A4",
+  "purpose": "Embedded-side integration reference reusing the accepted F01 contract references; offline only.",
+  "baseline": {
+    "frozen_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "approved_branch": "parallel/integration-preparation",
+    "execution_branch": "arena/ab4efc72-agrisence",
+    "verification": "A4-CP00 read-only entry verification (identity, ancestry, remote equality, clean tree, isolation, path ownership)"
+  },
+  "counts": {
+    "artifacts": 7
+  },
+  "artifacts": [
+    {
+      "path": "PACKAGE_SOURCES.json",
+      "bytes": 9151,
+      "sha256": "024618fe7791be051f797178c0815942316b299a67ddf83f14854998fdb46916"
+    },
+    {
+      "path": "README.md",
+      "bytes": 9529,
+      "sha256": "968396b217bb1100c2c106e9bb3bb398f3a542953888cc3a31ab963ed52a2177"
+    },
+    {
+      "path": "contract-coverage.json",
+      "bytes": 9296,
+      "sha256": "853261e9efcf1abfd06e05fad951ea0ea74f38b0897e3726ee66e93d2e605c2d"
+    },
+    {
+      "path": "f01-reference-verification.md",
+      "bytes": 5443,
+      "sha256": "fed3bc0fde191ac3fe10149db3a3877db586705ccafc1aa247f11ea3d62ef54c"
+    },
+    {
+      "path": "f01-semantic-map.md",
+      "bytes": 6787,
+      "sha256": "747603329980b8c092fae968511bf0cdfeb5a13acc76e5b99d48c195af9a40df"
+    },
+    {
+      "path": "gap-duplicate-replay-semantics.md",
+      "bytes": 5758,
+      "sha256": "b699c5a1eb8a12cfa9f0a9459f45acbf8774e11b9aabe5eecdc11f96c30d7d0f"
+    },
+    {
+      "path": "resource-ids.json",
+      "bytes": 3701,
+      "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea"
+    }
+  ],
+  "limitations": [
+    "REFERENCE_OFFLINE_ONLY: every artifact here is a structural/integration reference; nothing in this package authorizes a live protocol run, transport authentication, or physical actuation.",
+    "Gate C (C/C++/ESP32 desktop toolchain) NOT_VERIFIED \u2014 no target-language evidence exists at the R12 baseline; Python/Node checks are structural references only.",
+    "Gate D (auth/persistence/actuation on real hardware) NOT_VERIFIED \u2014 no firmware, pins, wiring, or flashing content is in scope for A4 (forbidden-content scan enforces this).",
+    "Schemas are structural projections, NOT full validators (v1/v2 projections carry explicit PROJECTION_NOT_FULL_VALIDATOR status; v3 carries the notFullValidator disclaimer).",
+    "F01 at R12 does not enforce cross-message ordering; duplicate/replay/gap consumer discipline is defined in gap-duplicate-replay-semantics.md as an A4 integration layer, not as backend behavior.",
+    "rfc8785 Python package is NOT present in the system interpreter; the reference-check driver must run under a lane-isolated venv (documented in f01-reference-verification.md). Where rfc8785 is unavailable the checks are recorded as UNEXECUTED, never faked.",
+    "No second canonicalization authority: JCS is reused (pinned cyberphone reference + rfc8785), never reimplemented by A4."
+  ],
+  "physical_operations": "FORBIDDEN \u2014 reference only; no firmware, no pins, no actuation authority (Gate D NOT_VERIFIED).",
+  "target_languages_evidence": "NOT_VERIFIED \u2014 Gate C (C/C++/ESP32 toolchain) not verified; Python/Node checks are structural references only."
+}

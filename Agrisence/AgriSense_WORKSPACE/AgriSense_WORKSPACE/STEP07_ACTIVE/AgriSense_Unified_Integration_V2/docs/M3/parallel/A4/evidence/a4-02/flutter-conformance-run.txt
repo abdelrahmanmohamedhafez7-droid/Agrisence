@@ -1,0 +1,5 @@
+A4 flutter conformance: checks_run=817 failures=0
+
+# command: python3 conformance/check_flutter_fixtures.py docs/M3/parallel/A4 .
+# exit_code: 0
+# note: offline contract checks only — NOT backend end-to-end, NOT Flutter interoperability

@@ -1,0 +1,5 @@
+# A4-03 embedded package check run — 2026-12-02T11:08:44Z
+# command: python3 conformance/check_embedded_package.py <a4_dir> <backend_root>
+# note: evidence logs use .txt extension because repo .gitignore excludes *.log (A4-02 log renamed accordingly)
+checks_run=165 failures=0
+exit_code=0

@@ -1,0 +1,13 @@
+# A4-03 F01 reference check run — 2026-12-02T11:08:52+00:00
+{
+  "part1_vectors_total": 108,
+  "part1_pass": 108,
+  "part1_fail": 0,
+  "part2_digest_comparisons": 69,
+  "part2_sha256_match": 69,
+  "part2_sha256_mismatch": 0,
+  "part2_canonical_string_representation_diffs": 0,
+  "part3_probes_total": 9,
+  "part3_pass": 9,
+  "total_failures": 0
+}

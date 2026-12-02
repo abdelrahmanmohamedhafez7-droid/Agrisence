@@ -121,3 +121,27 @@ M docs/M3/parallel/A4/interface-inventory.md
 M docs/M3/parallel/A4/interface-status-matrix.json
 M docs/M3/parallel/A4/path-ownership-manifest.txt
 M docs/M3/parallel/A4/source-evidence-manifest.json
+
+# --- A4-CP03 (A4-03 embedded package) additions ---
+A docs/M3/parallel/A4/conformance/check_embedded_package.py
+A docs/M3/parallel/A4/conformance/tools/run_f01_reference_checks.py
+A docs/M3/parallel/A4/packages/embedded/PACKAGE_MANIFEST.json
+A docs/M3/parallel/A4/packages/embedded/PACKAGE_SOURCES.json
+A docs/M3/parallel/A4/packages/embedded/README.md
+A docs/M3/parallel/A4/packages/embedded/contract-coverage.json
+A docs/M3/parallel/A4/packages/embedded/f01-reference-verification.md
+A docs/M3/parallel/A4/packages/embedded/f01-semantic-map.md
+A docs/M3/parallel/A4/packages/embedded/gap-duplicate-replay-semantics.md
+A docs/M3/parallel/A4/packages/embedded/resource-ids.json
+A docs/M3/parallel/A4/evidence/a4-03/embedded-package-check-run.txt
+A docs/M3/parallel/A4/evidence/a4-03/f01-reference-check-results.json
+A docs/M3/parallel/A4/evidence/a4-03/f01-reference-check-run.txt
+A docs/M3/parallel/A4/evidence/a4-03/node-vector-verification.txt
+M docs/M3/parallel/A4/path-ownership-manifest.txt
+M docs/M3/parallel/A4/source-evidence-manifest.json
+# Read-only sources reused (NOT modified by this lane; hashes recorded in packages/embedded/PACKAGE_SOURCES.json):
+#   iot/f01_contracts.py, iot/f02_schema.py, iot/sensor_math_reference.py, api/unified_workflow.py,
+#   contracts/f01/v{1,2,3}/message.schema.json, contracts/f01/vectors/v{1,2}/{vectors.json,verify-node.cjs},
+#   docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md, docs/M3/M3_F_F01_E2_R1_FINAL_CONTRACT_EVIDENCE.md
+# External pinned reference (NOT vendored): cyberphone/json-canonicalization node-es6/canonicalize.js
+#   @32a48195b9b20fe67b1795e39e4509f14d860b45 fetched to lane-isolated /tmp/a4-jcs-reference.

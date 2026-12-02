@@ -1,0 +1,200 @@
+{
+  "artifact": "contract-coverage.json",
+  "lane": "A4",
+  "package": "packages/embedded",
+  "status": "REFERENCE_OFFLINE_ONLY",
+  "purpose": "Machine-readable coverage map: every A4-03 required topic -> where it is covered inside this package -> the frozen-baseline authority it reuses (with sha256). Hashes are computed from the clean working tree at execution time; the offline checker re-verifies them against the baseline.",
+  "baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "topics": [
+    {
+      "topic": "identity_scopes_bindings_boot_session",
+      "covered_in": [
+        "README.md#4",
+        "gap-duplicate-replay-semantics.md#2-3"
+      ],
+      "authority": [
+        {
+          "path": "iot/f01_contracts.py",
+          "what": "Deployment(mode, environment); content identity fields node_id/boot_id/session_id/binding_revision/event_id/sequence; explicit version selection; no negotiation",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+        },
+        {
+          "path": "docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md",
+          "what": "Gate A acceptance: f01-msg/3.0 approved as reference for new isolated simulation; v1/v2 + legacy telemetry preserved",
+          "sha256": "dfb808fe117056b70d5430643cd69ecb64391b9fc6c83b53a73956658a27bfe6"
+        }
+      ],
+      "implementation_status": "IMPLEMENTED_AT_R12 (validator)",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY",
+      "limitations": "farm/plot are scope keys, not auth; no users/roles/tenants in the F01 path at R12"
+    },
+    {
+      "topic": "telemetry_heartbeat_schemas",
+      "covered_in": [
+        "README.md#5",
+        "f01-semantic-map.md#2"
+      ],
+      "authority": [
+        {
+          "path": "contracts/f01/v1/message.schema.json",
+          "what": "v1 offline structural schema (projection only)",
+          "sha256": "1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459"
+        },
+        {
+          "path": "contracts/f01/v2/message.schema.json",
+          "what": "v2 offline structural schema (projection only)",
+          "sha256": "646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38"
+        },
+        {
+          "path": "contracts/f01/v3/message.schema.json",
+          "what": "v3 offline structural schema (projection only; no proof of delivery/authority/actuator state)",
+          "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648"
+        },
+        {
+          "path": "contracts/f01/vectors/v1/vectors.json",
+          "what": "accepted telemetry/heartbeat vectors (54)",
+          "sha256": "87e2ec13e77540db923811fa4f317386ba095dcab40825dea9a0d07ad5c60c2f"
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "what": "accepted telemetry/heartbeat vectors (54)",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848"
+        }
+      ],
+      "implementation_status": "IMPLEMENTED_AT_R12 (structural validation)",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY",
+      "limitations": "schemas are necessary structural projections, NOT full validators; raw parsing/JCS/deployment/correlation/authority require separate checks"
+    },
+    {
+      "topic": "jcs_sha256_vectors_no_second_authority",
+      "covered_in": [
+        "README.md#6",
+        "f01-reference-verification.md"
+      ],
+      "authority": [
+        {
+          "path": "contracts/f01/vectors/v1/verify-node.cjs",
+          "what": "Node JCS/SHA-256 vector verifier (v1)",
+          "sha256": "c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d"
+        },
+        {
+          "path": "contracts/f01/vectors/v2/verify-node.cjs",
+          "what": "Node JCS/SHA-256 vector verifier (v2)",
+          "sha256": "c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d"
+        },
+        {
+          "path": "iot/f01_contracts.py",
+          "what": "digest semantics: content-only SHA-256, lowercase hex, MAX_DOCUMENT_BYTES=65536, MAX_IMAGE_BYTES_V2=15728640",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+        }
+      ],
+      "external_reference": {
+        "project": "cyberphone/json-canonicalization node-es6/canonicalize.js",
+        "commit": "32a48195b9b20fe67b1795e39e4509f14d860b45",
+        "sha256": "f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438",
+        "policy": "pinned reference fetched to lane-isolated /tmp; NOT vendored; A4 implements no JCS of its own"
+      },
+      "implementation_status": "IMPLEMENTED_AT_R12 (verifiers+validator)",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY (re-run recorded in evidence/a4-03)"
+    },
+    {
+      "topic": "duplicate_replay_gap_semantics",
+      "covered_in": [
+        "README.md#7",
+        "gap-duplicate-replay-semantics.md"
+      ],
+      "authority": [
+        {
+          "path": "iot/f02_schema.py",
+          "what": "iot_ingest_attempt disposition enum (accepted|duplicate|conflict|gap_quarantined|out_of_order|rejected); iot_sequence_gap table (stream, first_missing, last_missing, detected_by_sequence)",
+          "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3"
+        },
+        {
+          "path": "api/unified_workflow.py",
+          "what": "freshness/stale precedent: cycle buffer <6 / age >600 s => 409; client claims never stand in for freshness evidence",
+          "sha256": "d23808a6b93e9cffe177cae64c07668d3745e82e31de7592cca7e81ffed0029b"
+        },
+        {
+          "path": "iot/sensor_math_reference.py",
+          "what": "explicit max_gap_s/min_coverage discipline precedent (gap limits are parameters, never implicit)",
+          "sha256": "d757c3bdd3b597521d7d2295597f29794335d392805e6fd842eaea9799b3b4a6"
+        }
+      ],
+      "implementation_status": "PLANNED (ordering enforcement is NOT implemented inside F01 at R12)",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY (consumer discipline defined, source-honest limitation recorded)",
+      "limitations": "F01 validates structure only; no cross-message ordering state in f01_contracts.py; A4 consumer rules are an integration layer, not backend behavior; no change request filed"
+    },
+    {
+      "topic": "sensor_quantity_unit_quality_mapping_science_limits",
+      "covered_in": [
+        "README.md#8",
+        "f01-semantic-map.md#1-2"
+      ],
+      "authority": [
+        {
+          "path": "iot/sensor_math_reference.py",
+          "what": "fixed-hardware science reference (lux/PPFD integration discipline, coverage limits)",
+          "sha256": "d757c3bdd3b597521d7d2295597f29794335d392805e6fd842eaea9799b3b4a6"
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "what": "accepted channel/unit/quality/provenance shapes (e.g. sim-air-t degC, sim-flow-pulse, sim-lux, sim-mq135, sim-tank-level-float)",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848"
+        }
+      ],
+      "implementation_status": "IMPLEMENTED_AT_R12 (fixed-hardware limits)",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY",
+      "non_equivalences_enforced": [
+        "no tank percentage from float readings",
+        "flow volume != flow rate",
+        "lux != PPFD",
+        "MQ-135 != CO2",
+        "servo command != achieved position",
+        "pump command != delivered volume",
+        "JPEG != inference",
+        "recommendation != delivery",
+        "ack/result != physical completion",
+        "heartbeat != calibration/safety status"
+      ],
+      "limitations": "no new calibration, conversion factors, thresholds, or sensor selection (invention forbidden)"
+    },
+    {
+      "topic": "pump_vent_ab_resource_ids",
+      "covered_in": [
+        "README.md#9-10",
+        "resource-ids.json"
+      ],
+      "authority": [
+        {
+          "path": "iot/f01_contracts.py",
+          "what": "command/ack/result kind+direction binding; binding_revision rebind discipline",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+        },
+        {
+          "path": "contracts/f01/rest/v2/openapi.json",
+          "what": "REST mock v2 proposed projection (simulated:true discipline precedent; projection only, NOT a frozen contract)",
+          "sha256": "9a4d1f3fd1472a1667180135cb31e558939a0210237ae3fecbf1e872e4cfbcf2"
+        }
+      ],
+      "implementation_status": "PLANNED (logical consumer-side ids defined by A4; no backend resource registry modification)",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY",
+      "limitations": "no firmware identifiers, no pin maps, no physical actuation authority (Gate D NOT_VERIFIED)"
+    },
+    {
+      "topic": "boot_session_lifecycle_and_limits",
+      "covered_in": [
+        "README.md#4",
+        "f01-reference-verification.md#4"
+      ],
+      "authority": [
+        {
+          "path": "iot/f01_contracts.py",
+          "what": "MAX_DOCUMENT_BYTES=65536; MAX_IMAGE_BYTES_V2=15728640; safe integer 2^53-1; strict UTF-8; no negotiation/downgrade",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+        }
+      ],
+      "implementation_status": "IMPLEMENTED_AT_R12",
+      "evidence_status": "REFERENCE_OFFLINE_ONLY"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "artifact": "PACKAGE_SOURCES.json",
+  "lane": "A4",
+  "package": "packages/embedded",
+  "status": "REFERENCE_OFFLINE_ONLY",
+  "purpose": "Exact frozen-baseline identities of every read-only source reused by this package. The embedded lane reuses accepted F01 references verbatim; it never forks, edits, or re-canonicalizes them.",
+  "baseline": {
+    "frozen_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "approved_branch": "parallel/integration-preparation",
+    "execution_branch": "arena/ab4efc72-agrisence",
+    "verification": "A4-CP00 read-only entry verification (identity, ancestry, remote equality, clean tree, isolation, path ownership)"
+  },
+  "sources": [
+    {
+      "source_file": "iot/f01_contracts.py",
+      "role": "Accepted F01 structural validator reused read-only by conformance/tools/run_f01_reference_checks.py (loaded by file path; imports stdlib + rfc8785 only)",
+      "reuse_mode": "READ_ONLY_IMPORT",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+    },
+    {
+      "source_file": "iot/f02_schema.py",
+      "role": "F02 schema projection: iot_ingest_attempt disposition enum (accepted|duplicate|conflict|gap_quarantined|out_of_order|rejected) and iot_sequence_gap table — the repository vocabulary reused by gap-duplicate-replay-semantics.md",
+      "reuse_mode": "READ_ONLY_VOCABULARY",
+      "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3"
+    },
+    {
+      "source_file": "iot/sensor_math_reference.py",
+      "role": "Fixed-hardware science reference (dli_reference/integrate_ppfd_day max_gap_s, min_coverage discipline) — cited as the precedent that gap/coverage limits are explicit parameters, never implicit",
+      "reuse_mode": "READ_ONLY_CITATION",
+      "sha256": "d757c3bdd3b597521d7d2295597f29794335d392805e6fd842eaea9799b3b4a6"
+    },
+    {
+      "source_file": "api/unified_workflow.py",
+      "role": "Freshness/stale precedent (cycle buffer <6 / age >600 s ⇒ 409; stale weather never screened as current) cited by gap-duplicate-replay-semantics.md section 3",
+      "reuse_mode": "READ_ONLY_CITATION",
+      "sha256": "d23808a6b93e9cffe177cae64c07668d3745e82e31de7592cca7e81ffed0029b"
+    },
+    {
+      "source_file": "docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md",
+      "role": "Owner Gate A acceptance: approves f01-msg/3.0 as reference for new isolated simulation; preserves v1/v2 + legacy telemetry; REST mock v2 = proposed projection only; Gate C/D NOT verified",
+      "reuse_mode": "READ_ONLY_AUTHORITY",
+      "sha256": "dfb808fe117056b70d5430643cd69ecb64391b9fc6c83b53a73956658a27bfe6"
+    },
+    {
+      "source_file": "docs/M3/M3_F_F01_E2_R1_FINAL_CONTRACT_EVIDENCE.md",
+      "role": "E2-R1 evidence: 612 passed / exit 0; Node v22.22.3 + cyberphone JCS @32a48195 verification counts; limits (65,536 B doc, 15,728,640 B image, 2^53-1, content-only digest)",
+      "reuse_mode": "READ_ONLY_AUTHORITY",
+      "sha256": "6c68808bdddb471887f41d33abf346794349328e8407e21fef36e8a53c30cb93"
+    }
+  ],
+  "f01_contract_references": {
+    "note": "Hashes below were computed from the working tree at A4-03 execution time (frozen baseline d57dfd05, tree clean); they are the authoritative identities for this package's reuse claims.",
+    "schemas": [
+      {
+        "path": "contracts/f01/v3/message.schema.json",
+        "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+        "title": "F01 v3 offline structural schema",
+        "disclaimer_in_schema": "Structural projection only; no proof of delivery, authority or verified actuator state.",
+        "status": "STRUCTURAL_PROJECTION_NOT_FULL_VALIDATOR"
+      },
+      {
+        "path": "contracts/f01/v1/message.schema.json",
+        "sha256": "1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459",
+        "title": "F01 v1 offline structural schema",
+        "disclaimer_in_schema": "Necessary structural projection only: raw parsing, JCS integrity, deployment, correlation and authority require separate checks. Pump results in v2 remain provisional.",
+        "status": "STRUCTURAL_PROJECTION_NOT_FULL_VALIDATOR_FOR_f01-msg-1.0"
+      },
+      {
+        "path": "contracts/f01/v2/message.schema.json",
+        "sha256": "646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38",
+        "title": "F01 v2 offline structural schema",
+        "disclaimer_in_schema": "Necessary structural projection only: raw parsing, JCS integrity, deployment, correlation and authority require separate checks. Pump results in v2 remain provisional.",
+        "status": "STRUCTURAL_PROJECTION_NOT_FULL_VALIDATOR_FOR_f01-msg-2.0"
+      }
+    ],
+    "vectors": [
+      {
+        "path": "contracts/f01/vectors/v1/vectors.json",
+        "sha256": "87e2ec13e77540db923811fa4f317386ba095dcab40825dea9a0d07ad5c60c2f",
+        "counts": {
+          "total": 54,
+          "accept": 35,
+          "reject": 19
+        }
+      },
+      {
+        "path": "contracts/f01/vectors/v2/vectors.json",
+        "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+        "counts": {
+          "total": 54,
+          "accept": 34,
+          "reject": 20
+        }
+      }
+    ],
+    "verifiers": [
+      {
+        "path": "contracts/f01/vectors/v1/verify-node.cjs",
+        "sha256": "c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d",
+        "usage": "node contracts/f01/vectors/v1/verify-node.cjs <canonicalize.js> (run from backend root)"
+      },
+      {
+        "path": "contracts/f01/vectors/v2/verify-node.cjs",
+        "sha256": "c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d",
+        "usage": "node contracts/f01/vectors/v2/verify-node.cjs <canonicalize.js> (run from backend root)"
+      }
+    ],
+    "jcs_reference": {
+      "project": "cyberphone/json-canonicalization (RFC 8785 reference implementation, node-es6/canonicalize.js)",
+      "commit": "32a48195b9b20fe67b1795e39e4509f14d860b45",
+      "fetch": "github codeload tarball to lane-isolated /tmp (outside repo); NOT vendored into the package",
+      "sha256": "f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438",
+      "policy": "NO second canonicalization authority: A4 reuses the pinned reference and the rfc8785 Python package (same library family as the backend validator); it never implements its own JCS."
+    }
+  },
+  "reused_contract_semantics": {
+    "identity_scopes_bindings_boot_session": "iot/f01_contracts.py Deployment(mode, environment) + content identity fields (node_id, boot_id, session_id, binding_revision); Gate A acceptance preserves v1/v2 and legacy telemetry",
+    "telemetry_heartbeat_schemas": "contracts/f01/v3/message.schema.json (structural projection); v1/v2 projections explicitly PROJECTION_NOT_FULL_VALIDATOR",
+    "jcs_sha256_vectors": "contracts/f01/vectors/v1+v2 vectors.json + verify-node.cjs (reused verbatim; evidence/a4-03/node-vector-verification.txt records this baseline re-run: v1 47 byte+digest matches / 7 malformed untested; v2 51 / 3)",
+    "duplicate_replay_gap": "iot/f02_schema.py dispositions + iot_sequence_gap; freshness precedent api/unified_workflow.py; NO F01-internal ordering enforcement at R12 (recorded limitation)",
+    "sensor_quantity_unit_quality": "f01-semantic-map.md — fixed-hardware science limits only (no tank % from floats, flow volume != rate, lux != PPFD, MQ-135 != CO2); quality/provenance surfaced, never invented",
+    "pump_vent_ab_resources": "resource-ids.json — logical A/B ids with simulated:true / physical_pump_command:false / actuation_enabled:false discipline",
+    "limits": "raw document <= 65,536 bytes; image byte_length <= 15,728,640; safe integer <= 2^53-1; content-only SHA-256 (outer session_id excluded); no negotiation/downgrade"
+  },
+  "limitations": [
+    "REFERENCE_OFFLINE_ONLY: every artifact here is a structural/integration reference; nothing in this package authorizes a live protocol run, transport authentication, or physical actuation.",
+    "Gate C (C/C++/ESP32 desktop toolchain) NOT_VERIFIED — no target-language evidence exists at the R12 baseline; Python/Node checks are structural references only.",
+    "Gate D (auth/persistence/actuation on real hardware) NOT_VERIFIED — no firmware, pins, wiring, or flashing content is in scope for A4 (forbidden-content scan enforces this).",
+    "Schemas are structural projections, NOT full validators (v1/v2 projections carry explicit PROJECTION_NOT_FULL_VALIDATOR status; v3 carries the notFullValidator disclaimer).",
+    "F01 at R12 does not enforce cross-message ordering; duplicate/replay/gap consumer discipline is defined in gap-duplicate-replay-semantics.md as an A4 integration layer, not as backend behavior.",
+    "rfc8785 Python package is NOT present in the system interpreter; the reference-check driver must run under a lane-isolated venv (documented in f01-reference-verification.md). Where rfc8785 is unavailable the checks are recorded as UNEXECUTED, never faked.",
+    "No second canonicalization authority: JCS is reused (pinned cyberphone reference + rfc8785), never reimplemented by A4."
+  ]
+}

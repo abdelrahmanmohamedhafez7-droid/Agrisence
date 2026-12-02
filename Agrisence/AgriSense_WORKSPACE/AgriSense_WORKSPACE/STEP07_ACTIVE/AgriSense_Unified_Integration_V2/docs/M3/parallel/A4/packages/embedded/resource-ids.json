@@ -1,0 +1,55 @@
+{
+  "artifact": "resource-ids.json",
+  "lane": "A4",
+  "status": "REFERENCE_OFFLINE_ONLY",
+  "purpose": "A/B logical resource identifiers for the fixed-hardware simulation lane, mapped onto F01 command/result semantics. Reference only: no firmware identifiers, no pin maps, no physical actuation authority (Gate D NOT_VERIFIED).",
+  "authority": {
+    "wire_contract": "contracts/f01/ (read-only reuse; PACKAGE_SOURCES.json hashes)",
+    "resource_naming_precedent": "REST mock v2 projection + workflow_graph.json resource ids (simulated:true discipline)",
+    "provenance_note": "A4 defines the A/B logical split for the embedded consumer; it does NOT modify any backend resource registry."
+  },
+  "resources": {
+    "pump_a": {
+      "kind": "pump",
+      "binding_role": "primary irrigation loop",
+      "direction": "down (command) / up (ack, result)",
+      "f01_kinds": ["command", "ack", "result"],
+      "command_body_fields_expected": {"pulse_count": "integer > 0 in simulation envelope discipline", "simulated": true, "physical_pump_command": false, "actuation_enabled": false},
+      "telemetry_pairing": "flow channel integration (row 2 of f01-semantic-map.md) is required before any delivered-volume claim",
+      "independence": "separate logical resource; independent sequence stream; commands for pump_b never satisfy pump_a results"
+    },
+    "pump_b": {
+      "kind": "pump",
+      "binding_role": "secondary/back-up irrigation loop",
+      "direction": "down (command) / up (ack, result)",
+      "f01_kinds": ["command", "ack", "result"],
+      "command_body_fields_expected": {"pulse_count": "integer > 0 in simulation envelope discipline", "simulated": true, "physical_pump_command": false, "actuation_enabled": false},
+      "telemetry_pairing": "flow channel integration (row 2 of f01-semantic-map.md) is required before any delivered-volume claim",
+      "independence": "separate logical resource; independent sequence stream"
+    },
+    "vent_a": {
+      "kind": "vent",
+      "binding_role": "primary ventilation actuator set",
+      "direction": "down (command) / up (ack, result)",
+      "f01_kinds": ["command", "ack", "result"],
+      "command_body_fields_expected": {"position_degrees": "0..180 servo setpoint (commanded value only)", "simulated": true, "physical_pump_command": false, "actuation_enabled": false},
+      "telemetry_pairing": "none at R12 — no closed-loop position feedback; servo command != achieved position (row 5)",
+      "independence": "separate logical resource; independent sequence stream"
+    },
+    "vent_b": {
+      "kind": "vent",
+      "binding_role": "secondary ventilation actuator set",
+      "direction": "down (command) / up (ack, result)",
+      "f01_kinds": ["command", "ack", "result"],
+      "command_body_fields_expected": {"position_degrees": "0..180 servo setpoint (commanded value only)", "simulated": true, "physical_pump_command": false, "actuation_enabled": false},
+      "telemetry_pairing": "none at R12 — no closed-loop position feedback; servo command != achieved position (row 5)",
+      "independence": "separate logical resource; independent sequence stream"
+    }
+  },
+  "rules": [
+    "Every resource id is logical (A/B split); firmware-level identifiers are out of A4 scope.",
+    "A command for resource X is only complete when an ack/result for the same node_id/boot_id/binding_revision and the same resource id is received.",
+    "Duplicate event_id or replayed sequence for a resource is handled per gap-duplicate-replay-semantics.md (never silently applied twice).",
+    "Any consumer rendering these resources must show simulated:true state and must never offer a physical-actuation affordance."
+  ]
+}

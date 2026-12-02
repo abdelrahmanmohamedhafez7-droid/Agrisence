@@ -2,13 +2,14 @@
   "manifest": {
     "artifact": "source-evidence-manifest.json",
     "lane": "A4",
-    "generated_at_utc": "2026-12-02T11:04:16+00:00",
+    "generated_at_utc": "2026-12-02T11:08:52+00:00",
     "immutable_baseline_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "approved_source_branch": "parallel/integration-preparation",
     "approved_source_head": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
     "execution_branch": "arena/ab4efc72-agrisence",
     "branch_mapping": "owner-approved (session question a4_branch_mapping_approval, 2026-12-02); see evidence/a4-cp00/verification.md",
-    "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6"
+    "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
+    "a4_03_note": "Embedded package (A4-03): reuses accepted F01 v1/v2/v3 references read-only; no second canonicalization authority; Node vector re-run v1=47/7 v2=51/3 matches E2-R1 counts; Python reference checks 108/108 vectors, 69/69 digests, 9/9 synthetic negative probes; embedded package checker 165 checks / 0 failures; Gate C/D NOT_VERIFIED; rfc8785 lane-isolated venv only. Evidence logs use .txt extension (repo .gitignore excludes *.log); A4-02 flutter-conformance-run log renamed .log->.txt accordingly (content unchanged except extension refs)."
   },
   "frozen_plan_sha256": {
     "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
@@ -104,9 +105,79 @@
       "bytes": 15509
     },
     {
-      "path": "evidence/a4-02/flutter-conformance-run.log",
+      "path": "evidence/a4-02/flutter-conformance-run.txt",
       "sha256": "e35fcf3fa33f23805ab3ee96b11c03ea1d0107bfd5ea8fb80905b7620da0f6cd",
       "bytes": 239
+    },
+    {
+      "path": "packages/embedded/README.md",
+      "sha256": "968396b217bb1100c2c106e9bb3bb398f3a542953888cc3a31ab963ed52a2177",
+      "bytes": 9529
+    },
+    {
+      "path": "packages/embedded/PACKAGE_SOURCES.json",
+      "sha256": "024618fe7791be051f797178c0815942316b299a67ddf83f14854998fdb46916",
+      "bytes": 9151
+    },
+    {
+      "path": "packages/embedded/PACKAGE_MANIFEST.json",
+      "sha256": "49a9a601f52c3746499aa609e26f999985593f2939bc736c6b188ab8f1d0099d",
+      "bytes": 3326
+    },
+    {
+      "path": "packages/embedded/contract-coverage.json",
+      "sha256": "853261e9efcf1abfd06e05fad951ea0ea74f38b0897e3726ee66e93d2e605c2d",
+      "bytes": 9296
+    },
+    {
+      "path": "packages/embedded/f01-semantic-map.md",
+      "sha256": "747603329980b8c092fae968511bf0cdfeb5a13acc76e5b99d48c195af9a40df",
+      "bytes": 6787
+    },
+    {
+      "path": "packages/embedded/f01-reference-verification.md",
+      "sha256": "fed3bc0fde191ac3fe10149db3a3877db586705ccafc1aa247f11ea3d62ef54c",
+      "bytes": 5443
+    },
+    {
+      "path": "packages/embedded/gap-duplicate-replay-semantics.md",
+      "sha256": "b699c5a1eb8a12cfa9f0a9459f45acbf8774e11b9aabe5eecdc11f96c30d7d0f",
+      "bytes": 5758
+    },
+    {
+      "path": "packages/embedded/resource-ids.json",
+      "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea",
+      "bytes": 3701
+    },
+    {
+      "path": "conformance/check_embedded_package.py",
+      "sha256": "899cffe9fa589ffcf410b72b78875f536610f516122606c8efd401532f289c10",
+      "bytes": 13312
+    },
+    {
+      "path": "conformance/tools/run_f01_reference_checks.py",
+      "sha256": "06408ae9f14cab7d4acd6d3251006104eae384cfc0adbb80d41e3cadff83e0bf",
+      "bytes": 12554
+    },
+    {
+      "path": "evidence/a4-03/node-vector-verification.txt",
+      "sha256": "7045f60b7736cf9d3ba2c572b9fc78c740235b76f000c24939be07c017359347",
+      "bytes": 704
+    },
+    {
+      "path": "evidence/a4-03/f01-reference-check-results.json",
+      "sha256": "2519a526a4a44c9e2a4f4dd337e8ec4d6a398b88ddcd60074be0fecd949b3190",
+      "bytes": 53935
+    },
+    {
+      "path": "evidence/a4-03/f01-reference-check-run.txt",
+      "sha256": "8896991eb9c063a4c9a44aa3626fdac44155cb331e26908feffc757ba424fdad",
+      "bytes": 348
+    },
+    {
+      "path": "evidence/a4-03/embedded-package-check-run.txt",
+      "sha256": "0f8a65635b59ecbfb096176a3b7c1cfb383ccc1f253e62b7ed958754203832a1",
+      "bytes": 291
     }
   ],
   "notes": [

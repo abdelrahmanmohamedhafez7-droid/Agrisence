@@ -1,0 +1,1566 @@
+{
+  "manifest": {
+    "artifact": "f01-reference-check-results.json",
+    "lane": "A4",
+    "generated_at_utc": "2026-12-02T11:08:52+00:00",
+    "validator_reused_read_only": "iot/f01_contracts.py (baseline d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d)",
+    "validator_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "rfc8785_version": "0.1.4",
+    "python": "3.11.2",
+    "note": "OFFLINE structural conformance only. NOT a live protocol, NOT transport authorization, NOT C/C++/ESP32 target-language evidence (Gate C NOT_VERIFIED).",
+    "summary": {
+      "part1_vectors_total": 108,
+      "part1_pass": 108,
+      "part1_fail": 0,
+      "part2_digest_comparisons": 69,
+      "part2_sha256_match": 69,
+      "part2_sha256_mismatch": 0,
+      "part2_canonical_string_representation_diffs": 0,
+      "part3_probes_total": 9,
+      "part3_pass": 9,
+      "total_failures": 0
+    }
+  },
+  "part1_vectors": [
+    {
+      "vector_id": "v1:v1_command_window_a",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_command_window_b",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_command_pump",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_ack",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_result",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_capture_request",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_capture_status",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_image_upload",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v1_image_receipt",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_command_window_a",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_command_window_b",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_command_pump",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_ack",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_result",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_capture_request",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_capture_status",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_image_upload",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_image_receipt",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_command_pump_stop",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_result_pump",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_telemetry",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_heartbeat",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_ack_window_b",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_result_window_b",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:unicode",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:negative_zero",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:exponent",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:safe_integer",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:same_content_new_session",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:utc_min",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:utc_max",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:utc_overflow_min",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "timestamp",
+      "rejection_reason": "sent_at: invalid or UTC-unrepresentable timestamp",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:utc_overflow_max",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "timestamp",
+      "rejection_reason": "sent_at: invalid or UTC-unrepresentable timestamp",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:camera_min",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:camera_max",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:camera_zero",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: image must not be empty",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:camera_over",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: exceeds v2 image limit",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:receipt_min",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:receipt_max",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:receipt_zero",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: image must not be empty",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:receipt_over",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: exceeds v2 image limit",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:v2_not_selected",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "reject",
+      "rejection_category": "version",
+      "rejection_reason": "unsupported or mismatched protocol_version",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:unknown_selected_version",
+      "selected_version": "f01-msg/9.0",
+      "expected_outcome": "reject",
+      "rejection_category": "version",
+      "rejection_reason": "unsupported expected protocol_version",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:digest_mismatch",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "integrity",
+      "rejection_reason": "content digest mismatch",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:utf16_key_order_schema_reject",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "content: missing or unknown fields",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:pump_zero_volume_reject",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "delivered_ml: finite positive number required",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:stop_extra_parameter",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "pump stop parameters: missing or unknown fields",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:duplicate_keys",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "duplicate JSON object key",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:malformed",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "invalid JSON or Unicode",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:invalid_scalar",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "invalid Unicode scalar value",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:unsafe_int",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "JSON integer outside interoperable safe range",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:underflow",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "JSON number outside finite binary64 range",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:overflow",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "JSON integer outside interoperable safe range",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v1:invalid_utf8",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "raw JSON must be str or bytes",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:command_window_a",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:command_window_b",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:command_pump",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:ack",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:capture_request",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:capture_status",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_upload",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_receipt",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:command_pump_stop",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:telemetry",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:heartbeat",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:ack_window_b",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_window_b",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_stop",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_evidence",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_failed",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_unknown",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_wrong_state",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "reported_state/result_kind mismatch",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_stop_failed",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_stop_unknown",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:result_pump_stop_wrong_state",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "reported_state/result_kind mismatch",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_bad_delivered_ml",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "delivered_ml: finite positive number required",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_bad_flow_ml_per_min",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "flow_ml_per_min: finite positive number required",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_bad_quality",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "quality: unsupported value",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_bad_calibration_provenance",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "calibration_provenance: unsupported value",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_bad_synthetic",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "synthetic_fixture requires synthetic=true",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:operation_bad_evidence_timestamp",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "evidence_timestamp: invalid or UTC-unrepresentable timestamp",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_upload_0",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: image must not be empty",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_upload_1",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_upload_15728640",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_upload_15728641",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: exceeds v2 image limit",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_receipt_0",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: image must not be empty",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_receipt_1",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_receipt_15728640",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:image_receipt_15728641",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "byte_length: exceeds v2 image limit",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:utc_min",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:utc_max",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:utc_overflow",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "timestamp",
+      "rejection_reason": "sent_at: invalid or UTC-unrepresentable timestamp",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:null_scope",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "resource_key: explicit farm and plot required",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:noncanonical_scope",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "body",
+      "rejection_reason": "resource_key: noncanonical farm or plot",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:negative_zero",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:unicode_exponent_safe_integer",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:new_session_same_content",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:v3_requires_explicit_selection",
+      "selected_version": "f01-msg/1.0",
+      "expected_outcome": "reject",
+      "rejection_category": "version",
+      "rejection_reason": "unsupported or mismatched protocol_version",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:v2_not_v3",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "version",
+      "rejection_reason": "unsupported expected protocol_version for message",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:legacy_v2_compatible",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:legacy_v2_pump_result",
+      "selected_version": "f01-msg/2.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:duplicate_keys",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "duplicate JSON object key",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:underflow",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "JSON number outside finite binary64 range",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:malformed",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "reject",
+      "rejection_category": "parser",
+      "rejection_reason": "invalid JSON or Unicode",
+      "actual_outcome": "reject",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:run_result_for_stop",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    },
+    {
+      "vector_id": "v2:stop_result_for_run",
+      "selected_version": "f01-msg/3.0",
+      "expected_outcome": "accept",
+      "rejection_category": null,
+      "rejection_reason": null,
+      "actual_outcome": "accept",
+      "pass": true
+    }
+  ],
+  "part2_digest": [
+    {
+      "vector_id": "v1:v1_command_window_a",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "03a0d2975aca5814daa97a2c9bf1704cd445bf4837171caf85b00aa00c3ef67c",
+      "vector_sha256": "03a0d2975aca5814daa97a2c9bf1704cd445bf4837171caf85b00aa00c3ef67c"
+    },
+    {
+      "vector_id": "v1:v1_command_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "fd2ff4b8c5269a9290ac7320d1e27dee4ab853d4a90b23fbede9f3a31cf1057b",
+      "vector_sha256": "fd2ff4b8c5269a9290ac7320d1e27dee4ab853d4a90b23fbede9f3a31cf1057b"
+    },
+    {
+      "vector_id": "v1:v1_command_pump",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "6589cde8f89bb43435b692e07280e5ea0e515482f948bfd218dde7718c0bf2c3",
+      "vector_sha256": "6589cde8f89bb43435b692e07280e5ea0e515482f948bfd218dde7718c0bf2c3"
+    },
+    {
+      "vector_id": "v1:v1_ack",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a7e2fa3d04731474c9bb46132bf46b8f616cd079f4c625ce53deffba13b771ee",
+      "vector_sha256": "a7e2fa3d04731474c9bb46132bf46b8f616cd079f4c625ce53deffba13b771ee"
+    },
+    {
+      "vector_id": "v1:v1_result",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a980fa6d2a7a0c7ce1085fa075144e434027c7c1889b61d43185ae4a17ccb6a0",
+      "vector_sha256": "a980fa6d2a7a0c7ce1085fa075144e434027c7c1889b61d43185ae4a17ccb6a0"
+    },
+    {
+      "vector_id": "v1:v1_capture_request",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a388a752a41adc682c4de87685b2523ece98d7700f0a5f60ed3bb93851dd4e2c",
+      "vector_sha256": "a388a752a41adc682c4de87685b2523ece98d7700f0a5f60ed3bb93851dd4e2c"
+    },
+    {
+      "vector_id": "v1:v1_capture_status",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "44b039621eb76bb88c4f40e5fe770d03538f97add60a7941de42e20777823e97",
+      "vector_sha256": "44b039621eb76bb88c4f40e5fe770d03538f97add60a7941de42e20777823e97"
+    },
+    {
+      "vector_id": "v1:v1_image_upload",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "33f5434598d3032534c62d6119d536919d7adf3edc2d5483615adab26369035d",
+      "vector_sha256": "33f5434598d3032534c62d6119d536919d7adf3edc2d5483615adab26369035d"
+    },
+    {
+      "vector_id": "v1:v1_image_receipt",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "dfdcc2ac412d5ad31a2d8bb434528abca0c333d64a250783d44d29443e6dfbde",
+      "vector_sha256": "dfdcc2ac412d5ad31a2d8bb434528abca0c333d64a250783d44d29443e6dfbde"
+    },
+    {
+      "vector_id": "v1:v2_command_window_a",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "e6a7e99b83600562651efdb370d52e055cb560238bdb5ad62849bdbd6e937d77",
+      "vector_sha256": "e6a7e99b83600562651efdb370d52e055cb560238bdb5ad62849bdbd6e937d77"
+    },
+    {
+      "vector_id": "v1:v2_command_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "12a119a889b7489646472bb7dc58c91f241cd1b3345bd4920e1835c444b9bfcc",
+      "vector_sha256": "12a119a889b7489646472bb7dc58c91f241cd1b3345bd4920e1835c444b9bfcc"
+    },
+    {
+      "vector_id": "v1:v2_command_pump",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "64c7bcf0b89537983b2aa47dd53c146b95b9c5044e864ce54392fd257f510b5d",
+      "vector_sha256": "64c7bcf0b89537983b2aa47dd53c146b95b9c5044e864ce54392fd257f510b5d"
+    },
+    {
+      "vector_id": "v1:v2_ack",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "de78091dfc022609ef16d33f1039bc4305f7382bc8e9e96be7d37c1e5a2b824d",
+      "vector_sha256": "de78091dfc022609ef16d33f1039bc4305f7382bc8e9e96be7d37c1e5a2b824d"
+    },
+    {
+      "vector_id": "v1:v2_result",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "afee6e537a70cf6251c1d17d208200e9a4b23b5a65af88ec4daac58c405e0449",
+      "vector_sha256": "afee6e537a70cf6251c1d17d208200e9a4b23b5a65af88ec4daac58c405e0449"
+    },
+    {
+      "vector_id": "v1:v2_capture_request",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "dd261c2e8171f94c0c30ff15908f3d5908ffce0661d3d5e952cf3631be7df4fc",
+      "vector_sha256": "dd261c2e8171f94c0c30ff15908f3d5908ffce0661d3d5e952cf3631be7df4fc"
+    },
+    {
+      "vector_id": "v1:v2_capture_status",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "f2593f42a6e93f71e1b51ffe36157647d2cb891d2d7c2fe29dd46ac84b47cdc5",
+      "vector_sha256": "f2593f42a6e93f71e1b51ffe36157647d2cb891d2d7c2fe29dd46ac84b47cdc5"
+    },
+    {
+      "vector_id": "v1:v2_image_upload",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "34bc6581d610096462ed3f88e42822b69d0401598e60db0088be2ab7f129ca70",
+      "vector_sha256": "34bc6581d610096462ed3f88e42822b69d0401598e60db0088be2ab7f129ca70"
+    },
+    {
+      "vector_id": "v1:v2_image_receipt",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "18bb32953e8784c25326f41db1a9c7c80dd9b23a006384249ecc3879326ea5c2",
+      "vector_sha256": "18bb32953e8784c25326f41db1a9c7c80dd9b23a006384249ecc3879326ea5c2"
+    },
+    {
+      "vector_id": "v1:v2_command_pump_stop",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "d67abd66b7ad50fd5a1ae0a850d368fa933ee05d26cef7d8a6f3822863906c61",
+      "vector_sha256": "d67abd66b7ad50fd5a1ae0a850d368fa933ee05d26cef7d8a6f3822863906c61"
+    },
+    {
+      "vector_id": "v1:v2_result_pump",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "4166753e8f83d2c307e5fdb9896974a735400bdcbe497fe25cab8af0e2944a88",
+      "vector_sha256": "4166753e8f83d2c307e5fdb9896974a735400bdcbe497fe25cab8af0e2944a88"
+    },
+    {
+      "vector_id": "v1:v2_telemetry",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "0e02b8ef80e49b82baeb3c9b4659e8f29e36a42fa5e2c654c8e2e6999016f3ba",
+      "vector_sha256": "0e02b8ef80e49b82baeb3c9b4659e8f29e36a42fa5e2c654c8e2e6999016f3ba"
+    },
+    {
+      "vector_id": "v1:v2_heartbeat",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb",
+      "vector_sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb"
+    },
+    {
+      "vector_id": "v1:v2_ack_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "424ffbf05013569e9e1837746754aec1519de78a5e804217b7531c219bef5b63",
+      "vector_sha256": "424ffbf05013569e9e1837746754aec1519de78a5e804217b7531c219bef5b63"
+    },
+    {
+      "vector_id": "v1:v2_result_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "6b8b7daf6d6e152b23157ed28ebc001366d59adb44d6abc7ede0f854fa25bf17",
+      "vector_sha256": "6b8b7daf6d6e152b23157ed28ebc001366d59adb44d6abc7ede0f854fa25bf17"
+    },
+    {
+      "vector_id": "v1:unicode",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "45c475a3e64da5eb300f36d05a46a4944ba915929de48eba82e99bfbe738b4b3",
+      "vector_sha256": "45c475a3e64da5eb300f36d05a46a4944ba915929de48eba82e99bfbe738b4b3"
+    },
+    {
+      "vector_id": "v1:negative_zero",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "d3400714bf80d4becf6761617e193959995a261d53acae469cf2b0a7f339e92c",
+      "vector_sha256": "d3400714bf80d4becf6761617e193959995a261d53acae469cf2b0a7f339e92c"
+    },
+    {
+      "vector_id": "v1:exponent",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a4505685fad8268468be4317d58ddcb55bedc5d5f80c43c866059574bf303afa",
+      "vector_sha256": "a4505685fad8268468be4317d58ddcb55bedc5d5f80c43c866059574bf303afa"
+    },
+    {
+      "vector_id": "v1:safe_integer",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "e73dc645e43a5c38da787fa08c9857cc14c1dd6158bcec6367478ccc07fdaf42",
+      "vector_sha256": "e73dc645e43a5c38da787fa08c9857cc14c1dd6158bcec6367478ccc07fdaf42"
+    },
+    {
+      "vector_id": "v1:same_content_new_session",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb",
+      "vector_sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb"
+    },
+    {
+      "vector_id": "v1:utc_min",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "db63419c2eb4d8457a9f848037f42d1adc8114eca6edd84171c27280f863db3f",
+      "vector_sha256": "db63419c2eb4d8457a9f848037f42d1adc8114eca6edd84171c27280f863db3f"
+    },
+    {
+      "vector_id": "v1:utc_max",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "15317b8d3cdd30b6a0302e63fffb3ff80ddd70b82d565e5fd4ec855e4a3282f4",
+      "vector_sha256": "15317b8d3cdd30b6a0302e63fffb3ff80ddd70b82d565e5fd4ec855e4a3282f4"
+    },
+    {
+      "vector_id": "v1:camera_min",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "34aa7022dc800b1eb2edde9273981272d66d884f01fe631913527d6c32aa3695",
+      "vector_sha256": "34aa7022dc800b1eb2edde9273981272d66d884f01fe631913527d6c32aa3695"
+    },
+    {
+      "vector_id": "v1:camera_max",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "fd594bd53f29475696bb185e8d35368044bb52b82330ced0010350f3b99fbeaf",
+      "vector_sha256": "fd594bd53f29475696bb185e8d35368044bb52b82330ced0010350f3b99fbeaf"
+    },
+    {
+      "vector_id": "v1:receipt_min",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "92b5432458a6096ae9698d96b24f63d4a3c43c6d62aa5ff4f9844d6403657d2d",
+      "vector_sha256": "92b5432458a6096ae9698d96b24f63d4a3c43c6d62aa5ff4f9844d6403657d2d"
+    },
+    {
+      "vector_id": "v1:receipt_max",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "ba81a1f4618bc4b0bde935c6289ff345052c6c80e5300a5ddc94a7a05b04a7fe",
+      "vector_sha256": "ba81a1f4618bc4b0bde935c6289ff345052c6c80e5300a5ddc94a7a05b04a7fe"
+    },
+    {
+      "vector_id": "v2:command_window_a",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142",
+      "vector_sha256": "7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142"
+    },
+    {
+      "vector_id": "v2:command_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374",
+      "vector_sha256": "e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374"
+    },
+    {
+      "vector_id": "v2:command_pump",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121",
+      "vector_sha256": "f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121"
+    },
+    {
+      "vector_id": "v2:ack",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a7f702400cd78d2a5bbae7a9302ff295db490410d88a5e9b858ad2305fe87f6b",
+      "vector_sha256": "a7f702400cd78d2a5bbae7a9302ff295db490410d88a5e9b858ad2305fe87f6b"
+    },
+    {
+      "vector_id": "v2:result",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "36c7a575bc9faf623b55d7575ab648b06520150f5b8af1026a6a7e0e219685e0",
+      "vector_sha256": "36c7a575bc9faf623b55d7575ab648b06520150f5b8af1026a6a7e0e219685e0"
+    },
+    {
+      "vector_id": "v2:capture_request",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "4fdad5af9903890d1f21f95ab2dd2f2c3ab6a87ae2b894cfbb0f2fa0b4af6285",
+      "vector_sha256": "4fdad5af9903890d1f21f95ab2dd2f2c3ab6a87ae2b894cfbb0f2fa0b4af6285"
+    },
+    {
+      "vector_id": "v2:capture_status",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "c038b27c27792e6788ad740897efbe689af4c0b7330ac871810ad79dcb9b3869",
+      "vector_sha256": "c038b27c27792e6788ad740897efbe689af4c0b7330ac871810ad79dcb9b3869"
+    },
+    {
+      "vector_id": "v2:image_upload",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "f5f721f3c84a87c597a241ed1f313afc86eab8add7b4ef232081c05440323069",
+      "vector_sha256": "f5f721f3c84a87c597a241ed1f313afc86eab8add7b4ef232081c05440323069"
+    },
+    {
+      "vector_id": "v2:image_receipt",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "09992b2bb3e24cb32a809259ef42bbef7184610b9ea2fa8740b9b82cde80498e",
+      "vector_sha256": "09992b2bb3e24cb32a809259ef42bbef7184610b9ea2fa8740b9b82cde80498e"
+    },
+    {
+      "vector_id": "v2:command_pump_stop",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4",
+      "vector_sha256": "dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4"
+    },
+    {
+      "vector_id": "v2:result_pump",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "cfd2f40e1b28e7c73a97c71650230378815ae3270a72347e25de4087621e99f2",
+      "vector_sha256": "cfd2f40e1b28e7c73a97c71650230378815ae3270a72347e25de4087621e99f2"
+    },
+    {
+      "vector_id": "v2:telemetry",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "vector_sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84"
+    },
+    {
+      "vector_id": "v2:heartbeat",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "vector_sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915"
+    },
+    {
+      "vector_id": "v2:ack_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "9355e6c47b1bfa69f4a3276dafcde1b5c822dc6a319ea443f0d143de8f91606f",
+      "vector_sha256": "9355e6c47b1bfa69f4a3276dafcde1b5c822dc6a319ea443f0d143de8f91606f"
+    },
+    {
+      "vector_id": "v2:result_window_b",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "e86c6d797234d7462969c9f1e3d016d3ac7de99979cb693064e284ccef389f71",
+      "vector_sha256": "e86c6d797234d7462969c9f1e3d016d3ac7de99979cb693064e284ccef389f71"
+    },
+    {
+      "vector_id": "v2:result_pump_stop",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "1f34c332d3104f3652d905fe30fc1631b5a38d78df37a4457e4d958691afed11",
+      "vector_sha256": "1f34c332d3104f3652d905fe30fc1631b5a38d78df37a4457e4d958691afed11"
+    },
+    {
+      "vector_id": "v2:operation_evidence",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "c74584c64a7b8c85ea7e9c76932916f873f60d57c4c0cf3420ee4d7d866f32bf",
+      "vector_sha256": "c74584c64a7b8c85ea7e9c76932916f873f60d57c4c0cf3420ee4d7d866f32bf"
+    },
+    {
+      "vector_id": "v2:result_pump_failed",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "adb814b41b892a88a67db2368d9a4f7e76494c64b06ad606c5e313ef7d092ec5",
+      "vector_sha256": "adb814b41b892a88a67db2368d9a4f7e76494c64b06ad606c5e313ef7d092ec5"
+    },
+    {
+      "vector_id": "v2:result_pump_unknown",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "685b8b6da5fbec1582eb6a5c651b722a956427fdb2e76fd4445c89b1a5bba1fd",
+      "vector_sha256": "685b8b6da5fbec1582eb6a5c651b722a956427fdb2e76fd4445c89b1a5bba1fd"
+    },
+    {
+      "vector_id": "v2:result_pump_stop_failed",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "e9e67afd0b5b60f75129847543378250f0a45ba9c1698378d800e25f52a64db1",
+      "vector_sha256": "e9e67afd0b5b60f75129847543378250f0a45ba9c1698378d800e25f52a64db1"
+    },
+    {
+      "vector_id": "v2:result_pump_stop_unknown",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "6008dba110be4e07e6fa47b41b38d3fff84d28f49d81938c3cc535963dee4fe2",
+      "vector_sha256": "6008dba110be4e07e6fa47b41b38d3fff84d28f49d81938c3cc535963dee4fe2"
+    },
+    {
+      "vector_id": "v2:image_upload_1",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "24d4b472b3d1d320d96a2d8cff3dc7dd00255d6d321fdd40648a4e8c9f31bdf0",
+      "vector_sha256": "24d4b472b3d1d320d96a2d8cff3dc7dd00255d6d321fdd40648a4e8c9f31bdf0"
+    },
+    {
+      "vector_id": "v2:image_upload_15728640",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "ca2ce8b688843dedf25b25ad730a7e2f009fec6ba56966639a0d5b50ed3ac7df",
+      "vector_sha256": "ca2ce8b688843dedf25b25ad730a7e2f009fec6ba56966639a0d5b50ed3ac7df"
+    },
+    {
+      "vector_id": "v2:image_receipt_1",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "d064acaa9f0c6b2708a975c32b33e51e4efbe588ebd5f84524f83c172e309f12",
+      "vector_sha256": "d064acaa9f0c6b2708a975c32b33e51e4efbe588ebd5f84524f83c172e309f12"
+    },
+    {
+      "vector_id": "v2:image_receipt_15728640",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "e84f7dc424e0541e071d7c1814662979f5512768a30b12c1aff017b18d2cdec8",
+      "vector_sha256": "e84f7dc424e0541e071d7c1814662979f5512768a30b12c1aff017b18d2cdec8"
+    },
+    {
+      "vector_id": "v2:utc_min",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "de9d76d01739ff0c2cca9fc57bdaf1f71a991ac8f2b8dba28974f5381ccde3ee",
+      "vector_sha256": "de9d76d01739ff0c2cca9fc57bdaf1f71a991ac8f2b8dba28974f5381ccde3ee"
+    },
+    {
+      "vector_id": "v2:utc_max",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "9cd7371cf18b672b8f6b7f38855d6c175fb2f05373166363f74999630f7039fb",
+      "vector_sha256": "9cd7371cf18b672b8f6b7f38855d6c175fb2f05373166363f74999630f7039fb"
+    },
+    {
+      "vector_id": "v2:negative_zero",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a4af5a28aee947a7ef7acdaaf95717fc4943da2e80cda818193fd887aa66f057",
+      "vector_sha256": "a4af5a28aee947a7ef7acdaaf95717fc4943da2e80cda818193fd887aa66f057"
+    },
+    {
+      "vector_id": "v2:unicode_exponent_safe_integer",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "015c3f455666a4345c8d479c0802782ce4fb75b7c025f4ce53f49c97c38b1c3c",
+      "vector_sha256": "015c3f455666a4345c8d479c0802782ce4fb75b7c025f4ce53f49c97c38b1c3c"
+    },
+    {
+      "vector_id": "v2:new_session_same_content",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "vector_sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915"
+    },
+    {
+      "vector_id": "v2:legacy_v2_compatible",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb",
+      "vector_sha256": "a42d12fdbf88f355800b60defd3fff3b109c18de0df4a891af86450d43aa00cb"
+    },
+    {
+      "vector_id": "v2:legacy_v2_pump_result",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "4166753e8f83d2c307e5fdb9896974a735400bdcbe497fe25cab8af0e2944a88",
+      "vector_sha256": "4166753e8f83d2c307e5fdb9896974a735400bdcbe497fe25cab8af0e2944a88"
+    },
+    {
+      "vector_id": "v2:run_result_for_stop",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "6f889519c5703996053f922422feced7d6168dfd256675d63823f6087329a518",
+      "vector_sha256": "6f889519c5703996053f922422feced7d6168dfd256675d63823f6087329a518"
+    },
+    {
+      "vector_id": "v2:stop_result_for_run",
+      "sha256_match": true,
+      "canonical_string_exact_match": true,
+      "computed_sha256": "a9c41d3e80377ff2f7f6f25023ccd78e642d3dedd7416b94de9bf5033970dda9",
+      "vector_sha256": "a9c41d3e80377ff2f7f6f25023ccd78e642d3dedd7416b94de9bf5033970dda9"
+    }
+  ],
+  "part3_probes": [
+    {
+      "probe_id": "a4-probe-duplicate-key",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "duplicate 'sequence' key injected into raw wire JSON",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "duplicate JSON object key",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-unsafe-integer",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "sequence set to 2^53+1 (outside safe integer range)",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "JSON integer outside interoperable safe range",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-nonfinite-nan",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "telemetry value replaced with NaN constant",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "non-finite JSON number",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-naive-timestamp",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "sent_at without explicit UTC offset",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "sent_at: timestamp with explicit offset required",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-v3-payload-selected-v1",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "f01-msg/3.0 payload validated with expected v1 (no silent upgrade/downgrade)",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "unsupported or mismatched protocol_version",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-v1-payload-selected-v3",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "f01-msg/1.0 payload validated with expected v3 (explicit selection only)",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "unsupported expected protocol_version for message",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-deployment-mismatch",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "accepted telemetry validated against a different expected deployment",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "deployment mismatch",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-oversized-document",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "raw document padded beyond MAX_DOCUMENT_BYTES=65536",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "JSON document too large",
+      "pass": true
+    },
+    {
+      "probe_id": "a4-probe-invalid-utf8",
+      "added_by": "A4 (synthetic; NOT a repository vector)",
+      "description": "raw bytes begin with invalid UTF-8 sequence 0xff 0xfe",
+      "expected": "reject",
+      "actual": "reject",
+      "rejection_reason": "invalid JSON or Unicode",
+      "pass": true
+    }
+  ]
+}
