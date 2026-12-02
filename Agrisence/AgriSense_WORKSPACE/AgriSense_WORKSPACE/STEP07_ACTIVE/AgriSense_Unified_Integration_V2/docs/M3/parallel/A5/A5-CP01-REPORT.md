@@ -295,3 +295,32 @@ equality is measured, not forced.
 6. No protected database was opened, migrated or recreated; the SQLite fixtures
    appear only as hashed inventory entries.
 7. `A5-CP02`, merge, PR, deployment and physical actuation were not performed.
+
+---
+
+## 10. Publication (normal non-force push, verified)
+
+| Item | Value |
+|---|---|
+| Authorized branch | `parallel/a5-offline-tooling` |
+| Remote before push | `40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9` |
+| Push | `40ed0c3..dc13110  HEAD -> parallel/a5-offline-tooling` (fast-forward, **non-force**, exit 0) |
+| Remote after push (verified) | `dc13110a3a142d83d4c8dedbffc9282dc464ab4c` |
+| Evidence HEAD | `dc13110a3a142d83d4c8dedbffc9282dc464ab4c` (tree `7e1f382bc369f82c9a5a0deed5d70aa81c977b4e`) |
+| Parents of evidence HEAD | `8645717682b26fe723b9d81a5897048a9ffc3983` (the executed candidate) |
+| Session branch | **not published** (`arena/922acee5-agrisence`) |
+
+Immutable links:
+* Authorized branch: https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence/tree/parallel/a5-offline-tooling
+* Executed candidate commit: https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence/commit/8645717682b26fe723b9d81a5897048a9ffc3983
+* Evidence commit: https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence/commit/dc13110a3a142d83d4c8dedbffc9282dc464ab4c
+* Evidence directory: https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence/tree/parallel/a5-offline-tooling/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A5
+
+Frozen-lane recheck after publication (authenticated `git ls-remote`):
+
+| Lane | Expected | Observed | Result |
+|---|---|---|---|
+| A1 `arena/39adb68d-agrisence` | `41db190a46bd7427c0077035df8d13c0ceb34a22` | same | UNCHANGED |
+| A2 `arena/33eb9825-agrisence` | `73075c2952d1fc4d42a82735e09a883f5443d150` | same | UNCHANGED |
+| A3 `arena/eb780cb6-agrisence` | `2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4` | same | UNCHANGED |
+| A4 `arena/ab4efc72-agrisence` | `40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9` | same | UNCHANGED |
