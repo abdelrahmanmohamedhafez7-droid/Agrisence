@@ -1,0 +1,73 @@
+{
+  "manifest": {
+    "artifact": "a5-candidate-evidence-manifest.json",
+    "lane": "A5",
+    "checkpoint": "A5-CP01",
+    "generated_at_utc": "2026-12-02T16:00:00Z",
+    "executable_candidate_sha": "8645717682b26fe723b9d81a5897048a9ffc3983",
+    "executable_candidate_tree": "5d48a3970bb45f29a80fb2a12f95b559ecf6e1f0",
+    "a5_start_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "common_baseline_sha": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "authorized_branch": "parallel/a5-offline-tooling",
+    "execution_branch": "arena/922acee5-agrisence",
+    "branch_mapping": "PROPOSED / PENDING Central Engineering approval \u2014 Arena session branch identical to the authorized A5 tip at entry",
+    "changed_path_count": 9,
+    "note": "Candidate-specific A5 evidence. Not A4 execution evidence; the A4 historical record is unchanged."
+  },
+  "changed_paths": [
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/run_all_checks.py",
+      "sha256": "1068ce2654e21089e8395505c4a39faec6f970efa3ddda0735a4499c7d7f7205",
+      "bytes": 58167
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/tools/check_ownership_controls.py",
+      "sha256": "0279c605f60fd76778b31f950fc548694fef88c45c5dea976d2a2a6b266853e1",
+      "bytes": 44213
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/tools/check_primary_entry_controls.py",
+      "sha256": "6055a3cff79f57c8687c414a516c0dfcfb8c6d38bf737086bcb323bd653acd4c",
+      "bytes": 23806
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/tools/check_r1_controls.py",
+      "sha256": "b254fef3868ec100a2d382fabe2e20d658bd5ffe62811f7bcc7ea4acc5825fcc",
+      "bytes": 25766
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/tools/check_tooling_controls.py",
+      "sha256": "698d44d0ffdcb1bcba2a60e71314f542b737d971b94dc2d3f3607d3b129197ea",
+      "bytes": 36114
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/tools/git_ownership.py",
+      "sha256": "ba629fc4e3b388fbae35879dad1a5d8dc8f94f15fe3705142283406f9f24731b",
+      "bytes": 33101
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/conformance/tools/provision_tooling.py",
+      "sha256": "867b01133d110829ffc4881febf19fa939b798f4d0efdb42b92ded223eac1d1d",
+      "bytes": 17647
+    },
+    {
+      "status": "A",
+      "path": "docs/M3/parallel/A4/conformance/tools/tooling_copy.py",
+      "sha256": "19145a740bfa70e5a8439405062a7ce6c4e483b6162337af2e2b59ed271c0942",
+      "bytes": 6166
+    },
+    {
+      "status": "M",
+      "path": "docs/M3/parallel/A4/source-evidence-manifest.json",
+      "sha256": "2428372844947d8f33d97158e9bcc7d792d50e421e95902e0a1b677d5c76075f",
+      "bytes": 37719
+    }
+  ]
+}

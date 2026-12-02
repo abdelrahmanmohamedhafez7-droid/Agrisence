@@ -1,0 +1,55 @@
+[PASS] C01 clean authorized repository state passes — accepted
+[PASS] C02 valid lane-local committed additions pass — accepted
+[PASS] C03 unauthorized committed change fails — rejected with PATH_OUTSIDE_LANE
+[PASS] C04 unauthorized staged-only change fails — rejected with PATH_OUTSIDE_LANE
+[PASS] C05 unauthorized unstaged change fails — rejected with PATH_OUTSIDE_LANE
+[PASS] C06 unauthorized untracked file fails — rejected with PATH_OUTSIDE_LANE
+[PASS] C07 rename outside->lane fails — rejected with PATH_OUTSIDE_LANE
+[PASS] C08 rename lane->outside fails — rejected with PATH_OUTSIDE_LANE
+[PASS] C09 unusual filenames handled (in C02) — covered by C02 filenames
+[PASS] C10a untracked symlink fails — rejected with SYMLINK_UNAUTHORIZED
+[PASS] C10b committed symlink fails — rejected with SYMLINK_UNAUTHORIZED
+[PASS] C11 file-mode anomaly fails — rejected with MODE_ANOMALY
+[PASS] C12 gitlink/submodule change fails — rejected with GITLINK_UNAUTHORIZED
+[PASS] C13a corrupt index fails closed (git command failure) — rejected with GIT_COMMAND_FAILED
+[PASS] C13b corrupted HEAD fails closed (branch enforcement) — rejected with BRANCH_MISMATCH
+[PASS] C13c run_git invalid-ref fails closed — rejected with GIT_COMMAND_FAILED
+[PASS] C14 wrong repository identity fails — rejected with ORIGIN_MISMATCH
+[PASS] C15 wrong execution branch fails — rejected with BRANCH_MISMATCH
+[PASS] C16a missing baseline fails — rejected with BASELINE_MISSING
+[PASS] C16b non-ancestor baseline fails — rejected with BASELINE_NOT_ANCESTOR
+[PASS] C17 non-repository invocation fails — rejected with REPO_NOT_FOUND
+[PASS] C18 expected-head mismatch fails — rejected with EXPECTED_HEAD_MISMATCH
+[PASS] C19 deep non-repo + fs-root discovery terminates safely — accepted
+[PASS] C20 missing origin remote fails closed (require_origin) — rejected with ORIGIN_MISMATCH
+[PASS] C20b present origin remote + require_origin passes — accepted
+[PASS] C21a detached HEAD + branch pin fails — rejected with BRANCH_MISMATCH
+[PASS] C21b detached HEAD + expected-head pin ALONE fails (C01 reversal) — rejected with BRANCH_MISMATCH
+[PASS] C21c explicitly authorized detached HEAD + branch association passes — accepted
+[PASS] C21d authorized detached HEAD without branch association fails — rejected with BRANCH_MISMATCH
+[PASS] C21e branch-tip detached HEAD rejected (not a distinct state) — rejected with BRANCH_MISMATCH
+[PASS] C25 approved-origin enforcement rejects a foreign repository — rejected with ORIGIN_MISMATCH
+[PASS] C26 equivalent origin URL representations recognized — accepted
+[PASS] C27 unrecognized origin representation fails closed — rejected with ORIGIN_MISMATCH
+[PASS] C28 lane-root resolved containment (unit probe: lane vs repo rule) — accepted
+[PASS] C22a staged mode transition fails — rejected with MODE_ANOMALY
+[PASS] C22b unstaged worktree mode transition fails — rejected with MODE_ANOMALY
+[PASS] C23a tracked-file-to-symlink typechange fails (containment) — rejected with SYMLINK_UNAUTHORIZED
+[PASS] C23b directory-to-symlink swap fails closed (containment) — rejected with UNSAFE_PATH_RESOLUTION
+[PASS] C23c containment resolution logic unit probe — accepted
+[PASS] C24 newline filename NUL-enumeration exact — accepted
+[PASS] C29 newly authorized A5 location after the A5 start passes — accepted
+[PASS] C29b the single permitted inherited-file reconciliation passes — accepted
+[PASS] C30 inherited lane file modified after the A5 start fails — rejected with PATH_OUTSIDE_A5_DELTA
+[PASS] C31 unauthorized backend path after the A5 start fails — rejected (first signature PATH_OUTSIDE_LANE); detail carries PATH_OUTSIDE_A5_DELTA
+[PASS] C32 unauthorized other-lane path after the A5 start fails — rejected (first signature PATH_OUTSIDE_LANE); detail carries PATH_OUTSIDE_A5_DELTA
+[PASS] C33 staged out-of-scope path after the A5 start fails — rejected with PATH_OUTSIDE_A5_DELTA
+[PASS] C34 unstaged out-of-scope path after the A5 start fails — rejected with PATH_OUTSIDE_A5_DELTA
+[PASS] C35 untracked out-of-scope path after the A5 start fails — rejected with PATH_OUTSIDE_A5_DELTA
+[PASS] C36 missing A5 start commit fails closed — rejected with DELTA_BASE_MISSING
+[PASS] C37 non-ancestor A5 start fails closed — rejected with DELTA_BASE_NOT_ANCESTOR
+[PASS] C38 inherited pre-A5-start content outside the delta policy passes — accepted
+[PASS] C39 out-of-lane path outside the A5 delta still caught historically — rejected with PATH_OUTSIDE_LANE
+
+ownership controls: passed=52 failed=0 total=52
+ownership_controls_exit=0

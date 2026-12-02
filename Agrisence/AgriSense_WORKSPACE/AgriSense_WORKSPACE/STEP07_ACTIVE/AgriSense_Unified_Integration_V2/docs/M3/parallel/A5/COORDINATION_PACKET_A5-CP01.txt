@@ -1,0 +1,67 @@
+AGRISENSE AI V1 — A5-CP01 CENTRAL ENGINEERING COORDINATION PACKET
+=================================================================
+ROLE=A5_ARENA_EXECUTOR               LANE=A5        CHECKPOINT=A5-CP01
+TO: Independent A5 Engineering Reviewer + Central Engineering
+FROM: Arena A5 executor
+STATUS: candidate + evidence published; STOPPED pending independent review.
+
+1. OBJECTIVE
+   Close A4_INT_01_POST_PROVISIONING_OFFLINE_CONFORMANCE without reopening
+   A1-A4: post-provisioning conformance must be genuinely offline, the two
+   mandated runner-level causal controls must produce genuine failed-runner
+   evidence, and A5 changes must be bounded to an explicit delta.
+
+2. IMMUTABLE IDENTITIES
+   REPOSITORY            abdelrahmanmohamedhafez7-droid/Agrisence
+   EXACT_START_HEAD      40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9
+   COMMON_BASELINE       d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+   A4_ACCEPTED_EXEC      884d0ad769297132d64eda3f93afd378e87b37f2
+   A4_EXECUTED_TREE      202c8debf2549450d263c5b20d2c4e9faad7ad61
+   A4_FROZEN_EVIDENCE    40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9
+   A5_START (= A4 frozen) 40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9
+
+3. CANDIDATE
+   EXECUTABLE_CANDIDATE_SHA   8645717682b26fe723b9d81a5897048a9ffc3983
+   EXECUTABLE_CANDIDATE_TREE  5d48a3970bb45f29a80fb2a12f95b559ecf6e1f0
+   CHANGED_PATHS              9 (8 conformance + 1 manifest reconciliation)
+   AUTHORITATIVE_STRICT_RUN   passed=35 failed=0 skipped=0 total=35
+   EXIT CODES                 producer=0 wrapper=0 logging=0 enclosing(unshare)=0
+
+4. DECISIONS REQUIRING CENTRAL ENGINEERING
+   D1 BRANCH MAPPING (blocking for literal-compliance): Arena assigned this
+      session `arena/922acee5-agrisence`, unpublished and identical to the
+      authorized A5 tip at entry. Implementation and the authoritative run were
+      performed on the session branch under a FIXED, code-owned identity tuple
+      (parallel/a5-offline-tooling + the session branch) that is never
+      caller-selected and applies every other identity constraint identically.
+      Evidence was published by normal non-force push to the AUTHORIZED branch
+      `parallel/a5-offline-tooling`. The session branch is NOT published.
+      => Please confirm the mapping, or direct a re-run on the authorized branch.
+   D2 A5-F04 interpretation: instead of only failing P4, the tooling gate now
+      runs at the ENTRY boundary for strict runs, so a later path (N5 included)
+      cannot execute against unverified tooling. N5 is preserved in verified runs.
+   D3 The 15th change is the permitted source-evidence-manifest.json
+      reconciliation (7 re-hashed artifacts + 1 new artifact); historical A4
+      execution evidence is untouched.
+
+5. WHAT IS CLAIMED
+   - post-provisioning conformance performs NO network operation (T16/T17 +
+     namespace-isolated authoritative run)
+   - NC01/NC02 produce genuine failed-runner outcomes with zero F01 dispatch,
+     at both the runner decision boundary and the real CLI entry point
+   - a positive control executes REAL F01 Python+Node checks against the
+     verified root
+   - A5 changes are bounded to the authorized delta, with inherited A4
+     attribution preserved and 52 ownership + 16 entry controls green
+   - before/after integrity identical for 2268 outside-delta files, 14 named
+     protected artifacts, 12 hardware/Rule2/DB-sidecar files and the original
+     779-file tooling root
+
+6. WHAT IS NOT CLAIMED
+   CENTRAL_ACCEPTANCE=PENDING; branch mapping PENDING; isolation demonstrated in
+   this sandbox only; no durable preservation of /tmp roots; no ML regression;
+   no merge/PR/deployment/physical actuation; no A5-CP02.
+
+7. NEXT
+   Independent A5 review, then Central Engineering disposition. Executor is
+   stopped and will not begin A5-CP02 or any further implementation.

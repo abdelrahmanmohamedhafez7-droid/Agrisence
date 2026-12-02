@@ -1,0 +1,85 @@
+=== tooling provenance (pre-run) ===
+TOOLING OK: 0 issue(s) [strict]
+verify_exit=0
+{
+  "provisioned_at_utc": "2026-12-02T15:52:03+00:00",
+  "spec": {
+    "python": {
+      "tested_version": "3.11.2",
+      "requirement": ">=3.8 (rfc8785 Requires-Python); venv module available"
+    },
+    "rfc8785": {
+      "version": "0.1.4",
+      "pypi_json": "https://pypi.org/pypi/rfc8785/0.1.4/json",
+      "wheel": {
+        "filename": "rfc8785-0.1.4-py3-none-any.whl",
+        "sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+        "bytes": 9240
+      },
+      "sdist": {
+        "filename": "rfc8785-0.1.4.tar.gz",
+        "sha256": "e545841329fe0eee4f6a3b44e7034343100c12b4ec566dc06ca9735681deb4da",
+        "bytes": 14321
+      },
+      "module_version_attr": "__version__",
+      "expected_module_version": "0.1.4"
+    },
+    "canonicalizer": {
+      "project": "cyberphone/json-canonicalization (RFC 8785 reference implementation)",
+      "commit": "32a48195b9b20fe67b1795e39e4509f14d860b45",
+      "codeload_url": "https://codeload.github.com/cyberphone/json-canonicalization/tar.gz/32a48195b9b20fe67b1795e39e4509f14d860b45",
+      "file": "node-es6/canonicalize.js",
+      "sha256": "f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438",
+      "bytes": 2230,
+      "policy": "pinned reference reused read-only; NO second canonicalization authority"
+    },
+    "node": {
+      "tested_version": "v22.22.3",
+      "requirement": ">=18 (Buffer.from, crypto.createHash, require of ES5 module)"
+    }
+  },
+  "steps": [
+    {
+      "step": "venv creation",
+      "status": "ok",
+      "detail": "Python 3.11.2"
+    },
+    {
+      "step": "rfc8785 pinned install",
+      "status": "ok",
+      "detail": "rfc8785==0.1.4 installed offline from pinned wheel sha256=520d690b448ecf07..."
+    },
+    {
+      "step": "canonicalizer pinned fetch",
+      "status": "ok",
+      "detail": "canonicalize.js @ 32a48195b9b2 sha256=f9f498b55c99eefe..."
+    },
+    {
+      "step": "node presence",
+      "status": "ok",
+      "detail": "v22.22.3"
+    },
+    {
+      "step": "canonicalizer smoke",
+      "status": "ok",
+      "detail": "smoke OK"
+    }
+  ],
+  "resolved": {
+    "python": "Python 3.11.2",
+    "rfc8785": "0.1.4",
+    "canonicalize_sha256": "f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438",
+    "node": "v22.22.3"
+  },
+  "provision_exit": 0
+}
+--- wheel sha256 ---
+520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48  /tmp/a5-verified-tooling/cache/rfc8785-0.1.4-py3-none-any.whl
+--- canonicalizer ---
+f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438  /tmp/a5-verified-tooling/reference/node-es6/canonicalize.js
+--- interpreter/node ---
+Python 3.11.2
+v22.22.3
+Name: rfc8785
+Version: 0.1.4
+Summary: A pure-Python implementation of RFC 8785 (JSON Canonicalization Scheme)

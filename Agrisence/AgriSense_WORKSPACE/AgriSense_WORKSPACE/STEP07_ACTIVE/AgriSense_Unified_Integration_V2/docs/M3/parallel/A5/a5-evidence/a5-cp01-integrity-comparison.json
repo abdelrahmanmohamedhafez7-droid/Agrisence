@@ -1,0 +1,12 @@
+{
+  "before_file_sha256": "750bea49a838e912a79cec4f52d597c230d9447a4acd748f3c549628b4969472",
+  "after_file_sha256": "0aef0dcf6aa1bd6856875218db003a423767b86cc8f647cb7686116b6418dc1e",
+  "inventories_compared": [
+    "outside_delta_tracked",
+    "named_protected",
+    "hardware_rule2_db_sidecar",
+    "tooling_root"
+  ],
+  "differences": [],
+  "result": "IDENTICAL"
+}

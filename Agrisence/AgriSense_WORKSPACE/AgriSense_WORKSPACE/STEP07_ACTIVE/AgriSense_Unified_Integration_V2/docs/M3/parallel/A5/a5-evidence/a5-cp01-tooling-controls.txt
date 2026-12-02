@@ -1,0 +1,29 @@
+REFUSED: tooling root exists and is non-empty: /tmp/a4-tooling-ctl-7kuiepel/provisioned (use --force)
+REFUSED: TOOLING_PROVISION_NETWORK_FORBIDDEN: provisioning performs network downloads (PyPI metadata + pinned wheel + pinned canonicalizer) and requires explicit --allow-network authorization; post-provisioning conformance must reuse an already verified local tooling root
+[PASS] A5-T01 verified local tooling root (offline, not provisioned) — copied artifacts self-contained: rfc8785 0.1.4 from venv/lib/python3.11/site-packages/rfc8785/__init__.py; canonicalizer sha256 f9f498b55c99eefe…
+[PASS] T01 missing rfc8785 environment (empty root) — rejected with TOOLING_MISSING_VENV
+[PASS] T02 missing canonicalizer — rejected with TOOLING_MISSING_CANONICALIZER
+[PASS] T03 canonicalizer hash mismatch — rejected with TOOLING_HASH_MISMATCH_CANONICALIZER
+[PASS] T04a manifest identity mismatch — rejected with TOOLING_MANIFEST_IDENTITY_MISMATCH
+[PASS] T04b installed rfc8785 identity mismatch — rejected with TOOLING_IDENTITY_MISMATCH_RFC8785
+[PASS] T05 missing required executable (node) — rejected with TOOLING_MISSING_NODE
+[PASS] T06 mandatory-skip strict failure — STRICT_MANDATORY_SKIP raised for skipped mandatory control
+[PASS] T07 mandatory-checker-failure strict failure — STRICT_MANDATORY_CHECKER_FAILURE raised
+[PASS] T08 required evidence absent/invalid — both signatures raised
+[PASS] T09 provisioner refuses non-empty root (pre-network) — exit 2 REFUSED before any network authorization/download
+[PASS] T09b in-process refusal is offline and non-destructive — exit 2 (REFUSED) with the root unchanged
+[PASS] T10 missing tooling manifest — rejected with TOOLING_MANIFEST_MISSING
+[PASS] T11 STRICT without explicit tooling root rejected (legacy present) — rejected before F01 (explicit lane-private tooling root)
+[PASS] T12 STRICT + tampered manifest identity — rejected before F01 (TOOLING_MANIFEST_IDENTITY_MISMATCH)
+[PASS] T13 STRICT + canonicalizer hash mismatch — rejected before F01 (TOOLING_HASH_MISMATCH_CANONICALIZER)
+[PASS] T14 STRICT + verified root executes via verified tooling — F01 executed via verified root interpreter+canonicalizer
+[PASS] T15 PARTIAL + legacy root labeled — legacy-root labeled PARTIAL_DIAGNOSTIC path; canonicalizer pin verified
+[PASS] T16 provisioner refuses fresh root without network authorization — exit 3 TOOLING_PROVISION_NETWORK_FORBIDDEN; no root, no download
+[PASS] T17 post-provisioning paths perform no network operation — refusal exit 3 + verification OK under a poisoned socket layer; NETWORK_ATTEMPTS=0 (no socket reached)
+[PASS] NC01 missing tooling manifest -> TOOLING_MANIFEST_MISSING — manifest removed from the disposable copy; copy verified before injection (rfc8785 0.1.4) · runner recorded TOOLING_MANIFEST_MISSING · 0 F01 dispatches (no execution against invalid tooling)
+[PASS] NC02 installed RFC8785 mismatch -> TOOLING_IDENTITY_MISMATCH_RFC8785 — installed distribution + module identity both now '9.9.9' (manifest + canonicalizer untouched); copy verified before injection (rfc8785 0.1.4) · runner recorded TOOLING_IDENTITY_MISMATCH_RFC8785 · 0 F01 dispatches (no execution against invalid tooling)
+[PASS] NC-POS genuine verified tooling reaches real F01 execution — verified copy of the local tooling root; copy verified before injection (rfc8785 0.1.4) · runner recorded no rejection (positive path) · real F01 dispatch reached via the verified root
+[PASS] NC-POS2 real F01 execution against the verified local root — python exit 0 {'part1_pass': 108, 'part1_vectors_total': 108, 'part2_sha256_match': 69, 'part2_digest_comparisons': 69, 'part3_pass': 9, 'part3_probes_total': 9, 'total_failures': 0} · node v1 exit 0 · node v2 exit 0
+
+tooling controls: passed=24 failed=0 total=24
+tooling_controls_exit=0
