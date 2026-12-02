@@ -859,7 +859,7 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
-      "newly_observed_unmapped_supported_reads": "Historical six metadata paths and four structural roots now have exact non-measurement diagnostic aliases; historical probe preserved. Committed correction proof and central independent acceptance pending.",
+      "newly_observed_unmapped_supported_reads": "Historical six metadata fields and four source-supported structural roots corrected with ten exact non-measurement aliases. Actual boundary, scalar behavior, unknown descendants and optional S1 exclusions passed at executable 2aa6ec95d3e52cc62e954d87e259080b5fa074e9; independent approval pending.",
       "source_reconciliation": "services/rule4_simulation.py:169-285,513-584: named signature guard precedes profile selection; exact unique media/method selection, allowed-media and stage gates, finite threshold and no-actuation branches; R5 69-row oracle, R8 eight-field profile grammar, R9 two positional direct-guard aliases. rules/backend_adapter.py:325-564: soil-only optional exclusion precedes whole-request guard; api version/mode/context/readings/config validation, seven reading families, optional irrigation and R4 branches; R5 37-row greenhouse oracle, R9 96 S1/S2 aliases and D01. Six actual supported scalar reads remain unmapped as separately listed, verified at real boundary in committed-source-65ecb22."
     },
     {
@@ -2209,7 +2209,8 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Prior accepted e650 nodes only; later greenhouse additions require committed focused execution."
       },
-      "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness."
+      "bidirectional_scope": "Only the path families explicitly named in this condition; not proof of global supported-path completeness.",
+      "greenhouse_extra_alias_reconciliation": "96 pre-existing S1/S2 aliases plus 10 independently transcribed source metadata/container aliases = 106 greenhouse aliases beyond the unchanged 37 S3 rows. Historical 528 S3 rows and 540 R1 witnesses are unchanged."
     },
     {
       "condition_id": "G02-06",
@@ -2295,7 +2296,8 @@
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
       },
-      "source_key_domain_disposition": "validate_profiles: crop keys must be nonblank strings; environments open_field/greenhouse and declared membership; arbitrary air stage and extra daypart keys may exist, with day/night checked. Resolver uses nonempty string crop/stage/period/reference, nonnegative nonbool indices, real keys and declared environments; additional validator-admissible Python keys and unrecognized fields fail closed as unmapped. Delegated Rule2 evaluate_crops/assess_crop reads metadata/applicability, four soil criteria, weather and environmental requirements; exact branch-to-template reconciliation remains pending."
+      "source_key_domain_disposition": "validate_profiles: crop keys must be nonblank strings; environments open_field/greenhouse and declared membership; arbitrary air stage and extra daypart keys may exist, with day/night checked. Resolver uses nonempty string crop/stage/period/reference, nonnegative nonbool indices, real keys and declared environments; additional validator-admissible Python keys and unrecognized fields fail closed as unmapped. Delegated Rule2 evaluate_crops/assess_crop reads metadata/applicability, four soil criteria, weather and environmental requirements; exact branch-to-template reconciliation remains pending.",
+      "delegated_read_crosswalk": "Source-transcribed crosswalk added to g01-g02-source-callsite-analysis.md: evaluator metadata, applicability, four criterion families, weather, air/CO2/DLI, reference validator and allowed/unmapped key domains. Structural Rule2 container paths presently unmapped and internal _derived_anchor_note is validator-admissible/conditionally read but not established public support; source completeness remains incomplete."
     },
     {
       "condition_id": "G02-07",
