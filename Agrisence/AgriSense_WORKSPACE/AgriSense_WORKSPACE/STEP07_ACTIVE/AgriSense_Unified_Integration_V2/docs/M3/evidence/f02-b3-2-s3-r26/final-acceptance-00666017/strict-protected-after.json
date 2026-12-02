@@ -1,0 +1,9 @@
+{
+  "data/AGRIDATA.xlsx": "d3c24840f4383886da73700fc1a07828a3f176369dfad6b68c59a318fc5019ff",
+  "docs/M3/M3_A_EXECUTION_PLAN.md": "117dd48028f7ba2238f19d40928b35f2188a329e1d5a6ce3188b75e080f4a30f",
+  "docs/M3/M3_F_F02_B3_2_CLOSURE_EVIDENCE.md": "4b6228851b051d89185c961b2cd5718d4e5d82f3a49cb9fbbe2656023c45b85f",
+  "docs/M3/M3_F_F02_B3_2_S3_IRRIGATION_AND_VENTILATION_EVIDENCE.md": "02045d2db9e3588dbb447b66f8facb948a87e85181410ba85eb18994c1bd54f1",
+  "config/core_component_registry.json": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b",
+  "config/irrigation_simulation_thresholds.json": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f",
+  "config/profiles_dynamic_draft.json": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539"
+}

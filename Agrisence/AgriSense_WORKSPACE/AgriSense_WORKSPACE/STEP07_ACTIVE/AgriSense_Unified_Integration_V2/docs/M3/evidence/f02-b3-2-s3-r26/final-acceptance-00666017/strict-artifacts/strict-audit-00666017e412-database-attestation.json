@@ -1,0 +1,24 @@
+{
+  "application_db_path": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/app.sqlite3",
+  "assigned_database_path": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/app.sqlite3",
+  "environment_database_path": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/app.sqlite3",
+  "executable": "/home/user/.cache/agrisense-b32/python312/bin/python3.12",
+  "executable_sha256": "22e49f7b3820887d0a008e9264776c184338fc66beb863a4a8c595466a452aed",
+  "isolation_root": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4",
+  "misspelled_variable_present": false,
+  "pid": 58450,
+  "ppid": 58057,
+  "pragma_database_list": [
+    {
+      "file": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/app.sqlite3",
+      "name": "main",
+      "seq": 0
+    }
+  ],
+  "pragma_main_path": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/app.sqlite3",
+  "pytest_tmpdir": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/pytest-tmp",
+  "status": "PASS",
+  "store_db_path": "/tmp/agrisense-b32-audit-tmp-hgDYgPwi/agrisence-r6-audit-2m3vxjm4/app.sqlite3",
+  "uid": 1001,
+  "verified_at_utc": "2026-12-02T12:34:12.168446+00:00"
+}
