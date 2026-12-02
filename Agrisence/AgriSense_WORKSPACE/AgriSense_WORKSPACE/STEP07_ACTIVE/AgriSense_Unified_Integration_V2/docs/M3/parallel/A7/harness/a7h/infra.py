@@ -457,7 +457,8 @@ class Broker:
         try:
             self.assert_running()
             from a7h.supported_profile import validate_supported_tls
-            if self.netns != os.readlink("/proc/self/ns/net"):
+            if (self.netns != os.readlink("/proc/self/ns/net")
+                or self.netns != os.readlink(f"/proc/{self.proc.pid}/ns/net")):
                 raise EnvironmentBlocked("supported broker namespace changed")
             current = self.listener_report()
             if len(current) != 1 or not current[0]["owned_by_this_broker"] or current[0]["address"] != "127.0.0.1":

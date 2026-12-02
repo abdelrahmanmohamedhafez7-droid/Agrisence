@@ -140,3 +140,22 @@ def test_selected_receiver_mutation_stops_processes(brokers, boundaries, passwor
         assert broker.proc.poll() is not None and boundary.proc.poll() is not None
         ctl.observe(receiver_trust_substitution_refused=True, broker_stopped=True, receiver_stopped=True)
         ctl.finish("PASS")
+
+
+def test_selected_receiver_unlisted_field_change_is_refused(brokers, boundaries, passwords, registry, recorder):
+    broker = _broker(brokers, registry)
+    brokers._all.append(broker)
+    with recorder.control("A7-R1-05", family="supported_configuration",
+                          title="receiver unlisted configuration change fails closed",
+                          expected="mutation of an assigned non-TLS field stops both processes",
+                          causal_stage="supported_receiver_post_start") as ctl:
+        broker.start()
+        boundary = start_supported_receiver(boundaries, broker, passwords)
+        config = json.loads(boundary.config_path.read_text())
+        config["clean_start"] = False
+        boundary.config_path.write_text(json.dumps(config))
+        with pytest.raises(UnsupportedProfile):
+            verify_supported_receiver(broker, boundary)
+        assert broker.proc.poll() is not None and boundary.proc.poll() is not None
+        ctl.observe(assigned_clean_start_mutation_refused=True, broker_stopped=True, receiver_stopped=True)
+        ctl.finish("PASS")

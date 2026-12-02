@@ -27,6 +27,11 @@ def verify_supported_receiver(broker, boundary) -> dict[str, object]:
             or stat.S_IMODE(st.st_mode) != 0o600):
             raise UnsupportedProfile("receiver config path or permissions invalid")
         config = json.loads(path.read_text())
+        assigned_config = dict(boundary.config)
+        assigned_config["journal_path"] = str(boundary.journal_path)
+        assigned_config["control_path"] = str(boundary.control_path)
+        if config != assigned_config:
+            raise UnsupportedProfile("receiver config differs from its assigned configuration")
         expected_subscriptions = [{"topic": "a7/trusted/#", "qos": 1}]
         if (config["mode"] != "envelope" or config["protocol"] != "v5"
             or config["username"] != hs.BOUNDARY_PRINCIPAL
