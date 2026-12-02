@@ -1,0 +1,50 @@
+{
+  "a7_synthetic": true,
+  "purpose": "A7-CP01 isolated transport feasibility toolchain (non-production)",
+  "root": "/tmp/a7cp01-recovery.yOZMzkPQ",
+  "host": "Linux 6.1.158+ x86_64",
+  "python": "Python 3.11.2",
+  "cc": "cc (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "make": "GNU Make 4.3",
+  "openssl": "OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)",
+  "broker": "mosquitto version 2.0.23",
+  "python_packages": {
+    "paho-mqtt": "2.1.0",
+    "pytest": "8.3.4",
+    "jsonschema": "4.23.0",
+    "rfc8785": "0.1.4"
+  },
+  "sources": {
+    "openssl": {
+      "tag": "openssl-3.0.22",
+      "sha256": "3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52"
+    },
+    "mosquitto": {
+      "tag": "v2.0.23",
+      "sha256": "8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42"
+    }
+  },
+  "artifacts": {
+    "toolchain/openssl/bin/openssl": "428e40e5dee5389e8021e0425a2a836ed630a19916130ce1e809d2dcfe7a4f8a",
+    "toolchain/mosquitto/sbin/mosquitto": "ae7b8c3a3cd5165f91a168c66d873d9514c5089339fa2886f39f8176b6b0eb29",
+    "toolchain/mosquitto/bin/mosquitto_passwd": "ac0edf8085e8d32bbc7c20a70f4724c8407c3d6de2cfb992861078096f771472",
+    "toolchain/mosquitto/bin/mosquitto_pub": "4ec0b8e18ffa9aff678b02fdc93c4c03903c5e389d619e1f35ab504cd0b47bd7",
+    "toolchain/mosquitto/bin/mosquitto_sub": "f3c5c026fd3ba79f1a8a92f05b7a9103dfe03eb1e6fbec67e86708606c893602",
+    "toolchain/mosquitto/lib/libmosquitto.so.1": "640995339806cf7355d43c6b60548c0d202475ee0a84912a5736b822ec186d6c",
+    "plugin/a7_identity_forward.so": "d50c787c80f80672ea5c1aa57d6817b8aa89a4d094a6f32b54e23fecd3eaac55"
+  },
+  "capabilities": {
+    "broker_tls": true,
+    "broker_acl_file": true,
+    "broker_password_file": true,
+    "broker_plugin_api_v5": true,
+    "mosquitto_passwd": true,
+    "mosquitto_pub_sub": true
+  },
+  "not_provided": [
+    "cJSON (Mosquitto built with WITH_CJSON=no)",
+    "websockets listener",
+    "systemd integration",
+    "any system-wide installation"
+  ]
+}

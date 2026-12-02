@@ -26,12 +26,12 @@ log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" | tee -a "$LOG"; }
 run() { log "CMD: $*"; "$@" >>"$LOG" 2>&1; }
 
 OPENSSL_TAG=openssl-3.0.22
-OPENSSL_URL="https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/${OPENSSL_TAG}.tar.gz"
+OPENSSL_URL="https://codeload.github.com/openssl/openssl/tar.gz/refs/tags/${OPENSSL_TAG}"
 OPENSSL_SHA256=3ece7b957a36cdbbe4dde080d96efe099dc46287bdb586687f277e4f20444c52
 
 MOSQ_TAG=v2.0.23
 MOSQ_DIR=mosquitto-2.0.23
-MOSQ_URL="https://codeload.github.com/eclipse-mosquitto/mosquitto/tar.gz/refs/tags/${MOSQ_TAG}.tar.gz"
+MOSQ_URL="https://codeload.github.com/eclipse-mosquitto/mosquitto/tar.gz/refs/tags/${MOSQ_TAG}"
 MOSQ_SHA256=8edc7c2a7e71637795bb697367de08e9d7d00e21f7550adb983859428dafdf42
 
 PY_PACKAGES=(paho-mqtt==2.1.0 pytest==8.3.4 jsonschema==4.23.0 rfc8785==0.1.4)
