@@ -1,0 +1,484 @@
+"""A3 startup-suppressed launcher and trusted runtime initialisation (Q2, R1).
+
+Why this file exists
+--------------------
+CPython runs ``site`` — and therefore ``sitecustomize``/``usercustomize``, every
+executable ``.pth`` and the user-site directory — *before* any script of ours can
+execute a single statement.  A guard that only inspects ``sys.path`` afterwards can
+therefore only *detect* startup injection, never prevent it.
+
+This launcher is started with::
+
+    python -E -s -S -B <this file> --mode <pytest|script|server> -- …
+
+so that no startup customisation exists at all:
+
+======================  ==================================================
+flag                    effect
+======================  ==================================================
+``-S``                  ``site`` is not imported: no ``sitecustomize``,
+                        no ``usercustomize``, no ``.pth`` processing,
+                        no site-packages on ``sys.path``
+``-s``                  user-site never considered
+``-E``                  ``PYTHONPATH``/``PYTHONSTARTUP``/``PYTHONHOME`` and
+                        every other ``PYTHON*`` variable is ignored
+``-B``                  no bytecode writes (``PYTHONDONTWRITEBYTECODE`` is a
+                        ``PYTHON*`` variable and is therefore inert under ``-E``)
+======================  ==================================================
+
+The runtime is then initialised *explicitly and verifiably* by this file:
+
+1. assert the suppression flags actually took effect and that ``site`` never ran;
+2. locate the A3 virtualenv and its ``site-packages`` by canonical path and
+   verify ownership/mode (under no-site startup CPython does **not** detect the
+   venv, so ``sys.prefix`` is the base runtime — that is expected and recorded);
+3. verify every ``.pth`` present against the pinned byte baseline
+   (``a3_pth_baseline.json``): unknown file, changed bytes, symlink or missing
+   baseline member is a hard rejection — approval is *never* by filename;
+4. activate exactly that one directory with ``site.addsitedir`` (the standard
+   machinery, applied to bytes already proven identical to the baseline);
+5. constrain ``sys.path`` to the allow-list, then install the import tripwire and
+   run the fail-closed gate **before the backend root is even put on ``sys.path``**
+   — so application roots are not importable before the gate passes;
+6. only then dispatch to pytest, a driver script, or the real server.
+
+Nothing here executes unverified startup code: the ``.pth`` files are hashed before
+``site.addsitedir`` sees them.
+"""
+from __future__ import annotations
+
+import json
+import os
+import runpy
+import sys
+import time
+from contextlib import nullcontext
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+BACKEND = HERE.parents[2]
+A3_ROOT = Path(os.environ.get('A3_ROOT', '/home/user/agrisence-a3'))
+RUNTIME = Path(os.environ.get('AGRISENCE_RUNTIME_ROOT', str(A3_ROOT / 'runtime')))
+VENV = RUNTIME / 'venv'
+PY_TAG = 'python3.12'
+SITE_PACKAGES = VENV / 'lib' / PY_TAG / 'site-packages'
+BASELINE_PATH = HERE / 'a3_pth_baseline.json'
+EXPECTED_PY = (3, 12, 12)
+
+EXIT_LAUNCH = 3
+
+STATE: dict = {'A3_LAUNCH': 'PENDING'}
+GATE_REPORT: dict = {}
+
+
+def _fail(reason: str, **extra) -> None:
+    payload = {'A3_LAUNCH': 'REJECTED', 'REASON': reason,
+               'APPLICATION_IMPORT_REACHED': 'NO',
+               'timestamp': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+    payload.update(extra)
+    print(json.dumps(payload, sort_keys=True, default=str), flush=True)
+    raise SystemExit(EXIT_LAUNCH)
+
+
+# --------------------------------------------------------------------------- #
+# 1. startup suppression
+# --------------------------------------------------------------------------- #
+def assert_suppressed() -> dict:
+    """Refuse to continue unless the interpreter really started suppressed."""
+    flags = {'no_site': bool(sys.flags.no_site),
+             'ignore_environment': bool(sys.flags.ignore_environment),
+             'no_user_site': bool(sys.flags.no_user_site),
+             'dont_write_bytecode': bool(sys.flags.dont_write_bytecode)}
+    missing = [k for k, v in flags.items() if not v]
+    if missing:
+        _fail('LAUNCH_NOT_SUPPRESSED', missing=missing, required='-E -s -S -B',
+              detail='startup customisation could have run before this launcher')
+    if 'site' in sys.modules:
+        _fail('LAUNCH_NOT_SUPPRESSED', detail='site module already imported')
+    if 'sitecustomize' in sys.modules or 'usercustomize' in sys.modules:
+        _fail('LAUNCH_NOT_SUPPRESSED', detail='startup customisation module loaded')
+    if sys.version_info[:3] != EXPECTED_PY:
+        _fail('LAUNCH_INTERPRETER_UNSUPPORTED',
+              version='.'.join(map(str, sys.version_info[:3])))
+    return flags
+
+
+# --------------------------------------------------------------------------- #
+# 2. virtualenv location under no-site startup
+# --------------------------------------------------------------------------- #
+def verify_venv() -> dict:
+    for label, path in (('runtime', RUNTIME), ('venv', VENV), ('site_packages', SITE_PACKAGES)):
+        try:
+            st = os.lstat(path)
+        except OSError as exc:
+            _fail('LAUNCH_RUNTIME_MISSING', path=str(path), error=exc.__class__.__name__)
+        import stat as _stat
+        if _stat.S_ISLNK(st.st_mode) or not _stat.S_ISDIR(st.st_mode):
+            _fail('LAUNCH_RUNTIME_UNSAFE', path=str(path), detail='not a real directory')
+        if os.path.realpath(str(path)) != str(path):
+            _fail('LAUNCH_RUNTIME_UNSAFE', path=str(path), detail='non-canonical real path')
+        if st.st_uid != os.getuid():
+            _fail('LAUNCH_RUNTIME_UNSAFE', path=str(path), detail=f'uid={st.st_uid}')
+    cfg = VENV / 'pyvenv.cfg'
+    if not cfg.is_file():
+        _fail('LAUNCH_RUNTIME_MISSING', path=str(cfg))
+    return {'runtime_root': str(RUNTIME), 'venv': str(VENV),
+            'site_packages': str(SITE_PACKAGES),
+            'pyvenv_cfg': cfg.read_text(encoding='utf-8').strip().splitlines()[:4],
+            'sys_prefix_at_launch': sys.prefix, 'sys_base_prefix': sys.base_prefix,
+            'venv_detected_under_no_site': sys.prefix == sys.base_prefix}
+
+
+# --------------------------------------------------------------------------- #
+# 3. .pth byte baseline
+# --------------------------------------------------------------------------- #
+def _sha256(path: Path) -> str:
+    import hashlib
+    digest = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def verify_pth_baseline() -> dict:
+    try:
+        baseline = json.loads(BASELINE_PATH.read_text(encoding='utf-8'))
+    except (OSError, json.JSONDecodeError) as exc:
+        _fail('LAUNCH_PTH_BASELINE_UNREADABLE', path=str(BASELINE_PATH),
+              error=exc.__class__.__name__)
+    expected = baseline.get('files') or {}
+    if not isinstance(expected, dict) or not expected:
+        _fail('LAUNCH_PTH_BASELINE_UNREADABLE', detail='empty baseline')
+
+    present: dict[str, dict] = {}
+    try:
+        entries = sorted(os.listdir(SITE_PACKAGES))
+    except OSError as exc:
+        _fail('LAUNCH_SITE_PACKAGES_UNREADABLE', error=exc.__class__.__name__)
+    for name in entries:
+        if not name.endswith('.pth'):
+            continue
+        full = SITE_PACKAGES / name
+        st = os.lstat(full)
+        if not (st.st_mode & 0o170000) == 0o100000:  # regular file, not symlink
+            _fail('LAUNCH_PTH_NOT_REGULAR', path=str(full))
+        if st.st_uid != os.getuid():
+            _fail('LAUNCH_PTH_NOT_REGULAR', path=str(full), detail='uid')
+        digest = _sha256(full)
+        want = expected.get(name)
+        if want is None:
+            _fail('LAUNCH_PTH_NOT_IN_BASELINE', path=str(full), sha256=digest,
+                  detail='approval is by pinned bytes, never by filename')
+        if digest != want.get('sha256'):
+            _fail('LAUNCH_PTH_DIGEST_MISMATCH', path=str(full),
+                  expected=want.get('sha256'), actual=digest)
+        present[name] = {'path': str(full), 'sha256': digest, 'bytes': st.st_size}
+    missing = sorted(set(expected) - set(present))
+    if missing:
+        _fail('LAUNCH_PTH_BASELINE_MEMBER_MISSING', missing=missing)
+    return {'baseline_path': str(BASELINE_PATH),
+            'baseline_generated_at': baseline.get('generated_at'),
+            'baseline_provenance': baseline.get('provenance'),
+            'verified': present}
+
+
+# --------------------------------------------------------------------------- #
+# 4./5. explicit initialisation and path constraint
+# --------------------------------------------------------------------------- #
+def activate_site() -> dict:
+    import site  # noqa: PLC0415 - imported only now, and main() is not run under -S
+
+    if 'site' in sys.modules and getattr(sys.modules['site'], '_a3_activated', False):
+        return {'already': True}
+    site.ENABLE_USER_SITE = False
+    before = list(sys.path)
+    site.addsitedir(str(SITE_PACKAGES))
+    for module in ('sitecustomize', 'usercustomize'):
+        if module in sys.modules:
+            _fail('LAUNCH_STARTUP_CUSTOMIZATION_LOADED', module=module)
+    module = sys.modules['site']
+    module._a3_activated = True
+    return {'added': [p for p in sys.path if p not in before],
+            'enable_user_site': site.ENABLE_USER_SITE}
+
+
+ALLOWED_ROOTS = None
+
+
+def constrain_path() -> dict:
+    """Keep only paths inside the trusted runtime, the launcher dir and the backend."""
+    allowed = (str(RUNTIME), str(VENV), str(HERE), str(BACKEND))
+    kept, dropped = [], []
+    for entry in sys.path:
+        if entry == '':
+            dropped.append(entry)
+            continue
+        if any(entry == a or entry.startswith(a + os.sep) for a in allowed):
+            kept.append(entry)
+        else:
+            dropped.append(entry)
+    if dropped:
+        # Dropping silently would hide a real defect, so it is recorded and the
+        # set is rebuilt deterministically instead of trusted.
+        sys.path[:] = kept
+    # launcher dir first, backend root deliberately NOT yet present (added after gate)
+    rest = [p for p in sys.path if p not in (str(HERE), str(BACKEND))]
+    sys.path[:] = [str(HERE)] + rest
+    return {'kept': list(sys.path), 'dropped': dropped,
+            'backend_deferred': str(BACKEND) not in sys.path}
+
+
+def expose_backend() -> dict:
+    """Put the backend root on sys.path — only ever after the gate passed."""
+    if str(BACKEND) not in sys.path:
+        sys.path.insert(0, str(BACKEND))
+    return {'backend_root': str(BACKEND), 'sys_path_head': sys.path[:5]}
+
+
+# --------------------------------------------------------------------------- #
+# dispatch
+# --------------------------------------------------------------------------- #
+def parse_args(argv: list[str]) -> tuple[str, list[str], int | None]:
+    mode = None
+    port = None
+    rest: list[str] = []
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == '--mode':
+            i += 1
+            mode = argv[i]
+        elif a == '--port':
+            i += 1
+            port = int(argv[i])
+        elif a == '--init-report':
+            i += 1  # accepted for documentation; the report is always on the state
+        elif a == '--':
+            rest = argv[i + 1:]
+            break
+        else:
+            rest = argv[i:]
+            break
+        i += 1
+    if mode not in ('pytest', 'script', 'server'):
+        _fail('LAUNCH_MODE_INVALID', detail=mode)
+    return mode, rest, port
+
+
+def record_post_state_if_absent(status: int) -> None:
+    """Write the mandatory post-state for children that do not write their own.
+
+    Drivers that already publish a richer record (``a3_infer``, ``a3_serve``, the
+    pytest plugin) keep their own: it is authoritative and this branch does nothing.
+    A plain script launched through the gate would otherwise have no post-state and
+    the wrapper would — correctly — refuse to call the run successful.
+    """
+    target = os.environ.get('A3_POST_STATE_PATH')
+    if not target or Path(target).exists():
+        return
+    import a3_bootstrap  # noqa: PLC0415
+
+    guard = a3_bootstrap._guard_module()
+    try:
+        attestation = guard.attest_application('api.app')
+    except BaseException as exc:  # noqa: BLE001 - recorded, then enforced by the wrapper
+        attestation = {'app_module': 'api.app', 'matches': False,
+                       'error': f'{exc.__class__.__name__}: {exc}'}
+    guard.write_post_state(
+        run_id=os.environ.get('A3_RUN_ID'), attestation=attestation,
+        extra=a3_bootstrap.post_state_extras(GATE_REPORT, status=status,
+                                             extra={'driver': 'launcher-script'}))
+
+
+def write_server_attestation(port: int) -> dict:
+    """Emit the mandatory database attestation *from inside the serving process*.
+
+    R2-B: the parent driver's own application attestation is not a substitute for
+    the serving process's attestation.  This runs in the process that will actually
+    serve requests, after the guarded import, and derives every field from the
+    imported application object and its own store connection -- never from a
+    separate connection opened by the parent.
+
+    Written atomically (temp + ``os.replace``) with mode 0600 *before* uvicorn is
+    started, so the parent cannot observe a healthy HTTP endpoint without a complete
+    record already on disk.
+    """
+    target = os.environ.get('A3_SERVER_ATTESTATION_PATH')
+    if not target:
+        _fail('LAUNCH_SERVER_ATTESTATION_PATH_MISSING')
+    phase = 'CONTROLLED_RESTART' if os.environ.get('A3_CONTROLLED_RESTART') else 'INITIAL'
+    expected_db = os.environ.get('AGRISENSE_DB_PATH')
+    if not expected_db:
+        _fail('LAUNCH_SERVER_DB_ENV_MISSING')
+
+    import api.app as app_module  # noqa: PLC0415 - the real application, post-gate
+    store = getattr(app_module, 'store', None)
+    if store is None:
+        _fail('LAUNCH_SERVER_STORE_MISSING')
+    store_db = Path(store.db_path).resolve()
+    # the application module's own configured database path (module-level
+    # `_db_path`, which it passes to GreenhouseStore at import time)
+    app_db_declared = getattr(app_module, '_db_path', store.db_path)
+    app_db = Path(app_db_declared).resolve()
+
+    # the store's own connection and its own PRAGMA view
+    lock = getattr(store, '_lock', None)
+    ctx = lock if lock is not None else nullcontext()
+    with ctx:
+        conn = store._connect()
+        try:
+            database_list = [list(row) for row in conn.execute('PRAGMA database_list').fetchall()]
+        finally:
+            conn.close()
+    main_rows = [row for row in database_list if str(row[1]) == 'main']
+    if not main_rows:
+        _fail('LAUNCH_SERVER_PRAGMA_MAIN_MISSING')
+    pragma_main = main_rows[0]
+    pragma_main_path = Path(pragma_main[2]).resolve() if pragma_main[2] else None
+
+    identity = None
+    if store_db.is_file():
+        st = store_db.stat()
+        identity = {'dev': st.st_dev, 'ino': st.st_ino, 'size': st.st_size,
+                    'mtime_ns': st.st_mtime_ns, 'mode': oct(st.st_mode),
+                    'uid': st.st_uid, 'gid': st.st_gid, 'path': str(store_db)}
+    agreement = bool(
+        app_db == store_db
+        and pragma_main_path is not None and pragma_main_path == store_db
+        and Path(expected_db).resolve() == store_db)
+    forbidden_absent = 'AGRISENCE_DB_PATH' not in os.environ
+
+    import a3_bootstrap  # noqa: PLC0415
+    extras = a3_bootstrap.post_state_extras(GATE_REPORT, status=None,
+                                            extra={'driver': 'launcher-server'})
+    safety = dict(extras['mandatory_safety'])
+    safety['db_agreement'] = 'PASS' if agreement else 'FAIL'
+    safety['forbidden_variable'] = 'ABSENT' if forbidden_absent else 'PRESENT'
+    safety['verdict'] = 'PASS' if (safety['gate'] == 'PASS' and safety['tripwire'] == 'EMPTY'
+                                   and safety['startup'] == 'PASS'
+                                   and safety['launch'] == 'SUPPRESSED_OK'
+                                   and agreement and forbidden_absent) else 'FAIL'
+
+    record = {
+        'schema': 'a3-server-db-attestation-v1',
+        'SERVER_PHASE': phase,
+        'SERVER_PID': os.getpid(),
+        'RUN_ID': os.environ.get('A3_RUN_ID'),
+        'ASSIGNMENT_ID': Path(os.environ.get('A3_LANE_PROCESS_DIR', '.')).name,
+        'ASSIGNED_DIR': os.environ.get('A3_LANE_PROCESS_DIR'),
+        'INTERPRETER': sys.executable,
+        'PYTHON_VERSION': '%d.%d.%d' % sys.version_info[:3],
+        'STARTUP_SUPPRESSION': {'verdict': STATE.get('A3_LAUNCH'),
+                                'flags': STATE.get('flags'),
+                                'site_activation': STATE.get('site_activation')},
+        'STARTUP_GATE': {'A3_DB_GUARD': GATE_REPORT.get('A3_DB_GUARD'),
+                         'REASON': GATE_REPORT.get('REASON'),
+                         'startup_problems': (GATE_REPORT.get('startup') or {}).get('problems')},
+        'DB_ENV_NAME': 'AGRISENSE_DB_PATH',
+        'DB_ENV_VALUE': expected_db,
+        'FORBIDDEN_DB_VARIABLE_ABSENT': forbidden_absent,
+        'APP_DB_PATH': str(app_db),
+        'STORE_DB_PATH': str(store_db),
+        'SQLITE_PRAGMA_DATABASE_LIST': database_list,
+        'SQLITE_PRAGMA_MAIN': pragma_main,
+        'EXPECTED_DISPOSABLE_DB': str(Path(expected_db)),
+        'DATABASE_FILE_IDENTITY': identity,
+        'MANDATORY_SERVER_SAFETY': safety,
+        'tripwire_hits': list(extras['tripwire_hits']),
+        'gate_pass': extras['gate_pass'],
+        'startup': extras['startup'],
+        'port': port,
+        'written_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+    }
+
+    path = Path(target)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + '.tmp')
+    tmp.write_text(json.dumps(record, indent=2, sort_keys=True, default=str), encoding='utf-8')
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+    return record
+
+
+def dispatch(mode: str, rest: list[str], port: int | None) -> int:
+    if mode == 'pytest':
+        import pytest  # noqa: PLC0415
+        args = ['-p', 'a3_pytest_plugin', *rest]
+        return int(pytest.main(args))
+    if mode == 'script':
+        if not rest:
+            _fail('LAUNCH_SCRIPT_REQUIRES_PATH')
+        target = Path(rest[0])
+        if not target.is_absolute():
+            target = HERE / target
+        if not target.is_file():
+            _fail('LAUNCH_SCRIPT_NOT_FOUND', detail=str(target))
+        sys.argv = [str(target), *rest[1:]]
+        status = 0
+        try:
+            runpy.run_path(str(target), run_name='__main__')
+        except SystemExit as exc:
+            status = int(exc.code or 0) if isinstance(exc.code, int) else 1
+        record_post_state_if_absent(status)
+        return status
+    # mode == 'server'
+    if port is None:
+        _fail('LAUNCH_SERVER_REQUIRES_PORT')
+    bind = os.environ.get('A3_SERVER_BIND', '127.0.0.1')
+    if bind != '127.0.0.1':
+        _fail('LAUNCH_SERVER_BIND_UNSAFE', bind=bind)
+    # R2-B: attest this serving process's own database before it can answer HTTP.
+    attestation = write_server_attestation(port)
+    if attestation['MANDATORY_SERVER_SAFETY']['verdict'] != 'PASS':
+        _fail('LAUNCH_SERVER_SAFETY_NOT_SATISFIED',
+              detail=attestation['MANDATORY_SERVER_SAFETY'])
+    import uvicorn  # noqa: PLC0415
+    uvicorn.run('api.app:app', host=bind, port=port, log_level='warning', access_log=False)
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    started = time.time()
+    mode, rest, port = parse_args(argv)
+    flags = assert_suppressed()
+    venv = verify_venv()
+    baseline = verify_pth_baseline()
+    activated = activate_site()
+    constrained = constrain_path()
+
+    state = {'A3_LAUNCH': 'SUPPRESSED_OK', 'mode': mode, 'flags': flags,
+             'venv': venv, 'pth': baseline, 'site_activation': activated,
+             'path': constrained,
+             'pythonhashseed_in_env': 'PYTHONHASHSEED' in os.environ,
+             'pythonhashseed_honoured': False,
+             'note': '-E makes every PYTHON* variable inert, including '
+                     'PYTHONHASHSEED and PYTHONPATH'}
+    STATE.update(state)
+    os.environ['A3_LAUNCH_STATE'] = json.dumps(state, sort_keys=True, default=str)
+    os.environ['A3_REQUIRE_SUPPRESSED_LAUNCH'] = '1'
+
+    # tripwire first, then the fail-closed gate — still before the backend root is
+    # importable at all.
+    import a3_bootstrap  # noqa: PLC0415
+    a3_bootstrap.install_tripwire()
+    report = a3_bootstrap.enter_guarded_context()
+    GATE_REPORT.clear()
+    GATE_REPORT.update(report)
+    state['gate'] = {k: report.get(k) for k in ('A3_DB_GUARD', 'REASON', 'startup')}
+
+    exposed = expose_backend()
+    state['exposed'] = exposed
+    os.environ['A3_LAUNCH_STATE'] = json.dumps(state, sort_keys=True, default=str)
+    print(json.dumps({'A3_LAUNCH': 'READY', 'mode': mode, 'duration_seconds':
+                      round(time.time() - started, 3),
+                      'sys_path': sys.path[:6],
+                      'pth_verified': sorted(baseline['verified'])},
+                     sort_keys=True, default=str), flush=True)
+
+    status = dispatch(mode, rest, port)
+    return status
+
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv[1:]))
