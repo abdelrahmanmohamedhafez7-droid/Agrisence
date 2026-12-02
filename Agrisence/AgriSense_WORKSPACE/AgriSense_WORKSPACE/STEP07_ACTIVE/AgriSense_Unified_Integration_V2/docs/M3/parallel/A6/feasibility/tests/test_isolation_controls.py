@@ -750,6 +750,30 @@ except Exception as exc:
         finally:
             shutil.rmtree(root)
 
+    def test_protected_metadata_baseline_is_like_for_like(self):
+        """R01-A rich observations must not be the pre/post equality baseline."""
+        from feasibility.common import isolation
+        root = Path(tempfile.mkdtemp(prefix="a6-protected-meta-", dir="/tmp"))
+        os.chmod(root, 0o700)
+        try:
+            protected = [root / "data" / "agrisense_state.sqlite3",
+                         root / "data" / "agrisense_state.sqlite3-wal"]
+            (root / "data").mkdir(mode=0o700)
+            rich = isolation.validate_protected_state(protected)
+            baseline = isolation.protected_metadata(protected)
+            self.assertIn("ancestor_observations", rich)
+            self.assertNotEqual(rich["observations"], baseline)
+            self.assertEqual(baseline, isolation.protected_metadata(protected))
+            for value in baseline.values():
+                self.assertEqual(set(value), {"path", "exists"})
+            isolation.record_control_result("protected-ancestor", self._testMethodName, {
+                "rich_gate_has_ancestor_observations": True,
+                "canonical_pre_post_baseline_equal": True,
+                "all_absent": all(not v["exists"] for v in baseline.values()),
+            })
+        finally:
+            shutil.rmtree(root)
+
     def test_successful_producer_cannot_override_failed_post_gate(self):
         """R01-D non-vacuous control with explicit causal milestones.
 

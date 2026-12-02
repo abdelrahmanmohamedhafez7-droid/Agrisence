@@ -453,7 +453,12 @@ def main(argv=None) -> int:
         else:
             pre_gate = protected_state_entry_gate(repo)
         record["entry"]["protected_state_gate"] = pre_gate
-        record["default_database_pre_metadata"] = pre_gate["observations"]
+        # R01-A validation is intentionally richer than the canonical
+        # lstat-only comparison baseline. Keep both: validate_protected_state
+        # proves literal ancestors, while protected_metadata supplies the
+        # stable pre/post equality shape used by the mandatory post gate.
+        record["default_database_pre_metadata"] = isolation.protected_metadata(
+            protected_paths)
         if selftest:
             record["entry"] = {**record["entry"], **_selftest_entry_checks(repo, selftest)}
             milestones["actual_entry_gate"] = "PASS"
