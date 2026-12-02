@@ -1,0 +1,147 @@
+{
+  "entry": {
+    "protected_state_gate": {
+      "protected_paths": [
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal"
+      ],
+      "observations": {
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+          "exists": false
+        },
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+          "exists": false
+        },
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+          "exists": false
+        },
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+          "exists": false
+        }
+      },
+      "unexpected_existing_count": 0,
+      "accepted_absence": true
+    },
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "branch": "arena/797cdd6a-agrisence",
+    "head": "b3a8441659c99d731d2ddd2b418b4f796873d3fe",
+    "tree": "e30650ecc328e5788cf5b5ed4cec85ea8903fba2",
+    "r1_start_head": "1aefcfe501144747d8398ad5823c914509f907f8",
+    "r1_start_ancestry": true,
+    "entry_clean": true,
+    "reference_branch": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\trefs/heads/parallel/a6-storage-auth"
+  },
+  "runtime": {
+    "python_executable": "/usr/bin/python3",
+    "python_version": "3.11.2",
+    "python_implementation": "CPython",
+    "sqlite_module_version": "2.6.0",
+    "sqlite_runtime_version": "3.40.1",
+    "test_framework": "unittest (stdlib, Python 3.11.2)",
+    "isolated_flags": {
+      "I": true,
+      "no_site": true,
+      "dont_write_bytecode": true
+    },
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6"
+  },
+  "tests": {
+    "collected": 99,
+    "run": 99,
+    "passed": 99,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "warnings": 0,
+    "warning_messages": [],
+    "records": [
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_accounting_reconciliation_detects_unmatched_records",
+        "outcome": "PASS",
+        "duration_s": 0.003156
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_attestation_failure_prevents_pass",
+        "outcome": "PASS",
+        "duration_s": 0.001722
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_dangling_database_alias_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.000489
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_existing_directory_at_db_path_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.000362
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_hardlink_alias_rejected_before_open",
+        "outcome": "PASS",
+        "duration_s": 0.002394
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_initial_reopen_and_distinct_connection_identities",
+        "outcome": "PASS",
+        "duration_s": 0.003869
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_sidecar_symlink_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.002152
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_decoy_isolation_controls",
+        "outcome": "PASS",
+        "duration_s": 0.000463
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_forbidden_misspelled_variable_fails_closed",
+        "outcome": "PASS",
+        "duration_s": 0.000197
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_inherited_assignment_outside_private_root_fails_closed",
+        "outcome": "PASS",
+        "duration_s": 0.000301
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_traversal_and_symlink_database_paths_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.00046
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.MandatoryPostGateTests.test_post_gate_rejects_changed_head_and_dirty_state",
+        "outcome": "PASS",
+        "duration_s": 0.089083
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.MandatoryPostGateTests.test_runner_rejects_unexpected_protected_state_before_dispatch",
+        "outcome": "PASS",
+        "duration_s": 0.037777
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_negative_controls_are_causal",
+        "outcome": "PASS",
+        "duration_s": 0.058526
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_repository_scope_guard_rejects_escape",
+        "outcome": "PASS",
+        "duration_s": 0.000199
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_dangling_alias_rejected",
+        "outcome": "PASS",
+        "duration_s": 0.000384
+      },
+      {
+        "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_existing_regular_file_as_directory_rejected

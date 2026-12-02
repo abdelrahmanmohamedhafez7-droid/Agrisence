@@ -1,0 +1,44 @@
+{
+  "protected_state_gate": {
+    "protected_paths": [
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal"
+    ],
+    "observations": {
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "exists": false
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "exists": false
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "exists": false
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+        "exists": false
+      }
+    },
+    "unexpected_existing_count": 0,
+    "accepted_absence": true
+  },
+  "decoy_controls": {
+    "traversal_rejected": true,
+    "outside_containment_rejected": true,
+    "symlink_rejected": true
+  },
+  "ownership_negative_controls": {
+    "out_of_scope_rejected": true,
+    "traversal_rejected": true,
+    "sensitive_artifact_rejected": true,
+    "rename_destination_rejected": true,
+    "valid_path_accepted": true,
+    "git_out_of_scope_commit_rejected": true,
+    "git_symlink_commit_rejected": true
+  }
+}

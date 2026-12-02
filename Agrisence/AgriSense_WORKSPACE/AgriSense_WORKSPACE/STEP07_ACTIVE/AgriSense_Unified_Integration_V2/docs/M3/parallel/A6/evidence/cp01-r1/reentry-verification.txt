@@ -1,0 +1,25 @@
+ROLE=A6_ARENA_EXECUTOR
+CHECKPOINT=A6-CP01-R1
+PHASE=ENTRY
+origin_canonical=PASS
+push_canonical=PASS
+PASS branch
+PASS head
+PASS tree
+PASS base_tree
+PASS cp01_tree
+PASS start_parent
+PASS candidate_parent
+entry_status_lines=0
+PASS R_is_directory
+PASS SCOPE_is_directory
+PASS R_literal_realpath
+PASS SCOPE_literal_realpath
+PASS scope_not_symlink
+PASS base_ancestor
+PASS cp01_ancestor
+remote_execution=[1aefcfe501144747d8398ad5823c914509f907f8	refs/heads/arena/797cdd6a-agrisence]
+remote_reference=[d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/a6-storage-auth]
+rev_list_base_head=0,2
+entry_candidate_parent=56e328903d7554767a29a59e6f033b375bf36f29
+ENTRY_RESULT=PASS

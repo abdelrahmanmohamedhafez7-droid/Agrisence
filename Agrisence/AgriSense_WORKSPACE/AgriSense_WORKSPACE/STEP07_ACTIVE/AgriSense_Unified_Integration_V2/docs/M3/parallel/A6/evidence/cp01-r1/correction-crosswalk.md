@@ -1,0 +1,42 @@
+# A6-CP01-R1 Correction Crosswalk
+
+Candidate: `b3a8441659c99d731d2ddd2b418b4f796873d3fe`
+Tree: `e30650ecc328e5788cf5b5ed4cec85ea8903fba2`
+Parent: `d922c3b12eba975f7c9c5850f194ee7da4650285`; R1 start / CP01 published evidence: `1aefcfe501144747d8398ad5823c914509f907f8`
+
+The final authoritative candidate is this commit. An earlier R1 candidate
+`d922c3b12eba975f7c9c5850f194ee7da4650285` was superseded only by an
+8-line child-worker identity correction; its evidence is preserved in
+`failed-attempts/` and is not used for acceptance.
+
+| Finding | Changed source paths / functions | Causal test identities | Evidence |
+|---|---|---|---|
+| A6-R01-A | `feasibility/run_checks.py` `protected_state_entry_gate`, `main` pre-dispatch call; `feasibility/common/isolation.py` `validate_protected_state`, `_lstat_or_none` | `ProtectedStateGateTests.test_existing_database_rejected_before_connection`, `.test_each_sidecar_rejected`, `.test_dangling_symlink_not_treated_as_absent`, `.test_directory_at_database_path_rejected`, `RunnerBoundaryCausalTests.test_runner_entry_gate_rejects_protected_decoy` | `entry-gate-controls.json`; `protected-integrity-before.txt`; `pre-correction-observations/`; live runner gate negative exit in `failed-attempts/` |
+| A6-R01-B | `feasibility/common/isolation.py` `validate_private_destination`, `_canonical_dir`, `create_private_root`, `remove_private_root`; `feasibility/run_checks.py` evidence-order handling in `main` | `PrivateDestinationTests.test_traversal_rejected_without_creation`, `.test_symlinked_parent_rejected_without_target_creation`, `.test_dangling_alias_rejected`, `.test_existing_regular_file_as_directory_rejected`, `.test_existing_unsafe_permissions_rejected`, `.test_repository_destination_rejected`, `.test_remove_private_root_refuses_unassigned_directory` | `isolation-attestation.json` (validated private root, decoy controls); `ownership-verification.txt`; pre-correction observation that `evidence.mkdir` preceded validation |
+| A6-R01-C | `feasibility/common/isolation.py` `_validate_db_assignment`, `_connect_validated`, `connect_synthetic`, `_append_jsonl`, `reconcile_connection_accounting`; `feasibility/tests/support.py` `new_db`, `reopen_db`, `backup_db`; `feasibility/storage/interrupt_worker.py` (inherits common boundary); `feasibility/tests/test_storage_feasibility.py` backup destination uses `backup_db` | `CompleteConnectionBoundaryTests.test_initial_reopen_and_distinct_connection_identities`, `.test_hardlink_alias_rejected_before_open`, `.test_dangling_database_alias_rejected`, `.test_existing_directory_at_db_path_rejected`, `.test_sidecar_symlink_rejected`, `.test_attestation_failure_prevents_pass`, `.test_accounting_reconciliation_detects_unmatched_records`; `BackupRestoreTests.test_nonempty_backup_restore_is_logically_equivalent`; `ProcessInterruptionTests.test_subprocess_interruption_before_commit_leaves_legacy_state`; `ConcurrencyTests.*` | `database-attestations.jsonl` (81 attested opens, including `interrupted_migration_worker:greenhouse` with its full test identity); `connection-accounting.jsonl` (81 independent open-event records); `connection-accounting.json` (81=81, unmatched=[], child=1, PASS) |
+| A6-R01-D | `feasibility/run_checks.py` `_mandatory_post_gate`, `main` post-finalization; `feasibility/common/isolation.py` `remove_private_root`, `validate_private_destination` post-check | `RunnerBoundaryCausalTests.test_successful_producer_cannot_override_failed_post_gate`, `MandatoryPostGateTests.test_post_gate_rejects_changed_head_and_dirty_state` | `post-gate-controls.json`; `execution-record.json` `post_execution.mandatory_post_gate=PASS`; `execution-exit-codes.txt` producer/logging/wrapper/enclosing all 0; `failed-attempts/` |
+| A6-R02 | `feasibility/storage/migration_experiment.py` `IOT_SHADOW_DDL` composite FK `(mode,environment,node_id,tenant_id)` -> authoritative `iot_node`; `feasibility/authorization/model.py` `seed_device_ownership`; `feasibility/fixtures/builders.py` tenant B state | `CompositeTenantOwnershipTests.test_valid_same_tenant_ownership_succeeds`, `.test_noncolliding_cross_tenant_node_rejected_by_composite_fk`, `.test_duplicate_ownership_rejected_separately`, `.test_missing_node_rejected`, `.test_missing_plot_rejected` | `pre-correction-observations/`; `test-results/results.json`; `execution-record.json` |
+| A6-R03-A | `feasibility/authorization/model.py` `SUPPORTED_DEVICE_OPERATIONS`, `canonical_resource_key`, `operation_policy`, `authorize_device_operation` (exact binding/resource key/grant kind); `feasibility/fixtures/builders.py` source-shaped keys | `ExactResourceAuthorizationTests.test_valid_exact_pump_grant_authorizes`, `.test_window_a_grant_cannot_authorize_window_b`, `.test_window_b_grant_cannot_authorize_window_a`, `.test_grant_purpose_cannot_be_substituted`, `.test_missing_exact_grant_denied`, `.test_revoked_exact_grant_denied`, `.test_supported_operation_allowlist_is_finite`, `.test_wrong_binding_revision_denied`, `.test_disabled_exact_resource_binding_denied`, `.test_wrong_resource_identity_denied`, `.test_wrong_resource_ownership_denied`, `.test_valid_exact_authorization_works_after_negatives` | `test-results/results.json`; `execution-record.json`; pre-correction causal observations |
+| A6-R03-B | `feasibility/authorization/model.py` docstring/behavior separation of human/service management vs device credential/session authority; `README.md`, `G01_PROPOSED_DELTA.md`, `G01_DECISION_PACKET.md` dependency gates | Retained `AuthorizationFeasibilityTests.test_11_missing_or_unauthenticated_principal`, exact authorization tests | `limitations.md` (`PRODUCTION_DEVICE_AUTHENTICATION_STATUS=NOT_EXECUTED`, `PRODUCTION_SESSION_AUTHORITY_STATUS=NOT_EXECUTED`) |
+| A6-R03-C | `feasibility/fixtures/builders.py` genuine tenant-B node/channel/binding/event/observation; `feasibility/authorization/model.py` `read_scoped_observations`, `write_scoped_marker`; `feasibility/tests/test_authorization_feasibility.py` full-logical-state IDOR controls | `AuthorizationFeasibilityTests.test_01_authorized_same_tenant_access`, `.test_03_idor_direct_resource_identifier_substitution`; `NonVacuousTenantAndIdorTests.test_both_tenants_have_distinguishable_protected_data`, `.test_cross_tenant_direct_substitution_returns_no_rows`, `.test_legitimate_write_succeeds_then_cross_tenant_idor_is_denied`, `.test_membership_revocation_positive_to_negative`, `.test_role_downgrade_positive_to_negative`, `.test_device_revocation_positive_to_negative`, `.test_grant_revocation_positive_to_negative` | `test-results/results.json`; `execution-record.json` |
+| A6-R04 | `feasibility/storage/migration_experiment.py` `_expected_shadow_reference`, `validate_shadow_structure`, `validate_marker`, `validate_iot_shadow_plan`, `apply_iot_shadow_plan` | `CompleteMigrationStateTests.test_complete_valid_plan_idempotence_unchanged`, `.test_marker_with_missing_table_rejected_unchanged`, `.test_marker_with_materially_malformed_schema_rejected`, `.test_missing_required_check_constraint_rejected`, `.test_partial_schema_without_marker_rejected`, `.test_unsupported_marker_version_rejected`; retained rollback/interruption tests | `test-results/results.json`; `execution-record.json`; pre-correction observation that marker + missing table returned `already_applied` |
+
+## Historical reporting reconciliation
+
+- CP01 authorization tests: **15** (not the earlier narrative 14); storage 24;
+  isolation/ownership 6; total 45. Historical CP01 evidence bytes are
+  unchanged.
+- R1: storage 35, authorization 34, isolation/ownership 30; total **99**.
+- CP01 attestations did not cover every applicable connection. R1 has 81
+  independent open-event records and 81 persisted attestations (including the
+  child-process interruption open and the backup destination), with no
+  unmatched records.
+- CP01 preliminary default-database metadata was distinct from authoritative
+  execution observation. R1 adds fail-closed pre-dispatch and mandatory
+  post-execution protected-state gates.
+- The subprocess interruption experiment is not physical power-loss
+  certification. Runtime is CPython 3.11.2 / SQLite 3.40.1, not the accepted
+  production reference CPython 3.12.12 / SQLite 3.50.4.
+- Authorization experiments do not prove production credential/session
+  authentication, and standalone SQLite concurrency does not establish
+  integrated coordinator equivalence. Production G01 remains dependency-gated.

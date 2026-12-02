@@ -1,0 +1,43 @@
+{
+  "protected_git_blobs": {
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "758b102668f8ba2816d4d53d72ea17861a4478c2",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md": "d5339edd3deb27d2785cf0de534c730b961aafdf",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_B_PROGRESS.md": "cc1892c3e755a4e2bef481e8472de0752e9b77da",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_schema.py": "6cc8bef382b91b583f295f1449488cb0dea3a45c",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_database.py": "8b72f6ee983b6c0a7baaf34632127228e80717f3",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_managed_database.py": "62365bc2422f99f0dfee09783be8cee64b91ca2c",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py": "8c8a2c9ae5300a16f4d876ce2eca1178aeae3fe7",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py": "1e46a304077a32d86c80b0bcf64bdcabb05f5538",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py": "da010af9975a13c529ce3bad1582556b3ba289ab",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_simulation.py": "5ddeb1e8bc542380459e5d7a959944744e7d4402",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/component_registry.json": "3e699c5430c53cf0dc99269db57ad28b7840c4a8",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_ensemble_manifest.json": "6587ecd4b0e16e4479f2ea76e520122dc72eb22c",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+  },
+  "frozen_branches": {
+    "A1": {
+      "branch": "arena/39adb68d-agrisence",
+      "head": "41db190a46bd7427c0077035df8d13c0ceb34a22"
+    },
+    "A2": {
+      "branch": "arena/33eb9825-agrisence",
+      "head": "73075c2952d1fc4d42a82735e09a883f5443d150"
+    },
+    "A3": {
+      "branch": "arena/eb780cb6-agrisence",
+      "head": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4"
+    },
+    "A4": {
+      "branch": "arena/ab4efc72-agrisence",
+      "head": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    }
+  },
+  "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
+  "r1_start": "1aefcfe501144747d8398ad5823c914509f907f8"
+}

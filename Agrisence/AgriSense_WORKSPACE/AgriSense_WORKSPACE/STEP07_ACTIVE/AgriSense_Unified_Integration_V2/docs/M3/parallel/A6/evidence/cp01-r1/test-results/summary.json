@@ -1,0 +1,51 @@
+{
+  "checkpoint": "A6-CP01-R1",
+  "candidate": "b3a8441659c99d731d2ddd2b418b4f796873d3fe",
+  "tree": "e30650ecc328e5788cf5b5ed4cec85ea8903fba2",
+  "candidate_parent": "d922c3b12eba975f7c9c5850f194ee7da4650285",
+  "r1_start": "1aefcfe501144747d8398ad5823c914509f907f8",
+  "runtime": {
+    "python_executable": "/usr/bin/python3",
+    "python_version": "3.11.2",
+    "python_implementation": "CPython",
+    "sqlite_runtime_version": "3.40.1",
+    "isolated_flags": {"I": true, "no_site": true, "dont_write_bytecode": true},
+    "test_framework": "unittest (stdlib)"
+  },
+  "collected": 99,
+  "run": 99,
+  "passed": 99,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "warnings": 0,
+  "test_groups": {
+    "storage": 35,
+    "authorization": 34,
+    "isolation_and_ownership": 30
+  },
+  "producer_exit": 0,
+  "logging_exit": 0,
+  "tee_exit": "N/A_NO_PIPE",
+  "wrapper_exit": 0,
+  "enclosing_exit": 0,
+  "worktree_before_lines": 0,
+  "worktree_after_lines": 0,
+  "connection_accounting": {
+    "actual_open_attempt_count": 81,
+    "persisted_attestation_count": 81,
+    "unmatched_connections": [],
+    "unmatched_attestations": [],
+    "incomplete_attestations": [],
+    "child_process_attestation_count": 1,
+    "connection_accounting_result": "PASS"
+  },
+  "mandatory_entry_gate": "PASS",
+  "mandatory_post_gate": "PASS",
+  "protected_metadata_result": "PASS",
+  "protected_source_result": "PASS",
+  "complete_ownership_result": "PASS",
+  "final_execution_exit": 0
+}

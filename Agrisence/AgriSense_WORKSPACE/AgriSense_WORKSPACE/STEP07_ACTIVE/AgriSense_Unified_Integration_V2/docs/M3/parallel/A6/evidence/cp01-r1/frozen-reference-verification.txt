@@ -1,0 +1,17 @@
+arena/39adb68d-agrisence expected=41db190a46bd7427c0077035df8d13c0ceb34a22 actual=41db190a46bd7427c0077035df8d13c0ceb34a22 match=PASS
+  local_object=MISSING
+arena/33eb9825-agrisence expected=73075c2952d1fc4d42a82735e09a883f5443d150 actual=73075c2952d1fc4d42a82735e09a883f5443d150 match=PASS
+  local_object=MISSING
+arena/eb780cb6-agrisence expected=2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4 actual=2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4 match=PASS
+  local_object=MISSING
+arena/ab4efc72-agrisence expected=40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9 actual=40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9 match=PASS
+  local_object=MISSING
+A6_reference=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+local_reference=refs/heads/parallel/a6-storage-auth
+absent
+=== baseline-to-start complete ownership ===
+changed_path_count=36 outside_scope=0
+non_regular_modes:
+cp01_evidence_files=15
+cp01_packet_present=yes
+FROZEN_AND_OWNERSHIP_RESULT=PASS

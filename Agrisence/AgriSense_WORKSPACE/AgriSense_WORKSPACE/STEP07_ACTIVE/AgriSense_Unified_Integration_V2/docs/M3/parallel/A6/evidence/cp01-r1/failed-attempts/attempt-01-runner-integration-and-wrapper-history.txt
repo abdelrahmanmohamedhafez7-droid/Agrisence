@@ -1,0 +1,32 @@
+R1_DIAGNOSTIC_AND_WRAPPER_HISTORY=PRESERVED
+
+PRE-CORRECTION REPRODUCTION: /tmp/a6_r1_reproduce.py executed against the
+CP01 code and synthetic disposable fixtures. Confirmed:
+- protected metadata was recorded but unexpected presence did not stop the runner;
+- evidence.mkdir(parents=True, exist_ok=True) preceded validation;
+- direct sqlite3.connect existed at test_storage_feasibility.py:268 (backup
+  destination) while only common isolation.connect_synthetic attested others;
+- post-check lacked clean-state verification;
+- shadow ownership DDL lacked the composite node/tenant FK;
+- non-colliding node-cam-1 could be assigned tenant-b plot-9 (ALLOWED);
+- duplicate ownership masked cross-tenant rejection (UNIQUE PK error);
+- operation='window' selected grants by resource_type only, so an existing
+  Window A grant authorized Window B;
+- marker + dropped table returned already_applied=True.
+
+DIAGNOSTIC FAILURES (not authoritative): initial diagnostic runs exposed
+integration defects in the corrected code (trusted /tmp parent ownership and
+sticky-bit handling, SQLite owner-only file modes under ambient umask, child
+process missing audit environment, runner post-gate accounting paths, and
+several incorrect test expectations). These were corrected causally. Final
+diagnostic run: 99/99 passed. The authoritative committed execution is the
+sole acceptance result recorded in execution-record.json.
+
+AUTHORITATIVE WRAPPER: a Python subprocess wrapper (not a shell PIPESTATUS
+pipeline) captured producer=0, logging=0, wrapper=0, enclosing=0, tee=N/A,
+with clean worktree before and after. This avoids the historical CP01
+PIPESTATUS attribution defect; no authoritative wrapper failure occurred.
+
+GATE NEGATIVES (development/rehearsal): actual runner entry with a synthetic
+protected DB decoy exited 1 before creating the requested evidence directory;
+--allow-dirty-entry was rejected with exit 1 before evidence creation.

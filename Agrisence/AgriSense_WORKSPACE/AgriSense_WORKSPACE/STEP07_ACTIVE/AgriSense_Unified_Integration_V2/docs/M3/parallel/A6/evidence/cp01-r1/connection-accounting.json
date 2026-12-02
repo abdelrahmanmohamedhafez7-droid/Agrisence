@@ -1,0 +1,10 @@
+{
+  "actual_open_attempt_count": 81,
+  "persisted_attestation_count": 81,
+  "unmatched_connections": [],
+  "unmatched_attestations": [],
+  "incomplete_attestations": [],
+  "child_process_attestation_count": 1,
+  "child_process_parent_mismatch": [],
+  "connection_accounting_result": "PASS"
+}

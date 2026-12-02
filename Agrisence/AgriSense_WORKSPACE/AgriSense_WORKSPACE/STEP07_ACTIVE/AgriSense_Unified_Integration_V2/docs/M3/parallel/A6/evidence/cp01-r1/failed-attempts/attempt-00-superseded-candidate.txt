@@ -1,0 +1,12 @@
+SUPERSEDED_R1_CANDIDATE=d922c3b12eba975f7c9c5850f194ee7da4650285
+SUPERSEDED_TREE=b7eaceae5d1fa31b647b1e7d8f8dc8fd39890834
+REASON=The interrupted migration worker's attestation had correct child PID and
+       parent linkage but lacked explicit purpose/test identity (reported as
+       "unspecified"). This was a correctable accounting-attribution gap.
+RESULT=Authoritative execution of that candidate passed 99/99 and was retained
+       as diagnostic history. It is NOT the final acceptance candidate.
+CORRECTION=feasibility/storage/interrupt_worker.py now supplies
+       purpose=interrupted_migration_worker:<plan>, the full test identity and
+       execution candidate. A new commit was created (no amend/rewrite) and
+       the complete suite was re-executed against the new exact candidate.
+FINAL_CANDIDATE=b3a8441659c99d731d2ddd2b418b4f796873d3fe

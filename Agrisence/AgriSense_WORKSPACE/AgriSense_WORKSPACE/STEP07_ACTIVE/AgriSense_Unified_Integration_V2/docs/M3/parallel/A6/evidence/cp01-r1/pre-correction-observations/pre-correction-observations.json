@@ -1,0 +1,49 @@
+{
+  "R01_A_gate_present_in_source": true,
+  "R01_A_runner_rejects_protected_presence": false,
+  "R01_A_note": "runner records metadata but has no conditional rejection of exists=True",
+  "R01_B_evidence_mkdir_before_validation": true,
+  "R01_C_direct_sqlite_connect_sites": {
+    "feasibility/common/isolation.py": [
+      [
+        148,
+        "conn = sqlite3.connect(str(db), timeout=timeout, isolation_level=None)"
+      ]
+    ],
+    "feasibility/tests/test_storage_feasibility.py": [
+      [
+        268,
+        "dest = sqlite3.connect(str(restore_path), isolation_level=None)"
+      ]
+    ]
+  },
+  "R01_D_post_checks": {
+    "head_postcheck": true,
+    "ownership_postcheck": true,
+    "clean_state_postcheck": false
+  },
+  "R02_composite_node_fk_present": false,
+  "R02_current_device_ownership_ddl": "CREATE TABLE IF NOT EXISTS a6_g01_device_ownership (\n        mode TEXT NOT NULL,\n        environment TEXT NOT NULL,\n        node_id TEXT NOT NULL,\n        tenant_id TEXT NOT NULL,\n        farm_key TEXT NOT NULL,\n        plot_key TEXT NOT NULL,\n        status TEXT NOT NULL CHECK(status IN ('active','revoked')),\n        enrolled_at_utc TEXT NOT NULL,\n        PRIMARY KEY(mode,environment,node_id),\n        FOREIGN KEY(mode,environment,node_id)\n            REFERENCES iot_node(mode,environment,node_id)\n            ON UPDATE RESTRICT ON DELETE RESTRICT,\n        FOREIGN KEY(mode,environment,tenant_id,farm_key,plot_key)\n            REFERENCES iot_plot(mode,environment,tenant_id,farm_key,plot_key)\n            ON UPDATE RESTRICT ON DELETE RESTRICT\n    )",
+  "R02_duplicate_node_cross_tenant": "IntegrityError: UNIQUE constraint failed: a6_g01_device_ownership.mode, a6_g01_device_ownership.environment, a6_g01_device_ownership.node_id",
+  "R02_noncolliding_cross_tenant_node": "ALLOWED (defect: node belongs tenant-a but ownership tenant-b accepted)",
+  "R03_unknown_operation": {
+    "allowed": true,
+    "reason": "ALLOW",
+    "detail": "device node-main-1 pump authorized"
+  },
+  "R03_window_A_using_pump_grant": {
+    "allowed": false,
+    "reason": "DENY_ROLE",
+    "detail": "no active window resource grant"
+  },
+  "R03_note": "operation='window' passes resource_type='window' lookup with any resource_key; no exact resource/grant kind",
+  "R03_window_B_target_with_A_grant": {
+    "allowed": true,
+    "reason": "ALLOW",
+    "detail": "device node-main-1 window authorized"
+  },
+  "R04_marker_with_missing_table": {
+    "already_applied": true,
+    "version": 1
+  }
+}
