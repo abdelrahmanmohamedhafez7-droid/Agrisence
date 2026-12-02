@@ -3,11 +3,14 @@ from __future__ import annotations
 
 import base64
 import json
+import os
+import sys
+from pathlib import Path
 import pytest
 from a7h import harness_support as hs
 from a7h.infra import Broker, EnvironmentBlocked
 from a7h.supported_profile import UnsupportedProfile
-from a7h.supported_receiver import start_supported_receiver, verify_supported_receiver
+from a7h.supported_receiver import start_supported_receiver, verify_supported_receiver, validate_receiver_argv
 from helpers import connect_device, node_message, sha256_hex
 
 
@@ -199,4 +202,22 @@ def test_selected_unexpected_owned_listener_observation_stops_broker(brokers, re
         assert broker.proc and broker.proc.poll() is not None
         ctl.observe(additional_listener_observation_injected=True, broker_stopped=True)
         ctl.note("The unexpected listener entry is injected; the live broker was not made to open an extra listener.")
+        ctl.finish("PASS")
+
+
+def test_receiver_argv_requires_exact_module(recorder):
+    with recorder.control("A7-R1-08", family="supported_configuration",
+                          title="receiver module and arguments are exact",
+                          expected="wrong module or extra argument is rejected despite a matching config suffix",
+                          causal_stage="receiver_process_identity") as ctl:
+        path = Path("/tmp/a7cp01-synthetic-config")
+        good = [os.fsencode(sys.executable), b"-m", b"a7h.boundary", b"--config", os.fsencode(path), b""]
+        validate_receiver_argv(good, path)
+        bad_module = good.copy()
+        bad_module[2] = b"a7h.unrelated"
+        for value in (bad_module, good[:-1] + [b"--extra", b""]):
+            with pytest.raises(UnsupportedProfile):
+                validate_receiver_argv(value, path)
+        ctl.observe(exact_vector_accepted=True, changed_module_refused=True, extra_argument_refused=True)
+        ctl.note("Synthetic argv mutations exercise the same check applied to the actual receiver process.")
         ctl.finish("PASS")

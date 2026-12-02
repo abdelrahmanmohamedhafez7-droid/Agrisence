@@ -13,6 +13,13 @@ from a7h.supported_profile import UnsupportedProfile
 from a7h.synthetic import FIXTURE_PATH
 
 
+def validate_receiver_argv(argv: list[bytes], config_path: Path) -> None:
+    expected = [os.fsencode(sys.executable), b"-m", b"a7h.boundary",
+                b"--config", os.fsencode(config_path), b""]
+    if argv != expected:
+        raise UnsupportedProfile("receiver executable argument vector mismatch")
+
+
 def verify_supported_receiver(broker, boundary) -> dict[str, object]:
     """Check actual selected broker and receiver; stop both on any failure.
 
@@ -49,8 +56,7 @@ def verify_supported_receiver(broker, boundary) -> dict[str, object]:
             or not os.path.samefile(proc / "exe", sys.executable)):
             raise UnsupportedProfile("receiver process identity or namespace mismatch")
         argv = (proc / "cmdline").read_bytes().split(b"\0")
-        if argv[-3:] != [b"--config", os.fsencode(path), b""]:
-            raise UnsupportedProfile("receiver config argument mismatch")
+        validate_receiver_argv(argv, path)
         records = boundary.journal()
         connected = [e["observation"] for e in records if e.get("record") == "connect"]
         ready = [e for e in records if e.get("record") == "ready"]
