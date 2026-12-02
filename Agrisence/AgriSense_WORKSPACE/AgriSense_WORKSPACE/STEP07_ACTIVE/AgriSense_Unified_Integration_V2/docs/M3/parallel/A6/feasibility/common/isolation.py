@@ -1550,10 +1550,25 @@ def reconcile_connection_accounting(accounting_path: str | os.PathLike,
     child_opens = [r for r in opens if r.get("child_process")]
     child_atts = [r for r in atts if r.get("child_process")]
 
+    # An open_attempt followed by open_failure is an attempted, not a
+    # successful, persistent open. Keep the populations disjoint so the
+    # census satisfies:
+    #   actual connect calls = successful persistent opens
+    #                         + in-memory references + failed open attempts.
+    open_failure_ids = {r.get("connection_identity") for r in open_failures}
+    successful_opens = [
+        r for r in opens if r.get("connection_identity") not in open_failure_ids]
+    successful_probe_opens = [
+        r for r in probe_opens if r.get("connection_identity") not in open_failure_ids]
+    successful_local_opens = [
+        r for r in local_opens if r.get("connection_identity") not in open_failure_ids]
+    successful_child_opens = [
+        r for r in child_opens if r.get("connection_identity") not in open_failure_ids]
+
     pre_rejections = list(pre_sqlite_rejections) if pre_sqlite_rejections is not None else []
     actual_sqlite_connect_call_count = len(obs_connects)
     actual_sqlite_open_failure_count = len(failed_obs)
-    total_distinct = len({r.get("connection_identity") for r in opens})
+    total_distinct = len({r.get("connection_identity") for r in successful_opens})
     total_attestations = len({r.get("connection_identity") for r in atts})
 
     failure = (
@@ -1574,12 +1589,12 @@ def reconcile_connection_accounting(accounting_path: str | os.PathLike,
             "events in the runner process and instrumented child processes; "
             "wrapper/test-local JSONL records are correlated but not the sole census"),
         "actual_open_attempt_count": len(opens),
-        "successful_persistent_open_record_count": len(opens),
+        "successful_persistent_open_record_count": len(successful_opens),
         "persisted_attestation_count": len(atts),
         "persisted_persistent_attestation_count": total_attestations,
-        "successful_persistent_probe_open_count": len(probe_opens),
-        "successful_test_local_persistent_open_count": len(local_opens),
-        "successful_child_persistent_open_count": len(child_opens),
+        "successful_persistent_probe_open_count": len(successful_probe_opens),
+        "successful_test_local_persistent_open_count": len(successful_local_opens),
+        "successful_child_persistent_open_count": len(successful_child_opens),
         "successful_child_persistent_attestation_count": len(child_atts),
         "total_distinct_successful_persistent_opens": total_distinct,
         "in_memory_reference_connection_count": len(in_memory_obs),
@@ -1623,6 +1638,20 @@ def reconcile_connection_accounting(accounting_path: str | os.PathLike,
         "malformed_record_count": malformed_auth + malformed_att,
         "connection_accounting_result": "FAIL" if failure else "PASS",
     }
+    result["population_conservation"] = {
+        "identity": ("actual_sqlite_connect_call_count == "
+                     "successful_persistent_open_record_count + "
+                     "in_memory_reference_connection_count + "
+                     "actual_sqlite_open_failure_count"),
+        "lhs": actual_sqlite_connect_call_count,
+        "rhs": (len(successful_opens) + len(in_memory_obs)
+                + actual_sqlite_open_failure_count),
+        "holds": actual_sqlite_connect_call_count == (
+            len(successful_opens) + len(in_memory_obs)
+            + actual_sqlite_open_failure_count),
+    }
+    if not result["population_conservation"]["holds"]:
+        result["connection_accounting_result"] = "FAIL"
     return result
 
 

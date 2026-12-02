@@ -686,10 +686,10 @@ def main(argv=None) -> int:
                     json.dumps(local_snapshot, indent=2), encoding="utf-8")
                 evidence_files_written.append(str(
                     evidence / "test-results" / "test-local-accounting" / "records.json"))
-                in_memory_records = isolation.in_memory_reference_snapshot()
-                in_memory_records.extend(disk_observations["in_memory_references"])
-                pre_rejections = isolation.pre_sqlite_rejection_snapshot()
-                pre_rejections.extend(disk_observations["pre_sqlite_rejections"])
+                in_memory_records = list(
+                    observations_payload["in_memory_references"])
+                pre_rejections = list(
+                    observations_payload["pre_sqlite_rejections"])
                 controls = isolation.control_results_snapshot()
                 for filename, key in (
                     ("root-allocation-identities.json", "root-allocation-identities"),

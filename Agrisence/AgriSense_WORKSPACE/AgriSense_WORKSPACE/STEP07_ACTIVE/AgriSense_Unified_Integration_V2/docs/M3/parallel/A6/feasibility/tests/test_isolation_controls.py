@@ -607,6 +607,89 @@ class StrictReconciliationCausalTests(unittest.TestCase):
             "child_records_retained": len(merged2["records"]) == 3,
         })
 
+    def test_population_conservation_identity(self):
+        """Connect calls = successful persistent + in-memory + failed opens."""
+        root = Path(tempfile.mkdtemp(prefix="a6-conservation-", dir="/tmp"))
+        os.chmod(root, 0o700)
+        try:
+            accounting = root / "accounting.jsonl"
+            attestations = root / "attestations.jsonl"
+            accounting.touch(mode=0o600)
+            attestations.touch(mode=0o600)
+            old = {k: os.environ.get(k) for k in (
+                isolation.ACCOUNTING_ENV, isolation.ATTESTATION_ENV,
+                "A6_EXECUTED_CANDIDATE", "A6_PRIVATE_ROOT")}
+            os.environ[isolation.ACCOUNTING_ENV] = str(accounting)
+            os.environ[isolation.ATTESTATION_ENV] = str(attestations)
+            os.environ["A6_EXECUTED_CANDIDATE"] = "test-candidate"
+            os.environ["A6_PRIVATE_ROOT"] = str(root)
+            conn, _ = isolation.connect_synthetic(
+                root / "ok.sqlite3", root, purpose="ok",
+                test_identity="conservation")
+            conn.close()
+            isolation.connect_in_memory_reference(
+                purpose="memory", test_identity="conservation")
+            try:
+                isolation.connect_synthetic(
+                    root, root, purpose="fail",
+                    test_identity="conservation")
+            except isolation.IsolationError:
+                pass
+            denied = root / "denied.sqlite3"
+            denied.write_bytes(b"")
+            os.chmod(denied, 0)
+            try:
+                isolation.connect_synthetic(
+                    denied, root, purpose="open_failure",
+                    test_identity="conservation")
+            except Exception:
+                pass
+            # Scope the process-global observation streams to this test's
+            # own fixture; other tests in the same process are distinct
+            # populations and must not be attributed to this control.
+            scoped_obs = [
+                r for r in isolation.observation_snapshot()["records"]
+                if (r.get("database") in {
+                        str(root / "ok.sqlite3"), str(root),
+                        str(denied), ":memory:"}
+                    and r.get("test_identity") in {
+                        "conservation", "unspecified"})]
+            scoped_memory = [
+                r for r in isolation.in_memory_reference_snapshot()
+                if r.get("test_identity") == "conservation"
+                and r.get("purpose") == "memory"]
+            scoped_pre = [
+                r for r in isolation.pre_sqlite_rejection_snapshot()
+                if r.get("test_identity") == "conservation"
+                and str(r.get("database", "")).startswith(str(root))]
+            ca = isolation.reconcile_connection_accounting(
+                accounting, attestations,
+                observations=scoped_obs,
+                in_memory_records=scoped_memory,
+                pre_sqlite_rejections=scoped_pre,
+                test_local_records=[],
+                expected_candidate="test-candidate",
+                authoritative_root=root, runner_pid=os.getpid(),
+                require_child=False, require_in_memory=True,
+                require_test_local=False)
+            self.assertTrue(ca["population_conservation"]["holds"], ca)
+            self.assertEqual(ca["connection_accounting_result"], "PASS")
+            self.assertEqual(ca["actual_sqlite_open_failure_count"], 1)
+            self.assertEqual(ca["successful_persistent_open_record_count"], 1)
+            self.assertEqual(ca["in_memory_reference_connection_count"], 1)
+            isolation.record_control_result("connection-boundary", self._testMethodName, {
+                "conservation": ca["population_conservation"],
+                "actual_sqlite_open_failure_count": 1,
+                "successful_persistent_open_record_count": 1,
+            })
+            for key, value in old.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+        finally:
+            shutil.rmtree(root)
+
     def test_unmatched_attestation_rejected(self):
         extra = dict(self.att_record)
         extra["connection_identity"] = "unmatched-attestation"
