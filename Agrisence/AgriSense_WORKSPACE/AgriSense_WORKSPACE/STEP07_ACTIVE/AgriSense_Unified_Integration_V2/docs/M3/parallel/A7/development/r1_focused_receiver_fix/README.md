@@ -1,0 +1,7 @@
+# R1 focused run after receiver assignment correction — development
+
+Clean committed source `466749c496cabeecd0512480c00c2de7bd8eb4d6`, tree `6c6efe5bded60c592bd3e9de89815eae8225e051`, was exercised in a private `unshare -Urn` network namespace: 18 collected and passed, pytest exit 0, namespace wrapper exit 0, enclosing process exit 0. Structured duration 17.795 seconds; pre/post HEAD/tree matched and checkout status was clean. This is attributable R1 development evidence, not global authoritative A7 execution.
+
+After the recorded failed run caused by receiver-directory reuse, the selected receiver requires a fresh unique assigned directory, and the control checks that an existing assignment is rejected before another receiver dispatch. The focused controls also exercised the selected TLS profile, broker-derived identity, exact application bytes, trusted namespace denial, unsupported configurations and lifecycle failures. N24/N25 and earlier historical results remain adverse/qualified. Selected records were screened for actual runtime boundary passwords, generated-password format and common private-key, token and password-hash patterns; complete private runtime material is excluded.
+
+Subsequent source review found that the listener attribution helper filtered to expected ports, so it did not enumerate additional broker-owned listeners at unexpected ports. A later correction is not part of this tested tree. This record must not be attributed to the later implementation or used as proof of absence of all unexpected owned listeners.

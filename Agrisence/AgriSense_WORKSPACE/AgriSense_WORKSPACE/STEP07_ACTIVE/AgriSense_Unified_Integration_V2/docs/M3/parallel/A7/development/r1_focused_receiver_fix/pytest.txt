@@ -1,0 +1,22 @@
+..................                                                       [100%]
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/test_12_supported_profile.py::test_supported_profile_actual_broker_and_namespace_deny
+PASSED tests/test_12_supported_profile.py::test_profile_rejects_configuration_mutations_before_launch
+PASSED tests/test_12_supported_profile.py::test_profile_post_start_substitution_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_tls_envelope_and_denials
+PASSED tests/test_13_supported_tls.py::test_selected_prelaunch_refusal
+PASSED tests/test_13_supported_tls.py::test_selected_lifecycle_failure_stops_broker
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_mutation_stops_processes
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_unlisted_field_change_is_refused
+PASSED tests/test_13_supported_tls.py::test_selected_receiver_reuse_is_refused_before_dispatch
+PASSED tests/test_04_tls.py::test_tls_positive_end_to_end
+PASSED tests/test_04_tls.py::test_tls_wrong_ca
+PASSED tests/test_04_tls.py::test_tls_wrong_hostname
+PASSED tests/test_04_tls.py::test_tls_plaintext_refused
+PASSED tests/test_04_tls.py::test_mtls_authenticated_publisher
+PASSED tests/test_04_tls.py::test_mtls_missing_client_certificate
+PASSED tests/test_04_tls.py::test_mtls_untrusted_client_certificate
+PASSED tests/test_07_acl_preflight.py::test_acl_preflight_rejects_namespace_grant
+PASSED tests/test_02_propagation.py::test_p01_envelope_dev_a
+18 passed in 17.79s
