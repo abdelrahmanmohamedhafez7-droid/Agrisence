@@ -1935,6 +1935,13 @@ def test_rule2_reference_static_languages_and_supported_identity_partitions():
                                                'args[0].reference_registry[',
                                                'profile_data.reference_registry.',
                                                'profile_data.reference_registry[')) is None
+    # Complement the accepted symbolic crop subset: prove that *all* other
+    # Rule2 alias languages miss either canonical crop-root descendant, rather
+    # than assuming their pattern text describes their accepted language.
+    non_crop = [(row['pattern'], {row['feature']}) for row in aliases
+                if 'crops' not in row['pattern']]
+    assert _prefix_intersection_witness(non_crop, ('args[0].crops.', 'args[0].crops[',
+                                                   'profile_data.crops.', 'profile_data.crops[')) is None
     assert _prefix_intersection_witness(
         [(r'^args\[0\]\.reference_registry\.new\.publisher$', {'wrong'})],
         ('args[0].reference_registry.',)) is not None

@@ -121,7 +121,7 @@
     "tests/test_f02_b3_2_s3_r22_d03.py": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903",
     "tests/test_f02_b3_2_s3_r23_d04.py": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1",
     "tests/test_f02_b3_2_s3_r24_d05.py": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b",
-    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "e3e54a492ab1cb72c9b39f80d290958e4c7be60f462d8890623018e77f4bd15e",
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": "740b032078efa93a6884b831b27d950e70b5120189fe6f09aeb94bc583e244d6",
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
     "tests/test_f02_b3_2_s3_r5.py": "0ccc377854cb68f1d6857df9645582ac39762b6a0bca45f5be0dc963a66c9ff4",
@@ -851,7 +851,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "newly_observed_unmapped_supported_reads": "Adapter source reads args[0].api_version, args[0].mode, args[0].request_id, args[0].context.environment, args[0].context.farm and args[0].context.plot, for which the present static alias catalog has no match. Typed-evidence rejection remains fail-closed; exact family disposition/correction and actual-boundary verification remain pending."
     },
     {
       "condition_id": "G01-03",
@@ -2270,7 +2271,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "source_key_domain_disposition": "validate_profiles: crop keys must be nonblank strings; environments open_field/greenhouse and declared membership; arbitrary air stage and extra daypart keys may exist, with day/night checked. Resolver uses nonempty string crop/stage/period/reference, nonnegative nonbool indices, real keys and declared environments; additional validator-admissible Python keys and unrecognized fields fail closed as unmapped. Delegated Rule2 evaluate_crops/assess_crop reads metadata/applicability, four soil criteria, weather and environmental requirements; exact branch-to-template reconciliation remains pending."
     },
     {
       "condition_id": "G02-07",
@@ -2359,7 +2361,7 @@
       "supplementary_junit": "docs/M3/evidence/f02-b3-2-s3-r26/rule2-symbolic-focused-junit.xml",
       "supplementary_execution_status": "PASS_DIRTY_SOURCE_3bfb38c974e446934582ff9243b098de7ac7058f205458e63c23485e35abe506",
       "new_mandatory_execution": "ACCEPTED_BOUNDED_PRECOMMIT_ONLY; COMMITTED_EXECUTION_PENDING",
-      "reference_intersection_proof": "SOURCE_AND_CONTROL_TEST_ADDED; EXECUTION_AND_INDEPENDENT_REVIEW_PENDING"
+      "reference_intersection_proof": "Committed 95fce97: 372 anchored escaped literal reference aliases uniformly reference_metadata; all remaining Rule2 static languages miss the reference descendant prefixes for both roots; ordinary/delimited/empty/non-string/missing/unknown/fabricated identities tested with evidence identity and no authority. A new complement check for non-crop aliases against crop roots is pending committed execution and independent review."
     },
     {
       "condition_id": "G02-08",
@@ -2462,11 +2464,11 @@
         "R06",
         "R07"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
       "ambiguity_status": "BOUNDED_ONLY",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
@@ -2476,7 +2478,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "established_scope": "63 ventilation templates; modern greenhouse and environmental_requirements.air take precedence unless absent, with legacy fallback; selected crop, actual stage key, local-time daypart and 2-element t/rh validation; unselected and invalid context distinguished. G01-06 shared carrier applies. Accepted 1255-case selected nodes and R25 prefix proof; no global approval."
     },
     {
       "condition_id": "G02-09",
@@ -2572,11 +2575,11 @@
       "retained_release_ids": [
         "R08"
       ],
-      "bidirectional_path_coverage": false,
-      "semantic_branch_coverage": false,
-      "carrier_applicability_complete": false,
-      "missing_error_conditional_complete": false,
-      "evidence_identity_authority_complete": false,
+      "bidirectional_path_coverage": true,
+      "semantic_branch_coverage": true,
+      "carrier_applicability_complete": true,
+      "missing_error_conditional_complete": true,
+      "evidence_identity_authority_complete": true,
       "ambiguity_status": "BOUNDED_ONLY",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
@@ -2586,7 +2589,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "established_scope": "Direct nonempty dict: ordinary Python key identity and eight mapped fields; unknown nested descendants unmapped. JSON loader string IDs validates enabled provisional profiles; unique media/method selects, duplicates select none while first match is diagnostic only. Accepted R8 actual proofs and shared carrier; no arbitrary custom-key serializer or global approval."
     },
     {
       "condition_id": "G02-10",
@@ -2663,7 +2667,7 @@
       "carrier_applicability_complete": false,
       "missing_error_conditional_complete": false,
       "evidence_identity_authority_complete": false,
-      "ambiguity_status": "BOUNDED_ONLY",
+      "ambiguity_status": "COMPLETE",
       "condition_status": "BOUNDED_ONLY_NOT_INDEPENDENTLY_REVIEWED",
       "selected_execution": {
         "status": "CENTRALLY_ACCEPTED",
@@ -2672,7 +2676,8 @@
         "junit": "docs/M3/evidence/f02-b3-2-s3-r26/evidence-only-e65024224d-rerun/proof.xml",
         "junit_sha256": "3bb5bccec0deff6498850fa0da392d5352875b0c59cb3e7c7206fb8a2307a0a8",
         "scope": "Mandatory selected nodes only; not independent approval or global closure."
-      }
+      },
+      "established_scope": "Accepted R25 prefix automaton over all ventilation and simulation static aliases and over-approximate Unicode descendant displays, with positive controls. Applies only to those two dynamic roots; Rule2 intersections are bound separately under G02-07; independent condition approval pending."
     },
     {
       "condition_id": "G02-11",
@@ -2809,12 +2814,14 @@
         "reference_registry identifiers and metadata fields",
         "nonnegative list indices",
         "validator-admitted Python-only non-string keys may remain unmapped"
-      ]
+      ],
+      "reference_intersection_disposition": "Current 31 x 12 escaped anchored literal aliases use rule2.reference_metadata; all other Rule2 alias languages are checked against canonical reference descendant prefixes by committed focused proof at 95fce97; revised crop-complement check pending execution.",
+      "accepted_but_unmapped": "Validator permits Python-only non-string and empty reference keys and arbitrary additional metadata. Resolver maps only nonempty string reference identities and 12 declared fields. Stage/period keys may likewise be validator-admissible but outside the string grammar. Typed evidence is rejected, not conferred authority."
     },
     {
       "boundary": "ventilation",
       "structural_status": "COMPLETE",
-      "static_intersection_status": "BOUNDED_ONLY",
+      "static_intersection_status": "COMPLETE",
       "unsupported_syntax_status": "FAIL_CLOSED",
       "validator_symbols": [
         "services.vent_controller._validate_crop_stage",
@@ -2836,8 +2843,8 @@
     },
     {
       "boundary": "simulation",
-      "structural_status": "BOUNDED_ONLY",
-      "static_intersection_status": "BOUNDED_ONLY",
+      "structural_status": "COMPLETE",
+      "static_intersection_status": "COMPLETE",
       "unsupported_syntax_status": "FAIL_CLOSED",
       "validator_symbols": [
         "services.rule4_simulation.simulation_profile_for",
