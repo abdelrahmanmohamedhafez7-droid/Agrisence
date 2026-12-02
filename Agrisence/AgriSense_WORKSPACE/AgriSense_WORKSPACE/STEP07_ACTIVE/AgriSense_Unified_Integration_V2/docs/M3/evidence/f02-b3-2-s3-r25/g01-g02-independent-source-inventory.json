@@ -2,6 +2,57 @@
   "schema_version": 1,
   "kind": "g01-g02-independent-source-inventory",
   "inventory_status": "INCOMPLETE",
+  "engineering_condition_bindings": {
+    "status": "SOURCE_RECONCILED_EXECUTION_AND_REVIEW_PENDING",
+    "scope": "Supplementary engineering bindings only; not the complete gate condition_coverage list and not global approval.",
+    "conditions": {
+      "G01-06": {
+        "reconciliation": "docs/M3/evidence/f02-b3-2-s3-r25/g01-06-source-applicability-reconciliation.md",
+        "shared_and_representative": "test_f02_b3_2_s3_r9::test_nine_actual_boundaries_forward_original_evidence_before_persistence and other five manifest G01-06 proof nodes",
+        "all_eleven_lifecycle": "test_f02_b3_2_s3_r6::test_vent_lifecycle_identity_guard_each_applicable_method",
+        "lifecycle_specialized": [
+          "test_f02_b3_2_s3_r6::test_vent_action_guard_each_applicable_method",
+          "test_f02_b3_2_s3_r6::test_vent_confirmation_guard_before_store",
+          "test_f02_b3_2_s3_r6::test_vent_initialization_actual_boundary_preserves_typed_identity"
+        ],
+        "result_metadata": [
+          "test_f02_b3_2_s3_r10_water::test_water_result_source_fields_cannot_leak_typed_evidence_as_available",
+          "test_f02_b3_2_s3_r10_policy::test_policy_actual_result_fields_are_traversed_before_scope_normalization",
+          "test_f02_b3_2_s3_r10_simulation::test_simulation_provenance_result_typed_evidence_rejected",
+          "test_f02_b3_2_s3_r14_shared_carrier::test_shared_result_profile_metadata_checks_each_evidence_class"
+        ],
+        "greenhouse_exclusions": [
+          "test_f02_b3_2_s1_r2::test_valid_backend_optional_evidence_preserves_other_rule_execution",
+          "test_f02_b3_2_s1_r2::test_backend_no_fallback_for_all_three_and_texture",
+          "test_f02_b3_2_s1_r3::test_direct_helper_then_s1_helper_does_not_duplicate_or_lose_identity"
+        ],
+        "shared_context": [
+          "test_f02_b3_2_s3_r14_shared_carrier::test_shared_result_cannot_hide_evidence_from_profile_provenance",
+          "test_f02_b3_2_s3_r6::test_vent_shared_profile_carrier_reports_first_detected_context"
+        ],
+        "new_node_execution": "NOT_RUN"
+      },
+      "G02-05": {
+        "source_scope": "Public simulation positional arguments are forwarded to the guard by name; two legacy direct-guard positional aliases and 96 greenhouse S1/S2 extra aliases have finite independent accounting and mutation controls.",
+        "existing_nodes": [
+          "test_f02_b3_2_s3_r9::test_simulation_legacy_positional_aliases_are_direct_guard_only",
+          "test_f02_b3_2_s3_r9::test_simulation_legacy_alias_accounting_mutation_detection",
+          "test_f02_b3_2_s3_r9::test_greenhouse_extra_aliases_independent_s1_s2_bidirectional",
+          "test_f02_b3_2_s3_r9::test_greenhouse_shared_alias_accounting_rejects_mutation"
+        ]
+      },
+      "G02-08": {
+        "source_scope": "Ventilation profile_data structured selected/unselected context; not a grammar completeness claim.",
+        "existing_node": "test_f02_b3_2_s3_r6::test_vent_profile_context_carrier_applicability_selected_and_unselected"
+      },
+      "G02-09": {
+        "source_scope": "Simulation nested carriers retain original identity, resolve unmapped and deny authority; not arbitrary grammar completeness.",
+        "existing_node": "test_f02_b3_2_s3_r8::test_simulation_nested_carrier_remains_unmapped_and_identity_retained"
+      }
+    },
+    "approval": "PENDING",
+    "current_candidate_execution": "NOT_RUN"
+  },
   "basis": "Bounded independent AST reconciliation of 33 direct guard calls, 27 callable signatures, retained proof references, and current R01-R25/A01-D05 evidence paths; not a complete or independently reviewed global source inventory.",
   "independent_derivation_complete": false,
   "independent_review_status": "PENDING",
@@ -74,7 +125,7 @@
     "tests/test_f02_b3_2_s3_r3.py": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802",
     "tests/test_f02_b3_2_s3_r4.py": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20",
     "tests/test_f02_b3_2_s3_r5.py": "0ccc377854cb68f1d6857df9645582ac39762b6a0bca45f5be0dc963a66c9ff4",
-    "tests/test_f02_b3_2_s3_r6.py": "558e067837c26949e65be8a71789f67d66930780486382fae81cc8a90b751791",
+    "tests/test_f02_b3_2_s3_r6.py": "74a14b8ce7198ac5776ee3a65eefe96ba433019dd09cb3a38b978785f72d36ad",
     "tests/test_f02_b3_2_s3_r7.py": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09",
     "tests/test_f02_b3_2_s3_r8.py": "6290a0026fd02293427b90169e7fcb083a5a040bebbaa36a74c849426c49fedc",
     "tests/test_f02_b3_2_s3_r9.py": "9def110130c8ae591197e7346c6cf8df6b7eeaf79cf212a0eb9b09a1d22e205e",

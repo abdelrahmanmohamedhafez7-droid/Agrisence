@@ -2099,3 +2099,34 @@ def test_vent_profile_container_actual_boundary(template,field):
     with pytest.raises(EvidenceNotEligible) as exc:evaluate_vent_decision(crop=crop,stage=stage,local_dt=now,air_t=None,air_rh=None,profile_data=profile)
     assert exc.value.path==path and exc.value.decision.evidence is evidence
     assert exc.value.decision.consumer_feature=='s3.vent_profile_container_'+field and not exc.value.decision.actuator_authorized
+
+
+@pytest.mark.parametrize('last_period', ['day', 'night'])
+def test_vent_shared_profile_carrier_reports_first_detected_context(last_period):
+    """Aliases need one correct, non-authoritative rejection, not all paths."""
+    from datetime import datetime, timezone
+    from services.vent_controller import evaluate_vent_decision
+    from preprocessing.feature_compatibility import EvidenceNotEligible
+    from test_f02_b3_2_s2_r1 import all_wrappers
+
+    evidence = all_wrappers()['MeasurementResult']
+    shared = [evidence, 30]
+    periods = {}
+    for period in ('night', 'day') if last_period == 'day' else ('day', 'night'):
+        periods[period] = {'t': shared, 'rh': [40, 70]}
+    profile = {'crops': {'tomato': {'greenhouse': {'air': {'vegetative': periods}}}}}
+    # The same list is also reachable from an ordinary input. Profile context
+    # is encountered first by the actual guard's worklist; both selected and
+    # unselected profile occurrences are exercised by the insertion order.
+    with pytest.raises(EvidenceNotEligible) as exc:
+        evaluate_vent_decision(crop='tomato', stage='vegetative',
+                               local_dt=datetime(2026, 1, 1, 12, tzinfo=timezone.utc),
+                               air_t=None, air_rh=None, forecast={'shared': shared},
+                               profile_data=profile)
+    assert exc.value.path == f'profile_data.crops.tomato.greenhouse.air.vegetative.{last_period}.t[0]'
+    assert exc.value.decision.evidence is evidence
+    assert exc.value.decision.consumer_feature == 'rule2.profile_air_threshold'
+    reason = ('profile_context_unassessed_typed_evidence' if last_period == 'day'
+              else 'profile_context_not_selected')
+    assert reason in exc.value.decision.reasons
+    assert not exc.value.decision.actuator_authorized
