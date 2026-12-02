@@ -1,0 +1,247 @@
+{
+  "format": 1,
+  "checkpoint": "A6-CP01",
+  "source_commit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+  "base_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
+  "note": "All citations are repository-relative at the common baseline unless a4_reference is set. Blob IDs are Git object identities, not SHA-256 file digests.",
+  "plan_sha256": {
+    "V3": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
+    "V4": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+  },
+  "entries": [
+    {
+      "id": "plan_v3",
+      "role": "V3 plan; M3-G table, storage design, sequencing",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md",
+      "blob": "758b102668f8ba2816d4d53d72ea17861a4478c2",
+      "mode": "100644",
+      "bytes": 45135
+    },
+    {
+      "id": "plan_v4",
+      "role": "V4 \u00a76.7 G01 row, dependency chain, storage entities",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+      "mode": "100644",
+      "bytes": 71112
+    },
+    {
+      "id": "f02a_design",
+      "role": "Durable IoT persistence design and boundaries",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md",
+      "blob": "d5339edd3deb27d2785cf0de534c730b961aafdf",
+      "mode": "100644",
+      "bytes": 43589
+    },
+    {
+      "id": "f02b_progress",
+      "role": "F02-B accepted progress/constraints",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_B_PROGRESS.md",
+      "blob": "cc1892c3e755a4e2bef481e8472de0752e9b77da",
+      "mode": "100644",
+      "bytes": 35626
+    },
+    {
+      "id": "f02_migration_policy",
+      "role": "Supported migration policy",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F02_B2_SUPPORTED_MIGRATION_POLICY.md",
+      "blob": "846b95bf25c2ffde8c163bc4e4e7b88b98f4e9b4",
+      "mode": "100644",
+      "bytes": 2933
+    },
+    {
+      "id": "f02_schema",
+      "role": "22 tables/9 indexes/75 triggers; tenant/farm/plot scope; immutable history",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_schema.py",
+      "blob": "6cc8bef382b91b583f295f1449488cb0dea3a45c",
+      "mode": "100644",
+      "bytes": 28547
+    },
+    {
+      "id": "f02_database",
+      "role": "B1 provisioning/migration: exclusive sandbox, backup, user_version=2",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_database.py",
+      "blob": "8b72f6ee983b6c0a7baaf34632127228e80717f3",
+      "mode": "100644",
+      "bytes": 19157
+    },
+    {
+      "id": "f02_managed_database",
+      "role": "ManagedSimulation exclusive lease, runtime profile, commit uncertainty",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_managed_database.py",
+      "blob": "62365bc2422f99f0dfee09783be8cee64b91ca2c",
+      "mode": "100644",
+      "bytes": 10999
+    },
+    {
+      "id": "f02_registry",
+      "role": "Tenants/plots/nodes/credentials/bindings/grants/revocation/audit",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py",
+      "blob": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+      "mode": "100644",
+      "bytes": 26380
+    },
+    {
+      "id": "f02_sessions",
+      "role": "Synthetic device sessions/replay/authorization (not real auth)",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py",
+      "blob": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+      "mode": "100644",
+      "bytes": 15140
+    },
+    {
+      "id": "f02_b23_validation",
+      "role": "B2.3 boundary atomic install and validation",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_b23_validation.py",
+      "blob": "2b903ade4d8c38eb22248600f7573d428f75543c",
+      "mode": "100644",
+      "bytes": 11108
+    },
+    {
+      "id": "persistence",
+      "role": "Authoritative GreenhouseStore; irrigation/vent/pump/light history; VENT_SCHEMA_VERSION=2",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py",
+      "blob": "6a9f28a4e0e271f7b23f8604fba401d20a4b490b",
+      "mode": "100644",
+      "bytes": 51333
+    },
+    {
+      "id": "api_app",
+      "role": "R12 API; AGRISENSE_DB_PATH default; trusted-adapter HMAC only",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "blob": "8c8a2c9ae5300a16f4d876ce2eca1178aeae3fe7",
+      "mode": "100644",
+      "bytes": 120591
+    },
+    {
+      "id": "unified_workflow",
+      "role": "farm/plot scope resolution; no auth",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "blob": "1e46a304077a32d86c80b0bcf64bdcabb05f5538",
+      "mode": "100644",
+      "bytes": 85838
+    },
+    {
+      "id": "pump_simulation",
+      "role": "Pump simulation state machine and persistence consumer",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py",
+      "blob": "da010af9975a13c529ce3bad1582556b3ba289ab",
+      "mode": "100644",
+      "bytes": 132559
+    },
+    {
+      "id": "vent_simulation",
+      "role": "Vent simulation state machine and persistence consumer",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_simulation.py",
+      "blob": "5ddeb1e8bc542380459e5d7a959944744e7d4402",
+      "mode": "100644",
+      "bytes": 177035
+    },
+    {
+      "id": "test_f02_schema",
+      "role": "F02 schema constraints/immutability tests",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b1_schema.py",
+      "blob": "3ac68e46bff6091893516c9abbf33a424d10ae63",
+      "mode": "100644",
+      "bytes": 32544
+    },
+    {
+      "id": "test_f02_sessions",
+      "role": "Session/replay/authorization tests",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b2_3_sessions.py",
+      "blob": "942f44dad798c2653ce226af41499974927c1a2d",
+      "mode": "100644",
+      "bytes": 31420
+    },
+    {
+      "id": "test_managed_db",
+      "role": "Managed coordinator tests",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b2_managed_database.py",
+      "blob": "1d4a7fe7ddf0ebad106a05b79a73e55372e4d593",
+      "mode": "100644",
+      "bytes": 8980
+    },
+    {
+      "id": "test_vent_migration",
+      "role": "Existing nonempty migration tests",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_m3_e_vent_dual_window_migration.py",
+      "blob": "b5af0907fcaafe80aabc4b7b630bac244880f3e8",
+      "mode": "100644",
+      "bytes": 10300
+    },
+    {
+      "id": "test_persistence",
+      "role": "GreenhouseStore persistence tests",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_persistence.py",
+      "blob": "e025ab5221ea64352c82a6ade1c3ce7f1056dab1",
+      "mode": "100644",
+      "bytes": 4058
+    },
+    {
+      "id": "test_scope",
+      "role": "Scope identity tests",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_p0_c_scope_identity.py",
+      "blob": "2c45de67e48a472cafb482d781381803b04e4f3b",
+      "mode": "100644",
+      "bytes": 8079
+    }
+  ],
+  "a4_reference": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/future-design/WP-06-m3-g01-tenant-auth.md",
+      "role": "A4 G01 preparation work package (PLANNED; no execution evidence)",
+      "blob": "97c70fa7e346dc11a67db4be1ed6ede60c6c5446",
+      "mode": "100644",
+      "bytes": 6557,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/flutter/auth-tenant-limitations.md",
+      "role": "A4 recorded R12 auth/tenant limitation",
+      "blob": "05530f5a0e95b93a29b5170cb6b20ae6ea8fa67f",
+      "mode": "100644",
+      "bytes": 4288,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/future-design/WP-01-b4-trusted-v3-ingestion.md",
+      "role": "B4 dependency design",
+      "blob": "bf8f8cd8aff2da2b83507fc097daa719e6db1857",
+      "mode": "100644",
+      "bytes": 9608,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/future-design/WP-02-f02-c-durable-freshness-recovery.md",
+      "role": "F02-C dependency design",
+      "blob": "930c60122beb7b333414ad3a5dcaecc064c5c30f",
+      "mode": "100644",
+      "bytes": 6434,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/future-design/WP-03-f03-command-ledger-outbox.md",
+      "role": "F03 dependency design",
+      "blob": "dca80d9d292734455a46ea655be590f0dfdf31b4",
+      "mode": "100644",
+      "bytes": 6834,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/future-design/WP-04-f04-secure-transport.md",
+      "role": "F04 dependency design",
+      "blob": "b84e1c4d96c84088c1deebc4c798431c4d3d3501",
+      "mode": "100644",
+      "bytes": 6551,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/future-design/WP-05-f05-iot-integration-acceptance.md",
+      "role": "F05 acceptance dependency",
+      "blob": "396e1312d4bc6c591091ca1fd811750cc0c550c7",
+      "mode": "100644",
+      "bytes": 7299,
+      "commit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    }
+  ]
+}
