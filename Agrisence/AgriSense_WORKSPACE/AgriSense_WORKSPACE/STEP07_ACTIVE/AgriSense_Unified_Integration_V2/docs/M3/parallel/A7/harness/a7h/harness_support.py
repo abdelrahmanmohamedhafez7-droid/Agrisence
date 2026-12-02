@@ -1,0 +1,410 @@
+"""Shared support for the A7-CP01 control suite.
+
+Provides the control recorder (structured, non-concealing results), the boundary
+subprocess manager (independent receiver observations), journal helpers and the
+port allocator. Nothing here is production code.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+HARNESS_ROOT = Path(__file__).resolve().parent.parent
+
+
+# ---------------------------------------------------------------------------
+# control recording
+# ---------------------------------------------------------------------------
+@dataclass
+class ControlResult:
+    control_id: str
+    family: str
+    title: str
+    expected: str
+    status: str = "INCOMPLETE"
+    causal_stage: str | None = None
+    observed: dict[str, Any] = field(default_factory=dict)
+    evidence: dict[str, Any] = field(default_factory=dict)
+    notes: list[str] = field(default_factory=list)
+    error_type: str | None = None
+    error: str | None = None
+    traceback: str | None = None
+    started_utc: str | None = None
+    finished_utc: str | None = None
+    duration_s: float | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "control_id": self.control_id,
+            "family": self.family,
+            "title": self.title,
+            "expected": self.expected,
+            "status": self.status,
+            "causal_stage": self.causal_stage,
+            "observed": self.observed,
+            "evidence": self.evidence,
+            "notes": self.notes,
+            "error_type": self.error_type,
+            "error": self.error,
+            "traceback": self.traceback,
+            "started_utc": self.started_utc,
+            "finished_utc": self.finished_utc,
+            "duration_s": self.duration_s,
+        }
+
+
+class ControlContext:
+    def __init__(self, recorder: "ControlRecorder", result: ControlResult):
+        self._recorder = recorder
+        self.result = result
+        self._start = time.monotonic()
+
+    def __enter__(self) -> "ControlContext":
+        self.result.started_utc = _utc()
+        return self
+
+    def observe(self, **fields: Any) -> None:
+        self.result.observed.update(fields)
+
+    def evidence(self, **fields: Any) -> None:
+        self.result.evidence.update(fields)
+
+    def note(self, text: str) -> None:
+        self.result.notes.append(text)
+
+    def stage(self, stage: str) -> None:
+        self.result.causal_stage = stage
+
+    def finish(self, status: str = "PASS", **observed: Any) -> None:
+        self.result.observed.update(observed)
+        self.result.status = status
+        self._close()
+
+    def _close(self) -> None:
+        if self.result.finished_utc is None:
+            self.result.finished_utc = _utc()
+            self.result.duration_s = round(time.monotonic() - self._start, 4)
+
+    def __exit__(self, exc_type, exc, tb) -> bool:
+        if exc_type is not None:
+            self.result.error_type = exc_type.__name__
+            self.result.error = str(exc)[:800]
+            self.result.traceback = "".join(traceback.format_exception(exc_type, exc, tb))[-4000:]
+            self.result.status = "FAIL" if issubclass(exc_type, AssertionError) else "ERROR"
+            self._close()
+            self._recorder._persist()
+            return False  # never conceal: the exception propagates to pytest
+        if self.result.status == "INCOMPLETE":
+            self.result.status = "ERROR"
+            self.result.error = "control body did not call finish()"
+            self._close()
+            self._recorder._persist()
+            raise RuntimeError(f"control {self.result.control_id} did not call finish()")
+        self._recorder._persist()
+        return False
+
+
+class ControlRecorder:
+    def __init__(self, path: Path):
+        self.path = path
+        self.results: list[ControlResult] = []
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._persist()
+
+    def control(
+        self,
+        control_id: str,
+        *,
+        family: str,
+        title: str,
+        expected: str,
+        causal_stage: str | None = None,
+    ) -> ControlContext:
+        result = ControlResult(
+            control_id=control_id,
+            family=family,
+            title=title,
+            expected=expected,
+            causal_stage=causal_stage,
+        )
+        self.results.append(result)
+        return ControlContext(self, result)
+
+    def record_not_executed(
+        self, control_id: str, *, family: str, title: str, expected: str, reason: str
+    ) -> None:
+        result = ControlResult(
+            control_id=control_id,
+            family=family,
+            title=title,
+            expected=expected,
+            status="NOT_EXECUTED",
+            notes=[reason],
+            started_utc=_utc(),
+            finished_utc=_utc(),
+            duration_s=0.0,
+        )
+        self.results.append(result)
+        self._persist()
+
+    def _persist(self) -> None:
+        payload = {
+            "generated_utc": _utc(),
+            "control_count": len(self.results),
+            "status_counts": self.status_counts(),
+            "controls": [r.as_dict() for r in self.results],
+        }
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(self.path)
+
+    def status_counts(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        for result in self.results:
+            counts[result.status] = counts.get(result.status, 0) + 1
+        return counts
+
+
+def _utc() -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()) + f".{int((time.time() % 1) * 1e6):06d}Z"
+
+
+# ---------------------------------------------------------------------------
+# ports
+# ---------------------------------------------------------------------------
+class PortAllocator:
+    def __init__(self, base: int):
+        self.base = base
+        self._next = base
+        self.allocated: list[int] = []
+
+    def next(self) -> int:
+        port = self._next
+        self._next += 1
+        self.allocated.append(port)
+        return port
+
+
+# ---------------------------------------------------------------------------
+# journals
+# ---------------------------------------------------------------------------
+def read_journal(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    out = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            out.append({"record": "unparseable_line", "raw": line[:400]})
+    return out
+
+
+def wait_journal(
+    path: Path, predicate: Callable[[dict[str, Any]], bool], timeout: float = 5.0
+) -> dict[str, Any] | None:
+    deadline = time.monotonic() + timeout
+    while True:
+        for entry in read_journal(path):
+            if predicate(entry):
+                return entry
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(0.03)
+
+
+# ---------------------------------------------------------------------------
+# boundary process
+# ---------------------------------------------------------------------------
+class BoundaryProcess:
+    """Runs ``a7h.boundary`` as a separate OS process and talks to its control socket."""
+
+    def __init__(self, *, name: str, config: dict[str, Any], run_root: Path, pylib: Path):
+        self.name = name
+        self.config = config
+        self.run_root = run_root
+        self.pylib = pylib
+        self.dir = run_root / "boundaries" / name
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.journal_path = self.dir / "journal.jsonl"
+        self.config_path = self.dir / "config.json"
+        self.control_path = self.dir / "control.sock"
+        self.proc: subprocess.Popen[bytes] | None = None
+        self.exit_code: int | None = None
+        self.stdout_path = self.dir / "stdout.log"
+        self.stderr_path = self.dir / "stderr.log"
+
+    def start(self, timeout: float = 20.0) -> dict[str, Any]:
+        config = dict(self.config)
+        config["journal_path"] = str(self.journal_path)
+        config["control_path"] = str(self.control_path)
+        self.config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join([str(HARNESS_ROOT), str(self.pylib)])
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUNBUFFERED"] = "1"
+        self._stdout = self.stdout_path.open("wb")
+        self._stderr = self.stderr_path.open("wb")
+        self.proc = subprocess.Popen(
+            [sys.executable, "-m", "a7h.boundary", "--config", str(self.config_path)],
+            cwd=str(HARNESS_ROOT),
+            env=env,
+            stdout=self._stdout,
+            stderr=self._stderr,
+        )
+        ready = wait_journal(
+            self.journal_path,
+            lambda e: e.get("record") in ("ready", "startup_failed"),
+            timeout=timeout,
+        )
+        if ready is None:
+            tail = self.stderr_path.read_text(errors="replace")[-800:] if self.stderr_path.exists() else ""
+            self.stop()
+            raise RuntimeError(f"boundary {self.name} did not become ready; stderr tail: {tail}")
+        if ready.get("record") == "startup_failed":
+            self.stop()
+            raise RuntimeError(f"boundary {self.name} startup failed: {json.dumps(ready)[:600]}")
+        return ready
+
+    def journal(self) -> list[dict[str, Any]]:
+        return read_journal(self.journal_path)
+
+    def messages(self) -> list[dict[str, Any]]:
+        return [e for e in self.journal() if e.get("record") == "message"]
+
+    def wait_messages(self, count: int, timeout: float = 5.0) -> list[dict[str, Any]]:
+        deadline = time.monotonic() + timeout
+        while True:
+            found = self.messages()
+            if len(found) >= count:
+                return found
+            if time.monotonic() >= deadline:
+                return found
+            time.sleep(0.03)
+
+    def wait_record(
+        self, predicate: Callable[[dict[str, Any]], bool], timeout: float = 5.0
+    ) -> dict[str, Any] | None:
+        return wait_journal(self.journal_path, predicate, timeout)
+
+    def command(self, timeout: float = 15.0, **payload: Any) -> dict[str, Any]:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(timeout)
+            sock.connect(str(self.control_path))
+            sock.sendall((json.dumps(payload) + "\n").encode("utf-8"))
+            data = b""
+            while b"\n" not in data:
+                chunk = sock.recv(65536)
+                if not chunk:
+                    break
+                data += chunk
+        return json.loads(data.split(b"\n", 1)[0].decode("utf-8"))
+
+    def stop(self, timeout: float = 10.0) -> int | None:
+        if self.proc is None:
+            return self.exit_code
+        if self.proc.poll() is None:
+            try:
+                self.command(timeout=5.0, cmd="stop")
+            except Exception:
+                pass
+            try:
+                self.proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                self.proc.terminate()
+                try:
+                    self.proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:  # pragma: no cover - defensive
+                    self.proc.kill()
+                    self.proc.wait(timeout=5)
+        self.exit_code = self.proc.returncode
+        for handle in (getattr(self, "_stdout", None), getattr(self, "_stderr", None)):
+            try:
+                if handle is not None:
+                    handle.close()
+            except OSError:
+                pass
+        return self.exit_code
+
+    def assert_running(self) -> None:
+        if self.proc is None or self.proc.poll() is not None:
+            raise RuntimeError(
+                f"boundary {self.name} is not running (exit={None if self.proc is None else self.proc.returncode}); "
+                "a stopped receiver is never a valid observation"
+            )
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "journal_path": str(self.journal_path),
+            "config_path": str(self.config_path),
+            "mode": self.config.get("mode"),
+            "protocol": self.config.get("protocol", "v5"),
+            "client_id": self.config.get("client_id"),
+            "username": self.config.get("username"),
+            "port": self.config.get("port"),
+            "exit_code": self.exit_code,
+            "pid": None if self.proc is None else self.proc.pid,
+        }
+
+
+# ---------------------------------------------------------------------------
+# small helpers
+# ---------------------------------------------------------------------------
+def tail_lines(lines: list[str], limit: int = 12) -> list[str]:
+    if len(lines) <= limit:
+        return list(lines)
+    return lines[:limit] + [f"... ({len(lines) - limit} more lines omitted)"]
+
+
+def sha256_hex(data: bytes) -> str:
+    import hashlib
+
+    return hashlib.sha256(data).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# synthetic identity constants (all inert, all visibly synthetic)
+# ---------------------------------------------------------------------------
+BOUNDARY_PRINCIPAL = "synth-principal-boundary"
+OBSERVER_PRINCIPAL = "synth-principal-observer"
+GATEWAY_PRINCIPAL = "synth-principal-gateway"
+UNKNOWN_PRINCIPAL = "synth-principal-unknown"
+
+DEV_A = "synth-principal-dev-a"
+DEV_B = "synth-principal-dev-b"
+DEV_C = "synth-principal-dev-c"
+VEC_MAIN = "synth-principal-vec-main"
+VEC_CAM = "synth-principal-vec-cam"
+
+NODE_A = "synth-node-a"
+NODE_B = "synth-node-b"
+NODE_C = "synth-node-c"
+NODE_VEC_MAIN = "sim-main-1"
+NODE_VEC_CAM = "sim-camera-1"
+
+TENANT_ALPHA = "synth-tenant-alpha"
+TENANT_BETA = "synth-tenant-beta"
+TENANT_VECTORS = "synth-tenant-vectors"
+
+ALL_NODE_PRINCIPALS = (DEV_A, DEV_B, DEV_C, VEC_MAIN, VEC_CAM)
+ALL_PRINCIPALS = ALL_NODE_PRINCIPALS + (
+    BOUNDARY_PRINCIPAL,
+    OBSERVER_PRINCIPAL,
+    GATEWAY_PRINCIPAL,
+    UNKNOWN_PRINCIPAL,
+)
+
+SOURCE_PATTERN = "a7/v1/+/+/+"

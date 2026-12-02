@@ -1,0 +1,223 @@
+{
+  "a7_synthetic": true,
+  "status": "NON-PRODUCTION ISOLATED FEASIBILITY STATE",
+  "note": "Synthetic server-owned state for A7-CP01 transport feasibility only. No real device, tenant, credential, farm, plot or owner data. Nothing here is an authoritative registry, replay ledger or command ledger; F02-B4, F02-C and F03 own those.",
+  "expected_protocol_version": "f01-msg/3.0",
+  "topic_prefix": "a7/v1",
+  "trusted_prefix": "a7/trusted/",
+  "nodes": [
+    {
+      "node_id": "synth-node-a",
+      "tenant_id": "synth-tenant-alpha",
+      "role": "main",
+      "principal": "synth-principal-dev-a",
+      "credential_version": 1,
+      "lifecycle": "active",
+      "deployment": {
+        "mode": "simulation",
+        "environment": "a7-synth-env"
+      },
+      "binding": {
+        "binding_revision": 3,
+        "status": "active",
+        "streams": [
+          "telemetry",
+          "heartbeat",
+          "ack"
+        ],
+        "channels": [
+          "synth-air-t",
+          "synth-soil-t"
+        ],
+        "resources": [
+          {
+            "resource_type": "pump",
+            "resource_key": "v1:[\"synth-farm-1\",\"synth-plot-1\"]",
+            "grant_kind": "pump_resource"
+          },
+          {
+            "resource_type": "window",
+            "resource_key": "vent_v1:[\"synth-farm-1\",\"synth-plot-1\",\"a\"]",
+            "grant_kind": "window_resource"
+          }
+        ]
+      },
+      "boot": {
+        "boot_id": "synth-boot-a1",
+        "state": "active"
+      },
+      "session": {
+        "session_id": "synth-session-a1",
+        "state": "active"
+      }
+    },
+    {
+      "node_id": "synth-node-b",
+      "tenant_id": "synth-tenant-alpha",
+      "role": "main",
+      "principal": "synth-principal-dev-b",
+      "credential_version": 1,
+      "lifecycle": "active",
+      "deployment": {
+        "mode": "simulation",
+        "environment": "a7-synth-env"
+      },
+      "binding": {
+        "binding_revision": 3,
+        "status": "active",
+        "streams": [
+          "telemetry",
+          "heartbeat"
+        ],
+        "channels": [
+          "synth-air-t"
+        ],
+        "resources": [
+          {
+            "resource_type": "window",
+            "resource_key": "vent_v1:[\"synth-farm-1\",\"synth-plot-1\",\"b\"]",
+            "grant_kind": "window_resource"
+          }
+        ]
+      },
+      "boot": {
+        "boot_id": "synth-boot-b1",
+        "state": "active"
+      },
+      "session": {
+        "session_id": "synth-session-b1",
+        "state": "active"
+      }
+    },
+    {
+      "node_id": "synth-node-c",
+      "tenant_id": "synth-tenant-beta",
+      "role": "main",
+      "principal": "synth-principal-dev-c",
+      "credential_version": 1,
+      "lifecycle": "active",
+      "deployment": {
+        "mode": "simulation",
+        "environment": "a7-synth-env"
+      },
+      "binding": {
+        "binding_revision": 5,
+        "status": "active",
+        "streams": [
+          "telemetry",
+          "heartbeat",
+          "ack"
+        ],
+        "channels": [
+          "synth-air-t"
+        ],
+        "resources": [
+          {
+            "resource_type": "pump",
+            "resource_key": "v1:[\"synth-farm-2\",\"synth-plot-2\"]",
+            "grant_kind": "pump_resource"
+          }
+        ]
+      },
+      "boot": {
+        "boot_id": "synth-boot-c1",
+        "state": "active"
+      },
+      "session": {
+        "session_id": "synth-session-c1",
+        "state": "active"
+      }
+    },
+    {
+      "node_id": "sim-main-1",
+      "tenant_id": "synth-tenant-vectors",
+      "role": "main",
+      "principal": "synth-principal-vec-main",
+      "credential_version": 1,
+      "lifecycle": "active",
+      "deployment": {
+        "mode": "simulation",
+        "environment": "lab-sim"
+      },
+      "binding": {
+        "binding_revision": 3,
+        "status": "active",
+        "streams": [
+          "telemetry",
+          "heartbeat",
+          "ack",
+          "result",
+          "operation_evidence",
+          "command"
+        ],
+        "channels": [
+          "sim-air-t"
+        ],
+        "resources": [
+          {
+            "resource_type": "pump",
+            "resource_key": "v1:[\"demo-farm\",\"demo-plot\"]",
+            "grant_kind": "pump_resource"
+          },
+          {
+            "resource_type": "window",
+            "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+            "grant_kind": "window_resource"
+          },
+          {
+            "resource_type": "window",
+            "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+            "grant_kind": "window_resource"
+          }
+        ]
+      },
+      "boot": {
+        "boot_id": "boot-1",
+        "state": "active"
+      },
+      "session": {
+        "session_id": "session-1",
+        "state": "active"
+      }
+    },
+    {
+      "node_id": "sim-camera-1",
+      "tenant_id": "synth-tenant-vectors",
+      "role": "camera",
+      "principal": "synth-principal-vec-cam",
+      "credential_version": 1,
+      "lifecycle": "active",
+      "deployment": {
+        "mode": "simulation",
+        "environment": "lab-sim"
+      },
+      "binding": {
+        "binding_revision": 3,
+        "status": "active",
+        "streams": [
+          "capture_status"
+        ],
+        "channels": [],
+        "resources": []
+      },
+      "boot": {
+        "boot_id": "boot-1",
+        "state": "active"
+      },
+      "session": {
+        "session_id": "session-1",
+        "state": "active"
+      },
+      "acl_extra_write_streams": [
+        "image_upload"
+      ],
+      "acl_extra_write_streams_note": "Broker ACL write permission exists only so accepted image_upload metadata vectors can be carried for structural conformance. No image bytes are transported and the isolated authorization harness still refuses image_upload over MQTT: the accepted camera upload boundary is HTTPS."
+    }
+  ],
+  "principals_without_node": [
+    "synth-principal-boundary",
+    "synth-principal-observer",
+    "synth-principal-gateway",
+    "synth-principal-unknown"
+  ]
+}
