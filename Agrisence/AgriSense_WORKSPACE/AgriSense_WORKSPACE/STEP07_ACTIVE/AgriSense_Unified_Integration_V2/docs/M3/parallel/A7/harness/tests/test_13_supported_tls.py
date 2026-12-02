@@ -1,0 +1,142 @@
+"""R1 mandatory synthetic TLS-envelope profile, not global authority."""
+from __future__ import annotations
+
+import base64
+import json
+import pytest
+from a7h import harness_support as hs
+from a7h.infra import Broker, EnvironmentBlocked
+from a7h.supported_profile import UnsupportedProfile
+from a7h.supported_receiver import start_supported_receiver, verify_supported_receiver
+from helpers import connect_device, node_message, sha256_hex
+
+
+def _broker(manager, registry):
+    return Broker(manager.toolchain, manager.run_root,
+                  manager._spec("envelope_supported_tls"), supported_registry=registry)
+
+
+def test_selected_tls_envelope_and_denials(brokers, boundaries, devices, passwords, pki,
+                                           f01, registry, topic_of, recorder):
+    broker = _broker(brokers, registry)
+    brokers._all.append(broker)
+    with recorder.control("A7-R1-01", family="supported_configuration",
+                          title="mandatory supported TLS envelope delivery",
+                          expected="validated TLS profile delivers original bytes and denies trusted-namespace forgery",
+                          causal_stage="supported_tls_envelope") as ctl:
+        broker.start()  # Mandatory built-in validator; no external callback.
+        assert broker.profile_attestation and broker.verify_supported_live() == broker.profile_attestation
+        boundary = start_supported_receiver(boundaries, broker, passwords)
+        receiver = verify_supported_receiver(broker, boundary)
+        port = broker.spec.listeners[0].port
+        device, connection = connect_device(devices, client_id="a7-r1-tls-device", port=port,
+                                             principal=hs.DEV_A, passwords=passwords,
+                                             tls={"cafile": str(pki["ca_crt"])})
+        assert connection.connected and connection.tls["check_hostname"]
+        assert connection.tls["verify_mode"] == "CERT_REQUIRED"
+        topic = topic_of(hs.NODE_A, "telemetry")
+        denied = device.publish(registry.trusted_prefix + topic, b'{"forged":true}', qos=1)
+        assert denied.published and denied.reason_code == 135, denied.summary()
+        raw = node_message(f01, registry.node(hs.NODE_A), stream="telemetry", sequence=550)
+        sent = device.publish(topic, raw, qos=1)
+        assert sent.published and sent.reason_code == 0, sent.summary()
+        messages = boundary.wait_messages(1, timeout=5)
+        assert len(messages) == 1 and base64.b64decode(messages[0]["raw_b64"], validate=True) == raw
+        assert messages[0]["decision"]["admitted"]
+        assert messages[0]["decision"]["trusted"]["trusted_principal"] == hs.DEV_A
+        _, plaintext = connect_device(devices, client_id="a7-r1-plaintext", port=port,
+                                      principal=hs.DEV_A, passwords=passwords, timeout=3)
+        assert not plaintext.connected
+        _, wrong_ca = connect_device(devices, client_id="a7-r1-wrong-ca", port=port,
+                                     principal=hs.DEV_A, passwords=passwords,
+                                     tls={"cafile": str(pki["untrusted_ca_crt"])}, timeout=3)
+        assert not wrong_ca.connected and wrong_ca.exception_type == "SSLCertVerificationError"
+        verify_supported_receiver(broker, boundary)
+        ctl.observe(broker=broker.profile_attestation, broker_pid=broker.proc.pid,
+                    broker_netns=broker.netns, listeners=broker.listener_snapshot,
+                    receiver=receiver, publisher_tls=connection.tls,
+                    trusted_publish_reason=denied.reason_code, raw_sha256=sha256_hex(raw),
+                    plaintext_connected=plaintext.connected, wrong_ca_exception=wrong_ca.exception_type)
+        boundary.stop()
+        broker.stop()
+        assert broker.exit_code == 0 and boundary.exit_code == 0
+        ctl.observe(broker_exit=broker.exit_code, receiver_exit=boundary.exit_code)
+        ctl.note("Synthetic TLS server authentication plus password-authenticated principal; not an independent envelope MAC or production mTLS result.")
+        ctl.finish("PASS")
+
+
+def test_selected_prelaunch_refusal(brokers, pki, registry, recorder):
+    with recorder.control("A7-R1-02", family="supported_configuration",
+                          title="mandatory validation rejects unsupported profiles before dispatch",
+                          expected="missing validator, bypass callback, property, TLS substitution and include each refuse broker launch",
+                          causal_stage="supported_prelaunch") as ctl:
+        rejected = []
+        spec = brokers._spec("envelope_supported_tls")
+        broker = Broker(brokers.toolchain, brokers.run_root, spec)
+        with pytest.raises(EnvironmentBlocked):
+            broker.start()
+        assert broker.proc is None
+        rejected.append("missing_registry")
+        broker = _broker(brokers, registry)
+        with pytest.raises(EnvironmentBlocked):
+            broker.start(preflight=lambda *_: {})
+        assert broker.proc is None
+        rejected.append("bypass_callback")
+        broker = _broker(brokers, registry)
+        broker.spec.plugin_mode = "property"
+        with pytest.raises(UnsupportedProfile):
+            broker.start()
+        assert broker.proc is None
+        rejected.append("property_mode")
+        broker = _broker(brokers, registry)
+        broker.spec.listeners[0].cafile = pki["untrusted_ca_crt"]
+        with pytest.raises(UnsupportedProfile):
+            broker.start()
+        assert broker.proc is None
+        rejected.append("substituted_tls_ca")
+        broker = _broker(brokers, registry)
+        broker.spec.extra_conf = ("include_dir /tmp/not-used",)
+        with pytest.raises(UnsupportedProfile):
+            broker.start()
+        assert broker.proc is None
+        rejected.append("include_directive")
+        ctl.observe(rejected_before_dispatch=rejected, selected_broker_dispatches=0)
+        ctl.finish("PASS")
+
+
+def test_selected_lifecycle_failure_stops_broker(brokers, registry, recorder):
+    broker = _broker(brokers, registry)
+    brokers._all.append(broker)
+    with recorder.control("A7-R1-03", family="supported_configuration",
+                          title="post-start ACL mutation fails selected lifecycle",
+                          expected="valid start then changed ACL is rejected and broker is stopped",
+                          causal_stage="supported_post_start") as ctl:
+        broker.start()
+        assert broker.verify_supported_live()
+        with broker.spec.acl_file.open("ab") as out:
+            out.write(b"\nuser synth-principal-dev-a\ntopic write a7/trusted/#\n")
+        with pytest.raises(ValueError):
+            broker.verify_supported_live()
+        assert broker.proc is not None and broker.proc.poll() is not None
+        ctl.observe(changed_acl_refused=True, broker_stopped=True, broker_exit=broker.proc.returncode)
+        ctl.note("An explicit lifecycle checkpoint, not a continuous monitor or the R3 enclosing producer/postcondition gate.")
+        ctl.finish("PASS")
+
+
+def test_selected_receiver_mutation_stops_processes(brokers, boundaries, passwords, registry, recorder):
+    broker = _broker(brokers, registry)
+    brokers._all.append(broker)
+    with recorder.control("A7-R1-04", family="supported_configuration",
+                          title="receiver trust substitution fails selected lifecycle",
+                          expected="valid selected receiver then changed trust configuration stops receiver and broker",
+                          causal_stage="supported_receiver_post_start") as ctl:
+        broker.start()
+        boundary = start_supported_receiver(boundaries, broker, passwords)
+        config = json.loads(boundary.config_path.read_text())
+        config["tls"]["cafile"] = str(broker.root.base / "pki" / "untrusted-ca.crt")
+        boundary.config_path.write_text(json.dumps(config))
+        with pytest.raises(UnsupportedProfile):
+            verify_supported_receiver(broker, boundary)
+        assert broker.proc.poll() is not None and boundary.proc.poll() is not None
+        ctl.observe(receiver_trust_substitution_refused=True, broker_stopped=True, receiver_stopped=True)
+        ctl.finish("PASS")

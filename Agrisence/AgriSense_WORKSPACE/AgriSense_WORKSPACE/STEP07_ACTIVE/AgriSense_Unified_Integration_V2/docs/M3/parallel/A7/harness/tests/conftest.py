@@ -106,6 +106,15 @@ class BrokerManager:
                 plugin_mode="envelope",
                 **common,
             )
+        if name == "envelope_supported_tls":
+            acl = self._acl(name)
+            return BrokerSpec(
+                name=name,
+                listeners=(ListenerSpec(port=self.ports.next(), kind="tls",
+                                        cert=self.pki["server_crt"], key=self.pki["server_key"],
+                                        cafile=self.pki["ca_crt"]),),
+                acl_file=acl, plugin_mode="envelope", **common,
+            )
         if name == "property":
             acl = self._acl(name, boundary_extra=(f"topic read {self.registry.topic_prefix}/#",))
             return BrokerSpec(

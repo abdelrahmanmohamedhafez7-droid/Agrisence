@@ -339,7 +339,9 @@ class BrokerSpec:
 
 
 class Broker:
-    def __init__(self, toolchain: Toolchain, root: RunRoot, spec: BrokerSpec):
+    def __init__(self, toolchain: Toolchain, root: RunRoot, spec: BrokerSpec, *, supported_registry=None):
+        self._supported_selected = spec.name == "envelope_supported_tls" or supported_registry is not None
+        self._supported_registry = supported_registry
         self.toolchain = toolchain
         self.root = root
         self.spec = spec
@@ -401,6 +403,11 @@ class Broker:
         current_ns = os.readlink("/proc/self/ns/net")
         if not host_ns or current_ns == host_ns:
             raise EnvironmentBlocked("broker startup requires the runner's distinct private net namespace")
+        if self._supported_selected or self.spec.name == "envelope_supported_tls":
+            if self._supported_registry is None or preflight is not None:
+                raise EnvironmentBlocked("supported path requires its built-in validator and registry")
+            from a7h.supported_profile import validate_supported_tls
+            preflight = lambda broker, pid: validate_supported_tls(broker, self._supported_registry, pid)
         self.write_conf()
         before = preflight(self, None) if preflight else None
         self.started_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -442,6 +449,26 @@ class Broker:
             time.sleep(0.05)
         self.stop()
         raise EnvironmentBlocked(f"broker {self.spec.name} did not become ready within {timeout}s")
+
+    def verify_supported_live(self) -> dict[str, Any]:
+        """Revalidate the selected broker; on failure stop it and propagate."""
+        if not self._supported_selected or self._supported_registry is None:
+            raise EnvironmentBlocked("not a selected supported broker")
+        try:
+            self.assert_running()
+            from a7h.supported_profile import validate_supported_tls
+            if self.netns != os.readlink("/proc/self/ns/net"):
+                raise EnvironmentBlocked("supported broker namespace changed")
+            current = self.listener_report()
+            if len(current) != 1 or not current[0]["owned_by_this_broker"] or current[0]["address"] != "127.0.0.1":
+                raise EnvironmentBlocked("supported listener attribution changed")
+            result = validate_supported_tls(self, self._supported_registry, self.proc.pid)
+            if result != self.profile_attestation:
+                raise EnvironmentBlocked("supported broker identity changed")
+            return result
+        except Exception:
+            self.stop()
+            raise
 
     def _port_open(self, port: int) -> bool:
         try:
