@@ -279,6 +279,58 @@ def load_observation_directory(directory) -> dict:
     return result
 
 
+def merge_observation_payloads(*payloads: dict) -> dict:
+    """Merge live and disk observations without mirroring duplicates.
+
+    The runner's own observation file is a persistence copy of its live
+    in-memory records, not an independent process. Child files are distinct
+    processes and must be retained. Records are deduplicated by
+    ``(pid, sequence, event, connect_sequence, database)``; process identity
+    and linkage are preserved, so genuine child records are never dropped.
+    """
+    merged = {"records": [], "in_memory_references": [],
+              "pre_sqlite_rejections": [], "hook_errors": [], "processes": []}
+    seen_records = set()
+    seen_references = set()
+    seen_rejections = set()
+    seen_processes = set()
+    for payload in payloads:
+        if not payload:
+            continue
+        for proc in payload.get("processes", []):
+            key = (proc.get("pid"), proc.get("ppid"),
+                   proc.get("runner_pid"), proc.get("path"))
+            if key not in seen_processes:
+                seen_processes.add(key)
+                merged["processes"].append(proc)
+        for record in payload.get("records", []):
+            key = (record.get("pid"), record.get("sequence"),
+                   record.get("event"), record.get("connect_sequence"),
+                   record.get("database"))
+            if key in seen_records:
+                continue
+            seen_records.add(key)
+            merged["records"].append(record)
+        for record in payload.get("in_memory_references", []):
+            key = (record.get("observation_pid", record.get("pid")),
+                   record.get("observation_sequence"), record.get("purpose"),
+                   record.get("test_identity"))
+            if key in seen_references:
+                continue
+            seen_references.add(key)
+            merged["in_memory_references"].append(record)
+        for record in payload.get("pre_sqlite_rejections", []):
+            key = (record.get("pid"), record.get("reason"),
+                   str(record.get("database")), record.get("purpose"),
+                   record.get("test_identity"))
+            if key in seen_rejections:
+                continue
+            seen_rejections.add(key)
+            merged["pre_sqlite_rejections"].append(record)
+        merged["hook_errors"].extend(payload.get("hook_errors", []))
+    return merged
+
+
 def current_observation_sequence() -> int:
     return _OBS["sequence"]
 

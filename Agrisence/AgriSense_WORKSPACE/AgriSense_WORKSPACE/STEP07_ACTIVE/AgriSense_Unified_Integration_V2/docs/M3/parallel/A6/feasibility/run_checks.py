@@ -670,12 +670,9 @@ def main(argv=None) -> int:
                     evidence_files_written.append(observation_dump)
                 disk_observations = isolation.load_observation_directory(
                     evidence / "test-results" / "observations")
-                observations_payload = isolation.observation_snapshot()
-                observations_payload["records"].extend(disk_observations["records"])
-                observations_payload["in_memory_references"].extend(
-                    disk_observations["in_memory_references"])
-                observations_payload["pre_sqlite_rejections"].extend(
-                    disk_observations["pre_sqlite_rejections"])
+                live_observations = isolation.observation_snapshot()
+                observations_payload = isolation.merge_observation_payloads(
+                    live_observations, disk_observations)
                 observations_payload["processes"] = disk_observations["processes"]
                 observed_calls = [
                     r for r in observations_payload["records"]

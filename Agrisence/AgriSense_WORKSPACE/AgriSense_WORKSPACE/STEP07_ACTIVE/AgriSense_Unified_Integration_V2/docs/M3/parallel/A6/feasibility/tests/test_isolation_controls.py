@@ -563,6 +563,50 @@ class StrictReconciliationCausalTests(unittest.TestCase):
     def test_missing_required_attestation_rejected(self):
         self._expect_fail([self.open_record], [], "unmatched_open_record_count")
 
+    def test_live_and_disk_mirror_observations_not_double_counted(self):
+        """Runner-live records and their disk mirror are one population."""
+        live = {"records": [
+                    {"pid": 100, "sequence": 1, "event": "sqlite3.connect",
+                     "database": "/tmp/x.sqlite3"},
+                    {"pid": 100, "sequence": 2,
+                     "event": "sqlite3.connect/handle", "connect_sequence": 1,
+                     "database": "/tmp/x.sqlite3"}],
+                "in_memory_references": [
+                    {"pid": 100, "observation_pid": 100,
+                     "observation_sequence": 3, "purpose": "p",
+                     "test_identity": "t"}],
+                "pre_sqlite_rejections": [
+                    {"pid": 100, "reason": "r", "database": "x",
+                     "purpose": "p", "test_identity": "t"}],
+                "hook_errors": [], "processes": []}
+        disk = {"records": list(live["records"]),
+                "in_memory_references": list(live["in_memory_references"]),
+                "pre_sqlite_rejections": list(live["pre_sqlite_rejections"]),
+                "hook_errors": [], "processes": [
+                    {"pid": 100, "ppid": 1, "runner_pid": 100,
+                     "path": "observations-100.json"},
+                    {"pid": 101, "ppid": 100, "runner_pid": 100,
+                     "path": "observations-101.json"}]}
+        merged = isolation.merge_observation_payloads(live, disk)
+        self.assertEqual(len(merged["records"]), 2)
+        self.assertEqual(len(merged["in_memory_references"]), 1)
+        self.assertEqual(len(merged["pre_sqlite_rejections"]), 1)
+        self.assertEqual(len(merged["processes"]), 2)
+        # Genuine child records with distinct process identity remain.
+        child = {"records": [
+                    {"pid": 101, "sequence": 1, "event": "sqlite3.connect",
+                     "database": "/tmp/x.sqlite3"}],
+                 "in_memory_references": [], "pre_sqlite_rejections": [],
+                 "hook_errors": [], "processes": []}
+        merged2 = isolation.merge_observation_payloads(merged, child)
+        self.assertEqual(len(merged2["records"]), 3)
+        isolation.record_control_result("connection-boundary", self._testMethodName, {
+            "live_records": len(live["records"]),
+            "disk_mirror_records": len(disk["records"]),
+            "merged_records": len(merged["records"]),
+            "child_records_retained": len(merged2["records"]) == 3,
+        })
+
     def test_unmatched_attestation_rejected(self):
         extra = dict(self.att_record)
         extra["connection_identity"] = "unmatched-attestation"
