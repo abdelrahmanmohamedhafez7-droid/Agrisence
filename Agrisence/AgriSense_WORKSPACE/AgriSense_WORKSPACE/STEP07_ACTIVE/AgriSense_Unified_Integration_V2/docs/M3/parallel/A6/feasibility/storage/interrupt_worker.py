@@ -9,6 +9,7 @@ connection on process exit; no physical power-loss claim is made.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -20,7 +21,13 @@ from feasibility.storage import migration_experiment as mig  # noqa: E402
 
 def main() -> int:
     db_path, private_root, plan = sys.argv[1], sys.argv[2], sys.argv[3]
-    conn, _ = isolation.connect_synthetic(db_path, private_root)
+    conn, _ = isolation.connect_synthetic(
+        db_path, private_root,
+        purpose=f"interrupted_migration_worker:{plan}",
+        test_identity="feasibility.tests.test_storage_feasibility."
+                     "ProcessInterruptionTests."
+                     "test_subprocess_interruption_before_commit_leaves_legacy_state",
+        execution_candidate=os.environ.get("A6_EXECUTED_CANDIDATE"))
     try:
         conn.execute("BEGIN IMMEDIATE")
         if plan == "greenhouse":
