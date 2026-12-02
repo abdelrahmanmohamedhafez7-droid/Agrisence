@@ -1,0 +1,37 @@
+# A4-05 future-design build/check run — 2026-12-02T11:15:53Z
+# deterministic source-grounded generator; PLANNED; NO_DOWNSTREAM_IMPLEMENTATION
+
+## 1. build
+OK future-design packages=12 sections=14 citations=69
+build_exit=0
+
+## 2. check (14 sections/package, citation hash-vs-disk, index completeness)
+CHECK OK packages=12 citations=69 (14 sections each, hashes verified)
+check_exit=0
+
+## 3. determinism (rebuild byte-compare)
+tree_before=b30868ae883b928582bc30ecb40d140fa8d879a2a3f8ba32dee0a60cf34db5d3
+tree_after=b30868ae883b928582bc30ecb40d140fa8d879a2a3f8ba32dee0a60cf34db5d3
+DETERMINISTIC=OK
+
+## 4. package listing + line counts
+    48 future-design/README.md
+    74 future-design/WP-01-b4-trusted-v3-ingestion.md
+    70 future-design/WP-02-f02-c-durable-freshness-recovery.md
+    70 future-design/WP-03-f03-command-ledger-outbox.md
+    70 future-design/WP-04-f04-secure-transport.md
+    70 future-design/WP-05-f05-iot-integration-acceptance.md
+    69 future-design/WP-06-m3-g01-tenant-auth.md
+    69 future-design/WP-07-m3-g02-autonomous-scheduler.md
+    69 future-design/WP-08-m3-g03-camera-inference-jobs.md
+    69 future-design/WP-09-m3-g04-faults-alerts.md
+    69 future-design/WP-10-m3-g05-lifecycle-mod01-12.md
+    69 future-design/WP-11-m3-g06-six-journey-acceptance.md
+    69 future-design/WP-12-m5-release-readiness.md
+   547 future-design/crosswalk.json
+  1432 total
+
+## 5. M3-G01/G02 vs A1-lane-G01/G02 distinction (required by handoff)
+future-design/README.md:41:`M3-G01`..`M3-G06` in this directory are the **V4 §6.7 M3 milestone gates** (G01 tenant auth, G02 autonomous scheduler, G03 camera/inference, G04 faults/alerts, G05 lifecycle MOD-01–12, G06 six-journey acceptance). They are **distinct from any 'G01'/'G02' labels used inside A1 lane's S3 acceptance records** — those are A1-internal work-item numbers with no M3-gate meaning. A4 consumes no A1 moving head and asserts nothing about A1's internal numbering. See WP-06 §13 and WP-07 §13 for the per-package distinction notes.
+future-design/WP-06-m3-g01-tenant-auth.md:65:IMPORTANT — future M3-G01 (V4 §6.7 tenant authentication gate) is DISTINCT from any 'G01' label inside A1 lane's S3 acceptance records: those are A1-internal work-item numbers in a different lane's progress docs and carry no M3-gate meaning. A4 consumes no A1 moving head and makes no claim about A1's internal numbering. Also distinct: R12 farm/plot scope keys (partitioning, not auth) and the trusted-adapter token (device-boundary HMAC, not user auth).
+future-design/WP-07-m3-g02-autonomous-scheduler.md:65:IMPORTANT — future M3-G02 (V4 §6.7 autonomous scheduler gate) is DISTINCT from any 'G02' label inside A1 lane's S3 records (A1-internal numbering, no M3 meaning; A4 consumes no A1 moving head). Also distinct: F02-C status worker (V4: 'Separate from G02 broader orchestration') and R12 request-triggered execution (stays until G02 lands).

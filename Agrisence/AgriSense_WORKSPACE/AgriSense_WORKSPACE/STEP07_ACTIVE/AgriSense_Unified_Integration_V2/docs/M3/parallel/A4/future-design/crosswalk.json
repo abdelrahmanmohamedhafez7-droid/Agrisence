@@ -1,0 +1,547 @@
+{
+  "manifest": {
+    "artifact": "future-design/crosswalk.json",
+    "lane": "A4",
+    "baseline": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "generator": "conformance/tools/build_future_design.py",
+    "sections_per_package": 14,
+    "packages": 12,
+    "note": "Design/test plans only. NO executable production change; execution gates owned by V4/owner. Every citation hash computed from the clean read-only baseline at build time."
+  },
+  "packages": [
+    {
+      "id": "WP-01",
+      "slug": "b4-trusted-v3-ingestion",
+      "title": "B4 — Trusted in-process f01-msg/3.0 telemetry/heartbeat atomic ingestion",
+      "file": "WP-01-b4-trusted-v3-ingestion.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "docs/M3/M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md",
+          "role": "F02-A durable IoT persistence design (B4 blueprint)",
+          "sha256": "d4f385de94ddc56579177d7f06c840235ab43a4e22e78ac2b410e7656151e4b3",
+          "bytes": 43589
+        },
+        {
+          "path": "docs/M3/M3_F_F02_B1_BOUNDED_ACCEPTANCE.md",
+          "role": "B1 bounded acceptance (foundation predecessor)",
+          "sha256": "0a31d6836b248fbe6193bf282b7459031a44d125ea64aba2eb510e4927e02d79",
+          "bytes": 1064
+        },
+        {
+          "path": "docs/M3/M3_F_F02_B2_BOUNDED_OWNER_ACCEPTANCE.md",
+          "role": "B2 bounded owner acceptance (registry/binding/session predecessor)",
+          "sha256": "ac7eeb047c65bdecaf2dd8a226b258d36109691d857d656905fcfad03ab338f0",
+          "bytes": 963
+        },
+        {
+          "path": "docs/M3/M3_F_F02_B2_3_BOOT_SESSION_REPLAY_EVIDENCE.md",
+          "role": "B2.3 boot/session/replay evidence (replay semantics precedent)",
+          "sha256": "06439a18905c185fc0eac50bb16204e5b33d805741032cf45975af90b3f664c5",
+          "bytes": 9847
+        },
+        {
+          "path": "iot/f02_database.py",
+          "role": "durable database primitives (accepted B-layer code)",
+          "sha256": "17f5556fa6464618e683d8e467a1caca8a234d9c2235ba3f811c6c4626ed8fc7",
+          "bytes": 19157
+        },
+        {
+          "path": "iot/f02_managed_database.py",
+          "role": "managed database layer (accepted B-layer code)",
+          "sha256": "fc2a639362a6f11c30588dbc0bb4cbdd5556aa1aaa8753252aa06ff5936f8d1f",
+          "bytes": 10999
+        },
+        {
+          "path": "iot/f02_schema.py",
+          "role": "schema projection: iot_ingest_attempt dispositions, iot_event, iot_stream_cursor, iot_sequence_gap",
+          "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3",
+          "bytes": 28547
+        },
+        {
+          "path": "iot/f01_contracts.py",
+          "role": "accepted F01 structural validator (raw parse, deployment, version selection, digest)",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "bytes": 32912
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "role": "accepted v3 vectors incl. duplicate_keys, new_session_same_content, underflow",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "bytes": 88387
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.2 B4 scope + critical path",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): 'S5 accepted, owner authorizes B4'."
+    },
+    {
+      "id": "WP-02",
+      "slug": "f02-c-durable-freshness-recovery",
+      "title": "F02-C — Independent durable freshness/recovery status",
+      "file": "WP-02-f02-c-durable-freshness-recovery.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "iot/f02_database.py",
+          "role": "durable primitives F02-C builds on",
+          "sha256": "17f5556fa6464618e683d8e467a1caca8a234d9c2235ba3f811c6c4626ed8fc7",
+          "bytes": 19157
+        },
+        {
+          "path": "iot/f02_managed_database.py",
+          "role": "managed layer (leases/cursors reuse base)",
+          "sha256": "fc2a639362a6f11c30588dbc0bb4cbdd5556aa1aaa8753252aa06ff5936f8d1f",
+          "bytes": 10999
+        },
+        {
+          "path": "iot/f02_schema.py",
+          "role": "iot_stream_cursor, iot_observation, iot_sequence_gap tables",
+          "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3",
+          "bytes": 28547
+        },
+        {
+          "path": "docs/M3/M3_F_F02_A_DURABLE_IOT_PERSISTENCE_DESIGN.md",
+          "role": "F02-A design (F02-C blueprint section)",
+          "sha256": "d4f385de94ddc56579177d7f06c840235ab43a4e22e78ac2b410e7656151e4b3",
+          "bytes": 43589
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.3 F02-C scope (status worker, deterministic time, offline != stopped)",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "api/unified_workflow.py",
+          "role": "R12 request-path freshness precedent (cycle buffer/age rules; stale never screened as current)",
+          "sha256": "d23808a6b93e9cffe177cae64c07668d3745e82e31de7592cca7e81ffed0029b",
+          "bytes": 85838
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): 'B4 accepted'."
+    },
+    {
+      "id": "WP-03",
+      "slug": "f03-command-ledger-outbox",
+      "title": "F03 — Command ledger, transactional outbox, reconciliation",
+      "file": "WP-03-f03-command-ledger-outbox.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "services/pump_simulation.py",
+          "role": "accepted pump simulation service (reuse base, NOT command authority)",
+          "sha256": "dd3bb264d0252ee2a18baf49577df625f029dbf53080a362139fb1d8be1ff24d",
+          "bytes": 132559
+        },
+        {
+          "path": "services/vent_controller.py",
+          "role": "accepted vent controller (A/B identity, modern/legacy precedence precedent)",
+          "sha256": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+          "bytes": 90477
+        },
+        {
+          "path": "iot/f01_contracts.py",
+          "role": "F01 command/ack/result structural validation (kind+direction binding)",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "bytes": 32912
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "role": "vectors: command_pump, command_window_a/b, result*, ack*, run_result_for_stop, stop_result_for_run, result_pump_stop_unknown",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "bytes": 88387
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.4 F03 scope",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "docs/M3/parallel/A4/packages/embedded/resource-ids.json",
+          "role": "A4-03 logical A/B resource ids + binding_revision matching discipline",
+          "sha256": "674e3e7b5620c3373e0285087d439306fb8c5c2c0f097d21baff2a9a27e6a1ea",
+          "bytes": 3701
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): 'F02 accepted and command design reviewed'."
+    },
+    {
+      "id": "WP-04",
+      "slug": "f04-secure-transport",
+      "title": "F04 — Secure continuous transport (MQTT candidate) integration",
+      "file": "WP-04-f04-secure-transport.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "iot/adapters.py",
+          "role": "DisabledESP32Adapter (R12 disabled-transport posture)",
+          "sha256": "dfefcaa51872c7611a5f003ceff82968686eb92895f2dfe346d042c6ea5943d3",
+          "bytes": 5183
+        },
+        {
+          "path": "docs/M3/M3_F_F01_E1_CONTRACT_FINALIZATION_DECISIONS.md",
+          "role": "E1 decisions: SQLite preserved, Mosquitto direction, TLS/ACL/individual credentials, publisher identity propagation",
+          "sha256": "eb4239e79b7aaf8f1dadd299dadbbea73704d2703b4c899b00905c2c96bc7bf7",
+          "bytes": 21648
+        },
+        {
+          "path": "docs/M3/M3_F_F01_E2_R1_FINAL_CONTRACT_EVIDENCE.md",
+          "role": "E2-R1 evidence (transport-adjacent contract state)",
+          "sha256": "6c68808bdddb471887f41d33abf346794349328e8407e21fef36e8a53c30cb93",
+          "bytes": 23111
+        },
+        {
+          "path": "iot/f01_contracts.py",
+          "role": "F01 message envelope the transport must carry verbatim",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "bytes": 32912
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.5 F04 scope",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "role": "message-level vectors transport must not mutate",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "bytes": 88387
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): 'F03 and transport review'."
+    },
+    {
+      "id": "WP-05",
+      "slug": "f05-iot-integration-acceptance",
+      "title": "F05 — IoT integration acceptance gate",
+      "file": "WP-05-f05-iot-integration-acceptance.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "contracts/f01/vectors/v1/verify-node.cjs",
+          "role": "accepted Node JCS/SHA verifier (v1) — reuse as acceptance tooling",
+          "sha256": "c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d",
+          "bytes": 1111
+        },
+        {
+          "path": "contracts/f01/vectors/v2/verify-node.cjs",
+          "role": "accepted Node JCS/SHA verifier (v2)",
+          "sha256": "c9eebde25f1934b243ede531087a5651715a7357cf4b0451af9ec6caf09f793d",
+          "bytes": 1111
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "role": "54 accepted v3 vectors (accept/reject expectations)",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "bytes": 88387
+        },
+        {
+          "path": "iot/adapters.py",
+          "role": "DisabledESP32Adapter posture F05 must prove unchanged without transport",
+          "sha256": "dfefcaa51872c7611a5f003ceff82968686eb92895f2dfe346d042c6ea5943d3",
+          "bytes": 5183
+        },
+        {
+          "path": "iot/f01_contracts.py",
+          "role": "validator the acceptance gate exercises",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "bytes": 32912
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.6 F05 scope + critical path",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        }
+      ],
+      "execution_gate": "Execution gate: after F04 and at the F05 integrated gate."
+    },
+    {
+      "id": "WP-06",
+      "slug": "m3-g01-tenant-auth",
+      "title": "M3-G01 — Users/roles/membership, tenant auth & authorization",
+      "file": "WP-06-m3-g01-tenant-auth.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "api/app.py",
+          "role": "R12 posture: no user/tenant auth; trusted-adapter HMAC token is the only trusted boundary (fail-closed 403)",
+          "sha256": "aae28c6dd1b0b028f24971cb5832bde28fd6c13b9c7b722c297eb4ad72686ce2",
+          "bytes": 120591
+        },
+        {
+          "path": "iot/f02_schema.py",
+          "role": "tenant_id/farm_key/plot_key scope columns (scope partitioning precedent, NOT auth)",
+          "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3",
+          "bytes": 28547
+        },
+        {
+          "path": "docs/M3/parallel/A4/packages/flutter/auth-tenant-limitations.md",
+          "role": "A4-02 recorded limitation: farm/plot are scope keys, not auth; G01 BLOCKED table",
+          "sha256": "c1f0fdf6312411d99ab05afe6612172a16c3544a33ce60fb2152c7e86adb84da",
+          "bytes": 4221
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.7 G01 row (scope + acceptance criteria)",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "iot/f02_managed_database.py",
+          "role": "existing storage ownership/entities to expand (handoff G01 'Outputs now')",
+          "sha256": "fc2a639362a6f11c30588dbc0bb4cbdd5556aa1aaa8753252aa06ff5936f8d1f",
+          "bytes": 10999
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): 'accepted dependencies and design approval'."
+    },
+    {
+      "id": "WP-07",
+      "slug": "m3-g02-autonomous-scheduler",
+      "title": "M3-G02 — Durable autonomous scheduler/workers",
+      "file": "WP-07-m3-g02-autonomous-scheduler.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "api/unified_workflow.py",
+          "role": "R12 posture: request-triggered workflow only; no autonomous execution",
+          "sha256": "d23808a6b93e9cffe177cae64c07668d3745e82e31de7592cca7e81ffed0029b",
+          "bytes": 85838
+        },
+        {
+          "path": "config/workflow_graph.json",
+          "role": "workflow graph the scheduler would drive (accepted graph, read-only)",
+          "sha256": "1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e",
+          "bytes": 2301
+        },
+        {
+          "path": "iot/f02_schema.py",
+          "role": "iot_stream_cursor/cadence-adjacent durable structures",
+          "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3",
+          "bytes": 28547
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.7 G02 row + §6.3 'Separate from G02 broader orchestration'",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "services/vent_controller.py",
+          "role": "climate-window day/night policy precedent (6<=h<18) a scheduler must respect",
+          "sha256": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b",
+          "bytes": 90477
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): after actual durable contracts are fixed."
+    },
+    {
+      "id": "WP-08",
+      "slug": "m3-g03-camera-inference-jobs",
+      "title": "M3-G03 — Camera capture scheduling, durable storage, inference jobs",
+      "file": "WP-08-m3-g03-camera-inference-jobs.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "agrisense/images.py",
+          "role": "existing image validation/preprocessing path (reuse base)",
+          "sha256": "fdaf1aa3524050a60a1f8ec078d2028d0ec2d35e93717ca07b8bb37ac0e87f3f",
+          "bytes": 3238
+        },
+        {
+          "path": "api/app.py",
+          "role": "R12 synchronous multipart POST /api/v1/disease/predict (+ workflow /monitor image path)",
+          "sha256": "aae28c6dd1b0b028f24971cb5832bde28fd6c13b9c7b722c297eb4ad72686ce2",
+          "bytes": 120591
+        },
+        {
+          "path": "contracts/f01/vectors/v2/vectors.json",
+          "role": "image_upload/image_receipt/capture_* vectors (15 MiB bound, durable-receipt semantics)",
+          "sha256": "2574c4c2128c9a9427952db2538d91d8b5d438e3acfd7f95547439284e215848",
+          "bytes": 88387
+        },
+        {
+          "path": "docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md",
+          "role": "Gate A: JPEG receipt vs inference distinction preserved",
+          "sha256": "dfb808fe117056b70d5430643cd69ecb64391b9fc6c83b53a73956658a27bfe6",
+          "bytes": 3360
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.7 G03 row",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): after actual secure transport + reviewed storage."
+    },
+    {
+      "id": "WP-09",
+      "slug": "m3-g04-faults-alerts",
+      "title": "M3-G04 — Faults, incidents, alerts, notification delivery",
+      "file": "WP-09-m3-g04-faults-alerts.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "rules/rule4_dynamic.py",
+          "role": "R12's only alert-adjacent signal: result 'alert' flag (line 67-77 area)",
+          "sha256": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2",
+          "bytes": 21100
+        },
+        {
+          "path": "api/app.py",
+          "role": "R12 posture: NO alert routes exist (A4-01 evidence: zero alert endpoints)",
+          "sha256": "aae28c6dd1b0b028f24971cb5832bde28fd6c13b9c7b722c297eb4ad72686ce2",
+          "bytes": 120591
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.7 G04 row (LED/buzzer/FCM semantics)",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "docs/M3/parallel/A4/gui-prototype/README.md",
+          "role": "A4-04 alerts view: G04 PLANNED stated explicitly (fixture-only placeholder surface)",
+          "sha256": "33873716777011f80c02e55360ac2350b0518dc6770d18db2342630df969c6fd",
+          "bytes": 7730
+        },
+        {
+          "path": "iot/f02_schema.py",
+          "role": "disposition vocabulary an incidents ledger would align with",
+          "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3",
+          "bytes": 28547
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): after actual durable status and provider review."
+    },
+    {
+      "id": "WP-10",
+      "slug": "m3-g05-lifecycle-mod01-12",
+      "title": "M3-G05 — Component lifecycle hardening (MOD-01..12 executable acceptance)",
+      "file": "WP-10-m3-g05-lifecycle-mod01-12.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "component_registry.json",
+          "role": "existing protected component registry (digest-verified loading)",
+          "sha256": "d40a6374339a20d452b8b0ebff5b67281cf912221f111a19dbeeda02e9cab894",
+          "bytes": 3289
+        },
+        {
+          "path": "agrisense/registry.py",
+          "role": "existing registry code (lifecycle locations to reuse)",
+          "sha256": "029d485ecf62c5adbb0cfc60ee27be36c07f2c99038bdeb4e66cff496fb67af4",
+          "bytes": 3659
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §4.2 MOD-01..12 table + §6.7 G05 row",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "docs/M3/M3_F_F02_B3_1_BOUNDED_OWNER_ACCEPTANCE.md",
+          "role": "B3.1 replacement evidence precedent ('not yet G05 full system replacement acceptance')",
+          "sha256": "31637e5ea57b14de40b990427af021a7765ee1149af60d55384b034982bedb87",
+          "bytes": 1686
+        },
+        {
+          "path": "config/workflow_graph.json",
+          "role": "graph as a lifecycle-managed component (no mutation)",
+          "sha256": "1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e",
+          "bytes": 2301
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): after actual component/graph/profile/adapter integration."
+    },
+    {
+      "id": "WP-11",
+      "slug": "m3-g06-six-journey-acceptance",
+      "title": "M3-G06 — Six-journey integrated acceptance (J1–J6)",
+      "file": "WP-11-m3-g06-six-journey-acceptance.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "config/workflow_graph.json",
+          "role": "accepted workflow graph driving J1–J6",
+          "sha256": "1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e",
+          "bytes": 2301
+        },
+        {
+          "path": "api/unified_workflow.py",
+          "role": "workflow evaluate/monitor handlers (J1–J6 execution path)",
+          "sha256": "d23808a6b93e9cffe177cae64c07668d3745e82e31de7592cca7e81ffed0029b",
+          "bytes": 85838
+        },
+        {
+          "path": "docs/M3/parallel/A4/packages/flutter/journey-map.json",
+          "role": "A4-02 journey map (environment×scenario literals)",
+          "sha256": "73a986e2253b47f037ce6b7d341876a8a0eac5cfd603023e041606d812c843eb",
+          "bytes": 1203
+        },
+        {
+          "path": "docs/M3/parallel/A4/interface-inventory.json",
+          "role": "A4-01 route inventory (status per route)",
+          "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827",
+          "bytes": 216641
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §6.7 G06 row + Gate SW definition (§ Gate SW)",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        }
+      ],
+      "execution_gate": "Execution gate (handoff): all corresponding prior gates."
+    },
+    {
+      "id": "WP-12",
+      "slug": "m5-release-readiness",
+      "title": "M5 — Release/deployment readiness (Gate SW boundary, staging, handoff)",
+      "file": "WP-12-m5-release-readiness.md",
+      "sections": 14,
+      "citations": [
+        {
+          "path": "requirements.txt",
+          "role": "dependency lock baseline for reproducible install",
+          "sha256": "4100b8953853e2616efa4c5ef7a8f4b17a7889a204cbdaa6ef5d282135dcc32e",
+          "bytes": 363
+        },
+        {
+          "path": "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "role": "V4 §8.2 M5 table (5.01–5.05) + Gate SW/FULL definitions",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "bytes": 71112
+        },
+        {
+          "path": "docs/M3/parallel/A4/interface-inventory.json",
+          "role": "A4-01 inventory (release-surface truth per route)",
+          "sha256": "50c997ca5441a8ba3d63c722b85c29c828113c4ff69d531b702fc03ed76a0827",
+          "bytes": 216641
+        },
+        {
+          "path": "docs/M3/parallel/A4/gui-prototype/README.md",
+          "role": "A4-04 GUI limits (fixture-only; framework approval pending)",
+          "sha256": "33873716777011f80c02e55360ac2350b0518dc6770d18db2342630df969c6fd",
+          "bytes": 7730
+        },
+        {
+          "path": "api/app.py",
+          "role": "runtime entrypoint whose startup/clean-install must be proven",
+          "sha256": "aae28c6dd1b0b028f24971cb5832bde28fd6c13b9c7b722c297eb4ad72686ce2",
+          "bytes": 120591
+        }
+      ],
+      "execution_gate": "Execution gate: V4 §8.2 software portion (5.01 reproducible clean install + artifact hashes + full tests; 5.02 approved deployment + auth/TLS/ACL + secrets/provisioning + backup/restore + worker monitoring; 5.03 J1–J6 + simulated IoT + faults + replacement/rollback + GUI/REST contract tests; 5.04 runbook/evidence matrix; 5.05 exact candidate manifest + independent review + owner readiness decision)."
+    }
+  ]
+}
