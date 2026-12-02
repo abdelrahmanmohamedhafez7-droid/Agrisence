@@ -1,0 +1,5 @@
+# Separate profile artifacts — nonauthoritative development correction
+
+The first finite-profile tests used the existing `envelope` broker's mutable config and ACL path. In a full suite an earlier cached broker could still be running while the tests rewrote those paths, so a separate `envelope_verified` profile now has its own broker directory and ACL. Existing profile behavior and previous evidence remain unchanged. This correction avoids the demonstrated artifact collision; it does not close any authoritative gate.
+
+Focused dirty-source namespace run: wrapper exit 0, pytest exit 0, 3/3 passed. Tested SHA-256: `supported_profile.py` `9226d73b15341da10a9fef4b08cab53067fe56702583a14d96d7c4c955d6c8fd`, `tests/conftest.py` `6ea82d8ace1b056184fa023e7504beb0c3845b58d21a0520bcb1c0ac125d6113`, `test_12_supported_profile.py` `658bfe867650be23392fbe5d3dd20ebe6a6b063d7c71d31c3603c394a7c75300`. Files here are screened selected results only; private broker configs and credentials remain excluded. The preflight remains optional, synthetic and nonauthoritative as described in `../focused_profile_probe/README.md`.

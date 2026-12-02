@@ -96,6 +96,16 @@ class BrokerManager:
                 plugin_mode="envelope",
                 **common,
             )
+        if name == "envelope_verified":
+            # Separate mutable artifacts from the existing envelope profile.
+            acl = self._acl(name)
+            return BrokerSpec(
+                name=name,
+                listeners=(ListenerSpec(port=self.ports.next(), kind="plain"),),
+                acl_file=acl,
+                plugin_mode="envelope",
+                **common,
+            )
         if name == "property":
             acl = self._acl(name, boundary_extra=(f"topic read {self.registry.topic_prefix}/#",))
             return BrokerSpec(

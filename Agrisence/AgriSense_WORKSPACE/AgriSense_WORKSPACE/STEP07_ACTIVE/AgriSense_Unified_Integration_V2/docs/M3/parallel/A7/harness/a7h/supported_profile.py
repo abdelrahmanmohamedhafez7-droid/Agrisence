@@ -46,7 +46,7 @@ def validate_profile(broker, registry, pid: int | None) -> dict[str, str]:
     config bytes were not transiently substituted between these observations.
     """
     s = broker.spec
-    if (s.name != "envelope" or s.plugin_mode != "envelope" or s.allow_anonymous
+    if (s.name != "envelope_verified" or s.plugin_mode != "envelope" or s.allow_anonymous
         or s.persistence or s.extra_conf or s.source_patterns != (hs.SOURCE_PATTERN,)
         or s.trusted_prefix != "a7/trusted/" or registry.trusted_prefix != "a7/trusted/"
         or registry.topic_prefix != "a7/v1" or len(s.listeners) != 1
@@ -59,7 +59,7 @@ def validate_profile(broker, registry, pid: int | None) -> dict[str, str]:
         if not path.is_absolute() or not path.is_relative_to(broker.root.base):
             raise UnsupportedProfile("broker runtime path outside assigned root")
     expected = "\n".join([
-        "# A7-CP01 synthetic broker 'envelope' (non-production, loopback only)",
+        "# A7-CP01 synthetic broker 'envelope_verified' (non-production, loopback only)",
         f"listener {listener.port} 127.0.0.1", "user root", "allow_anonymous false",
         f"password_file {s.password_file}", f"acl_file {s.acl_file}", "persistence false",
         f"log_dest file {broker.log_path}", "log_type all", "log_timestamp true",

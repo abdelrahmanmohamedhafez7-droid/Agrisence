@@ -12,7 +12,7 @@ from helpers import connect_device, node_message, sha256_hex, start_boundary
 def test_supported_profile_actual_broker_and_namespace_deny(
     brokers, boundaries, devices, passwords, registry, f01, topic_of, recorder
 ):
-    broker = Broker(brokers.toolchain, brokers.run_root, brokers._spec("envelope"))
+    broker = Broker(brokers.toolchain, brokers.run_root, brokers._spec("envelope_verified"))
     brokers._all.append(broker)
     with recorder.control("A7-C02", family="configuration_preflight",
                           title="finite envelope preflight around actual broker startup",
@@ -50,7 +50,7 @@ def test_supported_profile_actual_broker_and_namespace_deny(
 
 
 def test_profile_rejects_configuration_mutations_before_launch(brokers, registry, recorder):
-    broker = Broker(brokers.toolchain, brokers.run_root, brokers._spec("envelope"))
+    broker = Broker(brokers.toolchain, brokers.run_root, brokers._spec("envelope_verified"))
     broker.write_conf()
     check = lambda: validate_profile(broker, registry, None)
     with recorder.control("A7-C03", family="configuration_preflight",
@@ -85,7 +85,7 @@ def test_profile_rejects_configuration_mutations_before_launch(brokers, registry
 
 
 def test_profile_post_start_substitution_stops_broker(brokers, registry, recorder):
-    broker = Broker(brokers.toolchain, brokers.run_root, brokers._spec("envelope"))
+    broker = Broker(brokers.toolchain, brokers.run_root, brokers._spec("envelope_verified"))
     brokers._all.append(broker)
     seen = []
 
