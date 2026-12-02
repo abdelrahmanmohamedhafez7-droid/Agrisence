@@ -1,0 +1,51 @@
+    [R02] control repo @ candidate 9243347933db on parallel/a5-offline-tooling (local objects, no session ref)
+    [clone] /tmp/a5-entry-ctl-n3cy0ihm/clone @ 9243347933db branch=parallel/a5-offline-tooling
+[PASS] R02 canonical-checkout preparation (no historical session ref) — control repo built from local objects at candidate 9243347933db; parallel/a5-offline-tooling established inside it; session ref absent
+    [entry] exit=0 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--preflight-only']
+[PASS] E09 clean authorized checkout passes the entry gate — PREFLIGHT OWNERSHIP PASS; no suite executed (preflight-only)
+    [entry] exit=0 0.1s args=['--allow-detached-head', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--preflight-only']
+[PASS] E10 authorized detached HEAD + branch association passes the gate — explicit authorization + ancestor pin + association verified
+    [entry] exit=2 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', 'd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d']
+[PASS] E11 expected-head mismatch rejected at entry — rejected with EXPECTED_HEAD_MISMATCH; no acceptance suite executed
+    [entry] exit=2 0.0s args=['--expected-branch', 'parallel/a5-offline-tooling', '--strict']
+[PASS] E08 STRICT without exact candidate pin rejected — rejected with STRICT_EXPECTED_HEAD_PIN_REQUIRED; no acceptance suite executed
+    [entry] exit=2 0.0s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff']
+[PASS] E02 wrong origin repository rejected at entry — rejected with ORIGIN_MISMATCH; no acceptance suite executed
+    [entry] exit=2 0.0s args=['--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff']
+[PASS] E03 wrong execution branch rejected at entry — rejected with ATTACHED_BRANCH_UNAUTHORIZED; no acceptance suite executed
+    [entry] exit=2 0.0s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff']
+[PASS] E04 unauthorized detached HEAD rejected at entry — rejected with BRANCH_MISMATCH; no acceptance suite executed
+    [entry] exit=2 0.1s args=['--allow-detached-head', '--expected-head', '9ab4f8421c99474f2a153243e0674d6b3811564d']
+[PASS] E05 authorized detached HEAD without branch association rejected — rejected with BRANCH_MISMATCH; no acceptance suite executed
+    [entry] exit=2 0.4s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff']
+[PASS] E06 staged-only out-of-lane violation rejected at entry — rejected with PATH_OUTSIDE_A5_DELTA [staged]; no acceptance suite executed
+    [entry] exit=2 0.4s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff']
+[PASS] E07 in-repo out-of-lane untracked file rejected (lane-relative containment) — rejected with PATH_OUTSIDE_A5_DELTA [untracked]; no acceptance suite executed
+    [entry] exit=2 0.0s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff']
+[PASS] E01 non-repository invocation terminates bounded at entry — rejected with REPO_NOT_FOUND; no acceptance suite executed
+    [entry] exit=2 0.0s args=['--allow-detached-head', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--tooling-root', '/tmp/a5-verified-tooling']
+[PASS] R03-NC01 unauthorized attached branch WITH --allow-detached-head rejected — rejected with ATTACHED_BRANCH_UNAUTHORIZED
+    [entry] exit=2 0.0s args=['--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--tooling-root', '/tmp/a5-verified-tooling']
+[PASS] R03-NC02 unauthorized attached branch WITHOUT the flag rejected — rejected with ATTACHED_BRANCH_UNAUTHORIZED
+    [entry] exit=0 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--preflight-only']
+[PASS] R03-POS01 canonical attached branch passes the entry gate — entry PASS
+    [entry] exit=0 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--allow-detached-head', '--preflight-only']
+[PASS] R03-POS02 canonical attached branch with --allow-detached-head stays canonical — entry PASS
+    [entry] exit=2 0.0s args=['--expected-branch', 'refs/heads/not-authorized', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--preflight-only']
+[PASS] R03-NC03 invalid explicit --expected-branch value rejected — rejected with BRANCH_MISMATCH
+    [entry] exit=2 0.0s args=['--allow-detached-head', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--tooling-root', '/tmp/a5-verified-tooling']
+[PASS] R03-NC04 historical Arena session branch is not an approved alias — rejected with ATTACHED_BRANCH_UNAUTHORIZED
+    [entry] exit=2 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--strict', '--tooling-root', '/tmp/a5-entry-ctl-n3cy0ihm/root-a5-e13']
+[PASS] A5-E13 NC01 missing manifest rejected at the real entry gate — tooling manifest removed · entry exit=2 with TOOLING_MANIFEST_MISSING; no acceptance suite and no F01 dispatch
+    [entry] exit=2 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--strict', '--tooling-root', '/tmp/a5-entry-ctl-n3cy0ihm/root-a5-e14']
+[PASS] A5-E14 NC02 installed RFC8785 mismatch rejected at the real entry gate — installed rfc8785 identity replaced (manifest + canonicalizer intact) · entry exit=2 with TOOLING_IDENTITY_MISMATCH_RFC8785; no acceptance suite and no F01 dispatch
+    [entry] exit=0 0.2s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9243347933db5af7afa3ddb31b396a2ba40f55ff', '--strict', '--tooling-root', '/tmp/a5-entry-ctl-n3cy0ihm/root-positive', '--preflight-only']
+[PASS] A5-E15 verified tooling root passes the real entry gate — entry gate PASS with explicit verified root (preflight-only)
+    [entry] exit=2 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '9c824d5a244f8aabfdcf76d6608ddf4fc154b193']
+[PASS] A5-E16 inherited A4 path changed after the A5 start is rejected at entry — rejected with PATH_OUTSIDE_A5_DELTA before any suite
+    [entry] exit=0 0.1s args=['--expected-branch', 'parallel/a5-offline-tooling', '--expected-head', '87e6fc7b3805d2c036da0dea3d29c8cbf656004b', '--preflight-only']
+[PASS] A5-E17 authorized A5 delta addition passes the entry gate — new A5 evidence path accepted; inherited history retained
+    [quick] E12 full-suite positive control skipped (in-runner mode)
+
+primary-entry controls: passed=23 failed=0 total=23
+p17_exit=0

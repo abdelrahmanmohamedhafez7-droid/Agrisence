@@ -1,0 +1,16 @@
+./A5-CP01-REPORT.md: OK
+./COORDINATION_PACKET_A5-CP01.txt: OK
+./a5-candidate-evidence-manifest.json: OK
+./a5-evidence/a5-cp01-authoritative-run.txt: OK
+./a5-evidence/a5-cp01-exit-codes.txt: OK
+./a5-evidence/a5-cp01-failed-attempt-1-exit-codes.txt: OK
+./a5-evidence/a5-cp01-failed-attempt-1-wrapper-pipestatus.txt: OK
+./a5-evidence/a5-cp01-integrity-after.json: OK
+./a5-evidence/a5-cp01-integrity-before.json: OK
+./a5-evidence/a5-cp01-integrity-comparison.json: OK
+./a5-evidence/a5-cp01-ownership-controls.txt: OK
+./a5-evidence/a5-cp01-primary-entry-controls.txt: OK
+./a5-evidence/a5-cp01-strict-aggregate-transcript.txt: OK
+./a5-evidence/a5-cp01-tooling-controls.txt: OK
+./a5-evidence/a5-cp01-tooling-provenance.txt: OK
+./a5-evidence/failed-attempts/attempt1-strict-aggregate-transcript.txt: OK

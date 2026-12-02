@@ -1,0 +1,6 @@
+=== historical A5-CP01 checksum verification (read-only) ===
+entries=16
+sha256sum_check_exit=0
+entries_ok=16
+=== historical evidence files unchanged vs e0586bb ===
+historical_evidence_changed_count=0

@@ -1,0 +1,7 @@
+== POSITIVE CONNECTIVITY QUALIFICATION (OUTSIDE isolation, harmless bounded probes) ==
+purpose: prove the SAME probes used inside the boundary would SUCCEED without it,
+so the in-boundary denials are caused by the isolation and not by a dead endpoint.
+  tcp/1.1.1.1:443: REACHABLE (unisolated control)
+  tcp/8.8.8.8:53: REACHABLE (unisolated control)
+  tcp/pypi.org:443: REACHABLE (unisolated control)
+  tcp/github.com:443: REACHABLE (unisolated control)

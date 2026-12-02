@@ -1,0 +1,12 @@
+  [PASS] C00 compliant baseline passes validation
+  [PASS] C01 missing required file on disk fails
+  [PASS] C02 unlisted live artifact fails (unexpected exclusion)
+  [PASS] C03 missing nested entries fail (class + exclusion)
+  [PASS] C04 invalid hash fails
+  [PASS] C05 invalid size fails
+  [PASS] C06 duplicate identity fails
+  [PASS] C07 unsafe traversal fails
+  [PASS] C08 self-referential inclusion fails
+  [PASS] C09 flat-only manifest fails (nested coverage)
+  [PASS] C10 measured totals + preserved historical log
+manifest controls: 11/11 passed; measured entries=157 (historical log '37 artifacts verified' preserved)

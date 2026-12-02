@@ -1,0 +1,25 @@
+{
+  "controls": [
+    {
+      "name": "R04 pre-correction: distribution-version-only mismatch",
+      "before": {
+        "module_version": "0.1.4",
+        "module_file": "/tmp/r1-repro-c-5r3eijb4/c-dist-only/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+        "dist_version": "0.1.4",
+        "dist_root": "/tmp/r1-repro-c-5r3eijb4/c-dist-only/venv/lib/python3.11/site-packages/rfc8785-0.1.4.dist-info"
+      },
+      "after": {
+        "module_version": "0.1.4",
+        "module_file": "/tmp/r1-repro-c-5r3eijb4/c-dist-only/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+        "dist_version": "9.9.9",
+        "dist_root": "/tmp/r1-repro-c-5r3eijb4/c-dist-only/venv/lib/python3.11/site-packages/rfc8785-0.1.4.dist-info"
+      },
+      "verify_ok": true,
+      "issues": [],
+      "verdict": "OLD VERIFIER ACCEPTED an installation whose DISTRIBUTION metadata says 9.9.9 while the module says 0.1.4"
+    }
+  ],
+  "metadata_dirs": [
+    "rfc8785-0.1.4.dist-info"
+  ]
+}

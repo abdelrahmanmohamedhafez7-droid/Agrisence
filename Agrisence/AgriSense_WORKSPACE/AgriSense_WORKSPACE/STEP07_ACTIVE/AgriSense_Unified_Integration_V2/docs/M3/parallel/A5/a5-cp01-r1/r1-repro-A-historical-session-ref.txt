@@ -1,0 +1,7 @@
++ A5_TOOLING_ROOT=/tmp/a5-verified-tooling
++ python3 /tmp/agrisence-a5-r1.A5frOyie/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_primary_entry_controls.py --quick /tmp/agrisence-a5-r1.A5frOyie/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4
+[FAIL] harness — harness assertion: git ('clone', '--shared', '--quiet', '--branch', 'arena/922acee5-agrisence', '/tmp/agrisence-a5-r1.A5frOyie/checkout', '/tmp/a5-entry-ctl-djszd889/clone') exit 128: fatal: Remote branch arena/922acee5-agrisence not found in upstream origin
+
+
+primary-entry controls: passed=0 failed=1 total=1
+repro_A_exit=1

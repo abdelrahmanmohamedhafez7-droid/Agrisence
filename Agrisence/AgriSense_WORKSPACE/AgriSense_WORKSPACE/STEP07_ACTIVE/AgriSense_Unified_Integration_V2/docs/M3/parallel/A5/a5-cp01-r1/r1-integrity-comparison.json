@@ -1,0 +1,14 @@
+{
+  "before_sha256": "74a71eb25833b5aa56613b77468503164cf75f5336f54a1b87d09476574497d6",
+  "after_sha256": "e70c00ba346ebda3de87a60da46a934e6033a630dfa140658566a8f2fb460397",
+  "sections_compared": [
+    "outside_delta_tracked",
+    "historical_a5cp01",
+    "named_protected",
+    "packages_fixtures_hardware_rule2",
+    "tooling_root",
+    "git"
+  ],
+  "differing_sections": [],
+  "result": "IDENTICAL"
+}

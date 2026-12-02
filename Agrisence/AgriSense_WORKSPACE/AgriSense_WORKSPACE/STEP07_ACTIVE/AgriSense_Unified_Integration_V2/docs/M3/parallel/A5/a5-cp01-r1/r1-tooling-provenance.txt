@@ -1,0 +1,17 @@
+measured_utc=2026-12-02T16:20:27Z
+provisioning_decision=REUSED existing verified root /tmp/a5-verified-tooling (no new provisioning)
+tooling_root=/tmp/a5-verified-tooling
+python=Python 3.11.2
+node=v22.22.3
+wheel_sha256=520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+canonicalizer_sha256=f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438
+canonicalizer_bytes=2230
+tooling_manifest_sha256=711ebbd75f87093a6387dcefdc3eee0cf9a53c022546a96e7cf3393d89c9cae0
+module_version=0.1.4
+module_file=/tmp/a5-verified-tooling/venv/lib/python3.11/site-packages/rfc8785/__init__.py
+module_contained=True
+dist_version=0.1.4
+dist_root=/tmp/a5-verified-tooling/venv/lib/python3.11/site-packages/rfc8785-0.1.4.dist-info
+dist_contained=True
+prefix=/tmp/a5-verified-tooling/venv
+strict_verifier_ok=True issues=[]

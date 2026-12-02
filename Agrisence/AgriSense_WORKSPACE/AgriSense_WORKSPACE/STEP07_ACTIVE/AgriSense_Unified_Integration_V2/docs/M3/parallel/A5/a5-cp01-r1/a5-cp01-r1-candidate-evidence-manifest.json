@@ -1,0 +1,220 @@
+{
+  "manifest": {
+    "artifact": "a5-cp01-r1-candidate-evidence-manifest.json",
+    "lane": "A5",
+    "checkpoint": "A5-CP01-R1",
+    "generated_at_utc": "2026-12-02T16:20:00Z",
+    "executable_candidate_sha": "9243347933db5af7afa3ddb31b396a2ba40f55ff",
+    "executable_candidate_tree": "a35e33e8a850db4b0b92f917860388527ae973e9",
+    "required_r1_start_head": "e0586bbef2e6112f0d836d96ea1d95855e79147f",
+    "required_r1_start_tree": "0e5f9c0fa617c5dbebb8f1102c3a8f15145a6dd4",
+    "original_a5_start_head": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "common_baseline_sha": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "authorized_execution_branch": "parallel/a5-offline-tooling",
+    "corrective_r1_changed_path_count": 7,
+    "cumulative_a5_changed_path_count": 26,
+    "note": "Candidate-specific A5-CP01-R1 evidence. Historical A5-CP01 evidence under docs/M3/parallel/A5/ is unchanged."
+  },
+  "corrective_r1_delta": [
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/run_all_checks.py",
+      "sha256": "07ef4c61f3e65231315a713517f2851b71138b40c835251f2d81c3f1f62f9e71",
+      "bytes": 59900
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_ownership_controls.py",
+      "sha256": "38ec38d18150ce4721de38141dc98907518c057072b930067be4accf04e73dbe",
+      "bytes": 47502
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_primary_entry_controls.py",
+      "sha256": "7ef32391b0ab2e0df368cd39799fd8a8ee3be0048578fe26c63d4aa99430c33b",
+      "bytes": 31615
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_tooling_controls.py",
+      "sha256": "8d59ae927b4fe65a576d63c4d385063fd11c5bcce8f5dc303d5f49eba91bf12a",
+      "bytes": 50057
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/git_ownership.py",
+      "sha256": "a8dd96475744c3f71ea4106a192daf4b12790e199a6e5d9990f362510621b62e",
+      "bytes": 36895
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/provision_tooling.py",
+      "sha256": "978f7bee87a7db6b42927bd235489f6e4f369d7f5b021b2817d3aeaf81ef9c29",
+      "bytes": 24052
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/source-evidence-manifest.json",
+      "sha256": "2a56eefcdcd757c7a984c82217f38632a40992c343617a30aced835dcb05f901",
+      "bytes": 38263
+    }
+  ],
+  "cumulative_a5_delta": [
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/run_all_checks.py",
+      "sha256": "07ef4c61f3e65231315a713517f2851b71138b40c835251f2d81c3f1f62f9e71",
+      "bytes": 59900
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_ownership_controls.py",
+      "sha256": "38ec38d18150ce4721de38141dc98907518c057072b930067be4accf04e73dbe",
+      "bytes": 47502
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_primary_entry_controls.py",
+      "sha256": "7ef32391b0ab2e0df368cd39799fd8a8ee3be0048578fe26c63d4aa99430c33b",
+      "bytes": 31615
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_r1_controls.py",
+      "sha256": "b254fef3868ec100a2d382fabe2e20d658bd5ffe62811f7bcc7ea4acc5825fcc",
+      "bytes": 25766
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/check_tooling_controls.py",
+      "sha256": "8d59ae927b4fe65a576d63c4d385063fd11c5bcce8f5dc303d5f49eba91bf12a",
+      "bytes": 50057
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/git_ownership.py",
+      "sha256": "a8dd96475744c3f71ea4106a192daf4b12790e199a6e5d9990f362510621b62e",
+      "bytes": 36895
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/provision_tooling.py",
+      "sha256": "978f7bee87a7db6b42927bd235489f6e4f369d7f5b021b2817d3aeaf81ef9c29",
+      "bytes": 24052
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A4/conformance/tools/tooling_copy.py",
+      "sha256": "19145a740bfa70e5a8439405062a7ce6c4e483b6162337af2e2b59ed271c0942",
+      "bytes": 6166
+    },
+    {
+      "status": "M",
+      "path": "R/docs/M3/parallel/A4/source-evidence-manifest.json",
+      "sha256": "2a56eefcdcd757c7a984c82217f38632a40992c343617a30aced835dcb05f901",
+      "bytes": 38263
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/A5-CP01-REPORT.md",
+      "sha256": "8717cd4a23ddeb5789cc8dfb04efceb7a646bc532416c7e9488c762d0b2c5fd3",
+      "bytes": 21928
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/COORDINATION_PACKET_A5-CP01.txt",
+      "sha256": "af1e13cc38310a8d4cf01815ca03b8db4c0ea22a5002843e563a0db86f2ac3b0",
+      "bytes": 3807
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/SHA256SUMS",
+      "sha256": "aa1ec3d8d30d4eb748455d906b1a4c5627e984c8ca76d6f56eef000f3dd352b2",
+      "bytes": 1787
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-candidate-evidence-manifest.json",
+      "sha256": "7aeca07696afc3a1113f17b57468f7401be29b347e8cb512adab06dc282895a9",
+      "bytes": 2811
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-authoritative-run.txt",
+      "sha256": "72e46834b9ee15388ce30bfcd5bfef36d96c4b504680bd6a12ebf5acf004d1e1",
+      "bytes": 7094
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-exit-codes.txt",
+      "sha256": "af413b0a15ae80781cc707947606ebc90765a9169fd7ef376b6e4ec9a8a93bde",
+      "bytes": 91
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-failed-attempt-1-exit-codes.txt",
+      "sha256": "3c1ca855a3dc7148cd07b2ebd7efbbddcfcd819a5f7ef7e14eded22070f00db9",
+      "bytes": 42
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-failed-attempt-1-wrapper-pipestatus.txt",
+      "sha256": "349a46e28d11ba4f662810a0277bb0db4db3ca2caf90d51509b64dc7fc29456f",
+      "bytes": 7043
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-integrity-after.json",
+      "sha256": "0aef0dcf6aa1bd6856875218db003a423767b86cc8f647cb7686116b6418dc1e",
+      "bytes": 742392
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-integrity-before.json",
+      "sha256": "750bea49a838e912a79cec4f52d597c230d9447a4acd748f3c549628b4969472",
+      "bytes": 742424
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-integrity-comparison.json",
+      "sha256": "ade8c5a28a691af94b2327e242ea5f6fe7d408faeaf85c0ab62fe606a8434e5c",
+      "bytes": 369
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-ownership-controls.txt",
+      "sha256": "09a8ec5e9b69513293b0d04229f1b96e70e3813e0e1312ab33ec071c82ba6852",
+      "bytes": 4613
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-primary-entry-controls.txt",
+      "sha256": "8f8e1051bcc5d4bd456970de14c9bfc42967d6e41e7d31c1d0b004d9f571050d",
+      "bytes": 4970
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-strict-aggregate-transcript.txt",
+      "sha256": "051bc407631ca174d90e794653dab514c87f5babe02251884f229806d7194455",
+      "bytes": 5270
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-tooling-controls.txt",
+      "sha256": "563aa8bb8e0f1bce3ca62a0f0fbd356d91c140d984a23f92141a99bbc1d783f3",
+      "bytes": 3837
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/a5-cp01-tooling-provenance.txt",
+      "sha256": "1a10a872a681ed7d0f7c161568d5c5bf674f6f9ee513092f11c7b3758d9a0fb7",
+      "bytes": 2851
+    },
+    {
+      "status": "A",
+      "path": "R/docs/M3/parallel/A5/a5-evidence/failed-attempts/attempt1-strict-aggregate-transcript.txt",
+      "sha256": "051bc407631ca174d90e794653dab514c87f5babe02251884f229806d7194455",
+      "bytes": 5270
+    }
+  ]
+}

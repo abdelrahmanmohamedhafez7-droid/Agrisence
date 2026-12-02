@@ -1,0 +1,24 @@
+{
+  "variant": "unauthorized attached branch + --allow-detached-head, all prerequisites genuine",
+  "branch": "unauthorized-attached",
+  "head": "e0586bbef2e6112f0d836d96ea1d95855e79147f",
+  "tree": "0e5f9c0fa617c5dbebb8f1102c3a8f15145a6dd4",
+  "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "status_porcelain": "",
+  "WITH --allow-detached-head": {
+    "exit": 0,
+    "out": [
+      "# PREFLIGHT OWNERSHIP PASS: head=e0586bbef2e6 branch=unauthorized-attached origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 a5_start=40ed0c3f1f4e counts={'committed': 175, 'staged': 0, 'unstaged': 0, 'untracked': 0} a5_delta={'committed': 26, 'staged': 0, 'unstaged': 0, 'untracked': 0}",
+      "# --preflight-only: entry-point gate passed; no acceptance suite executed"
+    ],
+    "suite_dispatch": false
+  },
+  "WITHOUT the flag": {
+    "exit": 2,
+    "out": [
+      "# PREFLIGHT OWNERSHIP FAIL: BRANCH_MISMATCH: current='unauthorized-attached' is not one of the authorized execution branches ['parallel/a5-offline-tooling', 'arena/922acee5-agrisence']",
+      "# no acceptance suite executed \u2014 the entry-point gate failed closed (C01)"
+    ],
+    "suite_dispatch": false
+  }
+}

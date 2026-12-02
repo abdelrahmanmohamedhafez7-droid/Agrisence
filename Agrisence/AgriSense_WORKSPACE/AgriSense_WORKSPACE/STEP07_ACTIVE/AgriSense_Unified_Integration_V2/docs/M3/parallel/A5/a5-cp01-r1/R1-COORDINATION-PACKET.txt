@@ -1,0 +1,59 @@
+AGRISENSE AI V1 — A5-CP01-R1 CENTRAL ENGINEERING COORDINATION PACKET
+====================================================================
+ROLE=A5_ARENA_EXECUTOR      LANE=A5      CHECKPOINT=A5-CP01-R1
+EXECUTION_AUTHORIZATION=APPROVED_BOUNDED
+TO: Independent A5 Engineering Reviewer + Central Engineering
+STATUS: corrective candidate + R1 evidence published; STOPPED pending review.
+
+1. GOVERNANCE
+   Executed exclusively in a separate private canonical checkout of
+   `parallel/a5-offline-tooling` (full clone, attached HEAD). The historical
+   Arena checkout was NOT renamed/reset/rewritten/modified. The historical
+   session ref is absent from the canonical checkout and was REMOVED from the
+   executable allowlist (retained only as a rejection probe).
+   The previous mapping substitution was NOT repeated.
+
+2. IDENTITIES (verified)
+   REQUIRED_R1_START_HEAD e0586bbef2e6112f0d836d96ea1d95855e79147f  == actual
+   REQUIRED_R1_START_TREE 0e5f9c0fa617c5dbebb8f1102c3a8f15145a6dd4  == actual
+   ORIGINAL_A5_START      40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9  ancestor ✔
+   COMMON_BASELINE        d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d  ancestor ✔
+   EXECUTABLE_CANDIDATE   9243347933db5af7afa3ddb31b396a2ba40f55ff
+   CANDIDATE_TREE         a35e33e8a850db4b0b92f917860388527ae973e9
+   Corrective R1 paths 7 | cumulative A5 paths 26 (matches Central's count)
+
+3. DEFECTS — REPRODUCED THEN CORRECTED
+   R02 session-ref dependency: P17 aborted 0/1 (`fatal: Remote branch
+       arena/922acee5-agrisence not found`). Now: local-object control repo at
+       the exact candidate, canonical branch established inside it, no session ref.
+   R03 attached-branch bypass: unauthorized attached branch + --allow-detached-head
+       gave PREFLIGHT OWNERSHIP PASS exit 0. Now: unconditional attached enforcement,
+       ATTACHED_BRANCH_UNAUTHORIZED, fail-closed attachment classification.
+   R04 distribution-only mismatch: old verifier returned ok=True with
+       dist 9.9.9 / module 0.1.4. Now: separate module/distribution/location
+       signatures with resolved containment inside the selected installation.
+
+4. AUTHORITATIVE RESULT (exact committed candidate, OS network isolation)
+   netns net:[4026532085], userns user:[4026532084], lo only, route_count=0
+   Denials: ENETUNREACH(101) raw IPv4; DNS -3 for pypi/codeload/github;
+   child + grandchild denied; post-run denied. Unisolated control: REACHABLE.
+   STRICT passed=35 failed=0 skipped=0 total=35
+   exits: pre-probe 0 | producer 0 | logging 0 | post-probe 0 | wrapper 0 | unshare 0
+   Nested: P11 56/56, P12 33/33, P17 23/23, P14 11/11
+   Real F01: python 108/108, 69/69, 9/9; node v1 + v2 exit 0
+
+5. PRESERVATION
+   Historical A5-CP01 SHA256SUMS: 16 entries, verify exit 0, 0 changed files.
+   Before/after integrity identical (2268 outside-delta files, 17 historical
+   evidence files, 15 named protected artifacts, 9 package/fixture artifacts,
+   779-file tooling root, git identity block). No database opened.
+
+6. NOT CLAIMED
+   A5_FINAL_ACCEPTANCE=PENDING_INDEPENDENT_REVIEW
+   A4_INT_01_CLOSURE=PENDING_CENTRAL_ACCEPTANCE
+   Sandbox-scoped isolation only; /tmp roots not durably preserved; no ML
+   regression; no merge/PR/deployment/physical actuation; no A5-CP02.
+
+7. NEXT
+   Independent A5 review of this R1 package, then Central disposition.
+   Executor is stopped.
