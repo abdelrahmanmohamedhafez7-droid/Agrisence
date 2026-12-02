@@ -4,6 +4,8 @@ from __future__ import annotations
 import base64
 import json
 import os
+import socket
+import subprocess
 import sys
 from pathlib import Path
 import pytest
@@ -220,4 +222,61 @@ def test_receiver_argv_requires_exact_module(recorder):
                 validate_receiver_argv(value, path)
         ctl.observe(exact_vector_accepted=True, changed_module_refused=True, extra_argument_refused=True)
         ctl.note("Synthetic argv mutations exercise the same check applied to the actual receiver process.")
+        ctl.finish("PASS")
+
+
+def test_selected_lifecycle_failure_has_nonzero_bounded_exit(brokers, recorder):
+    spec = brokers._spec("envelope_supported_tls")
+    port = spec.listeners[0].port
+    script = r"""
+import sys
+from pathlib import Path
+from a7h.infra import Broker, BrokerSpec, ListenerSpec, RunRoot, Toolchain
+from a7h.f01reuse import F01Authorities
+from a7h.synthetic import load_registry
+root = RunRoot.from_env()
+toolchain = Toolchain.from_env()
+f01 = F01Authorities()
+registry = load_registry(f01.directions)
+pki = root.base / 'pki'
+spec = BrokerSpec(name='envelope_supported_tls',
+    listeners=(ListenerSpec(port=int(sys.argv[1]), kind='tls', cert=pki/'server.crt',
+                            key=pki/'server.key', cafile=pki/'ca.crt'),),
+    password_file=Path(sys.argv[2]), acl_file=Path(sys.argv[3]), plugin_mode='envelope',
+    source_patterns=('a7/v1/+/+/+',), trusted_prefix='a7/trusted/')
+broker = Broker(toolchain, root, spec, supported_registry=registry)
+try:
+    broker.start()
+    print('BROKER_STARTED', flush=True)
+    with spec.acl_file.open('ab') as output:
+        output.write(b'\nuser synth-principal-dev-a\ntopic write a7/trusted/#\n')
+    try:
+        broker.verify_supported_live()
+    except ValueError as error:
+        print('REJECTED_AFTER_START=' + type(error).__name__, flush=True)
+        if broker.proc is None or broker.proc.poll() is None:
+            raise SystemExit(75)
+        raise SystemExit(73)
+    raise SystemExit(0)
+finally:
+    broker.stop()
+"""
+    with recorder.control("A7-R1-09", family="supported_configuration",
+                          title="selected bounded execution exits unsuccessfully on lifecycle violation",
+                          expected="real selected broker starts, ACL mutation is rejected, broker stops, and child exits nonzero",
+                          causal_stage="supported_bounded_lifecycle") as ctl:
+        result = subprocess.run([sys.executable, "-c", script, str(port), str(spec.password_file),
+                                 str(spec.acl_file)], capture_output=True, text=True, timeout=30)
+        assert result.returncode == 73, (result.returncode, result.stdout, result.stderr[-600:])
+        assert "BROKER_STARTED" in result.stdout and "REJECTED_AFTER_START=UnsafeACL" in result.stdout
+        sock = socket.socket()
+        try:
+            sock.settimeout(1)
+            connect_rc = sock.connect_ex(("127.0.0.1", port))
+        finally:
+            sock.close()
+        assert connect_rc != 0, "selected broker listener survived failure"
+        ctl.observe(selected_child_exit=result.returncode, actual_broker_started=True,
+                    lifecycle_rejection="UnsafeACL", listener_connect_ex=connect_rc)
+        ctl.note("This is an R1 selected broker lifecycle failure, not R3's enclosing authoritative producer/postcondition gate.")
         ctl.finish("PASS")
