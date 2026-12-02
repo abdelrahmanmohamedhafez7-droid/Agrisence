@@ -1,0 +1,22 @@
+E1 INTEGRITY BEFORE/AFTER
+========================
+
+Executable identity (unchanged before and after every control):
+  head   = 9243347933db5af7afa3ddb31b396a2ba40f55ff
+  tree   = a35e33e8a850db4b0b92f917860388527ae973e9
+  branch = parallel/a5-offline-tooling
+  origin = https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+  tracked/untracked status = 0 paths (clean); 274 commits reachable
+
+Worktree side effects of executing the controls: __pycache__/ directories only.
+  These are matched by the repository .gitignore (R/.gitignore:3 '__pycache__/'), do not
+  appear in git status, and change no tracked byte. Recorded for completeness.
+
+Protected state:
+  protected databases opened or migrated: NONE
+  tracked .db/.sqlite paths modified     : 0
+  scientific/production/client-contract artifacts modified: none (evidence-only scope)
+  A1-A4 frozen lanes: refs unchanged from entry (central-integration 41db190a, etc.)
+
+Publication checkout: still a113c236874b1b687c71c0ff3ef27a3b76d7d4d1 / tree 267739c6da3f8ff15d3afb7210138ba3ad3b3b35, clean,
+held at the continuation commit and used for publication (never moved by the controls).

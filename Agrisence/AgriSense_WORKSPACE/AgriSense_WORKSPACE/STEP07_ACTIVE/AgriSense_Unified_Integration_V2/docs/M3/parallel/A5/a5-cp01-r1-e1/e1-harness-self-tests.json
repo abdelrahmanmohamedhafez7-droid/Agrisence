@@ -1,0 +1,84 @@
+{
+ "self_tests": [
+  {
+   "case": "1. canonical PASS fixtures -> PASS",
+   "eval_exit": 0,
+   "expected": 0,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "PASS",
+    "E1-NC01": "PASS",
+    "E1-NC02": "PASS"
+   }
+  },
+  {
+   "case": "2. NC02 with only *_DIST signature is not a forbidden-module hit",
+   "eval_exit": 0,
+   "expected": 0,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "PASS",
+    "E1-NC01": "PASS",
+    "E1-NC02": "PASS"
+   }
+  },
+  {
+   "case": "3. negative control that accepts is caught",
+   "eval_exit": 1,
+   "expected": 1,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "PASS",
+    "E1-NC01": "FAIL",
+    "E1-NC02": "PASS"
+   }
+  },
+  {
+   "case": "4. observed F01 dispatch is caught",
+   "eval_exit": 1,
+   "expected": 1,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "PASS",
+    "E1-NC01": "PASS",
+    "E1-NC02": "FAIL"
+   }
+  },
+  {
+   "case": "5. aggregate suite banner is caught",
+   "eval_exit": 1,
+   "expected": 1,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "PASS",
+    "E1-NC01": "FAIL",
+    "E1-NC02": "PASS"
+   }
+  },
+  {
+   "case": "6. missing tracer log is a logging failure",
+   "eval_exit": 1,
+   "expected": 1,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "PASS",
+    "E1-NC01": "PASS",
+    "E1-NC02": "RESULT_MISSING"
+   }
+  },
+  {
+   "case": "7. POS without the preflight-only boundary line is caught",
+   "eval_exit": 1,
+   "expected": 1,
+   "ok": true,
+   "statuses": {
+    "E1-POS": "FAIL",
+    "E1-NC01": "PASS",
+    "E1-NC02": "PASS"
+   }
+  }
+ ],
+ "failure_count": 0,
+ "failures": [],
+ "verdict": "SELF_TEST_PASS"
+}

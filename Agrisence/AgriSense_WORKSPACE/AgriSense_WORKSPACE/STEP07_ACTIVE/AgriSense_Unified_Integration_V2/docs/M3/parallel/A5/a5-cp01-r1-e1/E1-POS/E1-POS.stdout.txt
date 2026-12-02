@@ -1,0 +1,2 @@
+# PREFLIGHT OWNERSHIP PASS: head=9243347933db branch=parallel/a5-offline-tooling origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 a5_start=40ed0c3f1f4e counts={'committed': 175, 'staged': 0, 'unstaged': 0, 'untracked': 0} a5_delta={'committed': 26, 'staged': 0, 'unstaged': 0, 'untracked': 0}
+# --preflight-only: entry-point gate passed; no acceptance suite executed

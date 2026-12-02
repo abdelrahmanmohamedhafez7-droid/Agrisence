@@ -1,0 +1,2 @@
+# PREFLIGHT OWNERSHIP FAIL: TOOLING_UNVERIFIED: TOOLING_IDENTITY_MISMATCH_RFC8785: imported rfc8785 module version '9.9.9' != pinned '0.1.4'
+# no acceptance suite executed — the entry-point gate failed closed (C01)

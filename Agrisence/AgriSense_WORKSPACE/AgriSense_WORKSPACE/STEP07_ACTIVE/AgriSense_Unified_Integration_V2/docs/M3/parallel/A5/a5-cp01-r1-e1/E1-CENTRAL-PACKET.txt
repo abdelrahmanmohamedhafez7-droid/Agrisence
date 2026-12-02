@@ -1,0 +1,66 @@
+A5-CP01-R1-E1 — CENTRAL COORDINATION PACKET
+===========================================
+Checkpoint        : A5-CP01-R1-E1
+Authorization     : EXECUTION_AUTHORIZATION=APPROVED_EVIDENCE_ONLY
+Scope granted     : supplemental strict CLI identity evidence only
+Scope used        : evidence only (no source, test, tooling, manifest or contract change)
+
+SUBJECT
+  executable head : 9243347933db5af7afa3ddb31b396a2ba40f55ff
+  executable tree : a35e33e8a850db4b0b92f917860388527ae973e9
+  continuation    : a113c236874b1b687c71c0ff3ef27a3b76d7d4d1 / tree 267739c6da3f8ff15d3afb7210138ba3ad3b3b35
+  branch          : parallel/a5-offline-tooling
+  origin          : abdelrahmanmohamedhafez7-droid/Agrisence (approved identity, normalized match)
+
+RESULT
+  E1-POS  : exit 0, "# PREFLIGHT OWNERSHIP PASS:" , gate-only (no aggregate executed), F01 dispatch 0
+  E1-NC01 : exit 2, TOOLING_IDENTITY_MISMATCH_RFC8785       (module 9.9.9 / dist 0.1.4), F01 dispatch 0
+  E1-NC02 : exit 2, TOOLING_IDENTITY_MISMATCH_RFC8785_DIST  (module 0.1.4 / dist 9.9.9), F01 dispatch 0
+  Oracle  : EXACT TOKEN EQUALITY (substring matching prohibited; the module signature is a literal
+            prefix substring of the distribution signature, so each control forbids the other token)
+  Boundary: both negatives rejected at the entry gate before any suite; each traced process tree
+            contained exactly the runner entry plus one identity probe, nothing else
+
+ISOLATION
+  unshare -Urn : user:[4026532084] net:[4026532085], lo only, route count 0
+  denial       : pre-probes 14/14 (gate execution), post-probes pass, grandchild denied 101,
+                 unisolated control REACHABLE (denial is real)
+  recording    : separate stdout/stderr per CLI, no pipeline, no tee, exit captured immediately
+  enclosing    : status 0 (returns nonzero on unexpected result/signature/probe/logging failure;
+                 it did return 13 earlier in this checkpoint before the controls were correct)
+
+NO-DISPATCH METHOD
+  strace/ltrace/bpftrace ABSENT. Counts come from a purpose-built ptrace execve observer
+  (gcc-built, fork/vfork/clone following, EXITKILL) that propagates the CLI's own exit status.
+  Dispatch identified by exact basename equality of argv; limitations stated in the evidence
+  (traced tree only, execve attempts, no in-process visibility).
+
+INTEGRITY
+  execution checkout : 9243347 / a35e33e8a850db4b0b92f917860388527ae973e9, clean before and after
+  publication checkout: a113c23, clean, never moved; used for publication
+  CP01 SHA256SUMS    : 16/16 OK, exit 0
+  R1   SHA256SUMS    : 24/24 OK, exit 0 (verified in the publication checkout; R1 postdates 9243347)
+  protected state    : no DB opened/migrated, no tracked byte changed, A1-A4 frozen refs unchanged
+  worktree note      : __pycache__/ only (gitignore-matched, invisible to git status, no tracked byte)
+
+TOOLING (re-provisioned; prior /tmp lane was wiped)
+  python 3.11.2 | node v22.22.3 | rfc8785 0.1.4 (module+dist) | wheel sha 520d690b...bcd48
+  canonicalizer 32a48195... f9f498b5... 2230 B | strict verify 0 issues | isolated flags true
+
+DEFECTS CORRECTED (harness only; every one was caught by fail-closed behavior or self-tests)
+  1 tracer returned its own exit code instead of the CLI's
+  2 backend argument pointed at the checkout root instead of R
+  3 first negative runs used unmutated roots (suite legitimately passed) -> mutation step added
+  4 evaluator fixtures/parser mismatches found by the 7-case sensitivity self-test
+
+RECORDED REQUIREMENT (future work, not implemented here)
+  A5_R1_Q02_REUSABLE_WRAPPER_FAIL_CLOSED_REQUIRED_BEFORE_REUSE
+  => no aggregate after failed pre-isolation checks; nonzero on post-run reachability; propagate
+     probe/logging/producer failures; causal tests of those paths. The historical R1 wrapper remains
+     unmodified and is NOT a reusable fail-closed authority. This E1 harness is an attributed record.
+
+STATUS
+  A5_FINAL_ACCEPTANCE=PENDING_INDEPENDENT_REVIEW
+  A4_INT_01_CLOSURE=PENDING_CENTRAL_ACCEPTANCE
+  Recommendation: supports final A5 acceptance/freeze (all three controls as required), but this
+  packet does NOT declare acceptance. No merge, PR, deploy, actuation, DB operation, A5-CP02.

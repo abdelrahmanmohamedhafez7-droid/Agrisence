@@ -1,0 +1,15 @@
+--- mandatory pre-isolation probes ---
+probes=14 failed=0 all_ok=True
+PRE_PROBES=PASS
+--- mandatory post-execution probes ---
+POST_PROBES=PASS
+{
+ "failure_count": 0,
+ "failures": [],
+ "harness_verdict": "PASS"
+}
+E1-POS   exit=0/0 tokens_ok=None forbidden_ok=None f01_observed=0 exec_records=-1 -> PASS
+E1-NC01  exit=2/2 tokens_ok=None forbidden_ok=None f01_observed=0 exec_records=-1 -> PASS
+E1-NC02  exit=2/2 tokens_ok=None forbidden_ok=None f01_observed=0 exec_records=-1 -> PASS
+harness_verdict=PASS
+E1_HARNESS_STATUS=PASS

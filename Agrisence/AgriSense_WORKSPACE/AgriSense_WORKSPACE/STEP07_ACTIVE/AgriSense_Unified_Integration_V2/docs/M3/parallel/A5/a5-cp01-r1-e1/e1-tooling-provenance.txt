@@ -1,0 +1,19 @@
+E1 TOOLING PROVENANCE (re-provisioned; /tmp was wiped before this checkpoint)
+
+provision command (one-time, network ON, outside every offline control):
+  python3 provision_tooling.py --tooling-root /tmp/a5-verified-tooling --allow-network   -> exit 0
+strict verify: verify-only --strict -> 'TOOLING OK: 0 issue(s) [strict]' exit 0
+
+python      : Python 3.11.2 (measured: /tmp/a5-verified-tooling/venv/bin/python)
+node        : v22.22.3
+rfc8785     : 0.1.4 (module and distribution, measured independently)
+wheel sha256: 520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+canonicalize: 32a48195b9b20fe67b1795e39e4509f14d860b45 f9f498b55c99eefe348c99018ddcfe08efa6f7ff96b9ba9dce4b7090b33c4438 (2230 B)
+manifest sha: bedb22537dbab3a68beba5d60ab0063ae3617ad3b7899a1f075a25f420ed708d
+
+isolation/prefix flags measured by the identity probe:
+  {"ignore_environment": true, "isolated": true, "no_user_site": true}
+  module_contained=true dist_contained=true prefix_contained=true
+
+before-execution inventory of the pristine root: 1501 files / 189 dirs / 4 links
+  (verify/pristine-identity.json; byte-inventory, mode and symlink target compared)

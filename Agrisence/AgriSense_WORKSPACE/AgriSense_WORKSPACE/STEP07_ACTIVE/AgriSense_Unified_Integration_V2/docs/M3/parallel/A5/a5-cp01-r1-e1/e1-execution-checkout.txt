@@ -1,0 +1,7 @@
+head=9243347933db5af7afa3ddb31b396a2ba40f55ff
+tree=a35e33e8a850db4b0b92f917860388527ae973e9
+branch=parallel/a5-offline-tooling
+origin=https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+status_bytes=0
+commits=274
+object_count=count: 0

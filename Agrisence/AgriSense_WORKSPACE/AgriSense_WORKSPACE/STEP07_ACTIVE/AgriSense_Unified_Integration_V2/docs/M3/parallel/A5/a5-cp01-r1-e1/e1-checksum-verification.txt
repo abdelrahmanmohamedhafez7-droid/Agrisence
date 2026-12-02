@@ -1,0 +1,26 @@
+E1 CHECKSUM VERIFICATION
+=======================
+
+CP01 evidence (expected 16 entries) — verified FROM the manifest-relative directory:
+  cd R/docs/M3/parallel/A5 && sha256sum -c SHA256SUMS
+  exit=0, OK entries=16 / 16 manifest lines
+
+R1 evidence (expected 24 entries) — verified in the PUBLICATION checkout (a113c23),
+because the R1 evidence postdates the execution subject 9243347:
+  cd <publication>/R/docs/M3/parallel/A5/a5-cp01-r1 && sha256sum -c SHA256SUMS
+  exit=0, OK entries=24 / 24 manifest lines
+
+No manifest was edited; each SHA256SUMS is unmodified in its checkout (git status: 0 changes).
+No hash was forced to match.
+
+--- CP01 (execution checkout) tail ---
+./a5-evidence/a5-cp01-tooling-controls.txt: OK
+./a5-evidence/a5-cp01-tooling-provenance.txt: OK
+./a5-evidence/failed-attempts/attempt1-strict-aggregate-transcript.txt: OK
+--- CP01 (publication checkout) tail ---
+./a5-evidence/a5-cp01-tooling-provenance.txt: OK
+./a5-evidence/failed-attempts/attempt1-strict-aggregate-transcript.txt: OK
+--- R1 (publication checkout) tail ---
+./r1-repro-C-distribution-only-mismatch.json: OK
+./r1-strict-aggregate-transcript.txt: OK
+./r1-tooling-provenance.txt: OK

@@ -1,0 +1,2 @@
+# PREFLIGHT OWNERSHIP FAIL: TOOLING_UNVERIFIED: TOOLING_IDENTITY_MISMATCH_RFC8785_DIST: installed rfc8785 distribution version '9.9.9' != pinned '0.1.4'
+# no acceptance suite executed — the entry-point gate failed closed (C01)

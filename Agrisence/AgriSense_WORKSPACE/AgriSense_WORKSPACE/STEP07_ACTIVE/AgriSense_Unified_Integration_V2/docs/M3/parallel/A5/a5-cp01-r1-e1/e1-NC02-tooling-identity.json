@@ -1,0 +1,19 @@
+{
+ "dist_contained": true,
+ "dist_file_count": 12,
+ "dist_root": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02/venv/lib/python3.11/site-packages/rfc8785-0.1.4.dist-info",
+ "dist_version": "9.9.9",
+ "flags": {
+  "ignore_environment": true,
+  "isolated": true,
+  "no_user_site": true
+ },
+ "interpreter": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02/venv/bin/python",
+ "module_contained": true,
+ "module_file": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+ "module_version": "0.1.4",
+ "prefix": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02/venv",
+ "prefix_contained": true,
+ "probe_exit": 0,
+ "root": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02"
+}

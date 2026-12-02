@@ -1,0 +1,61 @@
+E1 CHANGED-PATH INVENTORY
+===========================
+
+Mode: ADDITIVE ONLY. Target directory (new):
+  R/docs/M3/parallel/A5/a5-cp01-r1-e1/
+
+Files added by this checkpoint (47 + this inventory + SHA256SUMS):
+  A5-CP01-R1-E1-REPORT.md
+  E1-CENTRAL-PACKET.txt
+  E1-NC01/E1-NC01.execs.log
+  E1-NC01/E1-NC01.exit.txt
+  E1-NC01/E1-NC01.stderr.txt
+  E1-NC01/E1-NC01.stdout.txt
+  E1-NC02/E1-NC02.execs.log
+  E1-NC02/E1-NC02.exit.txt
+  E1-NC02/E1-NC02.stderr.txt
+  E1-NC02/E1-NC02.stdout.txt
+  E1-POS/E1-POS.execs.log
+  E1-POS/E1-POS.exit.txt
+  E1-POS/E1-POS.stderr.txt
+  E1-POS/E1-POS.stdout.txt
+  cp01-checksums-publication.txt
+  cp01-checksums.txt
+  disposable_root_tool.py
+  e1-NC01-tooling-identity.json
+  e1-NC02-tooling-identity.json
+  e1-POS-tooling-identity.json
+  e1-changed-path-inventory.txt
+  e1-checksum-verification.txt
+  e1-control-evaluation.json
+  e1-entry-and-remote-verification.txt
+  e1-execution-checkout.txt
+  e1-harness-self-tests.json
+  e1-harness-transcript.txt
+  e1-integrity-before-after.txt
+  e1-isolation-facts.txt
+  e1-mutation-observations.txt
+  e1-no-dispatch-method-and-limitations.txt
+  e1-post-execution-probes.json
+  e1-pre-isolation-probes.json
+  e1-pristine-tooling-inventory.json
+  e1-publication-checkout.txt
+  e1-remote-refs.txt
+  e1-tooling-provenance.txt
+  e1_config.json
+  e1_evaluate.py
+  e1_harness.sh
+  e1_selftest.py
+  exec_tracer.c
+  harness.log
+  harness.stderr.txt
+  harness.stdout.txt
+  pristine_reuse_verify.py
+  r1-checksums.txt
+  e1-changed-path-inventory.txt
+  SHA256SUMS
+
+Explicitly NOT modified: executable conformance sources, test implementations, tooling
+implementation, A4 source-evidence-manifest.json, original A5-CP01 evidence, original R1
+evidence, historical checksum manifests, production backend, scientific artifacts,
+Flutter/embedded contracts, protected databases, other lanes, A1-A4 frozen lanes.

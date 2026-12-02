@@ -1,0 +1,42 @@
+NO-DISPATCH EVIDENCE — METHOD AND LIMITATIONS
+=============================================
+Method (what was actually done)
+  ptrace(2)-based execve observer built for this checkpoint (lane/tools/exec_tracer.c,
+  compiled with gcc -O1). For each control, the CLI is launched UNDER the tracer inside
+  `unshare -Urn`, with PTRACE_O_TRACEFORK|TRACEVFORK|TRACECLONE|TRACEEXEC|TRACESYSGOOD|
+  EXITKILL, so every descendant (at any depth) is auto-attached. Each execve ENTRY
+  syscall-stop is recorded with pid, executed path and the argv vector.
+  Dispatch is decided by EXACT basename equality of argv entries against the F01
+  markers run_f01_reference_checks.py / verify-node.cjs / canonicalize.js; identity
+  probes are recognised by interpreter directory containment plus argv containing
+  exactly -I and -c. Substring tests are never used to identify a dispatch.
+  The tracer propagates the CLI's OWN exit status (verified 0/2/7 exact) so the
+  recorded exit is the runner's, never the tracer's.
+  Harness precondition: 14 mandatory pre-probes (identity, cleanliness, ancestry,
+  isolation capability, real network + DNS denial) gate execution; post-probes
+  re-verify the checkout and denial; the enclosing status is nonzero on any
+  unexpected result, signature, probe or logging failure.
+
+Observations (measured)
+  E1-POS  : 42 exec records — RUNNER_ENTRY 1, IDENTITY_PROBE_OR_INLINE 1, OTHER 40
+            (OTHER = the unshare setup and the shell/python used by the probes).
+            F01 dispatches observed: 0.
+  E1-NC01 : 2 exec records  — RUNNER_ENTRY 1, IDENTITY_PROBE_OR_INLINE 1. F01: 0.
+  E1-NC02 : 2 exec records  — RUNNER_ENTRY 1, IDENTITY_PROBE_OR_INLINE 1. F01: 0.
+  In both negative controls the process tree therefore consists of the runner plus
+  exactly one identity-probe interpreter and nothing else: no suite, no node, no
+  canonicalizer, no F01 vector verifier.
+
+Limitations (stated, not papered over)
+  1. The observation is a ptrace syscall trace of the CONTROLLED tree only. A process
+     that somehow escaped the traced ancestry before its execve would not be seen.
+     Within this design every descendant is auto-attached at fork/clone/vfork, and
+     PTRACE_O_EXITKILL bounds the tracee lifetime to the tracer.
+  2. The tracer records execve ATTEMPTS (entry stops); it cannot, by itself, prove an
+     execve then succeeded — the success/failure evidence here is the runner's own
+     output plus the observed absence of any F01-related artifact.
+  3. Hosts without strace/ltrace/bpftrace: those tools are ABSENT in this environment,
+     so counts are attributed to this purpose-built tracer, never to them.
+  4. ptrace cannot see decisions made inside an already-running process that never
+     execs (e.g. an in-process library call). The gate under test is a subprocess
+     launch gate, so execve is the relevant boundary; the claim is scoped to dispatch.

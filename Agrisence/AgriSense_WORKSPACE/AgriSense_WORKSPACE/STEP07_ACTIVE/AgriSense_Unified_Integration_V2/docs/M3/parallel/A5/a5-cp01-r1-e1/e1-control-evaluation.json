@@ -1,0 +1,134 @@
+{
+ "controls": [
+  {
+   "id": "E1-POS",
+   "label": "preflight-only positive control (gate only; NO aggregate execution)",
+   "exit": 0,
+   "expected_exit": 0,
+   "expected_tokens": [
+    "PREFLIGHT_OWNERSHIP=PASS"
+   ],
+   "signature_detail": {
+    "literal_lines": [
+     "# PREFLIGHT OWNERSHIP PASS: head=9243347933db branch=parallel/a5-offline-tooling origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 a5_start=40ed0c3f1f4e counts={'committed': 175, 'staged': 0, 'unstaged': 0, 'untracked': 0} a5_delta={'committed': 26, 'staged': 0, 'unstaged': 0, 'untracked': 0}"
+    ],
+    "anchored_literal_match": true,
+    "normalized_form_match": false
+   },
+   "expected_signature_lines": [
+    "# PREFLIGHT OWNERSHIP PASS: head=9243347933db branch=parallel/a5-offline-tooling origin=abdelrahmanmohamedhafez7-droid/Agrisence baseline=d57dfd05cee0 a5_start=40ed0c3f1f4e counts={'committed': 175, 'staged': 0, 'unstaged': 0, 'untracked': 0} a5_delta={'committed': 26, 'staged': 0, 'unstaged': 0, 'untracked': 0}"
+   ],
+   "forbidden_signature_hit": [],
+   "forbidden_signature_checked": [
+    "TOOLING_IDENTITY_MISMATCH_RFC8785",
+    "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST",
+    "PREFLIGHT_OWNERSHIP=FAIL"
+   ],
+   "f01_dispatch_observed": 0,
+   "f01_hit_samples": [],
+   "exec_records_total": 42,
+   "exec_categories": {
+    "RUNNER_ENTRY": 1,
+    "IDENTITY_PROBE_OR_INLINE": 1,
+    "OTHER": 40
+   },
+   "suite_dispatch_observed_zero": true,
+   "checks": {
+    "exit_equals_expected": true,
+    "expected_signature_exact": true,
+    "forbidden_signature_absent_exact": true,
+    "f01_dispatch_observed_zero": true,
+    "no_aggregate_suite_banner": true,
+    "rejection_or_acceptance_at_entry_boundary": true,
+    "identity_verification_observed": true
+   },
+   "status": "PASS",
+   "stdout_bytes": 388,
+   "stderr_bytes": 0
+  },
+  {
+   "id": "E1-NC01",
+   "label": "module-version-only mutation -> module identity signature",
+   "exit": 2,
+   "expected_exit": 2,
+   "expected_tokens": [
+    "TOOLING_IDENTITY_MISMATCH_RFC8785"
+   ],
+   "signature_detail": {
+    "TOOLING_IDENTITY_MISMATCH_RFC8785": true
+   },
+   "expected_signature_lines": [
+    "# PREFLIGHT OWNERSHIP FAIL: TOOLING_UNVERIFIED: TOOLING_IDENTITY_MISMATCH_RFC8785: imported rfc8785 module version '9.9.9' != pinned '0.1.4'"
+   ],
+   "forbidden_signature_hit": [],
+   "forbidden_signature_checked": [
+    "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST",
+    "PREFLIGHT_OWNERSHIP=PASS"
+   ],
+   "f01_dispatch_observed": 0,
+   "f01_hit_samples": [],
+   "exec_records_total": 2,
+   "exec_categories": {
+    "RUNNER_ENTRY": 1,
+    "IDENTITY_PROBE_OR_INLINE": 1
+   },
+   "suite_dispatch_observed_zero": true,
+   "checks": {
+    "exit_equals_expected": true,
+    "expected_signature_exact": true,
+    "forbidden_signature_absent_exact": true,
+    "f01_dispatch_observed_zero": true,
+    "no_aggregate_suite_banner": true,
+    "rejection_or_acceptance_at_entry_boundary": true,
+    "identity_verification_observed": true
+   },
+   "status": "PASS",
+   "stdout_bytes": 215,
+   "stderr_bytes": 0
+  },
+  {
+   "id": "E1-NC02",
+   "label": "distribution-metadata-version-only mutation -> distribution identity signature",
+   "exit": 2,
+   "expected_exit": 2,
+   "expected_tokens": [
+    "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST"
+   ],
+   "signature_detail": {
+    "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST": true
+   },
+   "expected_signature_lines": [
+    "# PREFLIGHT OWNERSHIP FAIL: TOOLING_UNVERIFIED: TOOLING_IDENTITY_MISMATCH_RFC8785_DIST: installed rfc8785 distribution version '9.9.9' != pinned '0.1.4'"
+   ],
+   "forbidden_signature_hit": [],
+   "forbidden_signature_checked": [
+    "TOOLING_IDENTITY_MISMATCH_RFC8785",
+    "PREFLIGHT_OWNERSHIP=PASS"
+   ],
+   "f01_dispatch_observed": 0,
+   "f01_hit_samples": [],
+   "exec_records_total": 2,
+   "exec_categories": {
+    "RUNNER_ENTRY": 1,
+    "IDENTITY_PROBE_OR_INLINE": 1
+   },
+   "suite_dispatch_observed_zero": true,
+   "checks": {
+    "exit_equals_expected": true,
+    "expected_signature_exact": true,
+    "forbidden_signature_absent_exact": true,
+    "f01_dispatch_observed_zero": true,
+    "no_aggregate_suite_banner": true,
+    "rejection_or_acceptance_at_entry_boundary": true,
+    "identity_verification_observed": true
+   },
+   "status": "PASS",
+   "stdout_bytes": 227,
+   "stderr_bytes": 0
+  }
+ ],
+ "failure_count": 0,
+ "failures": [],
+ "harness_verdict": "PASS",
+ "oracle": "EXACT_TOKEN_EQUALITY (substring matching prohibited)"
+}

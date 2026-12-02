@@ -1,0 +1,18 @@
+E1 ENTRY VERIFICATION (read-only, performed before any control)
+
+remote refs at entry:
+  a113c236874b1b687c71c0ff3ef27a3b76d7d4d1	refs/heads/parallel/a5-offline-tooling
+  d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/a6-storage-auth
+  d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/a7-secure-transport
+  41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+  d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/integration-preparation
+  d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/s4-disease-compatibility
+
+session branch (922acee5) present on remote: NO (verified by exact grep, 0 matches)
+frozen A1-A4: a1=41db190a a2=73075c29 a3=2c3c4775 a4=40ed0c3f (all matched at entry)
+
+publication checkout : a113c236874b1b687c71c0ff3ef27a3b76d7d4d1 / tree 267739c6da3f8ff15d3afb7210138ba3ad3b3b35 (clean, kept for publication)
+execution checkout   : 9243347933db5af7afa3ddb31b396a2ba40f55ff / tree a35e33e8a850db4b0b92f917860388527ae973e9 (clean)
+
+ancestry verified: baseline d57dfd05 and A5 start 40ed0c3f are ancestors of the execution checkout
+candidate 9243347 is an ancestor of continuation a113c23; candidate->continuation = 25 added paths, all under a5-cp01-r1/

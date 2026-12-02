@@ -1,0 +1,42 @@
+E1 HARNESS TRANSCRIPT (verbatim run record)
+==========================================
+
+--- enclosing harness invocation ---
+bash $LANE/auth/e1_harness.sh $LANE/exec $LANE
+enclosing exit status: 0 (E1_HARNESS_STATUS=PASS)
+
+--- harness stdout ---
+--- mandatory pre-isolation probes ---
+probes=14 failed=0 all_ok=True
+PRE_PROBES=PASS
+--- mandatory post-execution probes ---
+POST_PROBES=PASS
+{
+ "failure_count": 0,
+ "failures": [],
+ "harness_verdict": "PASS"
+}
+E1-POS   exit=0/0 tokens_ok=None forbidden_ok=None f01_observed=0 exec_records=-1 -> PASS
+E1-NC01  exit=2/2 tokens_ok=None forbidden_ok=None f01_observed=0 exec_records=-1 -> PASS
+E1-NC02  exit=2/2 tokens_ok=None forbidden_ok=None f01_observed=0 exec_records=-1 -> PASS
+harness_verdict=PASS
+E1_HARNESS_STATUS=PASS
+
+--- harness stderr (empty when no logging/tooling failure) ---
+
+--- per-CLI command lines (verbatim from the execve trace) ---
+[E1-POS] namespace: unshare -Urn (genuine OS-level isolation, inherited by the whole traced tree)
+  EXECVE pid=6190 path=/usr/bin/python3
+    argv=/usr/bin/python3 | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4 | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 | --strict | --tooling-root | /tmp/agrisence-a5-e1.wP4EVIvX/roots/POS | --expected-branch | parallel/a5-offline-tooling | --expected-head | 9243347933db5af7afa3ddb31b396a2ba40f55ff | --preflight-only argv_count=12
+  exit=0
+
+[E1-NC01] namespace: unshare -Urn (genuine OS-level isolation, inherited by the whole traced tree)
+  EXECVE pid=6229 path=/usr/bin/python3
+    argv=/usr/bin/python3 | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4 | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 | --strict | --tooling-root | /tmp/agrisence-a5-e1.wP4EVIvX/roots/NC01 | --expected-branch | parallel/a5-offline-tooling | --expected-head | 9243347933db5af7afa3ddb31b396a2ba40f55ff argv_count=11
+  exit=2
+
+[E1-NC02] namespace: unshare -Urn (genuine OS-level isolation, inherited by the whole traced tree)
+  EXECVE pid=6236 path=/usr/bin/python3
+    argv=/usr/bin/python3 | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4 | /tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 | --strict | --tooling-root | /tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02 | --expected-branch | parallel/a5-offline-tooling | --expected-head | 9243347933db5af7afa3ddb31b396a2ba40f55ff argv_count=11
+  exit=2
+

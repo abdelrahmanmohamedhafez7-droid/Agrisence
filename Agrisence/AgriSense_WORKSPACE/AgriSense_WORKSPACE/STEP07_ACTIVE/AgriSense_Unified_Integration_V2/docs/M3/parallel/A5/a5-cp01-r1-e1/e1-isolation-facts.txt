@@ -1,0 +1,5 @@
+userns=user:[4026532084] netns=net:[4026532085]
+route_count=0
+interfaces=lo 
+GRANDCHILD_DENIED 101
+UNISOLATED=REACHABLE

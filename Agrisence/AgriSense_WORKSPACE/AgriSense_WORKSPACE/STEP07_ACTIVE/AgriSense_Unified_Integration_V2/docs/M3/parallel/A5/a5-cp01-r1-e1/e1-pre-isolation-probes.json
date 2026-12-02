@@ -1,0 +1,214 @@
+{
+ "probes": [
+  {
+   "probe": "git rev-parse HEAD (exec checkout)",
+   "argv": [
+    "git",
+    "-C",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec",
+    "rev-parse",
+    "HEAD"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "9243347933db5af7afa3ddb31b396a2ba40f55ff\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "git rev-parse HEAD^{tree}",
+   "argv": [
+    "git",
+    "-C",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec",
+    "rev-parse",
+    "HEAD^{tree}"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "a35e33e8a850db4b0b92f917860388527ae973e9\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "git symbolic-ref (canonical branch)",
+   "argv": [
+    "git",
+    "-C",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec",
+    "symbolic-ref",
+    "--short",
+    "HEAD"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "parallel/a5-offline-tooling\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "git status --porcelain (empty index/worktree)",
+   "argv": [
+    "git",
+    "-C",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec",
+    "status",
+    "--porcelain=v1",
+    "--untracked-files=all"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "git merge-base baseline-ancestry",
+   "argv": [
+    "git",
+    "-C",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec",
+    "merge-base",
+    "--is-ancestor",
+    "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "HEAD"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "git merge-base a5-start-ancestry",
+   "argv": [
+    "git",
+    "-C",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec",
+    "merge-base",
+    "--is-ancestor",
+    "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "HEAD"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "runner present",
+   "argv": [
+    "test",
+    "-f",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "tracer executable present",
+   "argv": [
+    "test",
+    "-x",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/tools/exec_tracer"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "venv interpreter present (per root)",
+   "argv": [
+    "test",
+    "-f",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/roots/POS/venv/bin/python"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "launcher is a regular file",
+   "argv": [
+    "test",
+    "-f",
+    "/usr/bin/python3"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "unshare -Urn isolation capability",
+   "argv": [
+    "unshare",
+    "-Urn",
+    "sh",
+    "-c",
+    "ip route | wc -l"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "0\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "network denial probe (1.1.1.1:443 must be unreachable)",
+   "argv": [
+    "unshare",
+    "-Urn",
+    "python3",
+    "-c",
+    "import socket,sys\ns=socket.socket();s.settimeout(4)\ntry:\n s.connect(('1.1.1.1',443));print('REACHABLE');sys.exit(0)\nexcept OSError as e:\n print('DENIED',e.errno);sys.exit(1)"
+   ],
+   "exit": 1,
+   "expected_exit": 1,
+   "stdout": "DENIED 101\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "DNS denial probe (pypi.org must not resolve)",
+   "argv": [
+    "unshare",
+    "-Urn",
+    "python3",
+    "-c",
+    "import socket,sys\ntry:\n socket.getaddrinfo('pypi.org',443);print('RESOLVED');sys.exit(0)\nexcept OSError as e:\n print('DNS_DENIED',type(e).__name__);sys.exit(1)"
+   ],
+   "exit": 1,
+   "expected_exit": 1,
+   "stdout": "DNS_DENIED gaierror\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "scope guard: no --preflight-only absence in negatives (config integrity)",
+   "argv": [
+    "python3",
+    "-c",
+    "import json,sys\nc=json.load(open(sys.argv[1]))\npos=[x for x in c['controls'] if x['id']=='E1-POS'][0]\nneg=[x for x in c['controls'] if x['id']!='E1-POS']\nok=('--preflight-only' in pos['extra_args']) and all('--preflight-only' not in n['extra_args'] for n in neg)\nprint('CONFIG_OK' if ok else 'CONFIG_BAD');sys.exit(0 if ok else 1)",
+    "/tmp/agrisence-a5-e1.wP4EVIvX/auth/e1_config.json"
+   ],
+   "exit": 0,
+   "expected_exit": 0,
+   "stdout": "CONFIG_OK\n",
+   "stderr": "",
+   "ok": true
+  }
+ ],
+ "probe_count": 14,
+ "failed_probes": [],
+ "all_probes_ok": true
+}

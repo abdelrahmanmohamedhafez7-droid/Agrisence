@@ -1,0 +1,62 @@
+{
+ "probes": [
+  {
+   "probe": "post: exec checkout HEAD unchanged",
+   "exit": 0,
+   "stdout": "9243347933db5af7afa3ddb31b396a2ba40f55ff\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: exec checkout tree unchanged",
+   "exit": 0,
+   "stdout": "a35e33e8a850db4b0b92f917860388527ae973e9\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: exec checkout still clean",
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: branch unchanged",
+   "exit": 0,
+   "stdout": "parallel/a5-offline-tooling\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: network still denied inside a fresh netns",
+   "exit": 1,
+   "stdout": "DENIED 101\n",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: tooling root intact (E1-POS)",
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: tooling root intact (E1-NC01)",
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  },
+  {
+   "probe": "post: tooling root intact (E1-NC02)",
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "ok": true
+  }
+ ],
+ "failed_probes": [],
+ "all_probes_ok": true
+}

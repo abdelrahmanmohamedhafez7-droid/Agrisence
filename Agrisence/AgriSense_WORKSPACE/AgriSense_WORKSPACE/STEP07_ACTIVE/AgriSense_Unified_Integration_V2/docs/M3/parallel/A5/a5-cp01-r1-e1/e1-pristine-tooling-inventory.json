@@ -1,0 +1,18 @@
+{
+ "candidate": "/tmp/a5-verified-tooling",
+ "candidate_counts": {
+  "dirs": 189,
+  "files": 1501,
+  "links": 4
+ },
+ "difference_count": 0,
+ "differences": [],
+ "ignored_rel_prefixes": [],
+ "pristine": "/tmp/a5-verified-tooling",
+ "pristine_counts": {
+  "dirs": 189,
+  "files": 1501,
+  "links": 4
+ },
+ "verdict": "IDENTICAL"
+}

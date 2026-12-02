@@ -1,0 +1,51 @@
+{
+  "checkpoint": "A5-CP01-R1-E1",
+  "authorization": "APPROVED_EVIDENCE_ONLY",
+  "exec_head": "9243347933db5af7afa3ddb31b396a2ba40f55ff",
+  "exec_tree": "a35e33e8a850db4b0b92f917860388527ae973e9",
+  "expected_branch": "parallel/a5-offline-tooling",
+  "runner_rel": "docs/M3/parallel/A4/conformance/run_all_checks.py",
+  "a4_rel": "docs/M3/parallel/A4",
+  "backend_dir": "/tmp/agrisence-a5-e1.wP4EVIvX/exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "launcher": "/usr/bin/python3",
+  "tracer": "/tmp/agrisence-a5-e1.wP4EVIvX/tools/exec_tracer",
+  "f01_markers": ["run_f01_reference_checks.py", "verify-node.cjs", "canonicalize.js"],
+  "controls": [
+    {
+      "id": "E1-POS",
+      "label": "preflight-only positive control (gate only; NO aggregate execution)",
+      "tooling_root": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/POS",
+      "extra_args": ["--strict", "--preflight-only"],
+      "expected_exit": 0,
+      "expected_tokens": ["PREFLIGHT_OWNERSHIP=PASS"],
+      "forbidden_tokens": ["TOOLING_IDENTITY_MISMATCH_RFC8785", "TOOLING_IDENTITY_MISMATCH_RFC8785_DIST", "PREFLIGHT_OWNERSHIP=FAIL"],
+      "expect_f01_dispatch": false,
+      "expect_identity_probe": true,
+      "require_no_suite_banner": true
+    },
+    {
+      "id": "E1-NC01",
+      "label": "module-version-only mutation -> module identity signature",
+      "tooling_root": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC01",
+      "extra_args": ["--strict"],
+      "expected_exit": 2,
+      "expected_tokens": ["TOOLING_IDENTITY_MISMATCH_RFC8785"],
+      "forbidden_tokens": ["TOOLING_IDENTITY_MISMATCH_RFC8785_DIST", "PREFLIGHT_OWNERSHIP=PASS"],
+      "expect_f01_dispatch": false,
+      "expect_identity_probe": true,
+      "require_no_suite_banner": true
+    },
+    {
+      "id": "E1-NC02",
+      "label": "distribution-metadata-version-only mutation -> distribution identity signature",
+      "tooling_root": "/tmp/agrisence-a5-e1.wP4EVIvX/roots/NC02",
+      "extra_args": ["--strict"],
+      "expected_exit": 2,
+      "expected_tokens": ["TOOLING_IDENTITY_MISMATCH_RFC8785_DIST"],
+      "forbidden_tokens": ["TOOLING_IDENTITY_MISMATCH_RFC8785", "PREFLIGHT_OWNERSHIP=PASS"],
+      "expect_f01_dispatch": false,
+      "expect_identity_probe": true,
+      "require_no_suite_banner": true
+    }
+  ]
+}
