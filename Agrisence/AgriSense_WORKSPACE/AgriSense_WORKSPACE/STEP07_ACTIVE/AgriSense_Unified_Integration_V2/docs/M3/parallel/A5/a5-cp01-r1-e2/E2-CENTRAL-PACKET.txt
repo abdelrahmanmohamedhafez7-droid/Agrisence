@@ -105,3 +105,75 @@ LOG_REGENERATION=NONE
 E2_EVIDENCE_DIRECTORY=R/docs/M3/parallel/A5/a5-cp01-r1-e2/
 E2_CHECKSUM_MANIFEST=SHA256SUMS (does not hash itself)
 E2_CHECKSUM_VERIFICATION=SEE E2_CHECKSUM_RESULT_BELOW
+
+PUBLISHED_EVIDENCE_HEAD=74ba723bb0582d01cc80eb292bee9807d367c0a9
+PUBLISHED_EVIDENCE_TREE=91d3d4617b7e9fb30d0ed4624f302dba98b063a2
+PUBLISHED_DIRECT_PARENT=483d8a111d723794a6272aaad393137a032a62ad
+ACTUAL_REMOTE_HEAD=74ba723bb0582d01cc80eb292bee9807d367c0a9
+ACTUAL_REMOTE_TREE=91d3d4617b7e9fb30d0ed4624f302dba98b063a2
+REMOTE_PUBLICATION=NON_FORCE_FAST_FORWARD 483d8a1..74ba723 exit 0; ls-remote + GitHub API agree
+REMOTE_DERIVED_PACKAGE_VERIFICATION=DONE_VIA_SEPARATE_CLEAN_CLONE of the published commit
+REMOTE_DERIVED_E1_CHECKSUM_RESULT=43_OF_47 (exit 1, 4 missing) -- E1 originals remain unavailable; unchanged by E2
+REMOTE_DERIVED_E2_CHECKSUM_RESULT=11_OF_11_PASS (exit 0)
+REMOTE_DERIVED_E1_FILES=44
+REMOTE_DERIVED_E1_MANIFEST_ENTRIES=47
+REMOTE_DERIVED_E1_CHECKSUMS_OK=43
+REMOTE_DERIVED_E1_CHECKSUMS_FAILED=4
+REMOTE_DERIVED_E1_CHECKSUM_EXIT=1
+REMOTE_DERIVED_CP01_EXIT=0
+REMOTE_DERIVED_R1_EXIT=0
+
+DURABLE_EVIDENCE_PATHS_AND_CHECKSUMS=
+  E2 package (R/docs/M3/parallel/A5/a5-cp01-r1-e2/), 11 manifest entries + SHA256SUMS:
+    A5-CP01-R1-E2-REPORT.md
+    E2-CENTRAL-PACKET.txt
+    e2-entry-and-remote-identity.txt
+    e2-bounded-recovery-inspection.txt
+    e2-e1-manifest-verification.txt
+    e2-e1-manifest-verify-output.txt
+    e2-cp01-r1-checksums.txt
+    e2-raw-trace-reconciliation.txt
+    e2-tooling-integrity-qualification.txt
+    e2-procedural-dispositions.txt
+    e2-changed-path-inventory.txt
+  Per-file SHA-256 values are in the published SHA256SUMS (not self-hashed), verified 11/11 from
+  the committed tree and again from an independent remote clone.
+
+REMAINING_MATERIAL_EVIDENCE_LIMITATIONS=
+  1. The four original E1 logs are permanently unavailable (never committed; lane cleared).
+     E1 package remains 44 files with 43/47 manifest verification. Not reconstructable without
+     fabricating evidence, which is not authorised.
+  2. Raw execve counts cannot be independently recounted; only the derived evaluation record
+     survives, and it has no Python/Node dispatch split.
+  3. E1 temporal pristine-tooling integrity remains not independently established. The genuine
+     committed before/after pair covers the R1 scope only.
+  4. E1 failed-attempt per-attempt artifacts were never committed and are unavailable; only
+     harness-level committed failure output survives.
+  5. The reported E1-G03 procedural backup is unavailable, so the prior dirty-state diff cannot
+     be independently examined.
+
+A1_FROZEN_HEAD_UNCHANGED=YES arena/39adb68d-agrisence=41db190a46bd7427c0077035df8d13c0ceb34a22 (entry and post-publication)
+A2_FROZEN_HEAD_UNCHANGED=YES arena/33eb9825-agrisence=73075c2952d1fc4d42a82735e09a883f5443d150 (entry and post-publication)
+A3_FROZEN_HEAD_UNCHANGED=YES arena/eb780cb6-agrisence=2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4 (entry and post-publication)
+A4_FROZEN_HEAD_UNCHANGED=YES arena/ab4efc72-agrisence=40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9 (entry and post-publication)
+
+A5_R1_Q02_REUSABLE_WRAPPER_FAIL_CLOSED_REQUIRED_BEFORE_REUSE=RECORDED
+
+A5_EXECUTABLE_ENGINEERING=COMPLETE_WITHIN_AUTHORIZED_SCOPE
+
+A5_E2=ORIGINAL_EVIDENCE_UNAVAILABLE
+EXECUTOR_RECOMMENDATION=The A5 executable corrections, the R1 authoritative aggregate and all
+  three E1 supplemental CLI outcomes are accepted and complete. The E1 package's four original
+  raw-trace logs are permanently unobtainable (never committed, lane cleared) and its temporal
+  tooling pair was never captured, so the evidence package is 44/48 files with 43/47 manifest
+  verification. This is a bounded evidence limitation, not an engineering defect. Recommend
+  Central dispose of this residual evidence gap and issue the A5 freeze on the accepted
+  executable and supplemental CLI outcomes. No further execution checkpoint is warranted or
+  recommended; a further cycle cannot recover bytes that no longer exist anywhere.
+
+A5_FINAL_ACCEPTANCE=NOT_SELF_AUTHORIZED
+A4_INT_01_CLOSURE=PENDING_CENTRAL_DISPOSITION
+CENTRAL_ADOPTION=NOT_AUTHORIZED
+MERGE=NOT_AUTHORIZED
+DEPLOYMENT=NOT_AUTHORIZED
+PHYSICAL_ACTUATION=NOT_AUTHORIZED
