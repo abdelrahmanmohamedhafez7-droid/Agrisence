@@ -1,0 +1,3082 @@
+{
+  "entry_gate": {
+    "protected_paths": [
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal"
+    ],
+    "observations": {
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "exists": false,
+        "accepted_absence": true,
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "missing_components": [
+          "agrisense_state.sqlite3"
+        ]
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "exists": false,
+        "accepted_absence": true,
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "missing_components": [
+          "agrisense_state.sqlite3-wal"
+        ]
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "exists": false,
+        "accepted_absence": true,
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "missing_components": [
+          "agrisense_state.sqlite3-shm"
+        ]
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+        "exists": false,
+        "accepted_absence": true,
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+        "missing_components": [
+          "agrisense_state.sqlite3-journal"
+        ]
+      }
+    },
+    "ancestor_observations": {
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+        "existing_ancestors": [
+          {
+            "path": "/home",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 0,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 210,
+            "device": 65024
+          },
+          {
+            "path": "/home/user",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o700",
+            "size": 128,
+            "inode": 133,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528596,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528644,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528668,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528669,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528670,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528671,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528751,
+            "device": 65024
+          }
+        ],
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "missing_components": [
+          "agrisense_state.sqlite3"
+        ]
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+        "existing_ancestors": [
+          {
+            "path": "/home",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 0,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 210,
+            "device": 65024
+          },
+          {
+            "path": "/home/user",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o700",
+            "size": 128,
+            "inode": 133,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528596,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528644,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528668,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528669,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528670,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528671,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528751,
+            "device": 65024
+          }
+        ],
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "missing_components": [
+          "agrisense_state.sqlite3-wal"
+        ]
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+        "existing_ancestors": [
+          {
+            "path": "/home",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 0,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 210,
+            "device": 65024
+          },
+          {
+            "path": "/home/user",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o700",
+            "size": 128,
+            "inode": 133,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528596,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528644,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528668,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528669,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528670,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528671,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528751,
+            "device": 65024
+          }
+        ],
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "missing_components": [
+          "agrisense_state.sqlite3-shm"
+        ]
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+        "existing_ancestors": [
+          {
+            "path": "/home",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 0,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 210,
+            "device": 65024
+          },
+          {
+            "path": "/home/user",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o700",
+            "size": 128,
+            "inode": 133,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528596,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528644,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528668,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528669,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528670,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 4096,
+            "inode": 528671,
+            "device": 65024
+          },
+          {
+            "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data",
+            "exists": true,
+            "is_symlink": false,
+            "is_regular": false,
+            "is_directory": true,
+            "uid": 1001,
+            "mode": "0o755",
+            "size": 60,
+            "inode": 528751,
+            "device": 65024
+          }
+        ],
+        "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+        "missing_components": [
+          "agrisense_state.sqlite3-journal"
+        ]
+      }
+    },
+    "unexpected_existing_count": 0,
+    "accepted_absence": true
+  },
+  "private_root": "/tmp/agrisense-a6-d9blvcv9",
+  "private_root_stat": {
+    "path": "/tmp/agrisense-a6-d9blvcv9",
+    "exists": true,
+    "is_symlink": false,
+    "is_regular": false,
+    "is_directory": true,
+    "mode": "0o700",
+    "uid": 1001,
+    "size": 60,
+    "mtime_ns": 1796237464169679257,
+    "inode": 532140,
+    "device": 65024
+  },
+  "private_root_assignment": {
+    "assignment_id": "a03de51aaf0eb9fb2e87b3e0e1d33f71",
+    "path": "/tmp/agrisense-a6-d9blvcv9",
+    "purpose": "execution_data_root",
+    "execution_association": "A6-CP01-R2 pid=5398 candidate=a319fd11adf1cf8e0d257b4bf35104e93b3100a2",
+    "device": 65024,
+    "inode": 532140,
+    "uid": 1001,
+    "mode": 448,
+    "pid": 5398,
+    "cleanup_authorized": true,
+    "removed": false
+  },
+  "evidence_assignment": {
+    "assignment_id": "dd4466b146e4570dba723b6cef68ac79",
+    "path": "/tmp/a6-r2-authoritative-evidence-03",
+    "purpose": "evidence_root",
+    "execution_association": "A6-CP01-R2 pid=5398 candidate=a319fd11adf1cf8e0d257b4bf35104e93b3100a2",
+    "device": 65024,
+    "inode": 532136,
+    "uid": 1001,
+    "mode": 448,
+    "pid": 5398,
+    "cleanup_authorized": true,
+    "removed": false
+  },
+  "decoy_controls": {
+    "traversal_rejected": true,
+    "outside_containment_rejected": true,
+    "symlink_rejected": true
+  },
+  "runtime": {
+    "python_executable": "/usr/bin/python3",
+    "python_version": "3.11.2",
+    "python_implementation": "CPython",
+    "sqlite_module_version": "2.6.0",
+    "sqlite_runtime_version": "3.40.1",
+    "test_framework": "unittest (stdlib, Python 3.11.2)",
+    "isolated_flags": {
+      "I": true,
+      "no_site": true,
+      "dont_write_bytecode": true
+    },
+    "cwd": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6"
+  },
+  "connection_accounting": {
+    "OBSERVATION_BOUNDARY": "CPython sys.addaudithook sqlite3.connect and sqlite3.connect/handle events in the runner process and instrumented child processes; wrapper/test-local JSONL records are correlated but not the sole census",
+    "actual_open_attempt_count": 106,
+    "successful_persistent_open_record_count": 106,
+    "persisted_attestation_count": 104,
+    "persisted_persistent_attestation_count": 104,
+    "successful_persistent_probe_open_count": 81,
+    "successful_test_local_persistent_open_count": 25,
+    "successful_child_persistent_open_count": 1,
+    "successful_child_persistent_attestation_count": 1,
+    "total_distinct_successful_persistent_opens": 106,
+    "in_memory_reference_connection_count": 64,
+    "actual_sqlite_connect_call_count": 170,
+    "actual_sqlite_open_failure_count": 1,
+    "pre_sqlite_rejected_request_count": 10,
+    "duplicate_open_record_count": 0,
+    "duplicate_attestation_record_count": 0,
+    "duplicate_open_identities": [],
+    "duplicate_attestation_identities": [],
+    "unmatched_open_record_count": 0,
+    "unmatched_attestation_count": 0,
+    "unmatched_connections": [],
+    "unmatched_attestations": [],
+    "unmatched_attestation_failure_count": 0,
+    "unmatched_open_failure_count": 0,
+    "unexpected_event_count": 0,
+    "unexplained_observed_persistent_open_count": 0,
+    "unexplained_observed_persistent_opens": [],
+    "unexplained_sqlite_open_failure_count": 0,
+    "unexplained_sqlite_open_failures": [],
+    "contradictory_record_count": 0,
+    "contradictory_records": [],
+    "invalid_required_field_count": 0,
+    "invalid_records": [],
+    "main_identity_mismatch_count": 0,
+    "invalid_foreign_keys_count": 0,
+    "duplicate_observation_linkage_count": 0,
+    "observed_handle_count": 169,
+    "child_process_attestation_count": 1,
+    "synthetic_other_process_observation_count": 0,
+    "child_process_parent_mismatch": [],
+    "child_process_linkage_result": "PASS",
+    "test_local_reconciliation_result": "PASS",
+    "test_local_open_count": 25,
+    "test_local_attestation_count": 23,
+    "in_memory_reference_reconciliation_result": "PASS",
+    "in_memory_reference_records": [
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 60,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 62,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 66,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 68,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 70,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 74,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 76,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 80,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 82,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 86,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 90,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 94,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 98,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 102,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 106,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 110,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 116,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 118,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 122,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 132,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 136,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 140,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 146,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 150,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 154,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 158,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 162,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 170,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 182,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 184,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 204,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 208,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 212,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 216,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 220,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 224,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 228,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 232,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 236,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 240,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 244,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 248,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 252,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 256,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 260,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 264,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 268,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 272,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 276,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 280,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 284,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 288,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 292,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 296,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 300,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 304,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 308,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 312,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 316,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 320,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 324,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 328,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 332,
+        "observation_pid": 5398
+      },
+      {
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+        "observation_sequence": 336,
+        "observation_pid": 5398
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 60,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 62,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 66,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 68,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 70,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 74,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 76,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 80,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 82,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 86,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 90,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 94,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 98,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 102,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 106,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 110,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 116,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 118,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 122,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 132,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 136,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 140,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 146,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 150,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 154,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 158,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 162,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 170,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 182,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 184,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 204,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 208,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 212,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 216,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 220,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 224,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 228,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 232,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 236,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 240,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 244,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 248,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 252,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 256,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 260,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 264,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 268,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 272,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 276,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 280,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 284,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 288,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 292,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 296,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 300,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 304,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 308,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 312,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 316,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 320,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 324,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 328,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 332,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      },
+      {
+        "observation_pid": 5398,
+        "observation_sequence": 336,
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "structural_reference_in_memory",
+        "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+      }
+    ],
+    "pre_sqlite_rejections": [
+      {
+        "reason": "database is a symlink or dangling alias",
+        "database": "/tmp/agrisense-a6-nkhz5epc/dangling.sqlite3",
+        "purpose": "dangling",
+        "test_identity": "unspecified",
+        "pid": 5398,
+        "ppid": 5397
+      },
+      {
+        "reason": "database is not a regular file",
+        "database": "/tmp/agrisense-a6-wmvb60fc/dir.sqlite3",
+        "purpose": "dir",
+        "test_identity": "unspecified",
+        "pid": 5398,
+        "ppid": 5397
+      },
+      {
+        "reason": "database has hardlink aliases (nlink=2)",
+        "database": "/tmp/agrisense-a6-h7crjsn1/hard-alias.sqlite3",
+        "purpose": "alias",
+        "test_identity": "unspecified",
+        "pid": 5398,
+        "ppid": 5397
+      },
+      {
+        "reason": "database is not a regular file",
+        "database": "/tmp/agrisense-a6-c5lk2ua7/pre-reject.sqlite3",
+        "purpose": "pre_sqlite_reject",
+        "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_pre_sqlite_rejection_is_not_an_open_failure",
+        "pid": 5398,
+        "ppid": 5397
+      },
+      {
+        "reason": "sidecar is a symlink/dangling alias: /tmp/agrisense-a6-66uip2l6/side.sqlite3-wal",
+        "database": "/tmp/agrisense-a6-66uip2l6/side.sqlite3",
+        "purpose": "sidecar",
+        "test_identity": "unspecified",
+        "pid": 5398,
+        "ppid": 5397
+      },
+      {
+        "database": "/tmp/agrisense-a6-nkhz5epc/dangling.sqlite3",
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "dangling",
+        "reason": "database is a symlink or dangling alias",
+        "test_identity": "unspecified"
+      },
+      {
+        "database": "/tmp/agrisense-a6-wmvb60fc/dir.sqlite3",
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "dir",
+        "reason": "database is not a regular file",
+        "test_identity": "unspecified"
+      },
+      {
+        "database": "/tmp/agrisense-a6-h7crjsn1/hard-alias.sqlite3",
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "alias",
+        "reason": "database has hardlink aliases (nlink=2)",
+        "test_identity": "unspecified"
+      },
+      {
+        "database": "/tmp/agrisense-a6-c5lk2ua7/pre-reject.sqlite3",
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "pre_sqlite_reject",
+        "reason": "database is not a regular file",
+        "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_pre_sqlite_rejection_is_not_an_open_failure"
+      },
+      {
+        "database": "/tmp/agrisense-a6-66uip2l6/side.sqlite3",
+        "pid": 5398,
+        "ppid": 5397,
+        "purpose": "sidecar",
+        "reason": "sidecar is a symlink/dangling alias: /tmp/agrisense-a6-66uip2l6/side.sqlite3-wal",
+        "test_identity": "unspecified"
+      }
+    ],
+    "malformed_record_count": 0,
+    "connection_accounting_result": "PASS"
+  },
+  "post_execution": {
+    "head": "a319fd11adf1cf8e0d257b4bf35104e93b3100a2",
+    "tree": "d8f1f82d22cf83213c32c3efda96bcb86fdac83f",
+    "clean_state_lines": 0,
+    "ownership": {
+      "aggregate_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/COORDINATION_PACKET.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/COORDINATION_PACKET_R1.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_DECISION_PACKET.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_IMPLEMENTATION_PLAN.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_PROPOSED_DELTA.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/README.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/SOURCE_GAP_LEDGER.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/SOURCE_REFERENCE_MANIFEST.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/SHA256SUMS",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/candidate-identity.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/connection-accounting.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/connection-accounting.jsonl",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/correction-crosswalk.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/database-attestations.jsonl",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/entry-gate-controls.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/execution-exit-codes.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/execution-record.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/failed-attempts/attempt-00-superseded-candidate.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/failed-attempts/attempt-01-runner-integration-and-wrapper-history.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/frozen-reference-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/isolation-attestation.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/limitations.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/ownership-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/post-gate-controls.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/pre-correction-observations/pre-correction-observations.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/protected-integrity-after.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/protected-integrity-before.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/reentry-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/source-identities.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/authoritative-run-output.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/results.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/summary.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/unittest-output.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/SHA256SUMS",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/candidate-identity.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/database-attestations.jsonl",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/default-database-metadata.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/execution-exit-codes.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/execution-record.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/failed-attempts/attempt-01-wrapper-attribution.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/isolation-attestation.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/ownership-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/protected-integrity-after.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/protected-integrity-before.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/source-identities.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/test-results/results.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/test-results/summary.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01/test-results/unittest-output.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/README.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/authorization/model.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/__init__.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/isolation.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/ownership.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/fixtures/builders.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/fixtures/legacy_schema.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/run_checks.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/interrupt_worker.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/migration_experiment.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/support.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_authorization_feasibility.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_isolation_controls.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_storage_feasibility.py"
+      ],
+      "staged_paths": [],
+      "unstaged_paths": [],
+      "worktree_status_paths": [],
+      "changed_path_count": 62,
+      "all_within_scope": true,
+      "modes_ok": true,
+      "symlinks_rejected": true,
+      "gitlinks_rejected": true
+    },
+    "ownership_r1": {
+      "aggregate_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/COORDINATION_PACKET_R1.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_DECISION_PACKET.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_IMPLEMENTATION_PLAN.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/G01_PROPOSED_DELTA.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/README.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/SHA256SUMS",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/candidate-identity.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/connection-accounting.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/connection-accounting.jsonl",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/correction-crosswalk.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/database-attestations.jsonl",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/entry-gate-controls.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/execution-exit-codes.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/execution-record.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/failed-attempts/attempt-00-superseded-candidate.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/failed-attempts/attempt-01-runner-integration-and-wrapper-history.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/frozen-reference-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/isolation-attestation.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/limitations.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/ownership-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/post-gate-controls.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/pre-correction-observations/pre-correction-observations.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/protected-integrity-after.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/protected-integrity-before.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/reentry-verification.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/source-identities.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/authoritative-run-output.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/results.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/summary.json",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/evidence/cp01-r1/test-results/unittest-output.txt",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/README.md",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/authorization/model.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/isolation.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/fixtures/builders.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/run_checks.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/interrupt_worker.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/migration_experiment.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/support.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_authorization_feasibility.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_isolation_controls.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_storage_feasibility.py"
+      ],
+      "staged_paths": [],
+      "unstaged_paths": [],
+      "worktree_status_paths": [],
+      "changed_path_count": 41,
+      "all_within_scope": true,
+      "modes_ok": true,
+      "symlinks_rejected": true,
+      "gitlinks_rejected": true
+    },
+    "ownership_r2": {
+      "aggregate_paths": [
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/common/isolation.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/run_checks.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/interrupt_worker.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/storage/migration_experiment.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_isolation_controls.py",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A6/feasibility/tests/test_storage_feasibility.py"
+      ],
+      "staged_paths": [],
+      "unstaged_paths": [],
+      "worktree_status_paths": [],
+      "changed_path_count": 6,
+      "all_within_scope": true,
+      "modes_ok": true,
+      "symlinks_rejected": true,
+      "gitlinks_rejected": true
+    },
+    "protected_identities_unchanged": true,
+    "protected_metadata": {
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "exists": false
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "exists": false
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "exists": false
+      },
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+        "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+        "exists": false
+      }
+    },
+    "protected_metadata_unchanged": true,
+    "connection_accounting": {
+      "OBSERVATION_BOUNDARY": "CPython sys.addaudithook sqlite3.connect and sqlite3.connect/handle events in the runner process and instrumented child processes; wrapper/test-local JSONL records are correlated but not the sole census",
+      "actual_open_attempt_count": 106,
+      "successful_persistent_open_record_count": 106,
+      "persisted_attestation_count": 104,
+      "persisted_persistent_attestation_count": 104,
+      "successful_persistent_probe_open_count": 81,
+      "successful_test_local_persistent_open_count": 25,
+      "successful_child_persistent_open_count": 1,
+      "successful_child_persistent_attestation_count": 1,
+      "total_distinct_successful_persistent_opens": 106,
+      "in_memory_reference_connection_count": 64,
+      "actual_sqlite_connect_call_count": 170,
+      "actual_sqlite_open_failure_count": 1,
+      "pre_sqlite_rejected_request_count": 10,
+      "duplicate_open_record_count": 0,
+      "duplicate_attestation_record_count": 0,
+      "duplicate_open_identities": [],
+      "duplicate_attestation_identities": [],
+      "unmatched_open_record_count": 0,
+      "unmatched_attestation_count": 0,
+      "unmatched_connections": [],
+      "unmatched_attestations": [],
+      "unmatched_attestation_failure_count": 0,
+      "unmatched_open_failure_count": 0,
+      "unexpected_event_count": 0,
+      "unexplained_observed_persistent_open_count": 0,
+      "unexplained_observed_persistent_opens": [],
+      "unexplained_sqlite_open_failure_count": 0,
+      "unexplained_sqlite_open_failures": [],
+      "contradictory_record_count": 0,
+      "contradictory_records": [],
+      "invalid_required_field_count": 0,
+      "invalid_records": [],
+      "main_identity_mismatch_count": 0,
+      "invalid_foreign_keys_count": 0,
+      "duplicate_observation_linkage_count": 0,
+      "observed_handle_count": 169,
+      "child_process_attestation_count": 1,
+      "synthetic_other_process_observation_count": 0,
+      "child_process_parent_mismatch": [],
+      "child_process_linkage_result": "PASS",
+      "test_local_reconciliation_result": "PASS",
+      "test_local_open_count": 25,
+      "test_local_attestation_count": 23,
+      "in_memory_reference_reconciliation_result": "PASS",
+      "in_memory_reference_records": [
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 60,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 62,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 66,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 68,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 70,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 74,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 76,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 80,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 82,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 86,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 90,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 94,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 98,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 102,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 106,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 110,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 116,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 118,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 122,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 132,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 136,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 140,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 146,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 150,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 154,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 158,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 162,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 170,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 182,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 184,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 204,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 208,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 212,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 216,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 220,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 224,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 228,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 232,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 236,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 240,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 244,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 248,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 252,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 256,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 260,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 264,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 268,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 272,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 276,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 280,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 284,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 288,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 292,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 296,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 300,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 304,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 308,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 312,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 316,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 320,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 324,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 328,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 332,
+          "observation_pid": 5398
+        },
+        {
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+          "observation_sequence": 336,
+          "observation_pid": 5398
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 60,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 62,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 66,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 68,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 70,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 74,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 76,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 80,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 82,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 86,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 90,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 94,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 98,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 102,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 106,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 110,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 116,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 118,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 122,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 132,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 136,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 140,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 146,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 150,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 154,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 158,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 162,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 170,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 182,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 184,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 204,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 208,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 212,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 216,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 220,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 224,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 228,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 232,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 236,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 240,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 244,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 248,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 252,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 256,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 260,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 264,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 268,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 272,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 276,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 280,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 284,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 288,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 292,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 296,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 300,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 304,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 308,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 312,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 316,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 320,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 324,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 328,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 332,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        },
+        {
+          "observation_pid": 5398,
+          "observation_sequence": 336,
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "structural_reference_in_memory",
+          "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference"
+        }
+      ],
+      "pre_sqlite_rejections": [
+        {
+          "reason": "database is a symlink or dangling alias",
+          "database": "/tmp/agrisense-a6-nkhz5epc/dangling.sqlite3",
+          "purpose": "dangling",
+          "test_identity": "unspecified",
+          "pid": 5398,
+          "ppid": 5397
+        },
+        {
+          "reason": "database is not a regular file",
+          "database": "/tmp/agrisense-a6-wmvb60fc/dir.sqlite3",
+          "purpose": "dir",
+          "test_identity": "unspecified",
+          "pid": 5398,
+          "ppid": 5397
+        },
+        {
+          "reason": "database has hardlink aliases (nlink=2)",
+          "database": "/tmp/agrisense-a6-h7crjsn1/hard-alias.sqlite3",
+          "purpose": "alias",
+          "test_identity": "unspecified",
+          "pid": 5398,
+          "ppid": 5397
+        },
+        {
+          "reason": "database is not a regular file",
+          "database": "/tmp/agrisense-a6-c5lk2ua7/pre-reject.sqlite3",
+          "purpose": "pre_sqlite_reject",
+          "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_pre_sqlite_rejection_is_not_an_open_failure",
+          "pid": 5398,
+          "ppid": 5397
+        },
+        {
+          "reason": "sidecar is a symlink/dangling alias: /tmp/agrisense-a6-66uip2l6/side.sqlite3-wal",
+          "database": "/tmp/agrisense-a6-66uip2l6/side.sqlite3",
+          "purpose": "sidecar",
+          "test_identity": "unspecified",
+          "pid": 5398,
+          "ppid": 5397
+        },
+        {
+          "database": "/tmp/agrisense-a6-nkhz5epc/dangling.sqlite3",
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "dangling",
+          "reason": "database is a symlink or dangling alias",
+          "test_identity": "unspecified"
+        },
+        {
+          "database": "/tmp/agrisense-a6-wmvb60fc/dir.sqlite3",
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "dir",
+          "reason": "database is not a regular file",
+          "test_identity": "unspecified"
+        },
+        {
+          "database": "/tmp/agrisense-a6-h7crjsn1/hard-alias.sqlite3",
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "alias",
+          "reason": "database has hardlink aliases (nlink=2)",
+          "test_identity": "unspecified"
+        },
+        {
+          "database": "/tmp/agrisense-a6-c5lk2ua7/pre-reject.sqlite3",
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "pre_sqlite_reject",
+          "reason": "database is not a regular file",
+          "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_pre_sqlite_rejection_is_not_an_open_failure"
+        },
+        {
+          "database": "/tmp/agrisense-a6-66uip2l6/side.sqlite3",
+          "pid": 5398,
+          "ppid": 5397,
+          "purpose": "sidecar",
+          "reason": "sidecar is a symlink/dangling alias: /tmp/agrisense-a6-66uip2l6/side.sqlite3-wal",
+          "test_identity": "unspecified"
+        }
+      ],
+      "malformed_record_count": 0,
+      "connection_accounting_result": "PASS"
+    },
+    "open_failure_note": "failures distinguished from successful opens",
+    "private_root_removed": true,
+    "private_root": "/tmp/agrisense-a6-d9blvcv9",
+    "private_root_containment": true,
+    "evidence_files_verified": [
+      "/tmp/a6-r2-authoritative-evidence-03/candidate-identity.txt",
+      "/tmp/a6-r2-authoritative-evidence-03/cleanup-authority-controls.json",
+      "/tmp/a6-r2-authoritative-evidence-03/connection-accounting.jsonl",
+      "/tmp/a6-r2-authoritative-evidence-03/database-attestations.jsonl",
+      "/tmp/a6-r2-authoritative-evidence-03/destination-controls.json",
+      "/tmp/a6-r2-authoritative-evidence-03/entry-gate-controls.json",
+      "/tmp/a6-r2-authoritative-evidence-03/observed-connection-calls.jsonl",
+      "/tmp/a6-r2-authoritative-evidence-03/ownership-verification.txt",
+      "/tmp/a6-r2-authoritative-evidence-03/post-gate-causal-controls.json",
+      "/tmp/a6-r2-authoritative-evidence-03/protected-ancestor-controls.json",
+      "/tmp/a6-r2-authoritative-evidence-03/protected-integrity-before.txt",
+      "/tmp/a6-r2-authoritative-evidence-03/root-allocation-identities.json",
+      "/tmp/a6-r2-authoritative-evidence-03/source-identities.json",
+      "/tmp/a6-r2-authoritative-evidence-03/test-results/observations/observations-5398.json",
+      "/tmp/a6-r2-authoritative-evidence-03/test-results/results.json",
+      "/tmp/a6-r2-authoritative-evidence-03/test-results/test-local-accounting/records.json"
+    ],
+    "mandatory_post_gate": "PASS"
+  }
+}

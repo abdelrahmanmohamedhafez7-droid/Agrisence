@@ -1,0 +1,31 @@
+{
+  "runner_assignments": {
+    "execution": {
+      "assignment_id": "a03de51aaf0eb9fb2e87b3e0e1d33f71",
+      "path": "/tmp/agrisense-a6-d9blvcv9",
+      "purpose": "execution_data_root",
+      "execution_association": "A6-CP01-R2 pid=5398 candidate=a319fd11adf1cf8e0d257b4bf35104e93b3100a2",
+      "device": 65024,
+      "inode": 532140,
+      "uid": 1001,
+      "mode": 448,
+      "pid": 5398,
+      "cleanup_authorized": true,
+      "removed": false
+    },
+    "evidence": {
+      "assignment_id": "dd4466b146e4570dba723b6cef68ac79",
+      "path": "/tmp/a6-r2-authoritative-evidence-03",
+      "purpose": "evidence_root",
+      "execution_association": "A6-CP01-R2 pid=5398 candidate=a319fd11adf1cf8e0d257b4bf35104e93b3100a2",
+      "device": 65024,
+      "inode": 532136,
+      "uid": 1001,
+      "mode": 448,
+      "pid": 5398,
+      "cleanup_authorized": true,
+      "removed": false
+    }
+  },
+  "controls": []
+}

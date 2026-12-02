@@ -1,0 +1,43 @@
+{
+  "R01_A_symlink_ancestor_accepted": true,
+  "R01_A_symlink_ancestor_observation": {
+    "protected_paths": [
+      "/tmp/a6-r2-preobs-o7ovjgzt/alias-parent/agrisense_state.sqlite3"
+    ],
+    "observations": {
+      "/tmp/a6-r2-preobs-o7ovjgzt/alias-parent/agrisense_state.sqlite3": {
+        "path": "/tmp/a6-r2-preobs-o7ovjgzt/alias-parent/agrisense_state.sqlite3",
+        "exists": false
+      }
+    },
+    "unexpected_existing_count": 0,
+    "accepted_absence": true
+  },
+  "R01_A_dangling_ancestor_accepted": true,
+  "R01_B1_repository_child_result": "private destination must be outside the repository",
+  "R01_B1_repository_child_created": true,
+  "R01_B1_parent_contents_after": [
+    "new-child",
+    "sentinel.txt"
+  ],
+  "R01_B3_unassigned_prefix_removed": true,
+  "R01_B3_unassigned_exists_after": false,
+  "R01_B3_sentinel_after": null,
+  "R01_C_direct_open_failure_class": "OperationalError",
+  "R01_C_audit_observations": [
+    {
+      "event": "sqlite3.connect",
+      "database": "'/tmp/agrisense-a6-l2_jbze6/obs.sqlite3'"
+    },
+    {
+      "event": "sqlite3.connect",
+      "database": "'/tmp/agrisense-a6-l2_jbze6/dir.sqlite3'"
+    },
+    {
+      "event": "sqlite3.connect",
+      "database": "':memory:'"
+    }
+  ],
+  "R01_C_open_event_count": 1,
+  "R01_C_attestation_count": 1
+}

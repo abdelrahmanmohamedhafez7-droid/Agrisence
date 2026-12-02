@@ -1,0 +1,52 @@
+{
+  "runner_assignments": {
+    "execution": {
+      "assignment_id": "ce9808e67d4d3ee150f9ee43efef6663",
+      "path": "/tmp/agrisense-a6-1snc25vk",
+      "purpose": "execution_data_root",
+      "execution_association": "A6-CP01-R2 pid=6678 candidate=400b2919049194a554a9699429a2dee397d61660",
+      "device": 65024,
+      "inode": 532222,
+      "uid": 1001,
+      "mode": 448,
+      "pid": 6678,
+      "cleanup_authorized": true,
+      "removed": false
+    },
+    "evidence": {
+      "assignment_id": "5b01888919a840eaa682b5f7f9d031fa",
+      "path": "/tmp/a6-r2-authoritative-evidence-04",
+      "purpose": "evidence_root",
+      "execution_association": "A6-CP01-R2 pid=6678 candidate=400b2919049194a554a9699429a2dee397d61660",
+      "device": 65024,
+      "inode": 532215,
+      "uid": 1001,
+      "mode": 448,
+      "pid": 6678,
+      "cleanup_authorized": true,
+      "removed": false
+    }
+  },
+  "controls": [
+    {
+      "control": "test_registered_assignment_cleanup_positive_control",
+      "assignment_id": "cc75d052f47d19db9d53dfdde01cad61",
+      "removed": true
+    },
+    {
+      "control": "test_remove_private_root_refuses_unassigned_directory",
+      "unassigned_prefix": "agrisense-a6-unassigned",
+      "current_uid_owned": true,
+      "mode": "0o700",
+      "rejected": true,
+      "unchanged": true
+    },
+    {
+      "control": "test_replaced_root_identity_rejected",
+      "replacement_inode": 532227,
+      "registered_inode": 532226,
+      "rejected": true,
+      "substitute_unchanged": true
+    }
+  ]
+}

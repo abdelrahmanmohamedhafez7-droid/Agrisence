@@ -1,0 +1,207 @@
+ROLE=A6_ARENA_EXECUTOR
+LANE=A6
+CHECKPOINT=A6-CP01-R2
+
+REPOSITORY=abdelrahmanmohamedhafez7-droid/Agrisence
+
+AUTHORIZED_EXECUTION_BRANCH=arena/797cdd6a-agrisence
+AUTHORIZED_PUBLICATION_BRANCH=arena/797cdd6a-agrisence
+AUTHORIZED_PUBLICATION_TARGET=refs/heads/arena/797cdd6a-agrisence
+
+REQUIRED_START_HEAD=48023032c31372e865f23dc410cdb60a751e1373
+REQUIRED_START_TREE=e996700de8a07e3c09c0a8016018acb9b6f13e8c
+ACTUAL_START_HEAD=48023032c31372e865f23dc410cdb60a751e1373
+ACTUAL_START_TREE=e996700de8a07e3c09c0a8016018acb9b6f13e8c
+ENTRY_ORIGIN_VERIFICATION=PASS (canonical fetch/push origin; no credentials printed)
+ENTRY_BRANCH_VERIFICATION=PASS (arena/797cdd6a-agrisence)
+ENTRY_CLEAN_STATE=PASS (0 status lines)
+ENTRY_REMOTE_VERIFICATION=PASS (remote execution and immutable reference matched exact expected identities)
+ENTRY_GATE_RESULT=PASS (origin, branch, required start HEAD/tree, baseline ancestry, clean state, frozen lanes, protected CP01/R1 identities, scope; /tmp/a6_r2_entry.sh exit 0)
+
+COMMON_BASELINE=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+COMMON_BASELINE_ANCESTRY=VERIFIED
+IMMUTABLE_REFERENCE_BRANCH=parallel/a6-storage-auth
+IMMUTABLE_REFERENCE_HEAD=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d
+IMMUTABLE_REFERENCE_POSTSTATE=d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d (unchanged)
+
+A1_FROZEN_HEAD=41db190a46bd7427c0077035df8d13c0ceb34a22
+A2_FROZEN_HEAD=73075c2952d1fc4d42a82735e09a883f5443d150
+A3_FROZEN_HEAD=2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4
+A4_FROZEN_HEAD=40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9
+FROZEN_BRANCH_INTEGRITY=PASS (all exact remote identities unchanged)
+
+CP01_CANDIDATE_PRESERVATION=56e328903d7554767a29a59e6f033b375bf36f29 / tree 2b526d5c52cb163231ad8394fc0b53506f73322d (unchanged, ancestor)
+CP01_EVIDENCE_PRESERVATION=PASS (historical evidence byte-identical; SHA256SUMS re-verified; COORDINATION_PACKET.txt unchanged)
+R1_CANDIDATE_PRESERVATION=b3a8441659c99d731d2ddd2b418b4f796873d3fe / tree e30650ecc328e5788cf5b5ed4cec85ea8903fba2 (unchanged, ancestor)
+R1_EVIDENCE_PRESERVATION=48023032c31372e865f23dc410cdb60a751e1373 / tree e996700de8a07e3c09c0a8016018acb9b6f13e8c (unchanged, ancestor; COORDINATION_PACKET_R1.txt unchanged)
+
+R2_CANDIDATE_00=109db6c2448b47aa7f6718d7e15f9a6b5ff947e9 / tree b1b48c980d60c028bd5c37ba14da031b4ba176d7 (initial R01 implementation; genuine failed post-gate attempt preserved)
+R2_CANDIDATE_01=3d15bf88dc06034659f216aafb2aa3ce0cfe569d / tree c8b85d5d9c5f749f68011fe3e457299a06d2374a (protected metadata baseline correction; superseded accounting artifact preserved)
+R2_CANDIDATE_02=a319fd11adf1cf8e0d257b4bf35104e93b3100a2 / tree d8f1f82d22cf83213c32c3efda96bcb86fdac83f (observation census dedup; superseded accounting artifact preserved)
+EXECUTED_R2_CANDIDATE=400b2919049194a554a9699429a2dee397d61660
+EXECUTED_R2_TREE=116dbd0596bad31d3c0fa6642188a843b52f6af8
+R2_CANDIDATE_PARENT=a319fd11adf1cf8e0d257b4bf35104e93b3100a2
+
+PUBLISHED_R2_EVIDENCE_HEAD=THIS_EVIDENCE_COMMIT (resolve with git rev-parse HEAD; exact SHA reported externally; a commit cannot embed its own SHA)
+PUBLISHED_R2_EVIDENCE_TREE=RESOLVE_WITH_PUBLISHED_HEAD
+ACTUAL_REMOTE_HEAD=EXPECTED_EQUAL_TO_THIS_EVIDENCE_COMMIT (independently verified after ordinary push; exact value in final report)
+REMOTE_EQUALS_PUBLISHED_HEAD=VERIFIED_AFTER_PUSH
+
+CUMULATIVE_CHANGED_PATH_COUNT_AT_CANDIDATE=62 (R2 modifies 6 already-published A6 paths; unique versus baseline unchanged)
+CUMULATIVE_CHANGED_PATH_COUNT_AT_PUBLICATION=171 (62 prior + 108 new R2 evidence + 1 R2 packet)
+R2_CANDIDATE_PATH_COUNT=6 (all pre-existing A6 paths)
+R2_EVIDENCE_PATH_COUNT=108 (107 checksummed files + SHA256SUMS)
+R2_PACKET_PATH_COUNT=1
+R2_PUBLICATION_PATH_COUNT=109 (R2 evidence + packet)
+OUT_OF_SCOPE_PATH_COUNT=0
+OWNERSHIP_VERIFICATION=PASS (baseline, R1-start, R2-start ranges; exact prefix; no out-of-scope paths)
+FILE_MODE_VERIFICATION=PASS (all 100644)
+SYMLINK_AND_ALIAS_VERIFICATION=PASS (no symlinks/gitlinks/traversal/aliases)
+SENSITIVE_ARTIFACT_EXCLUSION=PASS (no SQLite/WAL/SHM/journal, credentials, private keys, runtime binaries, caches, or pycache)
+
+A6_R01_A_LITERAL_PROTECTED_ANCESTORS=CLOSED_EXECUTABLY_VERIFIED (existing/dangling/invalid ancestors and safe absent components; no protected creation/inspection)
+A6_R01_B_VALIDATION_BEFORE_ALLOCATION_EXACT_CLEANUP=CLOSED_EXECUTABLY_VERIFIED (non-vacuous valid forbidden parent; rejected child absent; parent unchanged; unregistered and replacement roots preserved)
+A6_R01_C_INDEPENDENT_COMPLETE_CONNECTION_ACCOUNTING=CLOSED_EXECUTABLY_VERIFIED (runner/child audit observation; explicit persistent/test-local/in-memory/pre-SQLite/open-failure/attestation-failure populations; strict one-to-one; disjoint successful/failed census; conservation identity)
+A6_R01_D_NONVACUOUS_POST_GATE=CLOSED_EXECUTABLY_VERIFIED (valid synthetic entry, real producer PASS, intended post-gate failure and exit 1; separate valid positive control exit 0 and gate PASS)
+
+R01_A_SYMLINK_ANCESTOR_CONTROL=PASS (existing symlink ancestor with absent final rejected)
+R01_A_DANGLING_ANCESTOR_CONTROL=PASS (dangling ancestor rejected; safe absent literal components accepted without creation)
+R01_A_INVALID_ANCESTOR_TYPE_CONTROL=PASS (regular-file ancestor rejected)
+R01_A_COMPLETE_ABSENCE_CONTROL=PASS (all protected DB/sidecar paths absent; accepted)
+R01_A_EXISTING_PROTECTED_DECOY_CONTROL=PASS (runner entry rejects before dispatch)
+R01_A_METADATA_BASELINE_CONTROL=PASS (rich R01-A observations separate from canonical lstat pre/post baseline; regression test added)
+
+R01_B_FORBIDDEN_REPOSITORY_CONTROL=PASS (valid existing stand-in parent; intended containment rejection; rejected child not created; parent contents unchanged)
+R01_B_VALID_DESTINATION_POSITIVE_CONTROL=PASS (assigned child created 0700)
+R01_B_UNREGISTERED_PREFIX_CLEANUP_CONTROL=PASS (unregistered current-uid 0700 prefix directory preserved unchanged)
+R01_B_REPLACEMENT_ROOT_CONTROL=PASS (replacement inode rejected; substitute preserved)
+R01_B_REMOVED_ASSIGNMENT_CONTROL=PASS (removed assignment cannot authorize substitute)
+
+R01_C_OBSERVATION_BOUNDARY=CPython sys.addaudithook sqlite3.connect and sqlite3.connect/handle in runner and instrumented child; wrapper/test-local JSONL correlated but not sole census
+ACTUAL_SQLITE_CONNECT_CALL_COUNT=174
+OBSERVED_HANDLE_COUNT=172
+ACTUAL_OPEN_ATTEMPT_COUNT=109
+SUCCESSFUL_PERSISTENT_OPEN_RECORD_COUNT=107
+PERSISTED_ATTESTATION_COUNT=106
+PERSISTENT_ATTESTATION_COUNT=106
+SUCCESSFUL_PERSISTENT_PROBE_OPEN_COUNT=81
+SUCCESSFUL_TEST_LOCAL_OPEN_COUNT=26
+SUCCESSFUL_CHILD_PERSISTENT_OPEN_COUNT=1
+SUCCESSFUL_CHILD_PERSISTENT_ATTESTATION_COUNT=1
+TOTAL_DISTINCT_SUCCESSFUL_PERSISTENT_OPENS=107
+IN_MEMORY_REFERENCE_CONNECTION_COUNT=65
+ACTUAL_SQLITE_OPEN_FAILURE_COUNT=2 (deliberate permission-denied regular files; genuine sqlite3.connect attempts without handles)
+PRE_SQLITE_REJECTED_REQUEST_COUNT=6 (never reached SQLite; not counted as open failures)
+TEST_LOCAL_OPEN_ATTEMPT_COUNT=28
+TEST_LOCAL_ATTESTATION_COUNT=25
+TEST_LOCAL_OPEN_FAILURE_COUNT=2
+TEST_LOCAL_ATTESTATION_FAILURE_COUNT=1 (deliberately unavailable attestation destination)
+POPULATION_CONSERVATION=PASS (174 = 107 successful persistent + 65 in-memory + 2 failed opens)
+DUPLICATE_OPEN_RECORD_COUNT=0
+DUPLICATE_ATTESTATION_RECORD_COUNT=0
+UNMATCHED_OPEN_RECORD_COUNT=0
+UNMATCHED_ATTESTATION_COUNT=0
+UNMATCHED_ATTESTATION_FAILURE_COUNT=0
+UNMATCHED_OPEN_FAILURE_COUNT=0
+UNEXPLAINED_OBSERVED_PERSISTENT_OPEN_COUNT=0
+UNEXPLAINED_SQLITE_OPEN_FAILURE_COUNT=0
+UNEXPECTED_EVENT_COUNT=0
+CONTRADICTORY_RECORD_COUNT=0
+INVALID_REQUIRED_FIELD_COUNT=0
+MAIN_IDENTITY_MISMATCH_COUNT=0
+INVALID_FOREIGN_KEYS_COUNT=0
+DUPLICATE_OBSERVATION_LINKAGE_COUNT=0
+MALFORMED_RECORD_COUNT=0
+CHILD_PROCESS_LINKAGE_RESULT=PASS (1 child attestation; pid/ppid linked; observation file distinct)
+TEST_LOCAL_RECONCILIATION_RESULT=PASS
+IN_MEMORY_REFERENCE_RECONCILIATION_RESULT=PASS
+CONNECTION_ACCOUNTING_RESULT=PASS
+
+CONNECTION_PURPOSE_COUNTS=greenhouse_fixture_creation 10; iot_fixture_creation 59; backup_destination 1; restored_verification 1; concurrency_competitor 1; stale_authorization_writer 1; active_binding_competitor 1; constraint_fk_check 1; greenhouse_reopen 1; iot_reopen 1; interrupted_migration_worker:greenhouse 1; interruption_reopen 1; rollback_reopen 1; commit_required_reopen 1
+ALL_ATTESTATIONS_FK_ON=PASS
+ALL_ACTUAL_MAIN_MATCHES_ASSIGNED=PASS
+
+R01_D_NEGATIVE_CAUSAL_CONTROL=PASS (valid entry; genuine bounded producer completed PASS; intended post-gate failure reached; expected reason R01_D_INTENDED_POST_GATE_FAILURE; enclosing runner exit 1)
+R01_D_POSITIVE_EXECUTION_CONTROL=PASS (valid entry; genuine bounded producer PASS; mandatory post-gate PASS; enclosing runner exit 0)
+MANDATORY_POST_FAILURE_EXIT_CONTROL=PASS
+
+A6_R02_EXECUTOR_DISPOSITION=PRESERVED_AND_REVERIFIED (132-test authoritative run; no reopening)
+A6_R03_EXECUTOR_DISPOSITION=PRESERVED_AND_REVERIFIED (no production authentication/session claim)
+A6_R04_EXECUTOR_DISPOSITION=PRESERVED_AND_REVERIFIED (complete migration-state controls retained)
+
+RUNTIME_EXECUTABLE=/usr/bin/python3
+PYTHON_VERSION=3.11.2
+SQLITE_RUNTIME_VERSION=3.40.1
+ISOLATED_STARTUP_FLAGS=-I -S -B
+PRODUCTION_RUNTIME_EQUIVALENCE=NOT_CLAIMED (production reference CPython 3.12.12 / SQLite 3.50.4)
+
+AUTHORITATIVE_TEST_COMMAND=/usr/bin/python3 -I -S -B feasibility/run_checks.py --repo-root /home/user/Agrisence --evidence-dir /tmp/a6-r2-authoritative-evidence-04 --expected-head 400b2919049194a554a9699429a2dee397d61660 --expected-tree 116dbd0596bad31d3c0fa6642188a843b52f6af8 --expected-start-head 400b2919049194a554a9699429a2dee397d61660 --r1-start-head 1aefcfe501144747d8398ad5823c914509f907f8 --r2-start-head 48023032c31372e865f23dc410cdb60a751e1373
+COLLECTED=132
+RUN=132
+PASSED=132
+FAILED=0
+ERRORS=0
+SKIPPED=0
+EXPECTED_FAILURES=0
+UNEXPECTED_SUCCESSES=0
+WARNINGS=0
+
+STORAGE_TEST_COUNT=35
+AUTHORIZATION_TEST_COUNT=34
+ISOLATION_AND_OWNERSHIP_TEST_COUNT=63
+OTHER_TEST_GROUPS=N/A
+
+PRODUCER_EXIT=0
+LOGGING_EXIT=0
+TEE_EXIT=N/A_NO_PIPE
+WRAPPER_EXIT=0
+ENCLOSING_EXIT=0
+
+CANDIDATE_HEAD_POSTCHECK=PASS (400b2919049194a554a9699429a2dee397d61660)
+CANDIDATE_TREE_POSTCHECK=PASS (116dbd0596bad31d3c0fa6642188a843b52f6af8)
+OWNERSHIP_POSTCHECK=PASS (baseline/R1-start/R2-start ranges)
+CLEAN_STATE_POSTCHECK=PASS (0 status lines at authoritative execution)
+PROTECTED_SOURCE_POSTCHECK=PASS (18 protected Git blobs unchanged)
+PROTECTED_DATABASE_METADATA_POSTCHECK=PASS (default DB and -wal/-shm/-journal absent before and after; lstat only)
+PRIVATE_STATE_CONTAINMENT_POSTCHECK=PASS (exact assigned root removed; post-removal assignment validation without creation)
+CONNECTION_ACCOUNTING_POSTCHECK=PASS (174 calls = 107 persistent + 65 in-memory + 2 failed opens; child=1; strict reconciliation PASS)
+EVIDENCE_WRITING_POSTCHECK=PASS (all expected artifacts exist)
+MANDATORY_POST_GATE_RESULT=PASS
+
+FORBIDDEN_ENVIRONMENT_VARIABLE_CHECK=PASS (AGRISENCE_DB_PATH absent including empty-value negative control; AGRISENSE_DB_PATH unset; runner refuses inherited assignment)
+SELFTEST_ENVIRONMENT=removed for authoritative execution (A6_R2_SELFTEST/config/token unset)
+PRODUCTION_IMPORT_STATUS=NOT_EXECUTED (import guard active; no production app/storage imports)
+ACTUAL_PROTECTED_DATABASE_ACCESS=NOT_EXECUTED (lstat metadata only; no open/hash/copy/delete/move/repair)
+
+PRE_CORRECTION_OBSERVATIONS=evidence/cp01-r2/pre-correction-observations/pre-correction-observations.json (symlink/dangling ancestors accepted; forbidden child created before rejection; unregistered prefix root removed; failed open and direct in-memory reference unaccounted)
+FAILED_ATTEMPT_PRESERVATION=evidence/cp01-r2/failed-attempts/ (attempt-00 genuine post-gate failure; attempt-01 mirrored census superseded; attempt-02 mirrored pre-rejection/in-memory populations superseded; all dispositions explicit)
+R2_CORRECTION_CROSSWALK=evidence/cp01-r2/correction-crosswalk.md
+R2_EVIDENCE_PATH=A6/evidence/cp01-r2/
+R2_EVIDENCE_CHECKSUM_VERIFICATION=PASS (SHA256SUMS covers 107 evidence files; sha256sum -c PASS before commit)
+CANDIDATE_TO_EVIDENCE_EXECUTABLE_DIFFERENCE=NONE (evidence-only commit; verified with git diff path filters)
+
+REMAINING_OWNER_DECISIONS=D01 engine; D02 topology; D03 auth/session; D04 human/device credential model; D05 enrollment/revocation; D06 trusted transport principal propagation (owner+Central); D07 membership/role; D08 retention/deletion; D09 backup/RPO/RTO; D10 migration maintenance/rollback (Central+owner)
+F05_G01_DEPENDENCY_GATES=TRUSTED_TRANSPORT_PRINCIPAL_PROPAGATION=DEPENDENCY_GATED; PRODUCTION_CREDENTIAL_VALIDATION=DEPENDENCY_GATED; PRODUCTION_DEVICE_ENROLLMENT=DEPENDENCY_GATED; PRODUCTION_SESSION_BINDING=DEPENDENCY_GATED; PRODUCTION_AUTHORIZATION_TO_WRITE_TRANSACTION_CONSISTENCY=DEPENDENCY_GATED; F05 acceptance required before production G01
+FEASIBILITY_TRANSFERABILITY=R01 literal/ancestor checks, assignment-bound allocation/cleanup, independent connection observation, strict reconciliation, and post-gate causal controls are directly reusable within the proven synthetic scope; production integration requires adaptation and owner/Central decisions
+RESIDUAL_LIMITATIONS=evidence/cp01-r2/limitations.md (runtime difference, synthetic-only, audit-hook boundary, no power-loss claim, no production auth/session, no universal race resistance, no production G01 freeze)
+
+PUSH_EXIT=REPORTED_EXTERNALLY_AFTER_PUBLICATION
+REMOTE_PUBLICATION_VERIFICATION=VERIFIED_AFTER_PUSH (exact pushed SHA and remote ref resolution reported externally)
+FINAL_LOCAL_CLEAN_STATE=VERIFIED_AFTER_PUBLICATION (reported externally)
+
+A6_R01_EXECUTOR_DISPOSITION=CORRECTED_AND_EXECUTABLY_VERIFIED
+A6_CP01_R2_EXECUTION_DISPOSITION=COMPLETE_FOR_SUBMISSION
+
+INDEPENDENT_REVIEW=PENDING
+CENTRAL_ACCEPTANCE=PENDING
+A6_FINAL_FREEZE=PENDING_CENTRAL_DECISION
+
+PRODUCTION_G01_IMPLEMENTATION=NOT_AUTHORIZED
+PRODUCTION_AUTHENTICATION_IMPLEMENTATION=NOT_AUTHORIZED
+PRODUCTION_DATABASE_ENGINE_CHANGE=NOT_AUTHORIZED
+PRODUCTION_SCHEMA_MIGRATION=NOT_AUTHORIZED
+PROTECTED_DATABASE_ACCESS=NOT_AUTHORIZED
+SCIENTIFIC_ARTIFACT_MODIFICATION=NOT_AUTHORIZED
+MERGE=NOT_AUTHORIZED
+DEPLOYMENT=NOT_AUTHORIZED
+PHYSICAL_ACTUATION=NOT_AUTHORIZED

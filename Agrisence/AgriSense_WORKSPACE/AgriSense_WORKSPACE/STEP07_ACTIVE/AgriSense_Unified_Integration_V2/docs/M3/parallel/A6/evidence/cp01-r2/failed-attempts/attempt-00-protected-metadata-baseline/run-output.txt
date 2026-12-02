@@ -1,0 +1,2 @@
+POSTCHECK_FAILURE RuntimeError: protected default database/sidecar metadata changed
+RUNNER_EXIT=1

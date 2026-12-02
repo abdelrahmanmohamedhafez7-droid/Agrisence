@@ -1,0 +1,14 @@
+ATTEMPT=01
+CANDIDATE=3d15bf88dc06034659f216aafb2aa3ce0cfe569d
+TREE=c8b85d5d9c5f749f68011fe3e457299a06d2374a
+PRODUCER=130/130 PASS
+ENCLOSING_EXIT=0
+MANDATORY_POST_GATE=PASS
+REASON=later review found the runner merged its live observation records with
+the same process's persisted mirror, double-counting connect calls and
+in-memory references in the final accounting census.
+CORRECTION=isolation.merge_observation_payloads deduplicates by process/sequence
+identity while retaining distinct child records; run_checks.py uses the merged
+payload. test_live_and_disk_mirror_observations_not_double_counted was added.
+Fixed in candidate a319fd11adf1cf8e0d257b4bf35104e93b3100a2.
+DISPOSITION=SUPERSEDED_ACCOUNTING_ARTIFACT_PRESERVED_NOT_FINAL_EVIDENCE

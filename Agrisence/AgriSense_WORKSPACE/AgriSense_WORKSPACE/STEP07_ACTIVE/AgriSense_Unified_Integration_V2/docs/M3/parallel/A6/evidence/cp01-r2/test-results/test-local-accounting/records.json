@@ -1,0 +1,1534 @@
+[
+  {
+    "destination": "/tmp/agrisense-a6-3iskryiy/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388437109075-d953c86b6632",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-3iskryiy",
+      "assigned_database_path": "/tmp/agrisense-a6-3iskryiy/recon.sqlite3",
+      "opened_at_monotonic_ns": 1388437124215,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-3iskryiy/attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388437109075-d953c86b6632",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-3iskryiy",
+      "assigned_database_path": "/tmp/agrisense-a6-3iskryiy/recon.sqlite3",
+      "opened_at_monotonic_ns": 1388437124215,
+      "event": "attested_open",
+      "observation_sequence": 1,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-3iskryiy/recon.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-3iskryiy/recon.sqlite3",
+      "device": 65024,
+      "inode": 532229,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-lu6huxgm/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_actual_sqlite_open_failure_is_distinct",
+      "connection_identity": "6678-1388441148406-3ed431d551fa",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "open_failure",
+      "assigned_private_root": "/tmp/agrisense-a6-lu6huxgm",
+      "assigned_database_path": "/tmp/agrisense-a6-lu6huxgm/failure.sqlite3",
+      "opened_at_monotonic_ns": 1388441161242,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-lu6huxgm/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_actual_sqlite_open_failure_is_distinct",
+      "connection_identity": "6678-1388441148406-3ed431d551fa",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "open_failure",
+      "assigned_private_root": "/tmp/agrisense-a6-lu6huxgm",
+      "assigned_database_path": "/tmp/agrisense-a6-lu6huxgm/failure.sqlite3",
+      "opened_at_monotonic_ns": 1388441161242,
+      "event": "open_failure",
+      "error_type": "OperationalError",
+      "error": "unable to open database file",
+      "observation_sequence": 3,
+      "observation_pid": 6678
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-yj93d89q/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388443271982-338a9362e256",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "noatt",
+      "assigned_private_root": "/tmp/agrisense-a6-yj93d89q",
+      "assigned_database_path": "/tmp/agrisense-a6-yj93d89q/noatt.sqlite3",
+      "opened_at_monotonic_ns": 1388443282499,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-yj93d89q/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388443271982-338a9362e256",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "noatt",
+      "assigned_private_root": "/tmp/agrisense-a6-yj93d89q",
+      "assigned_database_path": "/tmp/agrisense-a6-yj93d89q/noatt.sqlite3",
+      "opened_at_monotonic_ns": 1388443282499,
+      "event": "attestation_failure",
+      "error_type": "IsolationError",
+      "error": "connection audit persistence failed: [Errno 2] No such file or directory: '/tmp/agrisense-a6-yj93d89q/missing-dir/att.jsonl'",
+      "observation_sequence": 4,
+      "observation_pid": 6678
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-64vc1vm1/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388446708542-4bcca6663e14",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-64vc1vm1",
+      "assigned_database_path": "/tmp/agrisense-a6-64vc1vm1/hard.sqlite3",
+      "opened_at_monotonic_ns": 1388446717865,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-64vc1vm1/attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388446708542-4bcca6663e14",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-64vc1vm1",
+      "assigned_database_path": "/tmp/agrisense-a6-64vc1vm1/hard.sqlite3",
+      "opened_at_monotonic_ns": 1388446717865,
+      "event": "attested_open",
+      "observation_sequence": 6,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-64vc1vm1/hard.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-64vc1vm1/hard.sqlite3",
+      "device": 65024,
+      "inode": 532229,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-i7fwyrbd/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "t1",
+      "connection_identity": "6678-1388449130890-96067ead3fee",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-i7fwyrbd",
+      "assigned_database_path": "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3",
+      "opened_at_monotonic_ns": 1388449140782,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-i7fwyrbd/attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "t1",
+      "connection_identity": "6678-1388449130890-96067ead3fee",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-i7fwyrbd",
+      "assigned_database_path": "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3",
+      "opened_at_monotonic_ns": 1388449140782,
+      "event": "attested_open",
+      "observation_sequence": 8,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3",
+      "device": 65024,
+      "inode": 532229,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-i7fwyrbd/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "t1",
+      "connection_identity": "6678-1388450925306-e2a5f9a4ef3b",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "reopen",
+      "assigned_private_root": "/tmp/agrisense-a6-i7fwyrbd",
+      "assigned_database_path": "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3",
+      "opened_at_monotonic_ns": 1388450940883,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-i7fwyrbd/attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "t1",
+      "connection_identity": "6678-1388450925306-e2a5f9a4ef3b",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "reopen",
+      "assigned_private_root": "/tmp/agrisense-a6-i7fwyrbd",
+      "assigned_database_path": "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3",
+      "opened_at_monotonic_ns": 1388450940883,
+      "event": "attested_open",
+      "observation_sequence": 10,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-i7fwyrbd/conn.sqlite3",
+      "device": 65024,
+      "inode": 532229,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-djeer_7_/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388454695195-a3ba87e43f42",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-djeer_7_",
+      "assigned_database_path": "/tmp/agrisense-a6-djeer_7_/side.sqlite3",
+      "opened_at_monotonic_ns": 1388454708372,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-djeer_7_/attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "unspecified",
+      "connection_identity": "6678-1388454695195-a3ba87e43f42",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "initial",
+      "assigned_private_root": "/tmp/agrisense-a6-djeer_7_",
+      "assigned_database_path": "/tmp/agrisense-a6-djeer_7_/side.sqlite3",
+      "opened_at_monotonic_ns": 1388454708372,
+      "event": "attested_open",
+      "observation_sequence": 12,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-djeer_7_/side.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-djeer_7_/side.sqlite3",
+      "device": 65024,
+      "inode": 532229,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ukit4xzb/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_actual_main_mismatch_rejected",
+      "connection_identity": "6678-1388903754395-c2914bb3be7d",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ukit4xzb",
+      "assigned_database_path": "/tmp/agrisense-a6-ukit4xzb/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388903765302,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ukit4xzb/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_actual_main_mismatch_rejected",
+      "connection_identity": "6678-1388903754395-c2914bb3be7d",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ukit4xzb",
+      "assigned_database_path": "/tmp/agrisense-a6-ukit4xzb/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388903765302,
+      "event": "attested_open",
+      "observation_sequence": 14,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-ukit4xzb/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-ukit4xzb/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ctf7qc1o/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_assigned_root_mismatch_rejected",
+      "connection_identity": "6678-1388907565321-1eda50b8302a",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ctf7qc1o",
+      "assigned_database_path": "/tmp/agrisense-a6-ctf7qc1o/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388907574057,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ctf7qc1o/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_assigned_root_mismatch_rejected",
+      "connection_identity": "6678-1388907565321-1eda50b8302a",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ctf7qc1o",
+      "assigned_database_path": "/tmp/agrisense-a6-ctf7qc1o/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388907574057,
+      "event": "attested_open",
+      "observation_sequence": 16,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-ctf7qc1o/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-ctf7qc1o/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-xzpcsbi7/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_candidate_mismatch_rejected",
+      "connection_identity": "6678-1388910563106-8bd221408a66",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-xzpcsbi7",
+      "assigned_database_path": "/tmp/agrisense-a6-xzpcsbi7/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388910571959,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-xzpcsbi7/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_candidate_mismatch_rejected",
+      "connection_identity": "6678-1388910563106-8bd221408a66",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-xzpcsbi7",
+      "assigned_database_path": "/tmp/agrisense-a6-xzpcsbi7/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388910571959,
+      "event": "attested_open",
+      "observation_sequence": 18,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-xzpcsbi7/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-xzpcsbi7/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-iqv5qz08/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_child_linkage_required_and_validated",
+      "connection_identity": "6678-1388913224116-6ed52451cc0c",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-iqv5qz08",
+      "assigned_database_path": "/tmp/agrisense-a6-iqv5qz08/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388913231245,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-iqv5qz08/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_child_linkage_required_and_validated",
+      "connection_identity": "6678-1388913224116-6ed52451cc0c",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-iqv5qz08",
+      "assigned_database_path": "/tmp/agrisense-a6-iqv5qz08/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388913231245,
+      "event": "attested_open",
+      "observation_sequence": 20,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-iqv5qz08/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-iqv5qz08/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-5myckm2w/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_database_path_mismatch_rejected",
+      "connection_identity": "6678-1388915732208-e8ee3693044e",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-5myckm2w",
+      "assigned_database_path": "/tmp/agrisense-a6-5myckm2w/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388915739105,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-5myckm2w/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_database_path_mismatch_rejected",
+      "connection_identity": "6678-1388915732208-e8ee3693044e",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-5myckm2w",
+      "assigned_database_path": "/tmp/agrisense-a6-5myckm2w/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388915739105,
+      "event": "attested_open",
+      "observation_sequence": 22,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-5myckm2w/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-5myckm2w/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-vlbwm2i1/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_duplicate_attestation_identity_rejected",
+      "connection_identity": "6678-1388918764731-d1250bc9e4e7",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-vlbwm2i1",
+      "assigned_database_path": "/tmp/agrisense-a6-vlbwm2i1/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388918772181,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-vlbwm2i1/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_duplicate_attestation_identity_rejected",
+      "connection_identity": "6678-1388918764731-d1250bc9e4e7",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-vlbwm2i1",
+      "assigned_database_path": "/tmp/agrisense-a6-vlbwm2i1/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388918772181,
+      "event": "attested_open",
+      "observation_sequence": 24,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-vlbwm2i1/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-vlbwm2i1/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-wg_4vwpa/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_duplicate_open_identity_rejected",
+      "connection_identity": "6678-1388921833935-17ee139437ce",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-wg_4vwpa",
+      "assigned_database_path": "/tmp/agrisense-a6-wg_4vwpa/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388921840641,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-wg_4vwpa/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_duplicate_open_identity_rejected",
+      "connection_identity": "6678-1388921833935-17ee139437ce",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-wg_4vwpa",
+      "assigned_database_path": "/tmp/agrisense-a6-wg_4vwpa/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388921840641,
+      "event": "attested_open",
+      "observation_sequence": 26,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-wg_4vwpa/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-wg_4vwpa/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-v4jsdd_u/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_invalid_foreign_keys_rejected",
+      "connection_identity": "6678-1388924723718-536b46d39115",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-v4jsdd_u",
+      "assigned_database_path": "/tmp/agrisense-a6-v4jsdd_u/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388924730460,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-v4jsdd_u/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_invalid_foreign_keys_rejected",
+      "connection_identity": "6678-1388924723718-536b46d39115",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-v4jsdd_u",
+      "assigned_database_path": "/tmp/agrisense-a6-v4jsdd_u/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388924730460,
+      "event": "attested_open",
+      "observation_sequence": 28,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-v4jsdd_u/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-v4jsdd_u/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ju_95p8f/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_invalid_required_field_value_rejected",
+      "connection_identity": "6678-1388927682841-7ba4f472101e",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ju_95p8f",
+      "assigned_database_path": "/tmp/agrisense-a6-ju_95p8f/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388927692628,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ju_95p8f/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_invalid_required_field_value_rejected",
+      "connection_identity": "6678-1388927682841-7ba4f472101e",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ju_95p8f",
+      "assigned_database_path": "/tmp/agrisense-a6-ju_95p8f/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388927692628,
+      "event": "attested_open",
+      "observation_sequence": 30,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-ju_95p8f/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-ju_95p8f/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-awcnz02a/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_live_and_disk_mirror_observations_not_double_counted",
+      "connection_identity": "6678-1388931110035-30d0278d0fb5",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-awcnz02a",
+      "assigned_database_path": "/tmp/agrisense-a6-awcnz02a/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388931123059,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-awcnz02a/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_live_and_disk_mirror_observations_not_double_counted",
+      "connection_identity": "6678-1388931110035-30d0278d0fb5",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-awcnz02a",
+      "assigned_database_path": "/tmp/agrisense-a6-awcnz02a/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388931123059,
+      "event": "attested_open",
+      "observation_sequence": 32,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-awcnz02a/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-awcnz02a/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-58n2fxns/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_missing_required_attestation_rejected",
+      "connection_identity": "6678-1388934120604-d5d27288d281",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-58n2fxns",
+      "assigned_database_path": "/tmp/agrisense-a6-58n2fxns/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388934128523,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-58n2fxns/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_missing_required_attestation_rejected",
+      "connection_identity": "6678-1388934120604-d5d27288d281",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-58n2fxns",
+      "assigned_database_path": "/tmp/agrisense-a6-58n2fxns/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388934128523,
+      "event": "attested_open",
+      "observation_sequence": 34,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-58n2fxns/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-58n2fxns/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-bw3n3wq4/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_missing_required_field_rejected",
+      "connection_identity": "6678-1388936792892-c060d39619b8",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-bw3n3wq4",
+      "assigned_database_path": "/tmp/agrisense-a6-bw3n3wq4/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388936799781,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-bw3n3wq4/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_missing_required_field_rejected",
+      "connection_identity": "6678-1388936792892-c060d39619b8",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-bw3n3wq4",
+      "assigned_database_path": "/tmp/agrisense-a6-bw3n3wq4/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388936799781,
+      "event": "attested_open",
+      "observation_sequence": 36,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-bw3n3wq4/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-bw3n3wq4/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-q1t9garf/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_population_conservation_identity",
+      "connection_identity": "6678-1388939535985-64054a8ab69c",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-q1t9garf",
+      "assigned_database_path": "/tmp/agrisense-a6-q1t9garf/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388939544033,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-q1t9garf/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_population_conservation_identity",
+      "connection_identity": "6678-1388939535985-64054a8ab69c",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-q1t9garf",
+      "assigned_database_path": "/tmp/agrisense-a6-q1t9garf/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388939544033,
+      "event": "attested_open",
+      "observation_sequence": 38,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-q1t9garf/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-q1t9garf/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/a6-conservation-2erc26k3/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "conservation",
+      "connection_identity": "6678-1388941575931-2e6f93609db8",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "ok",
+      "assigned_private_root": "/tmp/a6-conservation-2erc26k3",
+      "assigned_database_path": "/tmp/a6-conservation-2erc26k3/ok.sqlite3",
+      "opened_at_monotonic_ns": 1388941585250,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/a6-conservation-2erc26k3/attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "conservation",
+      "connection_identity": "6678-1388941575931-2e6f93609db8",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "ok",
+      "assigned_private_root": "/tmp/a6-conservation-2erc26k3",
+      "assigned_database_path": "/tmp/a6-conservation-2erc26k3/ok.sqlite3",
+      "opened_at_monotonic_ns": 1388941585250,
+      "event": "attested_open",
+      "observation_sequence": 40,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/a6-conservation-2erc26k3/ok.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/a6-conservation-2erc26k3/ok.sqlite3",
+      "device": 65024,
+      "inode": 532235,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/a6-conservation-2erc26k3/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "conservation",
+      "connection_identity": "6678-1388943158416-f7d95f044dd9",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "open_failure",
+      "assigned_private_root": "/tmp/a6-conservation-2erc26k3",
+      "assigned_database_path": "/tmp/a6-conservation-2erc26k3/denied.sqlite3",
+      "opened_at_monotonic_ns": 1388943166560,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/a6-conservation-2erc26k3/accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "conservation",
+      "connection_identity": "6678-1388943158416-f7d95f044dd9",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "open_failure",
+      "assigned_private_root": "/tmp/a6-conservation-2erc26k3",
+      "assigned_database_path": "/tmp/a6-conservation-2erc26k3/denied.sqlite3",
+      "opened_at_monotonic_ns": 1388943166560,
+      "event": "open_failure",
+      "error_type": "OperationalError",
+      "error": "unable to open database file",
+      "observation_sequence": 44,
+      "observation_pid": 6678
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-0bnwghfo/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_process_or_test_mismatch_rejected",
+      "connection_identity": "6678-1388945284078-4d4b59418a24",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-0bnwghfo",
+      "assigned_database_path": "/tmp/agrisense-a6-0bnwghfo/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388945290782,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-0bnwghfo/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_process_or_test_mismatch_rejected",
+      "connection_identity": "6678-1388945284078-4d4b59418a24",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-0bnwghfo",
+      "assigned_database_path": "/tmp/agrisense-a6-0bnwghfo/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388945290782,
+      "event": "attested_open",
+      "observation_sequence": 45,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-0bnwghfo/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-0bnwghfo/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-0z9_15by/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_purpose_mismatch_rejected",
+      "connection_identity": "6678-1388949430759-545ff49ef6b7",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-0z9_15by",
+      "assigned_database_path": "/tmp/agrisense-a6-0z9_15by/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388949439876,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-0z9_15by/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_purpose_mismatch_rejected",
+      "connection_identity": "6678-1388949430759-545ff49ef6b7",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-0z9_15by",
+      "assigned_database_path": "/tmp/agrisense-a6-0z9_15by/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388949439876,
+      "event": "attested_open",
+      "observation_sequence": 47,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-0z9_15by/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-0z9_15by/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-egv8zl0s/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unexpected_event_type_rejected",
+      "connection_identity": "6678-1388951877018-affc87451c45",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-egv8zl0s",
+      "assigned_database_path": "/tmp/agrisense-a6-egv8zl0s/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388951883972,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-egv8zl0s/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unexpected_event_type_rejected",
+      "connection_identity": "6678-1388951877018-affc87451c45",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-egv8zl0s",
+      "assigned_database_path": "/tmp/agrisense-a6-egv8zl0s/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388951883972,
+      "event": "attested_open",
+      "observation_sequence": 49,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-egv8zl0s/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-egv8zl0s/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ylzmz0hx/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unexplained_observed_persistent_connection_rejected",
+      "connection_identity": "6678-1388954451698-a013a1e38d43",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ylzmz0hx",
+      "assigned_database_path": "/tmp/agrisense-a6-ylzmz0hx/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388954459506,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-ylzmz0hx/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unexplained_observed_persistent_connection_rejected",
+      "connection_identity": "6678-1388954451698-a013a1e38d43",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-ylzmz0hx",
+      "assigned_database_path": "/tmp/agrisense-a6-ylzmz0hx/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388954459506,
+      "event": "attested_open",
+      "observation_sequence": 51,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-ylzmz0hx/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-ylzmz0hx/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-d2cnsyda/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unmatched_attestation_rejected",
+      "connection_identity": "6678-1388956992800-48b5aecb13d2",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-d2cnsyda",
+      "assigned_database_path": "/tmp/agrisense-a6-d2cnsyda/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388956999761,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-d2cnsyda/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unmatched_attestation_rejected",
+      "connection_identity": "6678-1388956992800-48b5aecb13d2",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-d2cnsyda",
+      "assigned_database_path": "/tmp/agrisense-a6-d2cnsyda/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388956999761,
+      "event": "attested_open",
+      "observation_sequence": 53,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-d2cnsyda/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-d2cnsyda/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-sm0rt8wa/strict-accounting.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_open",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_valid_pair_positive_control",
+      "connection_identity": "6678-1388959440071-70b630429a7a",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-sm0rt8wa",
+      "assigned_database_path": "/tmp/agrisense-a6-sm0rt8wa/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388959448002,
+      "event": "open_attempt"
+    }
+  },
+  {
+    "destination": "/tmp/agrisense-a6-sm0rt8wa/strict-attestations.jsonl",
+    "record": {
+      "record_kind": "genuine_persistent_attestation",
+      "execution_candidate": "test-candidate",
+      "test_identity": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_valid_pair_positive_control",
+      "connection_identity": "6678-1388959440071-70b630429a7a",
+      "process_identity": {
+        "pid": 6678,
+        "ppid": 6677
+      },
+      "child_process": false,
+      "connection_population": "test_local_isolation_control",
+      "connection_purpose": "strict_positive",
+      "assigned_private_root": "/tmp/agrisense-a6-sm0rt8wa",
+      "assigned_database_path": "/tmp/agrisense-a6-sm0rt8wa/strict.sqlite3",
+      "opened_at_monotonic_ns": 1388959448002,
+      "event": "attested_open",
+      "observation_sequence": 55,
+      "observation_pid": 6678,
+      "database_list": [
+        [
+          0,
+          "main",
+          "/tmp/agrisense-a6-sm0rt8wa/strict.sqlite3"
+        ]
+      ],
+      "main_path": "/tmp/agrisense-a6-sm0rt8wa/strict.sqlite3",
+      "device": 65024,
+      "inode": 532231,
+      "uid": 1001,
+      "mode": "0o600",
+      "foreign_keys": 1,
+      "journal_mode": "delete"
+    }
+  }
+]

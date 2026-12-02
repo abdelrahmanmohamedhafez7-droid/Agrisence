@@ -1,0 +1,14 @@
+ATTEMPT=00
+CANDIDATE=109db6c2448b47aa7f6718d7e15f9a6b5ff947e9
+TREE=b1b48c980d60c028bd5c37ba14da031b4ba176d7
+PRODUCER=129/129 PASS
+ENCLOSING_EXIT=1
+REASON=mandatory post-gate compared R01-A's richer protected-absence
+observations to the canonical lstat metadata baseline. These structures were
+not like-for-like even though all protected DB/sidecar paths remained absent.
+CORRECTION=run_checks.py records isolation.protected_metadata(protected_paths)
+as the canonical baseline while retaining validate_protected_state() as the
+literal ancestor gate. test_protected_metadata_baseline_is_like_for_like was
+added. Fixed in candidate 3d15bf88dc06034659f216aafb2aa3ce0cfe569d.
+DISPOSITION=GENUINE_FAILED_ATTEMPT_PRESERVED_NOT_ACCEPTANCE_RESULT
+PROTECTED_MATERIAL=remained absent before and after; metadata only.

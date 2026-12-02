@@ -1,0 +1,152 @@
+{
+  "entry": {
+    "protected_state_gate": {
+      "protected_paths": [
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal"
+      ],
+      "observations": {
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+          "exists": false,
+          "accepted_absence": true,
+          "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3",
+          "missing_components": [
+            "agrisense_state.sqlite3"
+          ]
+        },
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+          "exists": false,
+          "accepted_absence": true,
+          "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal",
+          "missing_components": [
+            "agrisense_state.sqlite3-wal"
+          ]
+        },
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+          "exists": false,
+          "accepted_absence": true,
+          "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm",
+          "missing_components": [
+            "agrisense_state.sqlite3-shm"
+          ]
+        },
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": {
+          "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+          "exists": false,
+          "accepted_absence": true,
+          "missing_from": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal",
+          "missing_components": [
+            "agrisense_state.sqlite3-journal"
+          ]
+        }
+      },
+      "ancestor_observations": {
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": {
+          "existing_ancestors": [
+            {
+              "path": "/home",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 0,
+              "mode": "0o755",
+              "size": 60,
+              "inode": 210,
+              "device": 65024
+            },
+            {
+              "path": "/home/user",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o700",
+              "size": 128,
+              "inode": 133,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o755",
+              "size": 4096,
+              "inode": 528596,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence/Agrisence",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o755",
+              "size": 4096,
+              "inode": 528644,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o755",
+              "size": 60,
+              "inode": 528668,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o755",
+              "size": 60,
+              "inode": 528669,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o755",
+              "size": 60,
+              "inode": 528670,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+              "exists": true,
+              "is_symlink": false,
+              "is_regular": false,
+              "is_directory": true,
+              "uid": 1001,
+              "mode": "0o755",
+              "size": 4096,
+              "inode": 528671,
+              "device": 65024
+            },
+            {
+              "path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data",
+              "exists": true,
+              "is_symlink": false,
+  
+RUNNER_EXIT=0

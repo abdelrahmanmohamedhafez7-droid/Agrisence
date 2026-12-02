@@ -1,0 +1,53 @@
+{
+  "runner_assignments": {
+    "execution": {
+      "assignment_id": "ed60ee5fddf2bd01c7c3f3d489f8af14",
+      "path": "/tmp/agrisense-a6-jznocyf7",
+      "purpose": "execution_data_root",
+      "execution_association": "A6-CP01-R2 pid=3792 candidate=109db6c2448b47aa7f6718d7e15f9a6b5ff947e9",
+      "device": 65024,
+      "inode": 531927,
+      "uid": 1001,
+      "mode": 448,
+      "pid": 3792,
+      "cleanup_authorized": true,
+      "removed": false
+    },
+    "evidence": {
+      "assignment_id": "597242885058ddfe87ea5338fa0ef27a",
+      "path": "/tmp/a6-r2-authoritative-evidence",
+      "purpose": "evidence_root",
+      "execution_association": "A6-CP01-R2 pid=3792 candidate=109db6c2448b47aa7f6718d7e15f9a6b5ff947e9",
+      "device": 65024,
+      "inode": 531923,
+      "uid": 1001,
+      "mode": 448,
+      "pid": 3792,
+      "cleanup_authorized": true,
+      "removed": false
+    }
+  },
+  "controls": [
+    {
+      "control": "test_runner_success_positive_execution_control",
+      "control_entry_conditions": "VALID",
+      "actual_entry_gate": "PASS",
+      "producer_dispatch_reached": true,
+      "bounded_producer_completed": true,
+      "bounded_producer_result": "PASS",
+      "post_gate": "PASS",
+      "actual_enclosing_runner_exit": 0
+    },
+    {
+      "control": "test_successful_producer_cannot_override_failed_post_gate",
+      "control_entry_conditions": "VALID",
+      "actual_entry_gate": "PASS",
+      "producer_dispatch_reached": true,
+      "bounded_producer_completed": true,
+      "bounded_producer_result": "PASS",
+      "intended_post_gate_failure_reached": true,
+      "expected_failure_reason": "R01_D_INTENDED_POST_GATE_FAILURE",
+      "actual_enclosing_runner_exit": 1
+    }
+  ]
+}

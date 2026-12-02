@@ -1,0 +1,37 @@
+{
+  "hook_errors": [],
+  "in_memory_references": [],
+  "pid": 4914,
+  "ppid": 4567,
+  "pre_sqlite_rejections": [],
+  "records": [
+    {
+      "accounting_destination": "/tmp/agrisense-a6-dd4mh3sm/connection-accounting.jsonl",
+      "attestation_destination": "/tmp/agrisense-a6-dd4mh3sm/database-attestations.jsonl",
+      "authoritative_accounting": "/tmp/agrisense-a6-dd4mh3sm/connection-accounting.jsonl",
+      "authoritative_attestation": "/tmp/agrisense-a6-dd4mh3sm/database-attestations.jsonl",
+      "authoritative_private_root": "/tmp/agrisense-a6-dd4mh3sm",
+      "connection_purpose": "interrupted_migration_worker:greenhouse",
+      "database": "/tmp/agrisense-a6-dd4mh3sm/gh-interrupt-test_subprocess_interruption_before_commit_leaves_legacy_state.sqlite3",
+      "event": "sqlite3.connect",
+      "expected_failure": null,
+      "is_memory": false,
+      "matched_handle": true,
+      "pid": 4914,
+      "ppid": 4567,
+      "private_root_env": "/tmp/agrisense-a6-dd4mh3sm",
+      "sequence": 1,
+      "test_identity": "feasibility.tests.test_storage_feasibility.ProcessInterruptionTests.test_subprocess_interruption_before_commit_leaves_legacy_state"
+    },
+    {
+      "connect_sequence": 1,
+      "database": "/tmp/agrisense-a6-dd4mh3sm/gh-interrupt-test_subprocess_interruption_before_commit_leaves_legacy_state.sqlite3",
+      "event": "sqlite3.connect/handle",
+      "matched": true,
+      "pid": 4914,
+      "ppid": 4567,
+      "sequence": 2
+    }
+  ],
+  "runner_pid": 4567
+}

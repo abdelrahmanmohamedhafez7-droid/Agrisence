@@ -1,0 +1,627 @@
+{
+  "OBSERVATION_BOUNDARY": "CPython sys.addaudithook sqlite3.connect and sqlite3.connect/handle events in the runner process and instrumented child processes; wrapper/test-local JSONL records are correlated but not the sole census",
+  "actual_open_attempt_count": 109,
+  "successful_persistent_open_record_count": 107,
+  "persisted_attestation_count": 106,
+  "persisted_persistent_attestation_count": 106,
+  "successful_persistent_probe_open_count": 81,
+  "successful_test_local_persistent_open_count": 26,
+  "successful_child_persistent_open_count": 1,
+  "successful_child_persistent_attestation_count": 1,
+  "total_distinct_successful_persistent_opens": 107,
+  "in_memory_reference_connection_count": 65,
+  "actual_sqlite_connect_call_count": 174,
+  "actual_sqlite_open_failure_count": 2,
+  "pre_sqlite_rejected_request_count": 6,
+  "duplicate_open_record_count": 0,
+  "duplicate_attestation_record_count": 0,
+  "duplicate_open_identities": [],
+  "duplicate_attestation_identities": [],
+  "unmatched_open_record_count": 0,
+  "unmatched_attestation_count": 0,
+  "unmatched_connections": [],
+  "unmatched_attestations": [],
+  "unmatched_attestation_failure_count": 0,
+  "unmatched_open_failure_count": 0,
+  "unexpected_event_count": 0,
+  "unexplained_observed_persistent_open_count": 0,
+  "unexplained_observed_persistent_opens": [],
+  "unexplained_sqlite_open_failure_count": 0,
+  "unexplained_sqlite_open_failures": [],
+  "contradictory_record_count": 0,
+  "contradictory_records": [],
+  "invalid_required_field_count": 0,
+  "invalid_records": [],
+  "main_identity_mismatch_count": 0,
+  "invalid_foreign_keys_count": 0,
+  "duplicate_observation_linkage_count": 0,
+  "observed_handle_count": 172,
+  "child_process_attestation_count": 1,
+  "synthetic_other_process_observation_count": 0,
+  "child_process_parent_mismatch": [],
+  "child_process_linkage_result": "PASS",
+  "test_local_reconciliation_result": "PASS",
+  "test_local_open_count": 28,
+  "test_local_attestation_count": 25,
+  "in_memory_reference_reconciliation_result": "PASS",
+  "in_memory_reference_records": [
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "memory",
+      "test_identity": "conservation",
+      "observation_sequence": 42,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 67,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 69,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 73,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 75,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 77,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 81,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 83,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 87,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 89,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 93,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 97,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 101,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 105,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 109,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 113,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 117,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 123,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 125,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 129,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 139,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 143,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 147,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 153,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 157,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 161,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 165,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 169,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 177,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 189,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 191,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 211,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 215,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 219,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 223,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 227,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 231,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 235,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 239,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 243,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 247,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 251,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 255,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 259,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 263,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 267,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 271,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 275,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 279,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 283,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 287,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 291,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 295,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 299,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 303,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 307,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 311,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 315,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 319,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 323,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 327,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 331,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 335,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 339,
+      "observation_pid": 6678
+    },
+    {
+      "pid": 6678,
+      "ppid": 6677,
+      "purpose": "structural_reference_in_memory",
+      "test_identity": "feasibility.storage.migration_experiment._expected_shadow_reference",
+      "observation_sequence": 343,
+      "observation_pid": 6678
+    }
+  ],
+  "pre_sqlite_rejections": [
+    {
+      "reason": "database is a symlink or dangling alias",
+      "database": "/tmp/agrisense-a6-ox4z8f90/dangling.sqlite3",
+      "purpose": "dangling",
+      "test_identity": "unspecified",
+      "pid": 6678,
+      "ppid": 6677
+    },
+    {
+      "reason": "database is not a regular file",
+      "database": "/tmp/agrisense-a6-2l1759sl/dir.sqlite3",
+      "purpose": "dir",
+      "test_identity": "unspecified",
+      "pid": 6678,
+      "ppid": 6677
+    },
+    {
+      "reason": "database has hardlink aliases (nlink=2)",
+      "database": "/tmp/agrisense-a6-64vc1vm1/hard-alias.sqlite3",
+      "purpose": "alias",
+      "test_identity": "unspecified",
+      "pid": 6678,
+      "ppid": 6677
+    },
+    {
+      "reason": "database is not a regular file",
+      "database": "/tmp/agrisense-a6-2s4boi9l/pre-reject.sqlite3",
+      "purpose": "pre_sqlite_reject",
+      "test_identity": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_pre_sqlite_rejection_is_not_an_open_failure",
+      "pid": 6678,
+      "ppid": 6677
+    },
+    {
+      "reason": "sidecar is a symlink/dangling alias: /tmp/agrisense-a6-djeer_7_/side.sqlite3-wal",
+      "database": "/tmp/agrisense-a6-djeer_7_/side.sqlite3",
+      "purpose": "sidecar",
+      "test_identity": "unspecified",
+      "pid": 6678,
+      "ppid": 6677
+    },
+    {
+      "reason": "database must be a direct child of the private root",
+      "database": "/tmp/a6-conservation-2erc26k3",
+      "purpose": "fail",
+      "test_identity": "conservation",
+      "pid": 6678,
+      "ppid": 6677
+    }
+  ],
+  "malformed_record_count": 0,
+  "connection_accounting_result": "PASS",
+  "population_conservation": {
+    "identity": "actual_sqlite_connect_call_count == successful_persistent_open_record_count + in_memory_reference_connection_count + actual_sqlite_open_failure_count",
+    "lhs": 174,
+    "rhs": 174,
+    "holds": true
+  }
+}

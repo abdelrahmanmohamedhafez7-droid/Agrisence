@@ -1,0 +1,675 @@
+{
+  "collected": 132,
+  "run": 132,
+  "passed": 132,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "expected_failures": 0,
+  "unexpected_successes": 0,
+  "warnings": 0,
+  "warning_messages": [],
+  "records": [
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_accounting_reconciliation_detects_unmatched_records",
+      "outcome": "PASS",
+      "duration_s": 0.003948
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_actual_sqlite_open_failure_is_distinct",
+      "outcome": "PASS",
+      "duration_s": 0.002259
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_attestation_failure_prevents_pass",
+      "outcome": "PASS",
+      "duration_s": 0.002292
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_dangling_database_alias_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000585
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_existing_directory_at_db_path_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000486
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_hardlink_alias_rejected_before_open",
+      "outcome": "PASS",
+      "duration_s": 0.002429
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_initial_reopen_and_distinct_connection_identities",
+      "outcome": "PASS",
+      "duration_s": 0.004307
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_pre_sqlite_rejection_is_not_an_open_failure",
+      "outcome": "PASS",
+      "duration_s": 0.000965
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.CompleteConnectionBoundaryTests.test_sidecar_symlink_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002932
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_decoy_isolation_controls",
+      "outcome": "PASS",
+      "duration_s": 0.000895
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_forbidden_misspelled_variable_fails_closed",
+      "outcome": "PASS",
+      "duration_s": 0.000287
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_inherited_assignment_outside_private_root_fails_closed",
+      "outcome": "PASS",
+      "duration_s": 0.000558
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.IsolationEnvironmentTests.test_traversal_and_symlink_database_paths_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000867
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.MandatoryPostGateTests.test_post_gate_rejects_changed_head_and_dirty_state",
+      "outcome": "PASS",
+      "duration_s": 0.079908
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.MandatoryPostGateTests.test_runner_rejects_unexpected_protected_state_before_dispatch",
+      "outcome": "PASS",
+      "duration_s": 0.033067
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_negative_controls_are_causal",
+      "outcome": "PASS",
+      "duration_s": 0.058115
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.OwnershipControlTests.test_repository_scope_guard_rejects_escape",
+      "outcome": "PASS",
+      "duration_s": 0.0002
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_dangling_alias_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000597
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_existing_regular_file_as_directory_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000677
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_existing_unsafe_permissions_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000515
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_registered_assignment_cleanup_positive_control",
+      "outcome": "PASS",
+      "duration_s": 0.000449
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_remove_private_root_refuses_unassigned_directory",
+      "outcome": "PASS",
+      "duration_s": 0.000475
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_removed_assignment_cannot_authorize_substitute",
+      "outcome": "PASS",
+      "duration_s": 0.000521
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_replaced_root_identity_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000529
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_repository_destination_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000821
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_symlinked_parent_rejected_without_target_creation",
+      "outcome": "PASS",
+      "duration_s": 0.000781
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_traversal_rejected_without_creation",
+      "outcome": "PASS",
+      "duration_s": 0.000418
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_valid_destination_created_with_private_mode",
+      "outcome": "PASS",
+      "duration_s": 0.000932
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.PrivateDestinationTests.test_valid_destination_positive_control",
+      "outcome": "PASS",
+      "duration_s": 0.000628
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_canonical_existing_parent_absent_file_accepted",
+      "outcome": "PASS",
+      "duration_s": 0.000895
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_complete_absence_is_accepted",
+      "outcome": "PASS",
+      "duration_s": 0.000839
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_dangling_ancestor_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000407
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_dangling_symlink_not_treated_as_absent",
+      "outcome": "PASS",
+      "duration_s": 0.000753
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_directory_at_database_path_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000764
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_each_sidecar_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.001759
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_existing_database_rejected_before_connection",
+      "outcome": "PASS",
+      "duration_s": 0.000733
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_existing_symlink_ancestor_with_absent_final_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000506
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_invalid_ancestor_type_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000448
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_legitimate_absent_components_handled_without_creation",
+      "outcome": "PASS",
+      "duration_s": 0.000456
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.ProtectedStateGateTests.test_traversal_and_noncanonical_ancestors_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.000317
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.RunnerBoundaryCausalTests.test_protected_metadata_baseline_is_like_for_like",
+      "outcome": "PASS",
+      "duration_s": 0.000457
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.RunnerBoundaryCausalTests.test_runner_entry_gate_rejects_protected_decoy",
+      "outcome": "PASS",
+      "duration_s": 0.056862
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.RunnerBoundaryCausalTests.test_runner_success_positive_execution_control",
+      "outcome": "PASS",
+      "duration_s": 0.099883
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.RunnerBoundaryCausalTests.test_successful_producer_cannot_override_failed_post_gate",
+      "outcome": "PASS",
+      "duration_s": 0.098863
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_actual_main_mismatch_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.003873
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_assigned_root_mismatch_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002978
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_candidate_mismatch_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002673
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_child_linkage_required_and_validated",
+      "outcome": "PASS",
+      "duration_s": 0.002455
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_database_path_mismatch_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.0029
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_duplicate_attestation_identity_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.003178
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_duplicate_open_identity_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002835
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_invalid_foreign_keys_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002893
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_invalid_required_field_value_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.003233
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_live_and_disk_mirror_observations_not_double_counted",
+      "outcome": "PASS",
+      "duration_s": 0.00307
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_missing_required_attestation_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002768
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_missing_required_field_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002675
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_population_conservation_identity",
+      "outcome": "PASS",
+      "duration_s": 0.005791
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_process_or_test_mismatch_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.003852
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_purpose_mismatch_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002682
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unexpected_event_type_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002491
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unexplained_observed_persistent_connection_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002576
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_unmatched_attestation_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.002366
+    },
+    {
+      "id": "feasibility.tests.test_isolation_controls.StrictReconciliationCausalTests.test_valid_pair_positive_control",
+      "outcome": "PASS",
+      "duration_s": 0.002306
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.BackupRestoreTests.test_nonempty_backup_restore_is_logically_equivalent",
+      "outcome": "PASS",
+      "duration_s": 0.046395
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.BackupRestoreTests.test_raw_copy_note_is_not_used_as_consistency_evidence",
+      "outcome": "PASS",
+      "duration_s": 0.030682
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompleteMigrationStateTests.test_complete_valid_plan_idempotence_unchanged",
+      "outcome": "PASS",
+      "duration_s": 0.166195
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompleteMigrationStateTests.test_marker_with_materially_malformed_schema_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.179322
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompleteMigrationStateTests.test_marker_with_missing_table_rejected_unchanged",
+      "outcome": "PASS",
+      "duration_s": 0.174395
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompleteMigrationStateTests.test_missing_required_check_constraint_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.172925
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompleteMigrationStateTests.test_partial_schema_without_marker_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.161603
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompleteMigrationStateTests.test_unsupported_marker_version_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.155693
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompositeTenantOwnershipTests.test_duplicate_ownership_rejected_separately",
+      "outcome": "PASS",
+      "duration_s": 0.163805
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompositeTenantOwnershipTests.test_missing_node_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.165398
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompositeTenantOwnershipTests.test_missing_plot_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.143931
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompositeTenantOwnershipTests.test_noncolliding_cross_tenant_node_rejected_by_composite_fk",
+      "outcome": "PASS",
+      "duration_s": 0.168469
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.CompositeTenantOwnershipTests.test_valid_same_tenant_ownership_succeeds",
+      "outcome": "PASS",
+      "duration_s": 0.164412
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_concurrent_shadow_plan_single_winner",
+      "outcome": "PASS",
+      "duration_s": 2.185964
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_stale_authorization_state_is_re_evaluated",
+      "outcome": "PASS",
+      "duration_s": 0.164016
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConcurrencyTests.test_unique_active_binding_enforced_across_connections",
+      "outcome": "PASS",
+      "duration_s": 0.152999
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_cross_tenant_plot_binding_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.150415
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_existing_historical_delete_restriction",
+      "outcome": "PASS",
+      "duration_s": 0.181687
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_foreign_keys_enabled_on_every_connection",
+      "outcome": "PASS",
+      "duration_s": 0.176011
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_invalid_device_owner_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.157533
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_membership_uniqueness",
+      "outcome": "PASS",
+      "duration_s": 0.155861
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_rejected_writes_leave_durable_state_unchanged",
+      "outcome": "PASS",
+      "duration_s": 0.171692
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_required_scope_foreign_key",
+      "outcome": "PASS",
+      "duration_s": 0.155415
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ConstraintTests.test_role_check_constraint",
+      "outcome": "PASS",
+      "duration_s": 0.15393
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_greenhouse_nonempty_history_is_preserved_and_reopens",
+      "outcome": "PASS",
+      "duration_s": 0.038449
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_iot_v1_history_is_preserved_by_additive_shadow_plan",
+      "outcome": "PASS",
+      "duration_s": 0.19693
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.HistoricalPreservationTests.test_preservation_controls_detect_tampering",
+      "outcome": "PASS",
+      "duration_s": 0.038348
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_future_greenhouse_version_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.036824
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_greenhouse_plan_twice_is_noop",
+      "outcome": "PASS",
+      "duration_s": 0.038436
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_iot_shadow_plan_twice_is_noop",
+      "outcome": "PASS",
+      "duration_s": 0.164421
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.MigrationIdempotenceTests.test_partial_iot_shadow_state_is_rejected",
+      "outcome": "PASS",
+      "duration_s": 0.158009
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.ProcessInterruptionTests.test_subprocess_interruption_before_commit_leaves_legacy_state",
+      "outcome": "PASS",
+      "duration_s": 0.087329
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_application_exception_rolls_back_all_migration_steps",
+      "outcome": "PASS",
+      "duration_s": 0.038636
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_commit_is_required_for_durability",
+      "outcome": "PASS",
+      "duration_s": 0.03929
+    },
+    {
+      "id": "feasibility.tests.test_storage_feasibility.TransactionRollbackTests.test_failure_after_reconciliation_leaves_no_partial_state",
+      "outcome": "PASS",
+      "duration_s": 0.040059
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_01_authorized_same_tenant_access",
+      "outcome": "PASS",
+      "duration_s": 0.169184
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_02_unauthorized_cross_tenant_access",
+      "outcome": "PASS",
+      "duration_s": 0.171927
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_02b_cross_tenant_claim_with_own_scope_denied",
+      "outcome": "PASS",
+      "duration_s": 0.168609
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_03_idor_direct_resource_identifier_substitution",
+      "outcome": "PASS",
+      "duration_s": 0.172763
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_04_farm_plot_scope_substitution",
+      "outcome": "PASS",
+      "duration_s": 0.175934
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_05_wrong_device_ownership",
+      "outcome": "PASS",
+      "duration_s": 0.173159
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_06_revoked_membership_denied_and_state_unchanged",
+      "outcome": "PASS",
+      "duration_s": 0.169186
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_07_revoked_device_authorization",
+      "outcome": "PASS",
+      "duration_s": 0.185328
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_08_role_change_is_authoritative",
+      "outcome": "PASS",
+      "duration_s": 0.182518
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_09_stale_permission_assumptions_re_evaluated",
+      "outcome": "PASS",
+      "duration_s": 0.163283
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_10_authenticated_without_resource_permission",
+      "outcome": "PASS",
+      "duration_s": 0.169113
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_11_missing_or_unauthenticated_principal",
+      "outcome": "PASS",
+      "duration_s": 0.160336
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_12_invalid_or_conflicting_relationship",
+      "outcome": "PASS",
+      "duration_s": 0.167013
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_13_device_positive_and_grant_revocation",
+      "outcome": "PASS",
+      "duration_s": 0.186078
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.AuthorizationFeasibilityTests.test_14_client_claims_do_not_create_authority",
+      "outcome": "PASS",
+      "duration_s": 0.165039
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_disabled_exact_resource_binding_denied",
+      "outcome": "PASS",
+      "duration_s": 0.166663
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_grant_purpose_cannot_be_substituted",
+      "outcome": "PASS",
+      "duration_s": 0.165064
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_missing_exact_grant_denied",
+      "outcome": "PASS",
+      "duration_s": 0.164592
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_revoked_exact_grant_denied",
+      "outcome": "PASS",
+      "duration_s": 0.16109
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_supported_operation_allowlist_is_finite",
+      "outcome": "PASS",
+      "duration_s": 0.175163
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_valid_exact_authorization_works_after_negatives",
+      "outcome": "PASS",
+      "duration_s": 0.175726
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_valid_exact_pump_grant_authorizes",
+      "outcome": "PASS",
+      "duration_s": 0.173072
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_window_a_grant_cannot_authorize_window_b",
+      "outcome": "PASS",
+      "duration_s": 0.181084
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_window_b_grant_cannot_authorize_window_a",
+      "outcome": "PASS",
+      "duration_s": 0.18037
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_wrong_binding_revision_denied",
+      "outcome": "PASS",
+      "duration_s": 0.16838
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_wrong_resource_identity_denied",
+      "outcome": "PASS",
+      "duration_s": 0.175399
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.ExactResourceAuthorizationTests.test_wrong_resource_ownership_denied",
+      "outcome": "PASS",
+      "duration_s": 0.164562
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_both_tenants_have_distinguishable_protected_data",
+      "outcome": "PASS",
+      "duration_s": 0.160892
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_cross_tenant_direct_substitution_returns_no_rows",
+      "outcome": "PASS",
+      "duration_s": 0.174104
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_device_revocation_positive_to_negative",
+      "outcome": "PASS",
+      "duration_s": 0.173508
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_grant_revocation_positive_to_negative",
+      "outcome": "PASS",
+      "duration_s": 0.164151
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_legitimate_write_succeeds_then_cross_tenant_idor_is_denied",
+      "outcome": "PASS",
+      "duration_s": 0.170456
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_membership_revocation_positive_to_negative",
+      "outcome": "PASS",
+      "duration_s": 0.154528
+    },
+    {
+      "id": "feasibility.tests.test_authorization_feasibility.NonVacuousTenantAndIdorTests.test_role_downgrade_positive_to_negative",
+      "outcome": "PASS",
+      "duration_s": 0.157216
+    }
+  ],
+  "successful": true
+}

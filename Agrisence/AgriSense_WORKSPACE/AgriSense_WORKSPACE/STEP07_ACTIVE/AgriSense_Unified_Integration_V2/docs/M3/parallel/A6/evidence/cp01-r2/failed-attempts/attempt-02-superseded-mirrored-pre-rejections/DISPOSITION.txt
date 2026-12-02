@@ -1,0 +1,13 @@
+ATTEMPT=02
+CANDIDATE=a319fd11adf1cf8e0d257b4bf35104e93b3100a2
+TREE=d8f1f82d22cf83213c32c3efda96bcb86fdac83f
+PRODUCER=131/131 PASS
+ENCLOSING_EXIT=0
+MANDATORY_POST_GATE=PASS
+REASON=finalization still took in-memory references and pre-SQLite rejections
+from live snapshots and then appended the same process's disk copies.
+CORRECTION=run_checks.py uses the deduplicated merged payload for both
+populations. Final accounting also separates failed opens from successful
+opens and enforces the conservation identity. Fixed in candidate
+400b2919049194a554a9699429a2dee397d61660.
+DISPOSITION=SUPERSEDED_ACCOUNTING_ARTIFACT_PRESERVED_NOT_FINAL_EVIDENCE

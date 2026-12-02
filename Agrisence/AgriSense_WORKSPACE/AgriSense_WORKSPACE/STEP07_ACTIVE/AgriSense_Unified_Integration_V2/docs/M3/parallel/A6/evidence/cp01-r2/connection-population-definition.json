@@ -1,0 +1,22 @@
+{
+  "boundary": "CPython sys.addaudithook sqlite3.connect and sqlite3.connect/handle events in the runner process and instrumented child processes; wrapper/test-local JSONL records are correlated but not the sole census",
+  "process_identities": {
+    "runner_pid": 6678,
+    "observed_child_pids": [
+      7025
+    ]
+  },
+  "populations": {
+    "successful_persistent_probe": "authoritative runner-root opens",
+    "test_local_isolation_control": "explicit test-local JSONL destinations",
+    "child_process_persistent": "subset of persistent populations by PID",
+    "in_memory_structural_reference": "sqlite3.connect(':memory:') non-file-backed",
+    "intentionally_rejected_requests": "recorded before SQLite invocation",
+    "actual_sqlite_open_failures": "observed connect without connect/handle"
+  },
+  "subset_relationships": {
+    "child_process_persistent": "subset; never double-counted",
+    "test_local_isolation_control": "distinct destination population",
+    "in_memory_structural_reference": "not persistent; no file attestation"
+  }
+}
