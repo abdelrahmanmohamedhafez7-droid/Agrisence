@@ -1,0 +1,111 @@
+{
+  "R2_MEASURED_BUILD_IDENTITY": "REJECTED_UNCHANGED_NATIVE_MISMATCH",
+  "a3_root": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime",
+  "actual_interpreter_sha256": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+  "actual_libcrypto_sha256": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09",
+  "all_measured_hashes": {
+    "runtime/deps/lib/libGL.so.1": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8",
+    "runtime/deps/lib/libGLX.so.0": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d",
+    "runtime/deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+    "runtime/deps/lib/libz.so.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+    "runtime/deps/lib64/libcrypto.so.3": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09",
+    "runtime/deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+    "runtime/python312/bin/python3.12": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+    "runtime/venv/bin/python": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+    "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
+  "attempt_id": "CENTRAL-INTEGRATION-CP01-B-R2-ATTEMPT-001",
+  "build_provenance": {
+    "build_attempts": 1,
+    "build_exit": "0",
+    "build_tools_freeze": [
+      "meson==1.9.2",
+      "ninja==1.13.0",
+      "pip==23.0.1",
+      "pkgconf==3.0.7.post0",
+      "pkgconfig==1.5.5",
+      "setuptools==66.1.1"
+    ],
+    "command_hashes_file": "orchestration/runtime-command-hashes.sha256",
+    "procedure": "Published CP01-A reviewed build commands with only attempt-specific checkout/CROOT substitutions"
+  },
+  "execution_head": "80e7a6c85685583ece050ed5701a2aa54cbda322",
+  "execution_tree": "20a83d6b404374242953db439b82f231c8b619df",
+  "finalized_for_application_execution": false,
+  "historical_binary_equivalence_claimed": false,
+  "mismatches": [
+    {
+      "actual_sha256": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8",
+      "bytes": 768496,
+      "expected_sha256": "14b3bcd0640a8a4f87f8380736244b968e5127430a58496ab71437bb49c36d54",
+      "match": false,
+      "path": "runtime/deps/lib/libGL.so.1",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libGL.so.1.7.0",
+      "symlink": true
+    },
+    {
+      "actual_sha256": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d",
+      "bytes": 549792,
+      "expected_sha256": "365ab24470015167a3d5e94cc67d44171f8e8078b1ecbf837ac37f265aee935f",
+      "match": false,
+      "path": "runtime/deps/lib/libGLX.so.0",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libGLX.so.0.0.0",
+      "symlink": true
+    }
+  ],
+  "resolved_interpreter": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/python312/bin/python3.12",
+  "runtime_root": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime",
+  "source_archive_verification": {
+    "R2_SOURCE_ARCHIVES": "PASS",
+    "actual_manifest_sha256": "66c05ba536a1f40b0bf143157af4b6df263a78131a66d43d349c23d12e14390d",
+    "archive_count": 11,
+    "manifest_path_difference": "Only attempt-specific absolute roots differ; ordered runtime-relative paths and content hashes are identical",
+    "original_manifest_sha256": "bf14438adab2705a6cd81ede13f9aff92cb5507883aab400e5b028106d5a583f",
+    "verified": [
+      {
+        "path": "runtime/cpython-3.12.12.tar.gz",
+        "sha256": "75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c"
+      },
+      {
+        "path": "runtime/src/zlib.tar.gz",
+        "sha256": "17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c"
+      },
+      {
+        "path": "runtime/src/openssl.tar.gz",
+        "sha256": "ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece"
+      },
+      {
+        "path": "runtime/src/sqlite.tar.gz",
+        "sha256": "33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4"
+      },
+      {
+        "path": "runtime/src/sqlite-header.tar.gz",
+        "sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d"
+      },
+      {
+        "path": "runtime/src/bzip.tar.gz",
+        "sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df"
+      },
+      {
+        "path": "runtime/src/xz.tar.gz",
+        "sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1"
+      },
+      {
+        "path": "runtime/src/ffi.tar.gz",
+        "sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867"
+      },
+      {
+        "path": "runtime/src/glvnd.tar.gz",
+        "sha256": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf"
+      },
+      {
+        "path": "runtime/src/xorgproto.tar.gz",
+        "sha256": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675"
+      },
+      {
+        "path": "runtime/src/chromium-net.tar.gz",
+        "sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01"
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+STATIC_SYNTAX=PASS; HASH_COMMAND_EXIT=1
+CAUSE=sha256sum glob included the private __pycache__ directory after compilation; no execution or source modification occurred.
+CORRECTION=hash only regular files

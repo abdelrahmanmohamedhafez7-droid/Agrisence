@@ -1,0 +1,4 @@
+PRIVATE_COMPLETE_BUILD_LOG=/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/evidence/runtime-build.log
+BYTES=2999904
+SHA256=57bdb4c18fa42ac0456f98b703de882fe345b317cc37826b05adde9d50b2a82e
+PUBLICATION=tail retained below; complete private log not copied

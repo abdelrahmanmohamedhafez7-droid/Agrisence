@@ -1,0 +1,10 @@
+PUBLICATION_PRECHECK_ATTEMPT1=DIAGNOSTIC_ONLY_NO_COMMIT_OR_PUSH
+GIT_DIFF_CHECK=FAIL_WHITESPACE_ONLY; Markdown hard-break spaces and one raw Ultralytics output trailing space were retained as evidence bytes.
+PRESTAGED_MANIFEST_VERIFICATION=PASS entries=74.
+FOLLOWUP_INVENTORY=12 reviewed .log files were omitted by ordinary git add because the repository ignore rule covers logs; no ignored file was silently accepted as published.
+CORRECTION=record the diagnostic, explicitly force-add only the screened R2 evidence prefix, and require exact working/index/committed manifest equality.
+PUBLICATION_FINALIZER_ATTEMPT1=FAIL_EXTENSIONLESS_MANIFEST_SUFFIX_ASSERTION; no commit or push occurred.
+CORRECTION=permit exactly ORIGINAL_SHA256SUMS and PUBLISHED_SHA256SUMS during content screening; make finalization idempotent and rerun all checks.
+PUBLICATION_COMMIT_ATTEMPT1=FAIL_AUTHOR_IDENTITY_UNKNOWN; Git rejected the commit before creating it; staged evidence and execution HEAD remained unchanged.
+CORRECTION=set only the fresh clone's repo-local author/committer to the existing branch noreply identity; no global configuration or credential change.
+APPLICATION_OR_RUNTIME_EFFECT=NONE.

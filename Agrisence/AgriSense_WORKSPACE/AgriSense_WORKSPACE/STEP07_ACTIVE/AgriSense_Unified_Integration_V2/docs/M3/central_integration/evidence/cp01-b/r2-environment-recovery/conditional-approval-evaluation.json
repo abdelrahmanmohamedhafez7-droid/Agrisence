@@ -1,0 +1,68 @@
+{
+  "additional_hash_approval_turn_for_interpreter_or_libcrypto": "NOT_REQUESTED",
+  "conditions": [
+    {
+      "number": 1,
+      "requirement": "Exact approved source archives",
+      "result": "PASS"
+    },
+    {
+      "number": 2,
+      "requirement": "Reviewed build procedure/configuration",
+      "result": "PASS"
+    },
+    {
+      "number": 3,
+      "requirement": "Actual inputs/provenance recorded",
+      "result": "PASS"
+    },
+    {
+      "number": 4,
+      "requirement": "Runtime versions and SQLite source identity",
+      "result": "NOT_REACHED_INDEPENDENT_REENTRY"
+    },
+    {
+      "number": 5,
+      "requirement": "Resolved binaries in new private runtime",
+      "result": "PASS_METADATA_ONLY"
+    },
+    {
+      "number": 6,
+      "requirement": "Actual native linkage",
+      "result": "NOT_REACHED_NATIVE_HASH_STOP"
+    },
+    {
+      "number": 7,
+      "requirement": "Complete freeze and pip check",
+      "result": "NOT_REACHED_NATIVE_HASH_STOP"
+    },
+    {
+      "number": 8,
+      "requirement": "Complete startup and .pth",
+      "result": "NOT_REACHED_NATIVE_HASH_STOP"
+    },
+    {
+      "number": 9,
+      "requirement": "All other pinned native-library identities match",
+      "result": "FAIL_LIBGL_AND_LIBGLX"
+    },
+    {
+      "number": 10,
+      "requirement": "No unexplained discrepancy",
+      "result": "FAIL_UNRESOLVED_NATIVE_DIFFERENCES"
+    },
+    {
+      "number": 11,
+      "requirement": "Complete identity manifest finalized before application",
+      "result": "REJECTED_MANIFEST_ONLY"
+    },
+    {
+      "number": 12,
+      "requirement": "Reverification throughout/after execution",
+      "result": "NOT_RUN_APPLICATION_NEVER_DISPATCHED"
+    }
+  ],
+  "material_blocker": "Unchanged libGL.so.1 and libGLX.so.0 digests differ; conditional policy explicitly forbids acceptance.",
+  "overall": "FAIL",
+  "policy": "R2_CONDITIONAL_NEW_BUILD_IDENTITY_ACCEPTANCE"
+}

@@ -1,0 +1,4 @@
+docs/M3/evidence/f02-b3-2-s3-r26/final-acceptance-00666017/strict-artifacts/strict-audit-00666017e412-proof.xml 3795 issues 0
+EXACT_FIXTURE=/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/checkout/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/evidence/f02-b3-2-s3-r26/final-acceptance-00666017/strict-artifacts/strict-audit-00666017e412-proof.xml
+docs/M3/evidence/f02-b3-2-s3-r26/committed-reference-95fce97/proof.xml 3 issues 49
+docs/M3/evidence/f02-b3-2-s3-r26/committed-mandatory-8b09dd5/proof.xml 6 issues 49

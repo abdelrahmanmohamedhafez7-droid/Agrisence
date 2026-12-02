@@ -1,0 +1,1 @@
+{"CP01_WRAPPED_RUN": "PASS", "child_status": 0, "junit_counts": {"collected": 3795, "passed": 3795, "failed": 0, "errors": 0, "skipped": 0}, "failures": [], "mode": "pytest", "fixture_only": true}

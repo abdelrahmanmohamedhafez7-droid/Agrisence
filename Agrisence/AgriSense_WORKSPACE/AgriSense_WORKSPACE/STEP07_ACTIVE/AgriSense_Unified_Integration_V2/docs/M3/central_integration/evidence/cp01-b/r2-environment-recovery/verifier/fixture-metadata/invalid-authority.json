@@ -1,0 +1,1 @@
+{"attempt_id": "r2-verifier-fixture", "context": "fixture", "fixture_only": true, "fresh_execution": false, "issues": ["deliberate invalid execution-authority verdict"], "measurements": {"historical_junit_sha256": "b0bad28c43c9b080bad9d27a7e31d9075cac8a450903408f21a3b0f7da4d4cce", "application_execution_claimed": false}}

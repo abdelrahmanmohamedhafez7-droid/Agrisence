@@ -1,0 +1,119 @@
+{
+  "CP01B_R2_COMPOSED_SEMANTICS": "FAIL",
+  "attempt_id": "r2-verifier-fixture",
+  "audit_main_executed": false,
+  "audit_startup_executed": false,
+  "bounded_proven": [],
+  "completion_semantics_satisfied": false,
+  "condition_manifest_issues": [],
+  "condition_source_binding_issues": [],
+  "conditional_global_proven": [],
+  "consumer_node_issues": [
+    "irrigation: missing test_f02_b3_2_s3_r6::test_workflow_family_oracle"
+  ],
+  "context": "fixture",
+  "database_isolation_group_issues": [],
+  "execution_head": "HISTORICAL_FIXTURE_ONLY",
+  "execution_issues": [],
+  "execution_tree": "HISTORICAL_FIXTURE_ONLY",
+  "extracted_pure_functions": [
+    {
+      "name": "_nonempty_string_list",
+      "source_sha256": "7104b0bd4c0399c0837ea3ff12add73b90ee5bc5932e5f8e5c58b742b8381f14"
+    },
+    {
+      "name": "completion_status",
+      "source_sha256": "f3aad2f71990c8425dcef9fe4159eb9f1ede11575c49e494684bc70d54a39cfd"
+    },
+    {
+      "name": "g01_g02_condition_manifest_issues",
+      "source_sha256": "ebdcf232e7e82ffb1e0ae5e60a7b733cc24c610e4fb381752fe228d3a78629f2"
+    },
+    {
+      "name": "g01_g02_condition_source_binding_issues",
+      "source_sha256": "210bd8b0026dba2238ddea42de1eb65e97ce61d0b061de8f2ad602c94b98e862"
+    },
+    {
+      "name": "g01_g02_global_gate_issues",
+      "source_sha256": "1a8c53b068cefe144b3d4dd9f1c64040f6e8189055ae634e1bdfa558b8809d35"
+    },
+    {
+      "name": "g01_g02_source_inventory_issues",
+      "source_sha256": "0aaa26594418731c9dca93e9c77ce5fcefeb12556afd9d2e68deab65d136ea73"
+    },
+    {
+      "name": "ledger_issues",
+      "source_sha256": "73ffc48e0e3f68973688ea06c8020acab98503ddef6ff66edd46c9e6d3f0d353"
+    },
+    {
+      "name": "package_a_group_issues",
+      "source_sha256": "ba0fe9cae65ac41fafe81cf81baaf834bd6b7c2e264e45b44e2967c0937f4fd3"
+    },
+    {
+      "name": "package_a_numerical_issues",
+      "source_sha256": "e1cdc7c833bd4d75d25476c654e55db528ddf915c6e558959d1959dae1629938"
+    },
+    {
+      "name": "proof_group_issues",
+      "source_sha256": "9e922cb85da3ec4e552c5e02e12fa95c09bb706d4867e1195f8e52d04547e413"
+    },
+    {
+      "name": "proof_report",
+      "source_sha256": "e55e4db7d09e1b7baee3f3b88305bc6c3e7a80441901f8433e1564ad3b66dcca"
+    },
+    {
+      "name": "proven_obligations",
+      "source_sha256": "bbb6ef4c39edf3e0743e72432501ce508d140e27fdfcd906520ef621af01ca08"
+    },
+    {
+      "name": "r10_consumer_group_issues",
+      "source_sha256": "9ea60e6bd008912b0895175e781a18c958a4cd5329805a77d1dfd6d4a9fadc46"
+    },
+    {
+      "name": "unresolved_obligations",
+      "source_sha256": "ae315de93a10b12728ae6009b2785804949c3c081ff901ca3ffc288b98791933"
+    }
+  ],
+  "fixture_only": true,
+  "fresh_integrated_execution": false,
+  "g01_group_issues": [
+    "irrigation_and_pump_operation_semantics: missing test_workflow_family_oracle"
+  ],
+  "g02_group_issues": [],
+  "generator_issues": [],
+  "global_gate_issues": [
+    "mandatory proof: test_f02_b3_2_s3_r6: unexpected or missing collection count=1091 sha256=72bd155aadac2f5ad98832f3451d439604f0f3f0128890d2fe2b5905d65605bf",
+    "mandatory proof: irrigation_and_pump_operation_semantics: missing test_workflow_family_oracle",
+    "mandatory proof: irrigation: missing test_f02_b3_2_s3_r6::test_workflow_family_oracle",
+    "mandatory proof: Package-A conditional closure: mandatory proof manifest: test_f02_b3_2_s3_r6: unexpected or missing collection count=1091 sha256=72bd155aadac2f5ad98832f3451d439604f0f3f0128890d2fe2b5905d65605bf",
+    "G01 condition nodes: irrigation_and_pump_operation_semantics: missing test_workflow_family_oracle"
+  ],
+  "integrated_s4_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "isolation_issues": [],
+  "junit_sha256": "3376f27f47c187a7c8658535c857a22f2e80f7c42126856ba8fbcdbdf82c0dba",
+  "ledger_issues": [],
+  "manifest_issues": [
+    "test_f02_b3_2_s3_r6: unexpected or missing collection count=1091 sha256=72bd155aadac2f5ad98832f3451d439604f0f3f0128890d2fe2b5905d65605bf"
+  ],
+  "numerical_proven": false,
+  "package_a_group_issues": [],
+  "package_a_numerical_issues": [
+    "mandatory proof manifest: test_f02_b3_2_s3_r6: unexpected or missing collection count=1091 sha256=72bd155aadac2f5ad98832f3451d439604f0f3f0128890d2fe2b5905d65605bf"
+  ],
+  "package_a_proven": false,
+  "proof_case_count": 3795,
+  "proof_suite_count": 49,
+  "r10_group_issues": [],
+  "r11_group_issues": [],
+  "r9_group_issues": [],
+  "source_inventory_issues": [],
+  "strict_completion_marker_emitted": false,
+  "unresolved_obligations": [
+    "ventilation_modern_and_legacy_dynamic_profile_grammar",
+    "rule4_simulation_non_string_profile_key_disposition",
+    "independent_all_nine_consumers_bidirectional_semantics_and_carriers",
+    "independent_all_supported_paths_and_ambiguities",
+    "rule4_simulation_binary_rounding_can_exceed_existing_limits",
+    "end_to_end_numerical_domain_and_accounting_equivalence"
+  ]
+}

@@ -1,0 +1,21 @@
+OLD_ANOMALOUS_CHECKOUT_OBSERVATION_ONLY
+41db190a46bd7427c0077035df8d13c0ceb34a22
+OLD_STAGED=0 OLD_UNSTAGED=1 OLD_UNTRACKED=287
+REMOTE_EXECUTION
+80e7a6c85685583ece050ed5701a2aa54cbda322	refs/heads/arena/d047b5b9-agrisence
+ENVIRONMENT
+Linux e2b.local 6.1.158+ #1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026 x86_64 GNU/Linux
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        21G  1.5G   19G   8% /
+/dev/root        21G  1.5G   19G   8% /
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       275Mi       3.0Gi       1.0Mi       778Mi       3.6Gi
+Swap:             0B          0B          0B
+CPU_LOGICAL=2
+CPU_QUOTA=unavailable
+MEMORY_CGROUP_MAX=unavailable
+/dev/vda on / type ext4 (rw,relatime,discard)
+KNOWN_RUNTIME_ROOTS
+ABSENT /home/user/central-integration-cp01-a-runtime-d047b5b9
+ABSENT /home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime
+PERSISTENCE=No independently established persistent private execution workspace outside the preserved anomalous checkout; complete execution must remain in this attempt.

@@ -1,0 +1,111 @@
+{
+  "R2_RUNTIME_STATIC_GATE": "FAIL",
+  "all_identities": [
+    {
+      "actual_sha256": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+      "bytes": 31457360,
+      "expected_sha256": null,
+      "match": true,
+      "path": "runtime/python312/bin/python3.12",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/python312/bin/python3.12",
+      "symlink": false
+    },
+    {
+      "actual_sha256": "728d0b03603a713302233ebdad3de7fb7914a3ba3518ff1065e39136a164afa3",
+      "bytes": 31457360,
+      "expected_sha256": null,
+      "match": true,
+      "path": "runtime/venv/bin/python",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/python312/bin/python3.12",
+      "symlink": true
+    },
+    {
+      "actual_sha256": "7bb1653ca1167fe856409ed85a8885761d5a96f71817c4a2ec99f29367125b09",
+      "bytes": 5297424,
+      "expected_sha256": null,
+      "match": true,
+      "path": "runtime/deps/lib64/libcrypto.so.3",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib64/libcrypto.so.3",
+      "symlink": false
+    },
+    {
+      "actual_sha256": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "bytes": 788880,
+      "expected_sha256": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "match": true,
+      "path": "runtime/deps/lib64/libssl.so.3",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib64/libssl.so.3",
+      "symlink": false
+    },
+    {
+      "actual_sha256": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "bytes": 1526000,
+      "expected_sha256": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "match": true,
+      "path": "runtime/deps/lib/libsqlite3.so.0",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libsqlite3.so.0",
+      "symlink": false
+    },
+    {
+      "actual_sha256": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "bytes": 125176,
+      "expected_sha256": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "match": true,
+      "path": "runtime/deps/lib/libz.so.1",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libz.so.1.3.1",
+      "symlink": true
+    },
+    {
+      "actual_sha256": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8",
+      "bytes": 768496,
+      "expected_sha256": "14b3bcd0640a8a4f87f8380736244b968e5127430a58496ab71437bb49c36d54",
+      "match": false,
+      "path": "runtime/deps/lib/libGL.so.1",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libGL.so.1.7.0",
+      "symlink": true
+    },
+    {
+      "actual_sha256": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d",
+      "bytes": 549792,
+      "expected_sha256": "365ab24470015167a3d5e94cc67d44171f8e8078b1ecbf837ac37f265aee935f",
+      "match": false,
+      "path": "runtime/deps/lib/libGLX.so.0",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libGLX.so.0.0.0",
+      "symlink": true
+    },
+    {
+      "actual_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "bytes": 151,
+      "expected_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+      "match": true,
+      "path": "runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/venv/lib/python3.12/site-packages/distutils-precedence.pth",
+      "symlink": false
+    }
+  ],
+  "application_dispatch_permitted": false,
+  "build_attempts": 1,
+  "further_rebuild_authorized": false,
+  "material_failure": "UNCHANGED_NATIVE_IDENTITY_DIFFERS",
+  "mismatches": [
+    {
+      "actual_sha256": "2cf0a7dcb2b949ff37eeabff83317b0b3449fc0054b2b4821a95d733d807dea8",
+      "bytes": 768496,
+      "expected_sha256": "14b3bcd0640a8a4f87f8380736244b968e5127430a58496ab71437bb49c36d54",
+      "match": false,
+      "path": "runtime/deps/lib/libGL.so.1",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libGL.so.1.7.0",
+      "symlink": true
+    },
+    {
+      "actual_sha256": "49d00b212aeebd8f461e0de3bade787e9f7645477d5c6767f11d62478a3f109d",
+      "bytes": 549792,
+      "expected_sha256": "365ab24470015167a3d5e94cc67d44171f8e8078b1ecbf837ac37f265aee935f",
+      "match": false,
+      "path": "runtime/deps/lib/libGLX.so.0",
+      "resolved": "/home/user/central-integration-cp01-b-r2-arena-d047b5b9-attempt-001/a3-runtime/runtime/deps/lib/libGLX.so.0.0.0",
+      "symlink": true
+    }
+  ],
+  "recovered_interpreter_invoked_by_this_gate": false
+}
