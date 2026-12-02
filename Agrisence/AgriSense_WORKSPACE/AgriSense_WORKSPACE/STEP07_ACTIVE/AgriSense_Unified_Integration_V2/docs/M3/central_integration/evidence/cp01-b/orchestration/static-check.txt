@@ -1,0 +1,5 @@
+677d6c288bed961ac3cff1b151cd12691fea5b1a1df62a145948247b9b7a4e7b  /home/user/central-integration-cp01-b-arena-d047b5b9/cp01b-reentry-corrected.sh
+594b08c616389ad80f3a6043a0abd12c974a4ae2cf4de2c8e3cbfac2d4260629  /home/user/central-integration-cp01-b-arena-d047b5b9/verify_cp01b_static.py
+10ed0074969bf1f12a69518c1f3b44615e51165c1144d1cc5a8bbf1aee7b7219  /home/user/central-integration-cp01-b-arena-d047b5b9/cp01b_composed_proof_verifier.py
+4f1ac486e30407bfbe4375b5cdb15ddcfa21d557aac25b3b8bf7645ac4d575b0  /home/user/central-integration-cp01-b-arena-d047b5b9/cp01b-application-stages.sh
+PRIVATE_ORCHESTRATION_STATIC_SYNTAX=PASS

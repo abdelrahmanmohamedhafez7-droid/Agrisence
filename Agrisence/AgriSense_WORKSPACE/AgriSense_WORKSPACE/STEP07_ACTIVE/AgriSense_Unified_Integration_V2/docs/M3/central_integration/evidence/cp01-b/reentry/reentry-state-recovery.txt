@@ -1,0 +1,9 @@
+BEFORE_HEAD
+41db190a46bd7427c0077035df8d13c0ceb34a22
+RECOVERY=mixed-reset-of-branch-and-index-after-exact-3133-blob-and-220-untracked-verification; no checkout, no working-tree file operation
+AFTER_HEAD
+0644da84d2b874e100bd260b2bfea3dd93be2399
+AFTER_TREE
+619d2022628421a0ae584aa7116c48908cde10d4
+STATUS
+REENTRY_STATE_RECOVERY=PASS

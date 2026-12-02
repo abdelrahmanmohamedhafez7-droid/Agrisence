@@ -1,0 +1,1 @@
+{"CP01_PAYLOAD": "PASS", "committed_deleted_count": 0, "committed_delta_count": 0, "deleted_count": 0, "failures": [], "foundation_commit": "41db190a46bd7427c0077035df8d13c0ceb34a22", "observed_path_count": 24, "require_committed": false, "require_staged": false, "selected_path_count": 24, "staged_count": 0, "unstaged_count": 0, "untracked_count": 0}

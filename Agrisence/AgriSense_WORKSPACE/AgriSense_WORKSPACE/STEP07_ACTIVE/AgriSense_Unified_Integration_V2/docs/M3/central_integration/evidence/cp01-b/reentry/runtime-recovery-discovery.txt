@@ -1,0 +1,14 @@
+HOME_TOP_LEVEL
+/home/user/central-integration-cp01-b-arena-d047b5b9 d
+/home/user/central-integration-cp01-b-arena-d047b5b9/cp01b-reentry-corrected.sh f
+/home/user/central-integration-cp01-b-arena-d047b5b9/reentry-runtime-root-diagnostic.txt f
+/home/user/central-integration-cp01-b-arena-d047b5b9/runtime-recovery-discovery.txt f
+/home/user/central-integration-cp01-b-arena-d047b5b9/verify_cp01b_static.py f
+KNOWN_INTERPRETER_CANDIDATES
+ABSENT /home/user/.cache/agrisense-b32/python312/bin/python3.12
+ABSENT /home/user/.cache/agrisense-b32/venv/bin/python
+ABSENT /home/user/Agrisence/.venv/bin/python
+DISK
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        21G  1.5G   19G   8% /
+/dev/root        21G  1.5G   19G   8% /

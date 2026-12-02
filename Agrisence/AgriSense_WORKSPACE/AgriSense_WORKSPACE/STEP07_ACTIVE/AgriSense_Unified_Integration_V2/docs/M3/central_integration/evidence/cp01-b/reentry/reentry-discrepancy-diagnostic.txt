@@ -1,0 +1,5 @@
+--- HEAD AND REFS ---
+41db190a46bd7427c0077035df8d13c0ceb34a22
+arena/d047b5b9-agrisence
+41db190a46bd7427c0077035df8d13c0ceb34a22 refs/heads/arena/d047b5b9-agrisence
+fatal: git cat-file: could not get object info

@@ -1,0 +1,560 @@
+{
+  "CP01_PROTECTED_INTEGRITY": "PASS",
+  "actual": {
+    "agrisense/guidance_v1_4.json": {
+      "bytes": 25248,
+      "sha256": "dd9889d313729ea353c846327077ace3ad2d8f54efa2a70418dbb6b36896780a"
+    },
+    "agrisense/rule5_guidance.py": {
+      "bytes": 5176,
+      "sha256": "013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d"
+    },
+    "agrisense/rule5_guidance_v1_5_frozen.py": {
+      "bytes": 5123,
+      "sha256": "0ae9bf19a899c8d5fe6e4791d2a243a33dcc5b2c6f3123de52d99fc156a1fec0"
+    },
+    "agrisense/rules_bridge.py": {
+      "bytes": 11619,
+      "sha256": "ad09d321a54b56211b307e5ce7bdad639a370c1227a770ba8ca58c44f32f4a07"
+    },
+    "api/app.py": {
+      "bytes": 120634,
+      "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+    },
+    "api/unified_workflow.py": {
+      "bytes": 86235,
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad"
+    },
+    "artifacts/catboost_tair.cbm": {
+      "bytes": 560288,
+      "sha256": "1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8"
+    },
+    "artifacts/cucumber_ensemble_manifest.json": {
+      "bytes": 5887,
+      "sha256": "fa65479d182fb740f4ec5b7365c1ab0c8ad912d7083567edafad20ec159898e4"
+    },
+    "artifacts/cucumber_models/rhair_extratrees.npz": {
+      "bytes": 25445455,
+      "sha256": "d4abf18caec1feff718d9dcaf0395bb44cadb88db32c4d3bb6aae8cbd1cd5db7"
+    },
+    "artifacts/cucumber_models/rhair_lightgbm.txt": {
+      "bytes": 1343155,
+      "sha256": "2a00ce50aa93544a29fef55165794ab56cf1551195a5dd8413117bff967d8283"
+    },
+    "artifacts/cucumber_models/rhair_xgboost.json": {
+      "bytes": 1378676,
+      "sha256": "63b8bec3832e67f1847ed9af27c2724fd7850a8521dab1f4c6abf6cacb4ad941"
+    },
+    "artifacts/cucumber_models/tair_extratrees.npz": {
+      "bytes": 24133121,
+      "sha256": "8baf8c5ebeea20443eaecfebcf0549ccdda97a47dd8d1c410d15e50832ec5760"
+    },
+    "artifacts/cucumber_models/tair_lightgbm.txt": {
+      "bytes": 1373796,
+      "sha256": "10c0fede3d40524ec310afc5f5e4b959af6ea8c1a3899a3f77a999879d3d6471"
+    },
+    "artifacts/cucumber_models/tair_xgboost.json": {
+      "bytes": 1388015,
+      "sha256": "ac7b33bc4395e591773bf48e9cc94dee52204182972c4fd941b83046b225e425"
+    },
+    "artifacts/feature_scaler.json": {
+      "bytes": 1178,
+      "sha256": "b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5"
+    },
+    "artifacts/gru_model.keras": {
+      "bytes": 231943,
+      "sha256": "b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142"
+    },
+    "artifacts/metadata.json": {
+      "bytes": 1904,
+      "sha256": "92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b"
+    },
+    "artifacts/target_scaler.json": {
+      "bytes": 480,
+      "sha256": "1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b"
+    },
+    "component_registry.json": {
+      "bytes": 3289,
+      "sha256": "d40a6374339a20d452b8b0ebff5b67281cf912221f111a19dbeeda02e9cab894"
+    },
+    "components/rule5_guidance/integrated_v1_6/guidance.json": {
+      "bytes": 46193,
+      "sha256": "31d9f8458fddb44f76ef5c4c6e50964828de9db2a5437311318b2510af72387d"
+    },
+    "components/team_rule2/rule2_comprehensive_v3/rule2_comprehensive_v3.py": {
+      "bytes": 1215,
+      "sha256": "c33ccbbd41c59af42ea9fc04bf1100053ac80be7bc72e4b20a4432d2797bd473"
+    },
+    "config/core_component_registry.json": {
+      "bytes": 3001,
+      "sha256": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b"
+    },
+    "config/f02_b3_2_feature_contracts.json": {
+      "bytes": 2546005,
+      "sha256": "123a1156fc3ea7ee56736de24d6ab4804d4e61b815b41be59f5d0963a78a7f24"
+    },
+    "config/irrigation_simulation_thresholds.json": {
+      "bytes": 3161,
+      "sha256": "f2450f5e65037d0b076c91082646418eb622bddb7c51c32741728c0580ed547f"
+    },
+    "config/profiles_dynamic_draft.json": {
+      "bytes": 155714,
+      "sha256": "6735d608b57f9e5c6e74c9dc8b93bcb1137e20615176625c43995b93901a5539"
+    },
+    "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": {
+      "bytes": 45135,
+      "sha256": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc"
+    },
+    "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md": {
+      "bytes": 71112,
+      "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+    },
+    "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json": {
+      "bytes": 27324,
+      "sha256": "8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf"
+    },
+    "docs/M3/evidence/cp06-1/scientific-artifacts.sha256": {
+      "bytes": 2703,
+      "sha256": "f5adec182d553d3302cdb44452aa241e855a8e41f567dcecfc93e0bdffb3dce6"
+    },
+    "docs/M3/evidence/cp06-2/pip-freeze-before.txt": {
+      "bytes": 2170,
+      "sha256": "5315e2ed07ce6bd9cc59602a8e71a624db86890e0caf3091ac0323bc09fb198d"
+    },
+    "docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt": {
+      "bytes": 2292,
+      "sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597"
+    },
+    "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-global-condition-manifest.json": {
+      "bytes": 38304,
+      "sha256": "98f1aaf23c0ec19235210733b061117995833f9476a45ab4dafffa8bc1787bff"
+    },
+    "docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json": {
+      "bytes": 311249,
+      "sha256": "812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2"
+    },
+    "docs/M3/evidence/f02-b3-2-s3-r26/final-inventory-identity-proposal.json": {
+      "bytes": 33670,
+      "sha256": "4f4ab41181f6873bf047ead0089be0d3244bd38aa3e1d23d4b3f97a9be73d9f0"
+    },
+    "docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py": {
+      "bytes": 106794,
+      "sha256": "22cffbbb9656731504b047cef5447aba4d7272bd536864e65c063fb5dd240261"
+    },
+    "model_registry.json": {
+      "bytes": 2514,
+      "sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8"
+    },
+    "models/cucumber/v1/README.md": {
+      "bytes": 988,
+      "sha256": "4de787462dda4317fa107697afbf82dd7318acaed95f23eaaf417f111e908355"
+    },
+    "models/cucumber/v1/bestmodel.pt": {
+      "bytes": 16367321,
+      "sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"
+    },
+    "models/cucumber/v1/environment.json": {
+      "bytes": 156,
+      "sha256": "afb84b3189a7f9cd52205f3152a0187df31ab54ceb03a1e877983ddab84d06a2"
+    },
+    "models/cucumber/v1/frozen_policy.json": {
+      "bytes": 2183,
+      "sha256": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530"
+    },
+    "models/cucumber/v1/inference.py": {
+      "bytes": 10715,
+      "sha256": "a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73"
+    },
+    "models/cucumber/v1/lesion_detector_yolo11n.pt": {
+      "bytes": 5505178,
+      "sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2"
+    },
+    "models/cucumber/v1/package_manifest.json": {
+      "bytes": 1190,
+      "sha256": "b9c8f8b02de1860ff383dbb681b7a999a77f0b1004bf6867c2b67e4e0c5f6d8f"
+    },
+    "models/cucumber/v1/portable_preprocessing.py": {
+      "bytes": 959,
+      "sha256": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014"
+    },
+    "models/cucumber/v1/requirements.txt": {
+      "bytes": 83,
+      "sha256": "1d8f3bbb5fa7b85507694fe7e54ad1cd92e0dd964a39cee38d22e73d6ccc45c4"
+    },
+    "models/cucumber/v1/verify_standalone.py": {
+      "bytes": 3160,
+      "sha256": "ff6b5cf97b56d80d4a51691900944821739313ee2ef32996284e0a410e93fc7a"
+    },
+    "models/tomato/v1/best_finetuned_model.pth": {
+      "bytes": 16384581,
+      "sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"
+    },
+    "models/tomato/v1/class_names.json": {
+      "bytes": 338,
+      "sha256": "ff1c1c8616ed9d291abcc6f6e86cede2cf91cbf70be52c9bb99e0ab2aef243ff"
+    },
+    "models/tomato/v1/original_requirements.txt": {
+      "bytes": 2072,
+      "sha256": "2100b76c1a4c3e3683b2721c8e6068cb987351cfa637120ad0c36bf1635a65ee"
+    },
+    "models/tomato/v1/original_streamlit_app.py": {
+      "bytes": 2571,
+      "sha256": "1b582de72f33aa737ce82e26b4154839835099455007de6884394e12cc91e684"
+    },
+    "preprocessing/feature_compatibility.py": {
+      "bytes": 54939,
+      "sha256": "7604c87bec3dd8f905d8f03b3ba9ca47d5a6f4c904df0d728cea9e2074471c10"
+    },
+    "requirements-contract-tests.txt": {
+      "bytes": 163,
+      "sha256": "cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e"
+    },
+    "requirements-unified.txt": {
+      "bytes": 308,
+      "sha256": "d47022ef1f229d496d00efc2e0bef147136ebcb96da42b83325d22f444be711f"
+    },
+    "requirements.txt": {
+      "bytes": 363,
+      "sha256": "4100b8953853e2616efa4c5ef7a8f4b17a7889a204cbdaa6ef5d282135dcc32e"
+    },
+    "rules/backend_adapter.py": {
+      "bytes": 18920,
+      "sha256": "990fa17f14a4487b5acb6da1ec3e569cdc3131b2bc0057e8dcabe2e6e1426359"
+    },
+    "rules/common.py": {
+      "bytes": 13570,
+      "sha256": "e949528c5189bc217b666d481b582dab7f01bedb0c45c8984fda16f26053c225"
+    },
+    "rules/greenhouse_observations.py": {
+      "bytes": 2992,
+      "sha256": "bc3736c5ae2f7cf4b62f9fa283b0973beaf47e07068ca4aeb73b6008176a7d3b"
+    },
+    "rules/profile_validator.py": {
+      "bytes": 21101,
+      "sha256": "056112ba3a4113a7fb10aef773d7395449df40e4b553bc9d4faad2c6c57a95ce"
+    },
+    "rules/rule2_comprehensive.py": {
+      "bytes": 155240,
+      "sha256": "594dbeba6ebc4591616bb15a271072e49c38e413b2cf907fbfba7219f78c565b"
+    },
+    "scripts/f02_b3_2_runtime/build-gl.sh": {
+      "bytes": 2005,
+      "sha256": "70e433da2cd1735835e385bb9afab96b2546c48494fb78101a62992a34aa799d"
+    },
+    "scripts/f02_b3_2_runtime/build-native.sh": {
+      "bytes": 3053,
+      "sha256": "319ba07cea150feecd85129b1035649fd90eac4b16afd67f712f5ad12aa700b1"
+    },
+    "scripts/f02_b3_2_runtime/build-python.sh": {
+      "bytes": 1675,
+      "sha256": "5bbbff615e948bc33c2f0136c1c5000cc873cb49f60277faa1724aea9b5d0543"
+    },
+    "scripts/f02_b3_2_runtime/runtime.sh": {
+      "bytes": 4020,
+      "sha256": "fa6aa4f7c9b0fe81641cf4300f765d3b71eedf307dab1a0a294bd52092ece2bd"
+    },
+    "scripts/generate_f02_b3_2_partial_matrix.py": {
+      "bytes": 237464,
+      "sha256": "240894ad46e9dc308a3b7989c3ceea4ba39506ca01cff3a094df1859463a07a3"
+    },
+    "services/core_component_registry.py": {
+      "bytes": 13025,
+      "sha256": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28"
+    },
+    "services/greenhouse_structural_context.py": {
+      "bytes": 14387,
+      "sha256": "1f6d18dc5608026c27dae4c3bc171111c6ba6b4646acf191c412311ff7dee618"
+    },
+    "services/preplanting_service.py": {
+      "bytes": 42617,
+      "sha256": "c0f0d0ab089bf4570556542c17a6d6aa7d11c1aa3ea42205d08c5ff6cc3f47f4"
+    },
+    "services/pump_simulation.py": {
+      "bytes": 147655,
+      "sha256": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7"
+    },
+    "services/rule4_simulation.py": {
+      "bytes": 30425,
+      "sha256": "9fcc48f6a20b3d43d43c15d36baeb6c33e9dcb1d0c067f3739ae9312ec128190"
+    },
+    "services/vent_controller.py": {
+      "bytes": 90477,
+      "sha256": "79e729d03c1e59826da52cf96a3d2032f3100240b8b811134f84fe38cee3fb6b"
+    },
+    "services/vent_simulation.py": {
+      "bytes": 177035,
+      "sha256": "baa8dba142601fcff435a68fe3662fe4e3d9c09de5b6a4d21637e865228956aa"
+    },
+    "services/water_source.py": {
+      "bytes": 19194,
+      "sha256": "5aadede2d0fc2c607d3fca9116bfd81394a8ee1a839ae0a521da3ed25511e651"
+    },
+    "tests/test_f02_b3_2_database_isolation.py": {
+      "bytes": 7451,
+      "sha256": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da"
+    },
+    "tests/test_f02_b3_2_s1_r4.py": {
+      "bytes": 33914,
+      "sha256": "32b85d587fd269d255a31ae89d74b705cac60087f1cb45d47d1041dac9ca5027"
+    },
+    "tests/test_f02_b3_2_s3_r1.py": {
+      "bytes": 33735,
+      "sha256": "447539a4330de3b261d3aa5683c9768da837dcef0d2b9ebd64050c2808d1c464"
+    },
+    "tests/test_f02_b3_2_s3_r10_audit.py": {
+      "bytes": 2985,
+      "sha256": "8083d71b4763950d0f32e77ea779a50e878fc6f3b50c78a5a75c02ae90cd82eb"
+    },
+    "tests/test_f02_b3_2_s3_r10_policy.py": {
+      "bytes": 16846,
+      "sha256": "8cb6be6ebe9275b4a534104474923e112c0cf6afd978ed07e2f225b0de1a7e5a"
+    },
+    "tests/test_f02_b3_2_s3_r10_simulation.py": {
+      "bytes": 3103,
+      "sha256": "529b1062900a366932adcff52d560afba8a9aabefa5d6af651fcfe221c86d341"
+    },
+    "tests/test_f02_b3_2_s3_r10_water.py": {
+      "bytes": 22486,
+      "sha256": "a6f99ebfa524deed5f77053d9d65ee3af81a2066022f6752588f0545bbb627b7"
+    },
+    "tests/test_f02_b3_2_s3_r11_scope.py": {
+      "bytes": 6960,
+      "sha256": "b111ea275ab41ecf2ee4936a4b799ee09c18cdaf54ae16c68f745ae96670e249"
+    },
+    "tests/test_f02_b3_2_s3_r11_simulation.py": {
+      "bytes": 5031,
+      "sha256": "3a58307c1faf1098ce517f2b2113d89c32627731d780a3630a31fbcb80b1b5ca"
+    },
+    "tests/test_f02_b3_2_s3_r12_callers.py": {
+      "bytes": 5382,
+      "sha256": "d06d80408e22724a5815c80eece5cf09de03c98f0d28cf38907fd7c2cec68a9a"
+    },
+    "tests/test_f02_b3_2_s3_r12_simulation.py": {
+      "bytes": 7083,
+      "sha256": "4155b514ab00e13b7f095831d6677d95ca0ccc8c14c592c1ecdf11ec11199bc3"
+    },
+    "tests/test_f02_b3_2_s3_r13_flags.py": {
+      "bytes": 11489,
+      "sha256": "58f9007fe69ae6438927c1784d04f83f54ba1d82aa1c12114ce3f2221ba3782d"
+    },
+    "tests/test_f02_b3_2_s3_r13_policy.py": {
+      "bytes": 1983,
+      "sha256": "7eb2dda1d31df0cad1229f585e98459dd6d1236053591f2f881c7887f4d894cc"
+    },
+    "tests/test_f02_b3_2_s3_r13_simulation.py": {
+      "bytes": 19388,
+      "sha256": "efa0cd79c8c9ef73a40f706577ad638386437390d5e8f263007bc15487e46609"
+    },
+    "tests/test_f02_b3_2_s3_r14_audit.py": {
+      "bytes": 2015,
+      "sha256": "a2cba5da7aa766edffe132229b72c9bea394beb9a812d95e975b0e7cd013c0c2"
+    },
+    "tests/test_f02_b3_2_s3_r14_downstream.py": {
+      "bytes": 5314,
+      "sha256": "eee202c98242070c6cca55b8e13cd2fe632a0cbed19040bdb192c52333be6784"
+    },
+    "tests/test_f02_b3_2_s3_r14_representation.py": {
+      "bytes": 4712,
+      "sha256": "1adf66e98a5be7eca918b14bc8813b78fd8843233517024c47c5ba43f8e963e3"
+    },
+    "tests/test_f02_b3_2_s3_r14_rounding_discovery.py": {
+      "bytes": 1857,
+      "sha256": "b7867178db3e797340968e08afab436ffaf6b74b229a57929bb9aa96e50009e4"
+    },
+    "tests/test_f02_b3_2_s3_r14_shared_carrier.py": {
+      "bytes": 3728,
+      "sha256": "65a48b957d30f6ca00a0579266a90af9995ee383fdf22e860a4b19e9b2e01629"
+    },
+    "tests/test_f02_b3_2_s3_r15_audit.py": {
+      "bytes": 1732,
+      "sha256": "1c63fb4cac7d2b79739e40583595a3dff716cfbc7b2c04e56ec35f544fd43268"
+    },
+    "tests/test_f02_b3_2_s3_r15_confirmation_discovery.py": {
+      "bytes": 927,
+      "sha256": "e70acf1f5513bc87807a8b3a287f1332a3a09519b727e8571b709d1809e0d8fe"
+    },
+    "tests/test_f02_b3_2_s3_r15_numerical.py": {
+      "bytes": 16717,
+      "sha256": "8fb4df599bcc0ac73bb85d993311edc62d8b54d32196c0d012155bcc5819743a"
+    },
+    "tests/test_f02_b3_2_s3_r16_audit.py": {
+      "bytes": 2021,
+      "sha256": "a4dbcdc51eb8ce43bfc48e3253abd2558bb5e6a717d6992067a4fa2de1390177"
+    },
+    "tests/test_f02_b3_2_s3_r16_numerical.py": {
+      "bytes": 20398,
+      "sha256": "d5b12bdd7682f6ef24aa9542835491d86b54c16f4df1af4936db3de82ba20ea6"
+    },
+    "tests/test_f02_b3_2_s3_r17_accounting.py": {
+      "bytes": 7579,
+      "sha256": "080c81f30748c378b7ed38cb55aaa392a7e7eee9e28dc5663e30ccffadbcb1f3"
+    },
+    "tests/test_f02_b3_2_s3_r17_flow_discovery.py": {
+      "bytes": 2575,
+      "sha256": "4527511bf89d6c9ab9687b09f00aed8b346042edee74e8efd03ccf0400920ff6"
+    },
+    "tests/test_f02_b3_2_s3_r17_simulation.py": {
+      "bytes": 4855,
+      "sha256": "58de87e5523cec796a34eba28346c875ef3bf743ba5dc73e626b6fe7bccbe181"
+    },
+    "tests/test_f02_b3_2_s3_r18_a06.py": {
+      "bytes": 15709,
+      "sha256": "b600cc5298308798567eaf004e4b9a198b5f78f5ab6a7f974670f5b0b5b5dbc2"
+    },
+    "tests/test_f02_b3_2_s3_r18_accounting.py": {
+      "bytes": 24297,
+      "sha256": "7f86afee3568f93d0d8c85bc1a7da148d3dae0febeb3b2b4d8662a3e7ad9d75f"
+    },
+    "tests/test_f02_b3_2_s3_r18_flow.py": {
+      "bytes": 8208,
+      "sha256": "e111464f701a57f09e5e7d5e5daf00553b7d52d424598c0a013823018feb3361"
+    },
+    "tests/test_f02_b3_2_s3_r18_numeric_audit.py": {
+      "bytes": 4003,
+      "sha256": "e3c78b0893b749f2b959af13cfdd2510a88939136ac163679068671af1566934"
+    },
+    "tests/test_f02_b3_2_s3_r18_numeric_domain.py": {
+      "bytes": 12120,
+      "sha256": "a47809b8294b90aed5ae4257f2547b44ebfc95d241a76bc92775a38b0eaf7ea8"
+    },
+    "tests/test_f02_b3_2_s3_r18_package_b.py": {
+      "bytes": 10918,
+      "sha256": "adacb7edffb43bee1a20b037e72765d7e2c5c8aba5360ae4c90a4d1dab8ce4e4"
+    },
+    "tests/test_f02_b3_2_s3_r19_c01.py": {
+      "bytes": 14975,
+      "sha256": "9d219ca3b6d3a39cbf7add76f352270afaf7a4c4e969297029007d7adfd8c58c"
+    },
+    "tests/test_f02_b3_2_s3_r2.py": {
+      "bytes": 33977,
+      "sha256": "1525342bbd71ba66a7deeecbf929f6302b3f1be4046acb675aee4d3936370870"
+    },
+    "tests/test_f02_b3_2_s3_r20_d01.py": {
+      "bytes": 29115,
+      "sha256": "197d5277e914078375e331df752b41e94ccd23a68881bdadc158c57074e3be0f"
+    },
+    "tests/test_f02_b3_2_s3_r21_d02.py": {
+      "bytes": 13939,
+      "sha256": "1e4221ace6991177268e94cbc35a18a5dd1b643d402b0ba1ea0fbc6a271fcece"
+    },
+    "tests/test_f02_b3_2_s3_r22_d03.py": {
+      "bytes": 18725,
+      "sha256": "96a308590ec1bfd0fcb998f38646f65151f72422b3dbfd44d15faccd91ba6903"
+    },
+    "tests/test_f02_b3_2_s3_r23_d04.py": {
+      "bytes": 21063,
+      "sha256": "2df0fdde0fd4fbde5942d95726242eff95aed43e093a4b1a2270abbce975c6a1"
+    },
+    "tests/test_f02_b3_2_s3_r24_d05.py": {
+      "bytes": 23647,
+      "sha256": "6397e69b1cfd59a57ef1ccd59ff393dae4feb87a900af6a7aa0bbbdab267a10b"
+    },
+    "tests/test_f02_b3_2_s3_r25_global_inventory.py": {
+      "bytes": 106404,
+      "sha256": "bc3b6a8dcf2762b63875eb164a19f9022e78fd829d6335f77f1ad8a4accb7494"
+    },
+    "tests/test_f02_b3_2_s3_r3.py": {
+      "bytes": 26242,
+      "sha256": "2850f29c63fff6f524ddf3045ca81f92f02f4251a2425acbf852d5454355c802"
+    },
+    "tests/test_f02_b3_2_s3_r4.py": {
+      "bytes": 18148,
+      "sha256": "6293a0626cd6bc4f742745dd980350f215382aa5f79c2af6f8ac0bdd753a6f20"
+    },
+    "tests/test_f02_b3_2_s3_r5.py": {
+      "bytes": 32782,
+      "sha256": "3e44f38b8bc34c7b4d7dfffd467aaf6491a6238f0e72bd793169ce359e6a4965"
+    },
+    "tests/test_f02_b3_2_s3_r6.py": {
+      "bytes": 154415,
+      "sha256": "44087565f9d8a8041b86deed160894fdd8ffc4ac9766fbd1570cf62aef5eb8d0"
+    },
+    "tests/test_f02_b3_2_s3_r7.py": {
+      "bytes": 17943,
+      "sha256": "c1d9ffabccc89f93732726ec6c172195d2dfd037e19b4603126e36e993248b09"
+    },
+    "tests/test_f02_b3_2_s3_r8.py": {
+      "bytes": 28837,
+      "sha256": "9cbb166a329a7549a851629d0fe7699e7af28b89b9799176ee0558f5b7dd4416"
+    },
+    "tests/test_f02_b3_2_s3_r9.py": {
+      "bytes": 25103,
+      "sha256": "f647f24afadafa958d27ae885227b33888577f73e7d67bde4a19001d4996eee4"
+    },
+    "tests/test_m3_d_pump_simulation.py": {
+      "bytes": 81094,
+      "sha256": "d3f928941054a877ed480b7c8d39a126671b033aee1f141b580701b95b089613"
+    },
+    "tests/test_m3_d_water_source.py": {
+      "bytes": 14381,
+      "sha256": "273049387fbe6ae1e1710482725047fda662a4abf53efb60f1c003390152a676"
+    },
+    "vendor/rules/rule1_suitability.py": {
+      "bytes": 4909,
+      "sha256": "efa6549e68ff2d2d7a393513260056239c39c1a8ea33a15db1beab6aaea86284"
+    },
+    "vendor/rules/rule2_soil_prep.py": {
+      "bytes": 5065,
+      "sha256": "f1d23b180f3648da41cf33fb3adace26f3a3858b1624e697dc0a2e376811322e"
+    },
+    "vendor/rules/rule3_greenhouse.py": {
+      "bytes": 20358,
+      "sha256": "fb4cf7efe115464d8276ce52ce4b032a78e8baa0f6ba95448ff5f003b9ecb931"
+    },
+    "vendor/rules/rule4_irrigation.py": {
+      "bytes": 14079,
+      "sha256": "fd0345858185a2026c9fc52a76156e2f60d5f356d7f16494ba29cfeb900c4730"
+    }
+  },
+  "branch": "arena/d047b5b9-agrisence",
+  "component_active": {
+    "rule1": "builtin_v1",
+    "rule2": "builtin_v1",
+    "rule3": "builtin_v1",
+    "rule4": "builtin_v1",
+    "rule5": "integrated_v1_6",
+    "rule5_guidance": "integrated_v1_6"
+  },
+  "component_previous_active": {
+    "rule1": null,
+    "rule2": null,
+    "rule3": null,
+    "rule4": null,
+    "rule5": "builtin_v1",
+    "rule5_guidance": "reference_checked_v1_4"
+  },
+  "environment": {
+    "AGRISENCE_DB_PATH": "ABSENT",
+    "AGRISENSE_DB_PATH": "ABSENT"
+  },
+  "failures": [],
+  "foundation_commit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+  "head": "0644da84d2b874e100bd260b2bfea3dd93be2399",
+  "model_active": {
+    "cucumber": "v1",
+    "tomato": "v1"
+  },
+  "protected_category_counts": {
+    "49_proof_suite_files": 49,
+    "73_source_identities": 73,
+    "frozen_model_artifacts": 7,
+    "package_pins": 5,
+    "plans_and_owner_inventory": 3,
+    "registered_component_artifacts": 8,
+    "registries": 3,
+    "s3_proof_controls": 6,
+    "scientific_manifest_and_artifacts": 27,
+    "shared_runtime_recipes": 4
+  },
+  "protected_expected_path_count": 126,
+  "protected_manifest_sha256": "5f0a49fdfb56f5e3575783b1b1bbbb814ea2c18471e2ec7d6a68bb46ea4c3e4e",
+  "protected_observed_path_count": 126,
+  "repository_default_db_and_sidecars": {
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3": "ABSENT",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-journal": "ABSENT",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-shm": "ABSENT",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3-wal": "ABSENT"
+  },
+  "tree": "619d2022628421a0ae584aa7116c48908cde10d4",
+  "worktree_status_porcelain": ""
+}

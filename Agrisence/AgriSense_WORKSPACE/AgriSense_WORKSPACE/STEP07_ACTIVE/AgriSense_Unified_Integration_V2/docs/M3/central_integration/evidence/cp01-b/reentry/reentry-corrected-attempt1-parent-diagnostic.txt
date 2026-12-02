@@ -1,0 +1,8 @@
+HEAD=0644da84d2b874e100bd260b2bfea3dd93be2399
+TREE=619d2022628421a0ae584aa7116c48908cde10d4
+PARENTS=7652f0c27e9624880f5c7b53d196f9df7a8a876c
+SUBJECT=Record Central CP01-A recovery and CP01-B handoff
+0644da84d2b874e100bd260b2bfea3dd93be2399 7652f0c27e9624880f5c7b53d196f9df7a8a876c Record Central CP01-A recovery and CP01-B handoff
+7652f0c27e9624880f5c7b53d196f9df7a8a876c 93d6b52101409f22db39448eee9b2ef835fac833 CENTRAL-INTEGRATION-CP01-A: integrate approved A2/A3 sources
+93d6b52101409f22db39448eee9b2ef835fac833 41db190a46bd7427c0077035df8d13c0ceb34a22 Preserve Central CP00-R1 discovery evidence
+41db190a46bd7427c0077035df8d13c0ceb34a22  Include preserved execution enclosure logs

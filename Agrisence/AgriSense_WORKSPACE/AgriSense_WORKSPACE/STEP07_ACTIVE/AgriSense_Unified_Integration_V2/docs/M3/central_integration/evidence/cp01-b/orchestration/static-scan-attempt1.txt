@@ -1,0 +1,4 @@
+ATTEMPT1_EXIT=1
+CAUSE=overbroad grep matched the authorized pinned-audit path used for AST extraction; no audit invocation occurred.
+OBSERVED=/home/user/central-integration-cp01-b-arena-d047b5b9/cp01b_composed_proof_verifier.py:24: audit=backend/'docs/M3/evidence/f02-b3-2-s3-r6/strict-completion-audit.py'
+CORRECTION=scan only for executable audit invocation or forbidden marker/publication operations

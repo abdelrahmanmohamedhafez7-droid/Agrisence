@@ -1,0 +1,3 @@
+From https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence
+ * branch            arena/d047b5b9-agrisence -> FETCH_HEAD
+ * [new branch]      arena/d047b5b9-agrisence -> origin/arena/d047b5b9-agrisence

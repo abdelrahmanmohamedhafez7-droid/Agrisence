@@ -1,0 +1,8 @@
+PRIVATE_ROOT_METADATA
+central-integration-cp01-b-arena-d047b5b9 d 700
+EXPECTED_RUNTIME_PATH_METADATA
+ABSENT /home/user/central-integration-cp01-a-runtime-d047b5b9
+ABSENT /home/user/central-integration-cp01-a-runtime-d047b5b9/runtime
+ABSENT /home/user/central-integration-cp01-a-arena-d047b5b9
+ABSENT /home/user/central-integration-cp00-r1-arena-d047b5b9
+RUNTIME_PROCESSES

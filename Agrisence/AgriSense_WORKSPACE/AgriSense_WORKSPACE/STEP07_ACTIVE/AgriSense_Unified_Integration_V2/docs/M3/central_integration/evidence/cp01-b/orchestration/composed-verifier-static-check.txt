@@ -1,0 +1,1 @@
+{"COMPOSED_VERIFIER_STATIC_LOAD": "PASS", "application_imported": false, "audit_main_executed": false, "pinned_handoff_functions": 13, "private_helper_functions": 1, "proof_cases": 3795, "proof_suites": 49}
