@@ -222,6 +222,16 @@
       "bytes": 5260
     },
     {
+      "path": "evidence/a4-r1-closeout/execution-record.txt",
+      "sha256": "add6902214973269c4cd6cddfdd6eb613f381ef21e7d9d7279e59723a78ddd72",
+      "bytes": 5373
+    },
+    {
+      "path": "evidence/a4-r1-closeout/strict-run-candidate.txt",
+      "sha256": "49b5d9367d6f51ed344f153f5574831a93f3e4f64339424dc11071127c40aab1",
+      "bytes": 4503
+    },
+    {
       "path": "evidence/a4-r1/candidate-identity.txt",
       "sha256": "784290245b999cab91ce4cd82b12ae22574cd2d958b4bf801ae6a1d7f5eda644",
       "bytes": 742
