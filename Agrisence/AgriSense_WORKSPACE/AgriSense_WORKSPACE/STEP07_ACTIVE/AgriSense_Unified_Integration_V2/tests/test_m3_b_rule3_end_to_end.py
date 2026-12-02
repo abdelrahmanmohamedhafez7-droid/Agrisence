@@ -186,7 +186,111 @@ def test_rule3_tomato_end_to_end_strict(tmp_path, monkeypatch):
 # Cucumber — strict Rule 3 end-to-end via /api/v1/cycle
 # ---------------------------------------------------------------------------
 
+def _observe_real_cucumber_inference(monkeypatch):
+    """Observe the real loaded models; wrappers always delegate unchanged."""
+    import hashlib
+    from pathlib import Path
+    import lightgbm
+    import xgboost
+    from models.cucumber_prediction_pipeline import CucumberPredictionPipeline
+    from models.portable_estimators import PortableExtraTreesRegressor
+    from preprocessing.data_validator import DataValidator
+
+    model_types = {"lightgbm": lightgbm.Booster, "xgboost": xgboost.Booster,
+                   "extratrees": PortableExtraTreesRegressor}
+    traces = []
+    predict = CucumberPredictionPipeline.predict
+
+    def observe(pipeline, readings):
+        assert type(pipeline) is CucumberPredictionPipeline and pipeline.is_loaded
+        assert set(pipeline.models) == {"Tair", "RHair"}
+        expected_hashes = {}
+        manifest_path = Path(__file__).resolve().parents[1] / "docs/M3/evidence/cp06-1/scientific-artifacts.sha256"
+        for line in manifest_path.read_text().splitlines():
+            digest, path = line.split(None, 1)
+            expected_hashes[path.strip()] = digest
+        backend = Path(__file__).resolve().parents[1]
+        manifest = pipeline.model_path.resolve()
+        assert manifest == (backend / "artifacts/cucumber_ensemble_manifest.json").resolve()
+        assert hashlib.sha256(manifest.read_bytes()).hexdigest() == expected_hashes["artifacts/cucumber_ensemble_manifest.json"]
+        trace = {"pipeline": pipeline, "readings": readings, "outputs": {}, "features": None}
+        feature_vector = CucumberPredictionPipeline._feature_vector
+
+        def observe_features(window, timestamp):
+            features = feature_vector(window, timestamp)
+            trace["features"] = features.copy()
+            return features
+
+        with monkeypatch.context() as scoped:
+            scoped.setattr(CucumberPredictionPipeline, "_feature_vector", staticmethod(observe_features))
+            for target in ("Tair", "RHair"):
+                trace["outputs"][target] = {}
+                group = pipeline.models[target]
+                assert set(group) == {"lightgbm", "xgboost", "extratrees"}
+                for name, model in group.items():
+                    assert isinstance(model, model_types[name])
+                    artifact = manifest.parent / "cucumber_models" / pipeline.manifest["targets"][target][name]
+                    relative = artifact.relative_to(backend).as_posix()
+                    assert hashlib.sha256(artifact.read_bytes()).hexdigest() == expected_hashes[relative]
+                    implementation = model.predict
+
+                    def call_real(*args, _call=implementation, _target=target, _name=name, **kwargs):
+                        output = _call(*args, **kwargs)
+                        assert _name not in trace["outputs"][_target]
+                        trace["outputs"][_target][_name] = float(output[0])
+                        return output
+
+                    scoped.setattr(model, "predict", call_real)
+            result = predict(pipeline, readings)
+        trace["result"] = result
+        window = np.asarray(DataValidator().validate(readings), dtype=np.float64)
+        timestamp = readings[-1]["timestamp"]
+        if isinstance(timestamp, str):
+            timestamp = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        hour = timestamp.hour + timestamp.minute / 60.0
+        centered = np.arange(6, dtype=np.float64) - 2.5
+        mean = window.mean(axis=0)
+        # Independent transcription of the documented 60 raw inputs, two
+        # clock features and six ten-column derived groups.
+        expected = np.concatenate((
+            window.flatten(), [np.sin(2 * np.pi * hour / 24), np.cos(2 * np.pi * hour / 24)],
+            window[-1] - window[-2], window[-1] - window[-4], window[-1] - window[0],
+            mean, window.std(axis=0), ((window - mean) * centered[:, None]).sum(axis=0) / (centered ** 2).sum(),
+        ))
+        assert trace["features"].shape == (1, 122)
+        np.testing.assert_allclose(trace["features"][0], expected, rtol=0, atol=1e-12)
+        traces.append(trace)
+        return result
+
+    monkeypatch.setattr(CucumberPredictionPipeline, "predict", observe)
+    return traces
+
+
+def _assert_real_cucumber_reconstruction(prediction, traces):
+    from models.cucumber_prediction_pipeline import CucumberPredictionPipeline
+
+    assert len(traces) == 1, "the routed cucumber pipeline must actually execute once"
+    trace = traces[0]
+    assert type(trace["pipeline"]) is CucumberPredictionPipeline
+    assert trace["pipeline"].is_loaded and trace["features"].shape == (1, 122)
+    assert set(trace["outputs"]) == {"Tair", "RHair"}
+    for target, current, forecast, input_field in (
+        ("Tair", "Current_Tair", "Predicted_Tair", "Tair"),
+        ("RHair", "Current_Rhair", "Predicted_Rhair", "Rhair"),
+    ):
+        outputs = trace["outputs"][target]
+        assert set(outputs) == {"lightgbm", "xgboost", "extratrees"}
+        assert np.isfinite(list(outputs.values())).all() and np.isfinite(prediction[forecast])
+        assert prediction[current] == pytest.approx(float(trace["readings"][-1][input_field]), abs=1e-12)
+        # The implementation averages three delta predictions; 1e-10 is a
+        # floating-point reconstruction tolerance, not a minimum change.
+        expected = prediction[current] + sum(outputs.values()) / 3.0
+        assert prediction[forecast] == pytest.approx(expected, rel=0, abs=1e-10)
+        assert prediction[forecast] == pytest.approx(trace["result"][forecast], rel=0, abs=1e-10)
+
+
 def test_rule3_cucumber_end_to_end_strict(tmp_path, monkeypatch):
+    traces = _observe_real_cucumber_inference(monkeypatch)
     client = _fresh_client(tmp_path, monkeypatch)
     farm, plot = _scope("m3b-rule3-cucumber")
     _ingest(client, farm, plot)
@@ -205,9 +309,10 @@ def test_rule3_cucumber_end_to_end_strict(tmp_path, monkeypatch):
     assert "temperature_forecast_method" not in pred
     assert "Predicted_Tair_CatBoost" not in pred
 
-    # 5. Prediction outputs are real (delta semantics, not persistence).
-    assert pred["Predicted_Tair"] != pytest.approx(pred["Current_Tair"], abs=0.01)
-    assert pred["Predicted_Rhair"] != pytest.approx(pred["Current_Rhair"], abs=0.01)
+    # 5. Observe all six genuine model calls and independently reconstruct
+    # both forecasts; a valid near-zero delta is not evidence of fallback.
+    _assert_real_cucumber_reconstruction(pred, traces)
+    assert api_module.crop_router.get_pipeline("cucumber") is traces[0]["pipeline"]
     assert 0.0 <= pred["Predicted_Rhair"] <= 100.0
 
     # 8. Real model predictions reach the intended Rule 3 forecast inputs.
@@ -225,6 +330,37 @@ def test_rule3_cucumber_end_to_end_strict(tmp_path, monkeypatch):
     assert r3["status"] in ("ok", "conditional", "insufficient_data")
     assert r3["details"]["factors"]["temp"] in ("ok", "low", "high", "insufficient")
     assert "light" in r3["details"]["factors"]
+
+
+@pytest.mark.parametrize("hour", [6, 12])
+def test_cucumber_inference_oracle_rejects_persistence_bypass_and_wrong_model(hour, tmp_path, monkeypatch):
+    # Fixed clocks make the original six readings fresh at their normal
+    # five-minute cadence; these are two preselected time contexts, not a
+    # search for a convenient passing forecast.
+    now = datetime(2026, 6, 1, hour, tzinfo=timezone.utc)
+    monkeypatch.setattr(api_module, "_now_utc", lambda: now)
+    traces = _observe_real_cucumber_inference(monkeypatch)
+    client = _fresh_client(tmp_path, monkeypatch)
+    farm, plot = _scope("m3b-rule3-oracle")
+    _ingest(client, farm, plot, start=now - timedelta(minutes=25))
+    response = client.post("/api/v1/cycle", json={"crop": "cucumber", "stage": "vegetative", "farm": farm, "plot": plot})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    pred = body["prediction"]
+    _assert_real_cucumber_reconstruction(pred, traces)
+    _assert_forecast_reaches_rule3(body, pred)
+    assert body["scope"] == {"farm": farm, "plot": plot}
+    _assert_rule3_non_executable(body)
+
+    for current, forecast in (("Current_Tair", "Predicted_Tair"), ("Current_Rhair", "Predicted_Rhair")):
+        substituted = dict(pred, **{forecast: pred[current]})
+        with pytest.raises(AssertionError):
+            _assert_real_cucumber_reconstruction(substituted, traces)
+    with pytest.raises(AssertionError):
+        _assert_real_cucumber_reconstruction(pred, [])  # bypassed real inference
+    wrong = dict(traces[0], pipeline=object())
+    with pytest.raises(AssertionError):
+        _assert_real_cucumber_reconstruction(pred, [wrong])
 
 
 # ---------------------------------------------------------------------------
