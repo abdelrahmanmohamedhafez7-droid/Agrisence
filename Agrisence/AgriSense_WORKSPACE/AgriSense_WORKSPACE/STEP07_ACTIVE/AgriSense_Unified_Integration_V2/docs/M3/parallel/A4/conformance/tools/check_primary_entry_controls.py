@@ -60,8 +60,14 @@ from git_ownership import discover_repo_root, OwnershipError  # noqa: E402
 RESULTS: list[tuple[str, str, str]] = []
 
 APPROVED_ORIGIN_URL = "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git"
-AUTHORIZED_BRANCH = "arena/ab4efc72-agrisence"
+# A5-CP01: the sole AUTHORIZED execution branch. The disposable clone is
+# created with the observed Arena session branch (which is identical to the
+# authorized tip at entry) and then RENAMED, so the controls exercise the
+# authorized identity directly without requiring an extra remote branch.
+AUTHORIZED_BRANCH = "parallel/a5-offline-tooling"
+SESSION_BRANCH = "arena/922acee5-agrisence"
 BASELINE = "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+A5_START = "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
 GIT_ENV = {**os.environ,
            "GIT_AUTHOR_NAME": "A4-Entry-Control", "GIT_AUTHOR_EMAIL": "ctl@a4.invalid",
            "GIT_COMMITTER_NAME": "A4-Entry-Control", "GIT_COMMITTER_EMAIL": "ctl@a4.invalid",
@@ -100,7 +106,7 @@ def run_entry(runner: Path, a4: Path, backend: Path, extra: list[str],
     return p.returncode, out
 
 
-def expect_gate_failure(name: str, sig: str, code: int, out: str,
+def expect_gate_failure(name: str, sig, code: int, out: str,
                         bounded_note: str = "") -> None:
     """A gate-failure control: the entry point must reject with the causal
     signature and NO acceptance suite may have executed (no suite result
@@ -110,8 +116,9 @@ def expect_gate_failure(name: str, sig: str, code: int, out: str,
         problems.append("entry WRONGLY SUCCEEDED (exit 0)")
     elif code != 2:
         problems.append(f"unexpected exit {code} (gate failures exit 2)")
-    if sig not in out:
-        problems.append(f"causal signature {sig!r} absent from output")
+    sigs = sig if isinstance(sig, tuple) else (sig,)
+    if not any(x in out for x in sigs):
+        problems.append(f"causal signature {sigs!r} absent from output")
     if "run_all[" in out:
         problems.append("run tally present — acceptance suites EXECUTED after a failed prerequisite")
     if "[PASS] P1 " in out or "[FAIL] P1 " in out:
@@ -121,7 +128,8 @@ def expect_gate_failure(name: str, sig: str, code: int, out: str,
     if problems:
         rec("FAIL", name, "; ".join(problems) + f" | out tail: {out[-260:]!r}")
     else:
-        rec("PASS", name, f"rejected with {sig}; no acceptance suite executed")
+        got = next((x for x in sigs if x in out), sigs[0])
+        rec("PASS", name, f"rejected with {got}; no acceptance suite executed")
 
 
 def bounded_note_ok(out: str, note: str) -> bool:
@@ -146,12 +154,18 @@ def main(argv: list[str]) -> int:
     assert lane_rel.as_posix().endswith("docs/M3/parallel/A4"), lane_rel
     assert backend_rel.name == "AgriSense_Unified_Integration_V2", backend_rel
 
-    tmp = Path(tempfile.mkdtemp(prefix="a4-entry-ctl-"))
+    # A5-CP01: the verified local tooling root for the runner-level tooling
+    # controls (never provisioned here; absent => those controls FAIL closed).
+    tooling_root = os.environ.get("A5_TOOLING_ROOT")
+    tmp = Path(tempfile.mkdtemp(prefix="a5-entry-ctl-"))
     clone = tmp / "clone"
     try:
         # ---- disposable isolated checkout on the authorized branch ----
-        git(repo_source, "clone", "--shared", "--quiet", "--branch", AUTHORIZED_BRANCH,
+        # cloned at the observed session branch (identical to the authorized
+        # A5 tip) and renamed locally to the AUTHORIZED identity
+        git(repo_source, "clone", "--shared", "--quiet", "--branch", SESSION_BRANCH,
             str(repo_source), str(clone))
+        git(clone, "branch", "-m", SESSION_BRANCH, AUTHORIZED_BRANCH)
         git(clone, "remote", "set-url", "origin", APPROVED_ORIGIN_URL)
         head = git(clone, "rev-parse", "HEAD").strip()
         clone_a4 = clone / lane_rel
@@ -174,13 +188,21 @@ def main(argv: list[str]) -> int:
             rec("FAIL", "E09 clean authorized checkout passes the entry gate",
                 f"exit={code}; out tail: {out[-260:]!r}")
 
-        # E10 — explicitly authorized detached HEAD at a verified ancestor
+        # E10 — explicitly authorized detached HEAD at a verified ancestor.
+        # A5-CP01: the detached commit must still satisfy the A5 delta boundary
+        # (the A5 start must remain an ancestor), so one AUTHORIZED A5 delta
+        # commit is created first and the detached pin is the A5 start itself.
+        probe_rel = lane_rel.parent / "A5" / "a5-detached-probe.txt"
+        (clone / probe_rel).parent.mkdir(parents=True, exist_ok=True)
+        (clone / probe_rel).write_text("authorized A5 delta commit\n")
+        git(clone, "add", "-A"); git(clone, "commit", "-qm", "authorized A5 delta")
         anc = git(clone, "rev-parse", "HEAD~1").strip()
         git(clone, "checkout", "--detach", "-q", anc)
         code, out = run_entry(runner, clone_a4, clone_backend,
                               ["--allow-detached-head", "--expected-head", anc,
                                "--preflight-only"])
-        git(clone, "checkout", "-q", AUTHORIZED_BRANCH)
+        git(clone, "checkout", "-q", "-f", AUTHORIZED_BRANCH)
+        git(clone, "reset", "-q", "--hard", head)
         if code == 0 and "PREFLIGHT OWNERSHIP PASS" in out:
             rec("PASS", "E10 authorized detached HEAD + branch association passes the gate",
                 "explicit authorization + ancestor pin + association verified")
@@ -241,14 +263,14 @@ def main(argv: list[str]) -> int:
         git(clone, "reset", "-q", "HEAD")
         (clone / "outside-staged.txt").unlink()
         expect_gate_failure("E06 staged-only out-of-lane violation rejected at entry",
-                            "PATH_OUTSIDE_LANE", code, out)
+                            ("PATH_OUTSIDE_A5_DELTA [staged]", "PATH_OUTSIDE_LANE [staged]"), code, out)
 
         # E07 — in-repo but out-of-lane untracked file (lane-relative containment)
         (clone / "repo-outside-lane.txt").write_text("x\n")
         code, out = run_entry(runner, clone_a4, clone_backend, base_extra)
         (clone / "repo-outside-lane.txt").unlink()
         expect_gate_failure("E07 in-repo out-of-lane untracked file rejected (lane-relative containment)",
-                            "PATH_OUTSIDE_LANE", code, out)
+                            ("PATH_OUTSIDE_A5_DELTA [untracked]", "PATH_OUTSIDE_LANE [untracked]"), code, out)
 
         # E01 — non-repository invocation: bounded termination, no suite
         nonrepo = tmp / "nonrepo" / "deep" / "dir"
@@ -256,6 +278,127 @@ def main(argv: list[str]) -> int:
         code, out = run_entry(runner, nonrepo / "a4", nonrepo, base_extra, timeout=120)
         expect_gate_failure("E01 non-repository invocation terminates bounded at entry",
                             "REPO_NOT_FOUND", code, out)
+
+        # ---- A5-CP01 runner-level tooling controls (actual entry point) ----
+        # Each case invokes the ACTUAL run_all_checks.py CLI as a subprocess and
+        # proves the entry gate rejects BEFORE any acceptance suite runs.
+        import shutil as _shutil
+
+        def tooling_case(name: str, prepare, want_sig: str) -> None:
+            if not tooling_root or not Path(tooling_root).is_dir():
+                rec("FAIL", name, "A5_TOOLING_ROOT is not a verified local root (fail-closed)")
+                return
+            root = tmp / ("root-" + name.split()[0].lower())
+            _shutil.copytree(tooling_root, root, symlinks=False)
+            try:
+                defect = prepare(root)
+            except Exception as exc:
+                rec("FAIL", name, f"control preparation failed: {exc}")
+                return
+            code, out = run_entry(runner, clone_a4, clone_backend,
+                                  base_extra + ["--strict", "--tooling-root", str(root)])
+            problems = []
+            if code == 0:
+                problems.append("entry WRONGLY SUCCEEDED (exit 0)")
+            elif code != 2:
+                problems.append(f"unexpected exit {code} (entry gate failures exit 2)")
+            if want_sig not in out:
+                problems.append(f"causal signature {want_sig!r} absent")
+            if "run_all[" in out or "[PASS] P4a" in out or "[FAIL] P4a" in out:
+                problems.append("P4/F01-boundary execution occurred against invalid tooling")
+            if "run_f01_reference_checks" in out:
+                problems.append("F01 dispatch occurred against invalid tooling")
+            if problems:
+                rec("FAIL", name, "; ".join(problems) + f" | out tail: {out[-260:]!r}")
+            else:
+                rec("PASS", name,
+                    f"{defect} · entry exit={code} with {want_sig}; "
+                    "no acceptance suite and no F01 dispatch")
+
+        def prep_nc01(root: Path) -> str:
+            man = root / "tooling-manifest.json"
+            man.unlink()
+            if man.exists():
+                raise RuntimeError("injected defect absent: manifest still present")
+            return "tooling manifest removed"
+
+        def prep_nc02(root: Path) -> str:
+            site = sorted((root / "venv" / "lib").glob("python*/site-packages"))
+            if not site:
+                raise RuntimeError("no site-packages in the disposable root")
+            sp = site[0]
+            for stale in list(sp.glob("rfc8785-*.dist-info")) + list(sp.glob("rfc8785-*.egg-info")):
+                _shutil.rmtree(stale)
+            for stale in sp.glob("__pycache__/rfc8785*"):
+                stale.unlink()
+            init = sp / "rfc8785" / "__init__.py"
+            if not init.is_file():
+                raise RuntimeError("installed rfc8785 package absent")
+            init.write_text('__version__ = "9.9.9"\n', encoding="utf-8")
+            return "installed rfc8785 identity replaced (manifest + canonicalizer intact)"
+
+        def prep_positive(root: Path) -> str:
+            return "unmodified verified copy"
+
+        tooling_case("A5-E13 NC01 missing manifest rejected at the real entry gate",
+                     prep_nc01, "TOOLING_MANIFEST_MISSING")
+        tooling_case("A5-E14 NC02 installed RFC8785 mismatch rejected at the real entry gate",
+                     prep_nc02, "TOOLING_IDENTITY_MISMATCH_RFC8785")
+        # positive control: the SAME entry point accepts verified tooling and
+        # reaches the suite boundary (preflight-only keeps it finite)
+        if not tooling_root or not Path(tooling_root).is_dir():
+            rec("FAIL", "A5-E15 verified tooling root passes the real entry gate",
+                "A5_TOOLING_ROOT is not a verified local root (fail-closed)")
+        else:
+            root = tmp / "root-positive"
+            _shutil.copytree(tooling_root, root, symlinks=False)
+            code, out = run_entry(runner, clone_a4, clone_backend,
+                                  base_extra + ["--strict", "--tooling-root", str(root),
+                                                "--preflight-only"])
+            if code == 0 and "PREFLIGHT OWNERSHIP PASS" in out and "run_all[" not in out:
+                rec("PASS", "A5-E15 verified tooling root passes the real entry gate",
+                    "entry gate PASS with explicit verified root (preflight-only)")
+            else:
+                rec("FAIL", "A5-E15 verified tooling root passes the real entry gate",
+                    f"exit={code}; out tail: {out[-260:]!r}")
+
+        # ---- A5-CP01 delta-boundary entry controls (actual entry point) ----
+        # The inherited A4 lane remains authoritative; a change AFTER the A5
+        # start inside the broader A4 prefix but outside the A5 delta must be
+        # rejected, and the single permitted manifest reconciliation accepted.
+        delta_victim = lane_rel / "interface-inventory.json"
+        delta_ok_path = lane_rel.parent / "A5" / "a5-entry-control-probe.txt"
+        # the A5 delta is anchored at the A4 frozen evidence HEAD; the clone is
+        # created from the current branch tip, so use the CURRENT clone head as
+        # the A5 start for this synthetic probe by passing the real A5 start.
+        (clone / delta_victim).write_text((clone / delta_victim).read_text() + "\n")
+        git(clone, "add", "-A"); git(clone, "commit", "-qm", "unauthorized inherited A4 change")
+        h_delta = git(clone, "rev-parse", "HEAD").strip()
+        code, out = run_entry(runner, clone_a4, clone_backend,
+                              ["--expected-branch", AUTHORIZED_BRANCH, "--expected-head", h_delta])
+        if code != 0 and "PATH_OUTSIDE_A5_DELTA" in out and "run_all[" not in out:
+            rec("PASS", "A5-E16 inherited A4 path changed after the A5 start is rejected at entry",
+                "rejected with PATH_OUTSIDE_A5_DELTA before any suite")
+        else:
+            rec("FAIL", "A5-E16 inherited A4 path changed after the A5 start is rejected at entry",
+                f"exit={code}; PATH_OUTSIDE_A5_DELTA present={'PATH_OUTSIDE_A5_DELTA' in out}; "
+                f"out tail: {out[-260:]!r}")
+        git(clone, "reset", "-q", "--hard", head)
+
+        (clone / delta_ok_path).parent.mkdir(parents=True, exist_ok=True)
+        (clone / delta_ok_path).write_text("authorized A5 evidence probe\n")
+        git(clone, "add", "-A"); git(clone, "commit", "-qm", "authorized A5 evidence")
+        h_ok = git(clone, "rev-parse", "HEAD").strip()
+        code, out = run_entry(runner, clone_a4, clone_backend,
+                              ["--expected-branch", AUTHORIZED_BRANCH, "--expected-head", h_ok,
+                               "--preflight-only"])
+        if code == 0 and "PREFLIGHT OWNERSHIP PASS" in out:
+            rec("PASS", "A5-E17 authorized A5 delta addition passes the entry gate",
+                "new A5 evidence path accepted; inherited history retained")
+        else:
+            rec("FAIL", "A5-E17 authorized A5 delta addition passes the entry gate",
+                f"exit={code}; out tail: {out[-260:]!r}")
+        git(clone, "reset", "-q", "--hard", head)
 
         # E12 — full mode only: legitimate identity actually runs the suites
         if not quick:

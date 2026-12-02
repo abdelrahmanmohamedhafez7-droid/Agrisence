@@ -27,12 +27,19 @@ PyPI/codeload APIs — NOT inferred from abbreviated evidence):
   node              v22.22.3 (tested); any >=18 providing Buffer/crypto/require
 
 Network access is permitted ONLY for this documented lightweight provisioning
-step (pypi.org, codeload.github.com). All subsequent conformance execution is
-offline. The tooling root is CONFIGURABLE (--tooling-root / $A4_TOOLING_ROOT);
-nothing hardcodes /tmp.
+step (pypi.org, codeload.github.com) and ONLY when it is explicitly requested
+(--allow-network / provision(..., allow_network=True)). A5-CP01 separates
+one-time provisioning from post-provisioning conformance: WITHOUT the explicit
+network authorization `provision()` refuses with
+TOOLING_PROVISION_NETWORK_FORBIDDEN before any socket is opened, so the
+authoritative aggregate/P12 path can never restore tooling over the network.
+All subsequent conformance execution is offline. The tooling root is
+CONFIGURABLE (--tooling-root / $A4_TOOLING_ROOT); nothing hardcodes /tmp.
 
 CLI:
-  provision:  python3 provision_tooling.py --tooling-root <dir> [--force]
+  provision:  python3 provision_tooling.py --tooling-root <dir> --allow-network [--force]
+              (A5-CP01: --allow-network is REQUIRED; without it the provisioner
+               fails closed with TOOLING_PROVISION_NETWORK_FORBIDDEN)
   verify:     python3 provision_tooling.py --tooling-root <dir> --verify-only
               (add --strict to fail on ANY identity problem; default verify
                reports issues without forcing exit semantics)
@@ -101,6 +108,25 @@ SIG_MISSING_NODE = "TOOLING_MISSING_NODE"
 SIG_MISSING_MANIFEST = "TOOLING_MANIFEST_MISSING"
 SIG_MANIFEST_IDENTITY_MISMATCH = "TOOLING_MANIFEST_IDENTITY_MISMATCH"
 SIG_CANONICALIZER_SMOKE_FAIL = "TOOLING_CANONICALIZER_SMOKE_FAIL"
+# A5-CP01: explicit provisioning/network separation signature
+SIG_NETWORK_FORBIDDEN = "TOOLING_PROVISION_NETWORK_FORBIDDEN"
+
+# A5-CP01: every network-capable step increments this counter. Conformance
+# code asserts it stays 0 (see check_tooling_controls T17) — provisioning is
+# the ONLY place in this package allowed to open a socket.
+NETWORK_ATTEMPTS = 0
+
+
+def _network_guard(allow_network: bool, what: str) -> None:
+    """Fail closed BEFORE the socket is opened when network use is not
+    explicitly authorized for this invocation."""
+    global NETWORK_ATTEMPTS
+    if not allow_network:
+        raise RuntimeError(
+            f"{SIG_NETWORK_FORBIDDEN}: {what} requires explicit network authorization "
+            "(provision() allow_network=True / --allow-network); post-provisioning "
+            "conformance must reuse an already verified local tooling root")
+    NETWORK_ATTEMPTS += 1
 
 
 def _sha256(p: Path) -> str:
@@ -115,13 +141,29 @@ def canonicalizer_path(root: Path) -> Path:
     return root / "reference" / "node-es6" / "canonicalize.js"
 
 
-def provision(root: Path, force: bool = False) -> int:
-    """Provision the pinned tooling into `root`. Refuses a non-empty root
-    unless --force (fresh-root discipline for restoration proofs)."""
+def provision(root: Path, force: bool = False, allow_network: bool = False) -> int:
+    """Provision the pinned tooling into `root`.
+
+    A5-CP01 separation of concerns:
+      * the NON-EMPTY-ROOT REFUSAL is evaluated FIRST — the provisioner refuses
+        a non-empty root before ANY network-dependent work, so the refusal
+        control genuinely exercises its rejection path offline;
+      * network access requires the explicit `allow_network=True` opt-in;
+        without it the provisioner fails closed with
+        TOOLING_PROVISION_NETWORK_FORBIDDEN and opens no socket. The
+        post-provisioning conformance path never passes this flag."""
     root = Path(root)
     if root.exists() and any(root.iterdir()) and not force:
         print(f"REFUSED: tooling root exists and is non-empty: {root} (use --force)", file=sys.stderr)
         return 2
+    if not allow_network:
+        # Pre-flight refusal: no venv, no downloads, no partial root.
+        print(f"REFUSED: {SIG_NETWORK_FORBIDDEN}: provisioning performs network "
+              "downloads (PyPI metadata + pinned wheel + pinned canonicalizer) and "
+              "requires explicit --allow-network authorization; post-provisioning "
+              "conformance must reuse an already verified local tooling root",
+              file=sys.stderr)
+        return 3
     root.mkdir(parents=True, exist_ok=True)
     cache = root / "cache"
     cache.mkdir(exist_ok=True)
@@ -155,6 +197,7 @@ def provision(root: Path, force: bool = False) -> int:
     # 2. pinned wheel download + hash verification + offline install
     def install_rfc8785():
         spec = TOOLING_SPEC["rfc8785"]
+        _network_guard(allow_network, "rfc8785 pinned wheel download")
         with urllib.request.urlopen(spec["pypi_json"], timeout=60) as r:
             meta = json.load(r)
         wheel_url = next(u["url"] for u in meta["urls"] if u["filename"] == spec["wheel"]["filename"])
@@ -183,6 +226,7 @@ def provision(root: Path, force: bool = False) -> int:
     # 3. canonicalizer download + extract + hash verification
     def install_canonicalizer():
         spec = TOOLING_SPEC["canonicalizer"]
+        _network_guard(allow_network, "canonicalizer pinned codeload fetch")
         tar_path = cache / "canonicalization.tar.gz"
         with urllib.request.urlopen(spec["codeload_url"], timeout=120) as r:
             tar_path.write_bytes(r.read())
@@ -295,6 +339,9 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tooling-root", default=os.environ.get("A4_TOOLING_ROOT"))
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--allow-network", action="store_true",
+                    help="explicitly authorize the one-time pinned provisioning downloads "
+                         "(A5-CP01: post-provisioning conformance never passes this)")
     ap.add_argument("--verify-only", action="store_true")
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--print-spec", action="store_true")
@@ -311,7 +358,7 @@ def main(argv: list[str]) -> int:
             print(f"  ISSUE: {i}")
         print(f"TOOLING {'OK' if ok else 'PROBLEMS'}: {len(issues)} issue(s)" + (" [strict]" if args.strict else ""))
         return 0 if ok else (1 if args.strict else 0)
-    return provision(root, force=args.force)
+    return provision(root, force=args.force, allow_network=args.allow_network)
 
 
 if __name__ == "__main__":

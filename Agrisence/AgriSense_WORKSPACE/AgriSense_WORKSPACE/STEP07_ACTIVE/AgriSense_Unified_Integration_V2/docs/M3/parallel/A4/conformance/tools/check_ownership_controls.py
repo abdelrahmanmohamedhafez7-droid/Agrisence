@@ -74,6 +74,29 @@ C01 (A4-FINAL-BOUNDED-PATCH) identity controls:
       lane root although it IS inside the repo root (the old rule) —
       integration-level rejection is covered by C23a/C23b
 
+A5-CP01 delta-boundary controls (disposable repositories; the inherited
+common baseline and lane remain in force, and the A5 delta is anchored to an
+explicit A5 start commit):
+  C29 a newly authorized A5 location committed after the A5 start passes
+  C29b the single permitted inherited-file reconciliation passes
+  C30 an inherited A4-package file modified AFTER the A5 start fails
+                                                          -> PATH_OUTSIDE_A5_DELTA
+  C31 an unauthorized backend path after the A5 start fails
+                                                          -> PATH_OUTSIDE_A5_DELTA
+  C32 an unauthorized other-lane path after the A5 start fails
+                                                          -> PATH_OUTSIDE_A5_DELTA
+  C33 staged out-of-scope path after the A5 start fails   -> PATH_OUTSIDE_A5_DELTA
+  C34 unstaged out-of-scope path after the A5 start fails -> PATH_OUTSIDE_A5_DELTA
+  C35 untracked out-of-scope path after the A5 start fails-> PATH_OUTSIDE_A5_DELTA
+  C36 missing A5 start commit fails closed                -> DELTA_BASE_MISSING
+  C37 A5 start that is NOT an ancestor of HEAD fails closed
+                                                          -> DELTA_BASE_NOT_ANCESTOR
+  C38 historical attribution is retained: a pre-A5-start inheritance that is
+      outside the A5 delta policy still passes (the A5 delta never rewrites
+      history)
+  C39 an out-of-policy path that exists ONLY before the A5 start is still
+      caught by the historical surface     -> PATH_OUTSIDE_LANE
+
 Run: python3 check_ownership_controls.py
 Exit: 0 = all controls behave as required; 1 = any control misbehaves.
 """
@@ -93,10 +116,17 @@ from git_ownership import (OwnershipError, validate,  # noqa: E402
                            SIG_GIT_COMMAND_FAILED, SIG_ORIGIN_MISMATCH,
                            SIG_BRANCH_MISMATCH, SIG_BASELINE_MISSING,
                            SIG_BASELINE_NOT_ANCESTOR, SIG_REPO_NOT_FOUND,
-                           SIG_EXPECTED_HEAD_MISMATCH, SIG_UNSAFE_PATH_RESOLUTION)
+                           SIG_EXPECTED_HEAD_MISMATCH, SIG_UNSAFE_PATH_RESOLUTION,
+                           SIG_DELTA_BASE_MISSING, SIG_DELTA_BASE_NOT_ANCESTOR,
+                           SIG_PATH_OUTSIDE_DELTA)
 
 LANE = "lane/"          # fake lane prefix — disposable-repo test config only
 OUTSIDE = "other/"      # unauthorized surface
+# A5 delta configuration — disposable-repo test config only (the production
+# values live in run_all_checks.py and are never caller-controlled there).
+A5_PREFIX = "lane/a5/"          # newly authorized A5 location
+A5_EVIDENCE = "lane/a5-evidence/"   # second authorized A5 location (prefix)
+A5_EXACT = "lane/manifest.json"     # the single permitted inherited-file reconciliation
 ENV = {**os.environ,
        "GIT_AUTHOR_NAME": "A4-Control", "GIT_AUTHOR_EMAIL": "ctl@a4.invalid",
        "GIT_COMMITTER_NAME": "A4-Control", "GIT_COMMITTER_EMAIL": "ctl@a4.invalid",
@@ -129,6 +159,33 @@ def expect(name: str, expected_sig: str, fn) -> None:
             RESULTS.append(("PASS", name, f"rejected with {exc.signature}"))
         else:
             RESULTS.append(("FAIL", name, f"wrong causal signature: got {exc.signature}, expected {expected_sig} ({exc.detail[:120]})"))
+        return
+    except AssertionError as exc:
+        RESULTS.append(("FAIL", name, f"harness error: {exc}"))
+        return
+    RESULTS.append(("FAIL", name, "validator WRONGLY PASSED the tampered state"))
+
+
+def expect_detail(name: str, primary_sig: str, required_detail_sig: str, fn) -> None:
+    """Rejection control where the FIRST causal signature may legitimately be
+    an earlier (inherited) surface, but the required A5-delta signature MUST
+    also be carried by the fail-closed detail. Both surfaces are real
+    defense-in-depth: an out-of-lane path after the A5 start is rejected by
+    the inherited surface AND by the A5 delta surface."""
+    try:
+        fn()
+    except OwnershipError as exc:
+        ok_primary = exc.signature in (primary_sig, required_detail_sig)
+        ok_detail = required_detail_sig in (exc.detail or "")
+        if ok_primary and ok_detail:
+            RESULTS.append(("PASS", name,
+                            f"rejected (first signature {exc.signature}); "
+                            f"detail carries {required_detail_sig}"))
+        else:
+            RESULTS.append(("FAIL", name,
+                            f"unexpected rejection surface: got {exc.signature}, "
+                            f"expected {primary_sig}/{required_detail_sig}; "
+                            f"detail={exc.detail[:160]}"))
         return
     except AssertionError as exc:
         RESULTS.append(("FAIL", name, f"harness error: {exc}"))
@@ -717,6 +774,160 @@ def c24():
         shutil.rmtree(root, ignore_errors=True)
 
 
+
+
+# ---------------- A5-CP01 delta-boundary controls ----------------
+
+A5_KW = dict(a5_start=None, a5_lane_prefix=None, a5_exact_paths=None,
+             a5_delta_prefixes=None, a5_delta_exact=None)
+
+
+def a5_repo() -> tuple[Path, str, str]:
+    """Disposable repo: base -> inherited lane work + A5 start commit."""
+    root, base = fresh_repo()
+    write_lane(root, "inherited/legacy.md", "inherited A4 content\n")
+    (root / LANE / "manifest.json").write_text("{\"v\": 1}\n")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "inherited lane work")
+    a5_start = git(root, "rev-parse", "HEAD").strip()
+    return root, base, a5_start
+
+
+def a5kw(a5_start: str) -> dict:
+    return dict(a5_start=a5_start, a5_lane_prefix=A5_EVIDENCE,
+                a5_exact_paths=(A5_EXACT,),
+                a5_delta_prefixes=(A5_PREFIX, A5_EVIDENCE), a5_delta_exact=(A5_EXACT,))
+
+
+def c29():
+    root, base, a5 = a5_repo()
+    try:
+        (root / A5_PREFIX).mkdir(parents=True, exist_ok=True)
+        (root / A5_PREFIX / "record.md").write_text("new A5 record\n")
+        (root / A5_EVIDENCE).mkdir(parents=True, exist_ok=True)
+        (root / A5_EVIDENCE / "entry.txt").write_text("entry evidence\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "authorized A5 additions")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c29b():
+    root, base, a5 = a5_repo()
+    try:
+        (root / A5_EXACT).write_text("{\"v\": 2, \"reconciled\": true}\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "authorized manifest reconciliation")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c30():
+    root, base, a5 = a5_repo()
+    try:
+        write_lane(root, "inherited/legacy.md", "MUTATED after the A5 start\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "unauthorized inherited rewrite")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c31():
+    root, base, a5 = a5_repo()
+    try:
+        (root / "backend").mkdir(parents=True, exist_ok=True)
+        (root / "backend" / "app.py").write_text("print('backend change')\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "unauthorized backend change")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c32():
+    root, base, a5 = a5_repo()
+    try:
+        (root / OUTSIDE_PREFIX).mkdir(parents=True, exist_ok=True)
+        (root / OUTSIDE_PREFIX / "lane-file.json").write_text("{}\n")
+        git(root, "add", "-A"); git(root, "commit", "-qm", "unauthorized other-lane change")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c33():
+    root, base, a5 = a5_repo()
+    try:
+        write_lane(root, "inherited/staged-out.txt", "staged only\n")
+        git(root, "add", "-A")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c34():
+    root, base, a5 = a5_repo()
+    try:
+        write_lane(root, "inherited/legacy.md", "worktree-only mutation\n")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c35():
+    root, base, a5 = a5_repo()
+    try:
+        write_lane(root, "inherited/untracked-out.txt", "untracked\n")
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c36():
+    root, base, a5 = a5_repo()
+    try:
+        validate(root, base, LANE, branch="main", **a5kw("f" * 40))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c37():
+    root, base, a5 = a5_repo()
+    try:
+        # orphan commit: a real object that is NOT an ancestor of HEAD
+        tree = git(root, "rev-parse", "HEAD^{tree}").strip()
+        orphan = git(root, "commit-tree", tree, "-m", "orphan").strip()
+        validate(root, base, LANE, branch="main", **a5kw(orphan))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c38():
+    root, base, a5 = a5_repo()
+    try:
+        # pre-A5-start inherited content that the A5 delta policy does NOT list
+        # is legitimately inherited history — the delta boundary never rewrites it
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def c39():
+    root, base, a5 = a5_repo()
+    try:
+        (root / OUTSIDE).mkdir(parents=True, exist_ok=True)
+        (root / OUTSIDE / "old.py").write_text("pre-A5-start unauthorized\n")
+        git(root, "-C", str(root), "add", "-A")
+        git(root, "commit", "-qm", "historical unauthorized path")
+        # the A5 start is now BEHIND a commit carrying an out-of-lane path, so
+        # the historical surface must still reject it
+        validate(root, base, LANE, branch="main", **a5kw(a5))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+OUTSIDE_PREFIX = "other-lane/"
+
+
 def main() -> int:
     controls = [
         ("C01 clean authorized repository state passes", c01, None),
@@ -759,6 +970,21 @@ def main() -> int:
         ("C23b directory-to-symlink swap fails closed (containment)", c23b, SIG_UNSAFE_PATH_RESOLUTION),
         ("C23c containment resolution logic unit probe", c23c, None),
         ("C24 newline filename NUL-enumeration exact", c24, None),
+        # A5-CP01 delta boundary (inherited baseline + lane stay in force)
+        ("C29 newly authorized A5 location after the A5 start passes", c29, None),
+        ("C29b the single permitted inherited-file reconciliation passes", c29b, None),
+        ("C30 inherited lane file modified after the A5 start fails", c30, SIG_PATH_OUTSIDE_DELTA),
+        ("C31 unauthorized backend path after the A5 start fails",
+         c31, (SIG_PATH_OUTSIDE_DELTA, SIG_PATH_OUTSIDE_LANE)),
+        ("C32 unauthorized other-lane path after the A5 start fails",
+         c32, (SIG_PATH_OUTSIDE_DELTA, SIG_PATH_OUTSIDE_LANE)),
+        ("C33 staged out-of-scope path after the A5 start fails", c33, SIG_PATH_OUTSIDE_DELTA),
+        ("C34 unstaged out-of-scope path after the A5 start fails", c34, SIG_PATH_OUTSIDE_DELTA),
+        ("C35 untracked out-of-scope path after the A5 start fails", c35, SIG_PATH_OUTSIDE_DELTA),
+        ("C36 missing A5 start commit fails closed", c36, SIG_DELTA_BASE_MISSING),
+        ("C37 non-ancestor A5 start fails closed", c37, SIG_DELTA_BASE_NOT_ANCESTOR),
+        ("C38 inherited pre-A5-start content outside the delta policy passes", c38, None),
+        ("C39 out-of-lane path outside the A5 delta still caught historically", c39, SIG_PATH_OUTSIDE_LANE),
     ]
     for name, fn, sig in controls:
         if fn is None:  # C09 is exercised inside C02 (dash/space/UTF-8 names)
@@ -766,6 +992,8 @@ def main() -> int:
             continue
         if sig is None:
             expect_pass(name, fn)
+        elif isinstance(sig, tuple):
+            expect_detail(name, sig[1], sig[0], fn)
         else:
             expect(name, sig, fn)
     fails = [r for r in RESULTS if r[0] == "FAIL"]

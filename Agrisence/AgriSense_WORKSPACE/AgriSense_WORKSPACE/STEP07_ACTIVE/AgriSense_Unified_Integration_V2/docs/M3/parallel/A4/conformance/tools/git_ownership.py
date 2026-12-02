@@ -85,6 +85,13 @@ SIG_GITLINK_UNAUTHORIZED = "GITLINK_UNAUTHORIZED"
 SIG_SPECIAL_FILE_UNAUTHORIZED = "SPECIAL_FILE_UNAUTHORIZED"
 SIG_MODE_ANOMALY = "MODE_ANOMALY"
 SIG_UNSAFE_PATH_RESOLUTION = "UNSAFE_PATH_RESOLUTION"
+# A5-CP01: bounded delta-boundary signatures. The common baseline and the
+# historical lane prefix remain authoritative for inherited history; changes
+# introduced AFTER the A5 start are additionally constrained to the explicit
+# A5 delta policy (never an arbitrary caller-selected policy).
+SIG_DELTA_BASE_MISSING = "DELTA_BASE_MISSING"
+SIG_DELTA_BASE_NOT_ANCESTOR = "DELTA_BASE_NOT_ANCESTOR"
+SIG_PATH_OUTSIDE_DELTA = "PATH_OUTSIDE_A5_DELTA"
 
 REGULAR_MODES = {"100644", "100755"}
 SYMLINK_MODE = "120000"
@@ -195,23 +202,173 @@ def _raw_records(out: bytes) -> list[dict]:
     return recs
 
 
-def enumerate_changes(repo_root: Path, base: str) -> dict:
-    committed = _nul_list(run_git(repo_root, ["diff", "--no-renames", "--name-only", "-z", f"{base}...HEAD"]))
+def enumerate_changes(repo_root: Path, base: str, head: str = "HEAD") -> dict:
+    """NUL-delimited four-surface enumeration. `head` bounds the committed
+    surface (default HEAD); the staged/unstaged/untracked surfaces always
+    describe the current worktree/index state."""
+    committed = _nul_list(run_git(repo_root, ["diff", "--no-renames", "--name-only", "-z", f"{base}...{head}"]))
     staged = _nul_list(run_git(repo_root, ["diff", "--cached", "--no-renames", "--name-only", "-z"]))
     unstaged = _nul_list(run_git(repo_root, ["diff", "--no-renames", "--name-only", "-z"]))
     untracked = _nul_list(run_git(repo_root, ["ls-files", "--others", "--exclude-standard", "-z"]))
-    raw = _raw_records(run_git(repo_root, ["diff", "--no-renames", "--raw", "-z", f"{base}...HEAD"]))
+    raw = _raw_records(run_git(repo_root, ["diff", "--no-renames", "--raw", "-z", f"{base}...{head}"]))
     return {"committed": committed, "staged": staged, "unstaged": unstaged,
             "untracked": untracked, "raw": raw}
+
+
+def _path_permitted(path: str, prefixes: tuple[str, ...], exact: frozenset[str]) -> bool:
+    if path in exact:
+        return True
+    return any(path.startswith(p) for p in prefixes)
+
+
+def _containment_root_for(path: str, prefixes: tuple[str, ...],
+                          roots: dict[str, Path], exact: frozenset[str],
+                          exact_roots: dict[str, Path], default: Path) -> Path:
+    if path in exact:
+        return exact_roots.get(path, default)
+    for p in prefixes:
+        if path.startswith(p):
+            return roots.get(p, default)
+    return default
+
+
+def _validate_change_set(repo_root: Path, changes: dict,
+                         prefixes: tuple[str, ...], exact: frozenset[str],
+                         roots: dict[str, Path], exact_roots: dict[str, Path],
+                         default_root: Path, surfaces: tuple[str, ...],
+                         path_signature: str) -> list[str]:
+    """Shared fail-closed surface validation for one bounded change set.
+
+    `surfaces` selects which surfaces belong to this change set (the
+    historical set is committed-only; the delta set owns the current
+    staged/unstaged/untracked surfaces). Every path is checked against the
+    explicit prefix/exact policy; worktree entries additionally undergo the
+    same mode/special-file/resolved-containment checks as the historical
+    lane policy.
+    """
+    problems: list[str] = []
+
+    def check_prefix(path: str, surface: str) -> None:
+        if not _path_permitted(path, prefixes, exact):
+            problems.append(f"{path_signature} [{surface}] {path}")
+
+    for surface in surfaces:
+        for p in changes[surface]:
+            check_prefix(p, surface)
+    if "committed" in surfaces:
+        for rec in changes["raw"]:
+            check_prefix(rec["path"], "raw")
+            if rec.get("path2"):
+                check_prefix(rec["path2"], "raw-rename-dst")
+
+    # mode validation from the committed raw diff
+    if "committed" in surfaces:
+        for rec in changes["raw"]:
+            new_mode, old_mode = rec["new_mode"], rec["old_mode"]
+            if new_mode == SYMLINK_MODE or old_mode == SYMLINK_MODE:
+                problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [committed] {rec['path']} (mode {old_mode}->{new_mode})")
+            elif new_mode == GITLINK_MODE or old_mode == GITLINK_MODE:
+                problems.append(f"{SIG_GITLINK_UNAUTHORIZED} [committed] {rec['path']} (mode {old_mode}->{new_mode})")
+            elif new_mode not in REGULAR_MODES or old_mode not in REGULAR_MODES | {"000000"}:
+                problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [committed] {rec['path']} (mode {old_mode}->{new_mode})")
+            elif old_mode not in ("000000",) and old_mode != new_mode:
+                problems.append(f"{SIG_MODE_ANOMALY} [committed] {rec['path']} ({old_mode}->{new_mode})")
+
+    # index/worktree mode + special-file + typechange checks for staged/unstaged
+    for surface in ("staged", "unstaged"):
+        if surface not in surfaces:
+            continue
+        for p in changes[surface]:
+            out = run_git(repo_root, ["ls-files", "--stage", "-z", "--", p])
+            index_mode = ""
+            for rec in _nul_list(out):
+                meta = rec.partition("\t")[0]
+                toks = meta.split()
+                mode = toks[0] if toks else ""
+                if not mode:
+                    continue
+                index_mode = mode
+                if mode == SYMLINK_MODE:
+                    problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [{surface}] {p}")
+                elif mode == GITLINK_MODE:
+                    problems.append(f"{SIG_GITLINK_UNAUTHORIZED} [{surface}] {p}")
+                elif mode not in REGULAR_MODES:
+                    problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}] {p} (index mode {mode})")
+            if surface == "staged" and index_mode in REGULAR_MODES:
+                head_out = run_git(repo_root, ["ls-tree", "-z", "HEAD", "--", p])
+                head_mode = ""
+                for rec in _nul_list(head_out):
+                    meta = rec.partition("\t")[0]
+                    toks = meta.split()
+                    if toks:
+                        head_mode = toks[0]
+                if head_mode in REGULAR_MODES and head_mode != index_mode:
+                    problems.append(f"{SIG_MODE_ANOMALY} [staged] {p} ({head_mode}->{index_mode})")
+            full = repo_root / p
+            try:
+                st = os.lstat(full)
+            except OSError:
+                st = None  # deleted in the worktree: a legitimate unstaged deletion
+            if st is not None:
+                if stat.S_ISLNK(st.st_mode):
+                    problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [{surface}-worktree] {p} "
+                                    "(tracked path replaced by a symlink in the worktree)")
+                elif not stat.S_ISREG(st.st_mode):
+                    problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}-worktree] {p} "
+                                    f"(mode {oct(stat.S_IMODE(st.st_mode))})")
+                elif index_mode in REGULAR_MODES:
+                    wt_mode = "100755" if st.st_mode & stat.S_IXUSR else "100644"
+                    if wt_mode != index_mode:
+                        problems.append(f"{SIG_MODE_ANOMALY} [{surface}-worktree] {p} "
+                                        f"({index_mode}->{wt_mode})")
+                croot = _containment_root_for(p, prefixes, roots, exact, exact_roots, default_root)
+                if _resolves_outside(croot, full):
+                    problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [{surface}-worktree] {p} "
+                                    "resolves outside the authorized containment root")
+    if "untracked" in surfaces:
+        for p in changes["untracked"]:
+            full = repo_root / p
+            try:
+                st = os.lstat(full)
+            except OSError as exc:
+                problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p}: {exc}")
+                continue
+            if stat.S_ISLNK(st.st_mode):
+                problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [untracked] {p}")
+            elif not stat.S_ISREG(st.st_mode):
+                problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [untracked] {p} (mode {oct(stat.S_IMODE(st.st_mode))})")
+            croot = _containment_root_for(p, prefixes, roots, exact, exact_roots, default_root)
+            if _resolves_outside(croot, full):
+                problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p} "
+                                "resolves outside the authorized containment root")
+    return problems
 
 
 def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
              branch: str | None = None, expected_head: str | None = None,
              origin_url: str | None = None, require_origin: bool = False,
              approved_origin: str | None = None, allow_detached: bool = False,
-             authorized_branch: str | None = None) -> dict:
+             authorized_branch: str | None = None,
+             branch_choices: tuple[str, ...] | list[str] | None = None,
+             a5_start: str | None = None,
+             a5_lane_prefix: str | None = None,
+             a5_exact_paths: tuple[str, ...] | list[str] | None = None,
+             a5_delta_prefixes: tuple[str, ...] | list[str] | None = None,
+             a5_delta_exact: tuple[str, ...] | list[str] | None = None) -> dict:
     """Full fail-closed validation. Returns a report dict on PASS; raises
     OwnershipError with a causal signature on any failure.
+
+    A5-CP01 delta rules (bounded, never caller-controlled policy):
+      * `a5_start` anchors the A5 delta boundary. When supplied, BOTH the
+        common-baseline ancestry and the A5-start ancestry are verified, the
+        historical change set (baseline -> HEAD) is validated against the
+        inherited A4 lane prefix PLUS the newly authorized A5 locations, and
+        the A5 delta (a5_start -> HEAD plus the staged/unstaged/untracked
+        surfaces) is separately validated against `a5_delta_prefixes` /
+        `a5_delta_exact`. A path inside the broad A4 prefix is therefore NOT
+        automatically writable after the A5 start.
+      * an absent A5 start cannot silently weaken the check: the delta
+        surfaces then fall back to the inherited lane prefix.
 
     C01 identity rules (A4-FINAL-BOUNDED-PATCH):
       * approved_origin: the origin remote must NORMALIZE to the approved
@@ -296,6 +453,15 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
                 SIG_BRANCH_MISMATCH,
                 f"detached HEAD {head[:12]} is not associated with authorized "
                 f"branch {ab!r} (no local or origin ref of that branch contains it)")
+    elif branch_choices:
+        # A5-CP01: a BOUNDED, code-owned allowlist of authorized execution
+        # branch identities (never caller-selected). Any other branch fails
+        # closed exactly like a single-branch mismatch.
+        if cur not in tuple(branch_choices):
+            raise OwnershipError(
+                SIG_BRANCH_MISMATCH,
+                f"current={cur!r} is not one of the authorized execution branches "
+                f"{list(branch_choices)!r}")
     elif branch is not None and cur != branch:
         raise OwnershipError(SIG_BRANCH_MISMATCH, f"current={cur!r} expected={branch!r}")
     if approved_origin is not None or origin_url is not None or require_origin:
@@ -352,105 +518,55 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
     lane_root = repo_root / lane_prefix.rstrip("/")
     problems: list[str] = []
 
-    def check_prefix(path: str, surface: str) -> None:
-        if not path.startswith(lane_prefix):
-            problems.append(f"{SIG_PATH_OUTSIDE_LANE} [{surface}] {path}")
+    # ---- historical (inherited) change set: common baseline -> HEAD ----
+    # A5-CP01: the inherited A4 lane prefix stays authoritative for historical
+    # attribution. The A5 delta allowlist is ADDITIONAL (newly authorized
+    # locations only) — it never widens what may change inside the A4 lane.
+    hist_prefixes = [lane_prefix]
+    if a5_lane_prefix:
+        hist_prefixes.append(a5_lane_prefix if a5_lane_prefix.endswith("/") else a5_lane_prefix + "/")
+    hist_exact = frozenset(a5_exact_paths or ())
+    hist_roots: dict[str, Path] = {lane_prefix: lane_root}
+    for hp in hist_prefixes[1:]:
+        hist_roots[hp] = repo_root / hp.rstrip("/")
+    hist_exact_roots: dict[str, Path] = {}
+    for ep in hist_exact:
+        hist_exact_roots[ep] = repo_root / Path(ep).parent
+    problems += _validate_change_set(repo_root, changes, tuple(hist_prefixes),
+                                     hist_exact, hist_roots, hist_exact_roots,
+                                     lane_root, ("committed",), SIG_PATH_OUTSIDE_LANE)
 
-    for surface in ("committed", "staged", "unstaged", "untracked"):
-        for p in changes[surface]:
-            check_prefix(p, surface)
-    for rec in changes["raw"]:
-        check_prefix(rec["path"], "raw")
-        if rec.get("path2"):
-            check_prefix(rec["path2"], "raw-rename-dst")
-
-    # mode validation from raw committed diff
-    for rec in changes["raw"]:
-        new_mode, old_mode = rec["new_mode"], rec["old_mode"]
-        if new_mode == SYMLINK_MODE or old_mode == SYMLINK_MODE:
-            problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [committed] {rec['path']} (mode {old_mode}->{new_mode})")
-        elif new_mode == GITLINK_MODE or old_mode == GITLINK_MODE:
-            problems.append(f"{SIG_GITLINK_UNAUTHORIZED} [committed] {rec['path']} (mode {old_mode}->{new_mode})")
-        elif new_mode not in REGULAR_MODES or old_mode not in REGULAR_MODES | {"000000"}:
-            problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [committed] {rec['path']} (mode {old_mode}->{new_mode})")
-        elif old_mode not in ("000000",) and old_mode != new_mode:
-            problems.append(f"{SIG_MODE_ANOMALY} [committed] {rec['path']} ({old_mode}->{new_mode})")
-
-    # index/worktree mode + special-file + typechange checks for staged/unstaged
-    for surface in ("staged", "unstaged"):
-        for p in changes[surface]:
-            # C01: NUL-delimited index parsing (`ls-files --stage -z`) — the
-            # previous line-based splitlines() parsing was unsafe for unusual
-            # filenames; every record is "<mode> <obj> <stage>\t<path>".
-            out = run_git(repo_root, ["ls-files", "--stage", "-z", "--", p])
-            index_mode = ""
-            for rec in _nul_list(out):
-                meta = rec.partition("\t")[0]
-                toks = meta.split()
-                mode = toks[0] if toks else ""
-                if not mode:
-                    continue
-                index_mode = mode
-                if mode == SYMLINK_MODE:
-                    problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [{surface}] {p}")
-                elif mode == GITLINK_MODE:
-                    problems.append(f"{SIG_GITLINK_UNAUTHORIZED} [{surface}] {p}")
-                elif mode not in REGULAR_MODES:
-                    problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}] {p} (index mode {mode})")
-            # F02 entry fix: staged mode transition = committed HEAD mode vs index mode
-            if surface == "staged" and index_mode in REGULAR_MODES:
-                # C01: NUL-delimited tree parsing (`ls-tree -z`); record
-                # format "<mode> <type> <sha>\t<path>".
-                head_out = run_git(repo_root, ["ls-tree", "-z", "HEAD", "--", p])
-                head_mode = ""
-                for rec in _nul_list(head_out):
-                    meta = rec.partition("\t")[0]
-                    toks = meta.split()
-                    if toks:
-                        head_mode = toks[0]
-                if head_mode in REGULAR_MODES and head_mode != index_mode:
-                    problems.append(f"{SIG_MODE_ANOMALY} [staged] {p} ({head_mode}->{index_mode})")
-            # F02 entry fix: the WORKTREE is lstat'ed for every staged/unstaged
-            # entry — a tracked path replaced by a symlink (typechange) or a
-            # special file is rejected even when the index mode looks regular.
-            full = repo_root / p
-            try:
-                st = os.lstat(full)
-            except OSError:
-                st = None  # deleted in the worktree: a legitimate unstaged deletion
-            if st is not None:
-                if stat.S_ISLNK(st.st_mode):
-                    problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [{surface}-worktree] {p} "
-                                    "(tracked path replaced by a symlink in the worktree)")
-                elif not stat.S_ISREG(st.st_mode):
-                    problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [{surface}-worktree] {p} "
-                                    f"(mode {oct(stat.S_IMODE(st.st_mode))})")
-                elif index_mode in REGULAR_MODES:
-                    wt_mode = "100755" if st.st_mode & stat.S_IXUSR else "100644"
-                    if wt_mode != index_mode:
-                        problems.append(f"{SIG_MODE_ANOMALY} [{surface}-worktree] {p} "
-                                        f"({index_mode}->{wt_mode})")
-                # C01: resolved containment against the AUTHORIZED LANE ROOT
-                # (repo-root containment is insufficient).
-                if _resolves_outside(lane_root, full):
-                    problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [{surface}-worktree] {p} "
-                                    "resolves outside the authorized lane root")
-    for p in changes["untracked"]:
-        full = repo_root / p
+    # ---- A5 delta change set: A5 start -> HEAD (committed) + index/worktree ----
+    if a5_start is not None:
         try:
-            st = os.lstat(full)
-        except OSError as exc:
-            problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p}: {exc}")
-            continue
-        if stat.S_ISLNK(st.st_mode):
-            problems.append(f"{SIG_SYMLINK_UNAUTHORIZED} [untracked] {p}")
-        elif not stat.S_ISREG(st.st_mode):
-            problems.append(f"{SIG_SPECIAL_FILE_UNAUTHORIZED} [untracked] {p} (mode {oct(stat.S_IMODE(st.st_mode))})")
-        # C01: resolved-location escape check against the AUTHORIZED LANE ROOT
-        # (symlinks already rejected above)
-        if _resolves_outside(lane_root, full):
-            problems.append(f"{SIG_UNSAFE_PATH_RESOLUTION} [untracked] {p} "
-                            "resolves outside the authorized lane root")
+            run_git(repo_root, ["cat-file", "-e", f"{a5_start}^{{commit}}"])
+        except OwnershipError:
+            raise OwnershipError(SIG_DELTA_BASE_MISSING,
+                                 f"A5 start commit {a5_start[:12]} not present in this repository")
+        rc = subprocess.run(["git", "-C", str(repo_root), "merge-base", "--is-ancestor",
+                             a5_start, "HEAD"], capture_output=True).returncode
+        if rc not in (0, 1):
+            raise OwnershipError(SIG_GIT_COMMAND_FAILED, f"merge-base --is-ancestor a5-start exit={rc}")
+        if rc == 1:
+            raise OwnershipError(SIG_DELTA_BASE_NOT_ANCESTOR,
+                                 f"A5 start {a5_start[:12]} is not an ancestor of HEAD "
+                                 "(the A5 delta boundary must be inherited history)")
+        delta = enumerate_changes(repo_root, a5_start)
+        delta_prefixes = tuple(a5_delta_prefixes or ())
+        delta_exact = frozenset(a5_delta_exact or ())
+        delta_roots = {dp: repo_root / dp.rstrip("/") for dp in delta_prefixes}
+        delta_exact_roots = {de: repo_root / Path(de).parent for de in delta_exact}
+        problems += _validate_change_set(repo_root, delta, delta_prefixes, delta_exact,
+                                         delta_roots, delta_exact_roots, repo_root,
+                                         ("committed", "staged", "unstaged", "untracked"),
+                                         SIG_PATH_OUTSIDE_DELTA)
+        delta_counts = {k: len(delta[k]) for k in ("committed", "staged", "unstaged", "untracked")}
+    else:
+        problems += _validate_change_set(repo_root, changes, (lane_prefix,), frozenset(),
+                                         {lane_prefix: lane_root}, {}, lane_root,
+                                         ("staged", "unstaged", "untracked"),
+                                         SIG_PATH_OUTSIDE_LANE)
+        delta_counts = {"committed": 0, "staged": 0, "unstaged": 0, "untracked": 0}
 
     if problems:
         raise OwnershipError(problems[0].split(" ")[0], "; ".join(problems[:12]))
@@ -462,6 +578,9 @@ def validate(repo_root: str | os.PathLike | None, base: str, lane_prefix: str,
         "lane_prefix": lane_prefix,
         "counts": {k: len(changes[k]) for k in ("committed", "staged", "unstaged", "untracked")},
         "head": run_git(repo_root, ["rev-parse", "HEAD"]).decode().strip(),
+        "branch": cur,
+        "a5_start": a5_start,
+        "delta_counts": delta_counts,
     }
 
 

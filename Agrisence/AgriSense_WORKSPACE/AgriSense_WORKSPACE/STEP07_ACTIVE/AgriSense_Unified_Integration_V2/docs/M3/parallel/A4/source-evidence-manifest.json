@@ -11,7 +11,8 @@
     "baseline_tree": "cf71d1ce232ab7dec89c947be0c9bf8dddb3f1d6",
     "a4_03_note": "Embedded package (A4-03): reuses accepted F01 v1/v2/v3 references read-only; no second canonicalization authority; Node vector re-run v1=47/7 v2=51/3 matches E2-R1 counts; Python reference checks 108/108 vectors, 69/69 digests, 9/9 synthetic negative probes; embedded package checker 165 checks / 0 failures; Gate C/D NOT_VERIFIED; rfc8785 lane-isolated venv only. Evidence logs use .txt extension (repo .gitignore excludes *.log); A4-02 flutter-conformance-run log renamed .log->.txt accordingly (content unchanged except extension refs).",
     "a4_04_note": "GUI prototype (A4-04): offline static HTML/CSS/JS, 12 views, fixture bundle generated deterministically from 52 canonical lane fixtures + read-only baseline references (60 sources hashed); persistent fixture-only banner; scenario runner J1-J6 + 7 fault scenarios; zero network constructs; static checker 563/0 + 4 negative controls; Node DOM-stub smoke test 81/0 renders all views; GUI_PROTOTYPE_FIXTURE_ONLY; framework/location approval (V4 7.3/M4-B05) pending; PHYSICAL_ACTUATION=NOT_AUTHORIZED.",
-    "a4_06_note": "A4-06 delivery: primary conformance command run_all_checks.py (21/21 suites+controls green at recorded run), 8 mandated negative-control categories detected with anchored signatures, INTEGRATION_PREPARATION_REPORT with all mandatory markers, shared-change-requests=NONE (criteria recorded), COORDINATION_PACKET per handoff \u00a75 template. FROZEN: FLUTTER_PACKAGE_DRAFT, EMBEDDED_PACKAGE_DRAFT, OPENAPI STATIC_INVENTORY_ONLY, GUI_PROTOTYPE_FIXTURE_ONLY, PENDING_EXTERNAL_CLIENTS, PENDING_SHARED_CONTRACT_FREEZE, NO_DOWNSTREAM_IMPLEMENTATION, PHYSICAL_ACTUATION=NOT_AUTHORIZED, MERGE=NOT_AUTHORIZED."
+    "a4_06_note": "A4-06 delivery: primary conformance command run_all_checks.py (21/21 suites+controls green at recorded run), 8 mandated negative-control categories detected with anchored signatures, INTEGRATION_PREPARATION_REPORT with all mandatory markers, shared-change-requests=NONE (criteria recorded), COORDINATION_PACKET per handoff \u00a75 template. FROZEN: FLUTTER_PACKAGE_DRAFT, EMBEDDED_PACKAGE_DRAFT, OPENAPI STATIC_INVENTORY_ONLY, GUI_PROTOTYPE_FIXTURE_ONLY, PENDING_EXTERNAL_CLIENTS, PENDING_SHARED_CONTRACT_FREEZE, NO_DOWNSTREAM_IMPLEMENTATION, PHYSICAL_ACTUATION=NOT_AUTHORIZED, MERGE=NOT_AUTHORIZED.",
+    "a5_cp01_reconciliation": "A5-CP01 (post-provisioning offline conformance) reconciled THIS manifest only because authorized source changes were made under conformance/**. The A4 historical execution evidence (evidence/a4-*), coverage/reverse-coverage semantics, scope floor and nested manifest consistency are unchanged; only the 7 modified conformance artifacts were re-hashed and the new conformance/tools/tooling_copy.py added. A5 candidate evidence is kept SEPARATE under docs/M3/parallel/A5/ and is never presented as A4 execution."
   },
   "frozen_plan_sha256": {
     "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md": "46d4a1d43b287cdccc4666c593e61b896f5786874a1e6f1297a25e4a8cec3cdc",
@@ -73,8 +74,8 @@
     },
     {
       "path": "conformance/run_all_checks.py",
-      "sha256": "dfafc73dead496af07de93214183d686b9cebf2899728697efcd07bca4626cdf",
-      "bytes": 50944
+      "sha256": "1068ce2654e21089e8395505c4a39faec6f970efa3ddda0735a4499c7d7f7205",
+      "bytes": 58167
     },
     {
       "path": "conformance/tools/build_future_design.py",
@@ -108,18 +109,18 @@
     },
     {
       "path": "conformance/tools/check_ownership_controls.py",
-      "sha256": "0e212f4fbde3b91d8c1d7a845fdd61774913d679ef69a0da3b974fb9c9359065",
-      "bytes": 34255
+      "sha256": "0279c605f60fd76778b31f950fc548694fef88c45c5dea976d2a2a6b266853e1",
+      "bytes": 44213
     },
     {
       "path": "conformance/tools/check_primary_entry_controls.py",
-      "sha256": "0b09128387c72ea8c164583c9b624532a617586e20dbbeff70728144d3dced66",
-      "bytes": 15024
+      "sha256": "6055a3cff79f57c8687c414a516c0dfcfb8c6d38bf737086bcb323bd653acd4c",
+      "bytes": 23806
     },
     {
       "path": "conformance/tools/check_r1_controls.py",
-      "sha256": "713267f7e1c89cb7c778dff8afa450b7a6aa40153dcb9aa7924a07e263d7b6dc",
-      "bytes": 25600
+      "sha256": "b254fef3868ec100a2d382fabe2e20d658bd5ffe62811f7bcc7ea4acc5825fcc",
+      "bytes": 25766
     },
     {
       "path": "conformance/tools/check_route_registration.py",
@@ -128,8 +129,8 @@
     },
     {
       "path": "conformance/tools/check_tooling_controls.py",
-      "sha256": "2a9afdff6ffa0d3daf03949eb0319c68b8bfa206ff4677099a175e684e0ea405",
-      "bytes": 17738
+      "sha256": "698d44d0ffdcb1bcba2a60e71314f542b737d971b94dc2d3f3607d3b129197ea",
+      "bytes": 36114
     },
     {
       "path": "conformance/tools/extract_route_inventory.py",
@@ -148,8 +149,8 @@
     },
     {
       "path": "conformance/tools/git_ownership.py",
-      "sha256": "365e9b5898b1e71eecfb573fc957185cd166d026f65a6ead045179e10beefcdd",
-      "bytes": 26628
+      "sha256": "ba629fc4e3b388fbae35879dad1a5d8dc8f94f15fe3705142283406f9f24731b",
+      "bytes": 33101
     },
     {
       "path": "conformance/tools/gui_smoke_test.cjs",
@@ -158,8 +159,8 @@
     },
     {
       "path": "conformance/tools/provision_tooling.py",
-      "sha256": "bbbc719a0ddd97046791aa50b7c00e2cf6b6d2aac6fbbb6fe416cab1a6f0f1b9",
-      "bytes": 14837
+      "sha256": "867b01133d110829ffc4881febf19fa939b798f4d0efdb42b92ded223eac1d1d",
+      "bytes": 17647
     },
     {
       "path": "conformance/tools/run_f01_reference_checks.py",
@@ -825,6 +826,11 @@
       "path": "shared-change-requests.md",
       "sha256": "e6db2efbb08cd7805c723356656fe70438957b6493b3a590abc590dcc4f83090",
       "bytes": 2578
+    },
+    {
+      "path": "conformance/tools/tooling_copy.py",
+      "sha256": "19145a740bfa70e5a8439405062a7ce6c4e483b6162337af2e2b59ed271c0942",
+      "bytes": 6166
     }
   ],
   "notes": [

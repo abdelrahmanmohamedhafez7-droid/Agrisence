@@ -334,7 +334,10 @@ def main(argv: list[str]) -> int:
         return 2
     a4 = Path(argv[1]).resolve()
     backend = Path(argv[2]).resolve()
-    skip_dirs = {"evidence"}  # preserved historical evidence (frozen quotes) is exempt
+    # preserved historical evidence (frozen quotes) is exempt; A5-CP01 appends
+    # the A5 lane evidence directory (candidate transcripts re-quote historical
+    # statements verbatim, exactly like evidence/)
+    skip_dirs = {"evidence", "a5-evidence"}
 
     # --- baseline scans (must be COMPLIANT) ---
     baseline_fails = (

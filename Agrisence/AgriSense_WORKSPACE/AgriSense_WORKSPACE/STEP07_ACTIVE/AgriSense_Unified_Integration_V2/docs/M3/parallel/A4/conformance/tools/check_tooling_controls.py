@@ -37,12 +37,30 @@ are captured so F01 execution is OBSERVED, never merely assumed):
   T15 PARTIAL + legacy root                          -> labeled "legacy-root"
       PARTIAL_DIAGNOSTIC path only (never a strict PASS)
 
-Provisioning uses the network ONLY for the documented lightweight restoration
-(pinned wheel + pinned canonicalizer). If provisioning is impossible, every
-provisioning-dependent control FAILS CLOSED with TOOLING_PROVISION_FAILED —
-strict acceptance must never pass without the exact tooling.
+A5-CP01 offline operation (POST-PROVISIONING CONFORMANCE):
+  * this checker NEVER provisions and NEVER opens a socket. It requires an
+    already verified local tooling root (`--tooling-root`, default
+    $A4_TOOLING_ROOT) and fails closed with TOOLING_PROVISION_NETWORK_FORBIDDEN
+    when none is supplied — provisioning is not a recovery path for assurance;
+  * every destructive control runs against a DISPOSABLE COPY of that root, and
+    each copy must prove it imports the COPIED package (tooling_copy.
+    prove_copy_provenance), never the original environment;
+  * T16 proves the provisioner's refusal path still fires BEFORE any
+    network-dependent work; T17 proves dynamically (poisoned socket layer)
+    that neither the provisioner's refusal path nor the post-provisioning
+    verification path attempts a network operation.
 
-Run: python3 check_tooling_controls.py
+A5-CP01 runner-level causal controls (the two newly mandated cases, exercised
+through the ACTUAL primary runner boundary — its imported suite_p4/P12 code
+with recording and subprocess dispatch observed, plus the REAL CLI entry
+point in a disposable checkout):
+  NC01 missing tooling manifest      -> TOOLING_MANIFEST_MISSING, F01 NEVER
+  NC02 installed RFC8785 mismatch    -> TOOLING_IDENTITY_MISMATCH_RFC8785,
+                                        F01 NEVER
+  plus the positive control proving genuine verified tooling DOES reach the
+  real Python + Node F01 execution path.
+
+Run: python3 check_tooling_controls.py --tooling-root <verified local root>
 Exit: 0 = all controls behave as required; 1 = any control misbehaves.
 """
 from __future__ import annotations
@@ -60,13 +78,25 @@ from provision_tooling import (TOOLING_SPEC, canonicalizer_path, provision,  # n
                                SIG_MISSING_VENV, SIG_MISSING_CANONICALIZER,
                                SIG_CANONICALIZER_HASH_MISMATCH,
                                SIG_RFC8785_IDENTITY_MISMATCH,
-                               SIG_MANIFEST_IDENTITY_MISMATCH, SIG_MISSING_NODE)
+                               SIG_MANIFEST_IDENTITY_MISMATCH, SIG_MISSING_NODE,
+                               SIG_NETWORK_FORBIDDEN, NETWORK_ATTEMPTS)
+import provision_tooling  # noqa: E402  (module handle for the network counter)
+from tooling_copy import (ToolingCopyError, copy_root, pip_wheel_identity,  # noqa: E402
+                          poison_network, poisoned_env, prove_copy_provenance)
+# the A4 lane directory (…/docs/M3/parallel/A4) and the real backend root it
+# belongs to — resolved from this file's own location, never from argv
+A4_LANE = Path(__file__).resolve().parent.parent.parent
+# the backend root is the lane path minus docs/M3/parallel/A4
+BACKEND_REAL = A4_LANE.parent.parent.parent.parent
 from strict_policy import (apply_strict_policy, verify_required_evidence,  # noqa: E402
                            SIG_STRICT_SKIP, SIG_STRICT_CHECKER_FAIL,
                            SIG_EVIDENCE_MISSING, SIG_EVIDENCE_INVALID)
 
 RESULTS: list[tuple[str, str, str]] = []
 PROVISION_ERR = ""
+# A5-CP01: the verified LOCAL tooling root supplied by the caller (never
+# provisioned here).
+TOOLING_ROOT: Path | None = None
 
 
 def rec(status: str, name: str, detail: str) -> None:
@@ -94,19 +124,137 @@ def expect_issue(name: str, expected_sig: str, root: Path, node_bin: str | None 
         rec("FAIL", name, f"wrong causal signature; issues: {joined[:220]}")
 
 
-def main() -> int:
-    global PROVISION_ERR
+# ---------------------------------------------------------------------------
+# A5-CP01 runner-level causal harness
+# ---------------------------------------------------------------------------
+# The ACTUAL primary-runner code is imported as a module and its `record()` /
+# `run()` are replaced by observers. That is instrumentation of the runner's
+# own decision path — every F01 dispatch decision, every recorded signature and
+# every exit status below is produced by real runner code. The mocks NEVER
+# stand in for F01 execution: the positive control additionally dispatches the
+# REAL F01 commands (interpreter + node canonicalizer) and requires genuine
+# zero exits from them.
+
+class _Proc:
+    """Captured-outcome subprocess result (outcome is RECORDED, then discarded;
+    no mocked success is ever reported as an F01 execution)."""
+
+    def __init__(self, cmd, returncode=0, stdout="{}", stderr=""):
+        self.cmd = cmd
+        self.returncode = returncode
+        self.stdout = stdout
+        self.stderr = stderr
+
+
+class RunnerHarness:
+    def __init__(self, a4: Path):
+        import importlib.util
+        self.a4 = Path(a4)
+        self.rac_path = self.a4 / "conformance" / "run_all_checks.py"
+        spec = importlib.util.spec_from_file_location("a5_runner_under_test", self.rac_path)
+        self.rac = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.rac)
+        self.captured: list[tuple[str, str, str]] = []
+        self.dispatched: list[list[str]] = []
+        self._real_run = self.rac.run
+        self.rac.record = lambda status, name, detail="": self.captured.append((status, name, detail))
+        self.rac.run = self._spy
+
+    def _spy(self, cmd, **kw):
+        argv = [str(c) for c in cmd]
+        self.dispatched.append(argv)
+        return _Proc(argv)
+
+    # -- observers -------------------------------------------------------
+    def f01_python_dispatches(self) -> list[list[str]]:
+        return [c for c in self.dispatched if any("run_f01_reference_checks.py" in x for x in c)]
+
+    def f01_node_dispatches(self) -> list[list[str]]:
+        return [c for c in self.dispatched if any("verify-node.cjs" in x for x in c)]
+
+    def f01_dispatches(self) -> list[list[str]]:
+        return self.f01_python_dispatches() + self.f01_node_dispatches()
+
+    def signatures(self) -> list[str]:
+        return [f"{st}:{n}:{d}" for st, n, d in self.captured]
+
+    def reset(self):
+        self.captured.clear()
+        self.dispatched.clear()
+
+    # -- REAL F01 execution (positive control only) ----------------------
+    def dispatch_real_f01(self, root: Path, backend: Path) -> dict:
+        """Dispatch the genuine F01 commands through the runner's own command
+        builder with the real subprocess layer restored. Returns measurements."""
+        py = root / "venv" / "bin" / "python"
+        canon = root / "reference" / "node-es6" / "canonicalize.js"
+        self.rac.run = self._real_run
+        try:
+            out: dict = {}
+            py_cmd = [str(py), str(self.a4 / "conformance" / "tools" / "run_f01_reference_checks.py"),
+                      str(backend), str(self.a4), "--no-evidence"]
+            self.dispatched.append(py_cmd)
+            r = self.rac.run(py_cmd)  # the runner's real subprocess helper
+            out["python_cmd"] = py_cmd
+            out["python_exit"] = r.returncode
+            try:
+                js = json.loads(r.stdout)
+                out["python_summary"] = {k: js.get(k) for k in
+                                         ("part1_pass", "part1_vectors_total",
+                                          "part2_sha256_match", "part2_digest_comparisons",
+                                          "part3_pass", "part3_probes_total", "total_failures")}
+            except Exception:
+                out["python_summary"] = None
+                out["python_stdout_tail"] = (r.stdout or "")[-300:]
+                out["python_stderr_tail"] = (r.stderr or "")[-300:]
+            out["node"] = []
+            for v in ("v1", "v2"):
+                ncmd = ["node", str(backend / f"contracts/f01/vectors/{v}/verify-node.cjs"), str(canon)]
+                self.dispatched.append(ncmd)
+                nr = self.rac.run(ncmd)
+                out["node"].append({"vector": v, "cmd": ncmd, "exit": nr.returncode,
+                                    "first_line": ((nr.stdout or "").strip().splitlines() or [""])[0][:160]})
+            return out
+        finally:
+            self.rac.run = self._spy
+
+
+def main(argv: list[str] | None = None) -> int:
+    global PROVISION_ERR, TOOLING_ROOT
+    argv = list(sys.argv[1:] if argv is None else argv)
+    root_arg = None
+    if "--tooling-root" in argv:
+        i = argv.index("--tooling-root")
+        if i + 1 >= len(argv):
+            print("--tooling-root requires a value", file=sys.stderr)
+            return 2
+        root_arg = argv[i + 1]
+    root_arg = root_arg or os.environ.get("A4_TOOLING_ROOT")
+    if not root_arg:
+        print(f"REFUSED: {SIG_NETWORK_FORBIDDEN}: no verified local tooling root was "
+              "supplied (--tooling-root / A4_TOOLING_ROOT). Post-provisioning "
+              "conformance NEVER provisions over the network.", file=sys.stderr)
+        print(f"\ntooling controls: passed=0 failed=1 total=1")
+        return 1
+    TOOLING_ROOT = Path(root_arg).resolve()
     tmp = Path(tempfile.mkdtemp(prefix="a4-tooling-ctl-"))
     try:
-        # ---- provision one genuine isolated root (documented lightweight provisioning) ----
+        # ---- A5-CP01: verify (never provision) the supplied local root, then
+        # work exclusively on disposable copies of it. -------------------
         prov_root = tmp / "provisioned"
-        p = provision(prov_root)
-        if p != 0:
-            PROVISION_ERR = f"provisioning exited {p} (network or pinned-artifact failure)"
+        base_ok, base_issues = verify_tooling(TOOLING_ROOT, strict=True)
+        if not base_ok:
+            PROVISION_ERR = ("verified local tooling root FAILED verification: "
+                             + "; ".join(base_issues[:4]))
         else:
-            ok, issues = verify_tooling(prov_root, strict=True)
-            if not ok:
-                PROVISION_ERR = f"provisioned root fails verification: {issues}"
+            try:
+                provenance = prove_copy_provenance(copy_root(TOOLING_ROOT, prov_root))
+                rec("PASS", "A5-T01 verified local tooling root (offline, not provisioned)",
+                    "copied artifacts self-contained: rfc8785 "
+                    f"{provenance.get('rfc8785_version')} from {provenance.get('module_relative_to_copy')}; "
+                    f"canonicalizer sha256 {provenance.get('canonicalizer_sha256')[:16]}…")
+            except ToolingCopyError as exc:
+                PROVISION_ERR = f"disposable copy is not self-contained: {exc}"
 
         # T01 missing rfc8785 environment: genuinely empty root
         empty = tmp / "empty"
@@ -181,17 +329,34 @@ def main() -> int:
         else:
             rec("FAIL", "T08 required evidence absent/invalid", f"wrong behavior: {problems}")
 
-        # T09 provisioner refuses non-empty root without --force
+        # T09 provisioner refuses non-empty root without --force.
+        # A5-CP01: invoked WITHOUT any network authorization — the refusal must
+        # fire BEFORE network-dependent work, which is exactly what makes this
+        # control executable offline. Exit 2 = refusal; exit 3 (network
+        # forbidden) would mean the network gate ran first and is a FAILURE.
         if PROVISION_ERR:
-            rec("FAIL", "T09 provisioner refuses non-empty root", f"fail-closed: {PROVISION_ERR}")
+            rec("FAIL", "T09 provisioner refuses non-empty root (pre-network)", f"fail-closed: {PROVISION_ERR}")
         else:
             import subprocess
             r = subprocess.run([sys.executable, str(Path(__file__).parent / "provision_tooling.py"),
                                 "--tooling-root", str(prov_root)], capture_output=True, text=True)
             if r.returncode == 2 and "REFUSED" in r.stderr:
-                rec("PASS", "T09 provisioner refuses non-empty root", "exit 2 REFUSED")
+                rec("PASS", "T09 provisioner refuses non-empty root (pre-network)",
+                    "exit 2 REFUSED before any network authorization/download")
             else:
-                rec("FAIL", "T09 provisioner refuses non-empty root", f"exit={r.returncode} stderr={r.stderr[:120]}")
+                rec("FAIL", "T09 provisioner refuses non-empty root (pre-network)",
+                    f"exit={r.returncode} stderr={r.stderr[:160]}")
+            # T09b: the same refusal is reachable offline in-process, and it
+            # leaves the root untouched (no partial provisioning).
+            before = sorted(p.name for p in prov_root.iterdir())
+            rc9b = provision(prov_root)  # allow_network defaults to False
+            after = sorted(p.name for p in prov_root.iterdir())
+            if rc9b == 2 and before == after:
+                rec("PASS", "T09b in-process refusal is offline and non-destructive",
+                    "exit 2 (REFUSED) with the root unchanged")
+            else:
+                rec("FAIL", "T09b in-process refusal is offline and non-destructive",
+                    f"exit={rc9b}; root changed={before != after}")
 
         # T10 missing tooling manifest (provenance record absent)
         if PROVISION_ERR:
@@ -204,7 +369,7 @@ def main() -> int:
 
         # ---- C02 runner-level controls (REAL suite_p4 decision path) ----
         import importlib.util
-        a4_lane = Path(__file__).resolve().parent.parent.parent
+        a4_lane = A4_LANE
         rac_path = a4_lane / "conformance" / "run_all_checks.py"
         spec = importlib.util.spec_from_file_location("run_all_checks_under_test", rac_path)
         rac = importlib.util.module_from_spec(spec)
@@ -328,6 +493,173 @@ def main() -> int:
             else:
                 rec("FAIL", "T15 PARTIAL + legacy root labeled",
                     f"unexpected records: {captured[:4]}")
+
+        # ---- A5-CP01: post-provisioning network separation --------------
+        # T16: the provisioner refuses a FRESH root without network
+        # authorization (fail-closed before any socket; nothing is created).
+        fresh = tmp / "t16-fresh-root"
+        rc16 = provision(fresh)
+        if rc16 == 3 and not fresh.exists():
+            rec("PASS", "T16 provisioner refuses fresh root without network authorization",
+                f"exit 3 {SIG_NETWORK_FORBIDDEN}; no root, no download")
+        else:
+            rec("FAIL", "T16 provisioner refuses fresh root without network authorization",
+                f"exit={rc16}; root exists={fresh.exists()}")
+        # T17: DYNAMIC network-purity proof. A poisoned socket layer is placed
+        # on PYTHONPATH and both the refusal path and the post-provisioning
+        # verification path are executed in that interpreter; a tripped poison
+        # marker means network work was attempted.
+        if PROVISION_ERR:
+            rec("FAIL", "T17 post-provisioning paths perform no network operation",
+                f"fail-closed: {PROVISION_ERR}")
+        else:
+            import subprocess
+            poison = poison_network(tmp / "t17-poison")
+            script = (
+                "import sys;"
+                "sys.path.insert(0, r'" + str(Path(__file__).parent) + "');"
+                "import provision_tooling as pt;"
+                "rc_refuse = pt.provision(r'" + str(tmp / "t17-fresh") + "');"
+                "ok, issues = pt.verify_tooling(r'" + str(prov_root) + "', strict=True);"
+                "print('RESULT', rc_refuse, ok, len(issues), pt.NETWORK_ATTEMPTS)")
+            p17 = subprocess.run([str(venv_python(prov_root)), "-c", script],
+                                 capture_output=True, text=True, env=poisoned_env(poison))
+            tripped = "A5_NETWORK_POISON_TRIPPED" in (p17.stdout + p17.stderr)
+            line = next((l for l in p17.stdout.splitlines() if l.startswith("RESULT")), "")
+            parts = line.split()
+            offline_ok = (p17.returncode == 0 and not tripped and len(parts) == 5
+                          and parts[1] == "3" and parts[2] == "True" and parts[4] == "0")
+            if offline_ok:
+                rec("PASS", "T17 post-provisioning paths perform no network operation",
+                    "refusal exit 3 + verification OK under a poisoned socket layer; "
+                    "NETWORK_ATTEMPTS=0 (no socket reached)")
+            else:
+                rec("FAIL", "T17 post-provisioning paths perform no network operation",
+                    f"poison_tripped={tripped} rc={p17.returncode} result={line!r} "
+                    f"err={p17.stderr.strip()[-160:]!r}")
+
+        # ---- A5-CP01 runner-level causal controls (NC01 / NC02) ----------
+        harness = RunnerHarness(a4_lane)
+        fake_backend = tmp / "backend-nc"
+        fake_backend.mkdir()
+
+        def runner_case(name: str, prepare, want_sig: str, want_f01: bool,
+                        positive: bool = False) -> None:
+            """Exercise the ACTUAL runner P4 boundary against a disposable copy
+            and assert the causal outcome (signature + F01 dispatch)."""
+            if PROVISION_ERR:
+                rec("FAIL", name, f"fail-closed: {PROVISION_ERR}")
+                return
+            root = tmp / name.split()[0].lower().replace("/", "-")
+            copy_root(TOOLING_ROOT, root)
+            try:
+                # positive starting state of the copy (independent verification
+                # of the disposable root BEFORE the defect is injected)
+                proof = prove_copy_provenance(root)
+            except ToolingCopyError as exc:
+                rec("FAIL", name, f"disposable copy not self-contained: {exc}")
+                return
+            try:
+                prep_note = prepare(root)
+            except Exception as exc:
+                rec("FAIL", name, f"control preparation failed: {exc}")
+                return
+            prep_note = f"{prep_note}; copy verified before injection (rfc8785 {proof.get('rfc8785_version')})"
+            harness.reset()
+            harness.rac._ROOT = root
+            harness.rac.VENV_PY = root / "venv" / "bin" / "python"
+            harness.rac.CANONICALIZE = root / "reference" / "node-es6" / "canonicalize.js"
+            observations: dict = {}
+            try:
+                harness.rac.suite_p4(fake_backend, a4_lane, True, root)
+            finally:
+                observations["signatures"] = harness.signatures()
+                observations["f01"] = harness.f01_dispatches()
+            f01 = observations["f01"]
+            problems = []
+            if not any(want_sig in d for _, _, d in harness.captured):
+                problems.append(f"no recorded FAIL carrying {want_sig!r}")
+            if not positive and not any(st == "FAIL" for st, _, _ in harness.captured):
+                problems.append("suite_p4 recorded NO failure (runner wrongly passed)")
+            if want_f01 and not f01:
+                problems.append("F01 was NOT dispatched for verified tooling")
+            if (not want_f01) and f01:
+                problems.append(f"F01 DISPATCHED against invalid tooling: {f01[:1]}")
+            if positive:
+                if not harness.f01_python_dispatches():
+                    problems.append("no Python F01 dispatch")
+                if not harness.f01_node_dispatches():
+                    problems.append("no Node F01 dispatch")
+                if not any("strict-verified" in d for _, _, d in harness.captured):
+                    problems.append("tooling identity not recorded strict-verified")
+            if problems:
+                rec("FAIL", name, "; ".join(problems)[:340])
+            else:
+                rec("PASS", name,
+                    f"{prep_note} · runner recorded "
+                    + (f"{want_sig}" if want_sig else "no rejection (positive path)") + " · "
+                    + ("real F01 dispatch reached via the verified root"
+                       if want_f01 else "0 F01 dispatches (no execution against invalid tooling)"))
+
+        def prep_nc01(root: Path) -> str:
+            man = root / "tooling-manifest.json"
+            man.unlink()
+            if man.exists():
+                raise RuntimeError("injected defect absent: manifest still present")
+            return "manifest removed from the disposable copy"
+
+        def prep_nc02(root: Path) -> str:
+            # Replace the INSTALLED package identity while leaving the manifest
+            # and the canonicalizer untouched: the verification mechanism must
+            # read the real installed distribution metadata, not a mock.
+            site = sorted((root / "venv" / "lib").glob("python*/site-packages"))
+            if not site:
+                raise RuntimeError("no site-packages in the disposable copy")
+            sp = site[0]
+            for stale in sp.glob("rfc8785-*.dist-info"):
+                shutil.rmtree(stale)
+            for stale in sp.glob("rfc8785-*.egg-info"):
+                shutil.rmtree(stale)
+            for stale in sp.glob("__pycache__/rfc8785*"):
+                stale.unlink()
+            init = sp / "rfc8785" / "__init__.py"
+            if not init.is_file():
+                raise RuntimeError("installed rfc8785 package absent")
+            init.write_text('__version__ = "9.9.9"\n', encoding="utf-8")
+            info = pip_wheel_identity(root)
+            if info.get("Version") == TOOLING_SPEC["rfc8785"]["expected_module_version"]:
+                raise RuntimeError("injected defect absent: installed identity still pinned")
+            return (f"installed distribution + module identity both now "
+                    f"{info.get('Version') or '9.9.9'!r} (manifest + canonicalizer untouched)")
+
+        def prep_positive(root: Path) -> str:
+            return "verified copy of the local tooling root"
+
+        runner_case("NC01 missing tooling manifest -> TOOLING_MANIFEST_MISSING",
+                    prep_nc01, "TOOLING_MANIFEST_MISSING", want_f01=False)
+        runner_case("NC02 installed RFC8785 mismatch -> TOOLING_IDENTITY_MISMATCH_RFC8785",
+                    prep_nc02, "TOOLING_IDENTITY_MISMATCH_RFC8785", want_f01=False)
+        runner_case("NC-POS genuine verified tooling reaches real F01 execution",
+                    prep_positive, "", want_f01=True, positive=True)
+
+        # ---- NC-POS2: the REAL F01 commands actually execute (genuine exits,
+        # not captured outcomes) through the runner's own dispatch helper.
+        if PROVISION_ERR:
+            rec("FAIL", "NC-POS2 real F01 execution against the verified local root",
+                f"fail-closed: {PROVISION_ERR}")
+        else:
+            h2 = RunnerHarness(a4_lane)
+            real = h2.dispatch_real_f01(TOOLING_ROOT, BACKEND_REAL)
+            py_ok = real["python_exit"] == 0
+            node_ok = all(n["exit"] == 0 for n in real["node"])
+            if py_ok and node_ok:
+                rec("PASS", "NC-POS2 real F01 execution against the verified local root",
+                    f"python exit 0 {real.get('python_summary')} · "
+                    + " · ".join(f"node {n['vector']} exit 0" for n in real["node"]))
+            else:
+                rec("FAIL", "NC-POS2 real F01 execution against the verified local root",
+                    f"python exit {real['python_exit']} · "
+                    + " · ".join(f"node {n['vector']} exit {n['exit']}" for n in real["node"]))
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

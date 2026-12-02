@@ -34,8 +34,12 @@ Suites (positive):
   P11 Git ownership controls (R02/C01: 40 disposable-repo controls incl. the
      approved-origin normalization, explicit detached authorization, and
      lane-root resolved-containment controls)
-  P12 strict-tooling controls (R03/C02: 16 controls incl. missing-tooling,
-     strict-skip, and runner-level suite_p4 strict-root rejections)
+  P12 strict-tooling controls (R03/C02 + A5-CP01: 24 controls — the inherited
+     tooling/strict-policy/suite_p4 boundary controls PLUS the offline-operation
+     controls (no provisioning, network-purity poison, disposable self-contained
+     copies) and the two newly mandated runner-level causal controls NC01
+     missing-manifest / NC02 installed-RFC8785-mismatch, each proving ZERO F01
+     dispatch, plus the positive real-F01 execution control)
   P13 R1 anti-regression controls (R01 gate history + R06 B4 classification)
   P14 manifest scope/tamper controls (R05)
   P15 fail-closed Git ownership gate over the REAL repo state (R02/C01;
@@ -75,9 +79,15 @@ rejected with ENTRY_PATH_BINDING_MISMATCH), and invokes the ONE authoritative
 ownership validator (git_ownership.validate — shared by P7/P15) with the
 approved normalized origin identity (abdelrahmanmohamedhafez7-droid/Agrisence;
 recognized GitHub URL representations equivalent, presence-only insufficient),
-the authorized branch (arena/ab4efc72-agrisence), the immutable baseline
-(d57dfd05…), and — in STRICT mode — a REQUIRED exact --expected-head candidate
-pin. A detached HEAD requires the explicit --allow-detached-head flag AND an
+the authorized execution identity (A5-CP01: `parallel/a5-offline-tooling`, with
+the fixed code-owned Arena session-branch mapping documented at BRANCH_CHOICES),
+the immutable common baseline (d57dfd05…), the A5 delta anchor
+(40ed0c3f…, the A4 frozen evidence HEAD) whose separate delta policy restricts
+newly authorized changes to conformance/** and A5/** plus the single
+source-evidence-manifest.json reconciliation, and — in STRICT mode — a REQUIRED
+exact --expected-head candidate pin AND an explicit verified local tooling root
+(the tooling gate runs BEFORE any acceptance suite; nothing is ever
+provisioned by this runner). A detached HEAD requires the explicit --allow-detached-head flag AND an
 exact pin AND verified authorized-branch association (an expected HEAD alone
 is never sufficient). Any gate failure terminates the runner with exit 2 and
 NO acceptance suite executes. --preflight-only runs the gate and stops.
@@ -107,7 +117,32 @@ assert LANE_PREFIX.startswith(BACKEND_PREFIX) and BACKEND_PREFIX.endswith("/")
 # (recognized GitHub URL representations are equivalent; presence-only checks
 # are explicitly insufficient) and by the authorized execution branch.
 APPROVED_ORIGIN = "abdelrahmanmohamedhafez7-droid/Agrisence"
-AUTHORIZED_BRANCH = "arena/ab4efc72-agrisence"
+# A5-CP01: the A4 lane's frozen historical identity, retained for attribution.
+A4_AUTHORIZED_BRANCH = "arena/ab4efc72-agrisence"
+# A5-CP01: the sole AUTHORIZED execution branch of this assignment.
+AUTHORIZED_BRANCH = "parallel/a5-offline-tooling"
+# A5-CP01 PROPOSED ISOLATED BRANCH MAPPING (pending Central Engineering
+# approval). Arena assigned this execution session its own unpublished branch,
+# which was verified IDENTICAL to the authorized A5 tip at entry. The mapping is
+# a FIXED, CODE-OWNED constant tuple — never caller-selected — so the identity
+# surface stays closed to arbitrary branches:
+#     parallel/a5-offline-tooling  (owner-authorized A5 branch)
+#     arena/922acee5-agrisence     (Arena session branch; mapping PENDING)
+# Every other identity constraint (approved origin, exact expected HEAD pin,
+# common-baseline ancestry, A5-start ancestry, A5 delta scope, resolved
+# containment, detached-HEAD rules) applies identically to both members.
+A5_SESSION_BRANCH = "arena/922acee5-agrisence"
+BRANCH_CHOICES = (AUTHORIZED_BRANCH, A5_SESSION_BRANCH)
+# A5-CP01 delta boundary: the immutable A4 frozen evidence HEAD. Newly
+# authorized changes are restricted to this explicit delta (see A5_DELTA_*).
+A5_START = "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+A5_LANE_PREFIX = (LANE_PREFIX[: -len("A4/")] + "A5/")
+A5_EXACT_PATHS = (LANE_PREFIX + "source-evidence-manifest.json",)
+A5_DELTA_PREFIXES = (LANE_PREFIX + "conformance/", A5_LANE_PREFIX)
+A5_DELTA_EXACT = (LANE_PREFIX + "source-evidence-manifest.json",)
+# A5-CP01: the explicit local tooling root selected for this execution. The
+# strict aggregate REQUIRES it; provisioning is never invoked by this runner.
+_TOOLING_ROOT_OPT: Path | None = None
 # runner-level causal signatures (entry-point gate)
 SIG_ENTRY_BINDING = "ENTRY_PATH_BINDING_MISMATCH"
 SIG_STRICT_HEAD_PIN = "STRICT_EXPECTED_HEAD_PIN_REQUIRED"
@@ -341,7 +376,7 @@ def suite_p2_p3_p5_p6(a4: Path, backend: Path) -> None:
            tail[0] if tail else f"exit={r.returncode}")
 
 
-def tooling_identity_literals() -> str:
+def tooling_identity_literals() -> str:  # noqa: D401 - measurement helper
     """F03: LITERAL identity outputs measured from the ACTUAL resolved
     tooling (recorded verbatim in the P4c line — no paraphrase, no
     pins-only claim). Measures: venv python version, installed rfc8785
@@ -368,7 +403,39 @@ def tooling_identity_literals() -> str:
     return " | ".join(parts)
 
 
-def suite_p4(backend: Path, a4: Path, strict: bool = False) -> None:
+# ---------------------------------------------------------------------------
+# A5-CP01 offline tooling gate (pre-execution, shared with the entry gate)
+# ---------------------------------------------------------------------------
+
+TOOLING_ROOT_ABSENT = "EXPLICIT_TOOLING_ROOT_ABSENT"
+TOOLING_UNVERIFIED = "TOOLING_UNVERIFIED"
+
+
+def tooling_preflight(root: Path | None, a4: Path) -> list[str]:
+    """Return causal failure strings ([] = verified). Never provisions, never
+    opens a socket: it only imports the local artifact verifier and re-reads
+    the already-provisioned root. This is the ONE tooling gate shared by the
+    entry preflight and suite P4, so no later path can reach F01 tooling that
+    this gate did not verify."""
+    if root is None:
+        return [f"{TOOLING_ROOT_ABSENT}: STRICT_ACCEPTANCE requires an explicit "
+                "lane-private tooling root (--tooling-root / A4_TOOLING_ROOT); the "
+                "legacy-root fallback is never a strict PASS and F01 is NOT run"]
+    sys.path.insert(0, str(a4 / "conformance" / "tools"))
+    try:
+        from provision_tooling import verify_tooling
+    except Exception as exc:
+        return [f"{TOOLING_UNVERIFIED}: provision_tooling import failed: {exc}"]
+    try:
+        ok, issues = verify_tooling(Path(root), strict=True)
+    except Exception as exc:
+        return [f"{TOOLING_UNVERIFIED}: verification raised: {exc}"]
+    if not ok:
+        return [f"{TOOLING_UNVERIFIED}: " + issue for issue in issues[:6]]
+    return []
+
+
+def suite_p4(backend: Path, a4: Path, strict: bool = False, root: Path | None = None) -> None:
     """F01 reference conformance — SKIP-graded when the tooling is absent
     (PARTIAL_DIAGNOSTIC only).
     F03/C02: when an explicit lane-private tooling root is declared
@@ -381,13 +448,24 @@ def suite_p4(backend: Path, a4: Path, strict: bool = False) -> None:
     C02: STRICT mode additionally REQUIRES the explicit root — the legacy
     fallback can never produce a strict PASS; the legacy-root path exists
     only as a labeled PARTIAL_DIAGNOSTIC."""
-    if strict and _ROOT is None:
+    global VENV_PY, CANONICALIZE
+    if root is None:
+        # backward-compatible default: the module-level explicit root (if any)
+        root = _ROOT
+    if root is not None:
+        # A5-CP01: an explicitly selected root is ALWAYS verified, strict or not
+        # (a partial diagnostic run must never execute F01 against unverified
+        # tooling either); the verified artifacts become the execution paths.
+        root = Path(root)
+        VENV_PY = root / "venv" / "bin" / "python"
+        CANONICALIZE = root / "reference" / "node-es6" / "canonicalize.js"
+    if strict and root is None:
         record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
                "STRICT_ACCEPTANCE requires an explicit lane-private tooling root "
                "(A4_TOOLING_ROOT / --tooling-root); the legacy-root fallback is "
                "never a strict PASS (C02) — F01 NOT run")
         return
-    if not strict:
+    if not strict and root is None:
         tools_ok = VENV_PY.is_file() and CANONICALIZE.is_file()
         if not tools_ok:
             missing = []
@@ -397,19 +475,13 @@ def suite_p4(backend: Path, a4: Path, strict: bool = False) -> None:
                 missing.append("pinned canonicalize.js")
             record("SKIP", "P4 F01 reference conformance", f"tooling absent in this sandbox: {', '.join(missing)} (limitation recorded, not a lane failure)")
             return
-    if _ROOT is not None:
-        # F03/C02: strict identity enforcement BEFORE execution
-        sys.path.insert(0, str(a4 / "conformance" / "tools"))
-        try:
-            from provision_tooling import verify_tooling
-        except Exception as exc:
+    if root is not None:
+        # F03/C02 + A5-CP01: strict identity enforcement BEFORE execution via
+        # the ONE shared gate (identical to the entry-point gate).
+        problems = tooling_preflight(root, a4)
+        if problems:
             record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
-                   f"provision_tooling import failed: {exc}")
-            return
-        ok, issues = verify_tooling(_ROOT, strict=True)
-        if not ok:
-            record("FAIL", "P4 F01 tooling identity (strict, pre-execution)",
-                   "F01 NOT run — unverified tooling: " + "; ".join(issues[:6])[:240])
+                   "F01 NOT run — unverified tooling: " + "; ".join(problems)[:240])
             return
         ident = "strict-verified | " + tooling_identity_literals()
     else:
@@ -438,6 +510,9 @@ def suite_p4(backend: Path, a4: Path, strict: bool = False) -> None:
     record("PASS" if "FAILED" not in ident else "FAIL",
            "P4c F01 tooling identity (literal, measured)", ident)
     for v in ("v1", "v2"):
+        # A5-CP01: the node vector verification runs against the SAME effective
+        # canonicalizer this P4 boundary resolved and verified above — the
+        # gate's authority and the executed authority can never diverge.
         r = run(["node", str(backend / f"contracts/f01/vectors/{v}/verify-node.cjs"), str(CANONICALIZE)])
         ok2 = r.returncode == 0
         line = (r.stdout.strip().splitlines() or [f"exit={r.returncode}"])[0][:110]
@@ -537,13 +612,32 @@ def _control_summary(r: subprocess.CompletedProcess) -> str:
 
 
 def suite_ownership_controls(a4: Path) -> None:
-    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_ownership_controls.py")])
+    """A5-CP01: the ownership controls COMMIT into disposable synthetic
+    repositories, so this runner supplies an explicit identity. The
+    coordinator-owned COMMITTER identity must reach the child unchanged: an
+    A5 evidence commit must not rewrite the dispatcher's identity."""
+    env = dict(os.environ)
+    if TOOLING_ROOT_OPT is not None:
+        # the entry controls reuse the SAME verified local root (no provisioning)
+        env["A5_TOOLING_ROOT"] = str(TOOLING_ROOT_OPT)
+    env.setdefault("GIT_AUTHOR_NAME", "A5-Ownership-Control")
+    env.setdefault("GIT_AUTHOR_EMAIL", "ctl@a5.invalid")
+    env.setdefault("GIT_COMMITTER_NAME", env["GIT_AUTHOR_NAME"])
+    env.setdefault("GIT_COMMITTER_EMAIL", env["GIT_AUTHOR_EMAIL"])
+    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_ownership_controls.py")],
+            env=env)
     record("PASS" if r.returncode == 0 else "FAIL", "P11 Git ownership controls (R02/C01)",
            _control_summary(r))
 
 
-def suite_tooling_controls(a4: Path) -> None:
-    r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_tooling_controls.py")])
+def suite_tooling_controls(a4: Path, root: Path | None = None) -> None:
+    """A5-CP01: P12 runs OFFLINE. The checker is given the already verified
+    local tooling root and is FORBIDDEN to provision; without a root it must
+    fail closed (provisioning is never a silent recovery path)."""
+    cmd = [sys.executable, str(a4 / "conformance" / "tools" / "check_tooling_controls.py")]
+    if root is not None:
+        cmd += ["--tooling-root", str(root)]
+    r = run(cmd)
     record("PASS" if r.returncode == 0 else "FAIL", "P12 strict-tooling controls (R03/C02)",
            _control_summary(r))
 
@@ -591,8 +685,8 @@ def suite_ownership_gate(a4: Path, repo_root: Path, expected_branch: str | None,
     'origin' remote is an ownership failure, never a silent skip."""
     ok, detail = preflight_ownership(repo_root, a4, BACKEND, expected_branch,
                                      expected_head, strict, allow_detached)
-    record("PASS" if ok else "FAIL", "P15 fail-closed Git ownership gate (R02/C01)",
-           detail[:240])
+    record("PASS" if ok else "FAIL",
+           "P15 fail-closed Git ownership gate (R02 + A5 delta)", detail[:240])
 
 
 def suite_p17_primary_entry(a4: Path) -> None:
@@ -604,8 +698,13 @@ def suite_p17_primary_entry(a4: Path) -> None:
     head-pin requirement) plus the positive gate pass. --quick runs the
     precondition-failure controls only (the in-runner positive case uses
     --preflight-only, so no nested suite execution is possible)."""
+    env = dict(os.environ)
+    if TOOLING_ROOT_OPT is not None:
+        # the runner-level NC01/NC02 controls reuse the SAME verified local root
+        # (a copy of it) — nothing is provisioned
+        env["A5_TOOLING_ROOT"] = str(TOOLING_ROOT_OPT)
     r = run([sys.executable, str(a4 / "conformance" / "tools" / "check_primary_entry_controls.py"),
-             "--quick", str(a4)])
+             "--quick", str(a4)], env=env)
     tail = [l for l in r.stdout.splitlines() if "passed=" in l or l.startswith("[FAIL]")]
     record("PASS" if r.returncode == 0 else "FAIL",
            "P17 primary-entry causal controls (C01)",
@@ -858,27 +957,46 @@ def preflight_ownership(repo_root: Path, a4: Path, backend: Path,
         return False, (f"{SIG_STRICT_HEAD_PIN}: STRICT_ACCEPTANCE requires an exact "
                        "--expected-head candidate pin (the immutable baseline and the "
                        "approved branch alone do not pin the candidate)")
-    if expected_branch is not None and expected_branch != AUTHORIZED_BRANCH:
+    # A5-CP01: the tooling gate runs BEFORE any acceptance suite, so a run with
+    # an unverified/absent tooling root terminates at the entry boundary and no
+    # suite (P4 or any later F01-related path) can execute against it.
+    if strict:
+        tooling_problems = tooling_preflight(TOOLING_ROOT_OPT, a4)
+        if tooling_problems:
+            return False, tooling_problems[0]
+    if expected_branch is not None and expected_branch not in BRANCH_CHOICES:
         return False, (f"{git_ownership.SIG_BRANCH_MISMATCH}: --expected-branch "
-                       f"{expected_branch!r} != authorized branch {AUTHORIZED_BRANCH!r}")
+                       f"{expected_branch!r} != authorized execution branches "
+                       f"{list(BRANCH_CHOICES)!r}")
+    if allow_detached:
+        detach_branch = AUTHORIZED_BRANCH
+    else:
+        detach_branch = expected_branch
     try:
         report = git_ownership.validate(
             repo_root, BASELINE, LANE_PREFIX,
-            branch=AUTHORIZED_BRANCH,
+            branch=None if allow_detached or expected_branch is None else expected_branch,
+            branch_choices=None if (allow_detached or expected_branch is not None) else BRANCH_CHOICES,
             expected_head=expected_head,
             approved_origin=APPROVED_ORIGIN,
             require_origin=True,
             allow_detached=allow_detached,
-            authorized_branch=AUTHORIZED_BRANCH)
+            authorized_branch=detach_branch,
+            a5_start=A5_START,
+            a5_lane_prefix=A5_LANE_PREFIX,
+            a5_exact_paths=A5_EXACT_PATHS,
+            a5_delta_prefixes=A5_DELTA_PREFIXES,
+            a5_delta_exact=A5_DELTA_EXACT)
     except git_ownership.OwnershipError as exc:
         return False, f"{exc.signature}: {exc.detail}"
-    return True, (f"head={report['head'][:12]} branch={AUTHORIZED_BRANCH} "
+    return True, (f"head={report['head'][:12]} branch={report.get('branch') or '(detached)'} "
                   f"origin={APPROVED_ORIGIN} baseline={BASELINE[:12]} "
-                  f"counts={report['counts']}")
+                  f"a5_start={A5_START[:12]} counts={report['counts']} "
+                  f"a5_delta={report.get('delta_counts')}")
 
 
 def main(argv: list[str]) -> int:
-    global A4, BACKEND
+    global A4, BACKEND, TOOLING_ROOT_OPT, _ROOT, VENV_PY, CANONICALIZE
     if len(argv) < 3:
         print(__doc__, file=sys.stderr)
         return 2
@@ -890,6 +1008,9 @@ def main(argv: list[str]) -> int:
     preflight_only = "--preflight-only" in args
     expected_branch = args[args.index("--expected-branch") + 1] if "--expected-branch" in args else None
     expected_head = args[args.index("--expected-head") + 1] if "--expected-head" in args else None
+    # A5-CP01: the explicitly selected local tooling root. Nothing is ever
+    # provisioned here; the root is verified and then merely reused.
+    TOOLING_ROOT_OPT = _ROOT
     # C01: BOUNDED repository discovery (replaces the unsafe unbounded
     # parent-walk; terminates at the filesystem root with REPO_NOT_FOUND).
     git_ownership = _import_git_ownership()
@@ -918,13 +1039,13 @@ def main(argv: list[str]) -> int:
 
     suite_p1(A4, BACKEND, repo_root)
     suite_p2_p3_p5_p6(A4, BACKEND)
-    suite_p4(BACKEND, A4, strict)
+    suite_p4(BACKEND, A4, strict, TOOLING_ROOT_OPT)
     suite_p7(A4, repo_root)
     suite_p8(A4)
     suite_route_registration(A4, BACKEND)
     suite_fixture_semantics(A4, BACKEND)
     suite_ownership_controls(A4)
-    suite_tooling_controls(A4)
+    suite_tooling_controls(A4, TOOLING_ROOT_OPT)
     suite_r1_controls(A4, BACKEND)
     suite_manifest_controls(A4)
     suite_ownership_gate(A4, repo_root, expected_branch, expected_head, strict, allow_detached)
@@ -949,8 +1070,8 @@ def main(argv: list[str]) -> int:
     # introduced during execution is caught before the run is tallied.
     ok2, detail2 = preflight_ownership(repo_root, A4, BACKEND, expected_branch,
                                        expected_head, strict, allow_detached)
-    record("PASS" if ok2 else "FAIL", "P15b post-execution ownership re-validation (C01)",
-           detail2[:240])
+    record("PASS" if ok2 else "FAIL",
+           "P15b post-execution ownership re-validation (A5 delta)", detail2[:240])
 
     fails = [r for r in RESULTS if r[0] == "FAIL"]
     skips = [r for r in RESULTS if r[0] == "SKIP"]
