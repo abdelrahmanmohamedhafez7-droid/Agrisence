@@ -209,8 +209,10 @@ def _expected_shadow_reference() -> dict:
     The reference is derived from IOT_SHADOW_DDL itself in an in-memory
     database. No production schema is consulted and no file is created.
     """
-    import sqlite3 as _sqlite3
-    ref = _sqlite3.connect(":memory:", isolation_level=None)
+    from feasibility.common import isolation as _isolation
+    ref = _isolation.connect_in_memory_reference(
+        purpose="structural_reference_in_memory",
+        test_identity="feasibility.storage.migration_experiment._expected_shadow_reference")
     try:
         for sql in IOT_SHADOW_DDL:
             ref.execute(sql)

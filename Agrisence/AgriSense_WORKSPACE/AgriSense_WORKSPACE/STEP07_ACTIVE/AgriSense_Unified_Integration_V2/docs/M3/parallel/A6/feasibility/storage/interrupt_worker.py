@@ -21,6 +21,7 @@ from feasibility.storage import migration_experiment as mig  # noqa: E402
 
 def main() -> int:
     db_path, private_root, plan = sys.argv[1], sys.argv[2], sys.argv[3]
+    isolation.enable_connection_observation()
     conn, _ = isolation.connect_synthetic(
         db_path, private_root,
         purpose=f"interrupted_migration_worker:{plan}",

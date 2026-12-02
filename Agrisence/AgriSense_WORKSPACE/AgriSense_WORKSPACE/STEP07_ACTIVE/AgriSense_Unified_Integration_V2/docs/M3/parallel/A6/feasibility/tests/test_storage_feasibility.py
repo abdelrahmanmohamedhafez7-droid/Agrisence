@@ -192,6 +192,9 @@ class ProcessInterruptionTests(SyntheticDatabaseTest):
             isolation.ACCOUNTING_ENV: os.environ[isolation.ACCOUNTING_ENV],
             isolation.ATTESTATION_ENV: os.environ[isolation.ATTESTATION_ENV],
             "A6_EXECUTED_CANDIDATE": os.environ.get("A6_EXECUTED_CANDIDATE", "unknown"),
+            isolation.OBSERVATION_DIR_ENV: os.environ.get(
+                isolation.OBSERVATION_DIR_ENV, ""),
+            isolation.RUNNER_PID_ENV: str(os.getpid()),
         }
         proc = subprocess.run(
             [sys.executable, "-I", "-S", "-B", str(worker), str(path), str(self.private_root), "greenhouse"],
