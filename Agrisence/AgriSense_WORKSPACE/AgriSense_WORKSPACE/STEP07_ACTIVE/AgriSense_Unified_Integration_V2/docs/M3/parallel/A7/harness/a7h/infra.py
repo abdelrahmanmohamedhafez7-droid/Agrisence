@@ -353,6 +353,7 @@ class Broker:
         self._log_offset = 0
         self.netns: str | None = None
         self.listener_snapshot: list[dict[str, Any]] = []
+        self.profile_attestation: dict[str, Any] | None = None
 
     # -- configuration ----------------------------------------------------
     def render_conf(self) -> str:
@@ -391,15 +392,17 @@ class Broker:
 
     def write_conf(self) -> None:
         self.conf_path.write_text(self.render_conf(), encoding="utf-8")
+        self.conf_path.chmod(0o600)
         self.log_path.write_text("", encoding="utf-8")
 
     # -- lifecycle --------------------------------------------------------
-    def start(self, timeout: float = 20.0) -> None:
+    def start(self, timeout: float = 20.0, *, preflight=None) -> None:
         host_ns = os.environ.get("A7_HOST_NETNS")
         current_ns = os.readlink("/proc/self/ns/net")
         if not host_ns or current_ns == host_ns:
             raise EnvironmentBlocked("broker startup requires the runner's distinct private net namespace")
         self.write_conf()
+        before = preflight(self, None) if preflight else None
         self.started_utc = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         self.proc = subprocess.Popen(
             [str(self.toolchain.mosquitto), "-c", str(self.conf_path)],
@@ -427,11 +430,17 @@ class Broker:
                             for entry in self.listener_snapshot
                         ):
                             raise EnvironmentBlocked("broker namespace or listener attribution mismatch")
+                        if preflight:
+                            after = preflight(self, self.proc.pid)
+                            if before != after:
+                                raise EnvironmentBlocked("validated broker profile changed during startup")
+                            self.profile_attestation = after
                     except Exception:
                         self.stop()
                         raise
                     return
             time.sleep(0.05)
+        self.stop()
         raise EnvironmentBlocked(f"broker {self.spec.name} did not become ready within {timeout}s")
 
     def _port_open(self, port: int) -> bool:
