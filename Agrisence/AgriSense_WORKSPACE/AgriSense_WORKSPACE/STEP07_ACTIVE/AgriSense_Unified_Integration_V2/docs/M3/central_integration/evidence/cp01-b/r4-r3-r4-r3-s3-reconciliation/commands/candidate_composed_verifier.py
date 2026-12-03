@@ -110,8 +110,7 @@ def main():
  inventory_path=backend/'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json'
  condition_bytes=condition_path.read_bytes(); inventory_bytes=inventory_path.read_bytes()
  condition=json.loads(condition_bytes); inventory=json.loads(inventory_bytes)
- record_path=__import__('pathlib').Path(backend)/_adopt._ADOPTION_RECORD
- adoption_record=__import__('json').loads(record_path.read_text())
+ adoption_record=_adopt.adoption_record_at_reviewed_identity(backend)
  adoption_issues=_adopt._candidate_adoption_issues(adoption_record,backend)
  expected_cases=HISTORICAL_CASES+len(adoption_record.get('candidate_control_nodes') or [])
  expected_counts={'collected':expected_cases,'passed':expected_cases,'failed':0,'errors':0,'skipped':0}
@@ -185,7 +184,8 @@ def main():
  # set; never by a nonempty string in the adoption record itself.
  reviewed_binding=_adopt.load_reviewed_binding(backend)
  binding_issues=_adopt.reviewed_binding_issues(reviewed_binding,backend,adoption_record)
- expected_inventory_sha=_adopt.bound_expected_inventory_sha256(reviewed_binding,inventory)
+ expected_inventory_sha=_adopt.bound_expected_inventory_sha256(
+     reviewed_binding,inventory,source_root=backend)
  global_issues=ns['g01_g02_global_gate_issues'](condition,sha_bytes(condition_bytes),inventory,
      expected_inventory_sha,
      child_exit,proof_issues,g01,g02,isolation_issues,generator_issues,execution_issues,

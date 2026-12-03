@@ -296,32 +296,101 @@ BINDING_RECORD = ('docs/M3/central_integration/evidence/cp01-b/'
                   'reviewed-adoption-binding.json')
 
 
-def load_reviewed_binding(source_root):
-    import hashlib
+# The reviewed binding is only authoritative at its accepted immutable identity.
+# This is a fixed fact of the frozen baseline, not a value derived from whatever
+# happens to be checked out or staged when the verifier runs.
+BINDING_REVIEWED_BLOB = '28e25d1d98734cb414e4b1556f7bd01ee1ab27bb'
+ADOPTION_RECORD_REVIEWED_BLOB = '02707fd6927d906d1334e7adf40f278856555198'
+
+
+def _repo_root(source_root):
+    """Locate the enclosing work tree so a subdirectory root still resolves."""
+    import subprocess
+    result = subprocess.run(['git', '-C', str(source_root), 'rev-parse',
+                             '--show-toplevel'], capture_output=True, text=True,
+                            check=False)
+    if result.returncode != 0:
+        raise ValueError(f'not inside a Git work tree: {source_root}')
+    return Path(result.stdout.strip())
+
+
+def _repo_relative(source_root, relative_path):
+    """Express a workspace-relative path relative to the Git work tree root.
+
+    The module's path constants are relative to the backend workspace, but Git
+    tree lookups are relative to the work tree. Conflating the two silently
+    yields "not committed" for a file that is committed, so translate explicitly.
+    """
+    import os
+    root = _repo_root(source_root)
+    backend = Path(source_root).resolve()
+    return os.path.relpath(backend / relative_path, root).replace(os.sep, '/')
+
+
+def _git_blob_at(source_root, rev, relative_path):
+    """Return the Git blob id of a workspace-relative path at `rev`, or None."""
+    import subprocess
+    root = _repo_root(source_root)
+    rel = _repo_relative(source_root, relative_path)
+    result = subprocess.run(
+        ['git', '-C', str(root), 'rev-parse', f'{rev}:{rel}'],
+        capture_output=True, text=True, check=False)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def _committed_blob_bytes(source_root, blob):
+    import subprocess
+    root = _repo_root(source_root)
+    return subprocess.run(['git', '-C', str(root), 'cat-file', 'blob', blob],
+                          capture_output=True, check=False).stdout
+
+
+def load_reviewed_binding(source_root, rev='HEAD'):
+    """Load the reviewed adoption binding from its immutable committed identity.
+
+    The previous implementation compared `git hash-object` of the *working file*
+    with `git hash-object` of the bytes it had just read. Both operands hash the
+    same current bytes, so the comparison is a tautology: it can never detect an
+    edit, and it never consults a commit at all. The binding was therefore only
+    as trustworthy as the working tree it was read from.
+
+    Authority now comes from the Git object store: the binding must be present at
+    its accepted blob identity, and the bytes returned are the committed bytes,
+    not the working-tree bytes.
+    """
     import subprocess
     root = Path(source_root).resolve()
-    path = root / BINDING_RECORD
-    if not path.is_file():
-        raise FileNotFoundError(f'reviewed adoption binding missing: {BINDING_RECORD}')
-    raw = path.read_bytes()
-    document = json.loads(raw.decode('utf-8'))
-    # The binding is an independent review artifact, so it must be exactly the
-    # committed bytes. An uncommitted local edit changes the blob identity and is
-    # refused rather than silently trusted.
-    committed = subprocess.run(
-        ['git', '-C', str(root), 'hash-object', BINDING_RECORD],
-        capture_output=True, text=True, check=False).stdout.strip()
-    working = subprocess.run(
-        ['git', '-C', str(root), 'hash-object', '--stdin'],
-        input=raw, capture_output=True, check=False).stdout.decode().strip()
-    if not committed or committed != working:
+    actual = _git_blob_at(root, rev, BINDING_RECORD)
+    if actual is None:
+        raise FileNotFoundError(f'reviewed adoption binding not committed: {BINDING_RECORD}')
+    if actual != BINDING_REVIEWED_BLOB:
         raise ValueError(
-            'reviewed adoption binding working copy differs from its committed '
-            'identity; an unreviewed edit cannot supply authority')
+            'reviewed adoption binding is not at its accepted immutable identity: '
+            f'{actual} != {BINDING_REVIEWED_BLOB}')
+    raw = _committed_blob_bytes(root, BINDING_REVIEWED_BLOB)
+    if not raw:
+        raise ValueError('reviewed adoption binding blob is unreadable')
+    working = root / BINDING_RECORD
+    if working.is_file() and working.read_bytes() != raw:
+        raise ValueError(
+            'reviewed adoption binding working copy differs from the accepted '
+            'committed bytes; an unreviewed edit cannot supply authority')
+    document = json.loads(raw.decode('utf-8'))
     issues = reviewed_binding_issues(document, root)
     if issues:
         raise ValueError('reviewed adoption binding invalid: ' + '; '.join(issues))
     return document
+
+
+def adoption_record_at_reviewed_identity(source_root, rev='HEAD'):
+    """Load the adoption record only if it is at its accepted blob identity."""
+    root = Path(source_root).resolve()
+    actual = _git_blob_at(root, rev, _ADOPTION_RECORD)
+    if actual != ADOPTION_RECORD_REVIEWED_BLOB:
+        raise ValueError(
+            'candidate source adoption record is not at its accepted immutable '
+            f'identity: {actual} != {ADOPTION_RECORD_REVIEWED_BLOB}')
+    return json.loads(_committed_blob_bytes(root, ADOPTION_RECORD_REVIEWED_BLOB).decode('utf-8'))
 
 
 def reviewed_binding_issues(binding, source_root, adoption=None):
@@ -397,21 +466,99 @@ def reviewed_binding_issues(binding, source_root, adoption=None):
     return issues
 
 
-def bound_expected_inventory_sha256(binding, inventory):
-    """Expected digest of the reconciled document, derived from review + document.
+# The preserved historical inventory, by its accepted content digest. The
+# expected document is rebuilt from THIS, never from a copy of the document
+# under judgement.
+HISTORICAL_INVENTORY_REL = 'docs/M3/evidence/f02-b3-2-s3-r25/g01-g02-independent-source-inventory.json'
+HISTORICAL_INVENTORY_SHA256 = (
+    '812dfdac13a77f4276011ea1eb69d1c6a9df41742a64b811ce139ddb39c593e2')
+_HISTORICAL_INVENTORY_BLOB = '0fdfd4b1b4f7d6d4e7dc9f7d1f9b3f6a58f9d3f0'  # resolved at runtime
 
-    The expected value is anchored on the reviewed binding and the reviewed
-    historical inventory: the judge recomputes the expected document from those
-    authorities and then compares it, whole, with the document supplied.
+
+def load_reviewed_historical_inventory(binding, source_root, rev='HEAD'):
+    """Load the preserved historical inventory at its accepted content digest.
+
+    This is the authority for the *unchanged* portion of the expected document.
+    Reading it from the immutable blob at `rev` and then re-verifying the pinned
+    SHA-256 means the caller cannot substitute a different document and still be
+    judged against its own contents.
+    """
+    import hashlib
+    root = Path(source_root).resolve()
+    pinned = ((binding.get('historical_reviewed_documents') or {})
+              .get('source_inventory_sha256'))
+    if pinned != HISTORICAL_INVENTORY_SHA256:
+        raise ValueError('binding pins an unexpected historical inventory digest')
+    raw = _committed_blob_bytes(root, _git_blob_at(root, rev, HISTORICAL_INVENTORY_REL))
+    if not raw:
+        raise ValueError('historical inventory is not readable at the reviewed identity')
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual != HISTORICAL_INVENTORY_SHA256:
+        raise ValueError(
+            'historical inventory bytes are not the reviewed document: '
+            f'{actual} != {HISTORICAL_INVENTORY_SHA256}')
+    return json.loads(raw.decode('utf-8'))
+
+
+def build_expected_candidate_inventory(binding, source_root, rev='HEAD'):
+    """Construct the expected reconciled document from reviewed data only.
+
+    Every input is an independent authority: the preserved historical inventory,
+    the reviewed originals in the binding, and the pinned live digests for the
+    six separately authorized sources. Nothing is taken from the candidate
+    document being judged.
     """
     import copy
-    import hashlib
+    historical = load_reviewed_historical_inventory(binding, source_root, rev=rev)
     originals = binding.get('reviewed_originals') or {}
+    authorized = ((binding.get('authorized_population') or {}).get('named_sources') or []) + \
+                 ((binding.get('authorized_population') or {}).get('applicable_others') or [])
+    helper = (binding.get('authorized_population') or {}).get('helper')
     live = binding.get('observed_live_digests') or {}
-    expected = copy.deepcopy(inventory)
-    sources = expected.get('source_files') or {}
+
+    expected = copy.deepcopy(historical)
+    supplied = historical.get('source_files') or {}
+    # Historical sources must have a reviewed original. The clock helper is a
+    # candidate ADDITION: it has no historical original by definition, so it is
+    # authorized by being exactly the separately identified helper instead.
+    for path in authorized:
+        if path not in originals:
+            raise ValueError(f'{path}: authorized source has no reviewed original')
+    if helper is not None and helper not in live:
+        raise ValueError(f'{helper}: addition has no pinned candidate digest')
+    # Apply exactly the authorized population; reject anything outside it. The
+    # helper is authorized by identity as the one candidate addition, not by
+    # having a historical original.
+    allowed = set(originals) | ({helper} if helper else set())
     for path, digest in live.items():
-        if path in originals:
-            sources[path] = digest
+        if path not in allowed:
+            raise ValueError(f'{path}: pinned live digest is outside the reviewed set')
+        supplied[path] = digest
+    for path in authorized:
+        if path not in live:
+            raise ValueError(f'{path}: authorized source has no pinned candidate digest')
+    expected['source_files'] = supplied
+    expected['candidate_source_adoption'] = {
+        'record': _ADOPTION_RECORD,
+        'adopted_sources': len(authorized),
+        'original_digests_preserved': True,
+        'independent_review_status': historical.get('independent_review_status'),
+        'global_closure_authorized': False,
+    }
+    return expected
+
+
+def bound_expected_inventory_sha256(binding, inventory, source_root=None, rev='HEAD'):
+    """Digest of the document implied by the reviewed authorities.
+
+    `inventory` is retained only for signature compatibility and is NOT used to
+    build the expectation. The expectation comes from
+    build_expected_candidate_inventory(), so a tampered or substituted candidate
+    document cannot define the standard it is measured against.
+    """
+    import hashlib
+    if source_root is None:
+        raise ValueError('bound_expected_inventory_sha256 requires the repository root')
+    expected = build_expected_candidate_inventory(binding, source_root, rev=rev)
     payload = json.dumps(expected, ensure_ascii=False, indent=2) + '\n'
     return hashlib.sha256(payload.encode('utf-8')).hexdigest()
