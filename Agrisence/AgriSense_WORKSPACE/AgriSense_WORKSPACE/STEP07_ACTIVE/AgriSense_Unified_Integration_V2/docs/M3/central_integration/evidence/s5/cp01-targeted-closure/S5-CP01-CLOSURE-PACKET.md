@@ -14,6 +14,12 @@
 | Parent of executed candidate | `36936396e4a59f20651fb79a71ee5d473df50891` (= `ENTRY_HEAD`) |
 | Branch | `arena/b7904c38-agrisence` |
 | Changed paths vs entry | 2 (`tests/test_f02_b3_2_s3_c01_scratch_controls.py`, `tests/_s5_aftermath_probe.py`) |
+| `PUBLISHED_HEAD` | `e7af58c91133a0d185fc3f2d9df1499db6fa223a` (adds this packet; child of the executed candidate) |
+
+`EXECUTED_CANDIDATE_HEAD` names the commit **every measurement in this packet was
+actually taken on**. `PUBLISHED_HEAD` is its child and contains only the evidence
+documents themselves, so no measurement is attributed to a commit that did not
+produce it.
 
 The executed candidate is a single commit directly on top of the verified entry
 commit, and the candidate was committed **and pushed before** any of the
@@ -295,9 +301,9 @@ exact run-bound scratch access**, which is the pair Central required.
 
 | Item | Value |
 |---|---|
-| `PUBLISHED_HEAD` | `9735d2233608b47b5a383dae92a16a25f2f61d8e` |
-| `PUBLISHED_TREE` | `f00e419867ed37bacef1728f9b776e4ecf560b64` |
-| `ACTUAL_REMOTE_HEAD` | `9735d2233608b47b5a383dae92a16a25f2f61d8e` |
+| `PUBLISHED_HEAD` | `e7af58c91133a0d185fc3f2d9df1499db6fa223a` |
+| `PUBLISHED_TREE` | `f1b450a3cc80d0411daa958e2a0803542c7857cc` |
+| `ACTUAL_REMOTE_HEAD` | `e7af58c91133a0d185fc3f2d9df1499db6fa223a` |
 | Frozen S4 | `379230384013e66e8ce77c785c70fb3465edf828` / tree `88e566dfddd53bf2e498b2d3bd8ba0a501d5f234`, still an ancestor |
 | Unauthorized refs | `arena/d047b5b9-agrisense`, `91ff1cf`, PR #7 untouched |
 

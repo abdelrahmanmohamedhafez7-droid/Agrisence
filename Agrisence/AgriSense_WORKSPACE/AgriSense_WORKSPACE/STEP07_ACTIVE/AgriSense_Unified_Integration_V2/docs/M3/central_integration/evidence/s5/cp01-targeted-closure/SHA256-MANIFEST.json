@@ -8,8 +8,8 @@
   "artifacts": [
     {
       "path": "S5-CP01-CLOSURE-PACKET.md",
-      "sha256": "fc15aeb03a094bf923d6a5dd7a3a6dbd9df40d2d623dcdaf8134a79378da9a70",
-      "bytes": 18212
+      "sha256": "eec606560f6191cd87b9c9e5bdc47975c14e5de8885d9b65ca86faba10777131",
+      "bytes": 18586
     },
     {
       "path": "controls/executed-controls.json",
